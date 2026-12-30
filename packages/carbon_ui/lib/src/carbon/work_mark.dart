@@ -8,16 +8,11 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. A dashed ring waits, the loading arc runs in its
-/// track, a ring with two bars is a pause; a full disc is done with a check,
-/// failed with a cross, and needs its reader with a question mark.
+/// A small sign for the state of a task, such as an upload or a build: waiting,
+/// working, paused, done, failed or needing an answer.
 ///
-/// One state fades into the next, and turns back from wherever it is. Under
-/// Reduce Motion nothing turns.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A screen reader reads the state. Beside a text that says the same, give it
+/// an empty [semanticLabel].
 ///
 /// ```dart
 /// const CarbonWorkMark(state: RawWorkState.working)
@@ -25,7 +20,7 @@ export 'package:ui_core/ui_core.dart' show RawWorkState;
 ///
 /// {@category Feedback}
 class CarbonWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// The sign for [state].
   const CarbonWorkMark({
     super.key,
     required this.state,
@@ -34,19 +29,19 @@ class CarbonWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state of the task.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// Its width and height; it grows with the reader's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; null reads the state, an empty one nothing.
   final String? semanticLabel;
 
-  /// This mark's style, over [CarbonThemeData.workMarkStyle]: `foregroundColor` the
-  /// mark in every state, `sideColor` the ring the arc runs in.
+  /// Its style, over [CarbonThemeData.workMarkStyle]. `foregroundColor` is its
+  /// colour in every state, `sideColor` the ring behind the moving line.
   ///
-  /// Reads only `foregroundColor`, `sideColor` and `motion`.
+  /// Uses only `foregroundColor`, `sideColor` and `motion`.
   final CarbonStyle? style;
 
   @override
@@ -110,7 +105,7 @@ class _WorkMarkPainter extends CustomPainter {
   final Color Function(RawWorkState state) colorOf;
   final Color track;
 
-  /// The question mark's type.
+  /// The typeface of the question mark.
   final TextStyle sign;
   final bool rtl;
 

@@ -21,14 +21,14 @@ import 'theme.dart';
 import 'parts/content.dart';
 import 'knobs.dart' show ComicSpace;
 
-/// A drawn rule between parts of a page: across ([Axis.horizontal]) or down a row. With [label] the text stands in
-/// the middle of the rule, in the lettering ("or", a date).
+/// A line between sections of a page or between things in a row, with an
+/// optional [label] such as "or".
 ///
 /// ```dart
 /// ComicDivider(label: Text('or'))
 /// ```
 class ComicDivider extends StatelessWidget {
-  /// Creates a [ComicDivider].
+  /// A line.
   const ComicDivider({
     super.key,
     this.style,
@@ -37,19 +37,19 @@ class ComicDivider extends StatelessWidget {
     this.space = 16,
   });
 
-  /// This divider's style, over [ComicComponentThemes.dividerStyle]: side (the rule: colour and width), padding (the space around it), foreground and textStyle (its label).
+  /// Its style, over [ComicComponentThemes.dividerStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// Across the page, or down a row.
+  /// Whether the line is horizontal or vertical.
   final Axis axis;
 
-  /// Words in the middle of a horizontal rule.
+  /// The text in the middle of the line.
   final Widget? label;
 
-  /// The space on either side of the rule.
+  /// The height with the space around the line, or the width when it is
+  /// vertical.
   final double space;
 
   @override
@@ -123,22 +123,22 @@ class ComicDivider extends StatelessWidget {
   }
 }
 
-/// Where a [ComicTimelineEntry] stands.
+/// The state of a [ComicTimelineEntry].
 enum ComicTimelineStatus {
-  /// Done: a drawn disc.
+  /// It is done, with a check mark.
   done,
 
-  /// Now: the caption disc, a size larger.
+  /// It is happening now, in the accent colour.
   current,
 
-  /// Still to come: an open ring.
+  /// It is still to come, with an empty circle.
   upcoming,
 }
 
-/// One entry on a [ComicTimeline].
+/// An entry of a [ComicTimeline].
 @immutable
 class ComicTimelineEntry {
-  /// Creates a [ComicTimelineEntry].
+  /// An event with [title].
   const ComicTimelineEntry(
     this.title, {
     this.time,
@@ -150,37 +150,35 @@ class ComicTimelineEntry {
   /// What happened.
   final Widget title;
 
-  /// When, in the caller's words.
+  /// The time or the date.
   final Widget? time;
 
   /// More about it.
   final Widget? body;
 
-  /// Done, now, or to come.
+  /// Whether it is done, current or still to come.
   final ComicTimelineStatus step;
 
-  /// A small mark on the rail in the dot's place, 20 across at the reader's normal text size: a `ComicWorkMark`. Its
-  /// words say how far it is then, in place of [step]'s.
+  /// A mark of your own in place of the dot, 20 px at normal text size, such as
+  /// a `ComicWorkMark`.
   final Widget? mark;
 }
 
-/// Events down a drawn rail, oldest first: each a disc on the rail (drawn when done, the caption's when now, open
-/// when to come) with its title, time and words beside it. The rail is solid up to now and broken after.
+/// A list of events in the order of time, such as the history of an order.
 ///
 /// ```dart
 /// ComicTimeline(entries: const [ComicTimelineEntry(Text('Pencilled'), time: Text('Mon')), ComicTimelineEntry(Text('Coloured'), time: Text('Today'), step: ComicTimelineStatus.current)])
 /// ```
 class ComicTimeline extends StatelessWidget {
-  /// Creates a [ComicTimeline].
+  /// A list of [entries].
   const ComicTimeline({super.key, this.style, required this.entries});
 
-  /// This timeline's style, over [ComicComponentThemes.timelineStyle]: foreground and textStyle (the titles), edge (the rail), fill (the current step's dot).
+  /// Its style, over [ComicComponentThemes.timelineStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// The events, oldest first.
+  /// The entries, in order.
   final List<ComicTimelineEntry> entries;
 
   @override
@@ -313,12 +311,12 @@ class _RailInk extends CustomPainter {
   final bool first, last, broken;
   final Color ink, caption, ground;
 
-  /// Whether the rail draws the entry's disc itself.
+  /// Whether the line shows a dot for the entry.
   final bool dot;
 
   static const double _top = 11;
 
-  /// The rail is as wide as the current step's ring, border and all, so its ring starts on the column's edge.
+  /// The width of the line with the largest dot.
   static const double width = 2 * (9 + 2.5 / 2);
 
   @override
@@ -376,27 +374,27 @@ class _RailInk extends CustomPainter {
       old.dot != dot;
 }
 
-/// One term and what it means, in a [ComicDescriptionList].
+/// A term with its description, in a [ComicDescriptionList].
 @immutable
 class ComicDescriptionItem {
-  /// Creates a [ComicDescriptionItem].
+  /// [label] with [value].
   const ComicDescriptionItem(this.term, this.detail);
 
   /// What is described.
   final Widget term;
 
-  /// Its description.
+  /// The description.
   final Widget detail;
 }
 
-/// Terms and their details between rules: the term in the lettering over its detail on a phone, beside it on a wider
-/// page. A screen reader hears each pair as one.
+/// Terms with their details, one line each. On a phone the detail stands under
+/// its term.
 ///
 /// ```dart
 /// ComicDescriptionList(entries: const [ComicDescriptionItem(Text('Writer'), Text('Ana Ruiz')), ComicDescriptionItem(Text('Pages'), Text('24'))])
 /// ```
 class ComicDescriptionList extends StatelessWidget {
-  /// Creates a [ComicDescriptionList].
+  /// A list of [entries].
   const ComicDescriptionList({
     super.key,
     this.style,
@@ -404,16 +402,15 @@ class ComicDescriptionList extends StatelessWidget {
     this.besideFrom = 480,
   });
 
-  /// This description list's style, over [ComicComponentThemes.tableStyle]: foreground and textStyle (the details), edge (the rules between entries), padding (each entry).
+  /// Its style, over [ComicComponentThemes.tableStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// The pairs, in reading order.
+  /// The lines.
   final List<ComicDescriptionItem> entries;
 
-  /// The width from which the term stands beside its detail.
+  /// The width from which the description is beside its term.
   final double besideFrom;
 
   @override
@@ -493,14 +490,13 @@ class ComicDescriptionList extends StatelessWidget {
   }
 }
 
-/// A screen's whole state in one place: loading, empty, failed or done, each the look's own (the thought balloon's
-/// dots, the empty panel, the error panel with its retry, the success caption).
+/// A page or a panel without content: it is loading, empty, failed or done.
 ///
 /// ```dart
 /// ComicStatusView.error(title: Text('The issue did not load'), onRetry: reload)
 /// ```
 class ComicStatusView extends StatelessWidget {
-  /// While the screen's content loads.
+  /// A page that is loading.
   const ComicStatusView.loading({super.key, this.style, this.semanticLabel})
     : _kind = _Status.loading,
       title = null,
@@ -508,7 +504,7 @@ class ComicStatusView extends StatelessWidget {
       action = null,
       onRetry = null;
 
-  /// When there is nothing to show yet.
+  /// A page with nothing in it yet.
   const ComicStatusView.empty({
     super.key,
     this.style,
@@ -519,7 +515,7 @@ class ComicStatusView extends StatelessWidget {
        semanticLabel = null,
        onRetry = null;
 
-  /// When it failed; [onRetry] offers another try.
+  /// A page that failed.
   const ComicStatusView.error({
     super.key,
     this.style,
@@ -530,7 +526,7 @@ class ComicStatusView extends StatelessWidget {
   }) : _kind = _Status.error,
        semanticLabel = null;
 
-  /// When it is done.
+  /// A page that says that something is done.
   const ComicStatusView.success({
     super.key,
     this.style,
@@ -543,25 +539,26 @@ class ComicStatusView extends StatelessWidget {
 
   final _Status _kind;
 
-  /// This status view's style, over [ComicComponentThemes.emptyStateStyle]: handed to the state it shows.
+  /// Its style, over [ComicComponentThemes.emptyStateStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Except for [ComicStatusView.success], it uses only `foregroundColor`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
-  /// What is loading, for a screen reader.
+  /// The text for a screen reader while it loads; "Loading" in the app's
+  /// language when null.
   final String? semanticLabel;
 
-  /// The state's heading.
+  /// The title.
   final Widget? title;
 
   /// Its text.
   final Widget? message;
 
-  /// An action under the text.
+  /// A button below the text.
   final Widget? action;
 
-  /// Tries again after a failure.
+  /// Called by the button to try again; null leaves the button out.
   final VoidCallback? onRetry;
 
   @override
@@ -605,10 +602,10 @@ class ComicStatusView extends StatelessWidget {
 
 enum _Status { loading, empty, error, success }
 
-/// One choice on a [ComicActionSheet].
+/// An action of a [ComicActionSheet].
 @immutable
 class ComicSheetAction<T> {
-  /// Creates a [ComicSheetAction].
+  /// An action with [label].
   const ComicSheetAction(
     this.label, {
     this.labelWidget,
@@ -618,33 +615,35 @@ class ComicSheetAction<T> {
     this.enabled = true,
   });
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// The label as a widget, shown in place of [label]. A screen reader still
+  /// reads [label].
   final Widget? labelWidget;
 
   /// Its text.
   final String label;
 
-  /// What [showComicActionSheet] returns for it.
+  /// What the sheet returns when it is pressed.
   final T value;
 
-  /// An optional glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Destroys something: the danger tone.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Whether it can be taken.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A short list of choices raised from the page's foot on the bottom sheet's surface, each a full-width row, with a cancel
-/// under them. [showComicActionSheet] raises it and returns the chosen value.
+/// A sheet with a few actions below each other and a Cancel button.
+///
+/// Open it with [showComicActionSheet].
 ///
 /// ```dart
 /// ComicActionSheet<String>(title: Text('Issue 12'), actions: const [ComicSheetAction('Share', value: 'share')], onSelected: (v) {})
 /// ```
 class ComicActionSheet<T> extends StatelessWidget {
-  /// Creates a [ComicActionSheet].
+  /// A sheet with [actions].
   const ComicActionSheet({
     super.key,
     this.style,
@@ -656,28 +655,27 @@ class ComicActionSheet<T> extends StatelessWidget {
     this.onCancel,
   });
 
-  /// This action sheet's style, over [ComicComponentThemes.sheetStyle]: handed to its [ComicBottomSheet], which reads it over its part theme.
+  /// Its style, over [ComicComponentThemes.sheetStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foregroundColor`.
   final ComicStyle? style;
 
-  /// The choices, in order.
+  /// The actions.
   final List<ComicSheetAction<T>> actions;
 
-  /// Takes a choice.
+  /// Called with the value of the pressed action.
   final ValueChanged<T> onSelected;
 
-  /// The sheet's heading.
+  /// The title.
   final Widget? title;
 
-  /// A line under it.
+  /// A text below the title.
   final Widget? message;
 
-  /// Overrides the localized cancel.
+  /// The label of the Cancel button; "Cancel" in the app's language when null.
   final String? cancelLabel;
 
-  /// Cancels; closes the route when null.
+  /// Called when Cancel is pressed.
   final VoidCallback? onCancel;
 
   @override
@@ -750,9 +748,8 @@ class ComicActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// An action sheet's row reaching into the sheet's margin by its text's inset ([ComicMenuRowBox]'s 12) on either
-/// side, so its text starts on the title's and the cancel's edge while its highlighted part keeps that space round them. The
-/// space is painted only ([ComicOutward]): a tap and a screen reader reach the row's box in the column.
+/// Moves the background of a row in an action sheet beyond its text, so that
+/// the text is aligned with the title.
 class _SheetRowReach extends StatelessWidget {
   const _SheetRowReach({required this.child});
   final Widget child;
@@ -764,8 +761,10 @@ class _SheetRowReach extends StatelessWidget {
   );
 }
 
-/// Raises a [ComicActionSheet] and returns the chosen value, or null on cancel or dismissal. In a window [dialogFrom]
-/// wide it stands in the middle.
+/// Opens a [ComicActionSheet] and completes with the value of the chosen
+/// action, or with null.
+///
+/// In a window at least [dialogFrom] wide it is in the middle.
 ///
 /// ```dart
 /// final choice = await showComicActionSheet<String>(context, title: Text('Issue 12'), actions: const [ComicSheetAction('Delete', value: 'delete', isDestructiveAction: true)]);

@@ -24,9 +24,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 /// {@category Forms}
 typedef PixelRangeValues = RawRangeValues;
 
-/// A slider with two thumbs on one sunken track, the run between them in
-/// the fill colour. The thumbs cannot cross; each is a tab stop the arrow
-/// keys step, and a press on the track moves the nearer one.
+/// A slider with two thumbs, to choose a range.
 ///
 /// ```dart
 /// PixelRangeSlider(
@@ -58,44 +56,44 @@ class PixelRangeSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max);
 
-  /// Where the thumbs are.
+  /// The start and the end of the range.
   final PixelRangeValues values;
 
-  /// Called as a thumb moves; null turns it off.
+  /// Called with the new values while a thumb moves; null disables it.
   final ValueChanged<PixelRangeValues>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most value.
+  /// The highest value.
   final double max;
 
-  /// How many steps; null for any value.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// The least distance between the thumbs.
+  /// The least distance between the two values.
   final double minGap;
 
-  /// Called when a drag starts.
+  /// Called with the range when the user starts to change it.
   final ValueChanged<PixelRangeValues>? onChangeStart;
 
-  /// Called when a drag ends.
+  /// Called with the range when the user is done.
   final ValueChanged<PixelRangeValues>? onChangeEnd;
 
-  /// What a screen reader calls the lower thumb.
+  /// The name of the first thumb for a screen reader; in the app's language
+  /// when null.
   final String? startLabel;
 
-  /// What a screen reader calls the upper thumb.
+  /// The name of the second thumb for a screen reader; in the app's language
+  /// when null.
   final String? endLabel;
 
-  /// A value's words for a screen reader.
+  /// Writes a value for a screen reader, such as with a unit.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Overrides, over [PixelThemeData.sliderStyle], for each state: the
-  /// track's filled run (`backgroundColor`, or a whole
-  /// `PixelStyleSlots.ramp`) and the thumbs' outline (`sideColor`).
+  /// Its style, over [PixelThemeData.sliderStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -273,10 +271,9 @@ final List<PixelBitmap> _starEdges = [
   for (var n = 0; n <= 11; n++) _star(n, edge: true),
 ];
 
-/// A rating: a row of stars filled in gold up to [value], set by a press,
-/// a drag, or the arrow keys (halves with [allowHalf]). Under a pointer the
-/// stars up to it light paler, to show what a press would set. Read-only,
-/// it shows any fraction (an average of 3.7).
+/// A rating with stars, to choose or only to show.
+///
+/// A press, a drag or the arrow keys set it.
 ///
 /// ```dart
 /// PixelRating(value: stars, onChanged: (v) => setState(() => stars = v), semanticLabel: 'Your rating')
@@ -284,7 +281,7 @@ final List<PixelBitmap> _starEdges = [
 ///
 /// {@category Forms}
 class PixelRating extends StatelessWidget {
-  /// A rating at [value] of [count].
+  /// A rating of [value] out of [count] stars.
   const PixelRating({
     super.key,
     required this.value,
@@ -298,35 +295,34 @@ class PixelRating extends StatelessWidget {
     this.style,
   });
 
-  /// How many stars are filled: 0 to [count].
+  /// The number of filled stars. A part of a star is shown too, such as for an
+  /// average.
   final double value;
 
-  /// Called with the new value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// How many stars.
+  /// The number of all stars.
   final int count;
 
-  /// Whether a star's first half sets a half.
+  /// Whether half stars can be given.
   final bool allowHalf;
 
-  /// Whether it only shows a value.
+  /// Whether it only shows [value].
   final bool readOnly;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.ratingStyle], for each state: the
-  /// filled stars (`backgroundColor`, or a whole `PixelStyleSlots.ramp`)
-  /// and the empty stars' outline (`sideColor`).
+  /// Its style, over [PixelThemeData.ratingStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -413,11 +409,10 @@ class PixelRating extends StatelessWidget {
   }
 }
 
-/// A measure in a known range (disk used, a battery, a score): a sunken
-/// track of blocks lit up to [value]. With [low] and [high] the blocks take
-/// the colour of how good the value is: good in the band [optimum] sits in,
-/// a warning one band away, danger two away. It is a reading, not
-/// progress: nothing moves by itself.
+/// A value in a known range, such as the space used on a disk. With [low] or
+/// [high] its colour shows whether the value is good.
+///
+/// For the progress of a task, use a `PixelProgressBar`.
 ///
 /// ```dart
 /// PixelMeter(value: 0.82, high: 0.8, optimum: 0.2, semanticLabel: 'Disk used')
@@ -445,10 +440,9 @@ class PixelMeter extends StatelessWidget {
        legend = true,
        onActivePartChanged = null;
 
-  /// A meter of several [parts] of one whole, like what fills a disk: the track's
-  /// blocks lit in each part's colour, and under it a line for each with its name
-  /// and its value. A pointer, a tap or the arrow keys pick one, and the other
-  /// blocks go out.
+  /// A meter of several [parts], each in its own colour, with a name and an
+  /// amount below. Pointing at a part, tapping it or using the arrow keys
+  /// highlights it.
   ///
   /// ```dart
   /// PixelMeter.parts(
@@ -477,58 +471,55 @@ class PixelMeter extends StatelessWidget {
        optimum = null,
        semanticValue = null;
 
-  /// The parts, in order ([PixelMeter.parts]); null: it measures one thing.
+  /// The parts; null for a meter with one [value].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The value of the whole. When it is null or less than the sum of the
+  /// [parts], the sum is the whole.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the dark blocks.
+  /// The label for what is left of [total], such as "Free"; null for none.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes one of the values in [parts], such as with a unit; as a plain
+  /// number when null.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the track with its name and its value.
+  /// Whether the names and values of [parts] are listed below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the picked part, which is the length of [parts]
+  /// for what is left, and with null when none is picked.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The reading.
+  /// The value; outside [min] and [max] it is shown at the end.
   final double value;
 
-  /// The least it can be.
+  /// The lowest value.
   final double min;
 
-  /// The most it can be.
+  /// The highest value.
   final double max;
 
-  /// Under this the reading is low.
+  /// Below this the value is low; null for no such limit.
   final double? low;
 
-  /// Over this the reading is high.
+  /// Above this the value is high; null for no such limit.
   final double? high;
 
-  /// Where the reading is best; the middle of the range when null.
+  /// The best value. It decides whether low or high is good; the middle when
+  /// null.
   final double? optimum;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The reading's words for a screen reader; its percentage when null.
+  /// The value for a screen reader; when null, a percentage of the scale.
   final String? semanticValue;
 
-  /// Overrides, over [PixelThemeData.meterStyle]: the lit blocks
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`, over the
-  /// colour of how good the value is) and the least size (`minimumSize`,
-  /// 30 by 9 art pixels of its own). A meter of [parts] takes each part's own
-  /// colour.
+  /// Its style, over [PixelThemeData.meterStyle].
   ///
-  /// Reads only `backgroundColor`, `minimumSize` and `slots`.
+  /// Uses only `backgroundColor`, `minimumSize` and `slots`.
   final PixelStyle? style;
 
   int _band(double v) {
@@ -538,7 +529,8 @@ class PixelMeter extends StatelessWidget {
     return 1;
   }
 
-  /// The colour of the reading: the fill colour with no [low] or [high].
+  /// The colours for the value; those of [PixelColors.fill] without [low] and
+  /// [high].
   PixelRamp rampOf(PixelColors colors) {
     if (low == null && high == null) return colors.fill;
     final best = optimum ?? (min + max) / 2;

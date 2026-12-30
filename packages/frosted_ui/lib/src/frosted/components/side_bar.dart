@@ -85,10 +85,7 @@ class FrostedNavigationDrawer extends StatelessWidget {
   /// surface's fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -261,10 +258,6 @@ class FrostedSidebarAction extends StatelessWidget {
   /// This part's style, over the theme's `components.navigationDrawer`: its own
   /// surface's fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

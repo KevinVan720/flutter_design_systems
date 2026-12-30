@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// Mentions and commands in a text field.
 library;
 
 import 'dart:math' as math;
@@ -19,22 +18,17 @@ import '../work-mark/work_mark.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// A list that opens while typing in the field in [child], such as people after
+/// "@" or commands after "/".
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
-/// it for this word. What is chosen is one piece of the text, on a tint with a
-/// rule under it: one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces,
+/// Give the field a [RawMentionsController]: its `mentions` are the chosen ones
 /// with their places in the text.
 ///
 /// ```dart
 /// LedgerMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: LedgerTextArea(labelText: 'Comment', controller: comment))
 /// ```
 class LedgerMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Mentions for [child].
   const LedgerMentions({
     super.key,
     required this.triggers,
@@ -43,19 +37,20 @@ class LedgerMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs that open a list, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's colour, made to read on its own tint; null: the accent.
+  /// The colour of a mention in the text; null takes the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// What holds the text field.
   final Widget child;
 
-  /// Its look, over `components.mentions` and `components.menu`.
+  /// Its style, over [LedgerComponentThemes.mentions] and
+  /// [LedgerComponentThemes.menu].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `iconSize`.
   final LedgerStyle? style;
 
   // The list's width at the reader's normal text size.

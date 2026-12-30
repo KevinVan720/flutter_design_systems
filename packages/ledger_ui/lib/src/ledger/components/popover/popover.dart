@@ -1,5 +1,4 @@
-/// A slip of detail anchored to the control that opens it, in Ledger's hand,
-/// on ui_core's anchored overlay.
+/// A small card that opens from a button.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,21 +13,15 @@ import '../../parts/styled.dart';
 
 export 'package:ui_core/ui_core.dart' show RawOverlayAnchor;
 
-/// A slip of detail anchored to a control (how a figure was reached, a
-/// payee's details beside its name): the raised paper in the rule, at most
-/// [width] wide, its [title] in the medium over the [child], below the
-/// anchor (above it when there is no space), lining up with its reading
-/// start. [anchor] builds the control from its [RawOverlayAnchor]: its
-/// press calls `toggle`, and its `isOpen` is the control's expanded state.
-/// The slip fades and settles in on Ledger's spring (at once with reduced
-/// motion); a tap outside, Escape or the anchor again closes it, focus
-/// going back to the anchor.
+/// A small card that opens from a button, such as with an explanation.
+///
+/// Build the button in [anchor], and call its `toggle` when it is pressed.
 ///
 /// ```dart
 /// LedgerPopover(semanticLabel: 'How this is worked out', title: Text('Safe to spend'), anchor: (context, a) => LedgerButton.text(Text('How?'), onPressed: a.toggle), child: Text('Your balance less bills due before payday.'))
 /// ```
 class LedgerPopover extends StatelessWidget {
-  /// A slip of [child] anchored to [anchor].
+  /// A card with [child] that opens from [anchor].
   const LedgerPopover({
     required this.anchor,
     required this.child,
@@ -40,30 +33,27 @@ class LedgerPopover extends StatelessWidget {
     super.key,
   }) : assert(width > 0);
 
-  /// Builds the control that opens it.
+  /// Builds the button that opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) anchor;
 
-  /// The slip's body.
+  /// What is in the card.
   final Widget child;
 
-  /// The slip's head, in the medium.
+  /// The title of the card.
   final Widget? title;
 
-  /// What a screen reader calls the slip.
+  /// The name of the card for a screen reader.
   final String semanticLabel;
 
-  /// The most it is wide.
+  /// Its greatest width.
   final double width;
 
-  /// Whether it lines up with the control's end rather than its start: for a control at
-  /// the end of a page.
+  /// Whether it is aligned with the end of the button instead of the start.
   final bool alignEnd;
 
-  /// Its look, over `components.popover`.
+  /// Its style, over [LedgerComponentThemes.popover].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -108,7 +98,7 @@ class LedgerPopover extends StatelessWidget {
           ),
           child: DecoratedBox(
             decoration: so.paper(
-              BoxDecoration(
+              RawBoxDecoration(
                 color: t.surface,
                 borderRadius: ledgerRadius(t, so, RawCorner.small),
                 border: Border.all(color: t.border),

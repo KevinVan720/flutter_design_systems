@@ -2,9 +2,8 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show RawChartValueFormat;
 import 'package:ui_core/ui_core.dart' show RawWidgetsLocalizations;
 
-/// How the line, area and pie charts write a value: in the reader's digits
-/// and separators, in thousands from a thousand up (1.2k, 12k), else whole
-/// or to one decimal.
+/// How charts write a value: 1.2k from a thousand on, and at most one decimal
+/// below.
 const RawChartValueFormat minimalChartValues = RawChartValueFormat.custom(
   _figure,
 );
@@ -23,12 +22,11 @@ String _figure(double value, String figure, RawWidgetsLocalizations words) {
   );
 }
 
-/// [value] as [minimalChartValues] writes it for [context]'s reader.
+/// [value] as [minimalChartValues] writes it, in the app's language.
 String minimalChartFigure(BuildContext context, double value) =>
     minimalChartValues.format(value, RawWidgetsLocalizations.of(context));
 
-/// [value] whole or to one decimal, in the reader's digits and separators
-/// (a bar chart's figure).
+/// [value] with at most one decimal, in the app's language.
 String minimalPlainFigure(BuildContext context, double value) =>
     const RawChartValueFormat().format(
       value,

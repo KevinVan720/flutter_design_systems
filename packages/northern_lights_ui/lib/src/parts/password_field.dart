@@ -8,8 +8,7 @@ import '../theme/theme.dart';
 import 'text_field.dart';
 import 'well.dart';
 
-/// A field for a password: dots, and a button that shows the letters. They are
-/// dots again when the field loses the focus.
+/// A field for a password, with a button that shows it.
 ///
 /// ```dart
 /// AuroraPasswordField(
@@ -41,54 +40,55 @@ class AuroraPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; its own when null.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Called with the text as it changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// The key at the corner of the on-screen keyboard.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// What a password manager may fill in; take [AutofillHints.newPassword]
-  /// where an account is made.
+  /// What a password manager can fill in. Use [AutofillHints.newPassword] for a
+  /// new account.
   final Iterable<String> autofillHints;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether the letters are dots again when the field loses the focus.
+  /// Whether the password is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// Its look over [AuroraThemeData.textFieldStyle]: the light under the
-  /// caret, the face, the words, the corner and the padding.
+  /// Its style, over [AuroraThemeData.textFieldStyle]: the light below the
+  /// caret, the background, the text, the corners, the space inside and the
+  /// smallest size.
   final AuroraStyle? style;
 
   @override

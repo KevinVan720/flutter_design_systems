@@ -1,8 +1,4 @@
-/// A reorderable list, headless: the widgets layer's [ReorderableList]
-/// (which gives a screen reader "Move up", "Move down", "Move to start" and
-/// "Move to end" on each item) with a handle the item builder places, a long
-/// press anywhere on touch, Alt with Up or Down to move the item the keyboard
-/// is in (focus stays in it), and each move announced.
+/// A list whose items the user can put in another order.
 library;
 
 import 'dart:async';
@@ -19,13 +15,13 @@ import 'localizations.dart';
 import 'pressable.dart';
 import 'web_semantics_actions.dart';
 
-/// An item's place and moves, as [RawReorderableList.itemBuilder] gets
-/// them.
+/// What [RawReorderableList.itemBuilder] gets: the place of the item and what
+/// moves it.
 ///
 /// {@category Layout}
 @immutable
 class RawReorderItemDetails {
-  /// The item's controls; the list makes them.
+  /// Made by the list.
   const RawReorderItemDetails({
     required this.index,
     required this.count,
@@ -35,25 +31,22 @@ class RawReorderItemDetails {
     this.mouseCursor,
   });
 
-  /// The item's position in the list, from 0.
+  /// The place of the item, from 0.
   final int index;
 
-  /// How many items there are.
+  /// The number of items.
   final int count;
 
-  /// Wraps a drag handle. Focus it and use Alt+Up or Alt+Down to reorder.
-  /// The list's cursor ([RawReorderableList.mouseCursor]) shows over it.
+  /// Makes a widget the handle that drags the item. While it has the focus,
+  /// Alt+Up and Alt+Down move the item.
   ///
-  /// The handle's visible box gets no states from it; [buildHandle] paints
-  /// one from them.
+  /// For a handle that changes when it is hovered or focused, use
+  /// [buildHandle].
   final Widget Function(Widget handle) handle;
 
-  /// A drag handle ([handle]) whose visible box [builder] paints from its
-  /// states, as a [RawButton]'s: [WidgetState.focused] while the keyboard's
-  /// focus is on it (Alt+Up or Alt+Down moves the item) and shows,
-  /// [WidgetState.hovered] under a pointer, [WidgetState.pressed] while a
-  /// pointer holds it down (a drag starting). [child] is passed to
-  /// [builder], for a part that doesn't change with the states.
+  /// A [handle] that [builder] draws for its states: [WidgetState.focused],
+  /// [WidgetState.hovered] and [WidgetState.pressed]. [child] is passed to it,
+  /// for content that doesn't change with the states.
   ///
   /// ```dart
   /// RawReorderableList<String>(
@@ -75,26 +68,22 @@ class RawReorderItemDetails {
     _ReorderHandle(builder: builder, cursor: mouseCursor, child: child),
   );
 
-  /// Moves it up one; null at the top (a menu's "Move up").
+  /// Moves the item up by one; null for the first item.
   final VoidCallback? moveUp;
 
-  /// Moves it down one; null at the bottom.
+  /// Moves the item down by one; null for the last item.
   final VoidCallback? moveDown;
 
-  /// The cursor over its handle: the list's
-  /// [RawReorderableList.mouseCursor].
+  /// The mouse cursor over the handle ([RawReorderableList.mouseCursor]).
   final MouseCursor? mouseCursor;
 }
 
-/// A list of [items] the reader puts in order; [onReorder] gets an item's
-/// place `from` and its new place `to` (counted after it left).
+/// A list whose [items] the user can drag to another place, or move with Alt+Up
+/// and Alt+Down.
 ///
-/// The frame is the design system's. Round the group (clip the list or its
-/// card), not the first and last items: an item moves on its own, so an item
-/// with rounded corners carries them into the middle of the list, and the
-/// item that takes the end's place has square ones. The gap where a lifted item
-/// will land is empty space the list opens, with no placeholder in it; the
-/// lifted item is [proxyDecorator]'s to paint.
+/// Change your list in [onReorder], or the item goes back. For rounded corners,
+/// clip the whole list and not its first and last item, because an item takes
+/// its corners along.
 ///
 /// ```dart
 /// RawReorderableList<String>(
@@ -107,7 +96,7 @@ class RawReorderItemDetails {
 ///
 /// {@category Layout}
 class RawReorderableList<T extends Object> extends StatefulWidget {
-  /// A reorderable list of [items].
+  /// A list of [items] that can be moved.
   const RawReorderableList({
     super.key,
     required this.items,
@@ -127,14 +116,15 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Moves the item at `from` to `to`.
+  /// Called when the user has moved an item. Remove it at `from`, then insert
+  /// it at `to`.
   final void Function(int from, int to) onReorder;
 
-  /// The cursor over an item's drag handle (hovered, focused, pressed) and, while an item is dragged, over its handles and all of the lifted item (dragged); a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a grab cursor, and grabbing for the whole drag, as material_ui's ReorderableListView.
+  /// The mouse cursor over a handle, and over the item that is dragged; a
+  /// [WidgetStateMouseCursor] can differ by state. Null uses a grabbing hand.
   final MouseCursor? mouseCursor;
 
-  /// Paints an item; put its handle in [RawReorderItemDetails.handle].
+  /// Builds an item, with its handle in [RawReorderItemDetails.handle].
   final Widget Function(
     BuildContext context,
     T item,
@@ -142,30 +132,32 @@ class RawReorderableList<T extends Object> extends StatefulWidget {
   )
   itemBuilder;
 
-  /// What a screen reader calls an item.
+  /// The name of an item for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Tells items apart across moves; null: the item itself.
+  /// A key that is different for each item; null uses the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Paints the item under the finger while it is dragged.
+  /// Builds the item while it is dragged, such as with a shadow; null leaves it
+  /// as it is.
   final Widget Function(Widget child, int index, Animation<double> animation)?
   proxyDecorator;
 
-  /// Whether a long press anywhere on an item drags it.
+  /// Whether a long press anywhere on an item drags it. When false, only its
+  /// handle does.
   final bool longPressToDrag;
 
-  /// Whether the list is only as tall as its items.
+  /// Whether the list is only as high as its items, such as in a page that
+  /// scrolls.
   final bool shrinkWrap;
 
-  /// Its scroll controller. The caller's, who disposes it; null: the list's
-  /// scroll view makes its own.
+  /// The scroll controller, which you dispose; null creates one.
   final ScrollController? controller;
 
-  /// The space the items are inset by inside the scroll view.
+  /// The space round the items, inside the scroll view.
   final EdgeInsetsGeometry? padding;
 
-  /// What a screen reader hears after a move; null:
+  /// What a screen reader hears after a move; null uses
   /// [RawWidgetsLocalizations.reorderableListMovedMessage].
   final String Function(String label, int position, int count)? movedMessage;
 
@@ -720,9 +712,7 @@ class _RawReorderableListState<T extends Object>
   }
 }
 
-/// Slivers as tall as what they hold, in a page that scrolls. They scroll
-/// nothing, so the page shows what is to come into view inside them, and they
-/// cut nothing: a row may reach past the list at its sides.
+/// Slivers as high as their content, for a list in a page that scrolls.
 class _ListInPage extends ShrinkWrappingViewport {
   const _ListInPage({required super.offset, super.slivers})
     : super(clipBehavior: Clip.none);

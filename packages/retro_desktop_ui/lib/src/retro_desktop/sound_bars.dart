@@ -9,14 +9,11 @@ import 'pixels.dart';
 import 'press.dart';
 import 'theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([RetroDesktopSoundBars.recording]). Columns of small blocks in a
-/// well, lit in the highlight as far as they are heard; a recording moves on by
-/// whole columns. It plays and records nothing itself: give it the [levels] and
-/// where the player stands, and put the play button and the time beside it. A
-/// press, a drag, the arrow keys (a second) and the page keys (five) move
-/// through it when [onSeek] is given; a screen reader hears the time and the
-/// length.
+/// A voice message as bars, to play or to record.
+///
+/// It plays nothing itself: give it the [levels] and the [position] of your
+/// player, and put a play button beside it. With [onSeek], one can move through
+/// it with the mouse, a finger or the arrow keys.
 ///
 /// ```dart
 /// RetroDesktopSoundBars(
@@ -26,7 +23,7 @@ import 'theme.dart';
 /// )
 /// ```
 class RetroDesktopSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A message with [levels], played up to [position].
   const RetroDesktopSoundBars({
     super.key,
     required this.levels,
@@ -37,8 +34,8 @@ class RetroDesktopSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A message that is being recorded, with a new bar for [level] ten times a
+  /// second.
   const RetroDesktopSoundBars.recording(
     double this.level, {
     super.key,
@@ -49,30 +46,29 @@ class RetroDesktopSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud it is from start to end, each from 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// How much of it was played.
   final Duration position;
 
-  /// The whole length.
+  /// How long it is.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with where to play from; null doesn't let one move through it.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud it is now, from 0 to 1, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null takes one in the app's language.
   final String? semanticLabel;
 
-  /// This part's style, over [RetroDesktopThemeData.soundBarsTheme]: `fill` the
-  /// well, `foreground` the blocks that are heard, `edge` those still to come,
-  /// `iconColor` the newest of a recording.
+  /// Its style, over [RetroDesktopThemeData.soundBarsTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `iconColor`.
+  /// `backgroundColor` is the panel, `foregroundColor` the bars that were
+  /// played, `sideColor` the others and `iconColor` the newest one of a
+  /// recording. It uses only these.
   final RetroDesktopStyle? style;
 
   @override
@@ -163,7 +159,7 @@ class _BlocksPainter extends RetroDesktopPixelPainter {
   final Color heard;
   final Color ahead;
 
-  /// The newest column of a recording; null: it is played.
+  /// The colour of the newest bar of a recording; null while playing.
   final Color? newest;
   final bool rtl;
 

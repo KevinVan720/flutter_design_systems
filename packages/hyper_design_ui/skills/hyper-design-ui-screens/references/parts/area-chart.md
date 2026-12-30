@@ -26,8 +26,8 @@ An area chart is a line chart with the space below the line filled.
 - `String? emptyLabel`: What stands in the plot while there are no values; null, the reader's words for "no results".
 - `ValueChanged<HyperChartPointRef?>? onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
 - `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
-- `FocusNode? focusNode`: Its focus; null, its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`HyperButton`](button.md).
 

@@ -10,11 +10,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The place of something still loading, in the shape it will have.
+/// A grey shape in the place of something that is still loading.
 ///
-/// Grey blocks: a slow wave goes through all of them on a page together. Build the
-/// page's own layout from them and give one [semanticLabel] to say that it
-/// loads.
+/// Build the layout of the page from several, and give one of them a
+/// [semanticLabel].
 ///
 /// ```dart
 /// const Row(
@@ -28,7 +27,7 @@ import 'common.dart';
 ///
 /// {@category Feedback}
 class WeSkeleton extends StatefulWidget {
-  /// A block [width] by [height], for a picture or a card.
+  /// A shape for a picture or a card.
   const WeSkeleton({
     super.key,
     this.width,
@@ -37,13 +36,12 @@ class WeSkeleton extends StatefulWidget {
     this.style,
   }) : _kind = _Kind.block;
 
-  /// The place of a line of words, as high as they are at the reader's text
-  /// size.
+  /// A shape for a line of text. It is as high as the user's text size.
   const WeSkeleton.text({super.key, this.width, this.semanticLabel, this.style})
     : height = 14,
       _kind = _Kind.text;
 
-  /// The place of an avatar.
+  /// A shape for an avatar.
   const WeSkeleton.avatar({
     super.key,
     double size = 40,
@@ -53,18 +51,18 @@ class WeSkeleton extends StatefulWidget {
        height = size,
        _kind = _Kind.avatar;
 
-  /// How wide it is; null fills the room, and is 160 in a [Row], which gives
-  /// none.
+  /// The width; all the available space when null, or 160 in a [Row].
   final double? width;
 
-  /// How high it is.
+  /// The height.
   final double height;
 
-  /// What a screen reader says for it; null, nothing.
+  /// The name for a screen reader; null when it reads nothing.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.skeletonStyle]: its grey
-  /// ([WeStyle.backgroundColor]) and its corners.
+  /// Its style, over [WeThemeData.skeletonStyle].
+  ///
+  /// Uses only `backgroundColor` and `borderRadius`.
   final WeStyle? style;
 
   final _Kind _kind;

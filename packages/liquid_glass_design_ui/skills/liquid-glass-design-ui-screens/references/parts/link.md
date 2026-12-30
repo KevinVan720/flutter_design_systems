@@ -15,7 +15,7 @@ A link is text that takes people somewhere else.
 - `required VoidCallback? onPressed`: Called after a tap, Enter or Space.
 - `required Widget child`: Its words, usually a `Text` with no colour of its own.
 - `String? semanticLabel`: Where it goes, as a screen reader says it; its words when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 - `bool autofocus = false`: Requests focus when the control first appears.
 

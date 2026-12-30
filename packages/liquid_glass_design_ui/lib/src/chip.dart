@@ -62,7 +62,7 @@ class GlassChip extends StatefulWidget {
   /// glass too light for it.
   final Color? color;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// {@macro design.focusNode}

@@ -23,10 +23,10 @@ Tabs switch between the sections of one page.
 
 `PolariscopeTab(…)`
 
-- `required String label`: Its words.
-- `Widget? icon`: An icon before the words.
-- `PolariscopeBadge? badge`: A count or a dot of its own, at the end of its words, so it reads as this tab's and not the whole bar's.
-- `bool enabled = true`: Whether it can be chosen.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `PolariscopeBadge? badge`: A count or a dot after the label.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Switch sections
 

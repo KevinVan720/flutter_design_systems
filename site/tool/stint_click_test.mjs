@@ -73,8 +73,6 @@ const {values: args} = parseArgs({
 const lookData = JSON.parse(fs.readFileSync(new URL('../looks.json', import.meta.url)));
 const looks = Object.keys(lookData);
 const editions = args.editions ? args.editions.split(',') : looks;
-// The looks whose edition stands on Stint's shared pages, as in site/examples/test/shared_pages.dart.
-const sharedPages = ['frosted', 'minimal', 'spectrum', 'terminal'];
 const screens = args.screens.split(',');
 const widths = args.widths.split(',').map(Number);
 
@@ -296,7 +294,7 @@ async function run(browser, edition, width) {
   page.on('filechooser', () => choosers++);
   const results = [];
   const tested = new Set();
-  const screensRead = new Set();
+  const screensRead = new Map();
   const read = async () => keyed(await page.evaluate(readTree));
   // At least [ms], and enough frames for what is moving to have moved.
   const pause = ms => page.evaluate(([ms, count]) => stintWatch.passed(ms, count), [ms, PAUSE_FRAMES]);
@@ -514,8 +512,6 @@ async function run(browser, edition, width) {
     if (screen === 'report' && lookData[edition]?.reference) continue;
     // They and Liquid Glass have no assistant: its address opens Today.
     if (screen === 'assistant' && (lookData[edition]?.reference || edition === 'liquid_glass')) continue;
-    // On Stint's shared pages a wide window shows a task's comments under its words.
-    if (screen === 'comments' && width >= 1024 && sharedPages.includes(edition)) continue;
     let base;
     try {
       base = await open(screen);
@@ -532,10 +528,12 @@ async function run(browser, edition, width) {
     // tabs), but not all its words: one that reads the same is that screen, opened in its place.
     const shown = base.print.slice(0, base.print.lastIndexOf('\n@'));
     if (screensRead.has(shown)) {
+      // In a wide window a task's comments may stand under its words: one page, tested already.
+      if (screen === 'comments' && width >= 1024 && screensRead.get(shown) === 'detail') continue;
       results.push({edition, width, screen, control: '(screen)', result: 'failed', detail: 'showed a screen already tested'});
       continue;
     }
-    screensRead.add(shown);
+    screensRead.set(shown, screen);
     for (const c of base.controls) {
       const groups = CHOICE_GROUPS.filter(g => g.filter(word => c.label.split('\n').includes(word)).length >= 2);
       for (const g of groups) {

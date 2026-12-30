@@ -14,10 +14,10 @@ A link is text that takes people somewhere else.
 
 - `required VoidCallback? onPressed`: Called on a press; null turns it off.
 - `bool danger = false`: Whether it leads to something that can't be taken back: red.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader says in place of its words.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 - `required Widget child`: The words.
 
 Used with it: [`AntPageRoute`](page.md).

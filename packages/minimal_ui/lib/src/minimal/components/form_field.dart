@@ -1,5 +1,5 @@
-/// Any control with its label, help and error, and a form that validates
-/// its fields, painted on ui_core's field and form.
+/// A label, help text and error for any control, and a form that checks its
+/// fields.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,29 +20,17 @@ import 'segmented.dart' show MinimalSegmentedButton;
 import 'slider.dart' show MinimalSlider;
 import 'toggle.dart' show MinimalSwitch;
 
-/// A control with its text round it: a select, a switch, a group of radios,
-/// a combobox, anything that brings no label of its own. The [labelText] over
-/// it in the caption weight (a quiet asterisk after it when [required]),
-/// the [helperText] under it in the secondary colour, and the [errorText] in its place,
-/// in the destructive colour, when the value is wrong.
+/// A label, help text and error around a control that has none, such as a
+/// select or a slider. A [MinimalTextField] has its own.
 ///
-/// A screen reader hears the label as the control's name and the error and
-/// help as its hint, the control marked invalid while [errorText] is set (a
-/// [MinimalTextField] or [MinimalInputGroup] in it draws its rule in the
-/// danger colour, as with an error of its own); a tap
-/// on the label focuses the control ([focusNode]). The control inside takes
-/// no name of its own (a slider's `label` can be left out): the label names
-/// it, and a slider, a switch, a rating or a segmented button that names
-/// itself in the label's words is heard once. A group of controls
-/// (radios) sets `group: true`, and the label names the group instead. The
-/// behaviour is ui_core's ([RawInputDecorator]); Minimal paints it. A
-/// [MinimalTextField] carries its own label and needs none of this.
+/// Set [group] for a group of radios. A screen reader reads the label as the
+/// control's name, so the control needs none.
 ///
 /// ```dart
 /// MinimalFormField(labelText: 'Plan', helperText: 'You can change it later', group: true, child: MinimalRadioGroup<String>(value: plan, onChanged: setPlan, options: const [MinimalRadioOption(value: 'free', label: Text('Free')), MinimalRadioOption(value: 'pro', label: Text('Pro'))]))
 /// ```
 class MinimalFormField extends StatelessWidget {
-  /// A field around [child].
+  /// A label, help text and error for [child].
   const MinimalFormField({
     super.key,
     required this.child,
@@ -58,27 +46,28 @@ class MinimalFormField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// What the field is.
+  /// The label above it.
   final String? labelText;
 
-  /// A quiet line under the control; the [errorText] replaces it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, or null.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it must be filled: an asterisk, and "required" said after the
-  /// name.
+  /// Whether it has to be filled in: it shows an asterisk after the label. Your
+  /// app checks the value.
   final bool required;
 
-  /// Whether the control takes input; the text dims with it.
+  /// Whether it looks enabled. Disable the control in it too.
   final bool enabled;
 
-  /// The control's focus: a tap on the label requests it.
+  /// The control's focus node, so that pressing the label moves the focus to
+  /// it.
   final FocusNode? focusNode;
 
-  /// A group of controls the label names (radios), rather than one control
-  /// that takes the label as its own name.
+  /// Whether [child] is a group of controls, such as radios, and not one
+  /// control.
   final bool group;
 
   // The name a control gives its own node, seen through the wrappers a form
@@ -202,20 +191,12 @@ class MinimalFormField extends StatelessWidget {
   }
 }
 
-/// The fields of a form, validated together: a submit that finds a wrong
-/// field shows every error, moves focus to the first one (scrolling it into
-/// view) and tells a screen reader how many need attention; after that,
-/// the errors follow the edits. Fields take part through Flutter's
-/// `FormField`: a [MinimalTextFormField] for text, and ui_core's
-/// `RawFormField` round any other control (given the control's focus node,
-/// its `errorText` passed to a [MinimalFormField] round the control);
-/// [MinimalForm.submit] runs the check from a button.
+/// A form that checks its fields when it is submitted. If one is wrong, every
+/// error shows and the focus moves to the first.
 ///
-/// [submit] and [reset] find the form from the context they are given, so
-/// that context must be below the [MinimalForm]: a page whose `build`
-/// returns the form hands them its own context, which is above it, and gets
-/// an error. Build the button that calls them in a `Builder` inside the form
-/// (or in a widget of its own under it):
+/// Use a [MinimalTextFormField] for text and ui_core's `RawFormField` for other
+/// controls. Call [submit] and [reset] with a context below the form, as from a
+/// `Builder`:
 ///
 /// ```dart
 /// MinimalForm(
@@ -240,9 +221,7 @@ class MinimalFormField extends StatelessWidget {
 /// )
 /// ```
 ///
-/// To empty a form after a save (an "Add" tab that stays on screen), use
-/// [submit]'s answer in that same press: [onSubmitted] has saved by then, so
-/// reset the form and clear the controllers.
+/// To empty the form after saving, reset it and clear the controllers:
 ///
 /// ```dart
 /// Builder(
@@ -258,40 +237,28 @@ class MinimalFormField extends StatelessWidget {
 /// )
 /// ```
 ///
-/// Lay the fields in one column, each at the column's width, 16 px apart:
-/// `Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing:
-/// MinimalSpacing.s16, children: fields)`, the rhythm every Minimal form
-/// keeps. Keep one field style: beside boxed text fields a date is boxed
-/// too (`MinimalDatePickerPresentation.field`).
-///
-/// A form that is itself a place (an "Add" tab, a nav root) is the same
-/// page as the form pushed to edit: its Save stays in the
-/// [MinimalScaffold.footer], which docks above a phone's tab bar.
-///
-/// The behaviour is ui_core's ([RawForm]); it paints nothing.
+/// A form of one field:
 ///
 /// ```dart
 /// MinimalForm(onSubmitted: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: MinimalSpacing.s16, children: [MinimalTextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null)]))
 /// ```
 class MinimalForm extends StatelessWidget {
-  /// A form around [child].
+  /// A form with the fields in [child].
   const MinimalForm({super.key, required this.child, this.onSubmitted});
 
-  /// The fields, laid out as the screen likes.
+  /// The fields, in any layout.
   final Widget child;
 
-  /// Called by [submit] when every field is fine, after each field's
+  /// Called by [submit] when every field is right, after each field's
   /// `onSaved`.
   final VoidCallback? onSubmitted;
 
-  /// Validates the form around [context], which must be below this form:
-  /// true, and [onSubmitted] called, when every field is fine.
+  /// Checks the form above [context]. If every field is right, it calls
+  /// [onSubmitted] and returns true.
   static bool submit(BuildContext context) => RawForm.of(context).submit();
 
-  /// Puts the form around [context] (below this form) back to its first
-  /// values and takes its errors away; a field with a controller goes back to
-  /// the controller's text when it was built, so clear the controllers after
-  /// to empty the form.
+  /// Sets the fields of the form above [context] back to their first values and
+  /// removes the errors.
   static void reset(BuildContext context) => RawForm.of(context).reset();
 
   @override
@@ -313,24 +280,18 @@ class MinimalForm extends StatelessWidget {
   }
 }
 
-/// A [MinimalTextField] that takes part in a [MinimalForm], as Flutter's
-/// `TextFormField` wraps its `TextField`: [validator] checks the text when
-/// the form submits (and after a failed submit, as the text is edited), its
-/// message shows as the field's error, and [onSaved] gets the text when every
-/// field is fine. A failed submit moves focus to the first field that is
-/// wrong; [MinimalForm.reset] puts the text back to its first value.
+/// A [MinimalTextField] for a [MinimalForm], as `TextFormField` is in Material:
+/// [validator] returns the error text and [onSaved] receives the text.
 ///
-/// The text is [controller]'s when given, else the field keeps its own,
-/// starting at [initialValue]. With a controller, the field's initial value
-/// is the controller's text when it was last built; reset() restores it. To
-/// empty a form, call reset() and then clear the controllers. The rest is the
-/// text field's own.
+/// Give either a [controller] or an [initialValue]. Resetting the form brings
+/// back the first text, also in the controller; to empty the field, clear the
+/// controller after that.
 ///
 /// ```dart
 /// MinimalTextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null, onSaved: (value) => title = value!)
 /// ```
 class MinimalTextFormField extends StatefulWidget {
-  /// A text field that a [MinimalForm] validates.
+  /// A text field that belongs to its form.
   const MinimalTextFormField({
     super.key,
     this.controller,
@@ -366,94 +327,92 @@ class MinimalTextFormField extends StatefulWidget {
          'the text comes from initialValue or from controller, not both',
        );
 
-  /// The text; null keeps its own, starting at [initialValue].
+  /// The text; null creates a controller that starts with [initialValue].
   final TextEditingController? controller;
 
-  /// The first text of a field with no [controller].
+  /// The first text, when there is no [controller].
   final String? initialValue;
 
-  /// Its focus, which a failed submit moves here when this field is the
-  /// first that is wrong; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Says what is wrong with the text, or null when it is fine.
+  /// Returns the error text, or null when the text is right.
   final FormFieldValidator<String>? validator;
 
-  /// Gets the text when the form submits and every field is fine.
+  /// Called with the text when the form is submitted and every field is right.
   final FormFieldSetter<String>? onSaved;
 
-  /// Reports each edit.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Reports the text when the keyboard's action is pressed.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onFieldSubmitted;
 
-  /// When the field checks itself before a submit does; after a failed
-  /// submit the form checks every field as it is edited whatever this says.
+  /// When the field checks its text by itself. After a failed submit it always
+  /// does so while the text changes.
   final AutovalidateMode autovalidateMode;
 
-  /// What it holds, over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A quiet line under the field; the error replaces it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Whether it must be filled: the asterisk and "required", as
-  /// [MinimalTextField.required]. The check itself is [validator]'s.
+  /// Whether it has to be filled in: it shows an asterisk after the label. The
+  /// check is [validator]'s.
   final bool required;
 
-  /// A glyph at the field's start.
+  /// An icon at the start.
   final Widget? icon;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro minimal.readOnly}
   final bool readOnly;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether it hides what is typed.
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
-  /// Above 1 the field becomes a notes box that grows to this many lines.
+  /// The most lines it grows to.
   final int maxLines;
 
-  /// Where a notes box rests; unstated it is [maxLines].
+  /// The fewest lines it shows; [maxLines] when null.
   final int? minLines;
 
-  /// The keyboard it asks for.
+  /// The keyboard to show.
   final TextInputType? keyboardType;
 
   /// {@macro minimal.textInputAction}
   final TextInputAction? textInputAction;
 
-  /// Which letters the keyboard capitalises.
+  /// How text is capitalised while typing.
   final TextCapitalization textCapitalization;
 
-  /// What the platform may fill it with: an email, a password.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// What the field lets through as it is typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Set the value in Geist Mono with tabular figures.
+  /// Whether the text is in Geist Mono, for a number, an id or a time.
   final bool mono;
 
-  /// A unit printed at the field's end.
+  /// Something at the end, such as a unit.
   final Widget? suffix;
 
-  /// Show a clear glyph at the end while the field holds text.
+  /// Whether it has a clear button while it holds text.
   final bool clearable;
 
-  /// The box's style, handed to its [MinimalTextField] (over
-  /// `components.textField`): it reads `fill`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.textField].
+  ///
+  /// Doesn't use `foregroundColor`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override

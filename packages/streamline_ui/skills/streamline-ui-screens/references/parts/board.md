@@ -22,8 +22,8 @@ A board shows cards in columns, and people drag a card to another place or anoth
 - `ValueChanged<T>? onActivate`: Runs when the reader opens a card.
 - `double columnWidth = 252`: A column’s width.
 - `EdgeInsets padding = EdgeInsets.zero`: The space round the columns, which scrolls with them.
-- `ScrollController? controller`: Scrolls the board sideways.
-- `String? semanticLabel`: What a screen reader calls the board.
+- `ScrollController? controller`: The controller of the sideways scrolling.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Move a card
 

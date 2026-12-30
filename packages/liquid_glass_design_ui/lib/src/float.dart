@@ -120,7 +120,7 @@ class GlassContextMenu extends StatefulWidget {
   /// Light or dark glass; the platform's when null.
   final Brightness? brightness;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What is held.
@@ -1861,7 +1861,7 @@ class GlassSplitButton extends StatefulWidget {
   /// Regular or clear glass. The menu is regular glass, so that it can be read over any page.
   final GlassKind kind;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// What a screen reader calls the action, in place of its words.

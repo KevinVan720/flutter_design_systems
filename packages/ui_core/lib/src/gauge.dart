@@ -1,5 +1,4 @@
-/// A gauge, headless: a meter's reading on an arc, its angles and ticks
-/// worked out for the design system to draw.
+/// A gauge: a value shown on an arc.
 library;
 
 import 'dart:math' as math;
@@ -13,16 +12,16 @@ import 'internal/slider_track.dart';
 import 'localizations.dart';
 import 'progress.dart';
 
-/// What a [RawGauge]'s builder draws from: a [RawMeterDetails] with the
-/// arc's angles, its ticks and the reading written.
+/// What a [RawGauge]'s builder gets to draw it: what a [RawMeter]'s gets, and
+/// the angles of the arc.
 ///
-/// Angles are in radians as a [Canvas] takes them: 0 at three o'clock,
-/// growing clockwise.
+/// Angles are in radians, as on a [Canvas]: 0 is at the right, and they grow
+/// clockwise.
 ///
 /// {@category Data display}
 @immutable
 class RawGaugeDetails extends RawMeterDetails {
-  /// A gauge's details; the gauge makes them.
+  /// Made by the gauge.
   const RawGaugeDetails({
     required super.value,
     required super.min,
@@ -36,34 +35,34 @@ class RawGaugeDetails extends RawMeterDetails {
     required this.valueLabel,
   });
 
-  /// Where the arc starts: the scale's least value.
+  /// The angle where the arc starts, at [min].
   final double startAngle;
 
-  /// How far the arc runs to the greatest value: positive clockwise,
-  /// negative when it runs the other way (mirrored right to left).
+  /// How far the arc goes to [max]. Negative when it goes anticlockwise, as in
+  /// right-to-left text.
   final double sweepAngle;
 
-  /// The scale's ticks, each at its angle ([RawScaleTick.position]) and
-  /// labelled.
+  /// The ticks of the scale, each with its angle ([RawScaleTick.position]) and
+  /// its label.
   final List<RawScaleTick> ticks;
 
-  /// The reading, written as the gauge's format writes it.
+  /// The value as text.
   final String valueLabel;
 
-  /// The angle of [v] on the arc, held between the scale's ends.
+  /// The angle of [v], which is limited to the scale.
   double angleOf(double v) =>
       startAngle + sweepAngle * rawSliderFraction(v.clamp(min, max), min, max);
 
-  /// The angle of the reading: where a needle points.
+  /// The angle of the value, for a needle.
   double get valueAngle => angleOf(value);
 
-  /// The point at [angle], [radius] from the centre: a tick's or a needle's
-  /// end, before the centre is added.
+  /// The point at [angle] and [radius] from the centre. Add it to the position
+  /// of the centre.
   static Offset offsetOf(double angle, double radius) =>
       Offset(math.cos(angle) * radius, math.sin(angle) * radius);
 }
 
-/// Draws a [RawGauge] from its details.
+/// Builds a [RawGauge].
 ///
 /// {@category Data display}
 typedef RawGaugeBuilder = Widget Function(
@@ -71,29 +70,13 @@ typedef RawGaugeBuilder = Widget Function(
   RawGaugeDetails details,
 );
 
-/// A reading on an arc: a speedometer, a dial, a score ring. It is a
-/// [RawMeter] (the reading held between [min] and [max], the [low] and
-/// [high] marks, the zone the reading is in) whose builder also gets the
-/// arc's angles and ticks.
+/// Shows a [value] on an arc, such as a speed or a score. [builder] draws it
+/// from the angles and ticks it gets.
 ///
-/// ## Anatomy
-///
-/// [builder] draws the track, the zones' bands, the ticks, the needle or the
-/// filled arc and the reading from the [RawGaugeDetails]. The arc runs from
-/// [startAngle] through [sweepAngle] (from the lower left round the top to
-/// the lower right by default; a half circle is `startAngle: math.pi,
-/// sweepAngle: math.pi`). With [matchTextDirection] (the default) it runs
-/// from the reading start, the other way right to left, as a progress bar
-/// fills.
-///
-/// ## Screen reader
-///
-/// As a [RawMeter]: one node with [semanticLabel] and the reading, as
-/// [valueFormat] writes it ("72 km/h"), else as a whole percentage of the
-/// scale; [semanticValue] overrides it. Nothing the builder paints is read.
-///
-/// The arc follows Carbon's gauge chart and Fluent's gauge; the zones are an
-/// HTML meter's.
+/// The arc goes from the lower left over the top to the lower right. For
+/// another one set [startAngle] and [sweepAngle]; a half circle has `math.pi`
+/// for both. [low], [high] and [optimum] say which values are good, as in a
+/// [RawMeter].
 ///
 /// ```dart
 /// RawGauge(
@@ -108,7 +91,7 @@ typedef RawGaugeBuilder = Widget Function(
 ///
 /// {@category Data display}
 class RawGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge at [value], on a scale from [min] to [max].
   const RawGauge({
     super.key,
     required this.value,
@@ -127,51 +110,50 @@ class RawGauge extends StatelessWidget {
     this.semanticValue,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value, which is limited to [min] and [max].
   final double value;
 
-  /// Draws the gauge.
+  /// Builds the gauge.
   final RawGaugeBuilder builder;
 
-  /// The scale's least value.
+  /// The start of the scale.
   final double min;
 
-  /// The scale's greatest value.
+  /// The end of the scale.
   final double max;
 
-  /// Where the low part of the scale ends; null: [min].
+  /// Where the low part of the scale ends; null is [min].
   final double? low;
 
-  /// Where the high part of the scale starts; null: [max].
+  /// Where the high part of the scale starts; null is [max].
   final double? high;
 
-  /// The best reading ([RawMeter.optimum]); null: the middle.
+  /// The best value ([RawMeter.optimum]); null is the middle of the scale.
   final double? optimum;
 
-  /// Where the arc starts, in radians from three o'clock, clockwise, as
-  /// drawn left to right. Defaults to the lower left (135°).
+  /// The angle where the arc starts, in radians clockwise from the right; at
+  /// the lower left by default.
   final double startAngle;
 
-  /// How far the arc runs, in radians, clockwise as drawn left to right.
-  /// Defaults to three quarters of a turn (270°).
+  /// How far the arc goes, in radians clockwise; three quarters of a circle by
+  /// default.
   final double sweepAngle;
 
-  /// Whether the arc runs from the reading start, mirrored right to left.
-  /// True by default.
+  /// Whether the arc is mirrored in right-to-left text.
   final bool matchTextDirection;
 
   /// About how many ticks the scale has.
   final int tickCount;
 
-  /// How the reading and the ticks are written ("72 km/h"); null: the
-  /// reader's numbers, and a screen reader hears a percentage.
+  /// How the value and the ticks are written, such as "72 km/h". Null writes
+  /// plain numbers, and a screen reader hears a percentage.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader hears as its reading; null: [valueFormat]'s text,
-  /// else a whole percentage of the scale.
+  /// What a screen reader hears as the value; null uses [valueFormat], or else
+  /// the percentage of the scale.
   final String? semanticValue;
 
   @override

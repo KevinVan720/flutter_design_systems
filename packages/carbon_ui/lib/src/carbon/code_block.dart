@@ -10,17 +10,11 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([CarbonCodeBlock.lines]). It is Carbon's code snippet: a flat
-/// layer without corners, set in Plex Mono, the copy button in a square of
-/// its own.
+/// A block of code, a command or a key, with a button that copies it; Carbon's
+/// code snippet. For the changes to a file use [CarbonCodeBlock.lines].
 ///
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
-/// A line a change adds or
-/// takes away stands on its colour behind a `+` or a `−`, and a screen
-/// reader hears which. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
-/// [RawCodeLine.span].
+/// Long lines scroll sideways, or continue on the next line with [wrap]. To
+/// colour the code, give each line a [RawCodeLine.span].
 ///
 /// ```dart
 /// CarbonCodeBlock('flutter pub add ui_core', label: 'Terminal')
@@ -28,7 +22,7 @@ export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 ///
 /// {@category Lists and data}
 class CarbonCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block with `code`.
   CarbonCodeBlock(
     String code, {
     super.key,
@@ -43,7 +37,8 @@ class CarbonCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines] that can be marked as added or removed. The copy
+  /// button leaves out the removed ones.
   const CarbonCodeBlock.lines(
     this.lines, {
     super.key,
@@ -58,40 +53,38 @@ class CarbonCodeBlock extends StatelessWidget {
     this.style,
   });
 
-  /// The lines, in order.
+  /// The lines.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// A label above the code, such as the language or a file name.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether a long line continues on the next one instead of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines; null is from left to right. For a text that
+  /// isn't code, give the reader's.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a copy button.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code is copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The copy button's name for a screen reader; null uses a standard one.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The copy button's name right after copying; null uses a standard one.
   final String? copiedLabel;
 
-  /// This part's style, over [CarbonThemeData.codeBlockStyle]: the panel's
-  /// `backgroundColor` and `sideColor`, the code's `textStyle`.
+  /// Its style, over [CarbonThemeData.codeBlockStyle]. Without a `sideColor` it
+  /// has no border.
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `textStyle`.
+  /// Uses only `backgroundColor`, `sideColor` and `textStyle`.
   final CarbonStyle? style;
 
   @override

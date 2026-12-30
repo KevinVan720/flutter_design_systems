@@ -9,12 +9,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'lamp_row.dart';
 
-/// One tab of an [AuroraTabBar].
+/// A tab of an [AuroraTabBar].
 ///
 /// {@category Navigation}
 @immutable
 class AuroraTab {
-  /// A tab shown as [label].
+  /// A tab called [label].
   const AuroraTab({
     required this.label,
     this.icon,
@@ -22,24 +22,20 @@ class AuroraTab {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// A short count or word after them.
+  /// A short number or word after the label.
   final String? badge;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A row of tabs: the chosen one lies on a grey piece lit from below, which
-/// glides to the next.
-///
-/// Where the tabs are wider than the page they scroll, and the chosen one is
-/// brought into view.
+/// A row of tabs, of which one is chosen. It scrolls when the tabs don't fit.
 ///
 /// ```dart
 /// AuroraTabBar(
@@ -51,7 +47,7 @@ class AuroraTab {
 ///
 /// {@category Navigation}
 class AuroraTabBar extends StatelessWidget {
-  /// The [tabs], at [selectedIndex].
+  /// The [tabs], of which the one numbered [selectedIndex] is chosen.
   const AuroraTabBar({
     super.key,
     required this.tabs,
@@ -62,24 +58,25 @@ class AuroraTabBar extends StatelessWidget {
     this.style,
   });
 
-  /// The tabs, in order.
+  /// The tabs in their order.
   final List<AuroraTab> tabs;
 
-  /// Which is chosen.
+  /// The number of the chosen tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null turns them off.
+  /// Called with the number of the new tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// Whether they share the page's width.
+  /// Whether they fill the width.
   final bool expand;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Their look over [AuroraThemeData.tabStyle]: the light, the words, the
-  /// icons, the padding and the cursor; [AuroraStyle.backgroundColor] in
-  /// [WidgetState.selected] is the chosen tab's face.
+  /// Their style, over [AuroraThemeData.tabStyle]: the light, the text, the
+  /// icons, the space inside and the mouse cursor.
+  /// [AuroraStyle.backgroundColor] in [WidgetState.selected] is behind the
+  /// chosen tab.
   final AuroraStyle? style;
 
   @override
@@ -208,8 +205,8 @@ class _StripState extends State<_Strip> {
       );
 }
 
-/// The lit piece under what is chosen in a row or a column of places; without
-/// the [rim] of the style where they lie on a box that has it.
+/// The lit surface behind the chosen item of a row or a column. [rim] adds the
+/// border of the style.
 Widget auroraLamp(
   BuildContext context,
   List<AuroraStyle?> layers, {

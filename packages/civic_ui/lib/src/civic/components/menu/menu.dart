@@ -9,18 +9,14 @@ import '../../parts/tip_hold.dart';
 import '../../theme.dart';
 import '../section-break/section_break.dart' show civicDividerColor;
 
-/// One choice of a [CivicMenu]: its [label] in words, a glyph before it
-/// ([icon]), quieter words at its end ([trailing]: a shortcut, a count),
-/// the error colour when it destroys something ([isDestructiveAction]),
-/// and the [value] the menu answers with. [startsGroup] lays a hairline
-/// over it.
+/// A row of a [CivicMenu].
 ///
 /// ```dart
 /// CivicMenuItem(value: 'print', label: 'Print this page', icon: Icon(LucideIcons.printer))
 /// ```
 @immutable
 class CivicMenuItem<T> {
-  /// A choice answering [value], worded [label].
+  /// A row with [label] that gives [value].
   const CivicMenuItem({
     required this.value,
     required this.label,
@@ -33,58 +29,38 @@ class CivicMenuItem<T> {
     this.startsGroup = false,
   });
 
-  /// What [CivicMenu.onSelected] is told when it is chosen.
+  /// The value for [CivicMenu.onSelected].
   final T value;
 
-  /// What it does, in words.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words (a label with a count, words in
-  /// two styles); null shows [label], which stays its name to a screen
-  /// reader.
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// A glyph before [label]; the text always say it.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it is the choice in force: its words bold, with a tick at the
-  /// row's end, and a screen reader says so. Null where the item is no choice.
+  /// Whether it is selected, shown by a check mark; null for a row that can't be selected, such as a command.
   final bool? checked;
 
-  /// Quieter words at its end: a shortcut ("Ctrl P"), a count.
+  /// A second text at the end, such as a keyboard shortcut.
   final String? trailing;
 
-  /// Whether it destroys something (Delete, Withdraw): its text in the
-  /// error colour.
+  /// Whether the action is destructive, such as deleting. Its text is then red.
   final bool isDestructiveAction;
 
-  /// Whether it can be chosen.
+  /// Whether it can be pressed.
   final bool enabled;
 
-  /// Whether a hairline stands over it, starting a group.
+  /// Whether a line above it starts a new group.
   final bool startsGroup;
 }
 
-/// A menu of worded [items] that opens from the control [builder] paints
-/// (a [CivicButton.secondary] saying what the menu holds: "Actions",
-/// "Download"), on the page's surface (in dark mode the raised band) floating on a
-/// hairline and the soft shadow, as an open list does: ui_core's [RawPopover] as a
-/// menu, Civic's painting.
+/// A menu that opens from a button.
 ///
-/// A press on the control, Enter or Space opens it. A pointer greys the
-/// row it is over; the keys move the yellow plate over the text colour bar with Up
-/// and Down (Home and End to the ends), so the pointer's row and the keys'
-/// never read as one. A choice closes the menu, puts the focus back on the
-/// control, then calls [onSelected]. Escape, a press outside it and
-/// Android's back close it.
-///
-/// A menu holds a page's lesser actions; each is also reachable in plain
-/// sight elsewhere in the service (a menu is never the only way to do a
-/// thing), and the page's one action is a [CivicButton] of its own.
-///
-/// Reads [CivicStyle]'s fill, edge, corners (or shape) and shadows of the panel,
-/// foreground, padding and textStyle (the rows), by state: its `style:`, then
-/// [CivicThemeData.menuStyle].
+/// [builder] builds the button and opens the menu with `anchor.toggle`. Don't put the main action of a page into a
+/// menu.
 ///
 /// ```dart
 /// CivicMenu<String>(
@@ -101,7 +77,7 @@ class CivicMenuItem<T> {
 /// )
 /// ```
 class CivicMenu<T> extends StatelessWidget {
-  /// A menu of [items] opened from [builder]'s control.
+  /// A menu with [items].
   const CivicMenu({
     super.key,
     required this.items,
@@ -114,34 +90,30 @@ class CivicMenu<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The rows, in order.
   final List<CivicMenuItem<T>> items;
 
-  /// Told the value of the item chosen, once the menu has closed.
+  /// Called with the value of the pressed row, after the menu has closed.
   final ValueChanged<T> onSelected;
 
-  /// Paints the control that opens it: call the anchor's `toggle` on its
-  /// press.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What a screen reader calls the menu.
+  /// The name of the menu for a screen reader.
   final String? semanticLabel;
 
-  /// Opens and closes it from outside; null: its own.
+  /// Opens and closes the menu; null creates one.
   final MenuController? controller;
 
-  /// Told when it opens (true) and closes (false).
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Which edge of the control it lines up with: its start by default, its
-  /// end for a control at the end of a row.
+  /// Which side of the button it is aligned with; the start unless you set it.
   final RawPopoverAlign align;
 
-  /// Overrides for this menu's look.
+  /// Its style, over [CivicThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -230,18 +202,14 @@ class CivicMenu<T> extends StatelessWidget {
   }
 }
 
-/// The hairline between two groups of a menu's rows.
-///
-/// Reads [CivicStyle]'s edge (the rule's colour): its `style:`, then
-/// [CivicThemeData.dividerStyle].
+/// A line between two groups of a menu.
 class CivicMenuDivider extends StatelessWidget {
-  /// A divider.
+  /// A line.
   const CivicMenuDivider({super.key, this.style});
 
-  /// Overrides for this rule's look.
+  /// Its style, over [CivicThemeData.dividerStyle].
   ///
-  /// Reads only `edge`, `padding`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `edge`, `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override

@@ -1,4 +1,4 @@
-/// Status in print: marks, announcements, progress and waiting space.
+/// Messages, progress, and what shows while something loads.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -24,19 +24,19 @@ import 'parts/content.dart';
 import 'parts/corners.dart';
 import 'parts/glyph.dart';
 
-/// A different mark for every meaning, so colour is never the only cue.
+/// The icon of a [ComicTone].
 ///
 /// ```dart
 /// ComicToneMark(ComicTone.warning)
 /// ```
 class ComicToneMark extends StatelessWidget {
-  /// Creates a status mark.
+  /// The icon of [tone].
   const ComicToneMark(this.tone, {super.key, this.size = 28});
 
-  /// The meaning.
+  /// What it means.
   final ComicTone tone;
 
-  /// Mark size.
+  /// The width and height.
   final double size;
   @override
   Widget build(BuildContext context) => ComicGlyph(
@@ -59,13 +59,13 @@ class ComicToneMark extends StatelessWidget {
   }
 }
 
-/// A status panel with a mark, words and optional action.
+/// A message in the page, with an icon for its [tone] and an optional button.
 ///
 /// ```dart
 /// ComicBanner(Text('Your issue is ready'), tone: ComicTone.success)
 /// ```
 class ComicBanner extends StatelessWidget {
-  /// Creates an in-page announcement.
+  /// A banner with [message].
   const ComicBanner(
     this.message, {
     super.key,
@@ -79,34 +79,32 @@ class ComicBanner extends StatelessWidget {
     this.leading,
   });
 
-  /// This banner's style, over [ComicComponentThemes.bannerStyle]: the panel (fill, side, shape, padding) and the text (foreground, textStyle).
-  ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [ComicComponentThemes.bannerStyle].
   final ComicStyle? style;
 
-  /// Message text.
+  /// The message.
   final Widget message;
 
-  /// Optional heading.
+  /// A title above the message; null for none.
   final Widget? title;
 
-  /// The meaning, expressed by colour and mark.
+  /// What it means, which gives it its colour and its icon.
   final ComicTone tone;
 
-  /// Optional action below the text.
+  /// A button to act on it.
   final Widget? action;
 
-  /// Dismiss callback; absent hides the control.
+  /// Called when its close button is pressed; null shows no button.
   final VoidCallback? onDismiss;
 
-  /// Overrides the localized dismiss label.
+  /// The close button's name for a screen reader; "Dismiss" in the app's
+  /// language when null.
   final String? dismissLabel;
 
-  /// Announces changes as they arrive.
+  /// Whether a screen reader reads it when it appears or changes.
   final bool live;
 
-  /// Optional replacement for the tone's mark.
+  /// Something in place of the icon.
   final Widget? leading;
   @override
   Widget build(BuildContext context) {
@@ -171,13 +169,14 @@ class ComicBanner extends StatelessWidget {
   }
 }
 
-/// A twelve-point burst whose colour advances with progress, or turns while waiting.
+/// A star that turns while something loads. With a [value] it shows how much is
+/// done.
 ///
 /// ```dart
 /// ComicCircularProgressIndicator(value: .6, semanticLabel: 'Uploading')
 /// ```
 class ComicCircularProgressIndicator extends StatefulWidget {
-  /// Creates a progress burst. Null value means indeterminate.
+  /// A star for something that loads.
   const ComicCircularProgressIndicator({
     super.key,
     this.style,
@@ -188,21 +187,21 @@ class ComicCircularProgressIndicator extends StatefulWidget {
   }) : assert(value == null || value >= 0 && value <= 1),
        assert(size > 0);
 
-  /// This circular progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the colour), fill (the track), side or edge (the contour).
+  /// Its style, over [ComicComponentThemes.progressStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `side`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor` and `side`.
   final ComicStyle? style;
 
-  /// Completed fraction, or null while the end is unknown.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// Width and height of the burst.
+  /// The width and height.
   final double size;
 
-  /// Overrides the localized loading label.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Overrides the colour.
+  /// The colour; that of the style or of the theme when null.
   final Color? color;
   @override
   State<ComicCircularProgressIndicator> createState() =>
@@ -367,13 +366,14 @@ class _BurstProgress extends CustomPainter {
       old.lineWidth != lineWidth;
 }
 
-/// A ruled progress strip. Unknown progress advances a small drawn segment.
+/// A bar that shows how much of something is done, such as an upload. Without a
+/// [value] it moves, to show that something is running.
 ///
 /// ```dart
 /// ComicLinearProgressIndicator(value: .4, semanticLabel: 'Reading progress')
 /// ```
 class ComicLinearProgressIndicator extends StatefulWidget {
-  /// Creates a progress strip.
+  /// A bar that shows [value].
   const ComicLinearProgressIndicator({
     super.key,
     this.style,
@@ -382,19 +382,19 @@ class ComicLinearProgressIndicator extends StatefulWidget {
     this.height = 12,
   }) : assert(value == null || value >= 0 && value <= 1);
 
-  /// This linear progress indicator's style, over [ComicComponentThemes.progressStyle]: foreground (the bar), fill (the track), side or edge (its border), shape.
+  /// Its style, over [ComicComponentThemes.progressStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`
-  /// and `corners`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final ComicStyle? style;
 
-  /// Completed fraction, or null while unknown.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// Overrides the localized loading label.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Strip height.
+  /// The height.
   final double height;
   @override
   State<ComicLinearProgressIndicator> createState() =>
@@ -515,13 +515,14 @@ class _ComicLinearProgressIndicatorState
   }
 }
 
-/// A placeholder with slowly pulsing dots. The dots stay still with reduced motion.
+/// A placeholder for content that is loading. With Reduce Motion on, it stands
+/// still.
 ///
 /// ```dart
 /// ComicSkeleton(width: 160, height: 20)
 /// ```
 class ComicSkeleton extends StatefulWidget {
-  /// Creates a placeholder.
+  /// A placeholder of [width] by [height].
   const ComicSkeleton({
     super.key,
     this.style,
@@ -530,21 +531,18 @@ class ComicSkeleton extends StatefulWidget {
     this.semanticLabel,
   });
 
-  /// This skeleton's style, over [ComicComponentThemes.progressStyle]: fill (the blocks), foreground (their dots), shape.
+  /// Its style, over [ComicComponentThemes.progressStyle].
   ///
-  /// `side` doesn't apply: a placeholder is a flat block, with no border.
-  ///
-  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `sideColor`, `padding`, `textStyle` and `side`.
   final ComicStyle? style;
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives none).
+  /// The width; null fills the space, or is 160 in a [Row].
   final double? width;
 
-  /// Height.
+  /// The height.
   final double height;
 
-  /// Optional accessible loading label; null is decorative.
+  /// The name for a screen reader; null when it doesn't have to be read.
   final String? semanticLabel;
   @override
   State<ComicSkeleton> createState() => _ComicSkeletonState();
@@ -646,27 +644,23 @@ class _ComicSkeletonState extends State<ComicSkeleton>
   }
 }
 
-/// A count in a small square caption, with space for large text.
+/// A number in a small box, such as for new messages.
 ///
 /// ```dart
 /// ComicBadge(12, semanticLabel: 'Unread issues')
 /// ```
 class ComicBadge extends StatelessWidget {
-  /// Creates a count badge.
+  /// A badge counting [count].
   const ComicBadge(this.count, {super.key, this.semanticLabel, this.style})
     : assert(count >= 0, 'a badge\'s count is never below nothing');
 
-  /// Appearance above the badge component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [ComicComponentThemes.badgeStyle].
   final ComicStyle? style;
 
-  /// Count displayed without clipping.
+  /// The number.
   final int count;
 
-  /// What is being counted.
+  /// What a screen reader reads; the count when null.
   final String? semanticLabel;
   @override
   Widget build(BuildContext context) {
@@ -736,13 +730,14 @@ class ComicBadge extends StatelessWidget {
   }
 }
 
-/// A successful result with optional follow-up action.
+/// A message that something is done, with an optional button. A screen reader
+/// reads it when it appears.
 ///
 /// ```dart
 /// ComicSuccessState(title: Text('All set'), message: Text('Your issue is saved'))
 /// ```
 class ComicSuccessState extends StatelessWidget {
-  /// Creates a success panel.
+  /// A message with [title] and [message].
   const ComicSuccessState({
     super.key,
     this.style,
@@ -751,19 +746,17 @@ class ComicSuccessState extends StatelessWidget {
     this.action,
   });
 
-  /// This success state's style, over [ComicComponentThemes.emptyStateStyle]: as [ComicBanner] reads it, over the banner style.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding` and `textStyle`.
+  /// Its style, over [ComicComponentThemes.emptyStateStyle], then
+  /// [ComicComponentThemes.bannerStyle].
   final ComicStyle? style;
 
-  /// Result heading.
+  /// The title.
   final Widget title;
 
-  /// Supporting words.
+  /// The text below the title.
   final Widget message;
 
-  /// Optional next action.
+  /// A button for what comes next.
   final Widget? action;
   @override
   Widget build(BuildContext context) => ComicBanner(
@@ -788,7 +781,8 @@ class ComicSuccessState extends StatelessWidget {
   }
 }
 
-/// A skeleton's dots, one every [_pulsePitch], from [_pulseLow] to [_pulseHigh] round as the pulse runs.
+/// The dots of a skeleton: their distance, and their smallest and largest
+/// radius.
 const double _pulsePitch = 5, _pulseLow = .35, _pulseHigh = .9;
 
 class _PulsePainter extends CustomPainter {

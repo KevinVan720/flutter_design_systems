@@ -11,16 +11,15 @@ import 'parts/toast.dart';
 import 'theme/effects.dart';
 import 'theme/theme.dart';
 
-/// Gives an app Streamline: the theme for the platform's brightness (or
-/// [brightness]), the page's enamel, the type and icon defaults, and
-/// a toaster.
+/// Gives an app Streamline: the theme for light or dark mode, the page's
+/// colour, the default text and icon styles, and a [StreamlineToaster].
 ///
-/// [StreamlineApp] puts one round every route; an app on another
-/// `WidgetsApp` puts one in its builder.
+/// [StreamlineApp] has one already. In a `MaterialApp`, `CupertinoApp` or
+/// `WidgetsApp`, put one in its `builder`.
 ///
 /// {@category Theme}
 class StreamlineHost extends StatelessWidget {
-  /// Hosts [child] in [theme] in light mode and [darkTheme] in dark mode.
+  /// Shows [child] with [theme] in light mode and [darkTheme] in dark mode.
   const StreamlineHost({
     super.key,
     required this.child,
@@ -33,16 +32,17 @@ class StreamlineHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The light theme; Streamline's own when null.
+  /// The theme in light mode; null uses [StreamlineThemeData.light].
   final StreamlineThemeData? theme;
 
-  /// The dark theme; Streamline's own when null.
+  /// The theme in dark mode; null uses [StreamlineThemeData.dark].
   final StreamlineThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark mode; null follows the platform.
   final Brightness? brightness;
 
-  /// The material's strength over the theme's own, when given.
+  /// How strongly the materials shine, in place of the theme's; null keeps the
+  /// theme's.
   final StreamlineEffects? effects;
 
   @override
@@ -103,7 +103,7 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
 }
 
 /// An app in Streamline: a [WidgetsApp] with Streamline's theme, page
-/// transitions and localizations.
+/// transitions, localizations and toasts.
 ///
 /// ```dart
 /// void main() => runApp(
@@ -118,7 +118,7 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
 ///
 /// {@category Theme}
 class StreamlineApp extends StatefulWidget {
-  /// An app navigated by routes.
+  /// An app that navigates with a [Navigator].
   const StreamlineApp({
     super.key,
     this.navigatorKey,
@@ -143,7 +143,7 @@ class StreamlineApp extends StatefulWidget {
     this.restorationScopeId,
   }) : routerConfig = null;
 
-  /// An app navigated by [routerConfig].
+  /// An app that navigates with a [routerConfig].
   const StreamlineApp.router({
     super.key,
     required RouterConfig<Object> this.routerConfig,
@@ -168,67 +168,68 @@ class StreamlineApp extends StatefulWidget {
        onUnknownRoute = null,
        navigatorObservers = const [];
 
-  /// The navigator's key.
+  /// The key of the [Navigator].
   final GlobalKey<NavigatorState>? navigatorKey;
 
-  /// The first route's page.
+  /// The first page.
   final Widget? home;
 
-  /// Named routes.
+  /// The named routes.
   final Map<String, WidgetBuilder> routes;
 
-  /// The first route's name.
+  /// The name of the first route.
   final String? initialRoute;
 
-  /// Builds a route not in [routes].
+  /// Builds a route that isn't in [routes].
   final RouteFactory? onGenerateRoute;
 
-  /// Builds a route nothing else does.
+  /// Builds a route when nothing else does.
   final RouteFactory? onUnknownRoute;
 
-  /// The navigator's observers.
+  /// The observers of the [Navigator].
   final List<NavigatorObserver> navigatorObservers;
 
   /// The router, for [StreamlineApp.router].
   final RouterConfig<Object>? routerConfig;
 
-  /// Wraps the navigator, under the host.
+  /// Builds what stands round the pages, inside the [StreamlineHost].
   final TransitionBuilder? builder;
 
-  /// The app's name for the platform.
+  /// The app's name, which the platform shows.
   final String title;
 
-  /// The light theme.
+  /// The theme in light mode; null uses [StreamlineThemeData.light].
   final StreamlineThemeData? theme;
 
-  /// The dark theme.
+  /// The theme in dark mode; null uses [StreamlineThemeData.dark].
   final StreamlineThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark mode; null follows the platform.
   final Brightness? brightness;
 
-  /// The material's strength over the themes' own.
+  /// How strongly the materials shine, in place of the themes'; null keeps the
+  /// themes'.
   final StreamlineEffects? effects;
 
-  /// The locale; the platform's when null.
+  /// The app's language; null follows the platform.
   final Locale? locale;
 
-  /// The app's localizations, before ui_core's.
+  /// The app's localizations, before those of ui_core.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// The locales the app speaks.
+  /// The languages the app supports.
   final Iterable<Locale> supportedLocales;
 
-  /// Whether the debug banner shows.
+  /// Whether debug builds show a banner.
   final bool debugShowCheckedModeBanner;
 
-  /// Keyboard shortcuts over the defaults.
+  /// The app's keyboard shortcuts; null uses Flutter's.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// Actions over the defaults.
+  /// The app's actions; null uses Flutter's.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The restoration scope's id.
+  /// The id under which the app's state is restored; null doesn't restore it.
   final String? restorationScopeId;
 
   @override
@@ -412,9 +413,9 @@ class _StreamlinePageTransitions extends PageTransitionsBuilder {
   }
 }
 
-/// Loads the program the parts are drawn with; on the web, shows [child] once
-/// it is there: a part drawn without it would have the renderer compile
-/// programs of its own. The app's first frame waits for it too.
+/// Loads the shader that everything is drawn with. On the web it shows [child]
+/// only then, as without it the first frames would be slow. The app's first
+/// frame waits for it too.
 class _InkLoader extends StatefulWidget {
   const _InkLoader({required this.child});
 
@@ -460,9 +461,9 @@ class _InkLoaderState extends State<_InkLoader> {
   );
 }
 
-/// A dot too faint to see, drained as a part that takes no input is. That
-/// takes a program of the renderer's own, so it is compiled for the first
-/// frame, not as a date picker opens.
+/// Draws a dot too faint to see, in the colours of a disabled component. The
+/// renderer needs a shader for them, which is then ready before a date picker
+/// opens.
 class _Drained extends CustomPainter {
   const _Drained();
 

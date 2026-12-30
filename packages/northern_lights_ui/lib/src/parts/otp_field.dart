@@ -11,10 +11,8 @@ import 'common.dart';
 import 'field.dart';
 import 'text_field.dart' show auroraWellFace;
 
-/// A field for a code that was sent: one box a character, the one being typed
-/// lit from below.
-///
-/// The keyboard's code from a message fills it at once, and so does a paste.
+/// A field for a code that was sent, with a box for each character. A phone's
+/// keyboard can fill it in from the message, and it can be pasted.
 ///
 /// ```dart
 /// AuroraOtpField(
@@ -26,7 +24,7 @@ import 'text_field.dart' show auroraWellFace;
 ///
 /// {@category Inputs}
 class AuroraOtpField extends StatelessWidget {
-  /// A field for [length] characters.
+  /// A field for a code of [length] characters.
   const AuroraOtpField({
     super.key,
     this.length = 6,
@@ -47,41 +45,41 @@ class AuroraOtpField extends StatelessWidget {
   /// How many characters the code has.
   final int length;
 
-  /// Its text; its own when null.
+  /// The controller of the code; null creates one.
   final RawOtpController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called with the code so far as it changes.
+  /// Called with the code so far when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code once it is whole.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Whether dots stand for the characters.
+  /// Whether dots replace the characters.
   final bool obscureText;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AuroraThemeData.textFieldStyle]: the light of the box
-  /// being typed in, the faces, the characters and the corner.
+  /// Its style, over [AuroraThemeData.textFieldStyle]: the light of the box
+  /// that is being filled, the background, the text and the corners.
   final AuroraStyle? style;
 
   @override

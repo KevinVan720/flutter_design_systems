@@ -11,15 +11,9 @@ import '../../parts/route_theme.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// Opens [builder]'s [CivicDialog] over the page, on a scrim of text colour, and
-/// returns what it closes with: ui_core's [RawModalDialogRoute], Civic's
-/// painting. The scrim comes up on a spring under a dialog that stands whole
-/// from its first frame (under Reduce Motion, whichever platform asks for
-/// it, the two fade in together, settled within 150 ms). The keyboard's
-/// focus stays inside it until it closes, then goes back to what held it.
-/// Escape, Android's back and a press on the scrim close it, unless
-/// [barrierDismissible] is false: a dialog that must be answered, which only
-/// its own buttons close and which a screen reader hears as an alert.
+/// Opens a [CivicDialog] and returns what it is closed with; null when the user closes it another way.
+///
+/// With [barrierDismissible] false only its own buttons close it.
 ///
 /// ```dart
 /// final cancel = await showCivicDialog<bool>(
@@ -69,20 +63,7 @@ Future<T?> showCivicDialog<T>({
   );
 }
 
-/// A question the page stops for: a card on the page's white (in dark mode the
-/// raised surface), its corners rounded, floating on a hairline and a soft
-/// shadow over the scrim, its [title] as a heading,
-/// its [content] under it, its [actions] at the foot (the one that does
-/// what the title asks first; full width below 600). What it holds takes
-/// its surface for its page: in dark mode a calendar's days and a field's well sit
-/// on the raised surface, not on the darker page under the scrim.
-///
-/// Reads [CivicStyle]'s fill, edge, foreground, padding, textStyle (the
-/// question), corners (or shape) and shadows: its `style:`, then [CivicThemeData.dialogStyle]. The edge's
-/// width is the look's.
-///
-/// [showCivicDialog] opens one; its example builds a dialog with its
-/// actions.
+/// A dialog with a [title], [content] and [actions]. Open it with [showCivicDialog].
 class CivicDialog extends StatelessWidget {
   /// A dialog.
   const CivicDialog({
@@ -93,23 +74,21 @@ class CivicDialog extends StatelessWidget {
     this.style,
   });
 
-  /// The question.
+  /// The title, such as a question.
   final Widget title;
 
-  /// What else to know.
+  /// The content.
   final Widget? content;
 
-  /// Its buttons.
+  /// The buttons, the most important first.
   final List<Widget> actions;
 
-  /// Overrides for this dialog's look.
+  /// Its style, over [CivicThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconSize`.
   final CivicStyle? style;
 
-  /// The widest a dialog stands.
+  /// The greatest width.
   static const double maxWidth = 560;
 
   @override

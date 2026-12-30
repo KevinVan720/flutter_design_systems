@@ -4,53 +4,53 @@
 
 ## `StreamlineTextTheme`: `theme.textTheme.body`
 
-- `display`: Hero numbers and page names, in capitals.
-- `title`: Screen and dialog titles.
+- `display`: Large numbers and page titles, in capitals.
+- `title`: Titles of screens and dialogs.
 - `heading`: Section headings.
 - `body`: Running text.
-- `label`: Field labels, list rows, menu rows.
-- `small`: Help, captions and secondary text.
+- `label`: Field labels and the rows of lists and menus.
+- `small`: Help texts, captions and other secondary text.
 - `overline`: Small headings over a group, in capitals.
-- `legend`: The words on keys, in capitals.
-- `capitals`: Whether `legend`, `overline` and `display` words print in capitals.
+- `legend`: The labels of buttons, in capitals.
+- `capitals`: Whether `legend`, `overline` and `display` text is in capitals.
 
 ## `StreamlineColors`: `theme.colors.inkSoft`
 
 - `brightness`: Light or dark.
-- `page`: The page: enamel on pressed steel.
-- `enamel`: Cards, panels, bars and sheets.
-- `well`: The dark gap a part is set in, and the floor of slots and wells.
-- `slot`: Dark glass and slots cut in the enamel.
-- `dial`: The dial a field's words are printed on, behind its glass.
-- `ink`: Text.
+- `page`: The page.
+- `enamel`: The surface of cards, panels, bars and sheets.
+- `well`: The dark gap round a component in a recess.
+- `slot`: Slots cut into a surface, as a slider's track, and dark glass.
+- `dial`: The background of a field's text.
+- `ink`: The text.
 - `inkSoft`: Secondary text.
-- `engraved`: Legends engraved in chrome.
-- `accent`: The one colour for on and chosen: cherry in light mode, orange in dark mode.
-- `onAccent`: Text and glyphs on `accent`.
-- `neutral`: Custard catalin: ordinary keys and knobs.
-- `onNeutral`: Text and glyphs on `neutral`.
-- `stop`: The stop key of a destructive action: black bakelite.
-- `stopLegend`: The stop key's legend.
-- `error`: Error text and the error jewel.
-- `lamp`: The lamp behind a part that has the keyboard focus.
-- `lampCore`: The lamp's core, at the edge where its light is strongest: in light mode a deep amber, so that the lamp stands at 3:1 from the cream, chrome and catalin it lies on even in greyscale; in dark mode the lamp itself, bright on the dark.
-- `lit`: A legend lit from behind (the switch's I).
-- `highlight`: The lamp as chrome and gloss reflect it.
-- `scrim`: The room going dark behind a dialog or sheet.
-- `teal`: Teal enamel, for ornament and chart series.
-- `cream`: Cream enamel, for ornament and chart series.
-- `red`: Signal red, for ornament and chart series.
-- `chrome`: The metal of bezels, trims and chrome keys: its hue and its depth of colour, over chrome's own light and dark.
-- `isLight`: Whether this is the light palette's brightness.
-- `litAccent`: The accent lit from behind through glass, as the switch's I is: a slider's or meter's fill, a chart's chosen series in a `slot`.
+- `engraved`: Text and icons on chrome.
+- `accent`: What is on or chosen and the main button: red in light mode, orange in dark mode.
+- `onAccent`: Text and icons on `accent`.
+- `neutral`: Ordinary buttons and knobs.
+- `onNeutral`: Text and icons on `neutral`.
+- `stop`: A button that destroys something.
+- `stopLegend`: The label on `stop`.
+- `error`: Error text and the mark of an error.
+- `lamp`: The warm light round what has the keyboard focus.
+- `lampCore`: The strongest part of the focus light, at the edge of the component.
+- `lit`: A label lit from behind, as the I on a switch that is on.
+- `highlight`: What chrome and gloss reflect of the lamp.
+- `scrim`: What darkens the page behind a dialog or sheet.
+- `teal`: A teal for ornament and charts.
+- `cream`: A cream for ornament and charts.
+- `red`: A red for ornament and charts.
+- `chrome`: The hue of the chrome, as copper or brass; the light and dark in it stay.
+- `isLight`: Whether this is a light palette.
+- `litAccent`: The `accent` as it shines through glass: a slider's or meter's fill, or the chosen series of a chart in a `slot`.
 
 ## `StreamlineTone`: `StreamlineTone.success`
 
-- `neutral`: Nothing in particular: custard catalin, soft ink.
-- `info`: For information: blue glass.
-- `success`: Done, or well: jade glass.
-- `warning`: Needs a look: amber glass.
-- `danger`: Failed, or about to destroy something: red glass.
+- `neutral`: Nothing special, without a colour of its own.
+- `info`: For information, in blue.
+- `success`: Done or in order, in green.
+- `warning`: Needs attention, in amber.
+- `danger`: Failed, or about to destroy something, in red.
 
 ## `StreamlineIcons`: `StreamlineIcon(StreamlineIcons.add)`
 

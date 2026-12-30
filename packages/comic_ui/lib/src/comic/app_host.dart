@@ -10,22 +10,17 @@ import 'press.dart' show comicStateCurve;
 import 'raised.dart' show ComicAppToaster;
 import 'theme.dart';
 
-/// The app's host, mounted once around the navigator: Comic's theme in light and dark mode (the platform's, or
-/// [brightness]), [palette]'s print run, the page's background, the text defaults and the app's one toaster. A new
-/// appearance or palette moves: every colour of the page lerps to it. A snack bar or a toast raised anywhere under it
-/// (`showComicSnackBar`, `showComicToast`) stands in its toaster, above the navigator: it stays in sight when the app's
-/// place changes, and stands above the shell's tab bar, a page's footer and the keyboard.
+/// Sets up Comic inside an app: the theme, the background of the page and the
+/// place for toasts. [ComicApp] has one.
 ///
-/// Which theme: in light mode [light], or, when it is null, `ComicThemeData(palette: palette, density: density)`; in dark mode
-/// [dark], or the same in dark mode. A given [light] or [dark] is used whole: [palette] and [density] don't change it. The
-/// window's width plays no part in the choice; under any of them the type and the window class follow it
-/// ([ComicThemeData.width]), as every `ComicTheme.of` sets them.
+/// Put it in the `builder:` of a `MaterialApp`, a `CupertinoApp` or a
+/// [WidgetsApp].
 ///
 /// ```dart
 /// WidgetsApp(color: ComicThemeData.defaultPalette.swatches.first, pageRouteBuilder: <T>(settings, builder) => ComicPageRoute<T>(settings: settings, builder: builder), builder: (context, child) => ComicHost(palette: ComicThemeData.defaultPalette, child: child!), home: const Text('Home'))
 /// ```
 class ComicHost extends StatelessWidget {
-  /// Creates a [ComicHost].
+  /// Sets up Comic for [child].
   const ComicHost({
     super.key,
     this.palette,
@@ -36,25 +31,23 @@ class ComicHost extends StatelessWidget {
     required this.child,
   });
 
-  /// The palette both appearances are built from ([ComicThemeData.fromPalette]): [ComicThemeData.defaultPalette] or an
-  /// app's own; null, Comic's own (offset).
+  /// The colours for a theme that is null; Comic's own when null.
   final RawNamedPalette? palette;
 
-  /// The theme in light mode; null builds [palette]'s at [density].
+  /// The theme in light mode; when null, one with [palette] and [density].
   final ComicThemeData? light;
 
-  /// The theme in dark mode; null builds [palette]'s at [density].
+  /// The theme in dark mode; when null, one with [palette] and [density].
   final ComicThemeData? dark;
 
-  /// The requested light or dark appearance; null follows the platform.
+  /// Light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// How tight controls stand in the themes this host builds from [palette], one of [ComicDensity.standard] (the
-  /// look's own and the roomiest), [ComicDensity.comfortable] and [ComicDensity.compact]; null is standard. A given
-  /// [light] or [dark] keeps its own.
+  /// How high controls are in a theme that is null; [ComicDensity.standard]
+  /// when null.
   final ComicDensity? density;
 
-  /// Content placed inside this widget.
+  /// The app.
   final Widget child;
   @override
   Widget build(BuildContext context) {

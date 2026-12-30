@@ -11,31 +11,20 @@ import '../icon-button/icon_button.dart';
 import '../link/link.dart';
 import '../top-bar/top_bar.dart';
 
-/// Hosts Civic's toasts over [child], for [CivicToast.show]. `CivicHost`
-/// puts one over the app; an app that scopes Civic with [CivicTheme] alone
-/// puts one above its navigator, under the theme. F6 moves the focus to the newest toast; Escape
-/// dismisses it. Where the toasts are taller than the screen (a long
-/// toast at twice the text, or one leaving as the next comes), they scroll,
-/// the newest in sight at the foot, rather than run off it.
+/// Shows the messages of [CivicToast.show] over the app.
 ///
-/// Its toasts read [CivicStyle]'s fill (the band), edge (its hairline in
-/// dark mode), foreground (the text and the glyph) and textStyle: its
-/// `style:`, then [CivicThemeData.toastStyle]. Keep the text plain to read
-/// on the band.
-///
-/// In an app's `builder:` with no host, under its theme:
-/// `builder: (context, child) => CivicTheme(data: CivicThemeData.light(), child: CivicToaster(child: child!))`.
+/// [CivicHost] has one already. An app with only a [CivicTheme] needs one, inside the theme: `builder: (context, child)
+/// => CivicTheme(data: CivicThemeData.light(), child: CivicToaster(child: child!))`.
 class CivicToaster extends StatelessWidget {
-  /// A toaster over [child].
+  /// A place for messages over [child].
   const CivicToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
 
-  /// Overrides for its toasts' look.
+  /// The style of the messages, over [CivicThemeData.toastStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override
@@ -73,19 +62,16 @@ class CivicToaster extends StatelessWidget {
   }
 }
 
-/// A short word that something happened (Saved, Link copied), on the text colour
-/// band at the foot of the screen (in dark mode, where the band is as dark as
-/// the page, on the raised band inside a hairline that reads, as what floats
-/// stands), read out by a screen reader. Never the only place something
-/// important is said: a change that matters is on the page.
+/// A short message at the bottom of the screen that disappears by itself, such as "Saved".
+///
+/// Not everybody sees it in time, so show anything important on the page too.
 ///
 /// ```dart
 /// CivicToast.show(context, 'Your answers have been saved');
 /// ```
 abstract final class CivicToast {
-  /// Shows [message], replacing any still showing, for [duration]: null is
-  /// 6 seconds for a plain word, and 10 seconds for one with an action
-  /// ([actionLabel]), long enough to reach it.
+  /// Shows [message] for 6 seconds, or for 10 with a button ([actionLabel]). [duration] sets another time. A new
+  /// message replaces the last.
   static void show(
     BuildContext context,
     String message, {
@@ -152,7 +138,7 @@ class _CivicToastView extends StatelessWidget {
                   side: so.side,
                 )
               : civicGivesOutline(so) || so.side != null || so.shadows != null
-              ? ShapeDecoration(
+              ? RawShapeDecoration(
                   color: band,
                   shape: civicShape(
                     t,

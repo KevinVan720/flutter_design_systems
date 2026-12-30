@@ -19,33 +19,27 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// How a [LedgerComposer] sits.
+/// The form of a [LedgerComposer].
 enum LedgerComposerKind {
-  /// A message box in one round of the raised paper, 46 tall, growing to five
-  /// lines: attach at its start, the text, then send, voice or stop.
+  /// One line that grows to five, for a chat between people.
   messages,
 
-  /// A slip for a longer ask: the text on top (two lines to six), a toolbar
-  /// of the page's own chips under them and the send at the foot.
+  /// A larger box with a [LedgerComposer.toolbar], for a question to an
+  /// assistant.
   assistant,
 }
 
-/// The message input that docks at the foot of a conversation: a ringed round
-/// of the raised paper holding the field, [onAttachPressed] before it, and at
-/// its end the green send once there are text to send, [onVoicePressed] while
-/// there are none, and the text colour stop while [sending] runs ([onStopPressed] ends
-/// it). Enter on a computer's keyboard sends ([sendOnEnter]); the field
-/// grows with its text. Stand it as a `LedgerScreen(footer:)` or in a sheet's
-/// foot, where the band owns the space round it. [LedgerComposerKind.assistant]
-/// is the larger slip for an ask to an assistant, with a [toolbar] under the
-/// text. Says its [semanticLabel] (the hint by default), and each action its own
-/// name.
+/// A field to write a message, with buttons to attach a file, to send and to
+/// stop.
+///
+/// Put it into [LedgerScreen.footer]. [LedgerComposerKind.assistant] is the
+/// larger form for questions to an assistant.
 ///
 /// ```dart
 /// LedgerComposer(controller: reply, hintText: 'Write a reply', onAttachPressed: pick, onSubmitted: () => send(reply.text))
 /// ```
 class LedgerComposer extends StatefulWidget {
-  /// A message input that sends its text with [onSubmitted].
+  /// A composer that sends with [onSubmitted].
   const LedgerComposer({
     this.controller,
     this.hintText,
@@ -66,52 +60,52 @@ class LedgerComposer extends StatefulWidget {
     super.key,
   });
 
-  /// The text typed; null gives the composer one of its own.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// What stands in the field while it is empty.
-  /// Null says `LedgerLocalizations.composerHint` ("Write a message" in English).
+  /// Shown while it is empty; null takes [LedgerLocalizations.composerHint].
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// How the text could go on, written whole from its first letter; null for
+  /// none.
+  ///
+  /// It is shown in grey after the text. Tab takes it, Alt (Ctrl on Windows)
+  /// with the arrow key takes one word, and Escape hides it.
   final String? suggestion;
 
-  /// How the composer sits.
+  /// Its form.
   final LedgerComposerKind kind;
 
-  /// Sends the text; null leaves the send inert.
+  /// Called by the send button; null disables it.
   final VoidCallback? onSubmitted;
 
-  /// Whether Enter on a computer's keyboard sends, as in a messenger, and
-  /// Shift+Enter starts a line. False, for long texts: Enter starts a line.
-  /// Cmd or Ctrl+Enter sends either way, and a phone's own keyboard always
-  /// starts a line.
+  /// Whether Enter on a computer's keyboard sends the message; Shift and Enter
+  /// then starts a new line.
+  ///
+  /// If false, Enter starts a new line. Cmd or Ctrl with Enter always sends.
   final bool sendOnEnter;
 
-  /// Ends the send in flight (shown while [sending]).
+  /// Called by the stop button, which is there while [sending] is true.
   final VoidCallback? onStopPressed;
 
-  /// Opens the attachment picker; the glyph is left out without it.
+  /// Called by the attach button; null shows none.
   final VoidCallback? onAttachPressed;
 
-  /// Starts a spoken message; shown while the field is empty.
+  /// Called by the voice message button, which is there while the field is
+  /// empty; null shows none.
   final VoidCallback? onVoicePressed;
 
-  /// Whether a send is in flight: the stop shows in the send's place.
+  /// Whether a message is being sent or an answer is coming: a stop button
+  /// takes the place of the send button.
   final bool sending;
 
-  /// The assistant slip's chips under the text.
+  /// What is below the text with [LedgerComposerKind.assistant], such as chips.
   final List<Widget> toolbar;
 
-  /// What a screen reader says the send is.
-  /// Null says `LedgerLocalizations.send` ("Send" in English).
+  /// The name of the send button; null takes [LedgerLocalizations.send].
   final String? sendLabel;
 
-  /// Its name for a screen reader; null speaks the hint.
+  /// The name for a screen reader; null reads the hint.
   final String? semanticLabel;
 
   /// {@macro ledger.focusNode}
@@ -120,14 +114,9 @@ class LedgerComposer extends StatefulWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.textField`: the box's paper, rule, corners,
-  /// height and space, its text, and its rings' glyphs. Its rings keep
-  /// concentric with corners it gives, each the corner less its inset.
+  /// Its style, over [LedgerComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -474,9 +463,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
     );
   }
 
-  /// [child] on the raised paper in [corners]. While the text has the focus its
-  /// line is a field's rule, dark and as heavy as the two a field has then: it
-  /// grows inward, so nothing moves.
+  /// The background and the border of the composer.
   Widget _paper(LedgerStyleOf so, BorderRadiusGeometry corners, Widget child) {
     final t = context.ledgerTheme;
     return LedgerEase(
@@ -499,8 +486,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
     );
   }
 
-  /// The attach ring: the small icon button, or at [side] (the assistant's
-  /// toolbar, beside its chips) the composer's own ring.
+  /// The attach button.
   Widget _attach({
     double? side,
     BorderRadius? corners,
@@ -544,7 +530,7 @@ class _LedgerComposerState extends State<LedgerComposer> {
   static const double _toolGap = 6;
 }
 
-/// The end of the composer: send, voice or stop.
+/// The button at the end: send, voice message or stop.
 class _End extends StatelessWidget {
   const _End({
     required this.sending,
@@ -566,16 +552,16 @@ class _End extends StatelessWidget {
   final VoidCallback? onStop;
   final VoidCallback? onVoice;
 
-  /// The side its ring stands at; null, the small icon button's.
+  /// The size of the button; null takes that of a small icon button.
   final double? side;
 
-  /// Its ring's corners, concentric with the composer's; null keeps it round.
+  /// The corners of the button; null makes it round.
   final BorderRadius? corners;
 
-  /// Its glyph's size; null keeps the ring's own.
+  /// The size of the icon; null takes the button's own.
   final double? glyph;
 
-  /// Its touch target; null, the minimum's.
+  /// The size of the area that can be pressed; null takes the platform's.
   final Size? target;
 
   @override
@@ -632,9 +618,7 @@ class _End extends StatelessWidget {
   }
 }
 
-/// A round action of the composer: 36 across at standard and 4 off each
-/// density step, as the small icon button beside it is (or [side] across),
-/// a glyph in its middle; filled, or [ringed] in the rule as that button.
+/// A round button of the composer.
 class _Disc extends StatelessWidget {
   const _Disc({
     required this.icon,

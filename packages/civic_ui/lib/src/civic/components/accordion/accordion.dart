@@ -13,55 +13,33 @@ import '../../theme.dart';
 import '../../parts/glyph_slot.dart';
 import '../../parts/style_slots.dart';
 
-/// One section of a [CivicAccordion]: its [title] (a heading), a line of
-/// [summary] under it, and the [child] it shows when open.
+/// A section of a [CivicAccordion].
 @immutable
 class CivicAccordionSection {
-  /// A section titled [title] holding [child].
+  /// A section with [title] and [child].
   const CivicAccordionSection({
     required this.title,
     required this.child,
     this.summary,
   });
 
-  /// What the section is about, as a heading.
+  /// The title.
   final String title;
 
-  /// A line under the title saying what it holds, open or shut.
+  /// A line below the title that says what is in the section.
   final String? summary;
 
-  /// What it shows when open.
+  /// The content, shown while it is open.
   final Widget child;
 }
 
-/// Sections of one page a reader opens one at a time or all at once, as a
-/// public service's guidance does: "Show all sections" over them, each
-/// [sections]' heading a button (its title, its summary, then "Show" or
-/// "Hide" with a chevron) between rules, its content folding open beneath
-/// it on Civic's panel spring.
+/// Sections that open and close below their titles, with "Show all sections"
+/// above them.
 ///
-/// A pointer over a heading thickens the line under its "Show" and deepens
-/// its colour; a keyboard focus lays the whole heading on the yellow plate
-/// over the text colour bar. A screen reader hears each heading as a heading
-/// (at [headingLevel]) and a button with its state, shut or open; an open
-/// section's content follows its heading, with no region of its own, as on
-/// GOV.UK. A shut section's content is gone to the keys and to a screen
-/// reader.
+/// Use it for a long page of which most people need only one section.
 ///
-/// Each heading is a Tab stop. While one has the focus, Down and Up move to
-/// the next and the previous heading, round the ends, and Home and End to
-/// the first and the last (WAI-ARIA's accordion); "Show all sections" is not
-/// one of them.
-///
-/// Use it where readers come for one part of a long page; where most need
-/// all of it, set it out in sight.
-///
-/// Open sections are [expanded] with [onExpandedChanged] (by index), or
-/// the accordion's own from [initiallyExpanded].
-///
-/// Reads [CivicStyle]'s foreground (the "Show" words, by state) and
-/// textStyle (the titles): its `style:`, then
-/// [CivicThemeData.accordionStyle].
+/// The accordion keeps which sections are open; to keep them yourself, set
+/// [expanded] and [onExpandedChanged].
 ///
 /// ```dart
 /// CivicAccordion(
@@ -78,7 +56,7 @@ class CivicAccordionSection {
 /// )
 /// ```
 class CivicAccordion extends StatefulWidget {
-  /// Sections with "Show all sections" over them.
+  /// An accordion with [sections].
   const CivicAccordion({
     super.key,
     required this.sections,
@@ -99,50 +77,40 @@ class CivicAccordion extends StatefulWidget {
   /// The sections, in order.
   final List<CivicAccordionSection> sections;
 
-  /// The open sections' indexes; null: the accordion's own.
+  /// The indexes of the open sections; when null, the accordion keeps them
+  /// itself.
   final Set<int>? expanded;
 
-  /// Called with the open sections' indexes as a reader opens or shuts one
-  /// or all.
+  /// Called with the indexes of the open sections when one opens or closes.
   final ValueChanged<Set<int>>? onExpandedChanged;
 
-  /// The sections open at first when [expanded] is null.
+  /// The sections that are open at first, when [expanded] is null.
   final Set<int> initiallyExpanded;
 
-  /// The text over the sections while any is shut.
-  ///
-  /// Null says [CivicLocalizations.showAllSectionsLabel] ("Show all sections").
+  /// The label above the sections; [CivicLocalizations.showAllSectionsLabel]
+  /// when null.
   final String? showAllLabel;
 
-  /// The text over the sections while all are open.
-  ///
-  /// Null says [CivicLocalizations.hideAllSectionsLabel] ("Hide all sections").
+  /// The label above the sections while all are open;
+  /// [CivicLocalizations.hideAllSectionsLabel] when null.
   final String? hideAllLabel;
 
-  /// A shut section's words.
-  ///
-  /// Null says "Show" in English, ui_core's `collapsedIconTapHint` (Expand) in another language.
+  /// The label of a closed section's button; "Show" when null, or "Expand" in
+  /// the app's language.
   final String? showLabel;
 
-  /// An open section's words.
-  ///
-  /// Null says "Hide" in English, ui_core's `expandedIconTapHint` (Collapse) in another language.
+  /// The label of an open section's button; "Hide" when null, or "Collapse" in
+  /// the app's language.
   final String? hideLabel;
 
-  /// Each section heading's level to a screen reader, 1 to 6, where the
-  /// page's outline places it (GOV.UK's sections are `<h2>`s under the
-  /// page's title: 2). Null: a heading with no level.
+  /// The level of the titles as headings for a screen reader, from 1 to 6; null
+  /// gives them no level.
   final int? headingLevel;
 
-  /// Overrides for this accordion's look.
+  /// Its style, over [CivicThemeData.accordionStyle].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: its sections stand
-  /// between rules, with no outline.
-  ///
-  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`: the size slots size the
-  /// show-all line and each section's heading, whose targets stay at least
-  /// the base.
+  /// Uses only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `tapTargetSize` and `motion`.
   final CivicStyle? style;
 
   @override
@@ -258,8 +226,7 @@ class _CivicAccordionState extends State<CivicAccordion> {
   }
 }
 
-/// "Show all sections": a pressable line of words with its chevron, a
-/// link's look.
+/// "Show all sections" with its icon.
 class _ShowWords extends StatelessWidget {
   const _ShowWords({
     required this.words,
@@ -300,8 +267,7 @@ class _ShowWords extends StatelessWidget {
   }
 }
 
-/// A section: its heading as a button, its content folding under it, on
-/// ui_core's disclosure as the accordion's section [index].
+/// A section with its title and content.
 class _Section extends StatelessWidget {
   const _Section({
     required this.index,
@@ -415,8 +381,7 @@ class _Section extends StatelessWidget {
   }
 }
 
-/// The yellow plate over the text colour bar behind a focused heading, on its
-/// spring.
+/// The background of a title with the focus.
 class _Focusable extends StatelessWidget {
   const _Focusable({required this.states, required this.child});
 
@@ -451,8 +416,7 @@ class _Focusable extends StatelessWidget {
   }
 }
 
-/// Words in [rest]'s colour that turn to the focus's text colour on a focus: on
-/// the yellow plate words are always text colour, in light and dark mode.
+/// A text that changes its colour with the focus.
 class _Ink extends StatelessWidget {
   const _Ink({required this.states, required this.rest, required this.builder});
 
@@ -473,8 +437,7 @@ class _Ink extends StatelessWidget {
   }
 }
 
-/// "Show" or "Hide" with its chevron: underlined in the action colour, the
-/// line thickening under a pointer, the chevron turning as it opens.
+/// "Show" or "Hide" with its icon.
 class _Toggle extends StatelessWidget {
   const _Toggle({
     required this.words,

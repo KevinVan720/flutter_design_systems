@@ -18,19 +18,19 @@ A split button joins an action with a menu of its variants.
 - `required List<CivicSplitAction> actions`: The other actions, in the menu beside it.
 - `String? menuLabel`: Names the button that opens the menu.
 - `bool? expand`: Controls whether it fills its row.
-- `MenuController? controller`: Opens and closes the menu from outside; null: its own.
+- `MenuController? controller`: Opens and closes the menu; null creates one.
 
-`CivicSplitButton.secondary(…)`: An action beside the page's one, with `actions` in its menu.
+`CivicSplitButton.secondary(…)`: Another action.
 
 ## Its pieces
 
 `CivicSplitAction(label, …)`
 
-- `String label`: What it does, in words.
-- `required VoidCallback? onPressed`: Runs it, once the menu has closed; null disables it.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? icon`: A glyph before `label`.
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the error colour.
+- `String label`: The label.
+- `required VoidCallback? onPressed`: Called when it is picked, after the menu has closed; null disables it.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
 
 ## Choose how to save
 

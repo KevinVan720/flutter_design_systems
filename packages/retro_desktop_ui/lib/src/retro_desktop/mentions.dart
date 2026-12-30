@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// People and commands that are chosen while typing.
 library;
 
 import 'dart:math' as math;
@@ -19,22 +18,17 @@ import 'tokens.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Shows a list to choose from while somebody types in the text field in
+/// [child], such as people after "@".
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
-/// it for this word. What is chosen is one piece of the text, framed in its colour:
-/// one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces,
-/// with their places in the text.
+/// Give the field a [RawMentionsController]: its `mentions` are the chosen
+/// ones, with their places in the text. Each is deleted as a whole.
 ///
 /// ```dart
 /// RetroDesktopMentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: RetroDesktopTextField(labelText: 'Comment', controller: comment))
 /// ```
 class RetroDesktopMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// A list for the field in [child].
   const RetroDesktopMentions({
     super.key,
     required this.triggers,
@@ -43,23 +37,17 @@ class RetroDesktopMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs that open a list, and what each offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's colour; null: the highlight's.
+  /// Returns the colour of a chosen one; null takes the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// What holds the text field.
   final Widget child;
 
-  /// Its list's style, over [RetroDesktopThemeData.mentionsTheme] and
+  /// The style of its list, over [RetroDesktopThemeData.mentionsTheme] and
   /// [RetroDesktopThemeData.menuTheme].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   // The list's width at the reader's normal text size.

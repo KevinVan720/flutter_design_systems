@@ -18,28 +18,27 @@ import '../theme.dart';
 import 'host.dart';
 import 'pressable/pressable.dart';
 
-/// What a snack bar says it is, Fluent's toast `intent`: each wears its
-/// status glyph in its text colour.
+/// What a toast is about, shown by its icon.
 enum Fluent2ToastIntent {
-  /// It worked.
+  /// Something worked.
   success,
 
-  /// Something to know.
+  /// News.
   info,
 
-  /// Something to watch.
+  /// A warning.
   warning,
 
-  /// It failed.
+  /// Something failed.
   error,
 }
 
-/// A handle on a raised snack bar: take it down, or wait for it to leave.
+/// A toast on the screen, returned by [showFluent2Toast].
 abstract interface class Fluent2Raised {
-  /// Takes it down, shown or waiting.
+  /// Removes the toast, also when it is still waiting.
   void dismiss();
 
-  /// Completes when it has left.
+  /// Completes when the toast is gone.
   Future<void> get closed;
 }
 
@@ -72,13 +71,10 @@ class _Overlaid implements Fluent2Raised {
 
 _Overlaid? _up;
 
-/// Raises a short notice over the page, Fluent 2's Toast. Under a
-/// [Fluent2Toaster] it queues there, after any already showing; with no
-/// toaster it stands alone: a new one replaces the one still up, 16 over the
-/// tab bar on a phone, from gutter to gutter, and at the window's bottom end on
-/// a tablet and the desktop, as wide as its words and its action need, at most
-/// 292. It stays for [duration] (four seconds, ten with its one inline action)
-/// and a tap on the action takes it down.
+/// Shows a short message at the bottom for 4 seconds, or for 10 with a button ([actionLabel]). [duration] sets another
+/// time.
+///
+/// With a [Fluent2Toaster] in the app several toasts can show at once. Without one, a new toast replaces the last.
 ///
 /// ```dart
 /// showFluent2Toast(context, 'File moved to Archive', actionLabel: 'Undo', onAction: undo)
@@ -210,7 +206,7 @@ Fluent2Raised showFluent2Toast(
 bool _spans(BuildContext context) =>
     MediaQuery.sizeOf(context).width < Fluent2Layout.medium;
 
-/// A standalone toast in its overlay: [onGone] once it leaves the tree.
+/// Calls [onGone] when the toast is removed.
 class _Standing extends StatefulWidget {
   const _Standing({required this.onGone, required this.child});
 
@@ -232,23 +228,20 @@ class _StandingState extends State<_Standing> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Where snack bars queue, over the whole app: up to [maxVisible] at its
-/// foot, the newest nearest; the pointer resting on one, or the focus in
-/// it, holds its time, and F6 reaches them from anywhere. Put it once
-/// around the app, inside the theme; [showFluent2Toast] finds it from
-/// anywhere below.
+/// Shows several toasts at once and lets the others wait. Put it once around the app, inside the theme;
+/// [showFluent2Toast] then uses it.
 ///
 /// ```dart
 /// MaterialApp(home: home, builder: (context, child) => Fluent2Theme(data: theme, child: Fluent2Toaster(child: child!)))
 /// ```
 class Fluent2Toaster extends StatelessWidget {
-  /// A queue of snack bars over [child].
+  /// A place for toasts over [child].
   const Fluent2Toaster({super.key, required this.child, this.maxVisible = 3});
 
   /// The app.
   final Widget child;
 
-  /// How many show at once; the rest wait their turn.
+  /// How many toasts show at once.
   final int maxVisible;
 
   @override
@@ -302,18 +295,13 @@ class Fluent2Toaster extends StatelessWidget {
   }
 }
 
-/// A snack bar's typeface, drawn in place: the [tone]'s glyph (16) in its text colour,
-/// the [title] in body1Strong over the [message] in body1 (the message
-/// alone in body1Strong), the one action's link ([actionLabel]) at the end,
-/// on the surface card in `shadow8`, its corners 4, 12 round its parts. A
-/// page notifies through [showFluent2Toast], never by standing this in
-/// its body.
+/// Only the surface of a toast, drawn in place. To show one, call [showFluent2Toast].
 ///
 /// ```dart
 /// Fluent2Toast(Text('File moved to Archive'), actionLabel: Text('Undo'), onAction: undo)
 /// ```
 class Fluent2Toast extends StatelessWidget {
-  /// A snack bar saying [message].
+  /// A toast with [message].
   const Fluent2Toast(
     this.message, {
     this.style,
@@ -324,26 +312,25 @@ class Fluent2Toast extends StatelessWidget {
     this.onAction,
   });
 
-  /// This toast's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.toastTheme]): the slots its doc names.
+  /// Its style, over [Fluent2ThemeData.toastTheme].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
-  /// What it says.
+  /// The text.
   final Widget message;
 
-  /// A line over [message], when it has one.
+  /// A title above the text.
   final Widget? title;
 
-  /// What it says it is.
+  /// What it is about: success, news, a warning or an error.
   final Fluent2ToastIntent tone;
 
-  /// The one inline action's words.
+  /// The label of the button; null shows none.
   final Widget? actionLabel;
 
-  /// What the action does.
+  /// Called when the button is pressed; null disables it.
   final VoidCallback? onAction;
 
   @override

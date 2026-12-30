@@ -16,7 +16,7 @@ A switch turns one setting on or off, at once.
 - `required bool value`: Whether reminders are on.
 - `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
 - `String? labelText`: Names the setting in both states.
-- `String? helperText`: What it does, under the name.
+- `String? helperText`: The help text under the label.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

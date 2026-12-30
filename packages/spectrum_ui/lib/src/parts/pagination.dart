@@ -11,11 +11,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The pages of a long list, with an arrow at each end: the open one is
-/// filled.
+/// Buttons for the pages of a long list, and for the previous and the next one.
 ///
-/// Where the row has no room it leaves out pages, the ones far from the open
-/// one first.
+/// Without space for all pages it leaves some out.
 ///
 /// ```dart
 /// SpectrumPagination(
@@ -27,7 +25,7 @@ import 'common.dart';
 ///
 /// {@category Navigation}
 class SpectrumPagination extends StatelessWidget {
-  /// [pageCount] pages with [page] open.
+  /// Buttons for [pageCount] pages.
   const SpectrumPagination({
     super.key,
     required this.page,
@@ -37,20 +35,21 @@ class SpectrumPagination extends StatelessWidget {
     this.style,
   });
 
-  /// The open page; the first is 0.
+  /// The current page; the first is 0.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// Called with the page to open; null turns the row off.
+  /// Called with the page to open; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.paginationStyle]: the faces and
-  /// the figures.
+  /// Its style, over [SpectrumThemeData.paginationStyle].
+  ///
+  /// Doesn't use `iconSize`, `padding`, `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   // As between Spectrum's own buttons in a row: the ring round one keeps off the
@@ -234,7 +233,7 @@ List<RawPageItem> _openOnly(int page, int count) => [
   if (count > 0) RawPageItem.page(page),
 ];
 
-/// Which of a few pages is open, as a row of dots: the open one is longer.
+/// Dots that show which of a few pages is the current one.
 ///
 /// ```dart
 /// SpectrumPageDots(
@@ -246,7 +245,7 @@ List<RawPageItem> _openOnly(int page, int count) => [
 ///
 /// {@category Navigation}
 class SpectrumPageDots extends StatelessWidget {
-  /// [pageCount] dots with that of [page] longer.
+  /// Dots for [pageCount] pages.
   const SpectrumPageDots({
     super.key,
     required this.pageCount,
@@ -256,20 +255,24 @@ class SpectrumPageDots extends StatelessWidget {
     this.style,
   });
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// The open page; the first is 0.
+  /// The current page; the first is 0.
   final int page;
 
-  /// Called with the page of a dot that is pressed; null: they only show.
+  /// Called with the page of the pressed dot; when null, the dots only show the
+  /// page.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader says for a dot, given its page and how many there
-  /// are.
+  /// The name of a dot for a screen reader; such as "Page 2 of 5" in the app's
+  /// language when null.
   final String Function(int index, int count)? pageLabel;
 
-  /// Its look over [SpectrumThemeData.pageDotsStyle]: the dots' face.
+  /// Its style, over [SpectrumThemeData.pageDotsStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius`,
+  /// `shadows` and `mouseCursor`.
   final SpectrumStyle? style;
 
   static const double _size = 8;

@@ -14,25 +14,16 @@ import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 import '../../parts/subtle.dart';
 
-/// Fluent 2's SpinButton: a number in a field 32 tall (24 small), 10 in
-/// at its start, and at its end the two 24 wide steppers stacked, the
-/// up and down chevrons (16) in the third text colour on a subtle fill under the
-/// pointer; each moves [value] to the next multiple of [step] within [min]
-/// and [max] (the one at a bound is disabled), repeating while held, as do
-/// the up and down arrow keys (Page Up and Down by ten steps); figures typed
-/// in the reader's digits are taken on Enter (the field keeps the focus) or
-/// when the field lets go of it, and text that is no number puts the last
-/// value back. [format] says the value in the field while it rests (the
-/// number at [step]'s precision by default); editing, it shows the number.
-/// [onChanged] gets each value; null draws it disabled. Read as an
-/// adjustable field named [semanticLabel]. It is ui_core's `RawNumberField` in
-/// Fluent's field and steppers.
+/// A field for a number, with buttons to raise and lower it.
+///
+/// A typed number counts when the user presses Enter or leaves the field; other
+/// text is replaced by the last number.
 ///
 /// ```dart
 /// Fluent2SpinButton(semanticLabel: 'Seats', value: seats, min: 1, max: 50, onChanged: (v) => setState(() => seats = v.toInt()))
 /// ```
 class Fluent2SpinButton extends StatefulWidget {
-  /// A spin button: a number field with its step buttons.
+  /// A number field with [value]. It doesn't allow [Fluent2InputSize.large].
   const Fluent2SpinButton({
     required this.value,
     required this.onChanged,
@@ -54,38 +45,36 @@ class Fluent2SpinButton extends StatefulWidget {
          "Fluent's SpinButton is small or medium",
        );
 
-  /// This field's own look, slot by slot, over the text field theme
-  /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
-  /// names.
+  /// Its style, over [Fluent2ThemeData.textFieldTheme].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
-  /// The number shown.
+  /// The number.
   final num value;
 
-  /// Called with the new number when the user types or steps it; null puts it
-  /// out of use.
+  /// Called with the new number; null disables the field.
   final ValueChanged<num>? onChanged;
 
-  /// The spoken name; null takes the enclosing field's label.
+  /// The name for a screen reader; when null, the label of the form field
+  /// around it.
   final String? semanticLabel;
 
-  /// The least number; null sets no bound.
+  /// The lowest number; no limit when null.
   final num? min;
 
-  /// The greatest number; null sets no bound.
+  /// The highest number; no limit when null.
   final num? max;
 
-  /// How far a step button moves the number.
+  /// How much one press of a button changes the number.
   final num step;
 
-  /// The text the field shows for a value.
+  /// Writes the number as text, such as "3 days", while the field doesn't have
+  /// the focus.
   final String Function(num value)? format;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2InputSize size;
 
   /// {@macro fluent2.appearance}
@@ -94,9 +83,8 @@ class Fluent2SpinButton extends StatefulWidget {
   /// {@macro fluent2.invalid}
   final bool invalid;
 
-  /// The field's width at the default text size, growing with the reader's
-  /// text size so its value is never cut; `double.infinity` takes the
-  /// parent's.
+  /// The width at normal text size; it grows with the text. `double.infinity`
+  /// fills the parent, up to 320 from a window width of 600.
   final double width;
 
   /// {@macro fluent2.focusNode}
@@ -335,8 +323,7 @@ class _Fluent2SpinButtonState extends State<Fluent2SpinButton> {
   }
 }
 
-/// A stepper's surface in the states ui_core's step button reports (it is no
-/// tab stop and no node: the field itself steps).
+/// A button that raises or lowers the number.
 class _Stepper extends StatelessWidget {
   const _Stepper({
     required this.up,
@@ -351,7 +338,7 @@ class _Stepper extends StatelessWidget {
   final Fluent2InputAppearance appearance;
   final Set<WidgetState> states;
 
-  /// The chevron's size: 16, else the field style's `iconSize`.
+  /// The icon's size.
   final double glyph;
 
   @override

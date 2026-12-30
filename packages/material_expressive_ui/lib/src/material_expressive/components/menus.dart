@@ -59,11 +59,8 @@ sealed class ExpressiveMenuEntry {
 
   /// Stateful visual overrides for this menu row.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`. Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 }
 
@@ -302,14 +299,6 @@ class ExpressiveMenuSurface extends StatelessWidget {
   });
 
   /// Stateful visual overrides for the menu.
-  ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The groups, top to bottom.
@@ -2772,14 +2761,6 @@ class ExpressiveMenu extends StatefulWidget {
        );
 
   /// Stateful visual overrides for the menu.
-  ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The menu's groups.
@@ -3346,12 +3327,6 @@ class ExpressivePopoverSurface extends StatelessWidget {
   });
 
   /// Stateful visual overrides before the popover theme.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The content.
@@ -3426,12 +3401,6 @@ class ExpressivePopover extends StatefulWidget {
        );
 
   /// Stateful visual overrides for the popover.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Builds the popover's content.
@@ -3881,13 +3850,7 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
   /// Stateful visual overrides before the multi-select theme: the field's
   /// side, background, foreground and outline, state by state.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// What can be chosen (with [search], what names the chosen values).
@@ -3905,7 +3868,7 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
   /// The focus node of the field's text; null makes and disposes its own.
   final FocusNode? focusNode;
 
-  /// Whether the field takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What is chosen, in order.
@@ -3917,7 +3880,7 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
   /// What the field is called to assistive technology.
   final String? labelText;
 
-  /// Shown in the field while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// At most this many values.
@@ -3982,13 +3945,19 @@ class ExpressiveMultiSelect<T extends Object> extends StatefulWidget {
 class _ExpressiveMultiSelectState<T extends Object>
     extends State<ExpressiveMultiSelect<T>> {
   /// The visible chip's height ([chipHeight]); the field's inset round the
-  /// chips' containers ([inset]), as Compose's 48dp entry line leaves it; the
+  /// chips' containers ([inset]), which makes a field with one line of them as
+  /// high as a text field, and at its sides while it has none ([side]); the
   /// height of a line of tags ([tagLine]: their touch target round the container,
   /// the entry's line as tall); and the frame's padding above and below
   /// ([vertical]) that leaves the containers [inset] from the outline there too.
-  ({double chipHeight, double inset, double tagLine, double vertical}) _chip(
-    BuildContext context,
-  ) {
+  ({
+    double chipHeight,
+    double inset,
+    double side,
+    double tagLine,
+    double vertical,
+  })
+  _chip(BuildContext context) {
     final t = context.expressiveTheme;
     final states = <WidgetState>{
       if (widget.onChanged == null) WidgetState.disabled,
@@ -4028,7 +3997,12 @@ class _ExpressiveMultiSelectState<T extends Object>
       ExpressiveHostBehavior.minimumInteractiveComponentSize,
       lineHeight(t.type.bodyLarge),
     );
-    final inset = padding + math.max(0.0, (row - chipHeight) / 2);
+    final side = padding + math.max(0.0, (row - chipHeight) / 2);
+    // One line of tags in a field as high as a text field.
+    final inset = math.max(
+      padding / 2,
+      (expressiveFieldHeight(context) - chipHeight) / 2,
+    );
     final tagLine = math.max(
       chipHeight,
       ExpressiveMinimumInteractiveSize.minimumSizeAt(context).height,
@@ -4037,6 +4011,7 @@ class _ExpressiveMultiSelectState<T extends Object>
     final line = math.max(tagLine, lineHeight(t.type.bodyLarge));
     return (
       chipHeight: chipHeight,
+      side: side,
       inset: inset,
       tagLine: tagLine,
       vertical: math.max(0.0, inset - (line - chipHeight) / 2),
@@ -4107,7 +4082,7 @@ class _ExpressiveMultiSelectState<T extends Object>
     final t = context.expressiveTheme;
     final onChanged = widget.onChanged;
     final enabled = onChanged != null;
-    final (:chipHeight, :inset, :tagLine, :vertical) = _chip(context);
+    final (:chipHeight, :inset, :side, :tagLine, :vertical) = _chip(context);
     final shape = ExpressiveCornerBorder.all(
       ExpressiveCornerSize.dp(
         t.shapes.of(ExpressiveInputChipTokens.containerShape).topStart.dp +
@@ -4209,7 +4184,7 @@ class _ExpressiveMultiSelectState<T extends Object>
         // above and below, the frame's padding is what their lines leave.
         layoutBuilder: (context, tags, field) => Padding(
           padding: EdgeInsetsDirectional.symmetric(
-            horizontal: inset,
+            horizontal: tags.isEmpty ? side : inset,
             vertical: vertical,
           ),
           child: RawChipGroup(
@@ -4347,9 +4322,8 @@ class ExpressiveMenuBar extends StatelessWidget {
   /// colour (textStyle, foregroundColor) and an open title's background
   /// (backgroundColor in the selected state).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconSize`,
-  /// `borderRadius`, `maximumSize`, `fixedSize`, `elevation` and `shadows`.
+  /// Doesn't use `overlayColor`, `iconColor`, `alignment`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override

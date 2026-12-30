@@ -4,83 +4,83 @@
 
 ## `StudioTextTheme`: `theme.textTheme.body`
 
-- `display`: The one big thing on a screen: a large figure, an Overview's line.
-- `headline`: A page's object: an episode's title.
-- `title`: A bar's or a dialog's title, a row's title.
-- `body`: What people read.
-- `label`: A control's text, sentence case.
-- `secondary`: Supporting lines.
-- `legend`: An engraved panel legend: small capitals with tracking in scripts that have capitals (`StudioLegend` sets it).
-- `readout`: Figures in a readout window: tabular, glowing.
-- `caption`: A short note under a field, a timestamp.
+- `display`: The largest text, as one number on a page.
+- `headline`: The heading of a page.
+- `title`: The title of a bar, a dialog or a row.
+- `body`: Text to read.
+- `label`: The text of a control.
+- `secondary`: Secondary text.
+- `legend`: A small label on the metal, in spaced capitals where the language has them (`StudioLegend` does that).
+- `readout`: The numbers of a readout, all of the same width.
+- `caption`: A short note below a field, or a time.
 
 ## `StudioColors`: `theme.colors.legendMuted`
 
-- `brightness`: Light mode (a bright room) or dark mode (low light).
-- `chassis`: The frame round the panels: the page behind everything.
-- `chassisLow`: The chassis's lower tone (its gradient falls to it).
-- `panel`: A panel module's metal, lit from the top.
-- `panelLow`: The panel's lower tone.
-- `bar`: The faceplate of the top bar and the bottom bar.
-- `barLow`: The bar's lower tone.
-- `legend`: Text printed on the metal.
-- `legendMuted`: Secondary print on the metal, readable on every metal it is printed on: the chassis, a panel and a bar, at their tops and their lower tones.
-- `groove`: A machined groove's dark line.
-- `edgeLight`: The light catching a top edge (and a groove's lower lip).
-- `display`: A glass display's surface at its top.
-- `displayLow`: The display's lower tone.
+- `brightness`: Whether these are the colours of light or dark mode.
+- `chassis`: The background of a page, round the panels.
+- `chassisLow`: The background at the bottom, as it has a gradient.
+- `panel`: A panel.
+- `panelLow`: A panel at the bottom.
+- `bar`: The bars at the top and the bottom of a page.
+- `barLow`: A bar at the bottom.
+- `legend`: Text on the metal.
+- `legendMuted`: Secondary text on the metal: the background, a panel or a bar.
+- `groove`: The dark line of a groove.
+- `edgeLight`: The light on a top edge, and on the lower edge of a groove.
+- `display`: A display.
+- `displayLow`: A display at the bottom.
 - `onDisplay`: Text on a display.
-- `onDisplayMuted`: Supporting text on a display, readable on its glass and on the metal round it (a row laid on a panel or on the chassis).
-- `displayLine`: A rule between rows on a display.
-- `readout`: A readout window's glass: in dark mode dark, in light mode pale and lit from behind by the indicator.
-- `readoutLow`: The readout's lower tone.
-- `key`: A key's cap at its top.
-- `keyLow`: The key's lower tone.
-- `onKey`: A key's legend.
-- `disabled`: A legend that cannot be pressed.
-- `slot`: The dark slot a toggle's or a fader's cap rides in.
-- `cap`: A toggle's or a fader's metal cap at its top.
-- `capLow`: The cap's lower tone.
-- `indicator`: The indicator light: a lit lamp, a backlit key, a glowing readout.
-- `onIndicator`: Text on a lit key's cap.
-- `litLegend`: A lit legend on the metal, a display or a key: `indicator` in dark mode, a deeper amber in light mode, readable on each.
-- `lampOff`: A lamp that is off: a dark dimple.
-- `danger`: A live recording, a failure, a destructive key's light.
+- `onDisplayMuted`: Secondary text on a display, or on the metal round it.
+- `displayLine`: The line between rows on a display.
+- `readout`: The glass of a readout: dark in dark mode, pale and lit from behind in light mode.
+- `readoutLow`: The glass of a readout at the bottom.
+- `key`: A button.
+- `keyLow`: A button at the bottom.
+- `onKey`: The text and icons on a button.
+- `disabled`: Text on something that is disabled.
+- `slot`: The dark slot of a switch or a slider.
+- `cap`: The knob of a switch or a slider.
+- `capLow`: The knob of a switch or a slider at the bottom.
+- `indicator`: The accent, for a light that is on, a lit button and a glowing number.
+- `onIndicator`: Text on `indicator`.
+- `litLegend`: Text in the accent colour on the metal, a display or a button.
+- `lampOff`: A light that is off.
+- `danger`: A running recording, an error or the light of a button that destroys something.
 - `onDanger`: Text on `danger`.
-- `dangerLegend`: A destructive legend on the metal or a display, readable on each.
-- `focusRing`: The keyboard focus ring, standing out from the metal and the keys.
-- `shadow`: Every cast and inner shadow.
-- `glow`: The glow round a lit lamp or a backlit legend.
-- `lampEdge`: An unlit lamp's edge: the bezel round its dark glass, an unlit star's outline.
-- `keyDangerLegend`: A destructive plain key's legend: the colour given, else `dangerLegend`.
-- `lightInDark`: The light where it shows through the dark: in a switch's or a fader's slot, in the graphite main key's lamp and legend.
-- `litKey`: The main key's cap: graphite in light and dark mode, so its legend can be lit. (Amber means on: the main key is not filled with it; its legend and its lamp are lit.)
-- `litKeyLow`: The main key's lower tone.
-- `onLitKey`: The main key's lit legend: the colour given, else the indicator a little whiter.
-- `onLitKeyDanger`: A destructive main key's lit legend: red light, readable on `litKey`.
-- `onLitKeyOff`: The main key's legend with no power: unlit, still readable.
-- `litReadout`: Whether the readout windows are pale glass lit from behind (in light mode) rather than dark glass (in dark mode), read off `readout` itself.
-- `onReadout`: Text on a readout window's glass: warm white on the dark glass; on the lit glass a near-black in the glass's own hue (warm on the look's amber pane).
-- `onReadoutMuted`: Supporting text on a readout window's glass (a drum's figures round the chosen one): the colour given, else the look's muted text colour in the glass's hue.
-- `readoutLit`: A readout's lit figures and segments: the colour given, else `indicator` glowing on the dark glass, on the lit glass the indicator half-way to the pane's colour (as a backlit LCD's figures are dark), under a white light the pane's own near-black (`onReadout`).
-- `readoutDim`: A dimmer light on a readout (a third trace): the colour given, else `readoutLit` a little under half-way to the glass.
-- `scrim`: The dimming over a page under a dialog or a sheet.
+- `dangerLegend`: Text in the danger colour on the metal or on a display.
+- `focusRing`: The light of the keyboard focus.
+- `shadow`: All shadows.
+- `glow`: The glow round a light or a lit text.
+- `lampEdge`: The edge of a light that is off, and of an empty star.
+- `keyDangerLegend`: The text of a button that destroys something; `dangerLegend` when not given.
+- `lightInDark`: The accent on a dark surface, as in the slot of a switch or on `litKey`.
+- `litKey`: The surface of the main button, dark grey in light and dark mode.
+- `litKeyLow`: The main button at the bottom.
+- `onLitKey`: The text of the main button; when not given, `indicator` a little lighter.
+- `onLitKeyDanger`: The text of a main button that destroys something.
+- `onLitKeyOff`: The text of the main button when it is disabled.
+- `litReadout`: Whether the readouts are pale and lit from behind, as in light mode.
+- `onReadout`: Text on a readout.
+- `onReadoutMuted`: Secondary text on a readout, as the values beside the chosen one of a wheel.
+- `readoutLit`: The lit numbers of a readout.
+- `readoutDim`: A fainter colour on a readout, as for a third line of a chart.
+- `scrim`: The colour over a page behind a dialog or a sheet.
 
 ## `StudioSpacing`: `StudioSpacing.regular`
 
-- `grid`: The grid every gap, inset and offset stands on.
-- `hair`: Half the grid, only inside one small part: a meter's segments from their window, a bank key's glyph from its legend, a subtitle from its title, the rows of the side panel, half the gap between a bank's keys.
-- `tight`: Inside a control: a lamp and its text, an icon and its text.
-- `small`: Between a label and its field, between the lines of one item.
-- `medium`: Between keys in a row; the page margin on a phone.
-- `regular`: A panel's and a row's inset.
-- `large`: Between groups; the page margin on a tablet.
-- `extraLarge`: Between sections; the page margin on a desktop.
-- `huge`: Above a page's first heading on a wide screen.
-- `pageMargin(width)`: The page margin for a window `width` wide: 12 on a phone (panels sit in the chassis as modules in a rack), 24 on a tablet, 32 on a desktop.
+- `grid`: The step that all spaces are a multiple of.
+- `hair`: Half a step, for use inside a small component only, as between a title and its subtitle.
+- `tight`: Between a light or an icon and its text.
+- `small`: Between a label and its field, or between the lines of an item.
+- `medium`: Between the buttons of a row, and the margin of a page on a phone.
+- `regular`: The padding of a panel and of a row.
+- `large`: Between groups, and the margin of a page on a tablet.
+- `extraLarge`: Between sections, and the margin of a page on a desktop.
+- `huge`: Above the first heading of a page in a wide window.
+- `pageMargin(width)`: The margin of a page in a window of `width`: 12 on a phone, 24 on a tablet and 32 on a desktop.
 
 ## `StudioTagTone`: `StudioTagTone.lit`
 
-- `plain`: Unlit: neutral text on the display's glass.
-- `lit`: Its lamp lit: something live (new, on space).
-- `danger`: Its lamp red: something wrong.
+- `plain`: Nothing special, without a light.
+- `lit`: Something active or new, with its light on.
+- `danger`: Something wrong, with a red light.

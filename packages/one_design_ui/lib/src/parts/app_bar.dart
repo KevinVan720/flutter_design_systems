@@ -462,17 +462,7 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
     );
   }
 
-  Widget _name(Widget name) => ValueListenableBuilder(
-    valueListenable: _gone,
-    builder: (context, gone, name) {
-      final (:shows, :up) = _small(gone);
-      return Opacity(
-        opacity: shows,
-        child: Transform.translate(offset: Offset(0, -up), child: name),
-      );
-    },
-    child: name,
-  );
+  Widget _name(Widget name) => _SmallName(gone: _gone, at: _small, child: name);
 
   @override
   Widget build(BuildContext context) {
@@ -503,17 +493,21 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
       stretch: OneStretch.maybeOf(context),
       onLaid: _laid,
       large: large ? _large(context) : null,
-      bar: _Bar(
-        bar: OneAppBar(
-          title: widget.title,
-          leading: widget.leading,
-          actions: widget.actions,
-          automaticallyImplyLeading: widget.automaticallyImplyLeading,
-          maxWidth: widget.maxWidth,
-          style: widget.style,
+      // In a layer of its own: the page scrolls under it, and a button pressed
+      // on it leaves the page as it was painted.
+      bar: RepaintBoundary(
+        child: _Bar(
+          bar: OneAppBar(
+            title: widget.title,
+            leading: widget.leading,
+            actions: widget.actions,
+            automaticallyImplyLeading: widget.automaticallyImplyLeading,
+            maxWidth: widget.maxWidth,
+            style: widget.style,
+          ),
+          isOver: _isOver,
+          title: _name,
         ),
-        isOver: _isOver,
-        title: _name,
       ),
     );
     return OneTabRun(child: top);
@@ -564,6 +558,56 @@ class _OneSliverAppBarState extends State<OneSliverAppBar> {
           ),
         ),
       ),
+    );
+  }
+}
+
+// The small name, [at] says how, for as far as the page has [gone]. It is built
+// again only as it moves: the bar is laid out with it then, and painted.
+class _SmallName extends StatefulWidget {
+  const _SmallName({required this.gone, required this.at, required this.child});
+
+  final ValueListenable<double> gone;
+  final ({double shows, double up}) Function(double gone) at;
+  final Widget child;
+
+  @override
+  State<_SmallName> createState() => _SmallNameState();
+}
+
+class _SmallNameState extends State<_SmallName> {
+  ({double shows, double up})? _now;
+
+  void _moved() {
+    if (widget.at(widget.gone.value) != _now) setState(() {});
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    widget.gone.addListener(_moved);
+  }
+
+  @override
+  void didUpdateWidget(_SmallName old) {
+    super.didUpdateWidget(old);
+    if (old.gone == widget.gone) return;
+    old.gone.removeListener(_moved);
+    widget.gone.addListener(_moved);
+  }
+
+  @override
+  void dispose() {
+    widget.gone.removeListener(_moved);
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final (:shows, :up) = _now = widget.at(widget.gone.value);
+    return Opacity(
+      opacity: shows,
+      child: Transform.translate(offset: Offset(0, -up), child: widget.child),
     );
   }
 }

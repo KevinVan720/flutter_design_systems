@@ -1,5 +1,4 @@
-/// Images over the whole screen, one at a time, between a command bar and a
-/// filmstrip.
+/// Shows pictures over the whole screen.
 library;
 
 import 'dart:math' as math;
@@ -23,17 +22,13 @@ export 'package:ui_core/ui_core.dart' show RawViewerImage;
 // From this width on there is room for buttons beside a picture.
 const double _wideFrom = 700;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens the image viewer when pressed.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: Fluent2Thumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
 /// ```
 class Fluent2Thumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// A small picture of the image at [index] in [images].
   const Fluent2Thumbnail({
     super.key,
     required this.images,
@@ -46,19 +41,19 @@ class Fluent2Thumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// All images that the viewer shows.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of this one.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// Shown instead of the image.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; when null, it opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; when null, the title of the image.
   final String? semanticLabel;
 
   /// {@macro fluent2.focusNode}
@@ -67,8 +62,9 @@ class Fluent2Thumbnail extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// This picture's style, over `components.image`.
-  /// It reads `fill` (what is under the picture), `edge`, `side`, `shape`,
+  /// Its style, over [Fluent2ComponentThemes.image].
+  ///
+  /// Uses only `fill` (behind the picture), `edge`, `side`, `shape`,
   /// `borderRadius`, `corners`, `depth` and `shadows`.
   final Fluent2Style? style;
 
@@ -96,7 +92,7 @@ class Fluent2Thumbnail extends StatelessWidget {
             initialIndex: index,
           ),
       builder: (context, states, picture) => Container(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           shape: shape.copyWith(side: BorderSide.none),
           shadows: fluent2Shadows(look, null),
         ),
@@ -162,16 +158,12 @@ class Fluent2Thumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole app, one at a time, starting with
+/// [initialIndex]. The user can zoom, and swipe to the next one. It returns the
+/// index of the last one shown.
 ///
-/// The images stand on the page's background, between a command bar with
-/// their words and buttons and a filmstrip of all of them. It opens out of the image's
-/// [Fluent2Thumbnail], where one is on the page, and closes into that of the
-/// image shown last. [actionsBuilder] adds buttons to the bar (share, delete)
-/// for the image shown.
+/// [actionsBuilder] adds buttons for the current image, such as one to share
+/// it.
 ///
 /// ```dart
 /// showFluent2ImageViewer(context, images: photos, actionsBuilder: (context, index) => [Fluent2IconButton(const Icon(LucideIcons.share), semanticLabel: 'Share', onPressed: () {})])

@@ -1,5 +1,4 @@
-/// Appliance's dial picker: [ApplianceDialPicker], a value set round an arc
-/// with a cap, its figure written in the middle.
+/// [ApplianceDialPicker], to set a value on a round scale.
 library;
 
 import 'dart:math' as math;
@@ -16,20 +15,12 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialDetails;
 
-/// A value set round an arc, as a heater's thermostat is set: the slider's
-/// slot bent round three quarters of a circle, lit in the signal colour to
-/// a round moulded cap whose index line points at the middle, the value
-/// written in the display's figures in the middle ([format]: "21 °C") with
-/// [label] under it, and the scale's ends under the arc's.
+/// A round slider, as for a thermostat, with the value in the middle, written
+/// by [format], and [label] below it.
 ///
-/// A press on the dial moves the cap there and a drag carries it round;
-/// the cap settles into its moulding while held. The arrow keys step it,
-/// Page Up and Page Down by [pageStep], Home and End to the ends; a screen
-/// reader hears a slider with [semanticLabel] (or [label]) and the value in
-/// [format]'s words. The keyboard's focus lights the cap's rim and its index
-/// line, as it lights the slider's cap; inside a field in error the slot's
-/// light and the value take the danger colour. Right to left the scale runs
-/// the other way round.
+/// A press or a drag on the scale moves the knob. The arrow keys move it by
+/// [step], Page Up and Page Down by [pageStep], Home and End to the ends. A
+/// screen reader reads it as a slider.
 ///
 /// ```dart
 /// ApplianceDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatDecimal(v)} °C', onChanged: (v) => setState(() => degrees = v))
@@ -37,7 +28,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 ///
 /// {@category Inputs}
 class ApplianceDialPicker extends StatelessWidget {
-  /// A dial picker at [value].
+  /// A dial with [value].
   const ApplianceDialPicker({
     super.key,
     required this.value,
@@ -56,47 +47,47 @@ class ApplianceDialPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value, between [min] and [max].
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each new value; null turns the dial off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The least value.
   final double min;
 
-  /// The scale's highest value.
+  /// The largest value.
   final double max;
 
-  /// What the arrow keys and a drag move by.
+  /// How much an arrow key changes the value, which a drag keeps to as well.
   final double step;
 
-  /// What Page Up and Page Down move by; null: a tenth of the scale.
+  /// How much Page Up and Page Down change it; null is a tenth of the scale.
   final double? pageStep;
 
-  /// The value in words, written in the middle and at the arc's ends and
-  /// read to a screen reader; null writes the figure alone.
+  /// Writes the value in the middle, at the ends and for a screen reader; null
+  /// writes only the number.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, written under it.
+  /// The label under the value.
   final String? label;
 
-  /// What the value is, for a screen reader; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// The dial's side.
+  /// The width and height.
   final double size;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called when the user begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the user has changed the value.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The dial's focus node; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

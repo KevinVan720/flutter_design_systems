@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -11,9 +13,9 @@ import '../theme/theme.dart';
 
 // What every part shares. Not exported.
 
-/// One part at its states: its style, its light and what its states say.
+/// The style, the light and the states of a component, for drawing it.
 class AuroraPart {
-  /// The part whose styles are [layers] (the first wins), in [states].
+  /// A component in [states] with the styles [layers], of which the first wins.
   AuroraPart(BuildContext context, List<AuroraStyle?> layers, this.states)
     : _layers = layers,
       theme = AuroraTheme.of(context),
@@ -28,62 +30,58 @@ class AuroraPart {
   /// Its states.
   final Set<WidgetState> states;
 
-  /// The theme round it.
+  /// The theme.
   final AuroraThemeData theme;
 
-  /// Its style read at [states].
+  /// Its style in the [states].
   final RawStyleOf look;
 
-  /// The reading direction.
+  /// The direction of the text.
   final TextDirection direction;
 
-  /// Whether a finger uses it: it is drawn larger.
+  /// Whether it is used with a finger. It is then larger.
   final bool isTouch;
 
-  /// Its light.
+  /// The settings of the light.
   late final AuroraEffects effects;
 
-  /// The greys and inks.
+  /// The colours of the theme.
   AuroraColors get colors => theme.colors;
 
-  /// Whether it has no light: its states show in their form without it.
+  /// Whether there is no light, so that its shape has to show its states.
   bool get isPlain => effects.light == 0;
 
-  /// Its [states] without the mouse. Names one picks between (tabs, segments,
-  /// the places of a bar or a rail) keep their face under it: only their ink
-  /// takes it.
+  /// Its [states] without the mouse, for tabs, segments and navigation: only
+  /// their text changes under the mouse.
   Set<WidgetState> get still => states.difference(const {WidgetState.hovered});
 
-  /// Under a pointer.
+  /// Whether the mouse is over it.
   bool get isHovered => states.contains(WidgetState.hovered);
 
-  /// Under a press.
+  /// Whether it is pressed.
   bool get isPressed => states.contains(WidgetState.pressed);
 
-  /// Under a pointer or a press.
+  /// Whether it is hovered or pressed, and not disabled.
   bool get isOver => !isDisabled && (isHovered || isPressed);
 
-  /// Keyboard focus on it.
+  /// Whether it has the keyboard focus.
   bool get isFocused => states.contains(WidgetState.focused);
 
-  /// Off.
+  /// Whether it is disabled.
   bool get isDisabled => states.contains(WidgetState.disabled);
 
-  /// Wrong.
+  /// Whether it has an error.
   bool get isError => states.contains(WidgetState.error);
 
-  /// The grey of a raised piece under a pointer. In the light look, with no
-  /// light to say it, it stands out from the page's own grey.
+  /// The grey of a raised surface under the mouse.
   Color get raisedOver => isPlain && !colors.isDark
       ? Color.lerp(colors.raisedOver, colors.chosen, 0.4)!
       : colors.raisedOver;
 
-  /// The height of a control: 38 for a pointer, 44 for a finger.
+  /// The height of a control: 38 for a mouse, 44 for a finger.
   double get height => isTouch ? 44 : 38;
 
-  /// [own] with the side and the shadows of the style alone, where a part puts
-  /// the rest of it on by itself. A face that only shows in use is there at rest
-  /// with them, clear.
+  /// A copy of [own] with only the border and the shadows of the style.
   AuroraFace rimmed(AuroraFace own) {
     final color = look.sideColor, shadows = look.shadows;
     final side = look.side ?? (color == null ? null : BorderSide(color: color));
@@ -99,7 +97,7 @@ class AuroraPart {
     );
   }
 
-  /// Whether the style has a line of its own for what is wrong.
+  /// Whether the style has a border for errors.
   bool get hasErrorSide {
     if (!isError) return false;
     final rest = RawStyleOf(
@@ -109,9 +107,8 @@ class AuroraPart {
     return rest.side != look.side || rest.sideColor != look.sideColor;
   }
 
-  /// [own] with what the style gives, with [rim] its side and shadows too, and
-  /// what the states ask of every part: half there when it is off, and the line
-  /// of focus.
+  /// A copy of [own] with the style and the states; [rim] adds the style's
+  /// border and shadows.
   AuroraFace face(AuroraFace own, {bool rim = true}) {
     final radius = look.borderRadius?.resolve(direction).topLeft.x;
     final given = isDisabled ? own.unlit() : own;
@@ -124,27 +121,27 @@ class AuroraPart {
     return rim ? rimmed(face) : face;
   }
 
-  /// What is wrong or destroys something, with and without light.
+  /// The colour of an error and of what deletes something.
   Color get danger => colors.danger;
 
-  /// The words' colour: the style's, or [own].
+  /// The text colour: the style's, or [own].
   Color ink(Color own) =>
       isDisabled ? colors.inkOff : look.foregroundColor ?? own;
 
-  /// An icon's colour: the style's, or [own].
+  /// The icon colour: the style's, or [own].
   Color iconInk(Color own) => isDisabled
       ? colors.inkOff
       : look.iconColor ?? look.foregroundColor ?? own;
 
-  /// The words' style: [own] with the style's over it, in [ink].
+  /// The text style: [own] with the style's over it, in the colour [ink].
   TextStyle text(TextStyle own, Color ink) =>
       own.merge(look.textStyle).copyWith(color: ink);
 
-  /// The room inside: the style's, or [own].
+  /// The space inside: the style's, or [own].
   EdgeInsets padding(EdgeInsetsGeometry own) =>
       look.padding(direction) ?? own.resolve(direction);
 
-  /// The pointer's shape over it.
+  /// The mouse cursor.
   static MouseCursor? cursor(List<AuroraStyle?> layers, {bool enabled = true}) {
     final given = RawStyleOf(layers, {
       if (!enabled) WidgetState.disabled,
@@ -152,8 +149,8 @@ class AuroraPart {
     return given;
   }
 
-  /// A piece with [own] as this part's face; without the [rim] of the style on
-  /// what is no box of its own.
+  /// A surface that looks like [own] in these states; [rim] adds the style's
+  /// border and shadows.
   Widget surface(
     AuroraFace own, {
     bool rim = true,
@@ -170,7 +167,7 @@ class AuroraPart {
   );
 }
 
-/// Words and icons in one colour.
+/// Text and icons in one colour.
 Widget auroraWords(
   Widget child, {
   required TextStyle style,
@@ -189,9 +186,9 @@ Widget auroraWords(
   ),
 );
 
-/// Words that change colour as light does: quickly, never at once.
+/// Text whose colour fades to a new one.
 class AuroraWords extends StatefulWidget {
-  /// [child] in [style].
+  /// The text [child] in [style].
   const AuroraWords({
     super.key,
     required this.style,
@@ -200,16 +197,16 @@ class AuroraWords extends StatefulWidget {
     required this.child,
   });
 
-  /// The words' style; its colour is the icons' too.
+  /// The text style; its colour is for icons too.
   final TextStyle style;
 
-  /// The most lines they take.
+  /// The greatest number of lines.
   final int? maxLines;
 
-  /// How they stand.
+  /// How the text is aligned.
   final TextAlign? textAlign;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -245,10 +242,10 @@ class _AuroraWordsState extends State<AuroraWords> {
   }
 }
 
-/// A pressable part: the pointer's place for its light, its target at least
-/// what a finger or a pointer needs, and [builder]'s face.
+/// Something that can be pressed, large enough for a finger, with its light
+/// under the pointer.
 class AuroraPressable extends StatelessWidget {
-  /// Builds the face with [builder].
+  /// Something that can be pressed, built by [builder].
   const AuroraPressable({
     super.key,
     this.minSize,
@@ -256,13 +253,13 @@ class AuroraPressable extends StatelessWidget {
     required this.child,
   });
 
-  /// The least target; the app's when null.
+  /// The smallest size that can be pressed; null takes the app's.
   final Size? minSize;
 
-  /// Where the face stands in a larger target.
+  /// Where [child] is in a larger area that can be pressed.
   final AlignmentGeometry alignment;
 
-  /// The face.
+  /// What is shown.
   final Widget child;
 
   @override
@@ -273,17 +270,16 @@ class AuroraPressable extends StatelessWidget {
   );
 }
 
-/// The tallest a piece's round ends are: a taller piece keeps this corner.
+/// The greatest radius of round ends. A higher surface has this radius too.
 const double auroraRound = 22;
 
-/// The least height a dialog's or a sheet's content scrolls in by itself: a
-/// field with its name, at the reader's text size.
+/// The smallest height at which the content of a dialog or a sheet scrolls by
+/// itself.
 double auroraFieldRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(40) + 40;
 
-/// The buttons at the foot of a dialog or a sheet, in a row, or under each
-/// other with the main one on top where a row has no room; null when there are
-/// none.
+/// The buttons at the bottom of a dialog or a sheet: beside each other, or
+/// below each other where they don't fit. Null if there are none.
 Widget? auroraFoot(List<Widget> actions, {double gap = 24}) => actions.isEmpty
     ? null
     : Padding(
@@ -291,8 +287,8 @@ Widget? auroraFoot(List<Widget> actions, {double gap = 24}) => actions.isEmpty
         child: RawActionBar(children: actions),
       );
 
-/// [layers] of a part as the one style of a part inside it, without the face
-/// and the corner: the nearest value wins, and of the light value by value.
+/// One style from [layers] for a component inside another one, without the
+/// background and the corners.
 AuroraStyle auroraInnerStyle(List<AuroraStyle?> layers) {
   final whole = auroraItemStyle(RawStyle.layered(layers))!;
   return whole.copyWith(
@@ -310,16 +306,16 @@ AuroraStyle auroraInnerStyle(List<AuroraStyle?> layers) {
   );
 }
 
-/// [style] without its side and its shadows, for a part that has no box: a
-/// theme's, on a button of words alone.
+/// A copy of [style] without its border and its shadows, for a component
+/// without a box.
 AuroraStyle? auroraBoxlessStyle(AuroraStyle? style) => style?.copyWith(
   sideColor: const WidgetStatePropertyAll(null),
   side: const WidgetStatePropertyAll(null),
   shadows: const WidgetStatePropertyAll(null),
 );
 
-/// [style] without its face and its corner, which are the whole part's: for
-/// the rows and items on it.
+/// A copy of [style] without its background and its corners, for the rows of a
+/// list.
 AuroraStyle? auroraItemStyle(AuroraStyle? style) =>
     auroraBoxlessStyle(style)?.copyWith(
       backgroundColor: const WidgetStatePropertyAll(null),
@@ -328,7 +324,7 @@ AuroraStyle? auroraItemStyle(AuroraStyle? style) =>
       minimumSize: const WidgetStatePropertyAll(null),
     );
 
-/// The initials' style on a picture of someone [size] across. Not exported.
+/// The text style of the initials on an avatar of [size].
 TextStyle auroraAvatarLetters(AuroraPart part, double size) => part.text(
   part.theme.textTheme.caption.copyWith(
     fontSize: size / 3,
@@ -337,3 +333,13 @@ TextStyle auroraAvatarLetters(AuroraPart part, double size) => part.text(
   ),
   part.ink(part.colors.ink),
 );
+
+/// The height of a field with one line, which grows with the text size.
+double auroraFieldHeight(BuildContext context, AuroraPart part) {
+  final words = part.theme.textTheme.body;
+  return math.max(
+    part.height + (part.isTouch ? 2 : 4),
+    MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height! +
+        22,
+  );
+}

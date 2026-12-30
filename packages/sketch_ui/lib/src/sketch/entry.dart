@@ -1,8 +1,8 @@
-/// Sketch's other fields: search, a password with a reveal key, text with
-/// add-ons, a one-time code, a number with steps, a select, a combobox,
-/// tags and a file box. Each draws Sketch's field box: paper pressed in, a
-/// pencil line round it, in the accent with focus and twice after a key.
+/// Sketch's other fields: search, password, input group, one-time code, number,
+/// select, combobox, tag input and file upload.
 library;
+
+import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
@@ -22,8 +22,7 @@ import 'pencil.dart';
 import 'text_field.dart';
 import 'theme.dart';
 
-/// A search field: a magnifier at its start, a key that clears the text
-/// at its end once there are some. Built on [SketchTextField].
+/// A search field, with a button to clear the text.
 ///
 /// ```dart
 /// SketchSearchField(hintText: 'Search your shelf', onChanged: search)
@@ -48,48 +47,42 @@ class SketchSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Its name for a screen reader when there is no [labelText]; the
-  /// localized "Search" when both are null.
+  /// The name for a screen reader; null uses [labelText], or else says "Search"
+  /// in the user's language.
   final String? semanticLabel;
 
-  /// Called as the text changes (and with an empty string when cleared).
+  /// Called as the text changes, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [SketchThemeData.textFieldStyle], as
-  /// [SketchTextField.style] reads them: the magnifier and the clear key
-  /// take its glyph slots.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// The style; it overrides [SketchThemeData.textFieldStyle]. See
+  /// [SketchTextField.style].
   final SketchStyle? style;
 
   @override
@@ -159,9 +152,7 @@ class _SketchSearchFieldState extends State<SketchSearchField> {
   }
 }
 
-/// A password field: the text hidden as dots, an eye at its end that shows
-/// them (and hides them again). Built on [SketchTextField] and ui_core's
-/// `RawPasswordReveal`.
+/// A password field, with a button that shows and hides the text.
 ///
 /// ```dart
 /// SketchPasswordField(labelText: 'Password', controller: password)
@@ -190,60 +181,54 @@ class SketchPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the text in a `RawForm`.
+  /// Checks the text in a `RawForm`: it returns the error text, or null if
+  /// there is no error.
   final FormFieldValidator<String>? validator;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// What autofill may offer.
+  /// What autofill can put in.
   final Iterable<String>? autofillHints;
 
-  /// Overrides, over [SketchThemeData.textFieldStyle], as
-  /// [SketchTextField.style] reads them: the eye at its end takes its glyph
-  /// slots.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// The style; it overrides [SketchThemeData.textFieldStyle]. See
+  /// [SketchTextField.style].
   final SketchStyle? style;
 
   @override
@@ -281,9 +266,8 @@ class SketchPasswordField extends StatelessWidget {
   );
 }
 
-/// Words with add-ons: a [prefixText] and a [suffixText] in cells of their
-/// own inside the field's box, a pencil rule between ("https://", ".com",
-/// "kg"). The box takes the focus of the text inside it.
+/// A text field with a fixed text before or after it, such as "https://" or
+/// "kg".
 ///
 /// ```dart
 /// SketchInputGroup(labelText: 'Weight', suffixText: 'kg', keyboardType: TextInputType.number, onChanged: setWeight)
@@ -291,7 +275,7 @@ class SketchPasswordField extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchInputGroup extends StatefulWidget {
-  /// Words with add-ons.
+  /// A text field with [prefixText] and [suffixText].
   const SketchInputGroup({
     super.key,
     this.controller,
@@ -313,75 +297,67 @@ class SketchInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Overrides, over [SketchThemeData.inputGroupStyle] (then
-  /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
-  /// overlay, line (and the rules beside the add-ons: [RawStyle.side], else
-  /// [RawStyle.sideColor]), outline, shadows, space and size, as
-  /// [SketchTextField.style] reads them; the text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]; the add-ons take the style, in the pencil's
-  /// grey) and the layers under and over it.
+  /// The style; it overrides [SketchThemeData.inputGroupStyle] and
+  /// [SketchThemeData.textFieldStyle]. `side` is also for the lines beside
+  /// [prefixText] and [suffixText]. See [SketchTextField.style].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
   final SketchStyle? style;
 
-  /// The add-on before the text.
+  /// The text before the field.
   final String? prefixText;
 
-  /// The add-on after the text.
+  /// The text after the field.
   final String? suffixText;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// Rules for what may be entered.
+  /// What can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   @override
   State<SketchInputGroup> createState() => _SketchInputGroupState();
 }
 
-/// How wide an add-on of [words] stands beside the field, with its padding
-/// and its rule: 0 when there is none.
+/// The width of a prefix or suffix with the text [words], its padding and its
+/// line; 0 for null.
 double _addOnWidth(BuildContext context, TextStyle style, String? words) {
   if (words == null) return 0;
   final painter = TextPainter(
@@ -562,11 +538,8 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
   }
 }
 
-/// A one-time code: one pencil box per figure, side by side, the box the
-/// next figure goes in drawn in the accent (twice after a key). Typing fills
-/// them in turn; a paste fills them all. With [errorText] every box is
-/// drawn in the danger colour and the text stands under them, as under every
-/// Sketch field.
+/// A field for a one-time code, with a box for each digit. The code can be
+/// typed or pasted.
 ///
 /// ```dart
 /// SketchOtpField(length: 6, onCompleted: verify)
@@ -574,7 +547,7 @@ class _SketchInputGroupState extends State<SketchInputGroup> {
 ///
 /// {@category Forms}
 class SketchOtpField extends StatelessWidget {
-  /// A code of [length] figures.
+  /// A field for a code of [length] digits.
   const SketchOtpField({
     super.key,
     this.length = 6,
@@ -591,54 +564,45 @@ class SketchOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many figures.
+  /// The number of digits.
   final int length;
 
-  /// Holds the figures; the field keeps its own when null.
+  /// The code; null creates a controller.
   final RawOtpController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called as the figures change.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called once every box holds a figure.
+  /// Called with the complete code.
   final ValueChanged<String>? onCompleted;
 
-  /// What is wrong with the code, under the boxes, each drawn in the
-  /// danger colour; null: nothing.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether the figures show as dots.
+  /// Whether the digits show as dots.
   final bool obscureText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; null reads
-  /// [RawWidgetsLocalizations.oneTimeCodeLabel], "One-time code" in English,
-  /// in the app's language.
+  /// The name for a screen reader; null says "One-time code" in the user's
+  /// language.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.otpFieldStyle] (then
-  /// [SketchThemeData.textFieldStyle]), for each box's state (the one the
-  /// next figure goes in focused): its paper, overlay, line, outline, shadows,
-  /// space and size (44 by 52 of its own), as [SketchTextField.style] reads
-  /// them, and the figure's text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]).
+  /// The style; it overrides [SketchThemeData.otpFieldStyle] and
+  /// [SketchThemeData.textFieldStyle]. It is for each box, which is 44 by 52 by
+  /// default. See [SketchTextField.style].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
   final SketchStyle? style;
 
   @override
@@ -711,9 +675,8 @@ class SketchOtpField extends StatelessWidget {
   }
 }
 
-/// A number with steps: the figure typed in a pencil box, a minus key at
-/// its start and a plus at its end. Up and Down step it; holding a key
-/// repeats; it stays within [min] and [max].
+/// A field for a number, with two buttons that lower and raise it. The up and
+/// down arrow keys change it too. It stays between [min] and [max].
 ///
 /// ```dart
 /// SketchNumberField(labelText: 'Copies', value: copies, min: 1, max: 9, onChanged: setCopies)
@@ -721,7 +684,7 @@ class SketchOtpField extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchNumberField extends StatefulWidget {
-  /// A number field at [value].
+  /// A number field with [value].
   const SketchNumberField({
     super.key,
     required this.value,
@@ -741,62 +704,54 @@ class SketchNumberField extends StatefulWidget {
     this.style,
   });
 
-  /// The number; null is empty.
+  /// The number; null if it is empty.
   final double? value;
 
-  /// Called with the new number; null turns it off.
+  /// Called with the new number, or with null when it is cleared; null disables
+  /// the field.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it may be.
+  /// The smallest number.
   final double? min;
 
-  /// The most it may be.
+  /// The largest number.
   final double? max;
 
-  /// How far a key steps it.
+  /// How much a button or an arrow key changes it.
   final double step;
 
-  /// How many figures after the point it shows.
+  /// The number of decimals; null shows as many as [step] needs.
   final int? fractionDigits;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [SketchThemeData.numberFieldStyle] (then
-  /// [SketchThemeData.textFieldStyle]), for its state: the box's paper,
-  /// overlay, line, outline, shadows, space and size, as
-  /// [SketchTextField.style] reads them; the figure's text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]); the minus and plus keys'
-  /// glyphs ([RawStyle.iconColor], [RawStyle.iconSize]), their overlay
-  /// ([RawStyle.overlayColor], for each key's state) and their size (40 by 40 of
-  /// their own, [RawStyle.fixedSize]).
+  /// The style; it overrides [SketchThemeData.numberFieldStyle] and
+  /// [SketchThemeData.textFieldStyle]. `overlayColor`, `iconColor` and
+  /// `iconSize` are for the two buttons. See [SketchTextField.style].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
 
   @override
@@ -938,12 +893,12 @@ class _SketchNumberFieldState extends State<SketchNumberField> {
   }
 }
 
-/// One choice of a [SketchSelect].
+/// An option of a [SketchSelect].
 ///
 /// {@category Forms}
 @immutable
 class SketchSelectItem<T> {
-  /// A choice standing for [value], reading [label].
+  /// An option for [value] with [label].
   const SketchSelectItem({
     required this.value,
     required this.label,
@@ -951,23 +906,21 @@ class SketchSelectItem<T> {
     this.child,
   });
 
-  /// What choosing it means.
+  /// The value that choosing it gives.
   final T value;
 
-  /// Its text: its name to a screen reader, and what the closed field
-  /// shows when it is chosen.
+  /// Its label.
   final String label;
 
-  /// What its row in the open list shows, in place of [label]'s text.
+  /// What the list shows for it, in place of [label].
   final Widget? child;
 
-  /// Whether it may be chosen.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: a field showing the chosen item, a chevron at its end; a press
-/// (or Down) opens its items on a sheet of paper under it, the chosen one
-/// ticked. The arrows walk them; Enter chooses; Escape closes.
+/// A field that opens a list to choose one option from. The arrow keys move
+/// through the list, Enter chooses and Escape closes it.
 ///
 /// ```dart
 /// SketchSelect<String>(labelText: 'Shelf', items: const [SketchSelectItem(value: 'home', label: 'Home'), SketchSelectItem(value: 'work', label: 'Work')], value: shelf, onChanged: setShelf)
@@ -994,61 +947,50 @@ class SketchSelect<T> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// Its choices.
+  /// The options, in order.
   final List<SketchSelectItem<T>> items;
 
   /// The chosen value; null shows [hintText].
   final T? value;
 
-  /// Called with the value chosen; null turns it off.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Text shown while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Shown while it is empty, in place of [hintText].
+  /// Shown while nothing is chosen, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Its name for a screen reader when there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Overrides for the field, over [SketchThemeData.selectStyle] (then
-  /// [SketchThemeData.textFieldStyle]), for its state: its paper, overlay,
-  /// line, outline, shadows, space and size, as [SketchTextField.style] reads
-  /// them; its text ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
-  /// chevron ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
-  /// target ([RawStyle.tapTargetSize]).
+  /// The style; it overrides [SketchThemeData.selectStyle] and
+  /// [SketchThemeData.textFieldStyle]. It is for the field; the list has
+  /// [menuStyle]. See [SketchTextField.style].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
-  /// Overrides for the list it opens, over [SketchThemeData.menuStyle]: the
-  /// panel's paper, line, outline, shadows and size (a
-  /// [RawStyle.maximumSize] height its tallest, 360 of its own); each row's
-  /// overlay, text, glyphs, space and height, for the row's state.
+  /// The style of the list; it overrides [SketchThemeData.menuStyle].
   final SketchStyle? menuStyle;
 
   @override
@@ -1169,9 +1111,9 @@ class SketchSelect<T> extends StatelessWidget {
   }
 }
 
-/// A combobox: text typed in a pencil box narrow its [options] on a sheet
-/// of paper under it; the arrows walk them, Enter takes one. With
-/// [requireSelection] the text must end as one of them.
+/// A text field that suggests options as the user types. The arrow keys move
+/// through the list and Enter chooses one. With [requireSelection] it can hold
+/// no other text.
 ///
 /// ```dart
 /// SketchCombobox<String>(labelText: 'Author', options: authors, onSelected: setAuthor)
@@ -1204,70 +1146,62 @@ class SketchCombobox<T extends Object> extends StatefulWidget {
 
   static String _defaultLabel(Object option) => option.toString();
 
-  /// What it offers.
+  /// The options.
   final Iterable<T> options;
 
-  /// Called with the option taken.
+  /// Called with the option the user chose.
   final ValueChanged<T>? onSelected;
 
-  /// The option taken; its text fills the box.
+  /// The chosen option.
   final T? value;
 
-  /// An option's text.
+  /// The text of an option.
   final String Function(T option) displayStringForOption;
 
-  /// What an option's row shows, in place of its text; the text still
-  /// narrow the list and name the option to a screen reader.
+  /// Builds the row of an option in the list, in place of its text.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether the text must end as one of [options].
+  /// Whether it can only hold an option, and not other text.
   final bool requireSelection;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field, over [SketchThemeData.comboboxStyle] (then
-  /// [SketchThemeData.textFieldStyle]), for its state: its paper, overlay,
-  /// line, outline, shadows, space and size, as [SketchTextField.style] reads
-  /// them; the typed text ([RawStyle.foregroundColor], [RawStyle.textStyle]) and
-  /// the glyph at its end ([RawStyle.iconColor], [RawStyle.iconSize]).
+  /// The style; it overrides [SketchThemeData.comboboxStyle] and
+  /// [SketchThemeData.textFieldStyle]. It is for the field; the list has
+  /// [menuStyle]. See [SketchTextField.style].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
 
-  /// Overrides for the list it opens, over [SketchThemeData.menuStyle], as
-  /// [SketchSelect.menuStyle] reads them.
+  /// The style of the list; it overrides [SketchThemeData.menuStyle].
   final SketchStyle? menuStyle;
 
   @override
@@ -1314,6 +1248,9 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
           onSelected: widget.onSelected,
           displayStringForOption: widget.displayStringForOption,
           requireSelection: widget.requireSelection,
+          // One row is marked, the pointer's or the keys'; none as it opens.
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           focusNode: _focus,
           semanticLabel: widget.labelText,
           fieldBuilder: (context, field) => SketchFocusShown(
@@ -1330,29 +1267,35 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
               isError: wrong,
               seed: sketchSeed('combo${widget.labelText}'),
               padding: const EdgeInsetsDirectional.only(start: 14, end: 10),
-              child: Row(
-                children: [
-                  Expanded(
-                    child: SketchEditable(
-                      controller: field.controller,
-                      focusNode: field.focusNode,
-                      hintText: widget.hintText,
-                      hint: widget.hint,
-                      enabled: widget.enabled,
-                      onEditingComplete: field.submit,
-                      textStyle: rest.textStyle,
-                      color: rest.foregroundColor,
+              // A press on the sign, or beside the words, is the field's.
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: widget.enabled ? field.focusNode.requestFocus : null,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: SketchEditable(
+                        controller: field.controller,
+                        focusNode: field.focusNode,
+                        hintText: widget.hintText,
+                        hint: widget.hint,
+                        enabled: widget.enabled,
+                        onEditingComplete: field.submit,
+                        textStyle: rest.textStyle,
+                        color: rest.foregroundColor,
+                      ),
                     ),
-                  ),
-                  sketchGlyph(
-                    context,
-                    SketchGlyph.combobox,
-                    size: rest.iconSize ?? 18,
-                    color: widget.enabled
-                        ? rest.iconColor ?? c.textMuted
-                        : c.disabledText,
-                  ),
-                ],
+                    sketchGlyph(
+                      context,
+                      SketchGlyph.combobox,
+                      size: rest.iconSize ?? 18,
+                      color: widget.enabled
+                          ? rest.iconColor ?? c.textMuted
+                          : c.disabledText,
+                    ),
+                  ],
+                ),
               ),
             ),
           ),
@@ -1364,8 +1307,8 @@ class _SketchComboboxState<T extends Object> extends State<SketchCombobox<T>> {
             content: widget.optionBuilder?.call(context, option),
             highlighted:
                 states.contains(WidgetState.focused) ||
-                states.contains(WidgetState.hovered) ||
-                states.contains(WidgetState.selected),
+                states.contains(WidgetState.hovered),
+            focused: states.contains(WidgetState.focused),
           ),
           surfaceBuilder: (context, list) => _listSheet(panel, list),
           emptyBuilder: (context) => Padding(
@@ -1388,10 +1331,11 @@ Widget _listSheet(RawStyleOf panel, Widget list) => Padding(
   child: SketchPanel(style: panel, child: list),
 );
 
-/// Tags typed in one pencil box: each value a small drawn tag with a key
-/// that removes it, the text after them narrowing [options] on a sheet of
-/// paper (or, with [onCreate], making a tag of their own on Enter or a
-/// comma). Backspace in an empty box takes the last tag.
+/// A field for several values, each a tag with a button to remove it. It
+/// suggests [options] as the user types.
+///
+/// With [onCreate], Enter or a comma makes a new value from the text. Backspace
+/// in the empty field goes to the last tag, and once more removes it.
 ///
 /// ```dart
 /// SketchTagInput<String>(labelText: 'Shelves', values: shelves, options: const ['Fiction', 'Poetry'], onCreate: (text) => text, onChanged: setShelves)
@@ -1399,7 +1343,7 @@ Widget _listSheet(RawStyleOf panel, Widget list) => Padding(
 ///
 /// {@category Forms}
 class SketchTagInput<T extends Object> extends StatefulWidget {
-  /// Tags at [values].
+  /// A field with [values].
   const SketchTagInput({
     super.key,
     required this.values,
@@ -1430,65 +1374,57 @@ class SketchTagInput<T extends Object> extends StatefulWidget {
   /// Called with the new tags.
   final ValueChanged<List<T>> onChanged;
 
-  /// What it offers.
+  /// The options to suggest.
   final Iterable<T> options;
 
-  /// Makes a tag of typed text; null takes options only.
+  /// Makes a new value from the text; null allows only [options].
   final T? Function(String text)? onCreate;
 
-  /// A tag's text.
+  /// The text of a value.
   final String Function(T value) displayStringForOption;
 
-  /// What an option's row shows, in place of its text; the text still
-  /// narrow the list and name the option to a screen reader.
+  /// Builds the row of an option in the list, in place of its text.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// Text shown while no text is typed.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// The most tags it takes.
+  /// How many values it can hold; null sets no limit.
   final int? maxTags;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field, over [SketchThemeData.tagInputStyle] (then
-  /// [SketchThemeData.textFieldStyle]), for its state: its paper, overlay,
-  /// line, outline, shadows, space and size, as [SketchTextField.style] reads
-  /// them, and the typed text ([RawStyle.foregroundColor], [RawStyle.textStyle]).
-  /// Its tags take [SketchThemeData.tagStyle]: their paper, line, outline,
-  /// text and the glyph of the key that removes one.
+  /// The style; it overrides [SketchThemeData.tagInputStyle] and
+  /// [SketchThemeData.textFieldStyle]. It is for the field; the list has
+  /// [menuStyle], and the tags [SketchThemeData.tagStyle]. See
+  /// [SketchTextField.style].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
 
-  /// Overrides for the list it opens, over [SketchThemeData.menuStyle], as
-  /// [SketchSelect.menuStyle] reads them.
+  /// The style of the list; it overrides [SketchThemeData.menuStyle].
   final SketchStyle? menuStyle;
 
   @override
@@ -1513,6 +1449,10 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
     final words = RawWidgetsLocalizations.of(context);
     final layers = [widget.style, theme.tagInputStyle, theme.textFieldStyle];
     final rest = RawStyleOf(layers, const {});
+    // A line of tags, each with its cross's target, makes the field no higher
+    // than another.
+    final tall = math.max(32.0, RawTapTargets.of(context).sizeOn().height);
+    final room = ((theme.controlHeight - tall) / 2).clamp(0.0, 7.0);
     final menu = [widget.menuStyle, theme.menuStyle];
     final panel = RawStyleOf(menu, const {});
     // Its own error, or the field's round it (a form field's).
@@ -1538,6 +1478,8 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
             onCreate: widget.onCreate,
             displayStringForOption: widget.displayStringForOption,
             maxTags: widget.maxTags,
+            highlightFollowsPointer: true,
+            focusedByKeysOnly: true,
             focusNode: _focus,
             semanticLabel: widget.labelText,
             fieldBuilder: (context, field) => SketchEditable(
@@ -1557,8 +1499,8 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
               content: widget.optionBuilder?.call(context, option),
               highlighted:
                   states.contains(WidgetState.focused) ||
-                  states.contains(WidgetState.hovered) ||
-                  states.contains(WidgetState.selected),
+                  states.contains(WidgetState.hovered),
+              focused: states.contains(WidgetState.focused),
             ),
             surfaceBuilder: (context, list) => _listSheet(panel, list),
             tagBuilder: (context, value, tag) {
@@ -1633,10 +1575,11 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
               focusShown: shown,
               isError: wrong,
               seed: sketchSeed('tags${widget.labelText}'),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 7),
+              padding: EdgeInsets.symmetric(horizontal: 8, vertical: room),
               child: Wrap(
                 spacing: SketchSpacing.small,
                 runSpacing: SketchSpacing.small,
+                runAlignment: WrapAlignment.center,
                 crossAxisAlignment: WrapCrossAlignment.center,
                 children: [
                   ...tags,
@@ -1657,12 +1600,11 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
   }
 }
 
-/// A box to attach files: a dashed pencil line round a glyph, a line of
-/// text and a key that opens the app's own file chooser ([onPressed]: the
-/// picking is the app's, through `file_selector` or the like). The chosen
-/// [files] stand under it by name, each with a key that takes it away. An
-/// app that takes drops sets [dragging] while a file is over the box, and
-/// its dashed line goes over in the accent pencil, heavier.
+/// A place to add files: a button that calls [onPressed], where the app opens a
+/// file picker, and a list of the chosen [files], each with a button to remove
+/// it.
+///
+/// If the app accepts dropped files, set [dragging] while one is over it.
 ///
 /// ```dart
 /// SketchFileUpload(buttonLabel: const Text('Choose a file'), files: names, onPressed: chooseFiles, onRemoved: removeFile)
@@ -1670,7 +1612,7 @@ class _SketchTagInputState<T extends Object> extends State<SketchTagInput<T>> {
 ///
 /// {@category Forms}
 class SketchFileUpload extends StatelessWidget {
-  /// A file box holding [files].
+  /// A place to add files.
   const SketchFileUpload({
     super.key,
     required this.onPressed,
@@ -1688,57 +1630,50 @@ class SketchFileUpload extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the app's file chooser; null turns the box off.
+  /// Called when the button is pressed, to open a file picker; null disables
+  /// it.
   final VoidCallback? onPressed;
 
-  /// The files chosen, by name.
+  /// The names of the chosen files.
   final List<String> files;
 
-  /// Called with the index of a file to take away; null shows no keys.
+  /// Called with the index of the file to remove; null shows no buttons to
+  /// remove files.
   final ValueChanged<int>? onRemoved;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The text in the box over its key (what to attach); null for none.
+  /// A text above the button, such as which files it takes.
   final Widget? message;
 
-  /// The key's text (`Choose a file`): what the app's chooser does, the
-  /// app's own, as a button's are.
+  /// The label of the button.
   final Widget buttonLabel;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether a dragged file is over the box: its dashed line goes over in
-  /// the accent pencil, half again as heavy, until the file leaves or is let
-  /// go. A box that is off, or wrong, keeps its line.
+  /// Whether a dragged file is over it, which makes its outline stronger. No
+  /// effect while it is disabled or shows an error.
   final bool dragging;
 
-  /// Overrides, over [SketchThemeData.fileUploadStyle], for the box: its
-  /// paper ([RawStyle.backgroundColor]), its dashed line ([RawStyle.side], else
-  /// [RawStyle.sideColor]; the danger colour stays when it is wrong, and the faint
-  /// line when off, unless the style gives that state a colour), its space
-  /// ([RawStyle.padding]) and size, its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and its glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]). `shape`, `borderRadius`, `corners`, `depth` and
-  /// `shadows` don't apply: its dashes follow a box drawn by hand.
+  /// The style; it overrides [SketchThemeData.fileUploadStyle]. `side` is the
+  /// dashed line. `shape`, `borderRadius`, `corners` and `shadows` do nothing.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `overlayColor`, `mouseCursor`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

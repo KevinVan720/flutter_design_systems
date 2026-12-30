@@ -16,9 +16,10 @@ import 'common.dart';
 import 'field.dart';
 import 'kit.dart';
 
-/// A field for a figure: typed, or stepped with the minus and plus keys at
-/// its end. The arrow keys step it by [step], Page Up and Page Down by
-/// [pageStep]; a screen reader hears it as a value it can raise and lower.
+/// A text field for a number, with buttons for less and more.
+///
+/// The up and down arrow keys change it by [step], Page Up and Page Down by
+/// [pageStep].
 ///
 /// ```dart
 /// PolariscopeNumberField(
@@ -34,8 +35,7 @@ import 'kit.dart';
 ///
 /// {@category Inputs}
 class PolariscopeNumberField extends StatelessWidget {
-  /// A field holding [value], reporting each new value to [onChanged]; null
-  /// [onChanged] disables it.
+  /// A number from [min] to [max], at [value].
   const PolariscopeNumberField({
     super.key,
     required this.value,
@@ -57,58 +57,61 @@ class PolariscopeNumberField extends StatelessWidget {
     this.style,
   });
 
-  /// The figure; null while the field is empty.
+  /// The number; null while the field is empty.
   final double? value;
 
-  /// Called with each new figure, or null when the field is cleared.
+  /// Called with the new number, or null when the field is cleared; null
+  /// disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The lowest figure.
+  /// The lowest number.
   final double? min;
 
-  /// The highest figure.
+  /// The highest number.
   final double? max;
 
-  /// How far a key or an arrow steps it.
+  /// How much a button or an arrow key changes it.
   final double step;
 
-  /// How far Page Up and Page Down step it; ten steps when null.
+  /// How much Page Up and Page Down change it; ten times [step] when null.
   final double? pageStep;
 
-  /// The digits after the point it shows and keeps.
+  /// The most decimals of a number; as many as [step] has when null.
   final int? fractionDigits;
 
-  /// The text, when the caller holds it.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The words over it.
+  /// The label above it.
   final String? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it, drawn as a notch in its window.
+  /// The error text under it; null when there is no error.
   final String? errorText;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// How a screen reader says a figure.
+  /// Writes a number for a screen reader.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its style over [PolariscopeThemeData.numberFieldStyle]: `backgroundColor`
-  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.numberFieldStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `minimumSize`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `minimumSize` sets the height.
   final PolariscopeStyle? style;
 
   @override
@@ -179,17 +182,28 @@ class PolariscopeNumberField extends StatelessWidget {
                 typing: true,
                 enabled: enabled,
                 error: error,
-                minHeight: heightOf(context, look, 46),
+                minHeight: oneLineField(context, look),
                 child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     error ? kFieldNotchRoom : 14,
-                    room,
+                    0,
                     8,
-                    room,
+                    0,
                   ),
                   child: Row(
                     children: [
-                      Expanded(child: field),
+                      Expanded(
+                        // The room over and under the number is its own: the keys
+                        // are as high as the window lets them.
+                        child: Padding(
+                          // Its line is 2 higher than a text field's, about the same
+                          // middle.
+                          padding: EdgeInsets.symmetric(
+                            vertical: math.max(0, room - 2),
+                          ),
+                          child: field,
+                        ),
+                      ),
                       const Gap(8),
                       decrement,
                       const Gap(4),
@@ -206,11 +220,9 @@ class PolariscopeNumberField extends StatelessWidget {
   }
 }
 
-/// A one-time code in [length] cells, typed or pasted at once. It fills
-/// from the system's suggested code where the platform offers one.
+/// A field for a one-time code, with a place for each character.
 ///
-/// The cells are one window: the cell taking the next character carries
-/// the caret, an error notches the window's start.
+/// A phone can fill in the code from a message.
 ///
 /// {@category Inputs}
 class PolariscopeOtpField extends StatelessWidget {
@@ -232,46 +244,48 @@ class PolariscopeOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many characters the code has.
+  /// The number of characters.
   final int length;
 
-  /// The code, when the caller holds it.
+  /// The controller of the code; null creates one.
   final RawOtpController? controller;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called with the code as it changes.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code once every cell holds a character.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// The words over it.
+  /// The label above it.
   final String? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether the characters are hidden.
   final bool obscureText;
 
-  /// Whether it takes a code.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.otpFieldStyle]: `backgroundColor`
-  /// (its panes), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, `minimumSize` (its height), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.otpFieldStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `minimumSize`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `minimumSize` sets the height.
   final PolariscopeStyle? style;
 
   @override
@@ -408,14 +422,14 @@ class _CellRule extends StatelessWidget {
       Container(width: 1, height: height, color: color);
 }
 
-/// Words gathered as tags in a field: typed and ended with Enter or a
-/// separator, or chosen from [options] as they are typed. Backspace in the
-/// empty entry reaches the last tag; a screen reader removes one with its
-/// actions.
+/// A text field for several values, each shown as a tag.
+///
+/// Enter or one of the [separators] ends a tag. Backspace in the empty field
+/// goes to the last one.
 ///
 /// {@category Inputs}
 class PolariscopeTagInput<T extends Object> extends StatelessWidget {
-  /// A field holding [values], reporting each new list to [onChanged].
+  /// A field with [values].
   const PolariscopeTagInput({
     super.key,
     required this.values,
@@ -443,46 +457,48 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
   /// Called with the new list of tags.
   final ValueChanged<List<T>> onChanged;
 
-  /// Suggestions, filtered by what is typed.
+  /// The options that are suggested while the user types.
   final Iterable<T> options;
 
-  /// How a tag reads.
+  /// The text of a tag or an option.
   final String Function(T value) displayStringForOption;
 
-  /// Turns typed words into a tag; null takes only [options].
+  /// Makes a tag of the typed text. When null, only [options] can be chosen.
   final T? Function(String text)? onCreate;
 
   /// The most tags it holds.
   final int? maxTags;
 
-  /// Typed characters that end a tag.
+  /// The characters that end a tag, besides Enter.
   final List<String> separators;
 
-  /// The entry's text, when the caller holds it.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// The entry's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The words over it.
+  /// The label above it.
   final String? label;
 
-  /// Shown while the entry is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes tags.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its style over [PolariscopeThemeData.tagInputStyle]: `backgroundColor`
-  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.tagInputStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `minimumSize`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `minimumSize` sets the height.
   final PolariscopeStyle? style;
 
   @override
@@ -553,6 +569,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
             typing: true,
             builder: (context, focused) => FieldWindow(
               kind: PolariscopeTagInput,
+              minHeight: oneLineField(context, look),
               focused: focused,
               typing: true,
               enabled: enabled,
@@ -577,7 +594,7 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
                       constraints: BoxConstraints(
                         // The hint of an empty field has the whole line.
                         minWidth: tags.isEmpty ? double.infinity : 96,
-                        minHeight: heightOf(context, look, 46) - 14,
+                        minHeight: oneLineField(context, look) - 14,
                       ),
                       child: IntrinsicWidth(
                         child: Padding(
@@ -676,18 +693,14 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// A box to add files through: a message, a key that opens the platform's
-/// picker ([onPressed]), and the files chosen so far, each with a key to
-/// take it away.
+/// A place to choose files, with a button and a list of the chosen [files].
 ///
-/// The picking itself is the app's (a file_picker plugin or a platform
-/// channel): this part shows the request and the result. An app that takes
-/// drops sets [dragging] while a file is over the box, and its window takes
-/// the light a focused field's has.
+/// It doesn't open a file picker and doesn't take a drop by itself. Open the
+/// picker in [onPressed]; for a drop, use a package and set [dragging].
 ///
 /// {@category Inputs}
 class PolariscopeFileUpload extends StatelessWidget {
-  /// A box listing [files] by name.
+  /// A place for files, with a button labelled [buttonLabel].
   const PolariscopeFileUpload({
     super.key,
     required this.onPressed,
@@ -702,39 +715,38 @@ class PolariscopeFileUpload extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the picker; null disables the box.
+  /// Called when the button is pressed, to open a file picker; null disables
+  /// it.
   final VoidCallback? onPressed;
 
-  /// The key's words.
+  /// The label of the button.
   final String buttonLabel;
 
-  /// The files' names.
+  /// The names of the chosen files.
   final List<String> files;
 
-  /// Called with the index of a file to take away; null shows no keys.
+  /// Called with the index of the file to remove; null shows no remove buttons.
   final ValueChanged<int>? onRemoved;
 
-  /// The words over it.
+  /// The label above it.
   final String? label;
 
-  /// What it takes ('PDF or PNG, up to 10 MB').
+  /// A text beside the button, such as "PDF or PNG, up to 10 MB".
   final String? message;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether a dragged file is over the box: its window takes the light a
-  /// focused field's has, until the file leaves or is let go. A box that is
-  /// off stays as it is.
+  /// Whether a dragged file is over it.
   final bool dragging;
 
-  /// Its style over [PolariscopeThemeData.fileUploadStyle]: `backgroundColor`
-  /// (its pane), `foregroundColor` and `textStyle` (its words), `sideColor`
-  /// (its hairlines), `borderRadius`, and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.fileUploadStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `sideColor` and
+  /// `borderRadius`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -850,13 +862,14 @@ class PolariscopeFileUpload extends StatelessWidget {
   }
 }
 
-/// A rating in stars: tapped or dragged, stepped with the arrow keys, read
-/// as a value a screen reader can raise and lower. [readOnly] shows a
-/// rating that cannot be changed.
+/// A rating with stars, to choose or only to show.
+///
+/// A press, a drag or the arrow keys set it. With [readOnly] it can't be
+/// changed.
 ///
 /// {@category Inputs}
 class PolariscopeRating extends StatelessWidget {
-  /// A rating of [value] out of [count].
+  /// A rating of [value] out of [count] stars.
   const PolariscopeRating({
     super.key,
     required this.value,
@@ -871,36 +884,39 @@ class PolariscopeRating extends StatelessWidget {
     this.style,
   });
 
-  /// The rating.
+  /// The number of filled stars. A part of a star is shown too, such as for an
+  /// average.
   final double value;
 
-  /// Called with each new rating; null disables it.
+  /// Called with the new rating; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// How many stars.
+  /// The number of stars.
   final int count;
 
-  /// Whether a half star can be chosen.
+  /// Whether half stars can be given.
   final bool allowHalf;
 
-  /// Whether it only shows the rating.
+  /// Whether it only shows [value].
   final bool readOnly;
 
-  /// A star's size.
+  /// The width of a star.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [PolariscopeThemeData.ratingStyle]: `backgroundColor` (the
-  /// ink of its marks) and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.ratingStyle].
+  ///
+  /// Uses `backgroundColor`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the stars.
   final PolariscopeStyle? style;
 
   @override
@@ -1027,15 +1043,14 @@ class _StarPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A range's two values, as [PolariscopeRangeSlider] holds them.
+/// The two values of a [PolariscopeRangeSlider].
 typedef PolariscopeRangeValues = RawRangeValues;
 
-/// A range between two pins in one slot: dragged, tapped (the nearer pin
-/// comes), stepped with the arrow keys once a pin has focus.
+/// A slider with two handles, to choose a range.
 ///
 /// {@category Inputs}
 class PolariscopeRangeSlider extends StatefulWidget {
-  /// A range of [values] between [min] and [max].
+  /// A slider from [min] to [max], with [values].
   const PolariscopeRangeSlider({
     super.key,
     required this.values,
@@ -1055,7 +1070,7 @@ class PolariscopeRangeSlider extends StatefulWidget {
   /// The range.
   final PolariscopeRangeValues values;
 
-  /// Called with each new range; null disables it.
+  /// Called with the new range while it changes; null disables it.
   final ValueChanged<PolariscopeRangeValues>? onChanged;
 
   /// The lowest value.
@@ -1064,30 +1079,33 @@ class PolariscopeRangeSlider extends StatefulWidget {
   /// The highest value.
   final double max;
 
-  /// How many steps the range snaps to; null for none.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// The least room between the pins.
+  /// The least distance between the two values.
   final double minGap;
 
-  /// Called when a drag starts.
+  /// Called with the range when the user starts to change it.
   final ValueChanged<PolariscopeRangeValues>? onChangeStart;
 
-  /// Called when a drag ends.
+  /// Called with the range when the user is done.
   final ValueChanged<PolariscopeRangeValues>? onChangeEnd;
 
-  /// What a screen reader calls the start pin.
+  /// The name of the lower handle for a screen reader.
   final String? startLabel;
 
-  /// What a screen reader calls the end pin.
+  /// The name of the upper handle for a screen reader.
   final String? endLabel;
 
-  /// How a screen reader says a value.
+  /// Writes a value for a screen reader.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its style over [PolariscopeThemeData.rangeSliderStyle]: `backgroundColor`
-  /// (the ink of its knobs and run) and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.rangeSliderStyle].
+  ///
+  /// Uses `backgroundColor`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the handles and of the track between
+  /// them.
   final PolariscopeStyle? style;
 
   @override

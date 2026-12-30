@@ -19,8 +19,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `StudioCrumb(label, …)`
 
-- `Widget label`: Its text.
-- `VoidCallback? onPressed`: Goes there; null for the page you are on.
+- `Widget label`: Its label.
+- `VoidCallback? onPressed`: Called when it is pressed; null for the page the user is on.
 
 Used with it: [`StudioButton`](button.md).
 

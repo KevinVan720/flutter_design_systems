@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showSketchToast(context, message, …)` gives `RawToastController`: Shows a toast at the foot of the screen: `message` (and a `title`), with an `actionLabel` key calling `onAction`.
+`showSketchToast(context, message, …)` gives `RawToastController`: Shows `message` in a toast at the bottom, with an optional button, such as "Undo".
 
 - `BuildContext context`: A context under the app’s `SketchToaster`.
 - `String message`: What the notice says.

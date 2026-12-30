@@ -1,13 +1,12 @@
 import 'package:flutter/widgets.dart';
 
-/// Marks a list group's pane, so a swipe row on it is the pane's row:
-/// square and see-through, the group rounding and clipping its rows.
-/// Plumbing of the components; pages never place one.
+/// Tells a swipe row that it stands in a list group, whose surface it then
+/// shares.
 class StudioGroupPane extends InheritedWidget {
-  /// Marks [child] as the rows on a group's pane.
+  /// Marks [child] as the rows of a list group.
   const StudioGroupPane({required super.child, super.key});
 
-  /// Whether [context] stands on a list group's pane.
+  /// Whether [context] is in a list group.
   static bool around(BuildContext context) =>
       context.getInheritedWidgetOfExactType<StudioGroupPane>() != null;
 

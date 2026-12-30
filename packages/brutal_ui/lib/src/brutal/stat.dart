@@ -1,4 +1,4 @@
-/// Brutal's stat tile: [BrutalStat], one figure on a block.
+/// [BrutalStat], a number with its label.
 library;
 
 import 'dart:math' as math;
@@ -15,31 +15,22 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawStatGroup, RawStatTrend, RawStatValuePart;
 
-/// One figure and what it counts, on a block: the [label] in caption type
-/// over the [value] in headline type with figures of one width (units in
-/// [valueParts] smaller and quieter on its baseline), the [change] on a
-/// square tag with its arrow and sign (signal for good news, danger for
-/// bad, plain when it held), the [comparison] quiet beside it, a
-/// [history] of square blocks with now in signal, and a [footnote] under
-/// all.
+/// A number with its [label], such as the income of a month, with its [change],
+/// a [comparison], a small chart of its [history] and a [footnote].
 ///
-/// A screen reader hears one node: the label, then the figure, the change
-/// in words, the comparison, [historySummary] and the footnote ("Revenue:
-/// \$12,400, up 12%, vs last month"). With [onPressed] the block stands on
-/// the hard shadow and presses into it like a button, read as the same
-/// sentence.
+/// A change for the better has the accent colour, one for the worse the danger
+/// colour. A screen reader reads all of it as one sentence. With [onPressed] it
+/// is a button.
 ///
-/// Stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
-/// line up on their figures, whatever their labels wrap to.
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put several beside each other into a [RawStatGroup], so that their numbers
+/// have the same size, and into a [Row] with `CrossAxisAlignment.baseline`, so
+/// that they stand on one line.
 ///
 /// ```dart
 /// BrutalStat(label: 'Revenue', value: r'$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')
 /// ```
 class BrutalStat extends StatelessWidget {
-  /// A stat called [label] showing [value].
+  /// A number [value] with a [label].
   const BrutalStat({
     super.key,
     required this.label,
@@ -57,48 +48,48 @@ class BrutalStat extends StatelessWidget {
     this.style,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What the figure is ("Revenue").
+  /// The label, such as "Revenue".
   final String label;
 
-  /// The figure, written as the reader reads it ("\$12,400").
+  /// The number as text, such as "\$12,400".
   final String value;
 
-  /// [value] as runs of figures and units ("15", "h", "45", "m"), units
-  /// drawn smaller and quieter; null draws [value] as one figure.
+  /// The [value] in parts, such as "15", "h", "45", "m", with smaller units;
+  /// null shows it as one text.
   final List<RawStatValuePart>? valueParts;
 
-  /// How much it moved, without a sign ("12%"); null shows no change.
+  /// How much the number has changed, without a sign, such as "12%"; null shows
+  /// no change.
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// Whether the number went up or down. It is needed with a [change].
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news; false for a figure where less is better
-  /// (refunds, minutes late).
+  /// Whether more is better; false for a number such as refunds.
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last month").
+  /// What the number is compared with, such as "vs last month".
   final String? comparison;
 
-  /// Recent values for the micro chart, oldest first, the last one now;
-  /// null draws none.
+  /// Earlier values for the small chart, the last one being the current; null
+  /// shows no chart.
   final List<double>? history;
 
-  /// The micro chart in one phrase ("rising for 6 weeks"), heard in its
-  /// place.
+  /// A sentence about the chart for a screen reader, such as "rising for 6
+  /// weeks".
   final String? historySummary;
 
-  /// A line under it all ("Updated 5 min ago").
+  /// A text below all of it, such as "Updated 5 min ago".
   final String? footnote;
 
-  /// A glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Opens what it counts; null: it is not a button.
+  /// Called on a tap; null when it isn't a button.
   final VoidCallback? onPressed;
 
-  /// Its block's style, over [BrutalThemeData.blockStyle] (see
-  /// [BrutalBlock.style]).
+  /// The style of its card, over [BrutalThemeData.blockStyle], as that of a
+  /// [BrutalBlock].
   final BrutalStyle? style;
 
   @override

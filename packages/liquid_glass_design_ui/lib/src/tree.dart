@@ -70,10 +70,10 @@ class GlassTree<T extends Object> extends StatefulWidget {
   /// Called with a node with nothing under it that is tapped, clicked or given Enter.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

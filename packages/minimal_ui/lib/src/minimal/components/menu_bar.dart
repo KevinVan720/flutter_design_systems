@@ -1,5 +1,4 @@
-/// A desktop app's row of menus (File, Edit, View), painted on ui_core's
-/// menubar.
+/// A menu bar for a desktop app.
 library;
 
 import 'dart:math' as math;
@@ -20,16 +19,15 @@ import '../shapes.dart';
 import '../theme.dart';
 import 'code.dart';
 
-/// One entry of a [MinimalMenuBar]: a top menu or a submenu ([children]),
-/// a command ([onPressed]), or a hairline between groups
-/// ([MinimalMenuEntry.divider]).
+/// An entry of a [MinimalMenuBar]: a menu with [children], or a command with
+/// [onPressed].
 ///
 /// ```dart
 /// MinimalMenuEntry('File', children: [MinimalMenuEntry('New', shortcut: const SingleActivator(LogicalKeyboardKey.keyN, meta: true), onPressed: create)])
 /// ```
 @immutable
 class MinimalMenuEntry {
-  /// An entry [label]led.
+  /// An entry labelled [label].
   const MinimalMenuEntry(
     this.label, {
     this.onPressed,
@@ -40,7 +38,7 @@ class MinimalMenuEntry {
     this.isDestructiveAction = false,
   }) : divider = false;
 
-  /// A hairline between groups of items.
+  /// A line between two groups.
   const MinimalMenuEntry.divider()
     : label = '',
       onPressed = null,
@@ -51,32 +49,29 @@ class MinimalMenuEntry {
       isDestructiveAction = false,
       divider = true;
 
-  /// Its text.
+  /// The label.
   final String label;
 
-  /// What the command does, once its menus closed; null disables a command,
-  /// as a menu with no [children] is disabled.
+  /// Called when the command is chosen, after the menu has closed; null
+  /// disables it.
   final VoidCallback? onPressed;
 
-  /// The menu or submenu it opens; null: a command.
+  /// The entries of the menu; null for a command.
   final List<MinimalMenuEntry>? children;
 
-  /// A 16 px glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The keys that run it, printed as key caps at the end in the
-  /// platform's order and the reader's words (`⌘ S` on a Mac, `Ctrl S`
-  /// elsewhere; ui_core's [rawShortcutKeys]): a hint, not a binding.
+  /// Its shortcut, shown at the end. Your app sets up the shortcut itself.
   final MenuSerializableShortcut? shortcut;
 
-  /// The check of an item that toggles; null: none.
+  /// Whether it is checked; null for a command that can't be.
   final bool? checked;
 
-  /// Whether the command destroys something (Delete, Remove): its text and
-  /// glyph stand in the destructive colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Whether it is a hairline.
+  /// Whether it is a line.
   final bool divider;
 
   RawMenuEntry _design(BuildContext context) => divider
@@ -98,34 +93,16 @@ class MinimalMenuEntry {
         );
 }
 
-/// A row of menus across a desktop app's top: File, Edit, View. A quiet
-/// strip on a hairline (its outline `shapes.small`), its menus' names in
-/// the control weight; an open menu's name stands on the quiet fill, and
-/// its menu is Minimal's card of 32 px items, at the minimum tap target on touch (a
-/// glyph, the text, the key caps or a chevron to a submenu, a check), the
-/// active item in the muted fill.
+/// The menus of a desktop app in a row, such as File, Edit and View. On a
+/// phone, use a [MinimalMenu] instead.
 ///
-/// The bar is one tab stop: Left and Right move along it, Down, Enter and
-/// Space open a menu; in a menu Up and Down move, Right opens a submenu or
-/// moves to the next menu, Escape closes it with focus back on the bar;
-/// while a menu is open a pointer over another name opens that one. One
-/// row is lit, the one with the keys, which the pointer moves too (over a
-/// row it is the place; off the rows, none), on the muted fill; the keys'
-/// row also wears the accent focus ring, inside its edge. A menu the
-/// pointer opened starts on none (Down lands on the first row, Up on the
-/// last), one a key opened on its first row. The behaviour is ui_core's
-/// ([RawMenuBar], its highlight following the pointer); Minimal paints
-/// it. A phone has no menu bar: a [MinimalMenu] under a button holds the
-/// same commands.
-///
-/// [style] dresses the strip (fill, edge or side, shape); the menus read
-/// `components.menu`.
+/// It is one Tab stop; the arrow keys move through the menus.
 ///
 /// ```dart
 /// MinimalMenuBar(menus: [MinimalMenuEntry('File', children: [MinimalMenuEntry('New', onPressed: create), MinimalMenuEntry('Open…', onPressed: open)])])
 /// ```
 class MinimalMenuBar extends StatelessWidget {
-  /// A bar of [menus], each with its children.
+  /// A menu bar with [menus].
   const MinimalMenuBar({
     super.key,
     required this.menus,
@@ -133,16 +110,17 @@ class MinimalMenuBar extends StatelessWidget {
     this.style,
   });
 
-  /// The top menus.
+  /// The menus.
   final List<MinimalMenuEntry> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader; [MinimalLocalizations.menuBar] when null.
   final String? semanticLabel;
 
-  /// The strip's style.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// The style of the bar; it has no style in the theme. The menus use
+  /// [MinimalComponentThemes.menu].
+  ///
+  /// Doesn't use `foregroundColor`, `iconSize`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
   @override

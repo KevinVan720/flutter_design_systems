@@ -18,11 +18,9 @@ import 'page.dart';
 import 'text_field.dart' show weEntry;
 import 'well.dart' show weFieldKey;
 
-/// A field to search in: a white block, with the magnifier and the hint in its
-/// middle until it is used. A cross empties it.
+/// A field to search. A button in it clears the text.
 ///
-/// On a phone "Cancel" stands beside it while it is in use. In a bar over a page
-/// give it 10 at the top and the foot and 12 at the sides.
+/// On a phone it has a "Cancel" button beside it while it is used.
 ///
 /// ```dart
 /// WeSearchField(
@@ -33,7 +31,7 @@ import 'well.dart' show weFieldKey;
 ///
 /// {@category Inputs}
 class WeSearchField extends StatefulWidget {
-  /// A field to search in.
+  /// A field for a search.
   const WeSearchField({
     super.key,
     this.controller,
@@ -48,36 +46,35 @@ class WeSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Its name for a screen reader, where no [labelText] shows one; "Search" in
-  /// the reader's language when null.
+  /// The name for a screen reader; [labelText] when null, or "Search" in the
+  /// app's language without one.
   final String? semanticLabel;
 
-  /// Called with the text as it changes.
+  /// Called with the text when it changes, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.textFieldStyle]: the ground, its
-  /// edge, the words, the icons and the corner.
+  /// Its style, over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
   @override
@@ -184,9 +181,9 @@ class _WeSearchFieldState extends State<WeSearchField> {
   }
 }
 
-/// The block a [WeSearchField] is typed in, by itself. Not exported.
+/// The box of a [WeSearchField], without a label.
 class WeSearchBox extends StatelessWidget {
-  /// A block for [controller].
+  /// A box with [controller].
   const WeSearchBox({
     super.key,
     required this.controller,
@@ -200,31 +197,31 @@ class WeSearchBox extends StatelessWidget {
     this.outlined = true,
   });
 
-  /// Its text.
+  /// The controller of the text.
   final TextEditingController controller;
 
-  /// Its focus.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when it opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Called with the text as it changes.
+  /// Called with the text when it changes, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Its look over [WeThemeData.textFieldStyle].
+  /// Its style, over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
-  /// Whether it can have a line of focus: not where it always has the focus.
+  /// Whether it can show a focus ring.
   final bool outlined;
 
   @override

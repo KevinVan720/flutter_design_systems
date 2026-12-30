@@ -1,4 +1,4 @@
-/// A board: columns of the app's own cards, moved from one to another.
+/// Columns with cards that can be moved.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,20 +12,12 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. A column stands under a rule with its name and
-/// its count; a card floats while it is held, and a ruled place opens where it
-/// would lie.
+/// A board: columns with cards that can be moved, such as the steps of a job.
+/// Give it a height, with an [Expanded] or a [SizedBox].
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
-///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// Your app keeps the lists: [onMove] says where a card was put, and [columns]
+/// has to follow. With the keyboard, Space picks up a card and puts it down,
+/// and the arrow keys move it.
 ///
 /// ```dart
 /// SizedBox(height: 400, child: CarbonBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
@@ -33,7 +25,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Lists and data}
 class CarbonBoard<T extends Object> extends StatelessWidget {
-  /// A board of [columns].
+  /// A board with [columns].
   const CarbonBoard({
     super.key,
     required this.columns,
@@ -50,46 +42,46 @@ class CarbonBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is on a card.
+  /// Builds the content of a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called with the move that was made; null for cards that can't be moved.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; null for everywhere.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// What tells the cards of the board apart, such as an id; null uses the item
+  /// itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed; null for cards that can't be pressed.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column when they don't all fit. Otherwise they share the
+  /// width.
   final double columnWidth;
 
-  /// The space round the columns, which scrolls with them.
+  /// The space around the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// The scroll controller for sideways; dispose it yourself.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A card's style, over [CarbonThemeData.boardStyle], at each of its states (`dragged`
-  /// while it is held).
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle` and `shadows`.
+  /// The style of a card, over [CarbonThemeData.boardStyle] and
+  /// [CarbonThemeData.cardStyle]; [WidgetState.dragged] is one that is held.
+  ///
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`. Also uses
+  /// `motion`.
   final CarbonStyle? style;
 
   @override

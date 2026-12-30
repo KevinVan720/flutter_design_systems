@@ -1,4 +1,4 @@
-/// The search field and the tappable search entry that opens one.
+/// The search field, and a button that looks like one and opens the search.
 library;
 
 import 'dart:math' as math;
@@ -26,34 +26,24 @@ import 'code.dart';
 import 'filter_bar.dart';
 import 'pressable.dart';
 
-/// Where a [MinimalSearchField] stands: `inline` in a list's header, on the
-/// page; `toolbar` floating over the body (a [MinimalScaffold]'s `floating:`
-/// slot), a taller field on a card with a menu's shadow.
+/// Where a [MinimalSearchField] stands.
 enum MinimalSearchPresentation {
-  /// In a list's header, on the page.
+  /// In the page, above a list.
   inline,
 
-  /// Floating over the body, on a card.
+  /// Over the page: taller and with a shadow, as in `MinimalScaffold.floating`.
   toolbar,
 }
 
-/// Search as Minimal draws it: a 32 px field on a hairline at the control
-/// radius — the search glyph, the query, and at the end the [shortcut]'s
-/// key caps while the field is empty, the clear glyph once it holds text.
-/// Escape clears a query. When empty, Escape dismisses the enclosing popup or leaves the field. Focus turns the rule to
-/// the accent, 1.5 px in from the outline, with no ring outside it.
-/// `showCancel` adds a quiet Cancel beside the focused field; [scopes] (two
-/// or more) print a strip of [MinimalFilter]s under it.
+/// A search field. Escape clears it, and when it is empty removes the focus or closes the menu it is in.
 ///
-/// The field stands centred in a band at the minimum tap target, and so does the
-/// scope strip, so the clear glyph, Cancel and every scope keep their whole
-/// touch target.
+/// With two or more [scopes] a row of filters under it chooses what is searched.
 ///
 /// ```dart
 /// MinimalSearchField(hintText: 'Search habits', onChanged: filter, clearable: true)
 /// ```
 class MinimalSearchField extends StatefulWidget {
-  /// A search field.
+  /// A search field with the hint [hintText].
   const MinimalSearchField({
     super.key,
     this.hintText,
@@ -76,77 +66,64 @@ class MinimalSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// What an empty field says.
+  /// Shown while it is empty; [MinimalLocalizations.search] when null.
   final String? hintText;
 
-  /// Inline in a page, or in a bar with a Cancel.
+  /// Whether it stands in the page or over it.
   final MinimalSearchPresentation presentation;
 
-  /// The query; null keeps its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Reports each edit of the query.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Reports the query when the keyboard's action is pressed; the field
-  /// then gives up the focus.
+  /// Called when the keyboard's action button is pressed. The field then loses the focus.
   final ValueChanged<String>? onSubmitted;
 
-  /// Runs when the keyboard's action finishes editing, in place of the
-  /// field's default, which gives up the focus. A search that stays
-  /// focused after Enter (a palette's, one that adds another) takes Enter
-  /// here and leaves [onSubmitted] unset: Flutter restarts the text input
-  /// of a field told of a submit that still holds the focus, and in a
-  /// browser it then takes no typing.
+  /// Called when the keyboard's action button is pressed, before [onSubmitted]; the field keeps the focus.
+  ///
+  /// If it should keep it, leave [onSubmitted] null. In a browser the field takes no more text otherwise.
   final VoidCallback? onEditingComplete;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its focus; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// A Cancel beside the field while it has focus: clears, leaves the field
-  /// and calls [onCancel].
+  /// Whether a cancel button shows while the field has the focus. It clears the text, removes the focus and calls
+  /// [onCancel].
   final bool showCancel;
 
-  /// The clear cap while the field holds text (the toolbar always has it).
+  /// Whether it has a clear button while it holds text. With [MinimalSearchPresentation.toolbar] it always has.
   final bool clearable;
 
-  /// The toolbar's Cancel: it clears the query and gives up focus first.
+  /// Called by the cancel button, after the text is cleared.
   final VoidCallback? onCancel;
 
-  /// Reports when it gains or loses focus.
+  /// Called when it gains or loses the focus.
   final ValueChanged<bool>? onFocusChange;
 
-  /// What the search runs over (`All`, `Open`, `Done`): two or more print a
-  /// tab row under the field.
+  /// What can be searched, such as `All`, `Open` and `Done`. One alone isn't shown.
   final List<String> scopes;
 
-  /// The scope chosen, of the scopes under the field.
+  /// The index of the selected scope.
   final int scopeIndex;
 
-  /// Reports the scope chosen.
+  /// Called with the index of the scope pressed; null disables them.
   final ValueChanged<int>? onScopeChanged;
 
-  /// The keys that summon search, printed as [MinimalKbd] caps (one per
-  /// space-separated key) while the field is empty and unfocused: `/`,
-  /// `⌘ K`, `Ctrl K`. A hint, not a binding: leave it null on a phone,
-  /// where there are no keys to press.
+  /// The keyboard shortcut for the search, shown in the empty field: `/` or `⌘ K`. Your app has to handle it. Leave it
+  /// null on a phone.
   final String? shortcut;
 
-  /// The box's style, over `components.searchField`, for its state
-  /// (`focused`, `disabled`): `fill` its surface (the surface, the quiet fill
-  /// when disabled, unless given), `side` (or `edge`) its border (the ring's
-  /// colour while focused, unless given), `shape`, `borderRadius` and
-  /// `corners` its outline, `shadows` and `depth` a lift (the toolbar's
-  /// shadow unless given), `padding` its space, `minimumSize`,
-  /// `maximumSize` and `fixedSize` its size (the control height at least
-  /// unless given), `foreground` and `textStyle` the query's colour and text style,
-  /// and `iconColor` and `iconSize` the search and clear glyphs.
+  /// Its style, over [MinimalComponentThemes.searchField].
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -469,30 +446,24 @@ class _MinimalSearchFieldState extends State<MinimalSearchField>
   }
 }
 
-/// The space above and below a [face] tall surface that brings it up to the tap
-/// minimum tap target; none at a pointer, or for a surface already as tall.
+/// The space above and below something [face] high that makes it as high as a tap target.
 double _airRound(BuildContext context, double face) =>
     math.max(0, (minimalTapTargetHeight(context) - face) / 2);
 
-/// The filter square's active mark: a small colour dot in its corner.
+/// The dot on the filter button while a filter is on.
 abstract final class _SearchMetrics {
   static const double filterDot = 6;
   static const double filterDotInset = 5;
 }
 
-/// A search that opens elsewhere: it looks like the field — the glyph, the
-/// [label] as its placeholder, an optional [detail] line, the [shortcut]
-/// caps — but is one tappable control that opens the search page or
-/// palette. An optional filter square stands beside it, as tall as the
-/// entry; while filters are on, its hairline and glyph turn to the full text colour
-/// and an colour dot marks its corner. Like the field, it stands in a
-/// band at the minimum tap target so both controls keep their whole touch target.
+/// A button that looks like a search field and opens your app's search page. With [onFilter] a filter button stands
+/// beside it.
 ///
 /// ```dart
 /// MinimalSearchEntry(label: 'Search habits', shortcut: '/', onPressed: openSearch)
 /// ```
 class MinimalSearchEntry extends StatelessWidget {
-  /// A row that opens search.
+  /// A button that says [label].
   const MinimalSearchEntry({
     super.key,
     required this.label,
@@ -507,26 +478,25 @@ class MinimalSearchEntry extends StatelessWidget {
     this.style,
   });
 
-  /// What it searches.
+  /// What it says, such as "Search habits".
   final String label;
 
-  /// A second line under the label (the current scope, a count).
+  /// A second line.
   final String? detail;
 
-  /// Opens search.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Opens the filters: a button at its end; null hides it.
+  /// Called by the filter button; null leaves the button out.
   final VoidCallback? onFilter;
 
-  /// Whether a filter is on: the button shows it.
+  /// Whether a filter is on, which the filter button shows.
   final bool filtersActive;
 
-  /// Replaces the filter square with the caller's own control.
+  /// Your own control in place of the filter button.
   final Widget? filterAction;
 
-  /// The keys that summon search, printed as [MinimalKbd] caps at the end;
-  /// leave it null on a phone, where there are no keys to press.
+  /// The keyboard shortcut for the search, shown at the end. Your app has to handle it. Leave it null on a phone.
   final String? shortcut;
 
   /// {@macro minimal.focusNode}
@@ -535,14 +505,9 @@ class MinimalSearchEntry extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The entry's style, over `components.searchField` as the field it
-  /// opens (`disabled` with nothing to open): `fill` its surface, `side` (or
-  /// `edge`) its border, `shape`, `borderRadius` and `corners` its outline,
-  /// `shadows` and `depth` a lift, `padding` its space, `minimumSize`,
-  /// `maximumSize` and `fixedSize` its size, `foreground` and `textStyle`
-  /// the label's colour and text style, `iconColor` and `iconSize` the search glyph,
-  /// and `tapTargetSize` its press target. The filter square keeps the
-  /// look's.
+  /// Its style, over [MinimalComponentThemes.searchField]. The filter button doesn't use it.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override

@@ -2,36 +2,36 @@
 
 ## `LedgerField`
 
-A name and a line of help round a control that has none of its own.
+A label and a help text around a control that has none of its own.
 
 `LedgerField(…)`
 
-- `required String labelText`: The field's name, in the small capitals over it.
-- `TextEditingController? controller`: The text typed; the field makes its own when none is given, and never disposes one it was given.
-- `String? hintText`: The text shown while it is empty.
-- `String? prefix`: Text in the serif before the typed ones (`$`).
-- `Widget? note`: A line under the field.
-- `ValueChanged<String>? onChanged`: Called with the text as they are typed.
-- `TextInputType? keyboardType`: The keyboard the field asks for.
+- `required String labelText`: The label above it.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `String? hintText`: Shown while it is empty.
+- `String? prefix`: A text before what is typed, such as "$".
+- `Widget? note`: A text under the field.
+- `ValueChanged<String>? onChanged`: Called with the new text.
+- `TextInputType? keyboardType`: The kind of keyboard.
 - `FocusNode? focusNode`
-- `Widget? child`: A control in the typed line's place; it speaks for itself.
-- `String? value`: Text shown read only on the typed line, read as the field's value.
+- `Widget? child`: A control in place of the text field.
+- `String? value`: A text that can't be changed, in place of the text field.
 - `bool autofocus = false`
-- `String? errorText`: What is wrong, under the field in the danger ink in the `note`'s place, as a text field writes its error: the rule turns to the danger red, a `child` control shows its own error state, and a screen reader hears the field as invalid, the error as its hint.
+- `String? errorText`: The error text under it, in place of `note`.
 
 ## `LedgerHoldToConfirm`
 
-A button that has to be held, for a step that should never happen by accident.
+A button that has to be held, for an action that must not happen by accident.
 
 `LedgerHoldToConfirm(…)`
 
-- `required String label`: The words on the button: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
+- `required String label`: What holding it does.
+- `required RawConfirmCallback? onConfirm`: Called when it was held long enough; null disables it.
 - `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The icon before the words; null: none.
-- `bool isDestructiveAction = false`: Whether it deletes something: its words, and what fills it, are in the danger colour.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `String? workingLabel`: The text while it is busy; null says "Working".
+- `String? doneLabel`: The text once it is done; null says "Done".
+- `Widget? icon`: The icon before the label.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
+- `RawConfirmErrorCallback? onError`: Called with an error of `onConfirm`; null gives it to Flutter's error report.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

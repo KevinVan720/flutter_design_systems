@@ -18,7 +18,7 @@ A group for hundreds of rows.
 - `required Widget Function(BuildContext, T) itemBuilder`: Builds an item's row, mostly a `GlassListRow`.
 - `Object Function(T)? keyOf`: Tells items apart as they come and go; the item itself when null.
 - `EdgeInsetsGeometry? margin`: The room beside the rows, as a `GlassListSection`'s.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## `GlassStepper`
 
@@ -31,9 +31,9 @@ A count to step up and down.
 - `double min = 0`: The least value.
 - `double max = 100`: The greatest value.
 - `double step = 1`: How far one press goes.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value; the number when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

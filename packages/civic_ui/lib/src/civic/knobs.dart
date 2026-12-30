@@ -1,5 +1,5 @@
-/// Civic's options: the button's edge, the link's underline, the motion
-/// tokens and the glyphs by role, each a value on [CivicThemeData].
+/// The options of a Civic theme: the edge of buttons, the underline of links,
+/// motion and icons.
 library;
 
 import 'dart:ui' show lerpDouble;
@@ -9,44 +9,41 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 
-/// The solid edge a Civic button stands on: a seat its press sinks onto.
-///
-/// Civic's is 4 deep in a darker shade of the button's surface
-/// ([CivicThemeData.buttonEdge]); [flat] has none, a button's surface standing
-/// on the page as a card does.
+/// The solid edge at the bottom of a button, onto which the button sinks when
+/// pressed.
 ///
 /// ```dart
 /// final flat = CivicThemeData.light().copyWith(edge: CivicEdge.flat);
 /// ```
 @immutable
 class CivicEdge with Diagnosticable {
-  /// An edge [depth] deep in [color], which a press sinks onto when [sinks].
+  /// An edge of [depth] in [color].
   const CivicEdge({this.depth = 4, this.color, this.sinks = true});
 
-  /// No edge: a surface with no seat under it.
+  /// No edge.
   static const CivicEdge flat = CivicEdge(depth: 0);
 
-  /// How deep the edge stands under the surface; 0 draws none. A part's
-  /// style's `depth` wins over it.
+  /// The height of the edge; 0 for none. The `depth` of a component's style
+  /// wins over it.
   final double depth;
 
-  /// The edge's colour; null: each button's own (the theme's
+  /// The colour; when null, the one of each button:
   /// [CivicThemeData.buttonEdge], [CivicThemeData.secondaryEdge] or
-  /// [CivicThemeData.destructiveEdge]).
+  /// [CivicThemeData.destructiveEdge].
   final Color? color;
 
-  /// Whether a press sinks the surface onto its edge (Civic's); false: the surface
-  /// stays where it stands and only its colour answers.
+  /// Whether the button sinks onto the edge when pressed. When false, only its
+  /// colour changes.
   final bool sinks;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   CivicEdge copyWith({double? depth, Color? color, bool? sinks}) => CivicEdge(
     depth: depth ?? this.depth,
     color: color ?? this.color,
     sinks: sinks ?? this.sinks,
   );
 
-  /// Between [a] and [b]: the depth and colour blend, [sinks] snaps half way.
+  /// Between [a] and [b].
   static CivicEdge lerp(CivicEdge a, CivicEdge b, double t) {
     if (identical(a, b)) return a;
     return CivicEdge(
@@ -76,39 +73,34 @@ class CivicEdge with Diagnosticable {
   }
 }
 
-/// When a link shows its underline.
+/// When a link is underlined.
 enum CivicUnderlineShow {
-  /// Always, as Civic's links do: a link reads as one without a pointer.
+  /// Always, the default.
   always,
 
-  /// Under a pointer or a press only: a quieter page, for links that sit
-  /// apart from body words (a footer's, a menu's).
+  /// Only while hovered or pressed, for links that aren't in a text.
   hover,
 }
 
-/// How a [CivicTabBar] shows its tabs ([CivicThemeData.tabForm]).
+/// How the tabs of a [CivicTabBar] look.
 enum CivicTabForm {
-  /// Civic's own: each tab a link, the chosen one in bold over a bar, on
-  /// the strip's rule.
+  /// As links, with a bar under the selected one; the default.
   underlined,
 
-  /// Each tab a box in a row, the chosen one filled in the action colour:
-  /// a wayfinding sign's panels.
+  /// As boxes, with the selected one filled.
   boxed,
 }
 
-/// How a [CivicTag] shows its tone ([CivicThemeData.tagForm]).
+/// How a [CivicTag] shows its tone.
 enum CivicTagForm {
-  /// Civic's own: the tone's words on the tone's tint.
+  /// A dark text on a pale colour, the default.
   tinted,
 
-  /// Solid: the tint's colour on the tone's text colour, the same pair the other way
-  /// round.
+  /// A pale text on a dark colour.
   solid,
 }
 
-/// How Civic underlines a link: [thickness] at rest, [hoverThickness] under a
-/// pointer, in [style], shown [show].
+/// How links are underlined.
 ///
 /// ```dart
 /// final quiet = CivicThemeData.light().copyWith(
@@ -125,32 +117,30 @@ class CivicUnderline with Diagnosticable {
     this.show = CivicUnderlineShow.always,
   });
 
-  /// The line at rest, as a [TextStyle.decorationThickness] (a multiple of
-  /// the surface's own line): Civic's 1.2.
+  /// The thickness, as a [TextStyle.decorationThickness].
   final double thickness;
 
-  /// The line under a pointer and held: Civic's 3.
+  /// The thickness while hovered or pressed.
   final double hoverThickness;
 
-  /// Solid (Civic's), dotted, dashed, double or wavy. Right to left, where
-  /// Civic draws the line itself clear of Arabic descenders, it is solid.
+  /// The kind of line. In a right-to-left language it is always solid.
   final TextDecorationStyle style;
 
-  /// When the line shows.
+  /// When the line is shown.
   final CivicUnderlineShow show;
 
-  /// The line's thickness [hover] of the way from [thickness] to
-  /// [hoverThickness].
+  /// The thickness between [thickness] and [hoverThickness], with [hover] from
+  /// 0 to 1.
   double thicknessAt(double hover) =>
       thickness + (hoverThickness - thickness) * hover;
 
-  /// [color] as the line draws it [hover] of the way to a pointer over it:
-  /// unseen at rest when it shows on hover alone.
+  /// The colour of the line, with [hover] from 0 to 1. Transparent at 0 for
+  /// [CivicUnderlineShow.hover].
   Color colorAt(Color color, double hover) => show == CivicUnderlineShow.always
       ? color
       : color.withValues(alpha: color.a * hover.clamp(0.0, 1.0));
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   CivicUnderline copyWith({
     double? thickness,
     double? hoverThickness,
@@ -163,7 +153,7 @@ class CivicUnderline with Diagnosticable {
     show: show ?? this.show,
   );
 
-  /// Between [a] and [b]: the thicknesses blend, the rest snaps half way.
+  /// Between [a] and [b].
   static CivicUnderline lerp(CivicUnderline a, CivicUnderline b, double t) {
     if (identical(a, b)) return a;
     return CivicUnderline(
@@ -208,33 +198,29 @@ class CivicUnderline with Diagnosticable {
   }
 }
 
-/// Which of [CivicMotion]'s tokens a change runs on.
+/// What moves, for [CivicMotion.of].
 enum CivicMotionRole {
-  /// A press sinking and rising.
+  /// A button that is pressed.
   press,
 
-  /// A keyboard focus arriving.
+  /// The focus that appears.
   focus,
 
-  /// A control changing state: a check, a thumb, a selection bar.
+  /// A control that changes, such as a switch.
   state,
 
-  /// A panel, a dialog or a menu opening or closing.
+  /// A panel, dialog or menu that opens or closes.
   panel,
 }
 
-/// Civic's motion: ui_core's [RawMotion] tokens for a press, a focus, a
-/// state change and a panel. [standard] is Civic's own: critically damped
-/// springs, so nothing bounces or lingers; a press and a control's change
-/// settle within 150 ms. [none] lands every change at once, as a
-/// [RawMotionScope] with [RawMotionMode.off] does for the whole app.
+/// How the components move. [none] turns animations off.
 ///
 /// ```dart
 /// final still = CivicThemeData.light().copyWith(motion: CivicMotion.none);
 /// ```
 @immutable
 class CivicMotion with Diagnosticable {
-  /// Motion from its four tokens.
+  /// Motion with the given values.
   const CivicMotion({
     this.press = const RawMotion.spring(dampingRatio: 1, stiffness: 2000),
     this.focus = const RawMotion.spring(dampingRatio: 1, stiffness: 6000),
@@ -242,10 +228,10 @@ class CivicMotion with Diagnosticable {
     this.panel = const RawMotion.spring(dampingRatio: 1, stiffness: 500),
   });
 
-  /// Civic's own.
+  /// The default.
   static const CivicMotion standard = CivicMotion();
 
-  /// No motion: every change lands at once.
+  /// No animations.
   static const CivicMotion none = CivicMotion(
     press: RawMotion.none,
     focus: RawMotion.none,
@@ -253,21 +239,19 @@ class CivicMotion with Diagnosticable {
     panel: RawMotion.none,
   );
 
-  /// A press sinking and rising: quick.
+  /// For a button that is pressed.
   final RawMotion press;
 
-  /// A keyboard focus arriving: all but at once (a frame in it stands
-  /// between, a tenth of a second in it is there), so the yellow is seen
-  /// whole, never a muddy half-way.
+  /// For the focus that appears.
   final RawMotion focus;
 
-  /// A control changing state (a check, a thumb, a selection bar).
+  /// For a control that changes, such as a switch.
   final RawMotion state;
 
-  /// A panel, a dialog or a menu opening or closing.
+  /// For a panel, dialog or menu that opens or closes.
   final RawMotion panel;
 
-  /// The token for [role].
+  /// The motion for [role].
   RawMotion of(CivicMotionRole role) => switch (role) {
     CivicMotionRole.press => press,
     CivicMotionRole.focus => focus,
@@ -275,7 +259,7 @@ class CivicMotion with Diagnosticable {
     CivicMotionRole.panel => panel,
   };
 
-  /// A copy with the given tokens replaced.
+  /// A copy with the given values replaced.
   CivicMotion copyWith({
     RawMotion? press,
     RawMotion? focus,
@@ -288,7 +272,7 @@ class CivicMotion with Diagnosticable {
     panel: panel ?? this.panel,
   );
 
-  /// Between [a] and [b], token by token ([RawMotion.lerp]).
+  /// Between [a] and [b].
   static CivicMotion lerp(CivicMotion a, CivicMotion b, double t) {
     if (identical(a, b)) return a;
     return CivicMotion(
@@ -321,10 +305,7 @@ class CivicMotion with Diagnosticable {
   }
 }
 
-/// [motion] as a spring, for the parts ui_core moves on springs (a route, an
-/// overlay, a tab bar): a spring as it is, a timed token as a critically
-/// damped spring that settles in its duration, none as one that lands at
-/// once. Plumbing.
+/// [motion] as a spring.
 ({double dampingRatio, double stiffness}) civicSpringOf(RawMotion motion) =>
     switch (motion) {
       RawSpringMotion(:final dampingRatio, :final stiffness) => (
@@ -345,11 +326,11 @@ const double _settle = 9.23;
 double _seconds(Duration d) =>
     d.inMicroseconds / Duration.microsecondsPerSecond;
 
-/// Civic's glyphs by role ([RawGlyph]), from Lucide: the default of
-/// [CivicThemeData.glyphs]. An app's own go over them with
-/// `copyWith(glyphs: RawGlyphs({RawGlyph.close: (context) => ...}))`.
+/// The icons of the components, from Lucide. To use your own, set
+/// [CivicThemeData.glyphs] with `copyWith(glyphs: RawGlyphs({RawGlyph.close:
+/// (context) => ...}))`.
 abstract final class CivicGlyphs {
-  /// Every shared role, in Lucide.
+  /// An icon for every role.
   static const RawGlyphs roles = RawGlyphs.icons({
     RawGlyph.back: LucideIcons.chevronLeft,
     RawGlyph.forward: LucideIcons.arrowRight,

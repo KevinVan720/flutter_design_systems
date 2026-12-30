@@ -16,7 +16,7 @@ A tree view shows items within items, which open and close in place.
 
 - `required RawTreeController<T> controller`: Holds the tree, its expanded branches and its selection.
 - `required String Function(T) labelOf`: Returns a readable name for an item.
-- `Widget Function(BuildContext, T, Set<WidgetState>)? labelBuilder`: A node's row after its disclosure, in place of `labelOf`'s text: an icon and text, a count.
+- `Widget Function(BuildContext, T, Set<WidgetState>)? labelBuilder`: Builds what is shown for an entry in place of its name, such as an icon with a text.
 - `ValueChanged<T>? onActivate`: Runs when the reader opens a row or node.
 - `String? semanticLabel`: Names the component for a screen reader.
 

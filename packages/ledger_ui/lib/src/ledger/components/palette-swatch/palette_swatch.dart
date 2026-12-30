@@ -4,21 +4,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
-/// One of an app's palettes ([LedgerThemeData.defaultPalette], Ledger's own,
-/// or a [RawNamedPalette] of the app's) as a palette choice draws it beside
-/// the palette's name: a slip of the
-/// palette's paper with its seal pressed in the middle, as they show in light
-/// or dark mode.
+/// A small picture of a palette, for a list to choose from.
 ///
-/// The slip is ruled round in the secondary text colour
-/// ([LedgerThemeData.textSecondary]), 3:1 or more against every paper a
-/// choice stands on (the page, the raised paper, a chosen or a hovered row,
-/// the side bar) in every palette, in light and dark mode, so it keeps its
-/// edge whatever its own paper, the page's own palette included. [size] is
-/// its height, 20 by default (the line of a [LedgerRadio]'s text), the slip
-/// 1.4 times as wide; it goes where a choice's mark goes: a [LedgerRadio]'s
-/// `leading`, a [LedgerRow]'s. The text beside it name the palette: the
-/// swatch is left out of the semantics tree unless given a [semanticLabel].
+/// A screen reader skips it without a [semanticLabel], so the text beside it
+/// must say the palette's name.
 ///
 /// ```dart
 /// RadioGroup<String>(
@@ -37,7 +26,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class LedgerPaletteSwatch extends StatelessWidget {
-  /// [palette]'s slip, [size] tall.
+  /// A picture of [palette].
   const LedgerPaletteSwatch(
     this.palette, {
     this.size = 20,
@@ -46,19 +35,17 @@ class LedgerPaletteSwatch extends StatelessWidget {
     super.key,
   });
 
-  /// The palette it shows: its first swatch is the seal, its second (when it
-  /// has one) the paper; with one, the slip is the theme's paper.
+  /// The palette: its first colour is the accent colour, its second one the
+  /// background.
   final RawNamedPalette palette;
 
-  /// Its height; the slip is 1.4 times as wide.
+  /// Its height.
   final double size;
 
-  /// Whether it shows the palette in light or dark mode; null follows the
-  /// theme in scope.
+  /// Whether it shows the light or the dark colours; null follows the theme.
   final Brightness? brightness;
 
-  /// What a screen reader says for it alone; null leaves it out, for the
-  /// text beside it name the palette.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -95,8 +82,7 @@ class LedgerPaletteSwatch extends StatelessWidget {
   static const double _ratio = 1.4;
 }
 
-/// The slip: its paper ruled round, the seal's disc in a fine ring of its text colour
-/// at the middle.
+/// Paints the picture.
 class _SlipPainter extends CustomPainter {
   const _SlipPainter({
     required this.seal,

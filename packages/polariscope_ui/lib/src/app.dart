@@ -6,22 +6,22 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'first_use.dart';
 import 'material/resting.dart';
 import 'material/program.dart';
 import 'parts/toast.dart';
 import 'theme/effects.dart';
 import 'theme/theme.dart';
 
-/// Gives an app Polariscope: the theme for the platform's brightness (or
-/// [brightness]), the page's stage colour, the type and icon defaults, and
-/// a toaster.
+/// Sets up Polariscope around [child]: the theme for light or dark mode, the
+/// background, the text style, and a place for toasts.
 ///
-/// [PolariscopeApp] puts one round every route; an app on another
-/// `WidgetsApp` puts one in its builder.
+/// [PolariscopeApp] has one. An app with another `WidgetsApp` puts one into its
+/// `builder`.
 ///
 /// {@category Theme}
 class PolariscopeHost extends StatelessWidget {
-  /// Hosts [child] in [theme] in light mode and [darkTheme] in dark mode.
+  /// Shows [child] with [theme] in light mode and [darkTheme] in dark mode.
   const PolariscopeHost({
     super.key,
     required this.child,
@@ -34,16 +34,17 @@ class PolariscopeHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The light theme; Polariscope's own when null.
+  /// The theme in light mode; Polariscope's own when null.
   final PolariscopeThemeData? theme;
 
-  /// The dark theme; Polariscope's own when null.
+  /// The theme in dark mode; Polariscope's own when null.
   final PolariscopeThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// The material's strength over the theme's own, when given.
+  /// How strongly the materials shine, in place of the theme's; null keeps the
+  /// theme's.
   final PolariscopeEffects? effects;
 
   @override
@@ -62,19 +63,21 @@ class PolariscopeHost extends StatelessWidget {
             value: _statusBarOver(data.colors.stage),
             child: ColoredBox(
               color: data.colors.stage,
-              child: _ScreenWarmUp(
-                ground: data.colors.stage,
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  child: IconTheme(
-                    // A mark beside words grows with the reader's text, as
-                    // they do.
-                    data: IconThemeData(
-                      color: data.colors.ink,
-                      size: 20,
-                      applyTextScaling: true,
+              child: PolariscopeOpening(
+                enabled: polariscopeHoldsFirstFrame,
+                child: PolariscopeFirstUse(
+                  child: DefaultTextStyle(
+                    style: data.textTheme.body,
+                    child: IconTheme(
+                      // A mark beside words grows with the reader's text, as
+                      // they do.
+                      data: IconThemeData(
+                        color: data.colors.ink,
+                        size: 20,
+                        applyTextScaling: true,
+                      ),
+                      child: PolariscopeToaster(child: child),
                     ),
-                    child: PolariscopeToaster(child: child),
                   ),
                 ),
               ),
@@ -109,12 +112,11 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// An app in Polariscope: a [WidgetsApp] with Polariscope's theme, page
+/// An app in Polariscope: a [WidgetsApp] with the theme, toasts, page
 /// transitions and localizations.
 ///
-/// On the web it holds the first frame until the material's program is
-/// built, so no touch waits for a compile (the page's own loading screen
-/// shows meanwhile, three seconds at most).
+/// On the web it shows nothing until the material is ready, for at most three
+/// seconds. The page's own loading screen stays until then.
 ///
 /// ```dart
 /// void main() => runApp(
@@ -129,7 +131,7 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
 ///
 /// {@category Theme}
 class PolariscopeApp extends StatefulWidget {
-  /// An app navigated by routes.
+  /// An app that navigates with a [Navigator].
   const PolariscopeApp({
     super.key,
     this.navigatorKey,
@@ -154,7 +156,7 @@ class PolariscopeApp extends StatefulWidget {
     this.restorationScopeId,
   }) : routerConfig = null;
 
-  /// An app navigated by [routerConfig].
+  /// An app that navigates with a [routerConfig].
   const PolariscopeApp.router({
     super.key,
     required RouterConfig<Object> this.routerConfig,
@@ -179,67 +181,68 @@ class PolariscopeApp extends StatefulWidget {
        onUnknownRoute = null,
        navigatorObservers = const [];
 
-  /// The navigator's key.
+  /// The key of the [Navigator].
   final GlobalKey<NavigatorState>? navigatorKey;
 
-  /// The first route's page.
+  /// The first page.
   final Widget? home;
 
-  /// Named routes.
+  /// The named routes.
   final Map<String, WidgetBuilder> routes;
 
-  /// The first route's name.
+  /// The name of the first route.
   final String? initialRoute;
 
-  /// Builds a route not in [routes].
+  /// Builds a route that isn't in [routes].
   final RouteFactory? onGenerateRoute;
 
-  /// Builds a route nothing else does.
+  /// Builds a route when nothing else does.
   final RouteFactory? onUnknownRoute;
 
-  /// The navigator's observers.
+  /// The observers of the [Navigator].
   final List<NavigatorObserver> navigatorObservers;
 
   /// The router, for [PolariscopeApp.router].
   final RouterConfig<Object>? routerConfig;
 
-  /// Wraps the navigator, under the host.
+  /// Builds something around every page, inside the theme.
   final TransitionBuilder? builder;
 
-  /// The app's name for the platform.
+  /// The app's name, which the platform shows.
   final String title;
 
-  /// The light theme.
+  /// The theme in light mode; Polariscope's own when null.
   final PolariscopeThemeData? theme;
 
-  /// The dark theme.
+  /// The theme in dark mode; Polariscope's own when null.
   final PolariscopeThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// The material's strength over the themes' own.
+  /// How strongly the materials shine, in place of the themes'; null keeps the
+  /// themes'.
   final PolariscopeEffects? effects;
 
-  /// The locale; the platform's when null.
+  /// The app's language; null follows the platform.
   final Locale? locale;
 
-  /// The app's localizations, before ui_core's.
+  /// The app's localizations, before those of ui_core.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// The locales the app speaks.
+  /// The languages the app supports.
   final Iterable<Locale> supportedLocales;
 
-  /// Whether the debug banner shows.
+  /// Whether debug builds show a banner.
   final bool debugShowCheckedModeBanner;
 
-  /// Keyboard shortcuts over the defaults.
+  /// The app's keyboard shortcuts; null uses Flutter's.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// Actions over the defaults.
+  /// The app's actions; null uses Flutter's.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The restoration scope's id.
+  /// The id under which the app's state is restored; null doesn't restore it.
   final String? restorationScopeId;
 
   @override
@@ -335,10 +338,10 @@ class _PolariscopeAppState extends State<PolariscopeApp> {
   }
 }
 
-/// A Polariscope page: on its own stage, it slides in from the end over the
-/// page below, which gives way a little toward the start; going back, the
-/// reverse. Nothing fades: the material is never drawn through an opacity
-/// layer. With Reduce Motion it is simply there.
+/// A page that slides in from the end, over the page before it.
+///
+/// With Reduce Motion on it appears at once. On iOS a swipe from the edge goes
+/// back.
 ///
 /// {@category Navigation}
 class PolariscopePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
@@ -432,66 +435,15 @@ class _PolariscopePageTransitions extends PageTransitionsBuilder {
   }
 }
 
-/// Draws the renderer's plain programs on the screen once, on the web, in
-/// the stage colour over the stage: see [warmPlainDrawsOnScreen].
-class _ScreenWarmUp extends SingleChildRenderObjectWidget {
-  const _ScreenWarmUp({required this.ground, super.child});
-
-  final Color ground;
-
-  static double _ratio(BuildContext context) =>
-      MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-
-  @override
-  _RenderScreenWarmUp createRenderObject(BuildContext context) =>
-      _RenderScreenWarmUp(ground, _ratio(context));
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderScreenWarmUp renderObject,
-  ) => renderObject
-    ..ground = ground
-    ..devicePixelRatio = _ratio(context);
-}
-
-class _RenderScreenWarmUp extends RenderProxyBox {
-  _RenderScreenWarmUp(this.ground, this.devicePixelRatio);
-
-  Color ground;
-  double devicePixelRatio;
-
-  // Once for the app's run: the pipelines last as long as the page.
-  static bool _done = !kIsWeb;
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    if (!_done) {
-      _done = true;
-      final canvas = context.canvas
-        ..save()
-        ..translate(offset.dx, offset.dy);
-      warmPlainDrawsOnScreen(
-        canvas,
-        ground,
-        devicePixelRatio: devicePixelRatio,
-      );
-      canvas.restore();
-    }
-    super.paint(context, offset);
-  }
-}
-
-/// Whether [holdFirstFrameUntilPolariscopeIsWarm] holds the first frame: on
-/// the web, where a program compiles on its first draw with the page
-/// blocked.
+/// Whether the app shows nothing until the material is ready, which only a
+/// browser needs.
 @visibleForTesting
 bool polariscopeHoldsFirstFrame = kIsWeb;
 
 bool _heldFirstFrame = false;
 
-/// Holds the app's first frame until the material's program is built, once,
-/// at most three seconds. [PolariscopeApp] calls it as it mounts.
+/// Shows nothing until the material is ready, once, for at most three seconds.
+/// [PolariscopeApp] calls it.
 @visibleForTesting
 void holdFirstFrameUntilPolariscopeIsWarm() {
   if (!polariscopeHoldsFirstFrame ||

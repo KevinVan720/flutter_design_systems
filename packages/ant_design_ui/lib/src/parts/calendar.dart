@@ -12,7 +12,7 @@ import 'common.dart';
 import 'named_ranges.dart';
 import 'outset.dart';
 
-/// The days from [start] to [end], both of them in it.
+/// A range of days, from [start] to [end], including both.
 ///
 /// {@category Inputs}
 @immutable
@@ -39,10 +39,10 @@ class AntDateRange {
 
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// A month of days to choose one from, or a span of them. The chosen day is
-/// blue, and today has a blue line round it.
+/// A month to choose a day from, or a range of days with [AntCalendar.range].
 ///
-/// Arrow keys go through the days, Page Up and Page Down through the months.
+/// The arrow keys move between the days, Page Up and Page Down between the
+/// months.
 ///
 /// ```dart
 /// AntCalendar(
@@ -55,7 +55,7 @@ DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 ///
 /// {@category Inputs}
 class AntCalendar extends StatefulWidget {
-  /// A month to choose one day from.
+  /// A calendar to choose one day.
   const AntCalendar({
     super.key,
     required this.firstDate,
@@ -72,8 +72,8 @@ class AntCalendar extends StatefulWidget {
        onRangeChanged = null,
        _range = false;
 
-  /// A month to choose a span of days from: one press on its first day, one on
-  /// its last.
+  /// A calendar to choose a range, with a press on its first day and one on its
+  /// last.
   const AntCalendar.range({
     super.key,
     required this.firstDate,
@@ -96,38 +96,39 @@ class AntCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day chosen.
+  /// The selected day; null for none.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns the calendar off.
+  /// Called with the selected day; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The span chosen.
+  /// The selected range; null for none.
   final AntDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null turns the
-  /// calendar off.
+  /// Called with the range when both days are selected; null disables it.
   final ValueChanged<AntDateRange>? onRangeChanged;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// months.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AntThemeData.calendarStyle]: the chosen day and the
-  /// figures.
+  /// The style of the days, over [AntThemeData.calendarStyle]. A
+  /// `backgroundColor` that isn't set per state is for every day.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `padding`, `minimumSize` and
+  /// `mouseCursor`.
   final AntStyle? style;
 
   final bool _range;

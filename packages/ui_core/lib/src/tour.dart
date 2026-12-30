@@ -1,5 +1,4 @@
-/// A guided tour over an existing screen: a spotlight round each target and
-/// a card beside it, step by step.
+/// A guided tour of a screen, step by step ([RawTour]).
 library;
 
 import 'dart:async';
@@ -16,13 +15,13 @@ import 'internal/announce.dart';
 import 'localizations.dart';
 import 'motion.dart';
 
-/// One step of a [RawTour]: what it points at and where its card goes.
+/// A step of a [RawTour]: a widget to point at, and where the card with the
+/// text goes.
 ///
 /// {@category Overlays}
 @immutable
 class RawTourStep {
-  /// A step pointing at [target]'s widget; with no [target], a card in the
-  /// middle of the screen (a welcome, a last word).
+  /// A step for the widget with the key [target].
   const RawTourStep({
     this.target,
     this.semanticLabel,
@@ -36,36 +35,35 @@ class RawTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the widget the step points at; null: no target.
+  /// The key of the widget to point at; null shows the card in the middle of
+  /// the screen.
   final GlobalKey? target;
 
-  /// The step's title for a screen reader, heard with "Step 2 of 5" as the
-  /// step opens.
+  /// The title of the step, for a screen reader; null reads only the number of
+  /// the step.
   final String? semanticLabel;
 
-  /// Where the card goes beside the target: its side (flipped to the other
-  /// when its own lacks room), its alignment along it (from the reading
-  /// start), the gap and the screen margin, its widest.
+  /// Where the card goes beside the target. It moves to the other side if it
+  /// doesn't fit.
   final RawPopoverPlacement placement;
 
-  /// The room round the target inside the spotlight.
+  /// The space between the target and the edge of the light area round it.
   final EdgeInsets padding;
 
-  /// The spotlight's corner radius.
+  /// The corner radius of the light area.
   final double radius;
 
-  /// Whether the target takes pointers through the spotlight (a step that
-  /// asks the person to press it). False by default: the barrier holds
-  /// every pointer.
+  /// Whether the target can be used during the step, such as when the step asks
+  /// people to press it.
   final bool targetInteractive;
 }
 
-/// What a [RawTour]'s card builder draws from.
+/// What [RawTour.cardBuilder] gets to build the card of a step.
 ///
 /// {@category Overlays}
 @immutable
 class RawTourDetails {
-  /// A tour's details; the tour makes them.
+  /// Made by the [RawTour].
   const RawTourDetails({
     required this.step,
     required this.count,
@@ -78,48 +76,44 @@ class RawTourDetails {
     this.animation = kAlwaysCompleteAnimation,
   });
 
-  /// The step shown, from 0.
+  /// The number of the step, from 0.
   final int step;
 
-  /// How many steps there are.
+  /// The number of steps.
   final int count;
 
-  /// "Step 2 of 5", in the reader's language and digits.
+  /// The text "Step 2 of 5", in the app's language.
   final String stepLabel;
 
-  /// Goes to the next step; on the last, finishes the tour.
+  /// Goes to the next step, or finishes the tour on the last one.
   final VoidCallback next;
 
-  /// Goes to the step before; null on the first.
+  /// Goes to the step before; null on the first one.
   final VoidCallback? back;
 
-  /// Ends the tour before its last step (also Escape).
+  /// Ends the tour.
   final VoidCallback skip;
 
-  /// Where the spotlight stands, padding included, in the overlay's
-  /// coordinates; null for a step with no target.
+  /// The light area round the target; null if the step has no target.
   final Rect? targetRect;
 
-  /// The side of the target the card stands on after any flip ([RawPopoverSide.start]
-  /// and [RawPopoverSide.end] read from the reading start); null without a
-  /// target. An arrow on the card points the other way.
+  /// The side of the target the card is on, such as for an arrow; null if the
+  /// step has no target.
   final RawPopoverSide? side;
 
-  /// 0 to 1 as the tour begins, 1 to 0 as it ends, on [RawTour.motion]; at 1
-  /// from step to step. A design system that gives the tour a motion moves its
-  /// card by it, as it does a popover ([RawPopoverInfo.animation]). A card
-  /// whose glass blurs what is behind it grows its blur and its tint instead of
-  /// standing under an `Opacity`, which turns the blur grey.
+  /// From 0 to 1 as the tour appears, and back to 0 as it ends. Animate the
+  /// card with it if you give the tour a [RawTour.motion]; without one the card
+  /// fades by itself.
   final Animation<double> animation;
 
-  /// Whether it is the first step.
+  /// Whether this is the first step.
   bool get isFirst => step == 0;
 
-  /// Whether it is the last step: [next] finishes.
+  /// Whether this is the last step.
   bool get isLast => step == count - 1;
 }
 
-/// Draws a [RawTour]'s card.
+/// Builds the card of a step.
 ///
 /// {@category Overlays}
 typedef RawTourCardBuilder = Widget Function(
@@ -127,8 +121,8 @@ typedef RawTourCardBuilder = Widget Function(
   RawTourDetails details,
 );
 
-/// Draws a [RawTour]'s barrier round the spotlight; [hole] is null for a step
-/// with no target.
+/// Builds the dark area round [hole], the light area of the target; [hole] is
+/// null if the step has no target.
 ///
 /// {@category Overlays}
 typedef RawTourBarrierBuilder = Widget Function(
@@ -137,46 +131,15 @@ typedef RawTourBarrierBuilder = Widget Function(
   double radius,
 );
 
-/// A guided walk over parts of a screen: each step dims the screen but for a
-/// spotlight round its target and puts a card beside it.
+/// A guided tour: it darkens the screen except for one widget at a time, and
+/// shows a card with a text beside that widget.
 ///
-/// ## Use
+/// Give each widget a [GlobalKey], and set [step] to 0 to start and to null to
+/// end. Rebuild with the new step in [onStepChanged].
 ///
-/// Give each part to point at a [GlobalKey], list the steps, and drive
-/// [step]: null while no tour runs, 0 to start, [onStepChanged] for every
-/// move the card or a key asks (null as it ends). [onFinish] and [onSkip]
-/// tell how it ended.
-///
-/// ## Behaviour
-///
-/// - A target cut off by the edge of a scrollable, or one whose card finds
-///   no room beside it and would cover it, is scrolled to the middle; a
-///   target and card in full view stay where they are. The spotlight and
-///   the card then follow the target as it moves: a scroll, a resize, a
-///   rotation. A target in a lazy list has to be built first: scroll the
-///   list to it before its step.
-/// - The card goes on the step's [RawTourStep.placement] side, the other
-///   side when its own lacks room, and is held inside the screen's margin;
-///   start and end follow the reading direction.
-/// - Moving from step to step glides the spotlight and the card; under
-///   Reduce Motion they move at once.
-/// - It fades in and out, or comes and goes on [motion]. As it ends the screen
-///   takes pointers and the focus at once.
-/// - The barrier holds every pointer (the target's too, unless
-///   [RawTourStep.targetInteractive]).
-///
-/// ## Keyboard and screen reader
-///
-/// Focus moves into the card as the tour starts (its first control, or the
-/// one marked `autofocus`, such as Next), Tab
-/// stays inside it, Escape skips, and focus returns where it was when the
-/// tour ends. Each step is announced ("Find a file, Step 2 of 5"); the card
-/// is a route named by its step, and the screen behind it is hidden from the
-/// screen reader while it shows.
-///
-/// Material has no tour; this follows Ant Design's `Tour` (steps,
-/// placement, mask) and Fluent 2's teaching popover (focus, Escape, step n
-/// of m), with WAI-ARIA's dialog pattern for focus.
+/// The tour scrolls to a widget that is out of view. In a lazy list, first
+/// scroll to it yourself, so that the widget exists. Escape ends the tour, and
+/// Tab stays in the card.
 ///
 /// ```dart
 /// RawTour(
@@ -190,7 +153,7 @@ typedef RawTourBarrierBuilder = Widget Function(
 ///
 /// {@category Overlays}
 class RawTour extends StatefulWidget {
-  /// A tour of [steps] over [child].
+  /// A tour with [steps] over [child].
   const RawTour({
     super.key,
     required this.steps,
@@ -207,34 +170,31 @@ class RawTour extends StatefulWidget {
   /// The steps, in order.
   final List<RawTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The step that shows, from 0; null shows no tour.
   final int? step;
 
-  /// Called with the step the card or a key asks for; null as the tour ends.
+  /// Called with the step to go to, or with null when the tour ends. Rebuild
+  /// with it as [step].
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when the last step's next finishes the tour.
+  /// Called when the tour ends after the last step, before [onStepChanged].
   final VoidCallback? onFinish;
 
-  /// Called when the tour is skipped (a skip, Escape).
+  /// Called when the tour is ended early, before [onStepChanged].
   final VoidCallback? onSkip;
 
-  /// Draws the card.
+  /// Builds the card of a step.
   final RawTourCardBuilder cardBuilder;
 
-  /// Draws the barrier round the spotlight; null: [RawTourBarrier] at half
-  /// black.
+  /// Builds the dark area; null uses a [RawTourBarrier].
   final RawTourBarrierBuilder? barrierBuilder;
 
-  /// How the tour comes and goes. The barrier fades on it, and the card is the
-  /// builder's to move, by [RawTourDetails.animation]; [RawMotion.none]: both
-  /// are there, and gone, at once.
-  ///
-  /// Null: the card fades with the barrier, in 150 ms. Under reduced motion
-  /// the tour comes and goes within 100 ms, whatever the motion.
+  /// How the tour appears and ends; null fades it in and out. If you set it,
+  /// only the dark area fades by itself: animate the card with
+  /// [RawTourDetails.animation].
   final RawMotion? motion;
 
-  /// The screen the tour walks over.
+  /// The screen with the widgets.
   final Widget child;
 
   @override
@@ -734,11 +694,11 @@ class _CardLayout extends SingleChildLayoutDelegate {
     this.onPlaced,
   }) : super(relayout: along);
 
-  /// Where the card sets out from as [along] runs; null: it is there.
+  /// Where the card starts to move from; null doesn't move it.
   final Offset? from;
   final Animation<double>? along;
 
-  /// Told where the card is laid.
+  /// Called with the place of the card.
   final ValueChanged<Offset>? onPlaced;
 
   final Rect? target;
@@ -849,8 +809,7 @@ class _RenderBarrier extends RenderProxyBox {
   }
 }
 
-/// A [RawTour]'s default barrier: [color] over the screen but for a rounded
-/// [hole].
+/// The default dark area of a [RawTour]: [color] everywhere except in [hole].
 ///
 /// ```dart
 /// const RawTourBarrier(hole: Rect.fromLTWH(16, 80, 120, 40))
@@ -858,7 +817,7 @@ class _RenderBarrier extends RenderProxyBox {
 ///
 /// {@category Overlays}
 class RawTourBarrier extends StatelessWidget {
-  /// A barrier with a [hole].
+  /// A dark area with a light [hole].
   const RawTourBarrier({
     super.key,
     required this.hole,
@@ -866,13 +825,13 @@ class RawTourBarrier extends StatelessWidget {
     this.color = const Color(0x80000000),
   });
 
-  /// The spotlight; null: the whole screen dimmed.
+  /// The light area; null darkens the whole screen.
   final Rect? hole;
 
-  /// The spotlight's corner radius.
+  /// The corner radius of [hole].
   final double radius;
 
-  /// The dim over the rest.
+  /// The colour over the screen.
   final Color color;
 
   @override

@@ -1,4 +1,4 @@
-/// A keyboard key, as Ledger prints one.
+/// Keys of the keyboard.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,11 +11,7 @@ import '../../theme.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// The keys of a shortcut, each printed as a ledger prints a mark: its
-/// name in the mono capitals on the light paper, ringed in the rule, with
-/// the darker text colour rule of the key's edge at its foot, 4 apart (⌘ K, Shift
-/// Enter). It is read, never pressed: a screen reader hears the keys
-/// joined, or [semanticLabel] (Command K) when the marks are symbols.
+/// The keys of a shortcut, as a picture of each.
 ///
 /// ```dart
 /// LedgerKbd(const ['⌘', 'K'], semanticLabel: 'Command K')
@@ -25,14 +21,11 @@ import '../../parts/styled.dart';
 /// LedgerKbd.shortcut(const SingleActivator(LogicalKeyboardKey.keyK, meta: true))
 /// ```
 class LedgerKbd extends StatelessWidget {
-  /// The [keys] of a shortcut, in the order they are held.
+  /// The keys named in [keys].
   const LedgerKbd(this.keys, {this.semanticLabel, this.style, super.key})
     : shortcut = null;
 
-  /// The keys of [shortcut] as the platform prints them, in ui_core's
-  /// [rawShortcutKeys]: ⌘ K on macOS and iOS, Ctrl K elsewhere, the
-  /// named keys in the reader's text; a screen reader hears them spelled
-  /// out ("Command+K", [rawShortcutLabel]).
+  /// The keys of [shortcut], as the platform names them: ⌘ K on macOS and iOS, Ctrl K elsewhere.
   const LedgerKbd.shortcut(
     MenuSerializableShortcut this.shortcut, {
     this.semanticLabel,
@@ -40,20 +33,18 @@ class LedgerKbd extends StatelessWidget {
     super.key,
   }) : keys = const [];
 
-  /// Each key's mark; none with a [shortcut].
+  /// The names of the keys; empty with a [shortcut].
   final List<String> keys;
 
-  /// The shortcut whose keys it prints, in place of [keys].
+  /// The shortcut, in place of [keys].
   final MenuSerializableShortcut? shortcut;
 
-  /// What a screen reader hears; null: the keys joined by spaces.
+  /// The name for a screen reader; null reads the keys. Give one when [keys] has signs such as ⌘.
   final String? semanticLabel;
 
-  /// Its look, over `components.kbd`.
+  /// Its style, over [LedgerComponentThemes.kbd].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -96,7 +87,7 @@ class LedgerKbd extends StatelessWidget {
             for (final k in marks)
               // The key's edge: the ink showing under its ringed face.
               DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: RawBoxDecoration(
                   color: t.textSecondary,
                   borderRadius: corners,
                   boxShadow: so.lift(null),

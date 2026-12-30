@@ -8,8 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// How far a task of a few steps has come: a check on what is done, light on
-/// the step that is under way.
+/// The steps of a task, with those that are done and the current one.
 ///
 /// ```dart
 /// const AuroraStepProgress(
@@ -20,7 +19,7 @@ import 'common.dart';
 ///
 /// {@category Navigation}
 class AuroraStepProgress extends StatelessWidget {
-  /// [steps] with [currentStep] under way.
+  /// The [steps], of which [currentStep] is the current one.
   const AuroraStepProgress({
     super.key,
     required this.steps,
@@ -28,15 +27,13 @@ class AuroraStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// The steps' names.
+  /// The names of the steps.
   final List<String> steps;
 
-  /// The step under way; the first is 0. As many as there are steps: all are
-  /// done.
+  /// The current step, from 0. The number of steps means that all are done.
   final int currentStep;
 
-  /// Its look over [AuroraThemeData.stepProgressStyle]: the light, the faces and the
-  /// words.
+  /// Its style, over [AuroraThemeData.stepProgressStyle]: the light, the background and the text.
   final AuroraStyle? style;
 
   static const double _size = 28;

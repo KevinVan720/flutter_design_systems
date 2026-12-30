@@ -1,8 +1,8 @@
-/// Flutter controls in the style of WeUI: white rows from edge to edge, one
-/// green button, sheets, pickers and toasts.
+/// Flutter components in the style of WeUI, for apps on phones and larger
+/// screens.
 ///
-/// An independent Flutter version of the open-source WeUI, not affiliated with
-/// or endorsed by Tencent.
+/// This is an independent Flutter version of the open-source WeUI, not
+/// affiliated with or endorsed by Tencent.
 library;
 
 export 'package:flutter/services.dart'

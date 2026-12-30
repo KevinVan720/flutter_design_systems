@@ -147,6 +147,15 @@ class _Line extends StatelessWidget {
   final bool selected;
   final VoidCallback? onPressed, onHold;
 
+  /// How far a row runs into the page's margins, and the room at the sides of
+  /// what is in it: the same in every density, so its words stay on the page's
+  /// edges.
+  static const side = 16.0;
+
+  static EdgeInsets paddingOf(BuildContext context) =>
+      context.polar.density.padding(const EdgeInsets.symmetric(vertical: 8)) +
+      const EdgeInsets.symmetric(horizontal: side);
+
   @override
   Widget build(BuildContext context) {
     final words = Text(
@@ -156,15 +165,16 @@ class _Line extends StatelessWidget {
     );
     return StintRow(
       // Its words begin where the page's do.
-      reach: const EdgeInsets.symmetric(horizontal: 16),
+      reach: const EdgeInsets.symmetric(horizontal: side),
       control: act,
       // A row's dots end where the words over the list do.
       past: act is Row ? _Key.inset : 0,
       // What stands at its end is heard with it.
       row: MergeSemantics(
         child: PolariscopeListTile(
-          style: const PolariscopeStyle(
-            minimumSize: WidgetStatePropertyAll(Size(0, 60)),
+          style: PolariscopeStyle(
+            padding: WidgetStatePropertyAll(paddingOf(context)),
+            minimumSize: const WidgetStatePropertyAll(Size(0, 60)),
           ),
           leading: leading,
           title: onHold == null

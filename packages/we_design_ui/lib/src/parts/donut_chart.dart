@@ -11,16 +11,15 @@ import 'charts.dart';
 import 'common.dart';
 import 'scroll_area.dart';
 
-/// One slice of a donut chart: a name and an amount.
+/// A slice of a [WeDonutChart], with a name and a value.
 ///
 /// {@category Charts}
 typedef WePieSlice = RawPieSlice;
 
-/// The parts of a whole, as a ring.
+/// A chart that shows the shares of a whole as a ring.
 ///
-/// The first slice is green, the others have WeUI's other colours. While one is
-/// picked, or [highlighted], the others are faint, and its name and amount
-/// stand in the middle.
+/// A pointer, a finger or the arrow keys show the name and value of a slice in
+/// the middle.
 ///
 /// ```dart
 /// WeDonutChart(
@@ -36,7 +35,7 @@ typedef WePieSlice = RawPieSlice;
 ///
 /// {@category Charts}
 class WeDonutChart extends StatelessWidget {
-  /// A ring of [slices].
+  /// A chart with [slices].
   const WeDonutChart({
     super.key,
     required this.slices,
@@ -55,50 +54,55 @@ class WeDonutChart extends StatelessWidget {
     this.style,
   });
 
-  /// The parts, the greatest first where their order is free.
+  /// The slices, in order. Start with the largest unless another order says
+  /// more.
   final List<WePieSlice> slices;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// How wide the ring is.
+  /// The width of the ring.
   final double size;
 
-  /// What stands in the middle while no slice is picked: a total.
+  /// Shown in the middle while no slice is picked, such as the total.
   final Widget? center;
 
-  /// Whether the names of the slices stand beside the ring, or under it where
-  /// there is no room.
+  /// Whether the names and percentages of the slices are beside the ring, or
+  /// below it when there is no space.
   final bool legend;
 
-  /// How the amounts are written.
+  /// How a value is written; as a plain number when null.
   final WeChartValueFormat? valueFormat;
 
-  /// The slice that stands out while none is picked.
+  /// The index of the slice that stands out while none is picked.
   final int? highlighted;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a slice. A pointer over it and the arrow
-  /// keys always do.
+  /// Which gestures pick a slice. In a card that can be pressed, use
+  /// [WeChartInteraction.dragOnly].
   final WeChartInteraction interaction;
 
-  /// Called with the picked slice's place, or null when it is let go.
+  /// Called with the index of the picked slice, and with null when none is
+  /// picked.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null, its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.chartStyle]: the words.
+  /// Its style, over [WeThemeData.chartStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle`, and `borderRadius`, for the
+  /// focus ring.
   final WeStyle? style;
 
   @override

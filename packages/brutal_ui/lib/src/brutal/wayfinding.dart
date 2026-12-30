@@ -1,8 +1,5 @@
-/// Brutal's ways round an app beyond its bars: [BrutalBreadcrumb] (the path
-/// in words and slashes), [BrutalPagination] and [BrutalStepProgress] (cells
-/// on shared rules), [BrutalPageDots] (squares, the current one a bar),
-/// [BrutalMenuBar] (a desk app's menus) and the command palette
-/// ([BrutalCommandPalette], [showBrutalCommandPalette]).
+/// [BrutalBreadcrumb], [BrutalPagination], [BrutalStepProgress],
+/// [BrutalPageDots], [BrutalMenuBar] and [BrutalCommandPalette].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -24,27 +21,27 @@ import 'shared/slot.dart';
 
 import 'shared/glyph_slot.dart';
 
-/// One place on a [BrutalBreadcrumb]'s path.
+/// A page in a [BrutalBreadcrumb].
 @immutable
 class BrutalCrumb {
-  /// A place called [label]; [onPressed] goes back to it.
+  /// A page with a [label].
   const BrutalCrumb(this.label, {this.onPressed});
 
-  /// Its name.
+  /// The name.
   final Widget label;
 
-  /// Goes there; null for the page you are on.
+  /// Called on a tap; null for the current page.
   final VoidCallback? onPressed;
 }
 
-/// Where a page stands: the places above it as links, slashes between, the
-/// page itself last in heavy words.
+/// The path to the current page: links to the pages above it with slashes
+/// between them, and the page itself in bold.
 ///
 /// ```dart
 /// BrutalBreadcrumb(crumbs: [BrutalCrumb(Text('Events'), onPressed: () => go(events)), const BrutalCrumb(Text('Low Tide'))])
 /// ```
 class BrutalBreadcrumb extends StatelessWidget {
-  /// A path of [crumbs], the current page last.
+  /// A path of [crumbs], with the current page last.
   const BrutalBreadcrumb({
     super.key,
     required this.crumbs,
@@ -52,18 +49,17 @@ class BrutalBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The places, the top first.
+  /// The pages, from the top.
   final List<BrutalCrumb> crumbs;
 
-  /// What a screen reader calls the path as a whole; null says
-  /// [BrutalLocalizations.breadcrumbLabel] ("Breadcrumb").
+  /// The name for a screen reader; null uses
+  /// [BrutalLocalizations.breadcrumbLabel].
   final String? semanticLabel;
 
-  /// Its style, over [BrutalThemeData.breadcrumbStyle]: `foreground` (the
-  /// current page and the slashes) and `textStyle`. The links between read
-  /// [BrutalThemeData.linkStyle].
+  /// Its style, over [BrutalThemeData.breadcrumbStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foregroundColor` for the current page and the slashes, and
+  /// `textStyle`. The links use [BrutalThemeData.linkStyle].
   final BrutalStyle? style;
 
   @override
@@ -151,8 +147,7 @@ class BrutalBreadcrumb extends StatelessWidget {
   }
 }
 
-/// A square cell on a strip's shared rules that is pressed: text colour while
-/// chosen or pressed, the inset focus rule from the keyboard.
+/// A button in a strip of a [BrutalPagination].
 class _StripCell extends StatelessWidget {
   const _StripCell({
     required this.onPressed,
@@ -244,8 +239,7 @@ class _StripCell extends StatelessWidget {
   }
 }
 
-/// [cells] butted on shared rules in a flat ruled strip, in [layers]'
-/// `fill` and `edge`, and `minimumSize`'s height.
+/// A strip of [cells] with lines between them, in the style of [layers].
 Widget _strip(
   BrutalThemeData theme,
   List<BrutalStyle?> layers,
@@ -295,20 +289,16 @@ Widget _strip(
   );
 }
 
-/// Pages of a list as cells on shared rules: back, the pages near the
-/// current one (the first and last always, a gap as an ellipsis), next. The
-/// current page is text colour.
+/// The pages of a list as buttons: back, those near the current one with the
+/// first and the last, and next.
 ///
-/// Reads [style]'s `fill` (the strip, and a current or pressed cell in
-/// those states), `edge`, `foreground`, `padding`, `minimumSize` (its
-/// height), `textStyle` and `iconSize`, then
-/// [BrutalThemeData.paginationStyle]'s.
+/// Where there is no room for the numbers, the position is shown as text.
 ///
 /// ```dart
 /// BrutalPagination(page: page, pageCount: 12, onPageChanged: (p) => setState(() => page = p))
 /// ```
 class BrutalPagination extends StatelessWidget {
-  /// Pages 1 to [pageCount], at [page].
+  /// Buttons for the pages 1 to [pageCount].
   const BrutalPagination({
     super.key,
     required this.page,
@@ -320,23 +310,22 @@ class BrutalPagination extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.paginationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` for the strip and for a selected or pressed button,
+  /// `sideColor`, `foregroundColor`, `padding`, the height of `minimumSize`,
+  /// `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
-  /// What a screen reader calls the strip as a whole; null says
-  /// [BrutalLocalizations.paginationLabel] ("Pages").
+  /// The name for a screen reader; null uses
+  /// [BrutalLocalizations.paginationLabel].
   final String? semanticLabel;
 
-  /// The current page, from 1.
+  /// The current page, counted from 1.
   final int page;
 
-  /// How many pages.
+  /// The number of pages.
   final int pageCount;
 
-  /// Called with the page to go to; null disables it.
+  /// Called with the chosen page; null disables the buttons.
   final ValueChanged<int>? onPageChanged;
 
   @override
@@ -464,19 +453,14 @@ class BrutalPagination extends StatelessWidget {
   }
 }
 
-/// The steps of a task as cells on shared rules across the width: a step
-/// done is text colour with a check, the current one carries a heavy bar at its
-/// foot, those to come are grey.
-///
-/// Reads [style]'s `fill` (the box), `edge` (its rules, and the current
-/// step's bar), `foreground` (the current step's words), `padding` and
-/// `textStyle` (the names), then [BrutalThemeData.stepProgressStyle]'s.
+/// The steps of a task beside each other: those that are done with a tick, the
+/// current one with a bar below it, and the others in grey.
 ///
 /// ```dart
 /// BrutalStepProgress(steps: const ['Tickets', 'Details', 'Pay'], currentStep: 1)
 /// ```
 class BrutalStepProgress extends StatelessWidget {
-  /// [steps], at [currentStep] (from 0).
+  /// The [steps], with the current one.
   const BrutalStepProgress({
     super.key,
     required this.steps,
@@ -486,16 +470,16 @@ class BrutalStepProgress extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.stepProgressStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `sideColor` for the lines and the bar of the
+  /// current step, `foregroundColor` for its text, `padding`, and `textStyle`
+  /// for the names.
   final BrutalStyle? style;
 
-  /// Each step's name.
+  /// The names of the steps.
   final List<String> steps;
 
-  /// The step being done, from 0; [steps]' length once all are done.
+  /// The index of the current step, from 0; the number of [steps] when all are
+  /// done.
   final int currentStep;
 
   @override
@@ -685,18 +669,14 @@ class BrutalStepProgress extends StatelessWidget {
   }
 }
 
-/// Where a carousel or a run of pages stands: a small square a page, the
-/// current one stretched to a bar. Given [onPageChanged], each is a button that
-/// goes to its page.
-///
-/// Reads [style]'s `foreground` (selected for the current page's bar, and
-/// the rest's squares), then [BrutalThemeData.pageDotsStyle]'s.
+/// A small square for each page, as below a carousel, the current one longer.
+/// With [onPageChanged] each is a button.
 ///
 /// ```dart
 /// BrutalPageDots(pageCount: 4, page: page, onPageChanged: goTo)
 /// ```
 class BrutalPageDots extends StatelessWidget {
-  /// [pageCount] dots at [page].
+  /// Squares for [pageCount] pages.
   const BrutalPageDots({
     super.key,
     required this.pageCount,
@@ -707,16 +687,18 @@ class BrutalPageDots extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.pageDotsStyle].
   ///
-  /// Reads only `foreground`, `padding`, `mouseCursor` and `tapTargetSize`.
+  /// Uses only `foregroundColor`, where the current page counts as selected,
+  /// `padding`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
-  /// How many pages.
+  /// The number of pages.
   final int pageCount;
 
-  /// The current page, from 0.
+  /// The index of the current page, from 0.
   final int page;
 
-  /// Goes to a page; null: the dots only show.
+  /// Called with the index of a page on a tap; null when the squares are no
+  /// buttons.
   final ValueChanged<int>? onPageChanged;
 
   @override
@@ -818,8 +800,8 @@ class BrutalPageDots extends StatelessWidget {
   }
 }
 
-/// The rule after a menu bar's last menu, where the bar runs on past it:
-/// where the menus fill the bar, the bar's own end rule closes the last.
+/// Draws the line after the last menu of a menu bar, when the bar goes on after
+/// it.
 class _EndRule extends CustomPainter {
   _EndRule(this.color, this.width, this.direction, this.room);
 
@@ -848,44 +830,38 @@ class _EndRule extends CustomPainter {
       old.room != room;
 }
 
-/// One menu of a [BrutalMenuBar]: its name on the bar and its items.
+/// A menu of a [BrutalMenuBar].
 @immutable
 class BrutalMenuBarMenu {
-  /// A menu called [label] holding [items].
+  /// A menu with a [label] and its [items].
   const BrutalMenuBarMenu(this.label, this.items);
 
-  /// Its name on the bar.
+  /// The name in the bar.
   final String label;
 
-  /// Its commands.
+  /// The items.
   final List<BrutalMenuItem> items;
 }
 
-/// A desk app's menus: their names in cells on a ruled bar, each dropping
-/// a raised menu. An open menu's cell is text colour; the arrows move along the
-/// bar and through the menus.
-///
-/// Reads [style]'s `fill` and `edge` for the bar, and `foreground`, `fill`
-/// (an open or pressed cell's), `padding` and `textStyle` for its cells,
-/// then [BrutalThemeData.menuBarStyle]'s; the menus it drops read
-/// [BrutalThemeData.menuStyle].
+/// A bar with the menus of a desktop app. The arrow keys move along the bar and
+/// through the menus.
 ///
 /// ```dart
 /// BrutalMenuBar(menus: [BrutalMenuBarMenu('Ticket', [BrutalMenuItem(label: Text('Print'), onPressed: printTicket)])])
 /// ```
 class BrutalMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A bar with [menus].
   const BrutalMenuBar({super.key, required this.menus, this.style});
 
-  /// The menus, start to end.
+  /// The menus, from the start to the end.
   final List<BrutalMenuBarMenu> menus;
 
-  /// Its style, over [BrutalThemeData.menuBarStyle].
+  /// The style of the bar, over [BrutalThemeData.menuBarStyle]. The menus use
+  /// [BrutalThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` and `sideColor` for the bar, and `foregroundColor`,
+  /// `backgroundColor` for an open or pressed menu, `padding` and `textStyle`
+  /// for the names.
   final BrutalStyle? style;
 
   @override
@@ -1054,10 +1030,10 @@ class BrutalMenuBar extends StatelessWidget {
   }
 }
 
-/// A command a [BrutalCommandPalette] finds.
+/// A command of a [BrutalCommandPalette].
 @immutable
 class BrutalCommand {
-  /// A command reading [label] that runs [onPressed].
+  /// A command with a [label].
   const BrutalCommand({
     required this.label,
     required this.onPressed,
@@ -1067,39 +1043,36 @@ class BrutalCommand {
     this.keywords = const [],
   });
 
-  /// Its text.
+  /// The label.
   final String label;
 
-  /// What it does; null shows it disabled.
+  /// Called when the command is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// The heading it stands under.
+  /// The heading under which it stands.
   final String? group;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its keys, shown at the row's end.
+  /// The shortcut shown at the end of the row.
   final String? shortcut;
 
-  /// Other words that find it.
+  /// Other words by which the command is found.
   final List<String> keywords;
 }
 
-/// A field over a list of commands: typing narrows the list, the arrows
-/// move through it and Enter runs one. [showBrutalCommandPalette] opens it
-/// over the page; it also stands in a page as it is (a sidebar's search).
+/// A search field with a list of commands. Typing makes the list shorter, the
+/// arrow keys move through it, and Enter runs a command.
 ///
-/// Its box reads [style]'s `fill`, `edge`, `padding` and `textStyle` (the
-/// group headings), then [BrutalThemeData.commandPaletteStyle]'s; its field
-/// reads [BrutalThemeData.textFieldStyle] and its rows
-/// [BrutalThemeData.menuStyle].
+/// [showBrutalCommandPalette] opens it over the page. It can also stand in a
+/// page, such as in a sidebar.
 ///
 /// ```dart
 /// BrutalCommandPalette(commands: commands, onSelected: (c) => c.onPressed?.call())
 /// ```
 class BrutalCommandPalette extends StatelessWidget {
-  /// A palette of [commands].
+  /// A search field for [commands].
   const BrutalCommandPalette({
     super.key,
     required this.commands,
@@ -1110,26 +1083,25 @@ class BrutalCommandPalette extends StatelessWidget {
     this.style,
   });
 
-  /// Its style, over [BrutalThemeData.commandPaletteStyle].
+  /// The style of the box, over [BrutalThemeData.commandPaletteStyle]. The
+  /// field uses [BrutalThemeData.textFieldStyle] and the rows
+  /// [BrutalThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `sideColor`, `padding`, and `textStyle` for the
+  /// headings.
   final BrutalStyle? style;
 
-  /// What it finds.
+  /// The commands.
   final List<BrutalCommand> commands;
 
-  /// Takes the command chosen; null runs its own `onPressed`.
+  /// Called with the chosen command; null calls its `onPressed`.
   final ValueChanged<BrutalCommand>? onSelected;
 
-  /// What the empty field says; null says the reader's word for search
-  /// ([RawWidgetsLocalizations.searchFieldLabel], "Search").
+  /// The text in the empty field; null uses "Search" in the user's language.
   final String? hintText;
 
-  /// What the list says when nothing matches; null says the reader's word
-  /// ([RawWidgetsLocalizations.noResultsLabel], "No results").
+  /// The text when nothing matches; null uses "No results" in the user's
+  /// language.
   final String? emptyText;
 
   /// {@macro design.autofocus}
@@ -1246,7 +1218,7 @@ class BrutalCommandPalette extends StatelessWidget {
   }
 }
 
-/// A palette's raised box.
+/// The box of a [BrutalCommandPalette].
 Widget _panel(BuildContext context, BrutalStyle? style, Widget child) {
   final theme = BrutalTheme.of(context);
   final c = theme.colors;
@@ -1278,11 +1250,11 @@ Widget _panel(BuildContext context, BrutalStyle? style, Widget child) {
   );
 }
 
-/// Opens [commands] as a palette over the page, under the look's scrim;
-/// the command chosen runs once it has closed. Escape or a press on the
-/// scrim closes it.
+/// Opens a [BrutalCommandPalette] over the page. A chosen command runs when it
+/// has closed. Escape or a tap outside closes it.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
+/// [style] stands over [BrutalThemeData.commandPaletteStyle]. It uses only
+/// `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`, `side`,
 /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
 /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder`
 /// and `foregroundBuilder`.

@@ -11,13 +11,9 @@ import 'ground.dart';
 
 enum _Kind { outlined, primary, accent, soft, text }
 
-/// A button: words in a pill with a thin edge, which shrinks under a press.
-///
-/// [NothingButton.primary] is the page's main action, black on a light page and
-/// white on a dark one. [NothingButton.accent] starts the one thing that
-/// matters, in the theme's accent. [NothingButton.text] has no edge. While
-/// [loading] is true nine dots take the place of the icon or the words, the
-/// button keeps its width and its focus, and a press does nothing.
+/// A button. Use [NothingButton.primary] once on a page, for its main action,
+/// and [NothingButton.text] for a quieter one. [NothingButton.accent] is for
+/// the one thing that matters most, such as starting a timer.
 ///
 /// ```dart
 /// NothingButton.primary(
@@ -29,7 +25,7 @@ enum _Kind { outlined, primary, accent, soft, text }
 ///
 /// {@category Actions}
 class NothingButton extends StatelessWidget {
-  /// A button with a thin edge.
+  /// A button with an outline.
   const NothingButton({
     super.key,
     required this.onPressed,
@@ -46,7 +42,7 @@ class NothingButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.outlined;
 
-  /// The main action, filled.
+  /// The main button of a page, which is filled.
   const NothingButton.primary({
     super.key,
     required this.onPressed,
@@ -63,7 +59,7 @@ class NothingButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// The one thing that matters, in the accent.
+  /// A button in the accent colour, for the one thing that matters most.
   const NothingButton.accent({
     super.key,
     required this.onPressed,
@@ -80,8 +76,8 @@ class NothingButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.accent;
 
-  /// A quiet fill without an edge, for a [expand] button under another in a
-  /// dialog.
+  /// A grey button without an outline, for a dialog with buttons below each
+  /// other.
   const NothingButton.soft({
     super.key,
     required this.onPressed,
@@ -98,7 +94,7 @@ class NothingButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.soft;
 
-  /// Words without an edge.
+  /// A button without a background until it is used.
   const NothingButton.text({
     super.key,
     required this.onPressed,
@@ -117,42 +113,45 @@ class NothingButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Called on a press; null turns the button off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The words.
+  /// The label.
   final Widget child;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: red words, or a red main action.
+  /// Whether it deletes something: the label or, on a main button, the
+  /// background is red.
   final bool isDestructiveAction;
 
-  /// Whether its work goes on.
+  /// Whether it is working. It keeps its width and the focus, and can't be
+  /// pressed.
   final bool loading;
 
-  /// Whether it takes the whole width, a little higher, as under each other in
-  /// a dialog.
+  /// Whether it is as wide as its space, and a little higher, as in a dialog
+  /// with buttons below each other.
   final bool expand;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; null reads the label.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.buttonStyle]: the face, its edge, the
-  /// words, the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [NothingThemeData.buttonStyle]: the background, the
+  /// outline, the text, the icon, the corners, the space inside, the smallest
+  /// size and the mouse cursor.
   final NothingStyle? style;
 
   @override
@@ -296,13 +295,11 @@ class NothingButton extends StatelessWidget {
   }
 }
 
-/// A round button that holds one icon.
+/// A round button with an icon. With [isSelected] it can be on or off.
 ///
-/// With [isSelected] it is a toggle: filled while it is on.
-/// [NothingIconButton.primary] is a main action (send, add),
-/// [NothingIconButton.accent] starts the one thing that matters, and
-/// [NothingIconButton.plain] shows no disc until it is used, as in a bar or a
-/// row.
+/// Use [NothingIconButton.primary] for a main action, such as sending,
+/// [NothingIconButton.accent] for the one thing that matters most, and
+/// [NothingIconButton.plain] in a bar or a row.
 ///
 /// ```dart
 /// NothingIconButton(
@@ -314,7 +311,7 @@ class NothingButton extends StatelessWidget {
 ///
 /// {@category Actions}
 class NothingIconButton extends StatelessWidget {
-  /// A button on a grey disc.
+  /// A round grey button.
   const NothingIconButton({
     super.key,
     required this.icon,
@@ -328,7 +325,7 @@ class NothingIconButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.outlined;
 
-  /// The main action, filled.
+  /// A main button, which is filled.
   const NothingIconButton.primary({
     super.key,
     required this.icon,
@@ -342,7 +339,7 @@ class NothingIconButton extends StatelessWidget {
   }) : _kind = _Kind.primary,
        isSelected = null;
 
-  /// The one thing that matters, in the accent.
+  /// A button in the accent colour, for the one thing that matters most.
   const NothingIconButton.accent({
     super.key,
     required this.icon,
@@ -356,7 +353,7 @@ class NothingIconButton extends StatelessWidget {
   }) : _kind = _Kind.accent,
        isSelected = null;
 
-  /// The icon alone, with a disc under a pointer or a press.
+  /// A button without a background until it is used.
   const NothingIconButton.plain({
     super.key,
     required this.icon,
@@ -375,29 +372,30 @@ class NothingIconButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on; null for a button that is never on or off.
   final bool? isSelected;
 
-  /// Whether its work goes on.
+  /// Whether it is working.
   final bool loading;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.iconButtonStyle]: the disc, its edge, the
-  /// icon and its size, the corner, the least size and the cursor.
+  /// Its style, over [NothingThemeData.iconButtonStyle]: the background, the
+  /// outline, the icon and its size, the corners, the smallest size and the
+  /// mouse cursor.
   final NothingStyle? style;
 
   @override

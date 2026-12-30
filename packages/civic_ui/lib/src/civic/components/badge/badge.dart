@@ -7,14 +7,7 @@ import '../../parts/corners.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// How many of something wait, after the text they belong to: [count] in
-/// white on a square text colour plate (on the error red when [needsAction]),
-/// "99+" past [maxCount]. A screen reader hears the text and the count with
-/// its noun as one: "Your applications, 2 need action". A count of 0
-/// shows [child] alone.
-///
-/// Reads [CivicStyle]'s fill (the plate), foreground (the figure),
-/// textStyle and corners (or shape): its `style:`, then [CivicThemeData.badgeStyle].
+/// A number after a text, such as how many messages are new. It isn't shown while [count] is 0.
 ///
 /// ```dart
 /// CivicBadge(
@@ -25,7 +18,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicBadge extends StatelessWidget {
-  /// [count] after [child].
+  /// The number [count] after [child].
   const CivicBadge({
     super.key,
     required this.count,
@@ -37,30 +30,27 @@ class CivicBadge extends StatelessWidget {
     this.style,
   }) : assert(count >= 0 && maxCount > 0);
 
-  /// How many there are.
+  /// The number.
   final int count;
 
-  /// What one of them is, for a screen reader: "update", "new message".
+  /// What is counted, for a screen reader and the number 1, such as "update".
   final String noun;
 
-  /// What more than one are, for a screen reader: "updates", "new
-  /// messages".
+  /// What is counted, for a screen reader and any other number, such as "updates".
   final String nouns;
 
-  /// The text the count belongs to; null: the plate alone.
+  /// The text before the number; null shows the number alone.
   final Widget? child;
 
-  /// Whether they need the reader to act: the plate on the error red.
+  /// Whether the user has to do something. The number is then on red.
   final bool needsAction;
 
-  /// The largest figure shown; above it, "99+".
+  /// The largest number shown; above it, "99+".
   final int maxCount;
 
-  /// Overrides for this badge's look.
+  /// Its style, over [CivicThemeData.badgeStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -92,7 +82,7 @@ class CivicBadge extends StatelessWidget {
     final plate = count == 0
         ? null
         : DecoratedBox(
-            decoration: ShapeDecoration(
+            decoration: RawShapeDecoration(
               color:
                   so.backgroundColor ??
                   (needsAction ? t.danger : t.textPrimary),

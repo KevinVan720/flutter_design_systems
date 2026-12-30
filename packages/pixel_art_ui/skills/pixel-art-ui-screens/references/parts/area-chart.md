@@ -18,20 +18,20 @@ An area chart is a line chart with the space below the line filled.
 - `required String semanticLabel`: What it shows, for a screen reader.
 - `int height = 80`: Its height in art pixels, the labels included.
 - `PixelChartValueFormat? valueFormat`: Writes the values with their unit.
-- `String? semanticSummary`: The data in a sentence for a screen reader, in place of its own.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
 - `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
-- `String? emptyLabel`: What the plot says with nothing to show; "No results" in the reader's language when null.
+- `String? emptyLabel`: Shown when there are no values; "No results" in the app's language when null.
 - `ValueChanged<PixelChartPoint?>? onActivePointChanged`: Called with the point picked, or null.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
 `PixelChartSeries(label, values, …)`
 
-- `String label`: Its name, in the legend and the readout.
-- `List<double?> values`: Its values, in the labels' order; null, a gap.
-- `PixelRamp? ramp`: Its colour; the theme's series colours in turn when null.
+- `String label`: The name, below the chart and beside a picked value.
+- `List<double?> values`: The values, one for each label; null leaves a gap.
+- `PixelRamp? ramp`: The colours; when null, the next ones of the theme.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

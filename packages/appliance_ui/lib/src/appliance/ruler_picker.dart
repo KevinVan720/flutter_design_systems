@@ -1,5 +1,4 @@
-/// Appliance's ruler picker: [ApplianceRulerPicker], a value set by sliding
-/// a scale under a fixed needle, its figure written over it.
+/// [ApplianceRulerPicker], to set a value on a scale that slides.
 library;
 
 import 'dart:math' as math;
@@ -15,21 +14,12 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A value set by sliding a scale under a fixed needle, as a radio's tuning
-/// scale slides under its pointer: the scale runs in a moulded well, its
-/// ticks and numbers in the text colours, under a signal-coloured needle,
-/// and the value is written over it in the display's figures.
+/// A scale that slides below a fixed line, as for a weight, with the value
+/// above it, written by [format].
 ///
-/// A drag slides the scale and a fling carries it on, settling on a step.
-/// The arrow keys move it a [step] (mirrored right to left), Page Up and
-/// Page Down by [majorEvery] steps, Home and End to the ends; a screen
-/// reader hears a slider with [semanticLabel] and the value in [format]'s
-/// words. The keyboard's focus lights the well's rim, as it lights a text
-/// field's; inside a field in error the rim, the needle and the value take
-/// the danger colour.
-///
-/// It fills the width it is given and is as tall as its value, the scale
-/// and the scale's numbers at the reader's text size.
+/// A drag moves it, and it stops at a [step]. The arrow keys move it by [step],
+/// Page Up and Page Down by [majorEvery] steps, Home and End to the ends. A
+/// screen reader reads it as a slider. It fills the available width.
 ///
 /// ```dart
 /// ApplianceRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg', onChanged: (v) => setState(() => kg = v))
@@ -37,7 +27,7 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 ///
 /// {@category Inputs}
 class ApplianceRulerPicker extends StatelessWidget {
-  /// A ruler picker at [value].
+  /// A scale with [value].
   const ApplianceRulerPicker({
     super.key,
     required this.value,
@@ -54,41 +44,41 @@ class ApplianceRulerPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value, between [min] and [max].
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each new value; null turns the ruler off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The least value.
   final double min;
 
-  /// The scale's highest value.
+  /// The largest value.
   final double max;
 
-  /// The scale's step: a tick each, and what a drag settles on.
+  /// The distance between two lines of the scale, at which a drag stops.
   final double step;
 
-  /// How many steps between two numbered ticks.
+  /// The number of steps from one line with a number to the next.
   final int majorEvery;
 
-  /// The value in words, written over the scale, under its numbered ticks
-  /// and read to a screen reader; null writes the figure alone.
+  /// Writes the value above the scale, the numbers on it and the value for a
+  /// screen reader; null writes only the number.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called when the user begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the user has changed the value.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The ruler's focus node; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

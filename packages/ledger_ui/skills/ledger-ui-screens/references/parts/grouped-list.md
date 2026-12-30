@@ -22,7 +22,7 @@ A grouped list puts rows that belong together under one name.
 `LedgerRows(…)`
 
 - `required List<Widget> children`: The rows, usually `LedgerRow`s.
-- `bool divided = true`: Whether a hairline stands between the rows.
+- `bool divided = true`: Whether there are lines between them.
 
 Used with it: [`LedgerHead`](section-header.md), [`LedgerRow`](list-row.md).
 

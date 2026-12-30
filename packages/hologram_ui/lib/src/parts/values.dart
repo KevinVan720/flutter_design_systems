@@ -17,15 +17,15 @@ import 'localizations.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// A range's two ends.
+/// The two ends of a range.
 ///
 /// {@category Parts}
 typedef HologramRangeValues = RawRangeValues;
 
-/// A slider with two knobs on one thin track of light, the run between them
-/// lit. The knobs cannot cross; each is a tab stop the arrow keys step, its
-/// emitter beam lit under it while the keys hold it; a press on the track
-/// moves the nearer one.
+/// A slider with two knobs, to choose a range.
+///
+/// The knobs can't cross. A tap on the track moves the closer one, and the
+/// arrow keys move the one with the focus.
 ///
 /// ```dart
 /// HologramRangeSlider(values: hours, max: 24, divisions: 24, startLabel: 'From', endLabel: 'To', onChanged: (v) => setState(() => hours = v))
@@ -33,7 +33,7 @@ typedef HologramRangeValues = RawRangeValues;
 ///
 /// {@category Parts}
 class HologramRangeSlider extends StatefulWidget {
-  /// A range slider at [values].
+  /// A slider with these [values].
   const HologramRangeSlider({
     super.key,
     required this.values,
@@ -50,22 +50,22 @@ class HologramRangeSlider extends StatefulWidget {
     this.style,
   }) : assert(min < max);
 
-  /// Where the knobs are.
+  /// The two values.
   final HologramRangeValues values;
 
-  /// Called as a knob moves; null turns it off.
+  /// Called with the new values while a knob moves; null disables it.
   final ValueChanged<HologramRangeValues>? onChanged;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The most value.
+  /// The largest value.
   final double max;
 
-  /// How many steps; null for any value.
+  /// The number of steps; null allows any value.
   final int? divisions;
 
-  /// The least distance between the knobs.
+  /// The smallest distance between the two values.
   final double minGap;
 
   /// Called when a drag starts.
@@ -74,17 +74,18 @@ class HologramRangeSlider extends StatefulWidget {
   /// Called when a drag ends.
   final ValueChanged<HologramRangeValues>? onChangeEnd;
 
-  /// What a screen reader calls the lower knob.
+  /// The name of the lower knob for a screen reader.
   final String? startLabel;
 
-  /// What a screen reader calls the upper knob.
+  /// The name of the upper knob for a screen reader.
   final String? endLabel;
 
-  /// A value's words for a screen reader.
+  /// What a screen reader says for a value.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Overrides, over [HologramThemeData.rangeSliderStyle], for each state:
-  /// the light (`sideColor`).
+  /// Its style, over [HologramThemeData.rangeSliderStyle].
+  ///
+  /// Uses `sideColor` for the track and the knobs, and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -226,12 +227,11 @@ Path _star(Rect box) {
   return path..close();
 }
 
-/// A rating: a row of stars drawn in light, lit in the warning tone's gold
-/// up to [value], set by a press, a drag or the arrow keys (halves with
-/// [allowHalf]). An unlit star is its outline alone. Under a pointer the
-/// stars up to it light paler, to show what a press would set; held by the
-/// keys, the emitter beam lights under the last lit star. Read-only, it
-/// shows any fraction (an average of 3.7).
+/// A rating with stars.
+///
+/// Tap, drag or use the arrow keys to change it. With [allowHalf] there are
+/// half stars. With [readOnly] it only shows a value, such as an average of
+/// 3.7.
 ///
 /// ```dart
 /// HologramRating(value: stars, onChanged: (v) => setState(() => stars = v), semanticLabel: 'Your rating')
@@ -239,7 +239,7 @@ Path _star(Rect box) {
 ///
 /// {@category Parts}
 class HologramRating extends StatelessWidget {
-  /// A rating at [value] of [count].
+  /// A rating of [value] out of [count] stars.
   const HologramRating({
     super.key,
     required this.value,
@@ -254,36 +254,37 @@ class HologramRating extends StatelessWidget {
     this.style,
   });
 
-  /// How many stars are lit: 0 to [count].
+  /// The number of stars, from 0 to [count].
   final double value;
 
-  /// Called with the new value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// How many stars.
+  /// The most stars.
   final int count;
 
-  /// Whether a star's first half sets a half.
+  /// Whether half stars can be chosen.
   final bool allowHalf;
 
   /// Whether it only shows a value.
   final bool readOnly;
 
-  /// A star's box; a target is never smaller than 40 square.
+  /// The size of a star. The tap target is at least 40 wide.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [HologramThemeData.ratingStyle], for each state: the
-  /// lit stars' light (`sideColor`) and the unlit stars' outline
-  /// (`iconColor`).
+  /// Its style, over [HologramThemeData.ratingStyle].
+  ///
+  /// Uses `sideColor` for the filled stars and `iconColor` for the outline of
+  /// the others.
   final RawStyle? style;
 
   @override
@@ -417,11 +418,11 @@ class HologramRating extends StatelessWidget {
   }
 }
 
-/// A measure in a known range (disk used, a battery, a week's hours): a
-/// row of cells of light lit up to [value]. With [low] and [high] the lit
-/// cells speak in the tone of how good the value is: success in the band
-/// [optimum] sits in, a warning one band away, danger two away. It is a
-/// reading, not progress: nothing moves by itself.
+/// A measured value in a known range, such as the used space of a disk.
+///
+/// With [low], [high] and [optimum] it is green when the value is good, amber
+/// when it is less good, and red when it is bad. [HologramMeter.parts] shows
+/// what a whole is made of.
 ///
 /// ```dart
 /// HologramMeter(value: 0.82, high: 0.8, optimum: 0.2, semanticLabel: 'Disk used')
@@ -429,7 +430,7 @@ class HologramRating extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramMeter extends StatelessWidget {
-  /// A meter at [value] between [min] and [max].
+  /// A meter for a [value] between [min] and [max].
   const HologramMeter({
     super.key,
     required this.value,
@@ -450,10 +451,10 @@ class HologramMeter extends StatelessWidget {
        legend = true,
        onActivePartChanged = null;
 
-  /// A meter of several [parts] of one whole, like what fills a disk: each a
-  /// plane of light in a colour of its own, side by side, and under them a line
-  /// for each with its name and its value. A pointer, a tap or the arrow keys
-  /// pick one, and the others dim.
+  /// A meter for the [parts] of a whole, such as what fills a disk, with a line
+  /// for each below it.
+  ///
+  /// The pointer, a tap or the arrow keys highlight one.
   ///
   /// ```dart
   /// HologramMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], semanticLabel: 'Storage', total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
@@ -477,56 +478,59 @@ class HologramMeter extends StatelessWidget {
        optimum = null,
        semanticValue = null;
 
-  /// The parts, in order ([HologramMeter.parts]); null: it measures one thing.
+  /// The parts, in order, for [HologramMeter.parts]; null for a single value.
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole; null uses the sum of the [parts], and so does a smaller number.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the unlit plane.
+  /// The name for the rest of [total], such as "Free", which can be highlighted
+  /// then too. Null leaves the rest without a name.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// The text for the value of one of the [parts], such as "84.2 GB"; null
+  /// shows the number.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the bar with its name and its value.
+  /// Whether each of the [parts] has a line below the bar with its name and
+  /// value.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the highlighted part, with the number of [parts]
+  /// for the rest, or with null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The reading.
+  /// The value.
   final double value;
 
-  /// The least it can be.
+  /// The smallest value.
   final double min;
 
-  /// The most it can be.
+  /// The largest value.
   final double max;
 
-  /// Under this the reading is low.
+  /// Values below this are low.
   final double? low;
 
-  /// Over this the reading is high.
+  /// Values above this are high.
   final double? high;
 
-  /// Where the reading is best; the middle of the range when null.
+  /// The best value; null uses the middle of the range.
   final double? optimum;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The reading's words for a screen reader; its percentage when null.
+  /// What a screen reader says for the value; null uses the percentage.
   final String? semanticValue;
 
-  /// Overrides, over [HologramThemeData.meterStyle]: the lit cells' light
-  /// (`sideColor`, over the tone of how good the value is).
+  /// Its style, over [HologramThemeData.meterStyle].
+  ///
+  /// Uses `sideColor` for the filled bar instead of green, amber or red.
+  /// [HologramMeter.parts] doesn't use it.
   final RawStyle? style;
 
   int _band(double v) {
@@ -536,7 +540,8 @@ class HologramMeter extends StatelessWidget {
     return 1;
   }
 
-  /// The tone of the reading: none with no [low] or [high].
+  /// The status of the value: success, warning or danger, or null without [low]
+  /// and [high].
   HologramTone? get tone {
     if (low == null && high == null) return null;
     final best = optimum ?? (min + max) / 2;
@@ -859,16 +864,16 @@ class _PartsMeter extends StatelessWidget {
   }
 }
 
-/// Turns a [HologramCarousel] from outside.
+/// Moves a [HologramCarousel] from code.
 ///
 /// {@category Parts}
 typedef HologramCarouselController = RawCarouselController;
 
-/// A carousel: slides in a plane of light that a swipe, the arrow keys or
-/// the keys under it turn, one at a time. Under it the previous and next
-/// keys and a pip for each slide, the shown one lit; with
-/// [autoplayInterval] a key to pause it. Held by the keys, the frame's
-/// emitter beam lights.
+/// Slides to swipe through, one at a time.
+///
+/// Below them are buttons for the previous and the next slide and a dot for
+/// each. With [autoplayInterval] they change by themselves, with a button to
+/// pause.
 ///
 /// ```dart
 /// HologramCarousel(itemCount: shots.length, itemBuilder: (context, i) => Image(image: shots[i]))
@@ -876,7 +881,7 @@ typedef HologramCarouselController = RawCarouselController;
 ///
 /// {@category Parts}
 class HologramCarousel extends StatelessWidget {
-  /// A carousel of [itemCount] slides.
+  /// A carousel with [itemCount] slides.
   const HologramCarousel({
     super.key,
     required this.itemCount,
@@ -894,46 +899,48 @@ class HologramCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides.
+  /// The number of slides.
   final int itemCount;
 
   /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Turns it from outside.
+  /// Moves it from code.
   final HologramCarouselController? controller;
 
-  /// The slide it starts on.
+  /// The index of the first slide to show.
   final int initialPage;
 
-  /// The frame's width over its height.
+  /// The width of the slides divided by their height.
   final double aspectRatio;
 
-  /// Whether the last slide turns on to the first.
+  /// Whether the first slide follows the last one.
   final bool loop;
 
-  /// How long each slide stays when it plays by itself; null: it does not.
+  /// How long each slide stays before the next one comes; null doesn't change
+  /// them.
   final Duration? autoplayInterval;
 
-  /// Called with the slide shown.
+  /// Called with the index of the new slide.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the keys and pips show under the frame.
+  /// Whether the buttons and dots are shown.
   final bool showControls;
 
-  /// What a screen reader calls the key that plays it. Left at Play, it is
-  /// [HologramLocalizations.playLabel], which an app words in its language.
+  /// The name of the button that starts it, for a screen reader. Left at
+  /// "Play", it uses [HologramLocalizations.playLabel].
   final String playLabel;
 
-  /// What a screen reader calls the key that pauses it. Left at Pause, it is
-  /// [HologramLocalizations.pauseLabel].
+  /// The name of the button that pauses it, for a screen reader. Left at
+  /// "Pause", it uses [HologramLocalizations.pauseLabel].
   final String pauseLabel;
 
-  /// Overrides, over [HologramThemeData.carouselStyle]: the frame's light
-  /// (`sideColor`) and corners (`borderRadius`).
+  /// Its style, over [HologramThemeData.carouselStyle].
+  ///
+  /// Uses `sideColor` for the frame, and `borderRadius`.
   final RawStyle? style;
 
   @override

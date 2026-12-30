@@ -1,20 +1,6 @@
 part of 'data_views.dart';
 
-/// A value picked on a ruler: ruled ticks, a numbered one every [majorEvery]
-/// steps, the value written over the scale in the ledger's figures and a
-/// double rule in the accent over the middle, as under a total.
-///
-/// The picker is ui_core's [RawRulerPicker]. A drag moves the scale, a fling
-/// coasts on and settles on a step, a mouse wheel or a trackpad scrolls it,
-/// and each step crossed is felt where the platform gives feedback. It is one
-/// Tab stop: the arrows move a step (Right and Up raise it; Left in right to
-/// left), Page Up and Page Down [majorEvery] steps, Home and End the ends. A
-/// screen reader hears a slider: [semanticLabel] (else [label]) and the value
-/// as [valueFormat] writes it. Inside a field in error it reads as invalid and
-/// takes the error ink. Right to left, the values grow to the left.
-///
-/// It fills the width it is given and stands as tall as its words need, the
-/// ticks' numbers written without the unit the value carries.
+/// A ruler that is dragged to pick a number, such as a weight.
 ///
 /// ```dart
 /// LedgerRulerPicker(
@@ -27,7 +13,7 @@ part of 'data_views.dart';
 /// )
 /// ```
 class LedgerRulerPicker extends StatelessWidget {
-  /// A ruler picking [value] from [min] to [max] in steps of [step].
+  /// A ruler from [min] to [max].
   const LedgerRulerPicker({
     super.key,
     required this.value,
@@ -47,45 +33,44 @@ class LedgerRulerPicker extends StatelessWidget {
        assert(step > 0, 'a step moves'),
        assert(majorEvery > 0, 'a major tick comes round');
 
-  /// The value under the indicator, from [min] to [max].
+  /// The number that is picked.
   final double value;
 
-  /// Called with each step the scale settles on; null turns the picker off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The least value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The greatest value.
   final double max;
 
-  /// The step the scale settles on.
+  /// The step from one value to the next.
   final double step;
 
-  /// How many steps from one labelled tick to the next.
+  /// How many steps there are from one number on the ruler to the next.
   final int majorEvery;
 
-  /// What it sets, over the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label above the value.
   final String? label;
 
-  /// How the value and the ticks are written, with their unit; null, the
-  /// reader's numbers.
+  /// How the value is written, such as with a unit; null writes only the
+  /// number.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called when a drag or a key begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value the scale settles on when a move ends.
+  /// Called when the ruler has stopped at a value.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The picker's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -416,22 +401,7 @@ class _LedgerRulerFade extends StatelessWidget {
   );
 }
 
-/// A value picked on a printed instrument dial: a fine-ruled scale round
-/// two thirds of a turn (a hairline a step, a longer one at each
-/// labelled tick, its figure inside it in Ledger's numerals), a band outside
-/// the rules hatched from the least value to the picked one, and a hairline
-/// needle from a ringed hub. The value stands in Ledger's figures in the
-/// scale's open foot, [label] under it. While the keyboard's focus is on it a
-/// double rule stands under the value, as under a focused field.
-///
-/// The dial is ui_core's [RawDialPicker]: a press or a drag anywhere on it
-/// points the value at the pointer's angle (past the scale's ends, the
-/// nearer end), snapped to [step]. It is one Tab stop: the arrows move a
-/// step, Page Up and Page Down [pageStep] (a tenth of the scale when null),
-/// Home and End the ends. A screen reader hears a slider: [semanticLabel]
-/// (else [label]) and the value as [valueFormat] writes it. Inside a field in
-/// error the needle and the value take the error ink. The scale runs from the
-/// reading start, the other way round right to left.
+/// A dial that is turned to pick a number, such as a temperature.
 ///
 /// ```dart
 /// LedgerDialPicker(
@@ -445,7 +415,7 @@ class _LedgerRulerFade extends StatelessWidget {
 /// )
 /// ```
 class LedgerDialPicker extends StatelessWidget {
-  /// A dial picking [value] from [min] to [max] in steps of [step].
+  /// A dial from [min] to [max].
   const LedgerDialPicker({
     super.key,
     required this.value,
@@ -466,53 +436,52 @@ class LedgerDialPicker extends StatelessWidget {
   }) : assert(min < max, 'min reaches max'),
        assert(step > 0, 'a step moves');
 
-  /// The value the dial points at, from [min] to [max].
+  /// The number that is picked.
   final double value;
 
-  /// Called with each step the dial is pointed at; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The least value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The greatest value.
   final double max;
 
-  /// The step the dial snaps to.
+  /// The step from one value to the next.
   final double step;
 
-  /// How far Page Up and Page Down move it; null, a tenth of the scale.
+  /// How far Page Up and Page Down change it; null takes a tenth of the range.
   final double? pageStep;
 
-  /// What it sets, under the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label below the value.
   final String? label;
 
-  /// How the value and the scale's ends are written, with their unit; null,
-  /// the reader's numbers.
+  /// How the value is written, such as with a unit; null writes only the
+  /// number.
   final RawChartValueFormat? valueFormat;
 
-  /// How many labelled ticks stand round the scale, its ends included.
+  /// How many numbers there are around the dial, with the least and the
+  /// greatest.
   final int tickCount;
 
-  /// The dial's width and height at the reader's text size; it grows with
-  /// the text, as the figures round it do, and stands smaller in a narrower
-  /// box.
+  /// Its size at the normal text size; it grows with the text and shrinks to
+  /// fit.
   final double size;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called when a drag or a key begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value when a move ends.
+  /// Called when the change is over.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The dial's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -689,7 +658,7 @@ class _LedgerDialPainter extends CustomPainter {
   final TextStyle figure;
   final TextScaler scaler;
 
-  /// Each labelled tick's figure, in the ticks' order.
+  /// The numbers around the dial.
   final List<String> numbers;
   final bool error;
 

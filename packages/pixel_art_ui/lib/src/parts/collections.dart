@@ -26,9 +26,7 @@ MouseCursor _cursor(List<PixelStyle?> layers) =>
       (states) => PixelStyleOf(layers, states).cursor(pixelClickCursor(states)),
     );
 
-/// A row's ground for its state: lit in the fill colour when [selected], a
-/// well under a press, a lighter step under a pointer; dithered back when
-/// off. The same ground a list row takes.
+/// Draws the background of a row for its [states], as a list row has it.
 void pixelRowGround(
   PixelCanvas canvas,
   PixelThemeData theme,
@@ -61,12 +59,9 @@ void pixelRowGround(
   }
 }
 
-/// A heading that opens and closes what is under it: an arrow that turns
-/// down, the title, and the body unrolling in three steps (at once under
-/// Reduce Motion). Enter or Space toggles it; focus is the corner brackets.
+/// A title that opens and closes what is under it.
 ///
-/// In a [PixelAccordion] give it a [value]; the accordion keeps which are
-/// open.
+/// In a [PixelAccordion] give it a [value].
 ///
 /// ```dart
 /// PixelDisclosure(title: const Text('Shipping'), child: const PixelText('Two to four days.'))
@@ -74,7 +69,7 @@ void pixelRowGround(
 ///
 /// {@category Containers}
 class PixelDisclosure extends StatelessWidget {
-  /// A heading reading [title] over [child].
+  /// A row titled [title] that opens to show [child].
   const PixelDisclosure({
     super.key,
     required this.title,
@@ -90,45 +85,39 @@ class PixelDisclosure extends StatelessWidget {
     this.style,
   });
 
-  /// The heading's words: usually a [Text].
+  /// The title.
   final Widget title;
 
-  /// What opens under the heading: any widgets. Set its words with
-  /// [PixelText], which keeps them on the grid; they take the body style.
+  /// What it shows when it is open. Use [PixelText] for its text.
   final Widget child;
 
-  /// A glyph after the arrow: usually a [PixelIcon].
+  /// An icon before the title, after the arrow.
   final Widget? leading;
 
-  /// What sits at the heading's end: a count, a badge. Set words with
-  /// [PixelText].
+  /// Something at the end of the title, such as a count.
   final Widget? trailing;
 
-  /// What names it to a [PixelAccordion] round it.
+  /// The value that stands for it in a [PixelAccordion].
   final Object? value;
 
-  /// Whether it is open, when the caller keeps that; null: it keeps its own.
+  /// Whether it is open; when null, it keeps this itself.
   final bool? expanded;
 
-  /// Whether it starts open, when it keeps its own state.
+  /// Whether it is open at first, when [expanded] is null.
   final bool initiallyExpanded;
 
-  /// Called when it opens or closes.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Whether it can be toggled.
+  /// Whether it can be opened and closed.
   final bool enabled;
 
-  /// Whether the body keeps its state while closed.
+  /// Whether [child] keeps its state while it is hidden.
   final bool maintainState;
 
-  /// Overrides, over [PixelThemeData.disclosureStyle], for each state
-  /// (selected while open): the heading's words and glyphs
-  /// (`foregroundColor`, `iconColor`, `textStyle`), the room inside the
-  /// heading and the body (`padding`, 3 art pixels of its own) and the
-  /// cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.disclosureStyle].
   ///
-  /// Reads only `foregroundColor`, `iconColor`, `padding`, `textStyle` and
+  /// Uses only `foregroundColor`, `iconColor`, `padding`, `textStyle` and
   /// `mouseCursor`.
   final PixelStyle? style;
 
@@ -268,9 +257,11 @@ class PixelDisclosure extends StatelessWidget {
   }
 }
 
-/// Disclosures stacked in one frame, a dotted rule between them. The
-/// arrows move between their headings, Home and End go to the ends; with
-/// [multiple] false, opening one closes the others.
+/// Sections that open and close under their titles, such as questions with
+/// their answers.
+///
+/// The arrow keys move between the titles. It remembers what is open; to keep
+/// that yourself, set [expanded] and change it in [onExpansionChanged].
 ///
 /// ```dart
 /// PixelAccordion<String>(children: [
@@ -281,7 +272,7 @@ class PixelDisclosure extends StatelessWidget {
 ///
 /// {@category Containers}
 class PixelAccordion<T> extends StatelessWidget {
-  /// An accordion of [children], each a [PixelDisclosure] with a value.
+  /// An accordion with [children].
   const PixelAccordion({
     super.key,
     required this.children,
@@ -294,32 +285,31 @@ class PixelAccordion<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The disclosures, in order.
+  /// The disclosures, each with a value.
   final List<Widget> children;
 
-  /// The values that are open, when the caller keeps them.
+  /// The values of the open rows; null keeps them inside, starting with
+  /// [initiallyExpanded].
   final Set<T>? expanded;
 
-  /// The values that start open, when it keeps its own.
+  /// The values of the rows that are open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Called with the open values when one opens or closes.
+  /// Called with the values of the open rows when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether more than one may be open.
+  /// Whether several sections can be open at once.
   final bool multiple;
 
-  /// Whether the last open one may close.
+  /// Whether the last open one can be closed.
   final bool collapsible;
 
-  /// Whether a frame is drawn round them.
+  /// Whether it has a background and an outline.
   final bool framed;
 
-  /// Overrides, over [PixelThemeData.disclosureStyle]: the frame's face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its outline and
-  /// the rules between (`sideColor`) and its corners (`corners`).
+  /// Its style, over [PixelThemeData.disclosureStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor`, `corners` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor`, `corners` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -385,22 +375,20 @@ class PixelAccordion<T> extends StatelessWidget {
 /// {@category Containers}
 @immutable
 class PixelTableColumn {
-  /// A column headed [label], taking [flex] shares of the width.
+  /// A column with the heading [label].
   const PixelTableColumn(this.label, {this.flex = 1, this.numeric = false});
 
   /// Its heading.
   final String label;
 
-  /// Its share of the table's width.
+  /// Its share of the width.
   final int flex;
 
-  /// Whether it holds numbers: set at the end.
+  /// Whether it holds numbers, which are aligned at the end.
   final bool numeric;
 }
 
-/// A plain table: headings over a whole rule, rows parted by dotted rules,
-/// numbers at the end of their column. A screen reader hears a table, its
-/// column headers, rows and cells.
+/// A table of text. Its columns share the width.
 ///
 /// ```dart
 /// PixelTable(
@@ -411,7 +399,7 @@ class PixelTableColumn {
 ///
 /// {@category Containers}
 class PixelTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table of [rows] with [columns].
   const PixelTable({
     super.key,
     required this.columns,
@@ -424,21 +412,18 @@ class PixelTable extends StatelessWidget {
   /// The columns, in order.
   final List<PixelTableColumn> columns;
 
-  /// The rows: each a cell a column.
+  /// The rows. Each needs a cell for every column.
   final List<List<Widget>> rows;
 
-  /// Whether every other row sits on a dithered band.
+  /// Whether every second row has a background.
   final bool striped;
 
-  /// What a screen reader calls the table.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.tableStyle]: the cells' words
-  /// (`foregroundColor`, `textStyle`), the rule under the headings
-  /// (`sideColor`) and each cell's room (`padding`, 3 by 2 art pixels of its
-  /// own).
+  /// Its style, over [PixelThemeData.tableStyle].
   ///
-  /// Reads only `foregroundColor`, `sideColor`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `padding` and `textStyle`.
   final PixelStyle? style;
 
   @override
@@ -559,15 +544,14 @@ class PixelTable extends StatelessWidget {
 /// {@category Containers}
 typedef PixelDataColumn<R> = RawDataColumn<R>;
 
-/// The data and view of a [PixelDataTable]: filter, sort, selection, page.
+/// The rows and columns of a [PixelDataTable], with their order, filter,
+/// selection and page.
 ///
 /// {@category Containers}
 typedef PixelDataTableController<R> = RawDataTableController<R>;
 
-/// A table over a [PixelDataTableController]: a press on a heading sorts by
-/// its column (an arrow shows which way), a press on a row selects it. The
-/// rows take one tab stop: Up and Down move, Space selects, Shift selects a
-/// run, Enter opens a row ([onActivate]).
+/// A table whose rows can be sorted, selected, filtered and paged. With
+/// [detailBuilder] a row opens to show more.
 ///
 /// ```dart
 /// PixelDataTable<Task>(
@@ -590,37 +574,35 @@ class PixelDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, columns, sort, selection and page.
+  /// The rows and columns, with their sorting, selection and page.
   final PixelDataTableController<R> controller;
 
-  /// A cell's words: usually a [Text].
+  /// Builds the content of a cell, such as a [Text].
   final Widget Function(BuildContext context, R row, PixelDataColumn<R> column)
   cellBuilder;
 
-  /// Whether rows can be selected: a box at each row's start, one over
-  /// them for the page.
+  /// Whether rows can be selected.
   final bool selectable;
 
-  /// Called when a row is opened (Enter).
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. An arrow at the
-  /// row's start, or the right and left arrow keys, unroll it below the row, over
-  /// the table's whole width. The [controller] knows which rows are open.
+  /// Builds what a row shows when it is open; null for a row with nothing to
+  /// show.
+  ///
+  /// The row has an arrow at the start, and the left and right arrow keys open
+  /// and close it. The [controller] knows which rows are open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// A column's share of the width; null: one each, or, where the words get no
-  /// room in that, numbers as much as they need and words the rest.
+  /// The share of the width that a column gets. When null, all are equal,
+  /// unless the text needs more space.
   final int Function(PixelDataColumn<R> column)? flexOf;
 
-  /// Overrides, over [PixelThemeData.dataTableStyle], for each row's state:
-  /// a selected row's face (`backgroundColor`, or a whole
-  /// `PixelStyleSlots.ramp`), the cells' words (`foregroundColor`,
-  /// `textStyle`), the rule under the headings (`sideColor`), each cell's
-  /// room (`padding`) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.dataTableStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `padding`, `textStyle`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `padding`,
+  /// `textStyle`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -1050,14 +1032,13 @@ class _RowArrowState extends State<_RowArrow> {
   }
 }
 
-/// The open and closed nodes of a [PixelTree].
+/// The items of a [PixelTree], and which of them are open and selected.
 ///
 /// {@category Containers}
 typedef PixelTreeController<T extends Object> = RawTreeController<T>;
 
-/// A tree: rows stepped in by their depth, an arrow on those that open.
-/// One tab stop; Up and Down move, Right opens, Left closes or goes to the
-/// parent, Enter chooses.
+/// A list of items inside items, such as folders and files, which can be opened
+/// and closed.
 ///
 /// ```dart
 /// PixelTree<String>(controller: folders, labelOf: (node) => node)
@@ -1065,7 +1046,7 @@ typedef PixelTreeController<T extends Object> = RawTreeController<T>;
 ///
 /// {@category Containers}
 class PixelTree<T extends Object> extends StatelessWidget {
-  /// The open rows of [controller].
+  /// A tree of the items in [controller].
   const PixelTree({
     super.key,
     required this.controller,
@@ -1076,28 +1057,26 @@ class PixelTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes, which are open and which chosen.
+  /// The items, and which of them are open and selected.
   final PixelTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// A node's glyph, given whether it is open; null: none.
+  /// Builds the icon of an item, given whether it is open; null for none.
   final Widget? Function(T node, {required bool expanded})? iconOf;
 
-  /// Called when a node is opened (Enter, a press on a leaf).
+  /// Called when an item is opened with Enter, or when one with nothing inside
+  /// is pressed.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.treeStyle], for each row's state: a
-  /// selected row's face (`backgroundColor`, or a whole
-  /// `PixelStyleSlots.ramp`), its words and glyphs (`foregroundColor`,
-  /// `iconColor`, `textStyle`) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.treeStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `textStyle`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `textStyle`,
+  /// `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -1191,10 +1170,10 @@ class PixelTree<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A list whose rows can be dragged into a new order by their handle (or,
-/// with [longPressToDrag], by a long press anywhere). The handle is a tab
-/// stop: Space lifts a row, the arrows move it, and a screen reader hears
-/// where it landed. A lifted row rides on a drop.
+/// A list whose rows the user can put in another order: with the handle, with a
+/// long press on a row, or with the keyboard on the handle.
+///
+/// It doesn't change your list: do that in [onReorder].
 ///
 /// ```dart
 /// PixelReorderableList<String>(
@@ -1206,7 +1185,7 @@ class PixelTree<T extends Object> extends StatelessWidget {
 ///
 /// {@category Containers}
 class PixelReorderableList<T extends Object> extends StatelessWidget {
-  /// A list of [items] in an order [onReorder] changes.
+  /// A list of [items].
   const PixelReorderableList({
     super.key,
     required this.items,
@@ -1220,39 +1199,38 @@ class PixelReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows' values, in order.
+  /// The items, in order.
   final List<T> items;
 
-  /// Called to move the row at an index to another.
+  /// Called to move the item at `from` to `to`. Remove it from your list first,
+  /// then insert it at `to`.
   final void Function(int from, int to) onReorder;
 
-  /// A row's name: its words when [itemBuilder] is null, and what a screen
-  /// reader says as it moves.
+  /// The name of an item. It is the content of the row when [itemBuilder] is
+  /// null, and a screen reader reads it.
   final String Function(T item) labelOf;
 
-  /// A row's content, before its handle; null: [labelOf]'s words.
+  /// Builds the content of a row, without its handle.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// What tells rows apart; null: the item itself.
+  /// The key of an item, different for each; the item itself when null.
   final Object Function(T item)? keyOf;
 
-  /// Whether a long press anywhere on a row lifts it.
+  /// Whether a long press on a row moves it. When false, only the handle does.
   final bool longPressToDrag;
 
-  /// Whether the list is as tall as its rows (inside another scroll view).
+  /// Whether it is as tall as its rows; when false, it fills its parent and
+  /// scrolls.
   final bool shrinkWrap;
 
-  /// Its scroll controller.
+  /// The scroll controller.
   final ScrollController? controller;
 
-  /// Overrides, over [PixelThemeData.reorderableListStyle], for each
-  /// handle's state: a lifted row's face (`backgroundColor`, or a whole
-  /// `PixelStyleSlots.ramp`), the rows' words (`foregroundColor`,
-  /// `textStyle`), the handle's glyph (`iconColor`) and the cursor
-  /// (`mouseCursor`).
+  /// Its style, over [PixelThemeData.reorderableListStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `textStyle`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `textStyle`, `mouseCursor` and `slots`. The background and the border are
+  /// those of a row that is being moved.
   final PixelStyle? style;
 
   @override
@@ -1356,7 +1334,7 @@ class PixelReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// An action behind a row of [PixelSwipeActions].
+/// An action of a [PixelSwipeActions].
 ///
 /// {@category Containers}
 typedef PixelSwipeAction = RawSwipeAction;
@@ -1366,9 +1344,10 @@ typedef PixelSwipeAction = RawSwipeAction;
 /// {@category Containers}
 typedef PixelSwipeActionsController = RawSwipeActionsController;
 
-/// A row that slides aside to show actions behind it: keys in the fill
-/// colour, the danger colour for one that destroys. A full swipe runs the
-/// outer action; a screen reader gets each as an action of the row.
+/// A row that shows actions when it is swiped to the side.
+///
+/// Not everybody finds them, so put them in another place too. A screen reader
+/// has them as actions of the row.
 ///
 /// ```dart
 /// PixelSwipeActions(
@@ -1379,7 +1358,7 @@ typedef PixelSwipeActionsController = RawSwipeActionsController;
 ///
 /// {@category Containers}
 class PixelSwipeActions extends StatelessWidget {
-  /// [child] over [startActions] and [endActions].
+  /// [child] with actions behind it.
   const PixelSwipeActions({
     super.key,
     required this.child,
@@ -1394,27 +1373,24 @@ class PixelSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe toward the end shows at the start.
+  /// The actions at the start of the row, with the outermost first.
   final List<PixelSwipeAction> startActions;
 
-  /// The actions a swipe toward the start shows at the end.
+  /// The actions at the end of the row, with the outermost first.
   final List<PixelSwipeAction> endActions;
 
-  /// Whether a full swipe runs the outer action.
+  /// Whether a long swipe runs the outermost action.
   final bool fullSwipe;
 
-  /// Opens and closes it from outside.
+  /// Opens and closes it from outside; null creates one.
   final PixelSwipeActionsController? controller;
 
-  /// Called when it opens or closes.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Overrides, over [PixelThemeData.swipeActionsStyle], for each action's
-  /// state: its face (`backgroundColor`, or a whole `PixelStyleSlots.ramp`),
-  /// its words and glyph (`foregroundColor`, `iconColor`, `textStyle`) and
-  /// the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.swipeActionsStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
   /// `textStyle`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
@@ -1504,10 +1480,7 @@ class PixelSwipeActions extends StatelessWidget {
   }
 }
 
-/// Pull to refresh: a pull on [child] (a scroll view) draws a tile down
-/// whose eight pips light one by one as the pull nears its mark; let go
-/// past it and the pips chase round until [onRefresh] ends. A screen reader
-/// gets a "Refresh" action and hears it start and end.
+/// A list that is loaded again when the user pulls it down at its top.
 ///
 /// ```dart
 /// PixelRefreshIndicator(onRefresh: reload, child: ListView(children: rows))
@@ -1515,7 +1488,7 @@ class PixelSwipeActions extends StatelessWidget {
 ///
 /// {@category Containers}
 class PixelRefreshIndicator extends StatelessWidget {
-  /// Refreshes [child] with [onRefresh].
+  /// A list that calls [onRefresh].
   const PixelRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -1524,21 +1497,19 @@ class PixelRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Loads again; the indicator stays until it completes.
+  /// Loads the list again. The indicator is shown until the `Future` completes.
   final Future<void> Function() onRefresh;
 
   /// The scroll view.
   final Widget child;
 
-  /// What a screen reader calls the action; the localized "Refresh" when
+  /// The name of the action for a screen reader; in the app's language when
   /// null.
   final String? refreshLabel;
 
-  /// Overrides, over [PixelThemeData.refreshIndicatorStyle]: the tile's
-  /// face (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and its pips
-  /// (`foregroundColor`).
+  /// Its style, over [PixelThemeData.refreshIndicatorStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -1576,12 +1547,12 @@ class PixelRefreshIndicator extends StatelessWidget {
   }
 }
 
-/// A [PixelRefreshIndicator]'s tile: eight pips that light with
-/// [progress] while dragged and chase round while refreshing.
+/// What a [PixelRefreshIndicator] shows while it is pulled and while it loads:
+/// eight dots on a small card.
 ///
 /// {@category Containers}
 class PixelRefreshPips extends StatefulWidget {
-  /// The tile in [mode] at [progress].
+  /// The dots in [mode], with [progress].
   const PixelRefreshPips({
     super.key,
     required this.mode,
@@ -1591,22 +1562,22 @@ class PixelRefreshPips extends StatefulWidget {
     this.ink,
   });
 
-  /// Where the pull stands.
+  /// Whether it is being pulled or loads.
   final RawRefreshIndicatorMode mode;
 
-  /// The pull as a share of its mark.
+  /// How far it is pulled. At 1 it loads when it is let go.
   final double progress;
 
-  /// The tile's ramp; the surface's when null.
+  /// The colours of the card; [PixelColors.surface] when null.
   final PixelRamp? ramp;
 
-  /// How far the tile stands out; the theme's when null.
+  /// How far the card stands out; as in the theme when null.
   final PixelRelief? relief;
 
-  /// The lit pips' colour; the link colour when null.
+  /// The colour of the dots that are on; that of a link when null.
   final Color? ink;
 
-  /// How many of the eight pips a pull at [progress] lights.
+  /// How many of the eight dots are on at [progress].
   static int litAt(double progress) =>
       (progress.clamp(0.0, 1.0) * 8).floor().clamp(0, 8);
 
@@ -1694,8 +1665,7 @@ class _PixelRefreshPipsState extends State<PixelRefreshPips>
   }
 }
 
-/// The heading over a section of a page or a list: small words in the
-/// quiet ink over a dotted rule, a key or a count at its end.
+/// A heading above a list or a section of a page.
 ///
 /// ```dart
 /// PixelSectionHeader(Text('Today'))
@@ -1703,7 +1673,7 @@ class _PixelRefreshPipsState extends State<PixelRefreshPips>
 ///
 /// {@category Containers}
 class PixelSectionHeader extends StatelessWidget {
-  /// A heading reading [text].
+  /// A heading with [text].
   const PixelSectionHeader(
     this.text, {
     super.key,
@@ -1712,18 +1682,18 @@ class PixelSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The heading: usually a [Text].
+  /// The heading, such as a [Text].
   final Widget text;
 
-  /// A text key or a count at its end.
+  /// Something at the end, such as a count or a button.
   final Widget? trailing;
 
-  /// Whether a dotted rule runs under it.
+  /// Whether it has a dotted line under it.
   final bool ruled;
 
-  /// Overrides, over [PixelThemeData.sectionHeaderStyle]: the words
-  /// (`foregroundColor`, `textStyle`), the rule (`sideColor`) and the room
-  /// round them (`padding`).
+  /// Its style, over [PixelThemeData.sectionHeaderStyle].
+  ///
+  /// Uses only `foregroundColor`, `sideColor`, `padding` and `textStyle`.
   final PixelStyle? style;
 
   @override
@@ -1780,8 +1750,8 @@ class PixelSectionHeader extends StatelessWidget {
   }
 }
 
-/// A group of rows under one heading: the rows in a sunk well, a dotted
-/// rule between them, a note under the group.
+/// Rows in one box with lines between them, and an optional title above and
+/// text below.
 ///
 /// ```dart
 /// PixelListGroup(
@@ -1792,7 +1762,7 @@ class PixelSectionHeader extends StatelessWidget {
 ///
 /// {@category Containers}
 class PixelListGroup extends StatelessWidget {
-  /// The rows [children] under [header].
+  /// A group of [children].
   const PixelListGroup({
     super.key,
     required this.children,
@@ -1801,18 +1771,19 @@ class PixelListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows: usually [PixelListTile]s.
+  /// The rows, in order.
   final List<Widget> children;
 
-  /// The group's name, over it.
+  /// The title above the rows.
   final Widget? header;
 
-  /// A note under the group.
+  /// A small text below the rows.
   final Widget? footer;
 
-  /// Overrides, over [PixelThemeData.sectionHeaderStyle]: the heading's and
-  /// the note's words (`foregroundColor`, `textStyle`) and the rules
-  /// between the rows (`sideColor`).
+  /// Its style, over [PixelThemeData.sectionHeaderStyle].
+  ///
+  /// Uses only `foregroundColor`, `sideColor`, `padding`, `textStyle` and
+  /// `slots`.
   final PixelStyle? style;
 
   @override

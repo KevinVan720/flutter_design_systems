@@ -13,9 +13,9 @@ A colour picker takes a colour and shows its hex code.
 `ApplianceColorPicker(…)`
 
 - `RawColorController? controller`: Owns the selected colour and notifies listeners when it changes.
-- `ValueChanged<Color>? onChanged`: Called with the colour each time it changes, by the picker or through `controller`.
+- `ValueChanged<Color>? onChanged`: Called with the colour each time it changes, also through `controller`.
 - `bool showAlpha = false`: Includes a control for opacity.
-- `double areaHeight = 160`: The window's height.
+- `double areaHeight = 160`: The height of the area.
 
 ## Choose a colour
 

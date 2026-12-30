@@ -1,6 +1,7 @@
 // The words of every field stand in its middle, and what stands beside them on the same line does too.
 import 'package:ledger_ui/ledger_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -44,4 +45,92 @@ void _test(LedgerThemeData Function() theme) {
       ),
     },
   );
+  // A date picker is a line of the ledger with its date on a slip.
+  testFieldHeight(
+    loadFonts: () => loadFontManifest(package: 'ledger_ui'),
+    app: (child) => LedgerApp(theme: theme(), currency: 'USD', home: child),
+    fields: {
+      'text field': () => LedgerTextField(controller: _words('')),
+      'text field with a sign': () =>
+          LedgerTextField(controller: _words('Hall'), trailing: _sign),
+      'text field with a button': () => LedgerTextField(
+        controller: _words('Hall'),
+        trailing: LedgerIconButton(
+          _sign,
+          semanticLabel: 'Send',
+          onPressed: () {},
+        ),
+      ),
+      'message field': () =>
+          LedgerTextField(controller: _words('Hall'), minLines: 1, maxLines: 6),
+      'message field with a button': () => LedgerTextField(
+        controller: _words('Hall'),
+        minLines: 1,
+        maxLines: 6,
+        trailing: LedgerIconButton(
+          _sign,
+          semanticLabel: 'Send',
+          onPressed: () {},
+        ),
+      ),
+      'password field': () => LedgerPasswordField(controller: _words('Hall')),
+      'input group': () => LedgerInputGroup(controller: _words('Hall')),
+      'input group with a button': () => LedgerInputGroup(
+        controller: _words('Hall'),
+        action: LedgerIconButton(
+          _sign,
+          semanticLabel: 'Send',
+          onPressed: () {},
+        ),
+      ),
+      'date field': () =>
+          LedgerDateField(value: DateTime(2026, 6, 18), onChanged: (_) {}),
+      'date range field': () => LedgerDateRangeField(
+        value: null,
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'date and time field': () => LedgerDateTimePicker(
+        value: DateTime(2026, 6, 18),
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'multi-select': () =>
+          LedgerMultiSelect<String>(values: const [], onChanged: (_) {}),
+      'multi-select with a tag': () =>
+          LedgerMultiSelect<String>(values: const ['Hall'], onChanged: (_) {}),
+      'combobox': () =>
+          LedgerCombobox<String>(options: const ['Hall'], onSelected: (_) {}),
+      'combobox with a value': () => LedgerCombobox<String>(
+        options: const ['Hall'],
+        value: 'Hall',
+        onSelected: (_) {},
+      ),
+      'select': () => LedgerSelect<int>(
+        items: [const LedgerSelectItem(value: 0, label: 'Hall')],
+        value: 0,
+        onChanged: (_) {},
+      ),
+    },
+  );
+  // A search field is a slip of 46 under both.
+  testFieldHeight(
+    loadFonts: () => loadFontManifest(package: 'ledger_ui'),
+    app: (child) => LedgerApp(theme: theme(), currency: 'USD', home: child),
+    fields: {
+      'search field': () => LedgerSearchField(controller: _words('')),
+      'search field with words': () =>
+          LedgerSearchField(controller: _words('Hall')),
+    },
+  );
 }
+
+TextEditingController _words(String text) {
+  final words = TextEditingController(text: text);
+  addTearDown(words.dispose);
+  return words;
+}
+
+const Widget _sign = SizedBox.square(dimension: 16);

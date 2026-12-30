@@ -19,7 +19,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `bool extended = false`: Set to true to show the labels beside the icons.
 - `Widget? header`: The app's name, above the items.
 - `Widget? footer`: Content at the bottom of the drawer.
-- `String? semanticLabel`: Its name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
@@ -36,7 +36,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
 - `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
 
 ## Choose from a sidebar

@@ -88,7 +88,7 @@ class ClayRulerPicker extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

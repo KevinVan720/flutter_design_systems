@@ -20,8 +20,8 @@ A description list sets labels and their values in pairs.
 
 `CyberdeckDescriptionEntry(…)`
 
-- `required Widget term`: Left-hand key label: a `Text` is set in the caption's capitals; any other widget is laid out as given.
-- `required Widget value`: Right-hand value readout, in the monospace surface.
+- `required Widget term`: The name.
+- `required Widget value`: The value.
 
 Used with it: [`CyberdeckButton`](button.md).
 

@@ -29,7 +29,7 @@ import 'field.dart';
   return (on: emphasized ? part.step(c.accent, 900) : black, edge: black);
 }
 
-/// The box of a check box at [value]. Not exported.
+/// The box of a checkbox.
 Widget spectrumCheckFace(
   SpectrumPart part, {
   required bool? value,
@@ -78,7 +78,7 @@ Widget spectrumCheckFace(
   );
 }
 
-/// The ring of a radio. Not exported.
+/// The circle of a radio button.
 Widget spectrumRadioFace(
   SpectrumPart part, {
   required bool on,
@@ -97,7 +97,7 @@ Widget spectrumRadioFace(
   );
 }
 
-/// The track and the knob of a switch at [value]. Not exported.
+/// A switch without its label.
 Widget spectrumSwitchFace(
   BuildContext context,
   SpectrumPart part, {
@@ -158,8 +158,8 @@ Widget spectrumSwitchFace(
   );
 }
 
-/// A box, a ring or a switch with its [label] beside it: a press on the words
-/// reaches it. Not exported.
+/// A checkbox, a radio button or a switch with its [label]. A press on the
+/// label counts too.
 Widget spectrumLabelled(SpectrumPart part, Widget? label, Widget control) {
   if (label == null) return SpectrumPressable(child: control);
   final style = part.text(part.words, part.ink(part.inkOwn));
@@ -190,11 +190,7 @@ Widget spectrumLabelled(SpectrumPart part, Widget? label, Widget control) {
   );
 }
 
-/// A check box: a box with a black edge that fills and gets a tick when it is
-/// on.
-///
-/// With [tristate], null is a third value, drawn as a dash. In a
-/// `SpectrumField` with an error its edge is red.
+/// A checkbox, with a label if you give one.
 ///
 /// ```dart
 /// SpectrumCheckbox(
@@ -206,7 +202,7 @@ Widget spectrumLabelled(SpectrumPart part, Widget? label, Widget control) {
 ///
 /// {@category Inputs}
 class SpectrumCheckbox extends StatelessWidget {
-  /// A check box at [value].
+  /// A checkbox.
   const SpectrumCheckbox({
     super.key,
     required this.value,
@@ -223,42 +219,45 @@ class SpectrumCheckbox extends StatelessWidget {
     this.style,
   }) : assert(tristate || value != null, 'null needs tristate');
 
-  /// Whether it is on; null for neither, with [tristate].
+  /// Whether it is checked; null is partly checked, with [tristate].
   final bool? value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null is a value.
+  /// Whether it can be partly checked too, with the value null.
   final bool tristate;
 
-  /// Whether what it says is wrong.
+  /// Whether it has an error, which makes it red. In a [SpectrumField] with an
+  /// error it is red too.
   final bool isError;
 
-  /// Words beside it, part of what is pressed.
+  /// The label.
   final Widget? label;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Whether it is in the accent while it is on, where it matters more than
-  /// what is round it; its form's when null.
+  /// Whether it has the accent colour while it is on, instead of black; when
+  /// null, as in its form.
   final bool? emphasized;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.checkboxStyle]: the box, the tick
-  /// ([SpectrumStyle.iconColor]), the words, the corner and the cursor.
+  /// Its style, over [SpectrumThemeData.checkboxStyle]. `iconColor` is the
+  /// check mark.
+  ///
+  /// Doesn't use `iconSize`, `padding` and `minimumSize`.
   final SpectrumStyle? style;
 
   bool? get _next => switch (value) {
@@ -313,14 +312,11 @@ class SpectrumCheckbox extends StatelessWidget {
   }
 }
 
-/// One of a group of choices: a ring with a black edge, and a thick one when it is
-/// chosen.
-///
-/// [SpectrumRadioGroup] gives a whole group its arrows and its name.
+/// A radio button. For a whole group with a label use a [SpectrumRadioGroup].
 ///
 /// {@category Inputs}
 class SpectrumRadio<T> extends StatelessWidget {
-  /// The choice [value] of a group at [groupValue].
+  /// A radio button for [value].
   const SpectrumRadio({
     super.key,
     required this.value,
@@ -336,39 +332,40 @@ class SpectrumRadio<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// The group's choice.
+  /// The selected value of the group.
   final T? groupValue;
 
-  /// Called with [value] on a press; null turns it off.
+  /// Called with [value] when pressed; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Words beside it, part of what is pressed.
+  /// The label.
   final Widget? label;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Whether it is in the accent while it is on, where it matters more than
-  /// what is round it; its form's when null.
+  /// Whether it has the accent colour while it is on, instead of black; when
+  /// null, as in its form.
   final bool? emphasized;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.radioStyle]: the ring
-  /// ([SpectrumStyle.backgroundColor]), the words and the cursor.
+  /// Its style, over [SpectrumThemeData.radioStyle].
+  ///
+  /// Doesn't use `iconSize`, `padding` and `minimumSize`.
   final SpectrumStyle? style;
 
   @override
@@ -416,12 +413,11 @@ class SpectrumRadio<T> extends StatelessWidget {
   }
 }
 
-/// A group of choices of which one holds: [SpectrumRadio]s with their words,
-/// one stop for the keyboard, with the arrows moving in it.
+/// A question with radio buttons, of which one can be selected.
 ///
 /// {@category Inputs}
 class SpectrumRadioGroup<T> extends StatelessWidget {
-  /// The choices [options], at [groupValue].
+  /// A group with a radio button for each of [options].
   const SpectrumRadioGroup({
     super.key,
     required this.options,
@@ -441,49 +437,51 @@ class SpectrumRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// The one chosen.
+  /// The selected option; null for none.
   final T? groupValue;
 
-  /// Each choice's words.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// Called with the choice made; null turns the group off.
+  /// Called with the new value; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// Draws a choice's words in place of [labelOf]'s.
+  /// Builds the label of an option, instead of [labelOf].
   final Widget Function(BuildContext context, T value)? itemBuilder;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be selected; all can when null.
   final bool Function(T value)? isEnabled;
 
-  /// Down the page, or along it.
+  /// Whether the options are below each other or side by side.
   final Axis direction;
 
-  /// How large they are; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Whether the one chosen is in the accent; its form's when null.
+  /// Whether it has the accent colour while it is on, instead of black; when
+  /// null, as in its form.
   final bool? emphasized;
 
-  /// Whether one has to be chosen.
+  /// Whether one must be selected. The label then has a mark.
   final bool required;
 
-  /// The group's name over it.
+  /// The label.
   final String? labelText;
 
-  /// A line under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// What a screen reader calls it; [labelText] when null.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Each choice's look over [SpectrumThemeData.radioStyle].
+  /// The style of the radio buttons, over [SpectrumThemeData.radioStyle].
   final SpectrumStyle? style;
 
   @override
@@ -553,10 +551,9 @@ class SpectrumRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// One choice of the [RadioGroup] above it: the group moves the focus and the
-/// choice with the arrow keys. Not exported.
+/// An option of a [RadioGroup], with its focus and its states.
 class SpectrumGroupChoice<T> extends StatefulWidget {
-  /// The choice of [value], drawn by [builder].
+  /// An option for [value].
   const SpectrumGroupChoice({
     super.key,
     required this.value,
@@ -567,19 +564,19 @@ class SpectrumGroupChoice<T> extends StatefulWidget {
     required this.builder,
   });
 
-  /// What it chooses.
+  /// The value it stands for.
   final T value;
 
-  /// Whether it is the one chosen, and whether it can be.
+  /// Whether it is selected, and whether it can be.
   final bool isChosen, enabled;
 
-  /// Its styles, the first wins.
+  /// The styles; the first one wins.
   final List<SpectrumStyle?> layers;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// Draws it at its states.
+  /// Builds the option for its states.
   final Widget Function(BuildContext context, SpectrumPart part) builder;
 
   @override
@@ -657,12 +654,11 @@ class _SpectrumGroupChoiceState<T> extends State<SpectrumGroupChoice<T>> {
   }
 }
 
-/// A switch: a pill with a black edge and a knob that grows as it goes over;
-/// the pill is black when it is on (white on a dark page).
+/// A switch, with a label if you give one, for a setting that changes at once.
 ///
 /// {@category Inputs}
 class SpectrumSwitch extends StatelessWidget {
-  /// A switch at [value].
+  /// A switch.
   const SpectrumSwitch({
     super.key,
     required this.value,
@@ -680,33 +676,35 @@ class SpectrumSwitch extends StatelessWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Words beside it, part of what is pressed.
+  /// The label.
   final Widget? label;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Whether it is in the accent while it is on, where it matters more than
-  /// what is round it; its form's when null.
+  /// Whether it has the accent colour while it is on, instead of black; when
+  /// null, as in its form.
   final bool? emphasized;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.switchStyle]: the track, the knob
-  /// ([SpectrumStyle.iconColor]), the words and the cursor.
+  /// Its style, over [SpectrumThemeData.switchStyle]. `iconColor` is the
+  /// handle.
+  ///
+  /// Doesn't use `iconSize`, `padding` and `minimumSize`.
   final SpectrumStyle? style;
 
   @override

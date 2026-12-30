@@ -40,7 +40,7 @@ class KeycapSmallKey extends StatelessWidget {
   /// Whether it is a toggle that is on (null: not a toggle).
   final bool? toggled;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   @override

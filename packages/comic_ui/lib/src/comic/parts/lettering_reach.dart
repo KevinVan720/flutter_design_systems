@@ -3,11 +3,12 @@
 // that stands in for them. A glyph that is not listed reaches no further than a plain capital or figure. A combining
 // mark, set after its letter, is lifted to the letter: it reaches as far as the farthest letter that carries it.
 
-/// How far a plain capital or figure reaches, in hundredths of the size: above the line first, then below it.
+/// How far a capital letter goes above and below the line, in hundredths of the
+/// text size.
 const List<int> comicPlainReach = [77, 5];
 
-/// The letters and marks that reach past a plain capital, by how far above and below the line they reach: an acute,
-/// a ring, a stacked Vietnamese tone, a cedilla, a comma below, alone or on their letter.
+/// Letters that go further than a capital letter, after how far they go above
+/// and below the line.
 const List<(int, int, String)> comicMarkedLetterReach = [
   (77, 11, 'Ԛ'),
   (77, 12, 'µ'),
@@ -89,7 +90,7 @@ const List<(int, int, String)> comicMarkedLetterReach = [
   (140, 27, '\u{0306}'),
 ];
 
-/// The other glyphs that reach past a plain capital (brackets, quotes, a comma), by how far they reach.
+/// Other signs that go further than a capital letter, such as brackets.
 const List<(int, int, String)> comicReachingSignReach = [
   (77, 11, '_'),
   (77, 12, ','),

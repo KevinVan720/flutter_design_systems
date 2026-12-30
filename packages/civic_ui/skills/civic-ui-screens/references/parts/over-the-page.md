@@ -4,7 +4,7 @@
 
 Shows a dialog and gives back its answer.
 
-`showCivicDialog<T>(…)` gives `Future<T?>`: Opens `builder`'s `CivicDialog` over the page, on a scrim of text colour, and returns what it closes with: ui_core's `RawModalDialogRoute`, Civic's painting.
+`showCivicDialog<T>(…)` gives `Future<T?>`: Opens a `CivicDialog` and returns what it is closed with; null when the user closes it another way.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -17,6 +17,6 @@ Commands on a right click or a long press.
 
 `CivicContextMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The commands, top to bottom; `RawMenuEntry.divider` starts a group.
-- `required Widget child`: What it is the menu of.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `required List<RawMenuEntry> entries`: The commands, in order; `RawMenuEntry.divider` is a line between two groups.
+- `required Widget child`: What the menu is for.
+- `String? semanticLabel`: The name of the menu for a screen reader.

@@ -13,14 +13,14 @@ A date-time picker takes a day and a time as one answer.
 
 `CivicDateTimePicker(…)`
 
-- `required DateTime? value`: The day and time; null while there is none.
-- `required ValueChanged<DateTime?>? onChanged`: A day and a time committed or typed, or null when a figure is cleared; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: The question.
-- `String? helperText`: An example of the answer.
-- `String? errorText`: What to fix; null while the answer is fine.
-- `String? chooseLabel`: The button's words.
+- `required DateTime? value`: The day and the time; null for none.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the day and the time when both are complete, and with null when one of them is deleted.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under the label, such as an example.
+- `String? errorText`: The error text; null when there is no error.
+- `String? chooseLabel`: The label of the button for the calendar; "Choose date and time" in the app's language when null.
 - `DateTime? currentDate`: Today, marked in the calendar.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
 - `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.

@@ -1,5 +1,4 @@
 import 'dart:math' as math;
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
@@ -14,47 +13,42 @@ import 'glide_row.dart';
 import 'list_group.dart';
 import 'row_place.dart';
 
-/// How a [NothingScaffold] shows its places: a bar at the foot, a rail or a
-/// sidebar.
+/// What the navigation is: a bar, a rail or a sidebar.
 ///
 /// {@category Navigation}
 typedef NothingNavigationMode = RawNavigationMode;
 
-/// What going back does at the first page of a place of
-/// [NothingScaffold.branches].
+/// What going back does on the first page of a destination.
 ///
 /// {@category Navigation}
 typedef NothingBackBehavior = RawBranchBackBehavior;
 
-/// One place of a [NothingScaffold].
+/// A destination of a [NothingScaffold], such as "Today".
 ///
 /// {@category Navigation}
 @immutable
 class NothingDestination {
-  /// A place shown as [icon] and [label].
+  /// A destination with [icon] and [label].
   const NothingDestination({
     required this.icon,
     required this.label,
     this.badge,
   });
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// A short count: after the name where the names stand beside the icons, a
-  /// red dot on the icon where they don't.
+  /// A short number after the label in the sidebar. Without labels there is a red dot on the icon.
   final String? badge;
 }
 
-/// An app's places round its pages: a bar of icons that floats over a phone's
-/// page, a column with names beside a desktop's.
+/// The navigation of an app around its pages: a bar at the bottom of a phone, and a sidebar from 900 wide. With
+/// [action] the page's main button is beside the bar.
 ///
-/// On the bar a disc lies under the open place and glides to the next. An
-/// [action] stands beside the bar: the page's main one, such as a new task. Under
-/// both a soft shade lies along the window's foot.
+/// With [NothingScaffold.branches] each destination keeps its own pages.
 ///
 /// ```dart
 /// NothingScaffold(
@@ -75,7 +69,7 @@ class NothingDestination {
 ///
 /// {@category Navigation}
 class NothingScaffold extends StatelessWidget {
-  /// The [destinations] round [body].
+  /// The [destinations] around [body].
   const NothingScaffold({
     super.key,
     required this.destinations,
@@ -93,8 +87,7 @@ class NothingScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = true;
 
-  /// The [destinations] round a navigator for each of them, which begins on
-  /// its page of [branches].
+  /// The [destinations], each with a [Navigator] that starts with its page of [branches].
   ///
   /// ```dart
   /// NothingScaffold.branches(
@@ -124,56 +117,50 @@ class NothingScaffold extends StatelessWidget {
     this.style,
   }) : body = null;
 
-  /// The places, in order.
+  /// The destinations in their order.
   final List<NothingDestination> destinations;
 
-  /// Which is open.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the number of the chosen one.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The open page. Under a phone's bar it runs on, with the bar's height in
-  /// its [MediaQueryData.padding]. It stands over a phone's keyboard, which
-  /// covers the bar.
+  /// The open page. It goes on below the bar of a phone, whose height is in its [MediaQueryData.padding].
   final Widget? body;
 
-  /// The first page of each place, each in a navigator of its own.
+  /// The first page of each destination.
   final List<WidgetBuilder>? branches;
 
-  /// The keys of the places' navigators, to open a page in one from outside.
+  /// The keys of the navigators, for opening a page from outside.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// What going back does at a place's first page.
+  /// What going back does on the first page of a destination.
   final NothingBackBehavior backBehavior;
 
-  /// Whether a phone's bar goes away while a place has a page open over its
-  /// first.
+  /// Whether the bar of a phone is hidden while a destination has another page open over its first one.
   final bool hideBarOnPush;
 
-  /// The button beside a phone's bar. A wide window has room for it on the
-  /// page.
+  /// The button beside the bar of a phone. On a wide window put it on the page.
   final Widget? action;
 
-  /// What stands over the places in the wide column, such as the app's name.
+  /// What is above the destinations in the sidebar, such as the app's name.
   final Widget? header;
 
-  /// What stands at the foot of the wide column, such as who is signed in.
+  /// What is at the bottom of the sidebar, such as the account.
   final Widget? footer;
 
-  /// Whether the bar shows on a phone; it slides away where a page is open
-  /// over the place.
+  /// Whether the bar of a phone is shown.
   final bool showNavigation;
 
-  /// Which navigation a width gets.
+  /// Decides which navigation is shown at a width.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// The places' look over [NothingThemeData.navigationStyle]: the words,
-  /// the icons and the cursor; [NothingStyle.backgroundColor] in
-  /// [WidgetState.selected] is the open place's face.
+  /// The style of the navigation, over [NothingThemeData.navigationStyle]: the text, the icons and the mouse cursor.
+  /// [NothingStyle.backgroundColor] in [WidgetState.selected] is behind the open destination.
   final NothingStyle? style;
 
-  /// A bar under 900, the wide column from there.
+  /// What the navigation is in a window that is [width] wide: a bar below 900, a sidebar from there.
   static RawNavigationMode modeFor(double width) =>
       width < 900 ? RawNavigationMode.bar : RawNavigationMode.sidebar;
 
@@ -509,8 +496,8 @@ Widget _overFoot(Widget places, Widget? foot) => foot == null
 
 const double _barHeight = 63;
 
-/// What the page is like behind the bar at the foot. Not exported.
-final ImageFilter nothingBarBlur = ImageFilter.blur(sigmaX: 24, sigmaY: 24);
+/// How strongly the page is blurred behind the bar.
+const double nothingBarBlur = 24;
 
 // Places as discs in a pill that the page shows through, with one that glides
 // under the open one.
@@ -552,9 +539,14 @@ Widget _discs(
     ),
   );
   if (c.glass.a == 1) return pill;
-  final glass = ClipRRect(
-    borderRadius: BorderRadius.circular(math.min(round, _barHeight / 2)),
-    child: BackdropFilter(filter: nothingBarBlur, child: pill),
+  final glass = RawBackdropSurface(
+    child: RawBackdropBlur(
+      sigma: nothingBarBlur,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(math.min(round, _barHeight / 2)),
+      ),
+      child: pill,
+    ),
   );
   // The glass keeps to its own shape: a style's shadows lie round it.
   return whole.shadows == null
@@ -617,11 +609,7 @@ String _spoken(NothingDestination destination) => destination.badge == null
     ? destination.label
     : '${destination.label}, ${destination.badge}';
 
-/// An app's places in a pill of icons, for a phone's foot; a disc lies under
-/// the open one.
-///
-/// [NothingScaffold] brings one by itself on a narrow window. Use this where an
-/// app lays out its own frame.
+/// The navigation bar at the bottom of a phone. A [NothingScaffold] has one; use this for a layout of your own.
 ///
 /// ```dart
 /// NothingNavigationBar(
@@ -636,7 +624,7 @@ String _spoken(NothingDestination destination) => destination.badge == null
 ///
 /// {@category Navigation}
 class NothingNavigationBar extends StatelessWidget {
-  /// A bar of [destinations] with the one at [selectedIndex] open.
+  /// A bar with [destinations], of which the one numbered [selectedIndex] is open.
   const NothingNavigationBar({
     super.key,
     required this.destinations,
@@ -645,16 +633,16 @@ class NothingNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places, three to five of them.
+  /// The destinations, three to five of them.
   final List<NothingDestination> destinations;
 
-  /// The open one.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place that is pressed; null turns the bar off.
+  /// Called with the number of the one that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Its look over [NothingThemeData.navigationStyle].
+  /// Its style, over [NothingThemeData.navigationStyle].
   final NothingStyle? style;
 
   @override
@@ -698,15 +686,12 @@ class NothingNavigationBar extends StatelessWidget {
   }
 }
 
-/// An app's places under each other, for the side of a tablet or a desktop
-/// window; the open one is filled.
-///
-/// [NothingScaffold] brings one by itself on a wider window. Use this where an
-/// app lays out its own frame, or in a [NothingSideSheet].
+/// The navigation at the side of a tablet or a desktop. A [NothingScaffold] has one; use this for a layout of your own,
+/// or in a [NothingSideSheet].
 ///
 /// {@category Navigation}
 class NothingNavigationRail extends StatelessWidget {
-  /// A rail of [destinations] with the one at [selectedIndex] open.
+  /// A rail with [destinations], of which the one numbered [selectedIndex] is open.
   const NothingNavigationRail({
     super.key,
     required this.destinations,
@@ -718,25 +703,25 @@ class NothingNavigationRail extends StatelessWidget {
     this.style,
   });
 
-  /// The places.
+  /// The destinations.
   final List<NothingDestination> destinations;
 
-  /// The open one.
+  /// The number of the open one.
   final int selectedIndex;
 
-  /// Called with the place that is pressed; null turns the rail off.
+  /// Called with the number of the one that is pressed; null disables it.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Whether the names stand beside the icons, as in a sidebar.
+  /// Whether the labels are beside the icons, as in a sidebar.
   final bool extended;
 
-  /// What stands over the places.
+  /// What is above the destinations.
   final Widget? header;
 
-  /// What stands at the rail's foot.
+  /// What is at the bottom.
   final Widget? footer;
 
-  /// Its look over [NothingThemeData.navigationStyle].
+  /// Its style, over [NothingThemeData.navigationStyle].
   final NothingStyle? style;
 
   @override

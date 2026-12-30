@@ -16,7 +16,7 @@ A tree view shows items within items, which open and close in place.
 
 - `required RawTreeController<T> controller`: Tree hierarchy, expansion, and selection controller.
 - `required String Function(T) labelOf`: Formats a node's display label.
-- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds a row's content after its chevron; `labelOf`'s words in the body style when null.
+- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds what is in a row after its arrow; null shows the `labelOf` text.
 - `ValueChanged<T>? onActivate`: Called when a node is activated.
 - `String? semanticLabel`: Screen-reader label.
 

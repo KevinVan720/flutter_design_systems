@@ -1,4 +1,4 @@
-/// Values chosen as tags on a Ledger field, over ui_core's [RawTagInput].
+/// A field for several values.
 library;
 
 import 'dart:math' as math;
@@ -20,21 +20,14 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// Several values (the categories a rule files under, the people a bill is
-/// split with) chosen as tags on one Ledger field: each tag a ringed pill of
-/// the mono capitals with its cross, the text typed after the last on the
-/// same rule, and the matching [options] on the select's raised paper as
-/// they are typed. Enter, a comma or a tab takes the highlighted line (or,
-/// with [onCreate], makes a tag of the text); Backspace in the empty field
-/// walks onto the last tag and takes it off, the arrows walk the tags. Each
-/// cross is laid out at the minimum tap target, and a tag the keyboard is on is
-/// ringed in the text colour. [maxTags] stops it taking more.
+/// A field for several values, such as categories, shown as tags. It suggests
+/// options as one types.
 ///
 /// ```dart
 /// LedgerMultiSelect<String>(labelText: 'Split with', values: const ['Maren'], options: const ['Maren', 'Theo', 'Ana'], onChanged: (v) {})
 /// ```
 class LedgerMultiSelect<T extends Object> extends StatefulWidget {
-  /// A tag field named [labelText] holding [values].
+  /// A field holding [values].
   const LedgerMultiSelect({
     required this.values,
     required this.onChanged,
@@ -52,47 +45,45 @@ class LedgerMultiSelect<T extends Object> extends StatefulWidget {
     super.key,
   }) : assert(maxTags == null || maxTags >= 1);
 
-  /// The tags.
+  /// The chosen values.
   final List<T> values;
 
-  /// Called with the tags as they change.
+  /// Called with the new values.
   final ValueChanged<List<T>> onChanged;
 
-  /// What it suggests from.
+  /// The options it suggests.
   final Iterable<T> options;
 
-  /// The small capitals over the line.
+  /// The label above it.
   final String? labelText;
 
-  /// Text in the tertiary text colour while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The note under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Each value's text; null: its `toString`.
+  /// The text of a value; null takes its `toString`.
   final String Function(T value)? displayStringForOption;
 
-  /// Makes a value of typed text; null: only options are taken.
+  /// Makes a value from a text that isn't an option; null allows only options.
   final T? Function(String text)? onCreate;
 
-  /// The most tags it takes; null: no limit.
+  /// The most values it takes; null for no limit.
   final int? maxTags;
 
-  /// Whether it takes tags.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
 
-  /// Its look, over `components.select`.
+  /// Its style, over [LedgerComponentThemes.select].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `overlayColor` and `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -168,6 +159,10 @@ class _LedgerMultiSelectState<T extends Object>
     // A tag's run: the pill, or the floor where it is taller.
     final pill = _Tag._pillOf(context);
     final row = math.max(floor.height, pill);
+    // The line that is typed, where the reader's letters make it the higher one.
+    final line =
+        MediaQuery.textScalerOf(context).scale(words.fontSize ?? 16) *
+        (words.height ?? 1.2);
     final input = RawTagInput<T>(
       values: widget.values,
       // One row is current, the pointer's or the keyboard's: its words
@@ -250,7 +245,7 @@ class _LedgerMultiSelectState<T extends Object>
                   : math.max(
                       0,
                       (ledgerGrownHeight(context, LedgerTextField.heightOf(t)) -
-                              row) /
+                              math.max(row, line.ceilToDouble())) /
                           2,
                     ),
             ),
@@ -315,8 +310,7 @@ class _LedgerMultiSelectState<T extends Object>
   static const double _fieldMin = 96;
 }
 
-/// One tag: a 28 pill ringed in the rule, the mono capitals and a cross
-/// laid out at the minimum tap target; ringed in the text colour while the keyboard is on it.
+/// A value in the field, with its remove button.
 class _Tag extends StatelessWidget {
   const _Tag({
     required this.words,

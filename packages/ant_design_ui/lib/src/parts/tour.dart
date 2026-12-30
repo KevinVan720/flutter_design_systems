@@ -11,12 +11,12 @@ import 'common.dart';
 import 'cross.dart';
 import 'opening.dart';
 
-/// One stop of an [AntTour].
+/// A step of an [AntTour].
 ///
 /// {@category Overlays}
 @immutable
 class AntTourStep {
-  /// A stop at [target] that says [title].
+  /// A step about [target], with [title].
   const AntTourStep({
     this.target,
     required this.title,
@@ -27,31 +27,30 @@ class AntTourStep {
     this.targetInteractive = false,
   });
 
-  /// The part it is about, by the key of its widget; the middle of the window
-  /// when null.
+  /// The key of the widget it is about; null for the middle of the window.
   final GlobalKey? target;
 
-  /// What it says.
+  /// The title.
   final Widget title;
 
-  /// More about it.
+  /// A text below the title.
   final Widget? description;
 
-  /// A picture over the words.
+  /// A picture above the title.
   final Widget? cover;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Where the card stands beside the part.
+  /// Where the card is, beside the [target].
   final AntPlacement placement;
 
-  /// Whether the part can be used meanwhile.
+  /// Whether the [target] can be used during this step.
   final bool targetInteractive;
 }
 
-/// Leads through a page part by part: all but the part is dim, and a card
-/// beside it says what it is for.
+/// Shows the user around a page: one widget after another is highlighted, with
+/// a card that explains it.
 ///
 /// ```dart
 /// AntTour(
@@ -64,7 +63,7 @@ class AntTourStep {
 ///
 /// {@category Overlays}
 class AntTour extends StatelessWidget {
-  /// The stops [steps] over [child], at [step].
+  /// A tour of [steps] over [child].
   const AntTour({
     super.key,
     required this.steps,
@@ -76,22 +75,25 @@ class AntTour extends StatelessWidget {
     required this.child,
   });
 
-  /// The stops, in order.
+  /// The steps, in order.
   final List<AntTourStep> steps;
 
-  /// The stop that shows; null while there is no tour.
+  /// The index of the current step; null while the tour is closed.
   final int? step;
 
-  /// Called with the stop to show next, and with null at the end.
+  /// Called with the index of the next step, and with null at the end.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called after the last stop.
+  /// Called after the last step.
   final VoidCallback? onFinish;
 
-  /// Called where the reader leaves before.
+  /// Called when the user closes the tour before the end.
   final VoidCallback? onSkip;
 
-  /// The card's look over [AntThemeData.popoverStyle].
+  /// The style of the card, over [AntThemeData.popoverStyle].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius`, `shadows` and
+  /// `padding`.
   final AntStyle? style;
 
   /// The page.

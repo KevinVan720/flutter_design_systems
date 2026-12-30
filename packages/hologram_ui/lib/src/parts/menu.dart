@@ -11,14 +11,14 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'text_field.dart';
 
-/// A raised panel of light: a menu's, a popover's, a select's list. It
-/// blanks the page behind it, builds from its emitter line by [animation]
-/// (down from the top when [buildDown], under its anchor), and floats a few
-/// pixels with the pointer.
+/// The surface of a menu, a popover or the list of a select.
+///
+/// It covers the page behind it and appears with [animation], from the top down
+/// with [buildDown].
 ///
 /// {@category Parts}
 class HologramPanel extends StatelessWidget {
-  /// A panel of [child].
+  /// A surface with [child].
   const HologramPanel({
     super.key,
     required this.child,
@@ -28,19 +28,22 @@ class HologramPanel extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// How far it has built, 0 to 1; whole when null.
+  /// How much of it has appeared, 0 to 1; null shows all of it.
   final Animation<double>? animation;
 
-  /// Whether it builds down from its top line.
+  /// Whether it appears from the top down instead of from the bottom up.
   final bool buildDown;
 
-  /// Its corner radius (the theme's panel radius when null).
+  /// The corner radius; null uses that of the style, or 2 less than
+  /// [HologramThemeData.panelRadius].
   final double? radius;
 
-  /// Its style: `sideColor`, `borderRadius`.
+  /// Its style, over [HologramThemeData.menuStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, and `borderRadius`.
   final RawStyle? style;
 
   @override
@@ -62,12 +65,11 @@ class HologramPanel extends StatelessWidget {
   }
 }
 
-/// A row of a menu or a select's list: light on hover and on the keyboard's
-/// highlight, a check for the chosen one.
+/// A row of a menu or a list, with a tick when it is chosen.
 ///
 /// {@category Parts}
 class HologramMenuRow extends StatelessWidget {
-  /// A row of [label] in [states].
+  /// A row with a [label] in these [states].
   const HologramMenuRow({
     super.key,
     required this.label,
@@ -79,25 +81,27 @@ class HologramMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// The words.
+  /// The text.
   final Widget label;
 
-  /// Its states: hovered or focused is the highlight.
+  /// Its states; it lights up when it is hovered or focused.
   final Set<WidgetState> states;
 
   /// Whether it is the chosen value.
   final bool chosen;
 
-  /// A glyph before the words.
+  /// An icon before the text.
   final Widget? leading;
 
-  /// A shortcut or a chevron after them.
+  /// What is after the text, such as a shortcut.
   final Widget? trailing;
 
-  /// Whether the action destroys something.
+  /// Whether the action destroys something. The row has the danger colour then.
   final bool isDestructiveAction;
 
-  /// Its style over the theme's menu style.
+  /// Its style, over [HologramThemeData.menuStyle].
+  ///
+  /// Uses `sideColor` for the surface, `foregroundColor` and `textStyle`.
   final RawStyle? style;
 
   @override
@@ -199,9 +203,10 @@ class HologramMenuRow extends StatelessWidget {
   }
 }
 
-/// A menu of actions under an anchor: [builder] builds the anchor (a button
-/// that calls `anchor.toggle`), the menu builds down from a line under it.
-/// Arrow keys move through the rows; Escape closes it.
+/// A menu below a button.
+///
+/// [builder] makes the button, which calls `anchor.toggle`. The arrow keys move
+/// through the rows, and Escape closes the menu.
 ///
 /// ```dart
 /// HologramMenu(
@@ -212,7 +217,7 @@ class HologramMenuRow extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramMenu extends StatelessWidget {
-  /// A menu of [entries] under [builder]'s anchor.
+  /// A menu with [entries], opened by the button that [builder] makes.
   const HologramMenu({
     super.key,
     required this.entries,
@@ -222,19 +227,23 @@ class HologramMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The rows; `RawMenuEntry.divider()` for a rule.
+  /// The rows; `RawMenuEntry.divider()` is a line between them.
   final List<RawMenuEntry> entries;
 
-  /// Builds the anchor.
+  /// Makes the button that opens the menu.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How it lines up with what opens it: with its start, its middle or its end.
+  /// Whether the menu starts at the start of the button, is centred, or ends at
+  /// its end.
   final RawPopoverAlign align;
 
-  /// The menu's style over the theme's.
+  /// The style of the menu and its rows, over [HologramThemeData.menuStyle].
+  ///
+  /// Uses `sideColor` for the surfaces, `borderRadius`, `foregroundColor` and
+  /// `textStyle`.
   final RawStyle? style;
 
   @override
@@ -299,31 +308,32 @@ class HologramMenu extends StatelessWidget {
   }
 }
 
-/// One option of a [HologramSelect].
+/// An option of a [HologramSelect].
 ///
 /// {@category Parts}
 @immutable
 class HologramSelectItem<T> {
-  /// An option of [value], shown as [label].
+  /// An option for [value], with a [label].
   const HologramSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// The value it chooses.
+  /// The value to choose.
   final T value;
 
-  /// Its words.
+  /// The text.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: a control showing the chosen option, whose list builds down
-/// from a line under it. Type-ahead, arrows and Escape work as ui_core's
-/// `RawSelect` keeps them.
+/// A field that opens a list to choose one option.
+///
+/// The arrow keys move through the list, typing finds an option, and Escape
+/// closes the list.
 ///
 /// ```dart
 /// HologramSelect<String>(
@@ -336,7 +346,7 @@ class HologramSelectItem<T> {
 ///
 /// {@category Parts}
 class HologramSelect<T extends Object> extends StatelessWidget {
-  /// A select of [items], [value] chosen.
+  /// A field for [items], with [value] chosen.
   const HologramSelect({
     super.key,
     required this.items,
@@ -355,34 +365,37 @@ class HologramSelect<T extends Object> extends StatelessWidget {
   /// The options.
   final List<HologramSelectItem<T>> items;
 
-  /// The chosen value.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the value chosen; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The label over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words shown while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// The error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether a value is required.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The control's style over the theme's.
+  /// The style of the field, over [HologramThemeData.selectStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `padding`, `minimumSize`,
+  /// `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
-  /// The list's style over the theme's.
+  /// The style of the list, as [HologramMenu.style].
   final RawStyle? menuStyle;
 
   String _label(T option) {
@@ -441,9 +454,7 @@ class HologramSelect<T extends Object> extends StatelessWidget {
             effects: look.effects,
             radius: hologramRadiusOf(look, theme.controlRadius),
             child: RawControlBox(
-              minHeight:
-                  look.minimumSize?.height ??
-                  theme.density.height(theme.controlHeight),
+              minHeight: hologramFieldHeight(context, look),
               child: Padding(
                 padding:
                     look.padding(Directionality.of(context)) ??

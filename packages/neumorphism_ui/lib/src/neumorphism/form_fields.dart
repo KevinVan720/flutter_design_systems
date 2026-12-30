@@ -217,33 +217,30 @@ class NeumorphicDateField extends StatefulWidget {
   /// Hands over the day chosen in the calendar.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day the calendar offers; null leaves it open.
+  /// The first day that can be chosen; null sets no limit.
   final DateTime? firstDate;
 
-  /// The last day the calendar offers; null leaves it open.
+  /// The last day that can be chosen; null sets no limit.
   final DateTime? lastDate;
 
   /// What the groove says before a day is chosen ("Choose a date", by default).
   final String? hintText;
 
-  /// Help under the groove.
+  /// The help text under it.
   final String? helperText;
 
   /// A failure under the groove, with the look's error mark at its end.
   final String? errorText;
 
-  /// An optional focus node for the field; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the field takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The groove's surface and text, before the text-field component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   @override

@@ -14,15 +14,14 @@ import 'compact.dart';
 
 // How what stands over a page comes and goes. Not exported.
 
-/// A list or a small panel beside what opened it, and a message. It runs evenly;
-/// [AntEased] gives it its curves.
+/// The motion of a menu, a popover and a message.
 const RawMotion antPopoverMotion = RawMotion.timed(
   duration: antMid,
   curve: Curves.linear,
   exact: true,
 );
 
-/// A dialog, which goes faster than it comes.
+/// The motion of a window on a desktop, which closes faster than it opens.
 const RawMotion antModalMotion = RawMotion.timed(
   duration: antSlow,
   reverseDuration: antMid,
@@ -30,22 +29,22 @@ const RawMotion antModalMotion = RawMotion.timed(
   exact: true,
 );
 
-/// A dialog on a phone, in and out.
+/// The motion of a window on a phone.
 const RawMotion antPhoneDialogMotion = RawMotion.spring(
   dampingRatio: 0.807,
   stiffness: 166.7,
 );
 
-/// What rises from a phone's foot.
+/// The motion of a sheet at the bottom of a phone.
 const RawMotion antPopupMotion = RawMotion.spring(
   dampingRatio: 1.37,
   stiffness: 750,
 );
 
-/// Builds [child] by how far it is on a curve while [animation] runs evenly: on
-/// [curve] as it comes and on [reverseCurve] as it goes, each over its time.
+/// Applies curves to [animation]: [curve] while something opens and
+/// [reverseCurve] while it closes.
 class AntEased extends StatefulWidget {
-  /// Builds by [animation].
+  /// Builds with [animation].
   const AntEased({
     super.key,
     required this.animation,
@@ -55,19 +54,20 @@ class AntEased extends StatefulWidget {
     this.child,
   }) : reverseCurve = reverseCurve ?? curve;
 
-  /// How much of its time it has had, from 0 to 1.
+  /// The animation, from 0 to 1.
   final Animation<double> animation;
 
-  /// How it comes.
+  /// The curve while it opens.
   final Curve curve;
 
-  /// How it goes.
+  /// The curve while it closes.
   final Curve reverseCurve;
 
-  /// Builds [child] at 0, when it is gone, to 1, when it is there.
+  /// Builds [child] for a value from 0, when it is gone, to 1, when it is
+  /// there.
   final ValueWidgetBuilder<double> builder;
 
-  /// What moves.
+  /// The widget that is animated.
   final Widget? child;
 
   @override
@@ -100,7 +100,7 @@ class _AntEasedState extends State<AntEased> {
   );
 }
 
-/// The page behind a dialog while it goes dark, in a fifth of a second.
+/// The layer over the page behind a window on a desktop.
 Widget antModalMask(Color color, Animation<double> animation) => _mask(
   color,
   animation,
@@ -108,8 +108,8 @@ Widget antModalMask(Color color, Animation<double> animation) => _mask(
   Curves.linear,
 );
 
-/// The page behind what comes up on a phone, which moves on [motion]: it goes
-/// dark on a spring of its own.
+/// The layer over the page behind a window or a sheet on a phone that moves
+/// with [motion].
 RawBarrierBuilder antPhoneMask(Color color, {required RawMotion motion}) =>
     (context, animation) =>
         _mask(color, animation, _Beside(motion), _Beside(motion));
@@ -157,15 +157,14 @@ class _Beside extends Curve {
   }
 }
 
-/// [child], which unrolls from the side of what opened it as it fades in, or
-/// grows from its corner where it stands beside it. Not exported.
+/// [child], which unfolds from its button while it fades in.
 class AntUnrolling extends StatelessWidget {
-  /// Opens [child] at [info].
+  /// Opens [child] at the place in [info].
   AntUnrolling({super.key, required RawPopoverInfo info, required this.child})
     : animation = info.animation,
       side = info.side;
 
-  /// Opens [child], which stands on [side] of what it belongs to.
+  /// Opens [child], which is at [side] of its button.
   const AntUnrolling.from({
     super.key,
     required this.animation,
@@ -173,13 +172,13 @@ class AntUnrolling extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is open.
+  /// The animation that opens it.
   final Animation<double> animation;
 
-  /// The side it stands on.
+  /// The side of the button it is at.
   final RawPopoverSide side;
 
-  /// What opens.
+  /// The widget that appears.
   final Widget child;
 
   @override
@@ -219,45 +218,45 @@ class AntUnrolling extends StatelessWidget {
   }
 }
 
-/// The side of a control on which a tooltip or a popover stands; it takes the
-/// other side where there is no room.
+/// The side of a control where a tooltip or a popover is. Without space there
+/// it is on the other side.
 ///
 /// {@category Overlays}
 enum AntPlacement {
-  /// Over it.
+  /// Above it.
   top(RawPopoverSide.above),
 
-  /// Over it, from its start on.
+  /// Above it, at its start.
   topStart(RawPopoverSide.above, RawPopoverAlign.start),
 
-  /// Over it, up to its end.
+  /// Above it, at its end.
   topEnd(RawPopoverSide.above, RawPopoverAlign.end),
 
-  /// Under it.
+  /// Below it.
   bottom(RawPopoverSide.below),
 
-  /// Under it, from its start on.
+  /// Below it, at its start.
   bottomStart(RawPopoverSide.below, RawPopoverAlign.start),
 
-  /// Under it, up to its end.
+  /// Below it, at its end.
   bottomEnd(RawPopoverSide.below, RawPopoverAlign.end),
 
-  /// Before it in the reading direction.
+  /// Before it.
   start(RawPopoverSide.start),
 
-  /// Before it, from its top on.
+  /// Before it, at its top.
   startTop(RawPopoverSide.start, RawPopoverAlign.start),
 
-  /// Before it, down to its foot.
+  /// Before it, at its bottom.
   startBottom(RawPopoverSide.start, RawPopoverAlign.end),
 
-  /// After it in the reading direction.
+  /// After it.
   end(RawPopoverSide.end),
 
-  /// After it, from its top on.
+  /// After it, at its top.
   endTop(RawPopoverSide.end, RawPopoverAlign.start),
 
-  /// After it, down to its foot.
+  /// After it, at its bottom.
   endBottom(RawPopoverSide.end, RawPopoverAlign.end);
 
   const AntPlacement(this._side, [this._align = RawPopoverAlign.center]);
@@ -266,17 +265,15 @@ enum AntPlacement {
   final RawPopoverAlign _align;
 }
 
-/// The side [placement] means. Not exported.
+/// The side of the control that [placement] stands for.
 RawPopoverSide antSideOf(AntPlacement placement) => placement._side;
 
-/// How [placement] lines up with the control. Not exported.
+/// Where [placement] is along the control.
 RawPopoverAlign antAlignOf(AntPlacement placement) => placement._align;
 
-/// [child], which grows to its size out of the point it stands at, as it fades
-/// in: what has an arrow. Not exported.
+/// [child], which grows from its arrow while it fades in.
 class AntGrowing extends StatelessWidget {
-  /// Opens [child], which stands at [side] of a control and points at [tip], a
-  /// place in it.
+  /// Opens [child], which is at [side] of a control.
   const AntGrowing({
     super.key,
     required this.animation,
@@ -285,16 +282,16 @@ class AntGrowing extends StatelessWidget {
     required this.child,
   });
 
-  /// How much of its time it has had.
+  /// The animation that opens it.
   final Animation<double> animation;
 
-  /// Where it stands.
+  /// The side of the control it is at.
   final RawPopoverSide side;
 
-  /// Where its arrow is; the middle of its edge when null.
+  /// Where the tip of its arrow is; the middle of its edge when null.
   final Offset Function()? tip;
 
-  /// What opens.
+  /// The widget that appears.
   final Widget child;
 
   @override
@@ -335,10 +332,9 @@ class AntGrowing extends StatelessWidget {
   }
 }
 
-/// The small arrow from the edge of a piece to what it is about: 16 wide, with
-/// a rounded tip. Not exported.
+/// The arrow from a popover to its control.
 class AntArrow extends CustomPainter {
-  /// In [color], at [side] of the control; [at] says where along the piece.
+  /// An arrow in [color].
   AntArrow({
     required this.side,
     required this.color,
@@ -347,17 +343,17 @@ class AntArrow extends CustomPainter {
     super.repaint,
   });
 
-  /// Where the piece stands.
+  /// The side of the control where the popover is.
   final RawPopoverSide side;
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
   /// The reading direction.
   final bool leftToRight;
 
-  /// The middle of what it points at, in the piece's own place; its middle when
-  /// null.
+  /// The point it shows to, from the corner of the popover; the middle of its
+  /// edge when null.
   final Offset? Function()? at;
 
   // The tip up, its foot on 0.
@@ -380,7 +376,7 @@ class AntArrow extends CustomPainter {
     ..lineTo(8, 0.5)
     ..close();
 
-  /// Where the arrow of a piece of [size] stands: 12 from a corner at least.
+  /// Where the arrow is on a popover of [size], never close to a corner.
   static Offset placeIn(
     Size size,
     RawPopoverSide side, {
@@ -426,9 +422,9 @@ class AntArrow extends CustomPainter {
       old.side != side || old.color != color || old.leftToRight != leftToRight;
 }
 
-/// The piece a list or a small panel stands on. Not exported.
+/// The background of a menu or a popover.
 class AntFloating extends StatelessWidget {
-  /// A piece holding [child].
+  /// A background for [child].
   const AntFloating({
     super.key,
     this.info,
@@ -441,28 +437,28 @@ class AntFloating extends StatelessWidget {
     required this.child,
   });
 
-  /// Where it stands; null for one that is always open.
+  /// Where it is; null for one that doesn't open and close.
   final RawPopoverInfo? info;
 
-  /// Its styles, the first wins.
+  /// The styles; the first one wins.
   final List<AntStyle?> layers;
 
-  /// The room inside it.
+  /// The space inside.
   final EdgeInsetsGeometry padding;
 
-  /// Its colour; the theme's for what stands over a page when null.
+  /// The background colour; [AntColors.elevated] when null.
   final Color? fill;
 
-  /// Whether an arrow points at what opened it.
+  /// Whether it has an arrow to its button.
   final bool arrow;
 
-  /// How far from its start an arrow stands on a piece that unrolls.
+  /// How far from the start the arrow is on one without [arrow]; null for none.
   final double? pointer;
 
-  /// How far off the page it is.
+  /// The shadow.
   final AntElevation elevation;
 
-  /// What is on it.
+  /// The content.
   final Widget child;
 
   @override
@@ -540,21 +536,19 @@ class AntFloating extends StatelessWidget {
   }
 }
 
-/// [child] in the theme of [context], for a route that stands over the page:
-/// it looks as the page it was opened from does.
+/// [child] with [theme], for a route over the page.
 Widget antThemed(AntThemeData theme, Widget child) =>
     AntTheme(data: theme, child: child);
 
-/// [child] while it opens and closes in height: what a row unrolls under
-/// itself. Not exported.
+/// [child], which opens and closes in height, such as the items of a submenu.
 class AntUnfold extends StatefulWidget {
   /// Shows [child] while it is [open].
   const AntUnfold({super.key, required this.open, required this.child});
 
-  /// Whether it shows.
+  /// Whether it is open.
   final bool open;
 
-  /// What is in it.
+  /// The content.
   final Widget child;
 
   @override

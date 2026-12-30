@@ -1,6 +1,5 @@
-/// Brutal's buttons: [BrutalButton] (a framed button with its hard shadow,
-/// `.filled` for a screen's main action, `.text` for a quiet one),
-/// [BrutalIconButton] and [BrutalSplitButton].
+/// The buttons: [BrutalButton], [BrutalIconButton], [BrutalSplitButton] and
+/// [BrutalFloatingButton].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -22,34 +21,20 @@ import 'shared/words_room.dart';
 
 enum _ButtonKind { framed, filled, text }
 
-/// A button. Its surface is square, in the look's one rule, and casts the hard
-/// shadow; a press slides the surface into the shadow until it is gone.
+/// A button with a border and a hard shadow. A press moves it into its shadow.
 ///
-/// The unnamed constructor is the ordinary button (a white surface);
-/// [BrutalButton.filled] is a screen's one main action, in the signal
-/// colour; [BrutalButton.text] has no frame, only its text on a rule that
-/// thickens under a press. [isDestructiveAction] draws any of them in the
-/// danger colour.
+/// The unnamed constructor is an ordinary button, [BrutalButton.filled] the
+/// main action of a page, and [BrutalButton.text] a less important one, without
+/// a border or a shadow. Null [onPressed] disables it.
 ///
-/// A null [onPressed] disables it: the rule and words go grey and the shadow
-/// goes. It takes the width it is given when that is tight (a column that
-/// stretches its children), and its content's otherwise.
-///
-/// Reads [style]'s `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-/// `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `tapTargetSize`,
-/// `shadows`, `depth`, `motion`, the builders and [brutalShadowSlot], then
-/// its kind's theme slot ([BrutalThemeData.framedButtonStyle],
-/// [BrutalThemeData.filledButtonStyle] or [BrutalThemeData.textButtonStyle]),
-/// with [BrutalThemeData.destructiveButtonStyle] between them for a
-/// destructive one. [BrutalButton.styleFrom] builds a style from single
-/// values.
+/// It is as wide as its content, or as wide as its parent makes it.
+/// [BrutalButton.styleFrom] makes a style from single values.
 ///
 /// ```dart
 /// BrutalButton.filled(onPressed: checkout, icon: const Icon(LucideIcons.ticket), child: const Text('Buy tickets'))
 /// ```
 class BrutalButton extends StatelessWidget {
-  /// An ordinary button: a white surface in the rule, with its shadow.
+  /// An ordinary button, with a border and a shadow.
   const BrutalButton({
     super.key,
     required this.onPressed,
@@ -63,7 +48,7 @@ class BrutalButton extends StatelessWidget {
     this.busy = false,
   }) : _kind = _ButtonKind.framed;
 
-  /// A screen's one main action: a surface in the signal colour.
+  /// The main action of a page, in the accent colour.
   const BrutalButton.filled({
     super.key,
     required this.onPressed,
@@ -77,9 +62,9 @@ class BrutalButton extends StatelessWidget {
     this.busy = false,
   }) : _kind = _ButtonKind.filled;
 
-  /// A quiet action: its text on a 2 px rule, no frame and no shadow; a
-  /// press thickens the rule. Its text stands on the line its neighbours
-  /// start on, as it has no padding of its own.
+  /// A less important action: only a label with a line under it, which a press
+  /// makes thicker. It has no padding of its own, so its label starts where the
+  /// text above it does.
   const BrutalButton.text({
     super.key,
     required this.onPressed,
@@ -93,13 +78,16 @@ class BrutalButton extends StatelessWidget {
     this.busy = false,
   }) : _kind = _ButtonKind.text;
 
-  /// A style from single values, as `ButtonStyle.styleFrom` builds one: each
-  /// colour as given in every enabled state (a press sinks the surface, focus
-  /// marks it; neither tints it, [BrutalStateTones]), [disabledFill] and
-  /// [disabledForeground] when disabled (else the colours at 38 %), and
-  /// [shadow] for this button's own hard shadow ([brutalShadowSlot]). Every
-  /// other value holds for every state; a value left null falls through to
-  /// the button's theme slot and then to Brutal's own.
+  /// A style from single values, as `ButtonStyle.styleFrom` makes one.
+  ///
+  /// The colours are the same in every state but disabled, because a press
+  /// moves the button and doesn't tint it. [disabledFill] and
+  /// [disabledForeground] are the colours of the disabled button; null uses the
+  /// others at 38%. [shadow] is the hard shadow of this button
+  /// ([brutalShadowSlot]).
+  ///
+  /// Every other value counts in every state, and one that is null comes from
+  /// the theme.
   ///
   /// ```dart
   /// BrutalButton.filled(style: BrutalButton.styleFrom(fill: const Color(0xFF0A7D4F), foreground: const Color(0xFFFFFFFF), shadow: const BrutalShadow(offset: Offset(6, 6))), onPressed: save, child: const Text('Save'))
@@ -163,33 +151,31 @@ class BrutalButton extends StatelessWidget {
     );
   }
 
-  /// What a press does; null disables the button.
+  /// Called when it is pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// What a long press does, when anything.
+  /// Called after a long press.
   final VoidCallback? onLongPress;
 
-  /// What it shows, usually a [Text]: one line, or two where the button is
-  /// narrower than it is (three in large text), and an ellipsis past them. A [Text] stands with its
-  /// capitals on the surface's middle; any other widget is laid out as given,
-  /// in the surface's words style.
+  /// The label: a [Text] or any widget.
+  ///
+  /// A [Text] takes a second line when the button is too narrow, and a third
+  /// with large text, and is cut off with an ellipsis after that.
   final Widget child;
 
-  /// A glyph before the text, 20 px.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the action destroys something (cancels a ticket, deletes an
-  /// account): drawn in the danger colour, as `CupertinoDialogAction` names
-  /// it.
+  /// Whether the action destroys something; it is then in the danger colour.
   final bool isDestructiveAction;
 
-  /// This button's style, over its kind's theme slot.
+  /// Its style, over that of its kind: [BrutalThemeData.framedButtonStyle],
+  /// [BrutalThemeData.filledButtonStyle] or [BrutalThemeData.textButtonStyle].
+  /// With [isDestructiveAction], [BrutalThemeData.destructiveButtonStyle] is
+  /// between the two.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Uses all its properties but `overlayColor`, and [brutalShadowSlot] for its
+  /// hard shadow.
   final BrutalStyle? style;
 
   /// {@macro design.focusNode}
@@ -198,8 +184,8 @@ class BrutalButton extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether its action is under way: the text give way to a spinner in
-  /// their colour (the button keeps its size) and a press does nothing.
+  /// Whether its action is running: a spinner is in the place of the label, and
+  /// a press does nothing.
   final bool busy;
 
   final _ButtonKind _kind;
@@ -393,8 +379,8 @@ class BrutalButton extends StatelessWidget {
   }
 }
 
-/// The lines a button's words may take. What a button does is worth a second
-/// line before an ellipsis, and a third in the large text a reader asked for.
+/// How many lines the label of a button may have: two, or three with large
+/// text.
 class _LabelRoom {
   _LabelRoom(BuildContext context, TextStyle type) {
     final scaler = MediaQuery.textScalerOf(context);
@@ -402,18 +388,19 @@ class _LabelRoom {
     lines = scaler.scale(16) > 20 ? 3 : 2;
   }
 
-  /// One line's height.
+  /// The height of a line.
   late final double line;
 
-  /// How many lines there may be.
+  /// The number of lines.
   late final int lines;
 
-  /// What one line leaves over and under it in [height], 6 at the most.
+  /// The space that one line leaves above and below it in a button of this
+  /// [height], at most 6.
   double spare(double height) => ((height - line) / 2).clamp(0, 6);
 }
 
-/// A button's style layers, nearest first: its own, the destructive slot
-/// for a destructive one, then its kind's slot.
+/// The styles of a button, the most important first: its own, that for a
+/// destructive action, and that of its kind.
 List<BrutalStyle?> _buttonLayers(
   BrutalThemeData theme,
   _ButtonKind kind,
@@ -429,8 +416,8 @@ List<BrutalStyle?> _buttonLayers(
   },
 ];
 
-/// A button's surface in [states]: what [BrutalButton] and each half of
-/// [BrutalSplitButton] draw.
+/// The surface of a button in these [states], for a [BrutalButton] and both
+/// halves of a [BrutalSplitButton].
 BrutalSurfaceDecoration _buttonFace(
   BrutalThemeData theme,
   Set<WidgetState> states, {
@@ -501,9 +488,8 @@ BrutalSurfaceDecoration _buttonFace(
   );
 }
 
-/// A text button's words over its rule: 2 px at rest and 4 px under a
-/// pointer; under a press it rises behind the words, a plate a little wider
-/// than they are. It moves on the look's press spring.
+/// The label of a text button over its line, which is thicker while the pointer
+/// is over it and fills the space behind the label while pressed.
 class _Underlined extends StatefulWidget {
   const _Underlined({
     required this.color,
@@ -587,25 +573,17 @@ class _RulePainter extends CustomPainter {
 
 enum _IconButtonKind { framed, plain }
 
-/// A square button holding one glyph. The unnamed constructor frames it in
-/// the rule with its hard shadow, as [BrutalButton]; [BrutalIconButton.plain]
-/// has no frame of its own, for a bar or a cell that frames it (the app bar's
-/// actions), and inverts under a press.
+/// A square button with an icon.
 ///
-/// [tooltip] names it: a slab over it while a pointer rests on it or the
-/// keyboard is on it, and to a screen reader. A null [onPressed] disables it.
-///
-/// Reads [style]'s `fill`, `foreground`, `edge`, `minimumSize` (its height
-/// is the square's side), `fixedSize`, `alignment`, `iconSize`,
-/// `mouseCursor`, `tapTargetSize` and the surface's fields (`side`, `shape`,
-/// `shadows`, `depth`, `motion`, the builders, [brutalShadowSlot]), then
-/// [BrutalThemeData.iconButtonStyle]'s.
+/// The unnamed constructor has a border and a hard shadow, as a [BrutalButton].
+/// [BrutalIconButton.plain] has neither, for a bar or a cell with a border of
+/// its own.
 ///
 /// ```dart
 /// BrutalIconButton(onPressed: () => share(), tooltip: 'Share', icon: const Icon(LucideIcons.share2))
 /// ```
 class BrutalIconButton extends StatelessWidget {
-  /// A framed glyph button with its shadow.
+  /// An icon button with a border and a shadow.
   const BrutalIconButton({
     super.key,
     required this.onPressed,
@@ -617,7 +595,7 @@ class BrutalIconButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _IconButtonKind.framed;
 
-  /// A glyph button with no frame, which inverts under a press.
+  /// An icon button without a border or a shadow. A press fills it.
   const BrutalIconButton.plain({
     super.key,
     required this.onPressed,
@@ -629,27 +607,25 @@ class BrutalIconButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _IconButtonKind.plain;
 
-  /// What a press does; null disables it.
+  /// Called when it is pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// The glyph, usually an [Icon].
+  /// The icon.
   final Widget icon;
 
-  /// What it is called: shown in a [BrutalTooltip] over it, and its name to a
-  /// screen reader.
+  /// Its name, shown in a [BrutalTooltip] and read by a screen reader.
   final String tooltip;
 
-  /// Whether it is on: a text-coloured typeface with paper glyph. Null (the default)
-  /// makes it a plain button; true or false, a toggle a screen reader
-  /// reads as on or off.
+  /// Whether it is on; its colours are then the other way round. Null makes it
+  /// a plain button, while true or false makes it a toggle, which a screen
+  /// reader reads as on or off.
   final bool? isSelected;
 
-  /// This button's style, over [BrutalThemeData.iconButtonStyle].
+  /// Its style, over [BrutalThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding`, `textStyle` or `overlayColor`. The height of
+  /// `minimumSize` is the side of the square, and [brutalShadowSlot] its hard
+  /// shadow.
   final BrutalStyle? style;
 
   /// {@macro design.focusNode}
@@ -760,24 +736,17 @@ class BrutalIconButton extends StatelessWidget {
   }
 }
 
-/// A main action with a menu of other ways to do it beside it: two framed
-/// surfaces 4 px apart, each with its hard shadow and its own press, the second
-/// holding a triangle that turns over while the menu is open. [filled]
-/// draws them in the signal colour, as a screen's main action.
+/// A button for a main action, with a second one beside it that opens a menu
+/// with other ways to do it. Each has its own border, shadow and press.
 ///
-/// A null [onPressed] disables the main half; the menu half stays. An
-/// action whose `onPressed` is null shows disabled in the menu.
-///
-/// Reads [style]'s `fill`, `foreground`, `edge`, `padding`, `minimumSize`
-/// (its height) and `textStyle` on both halves, then
-/// [BrutalThemeData.filledButtonStyle]'s or
-/// [BrutalThemeData.framedButtonStyle]'s.
+/// Null [onPressed] disables the main action, but not the menu. An item of
+/// [actions] whose `onPressed` is null is disabled in the menu.
 ///
 /// ```dart
 /// BrutalSplitButton(onPressed: save, actions: [BrutalMenuItem(label: Text('Save a copy'), onPressed: saveCopy), BrutalMenuItem(label: Text('Save as template'), onPressed: saveTemplate)], child: Text('Save'))
 /// ```
 class BrutalSplitButton extends StatelessWidget {
-  /// A split button whose main action is [onPressed].
+  /// A split button for [onPressed], with [actions] in its menu.
   const BrutalSplitButton({
     super.key,
     required this.onPressed,
@@ -788,31 +757,27 @@ class BrutalSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// What the main half shows, usually a [Text] (its text also name the
-  /// main half to a screen reader); any other widget is laid out as given.
+  /// The label of the main action: a [Text] or any widget.
   final Widget child;
 
-  /// The main action; null disables the main half.
+  /// Called when the main action is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The items of the menu.
   final List<BrutalMenuItem> actions;
 
-  /// Whether the halves are a screen's main action, in the signal colour.
+  /// Whether both are in the accent colour, for the main action of a page.
   final bool filled;
 
-  /// What a screen reader calls the menu half; null: "More options".
+  /// The label of the second button for a screen reader; null uses "More
+  /// options" in the reader's language.
   final String? menuLabel;
 
-  /// Both halves' style, over the kind's theme slot. Its sizes hold both
-  /// halves' height and the menu half's side; the main half is as long as
-  /// its text. Its `tapTargetSize` raises each half's target, never under
-  /// the base.
+  /// The style of both, over [BrutalThemeData.filledButtonStyle] or
+  /// [BrutalThemeData.framedButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Its sizes are the height of both and the width of the second one. The
+  /// first is as wide as its label.
   final BrutalStyle? style;
 
   @override
@@ -953,8 +918,7 @@ class BrutalSplitButton extends StatelessWidget {
   }
 }
 
-/// [child] turned over (a half turn) while [open], on the look's quick
-/// tween; still under Reduce Motion.
+/// Turns [child] upside down while [open], at once under Reduce Motion.
 class _Turned extends StatelessWidget {
   const _Turned({required this.open, required this.child});
 
@@ -992,22 +956,16 @@ class _TrianglePainter extends CustomPainter {
   bool shouldRepaint(_TrianglePainter old) => old.color != color;
 }
 
-/// A screen's one main action held over its content at the bottom end: a
-/// 64 px signal square on its hard shadow, or, given a [label], a wider
-/// slab with its text. Stand it in a Stack's bottom end, the page's
-/// margin in from the edges, clear of the bottom bar.
+/// A large button over the content of a page, for its main action: a square
+/// with an icon, or a wide button with a [label] too.
 ///
-/// Reads [style]'s `fill`, `foreground`, `edge`, `padding`, `minimumSize`
-/// (its height, and its width without a label), `fixedSize`, `textStyle`,
-/// `iconSize`, `mouseCursor` and the surface's fields (`side`, `shape`,
-/// `shadows`, `depth`, `motion`, the builders, [brutalShadowSlot]), then
-/// [BrutalThemeData.floatingButtonStyle]'s.
+/// Put it in a `Stack` over the page, at the bottom end.
 ///
 /// ```dart
 /// BrutalFloatingButton(icon: Icon(LucideIcons.plus), tooltip: 'New event', onPressed: create)
 /// ```
 class BrutalFloatingButton extends StatelessWidget {
-  /// A floating button named by [tooltip].
+  /// A floating button.
   const BrutalFloatingButton({
     super.key,
     required this.onPressed,
@@ -1017,25 +975,22 @@ class BrutalFloatingButton extends StatelessWidget {
     this.style,
   });
 
-  /// What it does; null disables it.
+  /// Called when it is pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// What it does: shown in a [BrutalTooltip] over it and its name to a screen
-  /// reader, where it has no [label].
+  /// Its name when it has no [label], shown in a [BrutalTooltip] and read by a
+  /// screen reader.
   final String tooltip;
 
-  /// Words beside the icon (usually a [Text]), making it the wide slab.
+  /// The label beside the icon: a [Text] or any widget.
   final Widget? label;
 
   /// Its style, over [BrutalThemeData.floatingButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Without a [label], the height of `minimumSize` is also its width.
   final BrutalStyle? style;
 
   @override
@@ -1122,16 +1077,15 @@ class BrutalFloatingButton extends StatelessWidget {
 
 void _stay() {}
 
-/// Brutal's state tones, for [BrutalButton.styleFrom]: a surface and its text
-/// are their colours in every enabled state (a pointer slides the surface
-/// half way into its shadow, a press sinks it home and focus marks it, so
-/// none of them tints it); disabled, both fade to 38 %.
+/// How the colours of [BrutalButton.styleFrom] change with the state: only a
+/// disabled button has others, at 38%. A press or the pointer moves the button
+/// into its shadow, and doesn't tint it.
 ///
 /// ```dart
 /// RawStyle.from(backgroundColor: const Color(0xFFFFD23F), tones: const BrutalStateTones())
 /// ```
 class BrutalStateTones extends RawStateTones {
-  /// Brutal's tones.
+  /// The colours by state of Brutalism.
   const BrutalStateTones();
 
   static Color _faded(Color color, Set<WidgetState> states) =>

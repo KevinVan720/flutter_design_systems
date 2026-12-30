@@ -13,12 +13,12 @@ import 'field.dart';
 import 'menu.dart';
 import 'opening.dart';
 
-/// One choice of a [SpectrumPicker].
+/// An option of a [SpectrumPicker].
 ///
 /// {@category Inputs}
 @immutable
 class SpectrumPickerItem<T> {
-  /// The choice [value], shown as [label].
+  /// An option with [label] that stands for [value].
   const SpectrumPickerItem({
     required this.value,
     required this.label,
@@ -27,25 +27,25 @@ class SpectrumPickerItem<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// A line under them in the menu.
+  /// A second line below the label, in the menu.
   final String? description;
 
-  /// An icon before them, in the menu and in the picker.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A button that opens a menu of choices and shows the one chosen.
+/// A button that opens a list of options and shows the selected one.
 ///
-/// A [quiet] one has no box: words with an arrow, for a choice over a list.
+/// For a long list, use a [SpectrumComboBox], where the user can type.
 ///
 /// ```dart
 /// SpectrumPicker<Role>(
@@ -61,7 +61,7 @@ class SpectrumPickerItem<T> {
 ///
 /// {@category Inputs}
 class SpectrumPicker<T extends Object> extends StatelessWidget {
-  /// The choices [items], at [value].
+  /// A picker with [items].
   const SpectrumPicker({
     super.key,
     required this.items,
@@ -81,50 +81,52 @@ class SpectrumPicker<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<SpectrumPickerItem<T>> items;
 
-  /// The one chosen; null for none yet.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// What stands in it while nothing is chosen.
+  /// Shown while nothing is selected.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether a choice has to be made.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Whether it has no box, and is as wide as its words.
+  /// Whether it has no background and is only as wide as its text.
   final bool quiet;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.pickerStyle]: the box, the words, the
-  /// arrow, the corner, the padding and the least size.
+  /// Its style, over [SpectrumThemeData.pickerStyle].
+  ///
+  /// A [quiet] picker doesn't use `side` and `shadows`.
   final SpectrumStyle? style;
 
-  /// The menu's look over [SpectrumThemeData.menuStyle].
+  /// The style of the list, over [SpectrumThemeData.menuStyle].
   final SpectrumStyle? menuStyle;
 
   SpectrumPickerItem<T>? _item(T? option) {
@@ -269,7 +271,7 @@ class SpectrumPicker<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The closed box of a picker: what is chosen, and an arrow. Not exported.
+/// The closed picker, with the selected option and an arrow.
 Widget spectrumPickerFace(
   BuildContext context,
   SpectrumPart part, {

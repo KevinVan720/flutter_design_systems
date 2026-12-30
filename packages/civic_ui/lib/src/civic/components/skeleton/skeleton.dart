@@ -5,19 +5,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
-/// Where content is on its way, held in its shape so the page does not
-/// jump when it comes: [child] laid out as the content will be, of
-/// [CivicSkeletonBlock]s and [CivicSkeletonText], plain grey (a tint of
-/// the text colour, so they show on the background and on a card alike), fading
-/// slowly together (still under Reduce Motion). A screen reader hears one
-/// "Loading" (or [semanticLabel]), not the blocks.
+/// Grey shapes in the place of content that is loading.
 ///
-/// Use it where the shape is known (a list of applications, a record's
-/// rows) and the wait is short; for a whole page on its way,
-/// [CivicLoadingState] says it in words.
-///
-/// Reads [CivicStyle]'s fill (the blocks): its `style:`, then
-/// [CivicThemeData.skeletonStyle].
+/// Build [child] from [CivicSkeletonBlock] and [CivicSkeletonText], in the
+/// layout of the content. For a whole page, use a [CivicLoadingState].
 ///
 /// ```dart
 /// const CivicSkeleton(
@@ -31,7 +22,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicSkeleton extends StatefulWidget {
-  /// A skeleton of [child].
+  /// Shapes for content that is loading.
   const CivicSkeleton({
     super.key,
     required this.child,
@@ -39,15 +30,15 @@ class CivicSkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// The blocks, laid out as the content will be.
+  /// The shapes, in the layout of the content.
   final Widget child;
 
-  /// What a screen reader hears; null: "Loading" in the reader's language.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Overrides for this skeleton's look.
+  /// Its style, over [CivicThemeData.skeletonStyle].
   ///
-  /// Reads only `fill`.
+  /// Uses only `fill`.
   final CivicStyle? style;
 
   @override
@@ -130,15 +121,13 @@ Color _fillOf(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_SkeletonFill>()?.color ??
     _wash(context.civicTheme);
 
-/// A grey block in a [CivicSkeleton]: [width] by [height] (null: as wide
-/// as its space), with a control's corners, or round ([circle]: a picture
-/// of a person).
+/// A grey shape in a [CivicSkeleton], for a picture or a button.
 ///
 /// ```dart
 /// const CivicSkeletonBlock(height: 120)
 /// ```
 class CivicSkeletonBlock extends StatelessWidget {
-  /// A block.
+  /// A grey shape.
   const CivicSkeletonBlock({
     super.key,
     this.width,
@@ -146,14 +135,13 @@ class CivicSkeletonBlock extends StatelessWidget {
     this.circle = false,
   });
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the space, or is 160 in a [Row].
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Whether it is round.
+  /// Whether it is a circle.
   final bool circle;
 
   @override
@@ -186,18 +174,16 @@ class CivicSkeletonBlock extends StatelessWidget {
   }
 }
 
-/// Lines of words still on their way, in a [CivicSkeleton]: [lines] grey
-/// bars of the body's height and line, the last shorter, as a paragraph
-/// ends.
+/// Grey lines in a [CivicSkeleton], for a text.
 ///
 /// ```dart
 /// const CivicSkeletonText(lines: 3)
 /// ```
 class CivicSkeletonText extends StatelessWidget {
-  /// Lines.
+  /// Grey lines for a text.
   const CivicSkeletonText({super.key, this.lines = 3}) : assert(lines > 0);
 
-  /// How many.
+  /// The number of lines.
   final int lines;
 
   @override

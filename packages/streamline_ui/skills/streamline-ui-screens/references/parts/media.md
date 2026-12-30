@@ -20,13 +20,14 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `String? caption`: Words under the frame.
 - `StreamlineIconData placeholderIcon = StreamlineIcons.grid`: Shown while there is no `child`.
 - `String? semanticLabel`: What the picture shows, for a screen reader.
+- `Clip clipBehavior = Clip.antiAlias`: How the picture is cut at the round corners.
 
 ## Its pieces
 
 `StreamlineIconData(path, …)`
 
-- `String path`: SVG path data on a 24 by 24 grid.
-- `bool directional = false`: Whether it points along the reading direction and so mirrors right to left.
+- `String path`: The outline as SVG path data, on a 24 by 24 grid.
+- `bool directional = false`: Whether it points in the reading direction, so that it is mirrored where text runs from right to left.
 
 Used with it: [`StreamlineButton`](button.md), [`StreamlineSlider`](slider.md).
 

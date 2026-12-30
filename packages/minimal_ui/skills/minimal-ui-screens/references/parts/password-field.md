@@ -14,22 +14,22 @@ A password field hides what is typed into it, and shows it when asked.
 `MinimalPasswordField(…)`
 
 - `String? labelText`: Identifies the password even when the entry is concealed.
-- `Widget? label`: The label as a widget, in `labelText`'s place (as `MinimalTextField.label`).
-- `String? hintText`: What the empty field shows.
-- `Widget? hint`: The hint as a widget, in `hintText`'s place (as `MinimalTextField.hint`).
-- `String? helperText`: A quiet line under the box (the rules a new password keeps); the `errorText` replaces it.
-- `Widget? helper`: The help as a widget, in `helperText`'s place (as `MinimalTextField.helper`).
-- `String? errorText`: The message under the box.
-- `Widget? error`: The error as a widget, in `errorText`'s place (as `MinimalTextField.error`).
-- `TextEditingController? controller`: The password.
-- `FocusNode? focusNode`: The field's focus.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
-- `bool hideOnBlur = false`: Whether a shown password hides when focus leaves the field.
-- `bool newPassword = false`: A password being made (sign-up, a change): the platform offers a strong one rather than the saved one.
+- `Widget? label`: Custom label content.
+- `String? hintText`: Shown while it is empty.
+- `Widget? hint`: Custom hint content.
+- `String? helperText`: The help text under it, such as the rules for a new password.
+- `Widget? helper`: Custom helper content.
+- `String? errorText`: The error text under it.
+- `Widget? error`: Custom error content; the border turns red.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool hideOnBlur = false`: Whether the password is hidden again when the field loses the focus.
+- `bool newPassword = false`: Whether it is for a new password: the platform then offers a strong one and not the saved one.
 - `TextInputAction? textInputAction`
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
-- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action submits it.
+- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
 
 ## Check your typing
 

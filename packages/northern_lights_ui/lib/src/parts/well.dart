@@ -14,7 +14,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'text_field.dart' show auroraEntry, auroraWellFace;
 
-/// A small button at the end of a field: clear, show, open a calendar.
+/// A small button at the end of a field, such as one that clears it.
 ///
 /// ```dart
 /// AuroraTextField(
@@ -29,7 +29,7 @@ import 'text_field.dart' show auroraEntry, auroraWellFace;
 ///
 /// {@category Inputs}
 class AuroraFieldButton extends StatelessWidget {
-  /// A button that shows [icon].
+  /// A button with [icon].
   const AuroraFieldButton({
     super.key,
     required this.icon,
@@ -42,17 +42,17 @@ class AuroraFieldButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on; null for a button that is never on or off.
   final bool? isSelected;
 
-  /// Its look over [AuroraThemeData.iconButtonStyle]: the light, the face and
-  /// the icon.
+  /// Its style, over [AuroraThemeData.iconButtonStyle]: the light, the
+  /// background and the icon.
   final AuroraStyle? style;
 
   @override
@@ -81,7 +81,7 @@ class AuroraFieldButton extends StatelessWidget {
   }
 }
 
-/// The face of a small button in a field. Not exported.
+/// What a small button in a field looks like.
 Widget auroraFieldKey(
   BuildContext context,
   Widget icon,
@@ -117,12 +117,9 @@ Widget auroraFieldKey(
   );
 }
 
-/// The sunken box of a field that holds more than one line of text (a number
-/// with its buttons, tags): brighter at its edge while something in it has the
-/// focus, with the light under the caret of the [AuroraEntry] in it. Not
-/// exported.
+/// The box of a field with more in it than one line of text, such as tags.
 class AuroraWell extends StatefulWidget {
-  /// A box round [child].
+  /// A box around [child].
   const AuroraWell({
     super.key,
     required this.layers,
@@ -134,22 +131,22 @@ class AuroraWell extends StatefulWidget {
     required this.child,
   });
 
-  /// Its styles, the first wins.
+  /// Its styles, of which the first wins.
   final List<AuroraStyle?> layers;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether what is in it is wrong.
+  /// Whether it has an error.
   final bool isError;
 
-  /// Whether it is lit without the focus: a file is held over it.
+  /// Whether it is lit without the focus, as while a file is over it.
   final bool active;
 
-  /// The room inside.
+  /// The space inside.
   final EdgeInsetsGeometry padding;
 
-  /// Called on a press on its empty room.
+  /// Called when its empty space is pressed.
   final VoidCallback? onTap;
 
   /// What is in it.
@@ -204,8 +201,7 @@ class _AuroraWellState extends State<AuroraWell> {
       constraints: BoxConstraints(
         minWidth: part.look.minimumSize?.width ?? 0,
         minHeight:
-            part.look.minimumSize?.height ??
-            part.height + (part.isTouch ? 2 : 4),
+            part.look.minimumSize?.height ?? auroraFieldHeight(context, part),
       ),
       child: Padding(
         padding: part.padding(widget.padding),
@@ -283,10 +279,9 @@ class _WellCaret extends ChangeNotifier implements ValueListenable<Offset?> {
   }
 }
 
-/// A line of typed text without a box of its own, for an [AuroraWell]. Not
-/// exported.
+/// A line of typed text without a box, for an [AuroraWell].
 class AuroraEntry extends StatefulWidget {
-  /// A line for [controller].
+  /// A line with the text of [controller].
   const AuroraEntry({
     super.key,
     required this.controller,
@@ -301,34 +296,34 @@ class AuroraEntry extends StatefulWidget {
     this.minSize = Size.zero,
   });
 
-  /// Its text.
+  /// The text controller.
   final TextEditingController controller;
 
-  /// Its focus.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// Its styles, the first wins.
+  /// Its styles, of which the first wins.
   final List<AuroraStyle?> layers;
 
-  /// The words while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The on-screen keyboard.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// What changes the text as it is typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called when the keyboard's done is pressed.
+  /// Called when the keyboard's action button is pressed.
   final VoidCallback? onEditingComplete;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The least room that takes a press for it.
+  /// The smallest size that can be pressed.
   final Size minSize;
 
   @override
@@ -427,13 +422,13 @@ class _AuroraEntryState extends State<AuroraEntry> {
   }
 }
 
-/// A part of an [AuroraWell] that is edited without a caret, a day or an hour:
-/// the well's light stands under it while it is [active]. Not exported.
+/// Something in an [AuroraWell] that is edited without a caret, such as the day
+/// of a date.
 class AuroraWellSpot extends StatefulWidget {
-  /// A place for the light under [child].
+  /// Lights the box below [child].
   const AuroraWellSpot({super.key, required this.active, required this.child});
 
-  /// Whether the light stands here.
+  /// Whether the light is here.
   final bool active;
 
   /// What is edited.

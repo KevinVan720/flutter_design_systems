@@ -17,6 +17,7 @@ import 'component_themes.dart';
 import 'acts.dart';
 import 'localizations.dart';
 import 'parts/layout.dart';
+import 'parts/list_lines.dart' show retroDesktopOptionPadding;
 import 'press.dart';
 import 'route_theme.dart';
 import 'theme.dart';
@@ -199,7 +200,7 @@ class _RaisedRoute<T> extends PopupRoute<T>
   final WidgetBuilder builder;
   final bool dismissible, sheet;
 
-  /// A window that takes the front from the one under it (an alert, a dialog, a sheet); a menu leaves it active.
+  /// Whether it makes the window below it inactive; a menu doesn't.
   final bool modal;
   @override
   bool get listsAsModal => modal;
@@ -430,8 +431,7 @@ class _RaisedSurface extends StatelessWidget {
   final EdgeInsetsGeometry padding;
   final RetroDesktopSurfaceScale scale;
 
-  /// Set on the screen's foot: square bottom corners unless a theme or
-  /// style names the shape.
+  /// Whether it is at the bottom of the screen, without rounded corners there.
   final bool atFoot;
   @override
   Widget build(BuildContext context) {
@@ -490,9 +490,10 @@ class _BelowBar extends SingleChildLayoutDelegate {
   bool shouldRelayout(_BelowBar oldDelegate) => oldDelegate.least != least;
 }
 
-/// Opens a dialog, returning the value supplied to Navigator.pop.
-/// [escapeDismissible] defaults to [barrierDismissible]; set it independently
-/// when the keyboard may dismiss a dialog a press outside cannot.
+/// Opens a dialog and returns what it was closed with.
+///
+/// [barrierDismissible] says whether a press outside closes it, and [escapeDismissible] whether Escape does; without
+/// the second one, both do the same.
 Future<T?> showRetroDesktopDialog<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -509,8 +510,7 @@ Future<T?> showRetroDesktopDialog<T>(
   label: closeLabel,
 );
 
-/// The one destructive action among [actions] that is not the default, which stands apart at the row's start; null
-/// when there is none, more than one, or no other action.
+/// The button that deletes something and is shown apart from the others, or null.
 int? _apartAction(List<Widget> actions) {
   int? found;
   for (final (i, action) in actions.indexed) {
@@ -532,13 +532,13 @@ int? _apartAction(List<Widget> actions) {
   return actions.length > 1 ? found : null;
 }
 
-/// A dialog window in the family's window shape with a title, message, arbitrary content and actions.
+/// A dialog with a title, a text and buttons. Open it with [showRetroDesktopDialog].
 ///
 /// ```dart
 /// RetroDesktopDialog(title: Text('Save changes?'), message: Text('Your document has changed.'), actions: [RetroDesktopDialogAction(Text('Save'), value: true, isDefaultAction: true)])
 /// ```
 class RetroDesktopDialog extends StatelessWidget {
-  /// Creates a [RetroDesktopDialog].
+  /// A dialog called [title].
   const RetroDesktopDialog({
     super.key,
     required this.title,
@@ -550,36 +550,30 @@ class RetroDesktopDialog extends StatelessWidget {
     this.style,
   });
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// The message displayed to the user.
+  /// The text below the title.
   final Widget? message;
 
-  /// Constrains the window's size, as [Dialog.constraints] does Material's: by default it is at most 520 wide, an
-  /// alert's width. A window for one part (a month to pick a day from) may be given that part's width.
+  /// Its least and greatest size; it is at most 520 wide unless you set it.
   final BoxConstraints constraints;
 
-  /// What kind of alert this is, drawn at its start as the period's alert boxes were: the note, the caution
-  /// triangle or the stop sign. Null draws no picture, for a dialog that asks for input rather than warns.
+  /// Which icon it has: information, a warning or an error. Null for none, such as for a form.
   final RetroDesktopTone? tone;
 
-  /// The content displayed inside the raised surface.
+  /// What is below the text, such as fields.
   final List<Widget> content;
 
-  /// The actions displayed after the content, in reading order, the default one last. They stand in one row at the
-  /// trailing end; when they don't fit (long words on a phone, large text), in one column at the trailing end, each as
-  /// wide as the widest, the default one on top. One destructive action that is not the default (Discard, Don't Save)
-  /// stands apart at the row's start, as the period's alerts set Don't Save.
+  /// The buttons, the main one last. Where they don't fit beside each other, they are below each other with the main
+  /// one at the top.
+  ///
+  /// A button that deletes something and isn't the main one is at the other side.
   final List<Widget> actions;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -749,12 +743,10 @@ class RetroDesktopDialog extends StatelessWidget {
   }
 }
 
-/// Opens a bottom sheet: on a phone it stands on the shell's strip and a page's
-/// foot, or on the keyboard, and a drag down closes it; on a desk the same
-/// panel opens as a window a third of the way down the display, as an alert
-/// does.
-/// [escapeDismissible] defaults to [barrierDismissible] and may be overridden
-/// independently when only presses outside must be ignored.
+/// Opens a sheet at the bottom of a phone, or a window from 1024 wide, and returns what it was closed with.
+///
+/// [barrierDismissible] says whether a press outside closes it, and [escapeDismissible] whether Escape does; without
+/// the second one, both do the same.
 Future<T?> showRetroDesktopBottomSheet<T>(
   BuildContext context, {
   required WidgetBuilder builder,
@@ -772,15 +764,15 @@ Future<T?> showRetroDesktopBottomSheet<T>(
   label: closeLabel,
 );
 
-/// A scrollable sheet window: its title bar carries [title] and the close box, as a side sheet's does; raised with
-/// [showRetroDesktopBottomSheet] and given a [title] but no [onClose], its close box closes it. Given neither, it is
-/// a raised panel without a title bar, as an action sheet is, its own choices its way out.
+/// A sheet at the bottom of the screen, whose content scrolls. Open it with [showRetroDesktopBottomSheet].
+///
+/// With a [title] it has a close button. Without one, what is in it must close it.
 ///
 /// ```dart
 /// RetroDesktopBottomSheet(title: Text('Details'), child: const Text('Document details'))
 /// ```
 class RetroDesktopBottomSheet extends StatelessWidget {
-  /// Creates a [RetroDesktopBottomSheet].
+  /// A sheet with [child] or [slivers].
   const RetroDesktopBottomSheet({
     super.key,
     this.title,
@@ -797,37 +789,33 @@ class RetroDesktopBottomSheet extends StatelessWidget {
          'Provide child or slivers.',
        );
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget? title;
 
-  /// Overrides the accessible name of the close action.
+  /// The name of the close button for a screen reader; null takes one in the app's language.
   final String? closeLabel;
 
-  /// The widget displayed inside this part.
+  /// What is in it.
   final Widget? child;
 
-  /// Scrollable slivers displayed inside the sheet.
+  /// What is in it as slivers, such as for a long list, in place of [child].
   final List<Widget>? slivers;
 
   /// {@macro retro_desktop.controller}
   final ScrollController? controller;
 
-  /// The actions displayed after the content.
+  /// The buttons at the bottom.
   final List<Widget> actions;
 
-  /// Called when the close action is activated.
+  /// Called when the close button is pressed; null closes the sheet, if it has a [title].
   final VoidCallback? onClose;
 
-  /// An external presenter owns the height, keyboard and safe-area insets.
+  /// Whether what it is in already sets its height and keeps it clear of the keyboard.
   final bool inPlace;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1080,11 +1068,7 @@ class _WholeAlign extends SingleChildLayoutDelegate {
       oldDelegate.alignment != alignment;
 }
 
-/// A sheet's heading, body and footer: the heading and footer pinned and the
-/// body scrolling between them. A single body ([mayFlow]: a form, a page)
-/// that they would leave under a third of the sheet (large type, a short
-/// screen) scrolls with them as one, so it is never squeezed to a slit; a
-/// list keeps its footer (a composer) pinned.
+/// Lays out a sheet: the title and the buttons stay, and the content scrolls between them.
 class _SheetLayout extends StatefulWidget {
   const _SheetLayout({
     required this.room,
@@ -1203,10 +1187,7 @@ class _SheetLayoutState extends State<_SheetLayout> {
   }
 }
 
-/// A heading, a body and a footer, the heading and footer at their own height
-/// and the body taking what they leave (all of it where [fill], else up to
-/// it); never an overflow: past the space it clips. Tells [onPinned] the
-/// heading's and footer's height after each layout.
+/// Lays out a title, a content and buttons, and tells [onPinned] the height of the first and the last.
 class _Pinned extends MultiChildRenderObjectWidget {
   const _Pinned({
     required this.fill,
@@ -1324,10 +1305,10 @@ class _RenderPinned extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// A value-bearing menu row. Disabled rows remain visible but cannot be chosen.
+/// An item of a [RetroDesktopMenu].
 @immutable
 class RetroDesktopMenuItem<T> {
-  /// Creates a [RetroDesktopMenuItem].
+  /// An item called [label] for [value].
   const RetroDesktopMenuItem(
     this.value,
     this.label, {
@@ -1336,29 +1317,31 @@ class RetroDesktopMenuItem<T> {
     this.selected = false,
   });
 
-  /// The current value to display or edit.
+  /// What the menu returns for it.
   final T value;
 
-  /// The visible or accessible name of this part.
+  /// Its label.
   final String label;
 
-  /// The glyph shown with the content.
+  /// The icon before its label.
   final Widget? icon;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether the part represents the current selection.
+  /// Whether it is marked as the chosen one.
   final bool selected;
 }
 
-/// A keyboard menu: arrows skip disabled rows, Home and End reach its ends.
+/// A list of actions to choose one from.
+///
+/// It is only the panel: a [RetroDesktopMenuAnchor] or [showRetroDesktopMenu] opens one.
 ///
 /// ```dart
 /// RetroDesktopMenu(semanticLabel: 'Document actions', items: const [RetroDesktopMenuItem('open', 'Open'), RetroDesktopMenuItem('rename', 'Rename')], onSelected: (_) {})
 /// ```
 class RetroDesktopMenu<T> extends StatefulWidget {
-  /// Creates a [RetroDesktopMenu].
+  /// A menu of [items].
   const RetroDesktopMenu({
     super.key,
     required this.items,
@@ -1367,22 +1350,18 @@ class RetroDesktopMenu<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The items displayed in their supplied order.
+  /// The items.
   final List<RetroDesktopMenuItem<T>> items;
 
-  /// Reports the selected menu value.
+  /// Called with the value of the item that is chosen.
   final ValueChanged<T>? onSelected;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopMenu<T>> createState() => _MenuState<T>();
@@ -1625,14 +1604,8 @@ class _MenuState<T> extends State<RetroDesktopMenu<T>> {
                                                 : t.colors.text,
                                           ),
                                   child: Padding(
-                                    // A field's words start 8 px in at its density.
                                     padding: field
-                                        ? EdgeInsetsDirectional.fromSTEB(
-                                            8 * t.density.horizontal,
-                                            10,
-                                            12,
-                                            10,
-                                          )
+                                        ? retroDesktopOptionPadding(t)
                                         : const EdgeInsets.symmetric(
                                             horizontal: 16,
                                             vertical: 10,
@@ -1787,16 +1760,10 @@ class _AnchorLayout extends SingleChildLayoutDelegate {
 Widget _hugIf(bool hug, Widget child) =>
     hug ? IntrinsicWidth(child: child) : child;
 
-/// Opens a menu beside a rectangle in global coordinates. [matchWidth] makes
-/// it a field's list: at least the anchor's width, on its leading edge.
-/// [align] says which edge of the rectangle the menu keeps to: the end for a
-/// control at the end of a page.
+/// Opens a menu beside [anchor], a rectangle on the screen, and returns the value of the chosen item, or null.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-/// `foregroundBuilder`.
+/// [matchWidth] makes it at least as wide as [anchor], as the list of a field is. [align] is the side of [anchor] it
+/// keeps to. [style] doesn't use `tapTargetSize`.
 Future<T?> showRetroDesktopMenu<T>(
   BuildContext context, {
   required Rect anchor,
@@ -1872,7 +1839,7 @@ Future<T?> showRetroDesktopMenu<T>(
   );
 }
 
-/// Whether the focus is on [context]'s part or inside it.
+/// Whether the focus is in the widget at [context].
 bool _holdsFocus(BuildContext context) {
   final focused = FocusManager.instance.primaryFocus?.context;
   if (focused == null) return false;
@@ -1885,12 +1852,12 @@ bool _holdsFocus(BuildContext context) {
   return inside;
 }
 
-/// A handle to a tooltip or notice; dismissal is safe to call more than once.
+/// An open tooltip or toast, to close it from your code.
 abstract class RetroDesktopRaised {
-  /// Closes this raised surface and restores focus.
+  /// Closes it. Calling it again does nothing.
   void dismiss();
 
-  /// Completes when this raised surface has been removed.
+  /// Completes when it is closed.
   Future<void> get closed;
 }
 
@@ -1986,13 +1953,13 @@ class _OverlayTransitionState extends State<_OverlayTransition>
       FadeTransition(opacity: _curve, child: widget.child);
 }
 
-/// The tooltip's paper label, in the family's control shape. Usually shown by [RetroDesktopTooltip].
+/// The panel of a tooltip. A [RetroDesktopTooltip] shows it by itself.
 ///
 /// ```dart
 /// RetroDesktopTooltipSurface(message: 'Save this document')
 /// ```
 class RetroDesktopTooltipSurface extends StatelessWidget {
-  /// Creates a [RetroDesktopTooltipSurface].
+  /// A panel that says [message].
   const RetroDesktopTooltipSurface({
     super.key,
     required this.message,
@@ -2000,19 +1967,13 @@ class RetroDesktopTooltipSurface extends StatelessWidget {
     this.style,
   });
 
-  /// The message displayed to the user.
+  /// The text.
   final String message;
 
-  /// The tip as a widget, drawn on the surface in [message]'s place.
+  /// A widget in place of [message].
   final Widget? content;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   // A label as wide as its words, at its column's start, wherever it is set: stretched across a window it read as a
@@ -2049,13 +2010,9 @@ class RetroDesktopTooltipSurface extends StatelessWidget {
   }
 }
 
-/// Opens a tooltip near a global rectangle without taking keyboard focus.
+/// Shows a tooltip beside [anchor], a rectangle on the screen, until it is closed from your code.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-/// `foregroundBuilder`.
+/// For a widget of your own, use a [RetroDesktopTooltip]. [style] doesn't use `tapTargetSize`.
 RetroDesktopRaised showRetroDesktopTooltip(
   BuildContext context, {
   required String message,
@@ -2109,16 +2066,15 @@ RetroDesktopRaised showRetroDesktopTooltip(
   return handle;
 }
 
-/// Pointer hover, keyboard focus and long press reveal the same tooltip: Flutter's [RawTooltip] (the pointer may rest
-/// on the tip, Escape hides it, and a screen reader hears the message as the control's tooltip), drawn as the look's
-/// paper label. It stands at once and goes at once, as the look's windows do; with a raise or a leave set in the
-/// theme's motion it fades on ui_core's spring.
+/// A short text about [child], shown while the mouse is over it, while it has the focus or when it is held.
+///
+/// Some people never see it, so put nothing into it that they must know.
 ///
 /// ```dart
 /// RetroDesktopTooltip(message: 'Save this document', child: RetroDesktopButton(Text('Save'), isDefaultAction: true, onPressed: () {}))
 /// ```
 class RetroDesktopTooltip extends StatelessWidget {
-  /// Creates a [RetroDesktopTooltip].
+  /// A tooltip that says [message].
   const RetroDesktopTooltip({
     super.key,
     required this.message,
@@ -2128,25 +2084,19 @@ class RetroDesktopTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// The message displayed to the user.
+  /// The text.
   final String message;
 
-  /// The tip as a widget, drawn on the tip's surface in [message]'s place; [message] stays what a screen reader reads.
+  /// A widget in place of [message]. A screen reader still reads [message].
   final Widget? content;
 
-  /// The widget displayed inside this part.
+  /// What it is about.
   final Widget child;
 
-  /// The delay before the tooltip opens.
+  /// How long the mouse must be over [child].
   final Duration waitDuration;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -2299,13 +2249,13 @@ class _RaisedPresence extends StatelessWidget {
   }
 }
 
-/// A notice window with optional action and dismissal controls.
+/// The panel of a toast. Show one with [showRetroDesktopSnackBar].
 ///
 /// ```dart
 /// RetroDesktopSnackBar(Text('Document saved'), actionLabel: Text('Undo'), onAction: () {})
 /// ```
 class RetroDesktopSnackBar extends StatelessWidget {
-  /// Creates a [RetroDesktopSnackBar].
+  /// A panel that says [message].
   const RetroDesktopSnackBar(
     this.message, {
     super.key,
@@ -2318,34 +2268,30 @@ class RetroDesktopSnackBar extends StatelessWidget {
     this.style,
   });
 
-  /// The message displayed to the user.
+  /// The text.
   final Widget message;
 
-  /// The meaning conveyed by the notice and its identifying mark.
+  /// Which icon it has.
   final RetroDesktopTone tone;
 
-  /// The heading displayed above the content.
+  /// The title above the text.
   final Widget? title;
 
-  /// The label of the message's action.
+  /// The label of its button; null for none.
   final Widget? actionLabel;
 
-  /// Overrides the accessible name of the dismiss action.
+  /// The name of the close button for a screen reader; null takes one in the app's language.
   final String? dismissLabel;
 
-  /// Called when the message's action is activated.
+  /// Called when its button is pressed.
   final VoidCallback? onAction;
 
-  /// Called when the user dismisses it with its dismiss button.
+  /// Called when the close button is pressed; null shows no such button.
   final VoidCallback? onDismissed;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2451,9 +2397,7 @@ class RetroDesktopSnackBar extends StatelessWidget {
   }
 }
 
-/// A notice's mark, text and keys: on one line when the text, unbroken, and the keys fit beside each other, the keys
-/// at the line's end; else the text under the mark and the keys below them at the end. The line is as wide as it
-/// needs, or as its space when that is tight.
+/// Lays out a toast: the text and the buttons beside each other, or below each other where there is no space.
 class _NoticeLine extends MultiChildRenderObjectWidget {
   _NoticeLine({required Widget mark, required Widget message, Widget? keys})
     : super(children: [mark, message, ?keys]);
@@ -2591,10 +2535,10 @@ class _RenderNoticeLine extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// Every notice's id: a new one replaces the one showing.
+/// What all toasts share, so that a new one takes the place of the last.
 const Object _oneNotice = #retroDesktopNotice;
 
-/// What a notice wears beyond its text, and the caller's preferences it carries to the toaster.
+/// The settings of a toast.
 @immutable
 class _NoticeLook {
   const _NoticeLook(this.carried, this.tone, this.dismissLabel, this.style);
@@ -2604,8 +2548,7 @@ class _NoticeLook {
   final RetroDesktopStyle? style;
 }
 
-/// A notice's handle. Escape closes the newest notice whose page is current, as it closes the look's other raised
-/// surfaces.
+/// An open toast.
 class _NoticeHandle implements RetroDesktopRaised {
   _NoticeHandle({bool Function()? active}) {
     _escape = _EscapeLayer(dismiss, active: active);
@@ -2652,11 +2595,10 @@ class _NoticeHandle implements RetroDesktopRaised {
   }
 }
 
-/// The root overlay's toaster, for a caller with no [RetroDesktopToaster] above it (a page composed without
-/// [RetroDesktopHost]).
+/// Shows toasts for an app without a [RetroDesktopToaster].
 final Expando<_RootToaster> _rootToasters = Expando('retro-desktop-toaster');
 
-/// A toaster in its own entry on the root overlay: inserted for a notice, and removed once its last notice has left.
+/// Shows toasts above an app without a [RetroDesktopToaster].
 class _RootToaster {
   _RootToaster(this.overlay) {
     overlay.insert(entry);
@@ -2698,10 +2640,10 @@ class _RootToaster {
   }
 }
 
-/// Shows a notice at the foot of the screen in the nearest [RetroDesktopToaster] ([RetroDesktopHost] installs one),
-/// replacing the one showing. It stays [duration]: by default 5 s, and 10 s with an action, time to read it and reach
-/// the action. It waits while a pointer rests on it or the keyboard is in it, and one with an action waits while a
-/// screen reader runs; Escape closes it.
+/// Shows a toast at the bottom of the screen, in place of the last one.
+///
+/// It closes after [duration]: 5 seconds without one, and 10 if it has a button. It stays while the mouse or the focus
+/// is on it, and with a button also while a screen reader is on.
 RetroDesktopRaised showRetroDesktopSnackBar(
   BuildContext context,
   String message, {
@@ -2748,21 +2690,18 @@ RetroDesktopRaised showRetroDesktopSnackBar(
   return handle;
 }
 
-/// Hosts the look's notices over [child]. [showRetroDesktopSnackBar] shows each at the foot, centred, at most 520 wide,
-/// one at a time. ui_core's toaster ([RawToaster]) runs them: a notice waits while a pointer rests on it or the
-/// keyboard is in it, F6 takes the keyboard to it and back, and a swipe sideways dismisses it. They stand above the
-/// keyboard and above a bar along the foot that ui_core's `RawToasterKeepClear` marks
-/// ([RetroDesktopNavigationBar] and [RetroDesktopScaffold.footer] are marked). [RetroDesktopHost] installs one above
-/// the app's navigator.
+/// Where toasts appear, above [child]. [RetroDesktopHost] has one by itself.
+///
+/// They stay clear of the keyboard and of a bar at the bottom of the screen.
 ///
 /// ```dart
 /// RetroDesktopToaster(child: app)
 /// ```
 class RetroDesktopToaster extends StatefulWidget {
-  /// Creates a [RetroDesktopToaster].
+  /// Toasts above [child].
   const RetroDesktopToaster({super.key, required this.child});
 
-  /// The app the notices stand over.
+  /// What they are above.
   final Widget child;
 
   @override
@@ -2840,13 +2779,13 @@ class _RetroDesktopToasterState extends State<RetroDesktopToaster> {
   }
 }
 
-/// Connects a button builder to a menu anchored at that button's bounds.
+/// A button that opens a menu.
 ///
 /// ```dart
 /// RetroDesktopMenuAnchor(items: const [RetroDesktopMenuItem('open', 'Open')], builder: (context, open) => RetroDesktopButton(Text('Actions'), onPressed: open), onSelected: (_) {})
 /// ```
 class RetroDesktopMenuAnchor<T> extends StatefulWidget {
-  /// Creates a [RetroDesktopMenuAnchor].
+  /// A menu of [items] at the button that [builder] builds.
   const RetroDesktopMenuAnchor({
     super.key,
     required this.items,
@@ -2855,23 +2794,16 @@ class RetroDesktopMenuAnchor<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The items displayed in their supplied order.
+  /// The items.
   final List<RetroDesktopMenuItem<T>> items;
 
-  /// Builds the content with the current context and state.
+  /// Builds the button; call the function you are given to open the menu.
   final Widget Function(BuildContext, VoidCallback?) builder;
 
-  /// Reports the selected menu value; null disables the anchor, so the
-  /// builder's open callback is null.
+  /// Called with the value of the chosen item; null disables it.
   final ValueChanged<T>? onSelected;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopMenuAnchor<T>> createState() => _MenuAnchorState<T>();
@@ -2925,13 +2857,13 @@ class _MenuAnchorState<T> extends State<RetroDesktopMenuAnchor<T>> {
   );
 }
 
-/// A dialog action closes the route with [value], then runs its optional side effect.
+/// A button of a dialog, which closes it and returns [value].
 ///
 /// ```dart
 /// RetroDesktopDialogAction(Text('Save'), value: true, isDefaultAction: true)
 /// ```
 class RetroDesktopDialogAction<T> extends StatelessWidget {
-  /// Creates a [RetroDesktopDialogAction].
+  /// A button called [label].
   const RetroDesktopDialogAction(
     this.label, {
     super.key,
@@ -2942,24 +2874,22 @@ class RetroDesktopDialogAction<T> extends StatelessWidget {
     this.isDestructiveAction = false,
   });
 
-  /// The visible or accessible name of this part.
+  /// Its label.
   final Widget label;
 
-  /// The current value to display or edit.
+  /// What the dialog returns.
   final T? value;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether this action receives the primary emphasis.
+  /// Whether it is the main button.
   final bool isDefaultAction;
 
-  /// Whether the action destroys something (Discard, Don't Save): it carries the stop sign before its text, as a
-  /// destructive [RetroDesktopButton] does, and stands apart at the row's start, as the period's alerts set Don't
-  /// Save, so it never reads as Cancel beside it. Word it with the loss itself, never OK.
+  /// Whether it deletes something: a stop sign is before its label.
   final bool isDestructiveAction;
   @override
   Widget build(BuildContext context) {

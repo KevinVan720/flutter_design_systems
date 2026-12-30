@@ -1,7 +1,6 @@
-/// Brutal's collections, painted over the foundation's behaviour: a data
-/// table that sorts, selects and pages; a scroll area with a square thumb;
-/// panes split by a draggable rule; a carousel; a list reordered by its
-/// handles; a row with actions behind it; pull to refresh; and a tree.
+/// [BrutalDataTable], [BrutalScrollArea], [BrutalSplitView], [BrutalCarousel],
+/// [BrutalReorderableList], [BrutalSwipeRow], [BrutalPullToRefresh] and
+/// [BrutalTree].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,10 +18,10 @@ import 'theme.dart';
 import 'wayfinding.dart';
 import 'shared/slot.dart';
 
-/// A column of a [BrutalDataTable]: [label] over its cells, sortable when
-/// it has a [sortKey].
+/// A column of a [BrutalDataTable]. The user can sort by it when it has a
+/// [sortKey].
 class BrutalDataColumn<R> extends RawDataColumn<R> {
-  /// A column named [id], headed [label].
+  /// A column with this [id] and the heading [label].
   const BrutalDataColumn({
     required super.id,
     required super.label,
@@ -31,19 +30,20 @@ class BrutalDataColumn<R> extends RawDataColumn<R> {
     this.flex = 1,
   });
 
-  /// Its share of the table's width.
+  /// Its share of the width of the table.
   final int flex;
 }
 
-/// A [BrutalDataTable]'s rows and its view of them: the filter ([query]),
-/// the sort, the selection and the page. Make it in a State, keep it
-/// across rebuilds and dispose it.
+/// The rows of a [BrutalDataTable], with the filter ([query]), the sorting, the
+/// selection and the page.
+///
+/// Make it in a State and dispose it.
 ///
 /// ```dart
 /// final table = BrutalTableController<Map<String, String>>(rows: orders, columns: [BrutalDataColumn(id: 'name', label: 'Name', sortKey: (o) => o['name']!)], pageSize: 10);
 /// ```
 class BrutalTableController<R> extends RawDataTableController<R> {
-  /// A table of [rows] in [columns]; [pageSize] null shows every row.
+  /// A table of [rows] with [columns]. With [pageSize] null all rows are shown.
   BrutalTableController({
     required super.rows,
     required List<BrutalDataColumn<R>> super.columns,
@@ -53,28 +53,21 @@ class BrutalTableController<R> extends RawDataTableController<R> {
   });
 }
 
-/// A table that sorts, selects and pages: its header in the text colour (a press on a
-/// sortable heading sorts by it, its arrow says which way), each row on a
-/// rule with a box for its selection ([BrutalColors.lead] once chosen, text colour while pressed),
-/// and pages under it when [BrutalTableController.pageSize] is set. With
-/// [detailBuilder] a row has something inside: a plus at its start, or the right
-/// and left arrow keys, open it below the row.
+/// A table that can sort, select and show its rows in pages.
 ///
-/// Up and Down move through the rows, Space (or a press) selects one,
-/// Shift extends the selection, Ctrl or Cmd A selects the page, and Enter
-/// opens one with [onActivate].
+/// A tap on a heading sorts by that column. A selected row has the colour
+/// [BrutalColors.lead]. With [detailBuilder] a row can open and show more below
+/// it.
 ///
-/// Reads [style]'s `fill` (a row in its states, selected among them; a
-/// pressed row stays text colour), `foreground` (a row's words, but a pressed
-/// one's), `edge` (the frame and the rules between rows), `padding` (each
-/// cell's) and `textStyle` (the cells' words), then
-/// [BrutalThemeData.dataTableStyle]'s. The header row stays text colour.
+/// The up and down arrows go from row to row, Space selects one, Shift selects
+/// several, Ctrl or Cmd A selects the page, and Enter opens one with
+/// [onActivate].
 ///
 /// ```dart
 /// BrutalDataTable<Map<String, String>>(controller: table, cell: (o, column) => o[column] ?? '')
 /// ```
 class BrutalDataTable<R> extends StatelessWidget {
-  /// A table of [controller]'s page.
+  /// A table with the rows of [controller].
   const BrutalDataTable({
     super.key,
     required this.controller,
@@ -87,41 +80,41 @@ class BrutalDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, the columns and the view of them.
+  /// The rows, the columns and what is shown of them.
   final BrutalTableController<R> controller;
 
-  /// A cell's words: [R]'s value in the column of that id.
+  /// The text of a cell, for a row and the id of a column.
   final String Function(R row, String columnId) cell;
 
-  /// A cell as a widget, over [cell]'s words: a chip, a glyph, a figure in a
-  /// surface of its own. It sits in the cell's padding, in the row's words and
-  /// text colour (a [Text] in it takes them), aligned to the column's end when the
-  /// column is numeric. [cell] still names the row to a screen reader where
-  /// the table reads it.
+  /// Builds the content of a cell, instead of the text of [cell]. A [Text] in
+  /// it has the style of the row. A screen reader still uses [cell] for the
+  /// name of the row.
   final Widget Function(BuildContext context, R row, String columnId)?
   cellBuilder;
 
-  /// What is inside a row; null for a row with nothing inside. A plus at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what a row shows when it is open; null for a row that can't open.
+  ///
+  /// A plus at the start of the row or the right arrow key opens it, over the
+  /// whole width of the table. It stays open when the user sorts or changes the
+  /// page.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Whether a press and Space select rows.
+  /// Whether rows can be selected with a tap or Space.
   final bool selectable;
 
-  /// A row's Enter, or its press when the table does not select.
+  /// Called for a row on Enter, or on a tap when rows can't be selected.
   final ValueChanged<R>? onActivate;
 
-  /// What it says when no row matches; null says the reader's word
-  /// ([RawWidgetsLocalizations.noResultsLabel], "No results").
+  /// The text when there are no rows; null uses "No results" in the user's
+  /// language.
   final String? emptyText;
 
   /// Its style, over [BrutalThemeData.dataTableStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` and `foregroundColor` for a row in its state,
+  /// `sideColor` for the border and the lines, `padding` and `textStyle` for
+  /// the cells, and `iconSize` for the sort icon. The row with the headings
+  /// keeps its colours, and so does a pressed row.
   final BrutalStyle? style;
 
   static const double _box = 48;
@@ -566,18 +559,16 @@ class _OpenMark extends StatelessWidget {
   );
 }
 
-/// [child], a scroll view on [controller], with a square text colour thumb on a
-/// ruled track at its end edge: shown while it scrolls or the pointer is
-/// over it, held while dragged. Focused, the arrows and Page keys scroll it.
+/// A scroll view with a square scrollbar, shown while it scrolls or while the
+/// pointer is over it.
 ///
-/// Reads [style]'s `edge` (the track's rule) and `foreground` (the thumb, in
-/// its states), then [BrutalThemeData.scrollAreaStyle]'s.
+/// With the keyboard focus, the arrow keys and Page Up and Page Down scroll it.
 ///
 /// ```dart
 /// BrutalScrollArea(controller: scroll, child: ListView(controller: scroll, children: rows))
 /// ```
 class BrutalScrollArea extends StatelessWidget {
-  /// A scroll area on [controller].
+  /// A scrollbar for the scroll view with this [controller].
   const BrutalScrollArea({
     super.key,
     required this.controller,
@@ -587,21 +578,22 @@ class BrutalScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// The scroll view's controller.
+  /// The controller of the scroll view.
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// The direction in which it scrolls.
   final Axis axis;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.scrollAreaStyle].
   ///
-  /// Reads only `foreground`, `edge` and `side`.
+  /// Uses only `foregroundColor` for the scrollbar, and `sideColor` and `side`
+  /// for the line of its track.
   final BrutalStyle? style;
 
   @override
@@ -661,19 +653,17 @@ class BrutalScrollArea extends StatelessWidget {
   }
 }
 
-/// [first] and [second] side by side (or stacked, [axis] vertical) with a
-/// 2 px text colour rule between that a drag moves; a square grip on the rule shows
-/// where to take it. Focused, the arrow keys move it.
+/// Two areas beside each other, or one below the other, with a line between
+/// them that can be dragged.
 ///
-/// Reads [style]'s `edge` (the rule and the grip's) and `fill` (the grip,
-/// in its states; pressed or focused it is the signal colour unless the
-/// style says), then [BrutalThemeData.splitViewStyle]'s.
+/// A small square on the line shows where. With the keyboard focus, the arrow
+/// keys move it.
 ///
 /// ```dart
 /// BrutalSplitView(first: list, second: detail, initialFraction: 0.4)
 /// ```
 class BrutalSplitView extends StatelessWidget {
-  /// Two panes split at [initialFraction] (the first pane's share).
+  /// Two areas, of which the first takes [initialFraction] at the start.
   const BrutalSplitView({
     super.key,
     required this.first,
@@ -687,35 +677,35 @@ class BrutalSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The first pane: start, or top.
+  /// The first area: at the start, or at the top.
   final Widget first;
 
-  /// The second pane.
+  /// The second area.
   final Widget second;
 
-  /// Which way the panes lie.
+  /// Whether the areas are beside each other or one below the other.
   final Axis axis;
 
-  /// The first pane's share to start with.
+  /// The share of the first area at the start, 0 to 1.
   final double initialFraction;
 
-  /// The narrowest the first pane goes.
+  /// The least size of the first area.
   final double minFirst;
 
-  /// The narrowest the second pane goes.
+  /// The least size of the second area.
   final double minSecond;
 
-  /// Called with the first pane's share as it moves.
+  /// Called with the share of the first area while it changes.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the divider; null says the reader's word
-  /// ([RawWidgetsLocalizations.splitViewHandleLabel], "Resize").
+  /// The name of the line for a screen reader; null uses "Resize" in the user's
+  /// language.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.splitViewStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor` for the square, `sideColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -793,18 +783,14 @@ class BrutalSplitView extends StatelessWidget {
   }
 }
 
-/// Slides in a ruled frame, turned by a swipe, the arrow keys or the two
-/// square cells under it, with the place shown as page dots between them.
-///
-/// Reads [style]'s `fill` (the frame and the cells at rest), `edge`,
-/// `foreground` (the cells' arrows at rest) and `iconSize`, then
-/// [BrutalThemeData.carouselStyle]'s. A pressed cell stays text colour.
+/// Pages in a frame, to swipe through or to turn with the arrow keys or two
+/// buttons. Dots between the buttons show the current page.
 ///
 /// ```dart
 /// BrutalCarousel(itemCount: 3, itemBuilder: (context, i) => slides[i])
 /// ```
 class BrutalCarousel extends StatelessWidget {
-  /// A carousel of [itemCount] slides.
+  /// A carousel with [itemCount] pages.
   const BrutalCarousel({
     super.key,
     required this.itemCount,
@@ -816,25 +802,20 @@ class BrutalCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides.
+  /// The number of pages.
   final int itemCount;
 
-  /// Builds a slide.
+  /// Builds a page.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The frame's width over its height.
+  /// The width of the frame divided by its height.
   final double aspectRatio;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Turns the carousel from outside and says which page is shown, as a
+  /// [PageController] does for a [PageView]. Dispose it yourself.
   ///
   /// ```dart
   /// BrutalCarousel(
@@ -845,15 +826,14 @@ class BrutalCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called with the slide it turns to.
+  /// Called with the index of each new page.
   final ValueChanged<int>? onPageChanged;
 
   /// Its style, over [BrutalThemeData.carouselStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` and `sideColor` for the frame and the buttons, and
+  /// `foregroundColor` and `iconSize` for the arrows. Also uses `mouseCursor`.
+  /// Doesn't use `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -995,21 +975,17 @@ class BrutalCarousel extends StatelessWidget {
   }
 }
 
-/// A list put in order by dragging rows by their handles (a long press
-/// anywhere on a row, too), or from the keyboard: on a handle, Alt with
-/// Up or Down moves its row, and a screen reader offers the moves as
-/// actions. Rows stand on rules; the row in flight is lifted on its shadow.
+/// A list whose rows the user can drag into another order, by the handle or
+/// after a long press on the row.
 ///
-/// Reads [style]'s `fill` (the box and the row in flight), `edge` (the
-/// frame and the rules), `foreground` (the rows' words), `minimumSize` (a
-/// row's least height), `textStyle` and `iconSize` (the grips), then
-/// [BrutalThemeData.reorderableListStyle]'s.
+/// With the keyboard, Alt with the up or down arrow moves the row whose handle
+/// has the focus. A screen reader offers the same as actions.
 ///
 /// ```dart
 /// BrutalReorderableList<String>(items: acts, labelOf: (a) => a, onReorder: (from, to) => setState(() => acts.insert(to, acts.removeAt(from))), itemBuilder: (context, a) => Text(a))
 /// ```
 class BrutalReorderableList<T extends Object> extends StatelessWidget {
-  /// A list of [items] put in order by [onReorder].
+  /// A list of [items] whose order can change.
   const BrutalReorderableList({
     super.key,
     required this.items,
@@ -1020,27 +996,28 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, in order.
+  /// The items, in their order.
   final List<T> items;
 
-  /// Moves the row at `from` to `to` (an index in the list without it).
+  /// Called when a row was moved, with its old index and its new one, counted
+  /// without the row itself.
   final void Function(int from, int to) onReorder;
 
-  /// What a row shows, beside its handle.
+  /// Builds the content of a row, beside its handle.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// What a screen reader calls a row.
+  /// The name of a row for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Whether the list is as tall as its rows (in a page that scrolls).
+  /// Whether the list is as high as its rows, as in a page that scrolls.
   final bool shrinkWrap;
 
   /// Its style, over [BrutalThemeData.reorderableListStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder`
-  /// and `foregroundBuilder`.
+  /// Uses `backgroundColor` for the list and the row that is dragged,
+  /// `sideColor` for the border and the lines, `foregroundColor` and
+  /// `textStyle` for the text, the height of `minimumSize` for the rows and
+  /// `iconSize` for the handles. Doesn't use `padding`.
   final BrutalStyle? style;
 
   @override
@@ -1151,10 +1128,10 @@ class BrutalReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// An action behind a [BrutalSwipeRow].
+/// An action of a [BrutalSwipeRow].
 @immutable
 class BrutalSwipeAction {
-  /// An action reading [label].
+  /// An action with this [label].
   const BrutalSwipeAction({
     required this.label,
     required this.onPressed,
@@ -1162,33 +1139,29 @@ class BrutalSwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// What it says.
+  /// The label.
   final Widget label;
 
-  /// What it does; the row closes after.
+  /// Called on a tap. The row closes after it.
   final VoidCallback onPressed;
 
-  /// An icon over the label.
+  /// An icon above the label.
   final Widget? icon;
 
-  /// Whether it destroys: drawn in the danger colour.
+  /// Whether the action destroys something. It then has the danger colour.
   final bool isDestructiveAction;
 }
 
-/// [child] with actions behind its edges, shown by a swipe: square text colour
-/// cells on rules ([BrutalSwipeAction.isDestructiveAction] ones in the danger
-/// colour). A long swipe runs the first; the actions are also a screen
-/// reader's custom actions.
+/// A row with actions behind its edges that a swipe shows. A long swipe calls
+/// the first of them.
 ///
-/// Reads [style]'s `fill` (a plain action's cell; a destructive one stays
-/// in the danger colour), `foreground` (its text), `edge`, `textStyle`
-/// and `iconSize`, then [BrutalThemeData.swipeRowStyle]'s.
+/// A screen reader offers them as actions of the row.
 ///
 /// ```dart
 /// BrutalSwipeRow(endActions: [BrutalSwipeAction(label: Text('Delete'), isDestructiveAction: true, onPressed: delete)], child: BrutalListTile(title: Text('Low Tide')))
 /// ```
 class BrutalSwipeRow extends StatelessWidget {
-  /// A row over its actions.
+  /// A row with actions.
   const BrutalSwipeRow({
     super.key,
     required this.child,
@@ -1200,19 +1173,18 @@ class BrutalSwipeRow extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// Behind the start edge, shown by a swipe toward the end.
+  /// The actions at the start, shown by a swipe towards the end.
   final List<BrutalSwipeAction> startActions;
 
-  /// Behind the end edge, shown by a swipe toward the start.
+  /// The actions at the end, shown by a swipe towards the start.
   final List<BrutalSwipeAction> endActions;
 
-  /// Its style, over [BrutalThemeData.swipeRowStyle].
+  /// The style of the actions, over [BrutalThemeData.swipeRowStyle].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: the row stands square
-  /// in its list's rules, and a list group's outline cuts it.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `textStyle`
-  /// and `iconSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `padding`, `textStyle` and `iconSize`. The colour of an action that
+  /// destroys something stays. `shape`, `borderRadius` and `corners` don't
+  /// change anything, because the row is square.
   final BrutalStyle? style;
 
   @override
@@ -1335,18 +1307,16 @@ class BrutalSwipeRow extends StatelessWidget {
   }
 }
 
-/// A scroll view refreshed by pulling it down past a mark: a ruled square
-/// fills from the foot as it is pulled, turns to text colour with an arrow once far
-/// enough, spins while [onRefresh] runs and shows a tick when done.
+/// A scroll view that loads again when the user pulls it down.
 ///
-/// Reads [style]'s `edge` (the square's rule) and `fill` (what fills it as
-/// it is pulled), then [BrutalThemeData.pullToRefreshStyle]'s.
+/// A square fills while it is pulled, shows an arrow when it is far enough,
+/// turns while [onRefresh] runs, and then shows a tick.
 ///
 /// ```dart
 /// BrutalPullToRefresh(onRefresh: reload, child: ListView(children: rows))
 /// ```
 class BrutalPullToRefresh extends StatelessWidget {
-  /// [child] refreshed by [onRefresh].
+  /// A scroll view that calls [onRefresh].
   const BrutalPullToRefresh({
     super.key,
     required this.onRefresh,
@@ -1354,17 +1324,16 @@ class BrutalPullToRefresh extends StatelessWidget {
     this.style,
   });
 
-  /// Refreshes; the indicator spins until it completes.
+  /// Loads the content again. The square turns until the Future is done.
   final Future<void> Function() onRefresh;
 
   /// The scroll view.
   final Widget child;
 
-  /// Its style, over [BrutalThemeData.pullToRefreshStyle].
+  /// The style of the square, over [BrutalThemeData.pullToRefreshStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `sideColor` for its border and `backgroundColor` for what fills it.
+  /// Doesn't use `foregroundColor`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -1451,14 +1420,16 @@ class BrutalPullToRefresh extends StatelessWidget {
   }
 }
 
-/// A [BrutalTree]'s nodes and which are open and selected. Make it in a
-/// State, keep it across rebuilds and dispose it.
+/// The items of a [BrutalTree], and which of them are open and selected.
+///
+/// Make it in a State and dispose it.
 ///
 /// ```dart
 /// final tree = BrutalTreeController<String>(roots: const ['Posters', 'Tickets'], childrenOf: (folder) => folders[folder] ?? const <String>[]);
 /// ```
 class BrutalTreeController<T extends Object> extends RawTreeController<T> {
-  /// A tree from [roots], each node's children from [childrenOf].
+  /// A tree that starts with [roots]. [childrenOf] gives the items inside each
+  /// one.
   BrutalTreeController({
     required super.roots,
     required super.childrenOf,
@@ -1467,21 +1438,17 @@ class BrutalTreeController<T extends Object> extends RawTreeController<T> {
   });
 }
 
-/// Nodes in rows, each child indented a step and hung from a rule; a
-/// square cell opens a node with children (plus, or minus while open). The
-/// selected row is text colour. Up and Down move, Right and Left open and close,
-/// Enter or Space selects.
+/// Rows in several levels, each of which can hold others. A plus opens a row
+/// and a minus closes it.
 ///
-/// Reads [style]'s `fill` (a row while selected or pressed), `foreground`
-/// (a row's words at rest), `minimumSize` (a row's height), `textStyle` and
-/// `iconSize` in its states, selected among them, then
-/// [BrutalThemeData.treeStyle]'s.
+/// The up and down arrows go from row to row, right and left open and close
+/// one, and Enter or Space selects it.
 ///
 /// ```dart
 /// BrutalTree<String>(controller: tree, labelOf: (folder) => folder)
 /// ```
 class BrutalTree<T extends Object> extends StatelessWidget {
-  /// A tree of [controller]'s nodes.
+  /// A tree with the items of [controller].
   const BrutalTree({
     super.key,
     required this.controller,
@@ -1492,26 +1459,27 @@ class BrutalTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes, and which are open and selected.
+  /// The items, and which are open and selected.
   final BrutalTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// A node's icon; null shows none.
+  /// The icon of an item; null shows none.
   final Widget? Function(T node)? iconOf;
 
-  /// Called when a node is chosen.
+  /// Called for an item on Enter, or on a tap when it has no others inside.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.treeStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Uses `backgroundColor` for a selected or pressed row, `foregroundColor`
+  /// for the text of the others, the height of `minimumSize`, `padding`,
+  /// `textStyle` and `iconSize`. Doesn't use `iconColor`, `sideColor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override

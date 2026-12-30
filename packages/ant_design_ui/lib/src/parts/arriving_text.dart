@@ -7,14 +7,11 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again. New
-/// words fade in where they stand; what has arrived never moves. The last word
-/// waits until it is whole. Under Reduce Motion new words stand there at once.
+/// A text that is still being written, such as live captions or an answer. Give
+/// it the whole text so far each time; new words fade in.
 ///
-/// It is set as a [Text] is, one paragraph to each: a long text is a list of
-/// them, and only the last one costs anything as it grows. A screen reader
-/// reads what has arrived; say once that it began and once that it ended.
+/// Use one for every paragraph, so that a long text stays fast. A screen reader
+/// isn't told about new words; announce the start and the end yourself.
 ///
 /// ```dart
 /// AntArrivingText('The first train leaves at ', done: false)
@@ -22,7 +19,7 @@ import 'common.dart';
 ///
 /// {@category Display}
 class AntArrivingText extends StatelessWidget {
-  /// [text], all of it so far.
+  /// The [text] so far.
   AntArrivingText(
     String text, {
     super.key,
@@ -32,8 +29,7 @@ class AntArrivingText extends StatelessWidget {
     this.style,
   }) : span = TextSpan(text: text);
 
-  /// [span], all of it so far: words in several styles, links, small widgets
-  /// in the line.
+  /// The [span] so far, with styles and links.
   const AntArrivingText.rich(
     this.span, {
     super.key,
@@ -43,21 +39,21 @@ class AntArrivingText extends StatelessWidget {
     this.style,
   });
 
-  /// All the text so far.
+  /// The whole text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether the text is complete.
   final bool done;
 
-  /// Whether the words it starts with come in as well: the next paragraph of
-  /// a text that is still being written.
+  /// Whether the first words fade in too, for a paragraph that follows another.
   final bool isNew;
 
-  /// The text's own style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// Its look over [AntThemeData.arrivingTextStyle]: how the words come
-  /// ([RawStyle.motion]).
+  /// Its style, over [AntThemeData.arrivingTextStyle].
+  ///
+  /// Uses only `motion`.
   final AntStyle? style;
 
   @override

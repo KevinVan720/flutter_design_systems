@@ -11,22 +11,11 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../page-dots/page_dots.dart';
 
-/// Slides a reader turns through, one at a time: [itemCount] of them that
-/// [itemBuilder] builds, [height] tall in a frame with a card's corners;
-/// under them the page marks with "2 of 5", then "Previous" and "Next" as
-/// worded buttons. It never turns on its own. A swipe turns it too, and
-/// so do the arrow keys while the keyboard is on the slides (their ground
-/// then turns the standard's yellow, a dark bar along their foot; a slide
-/// drawn on `context.civicTheme.surface` takes the yellow, its words the
-/// dark ink). A screen reader hears "Slide 2 of 5"
-/// as each lands. ui_core's [RawCarousel], Civic's painting.
+/// Pages that are turned with a swipe or with the buttons below. It doesn't
+/// turn by itself.
 ///
-/// What a slide says must be on the page another way too (a list, a
-/// link): a reader may never turn to it.
-///
-/// Reads [CivicStyle]'s fill (the frame's background) and corners (or shape):
-/// its `style:`, then
-/// [CivicThemeData.carouselStyle]; the buttons and marks are the look's.
+/// Not everybody turns to the last page, so show what is important in another
+/// place too.
 ///
 /// ```dart
 /// CivicCarousel(
@@ -36,7 +25,7 @@ import '../page-dots/page_dots.dart';
 /// )
 /// ```
 class CivicCarousel extends StatelessWidget {
-  /// [itemCount] slides.
+  /// A carousel with [itemCount] pages.
   const CivicCarousel({
     super.key,
     required this.itemCount,
@@ -52,31 +41,26 @@ class CivicCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides there are.
+  /// The number of pages.
   final int itemCount;
 
-  /// Builds slide `index`.
+  /// Builds a page.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// What a screen reader calls the slides: "Photos of Zone B".
+  /// The name for a screen reader, such as "Photos of Zone B".
   final String semanticLabel;
 
-  /// The slides' height.
+  /// The height of the pages.
   final double height;
 
-  /// Each slide's share of the view (under 1 shows the neighbours).
+  /// The width of a page, as a fraction of the carousel; below 1 the next pages
+  /// are partly visible.
   final double viewportFraction;
 
-  /// The slide it starts on.
+  /// The page shown at first. With a [controller], leave it at 0.
   final int initialPage;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page, so leave [initialPage] at 0 with one. The caller
-  /// disposes it, as a [PageController]. ui_core's [RawCarouselController]
-  /// shows a carousel with a pager of an app's own.
+  /// Turns the pages from outside and has the current page; null creates one.
   ///
   /// ```dart
   /// CivicCarousel(
@@ -88,26 +72,19 @@ class CivicCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called with the slide shown as it changes.
+  /// Called with the index of the page when it changes.
   final ValueChanged<int>? onPageChanged;
 
-  /// The button that turns back.
-  ///
-  /// Null says "Previous" in English, ui_core's `previousPageTooltip` in another language.
+  /// The label of the button back; "Previous" in the app's language when null.
   final String? previousLabel;
 
-  /// The button that turns on.
-  ///
-  /// Null says "Next" in English, ui_core's `nextPageTooltip` in another language.
+  /// The label of the button forward; "Next" in the app's language when null.
   final String? nextLabel;
 
-  /// Overrides for this carousel's look.
+  /// Its style, over [CivicThemeData.carouselStyle].
   ///
-  /// `textStyle` doesn't apply: its only words are the Previous and Next
-  /// buttons', in the secondary button's style.
-  ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `padding`, `iconSize`, `textStyle` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override

@@ -1,6 +1,4 @@
-/// A picture viewer, headless: a small picture that opens it
-/// ([RawThumbnail]), and the route it opens ([RawImageViewerRoute]), where a
-/// person turns, zooms and puts away the pictures.
+/// A viewer that shows images over the page, and the thumbnail that opens it.
 library;
 
 import 'dart:async';
@@ -19,7 +17,7 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
 
-/// A picture for a [RawImageViewerRoute], with what the viewer says about it.
+/// An image for a [RawImageViewerRoute], with its name and caption.
 ///
 /// ```dart
 /// const RawViewerImage(
@@ -32,7 +30,7 @@ import 'pressable.dart';
 /// {@category Overlays & routes}
 @immutable
 class RawViewerImage {
-  /// The picture [imageProvider] loads.
+  /// The image from [imageProvider].
   const RawViewerImage(
     ImageProvider this.imageProvider, {
     this.title,
@@ -42,11 +40,11 @@ class RawViewerImage {
   }) : builder = null,
        size = null;
 
-  /// A picture that [builder] paints, [size] large: a drawing, a map, a page.
+  /// An image that [builder] draws at [size], such as a map.
   ///
-  /// Two pictures are the same when their builders are, so a small picture is
-  /// found again only when the builder is a function that stays: a method or a
-  /// top-level function, not one written in `build`.
+  /// Use a method or a top-level function as the builder, not one written in
+  /// `build`. The viewer finds the thumbnail of an image by comparing the
+  /// builders.
   const RawViewerImage.builder(
     WidgetBuilder this.builder, {
     required Size this.size,
@@ -56,26 +54,26 @@ class RawViewerImage {
     this.thumbnail,
   }) : imageProvider = null;
 
-  /// Loads the picture; null with [RawViewerImage.builder].
+  /// Loads the image; null with [RawViewerImage.builder].
   final ImageProvider? imageProvider;
 
-  /// Paints the picture; null where [imageProvider] loads it.
+  /// Draws the image; null when [imageProvider] loads it.
   final WidgetBuilder? builder;
 
-  /// How large [builder]'s picture is.
+  /// The size of what [builder] draws.
   final Size? size;
 
-  /// Its name.
+  /// The name; null for none.
   final String? title;
 
-  /// A line about it.
+  /// A line about the image; null for none.
   final String? caption;
 
-  /// What a screen reader says for it; null: the [title].
+  /// The description for a screen reader; null uses the [title].
   final String? semanticLabel;
 
-  /// A small copy, shown where the picture is small and until the large one
-  /// is there; null: the picture itself.
+  /// A small copy, for the thumbnail and until the large image has loaded; null
+  /// uses the image itself.
   final ImageProvider? thumbnail;
 
   @override
@@ -101,8 +99,7 @@ class RawViewerImage {
   );
 }
 
-/// Paints a [RawThumbnail] round its [picture], which fills the box it is
-/// given.
+/// Builds a [RawThumbnail] round its [picture], which fills the space it gets.
 ///
 /// {@category Overlays & routes}
 typedef RawThumbnailBuilder = Widget Function(
@@ -111,10 +108,11 @@ typedef RawThumbnailBuilder = Widget Function(
   Widget picture,
 );
 
-/// A small picture that opens the viewer at itself: a button.
+/// A small image that opens the viewer when it is pressed.
 ///
-/// The viewer opens out of the small picture and goes back into the one of the
-/// picture shown last, which it finds on the page by its [images] and [index].
+/// The viewer opens from the thumbnail with an animation, and closes into the
+/// thumbnail of the image shown last. It finds that one by [images] and
+/// [index].
 ///
 /// ```dart
 /// RawThumbnail(
@@ -129,7 +127,7 @@ typedef RawThumbnailBuilder = Widget Function(
 /// {@category Recipes}
 /// {@category Overlays & routes}
 class RawThumbnail extends StatefulWidget {
-  /// The small picture of `images[index]`.
+  /// The thumbnail of the image [index] of [images].
   const RawThumbnail({
     super.key,
     required this.images,
@@ -143,33 +141,32 @@ class RawThumbnail extends StatefulWidget {
     this.autofocus = false,
   }) : assert(index >= 0);
 
-  /// The pictures the viewer turns through.
+  /// All images of the viewer.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// Which of the [images] this is.
   final int index;
 
-  /// Paints it.
+  /// Builds the thumbnail.
   final RawThumbnailBuilder builder;
 
-  /// Opens the viewer; null: it can't be pressed.
+  /// Called when it is pressed, to open the viewer; null disables it.
   final VoidCallback? onPressed;
 
-  /// Your own small picture; null: the image's
-  /// ([RawViewerImage.thumbnail], else the picture itself), cut to the box.
+  /// Shown in place of the image; null shows the image, cropped to the space.
   final Widget? child;
 
-  /// Its corners, which the picture leaves with and comes back to.
+  /// The corners of the thumbnail, for the animation to and from the viewer.
   final BorderRadius borderRadius;
 
-  /// What a screen reader says; null: the image's own label, else its place in
-  /// the row.
+  /// The name for a screen reader; null uses that of the image, or else its
+  /// place among them.
   final String? semanticLabel;
 
-  /// Its focus node. Yours to dispose.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus as it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -246,7 +243,7 @@ class _RawThumbnailState extends State<RawThumbnail> {
     return found;
   }
 
-  /// Where it stands on the screen; null where nothing of it shows.
+  /// Where it is on the screen; null when none of it shows.
   Rect? get rect {
     final box = context.findRenderObject();
     if (box is! RenderBox || !box.attached || !box.hasSize) return null;
@@ -333,13 +330,13 @@ class _SmallPicture extends StatelessWidget {
   }
 }
 
-/// What a [RawImageViewerRoute]'s [RawImageViewerRoute.layoutBuilder] paints
-/// its bar, its buttons and its background from.
+/// What [RawImageViewerRoute.layoutBuilder] gets to draw the background and the
+/// buttons.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawImageViewerDetails {
-  /// The viewer's state; the route makes it.
+  /// Made by the viewer.
   const RawImageViewerDetails({
     required this.images,
     required this.index,
@@ -354,55 +351,54 @@ class RawImageViewerDetails {
     required this.close,
   });
 
-  /// The pictures.
+  /// The images.
   final List<RawViewerImage> images;
 
-  /// The one shown.
+  /// The image shown, from 0.
   final int index;
 
-  /// How far the viewer covers the page, from 0 to 1: for its background,
-  /// which lets the page through while a picture is pulled away.
+  /// How far the viewer covers the page, from 0 to 1, for the opacity of the
+  /// background.
   final Animation<double> presence;
 
-  /// Whether the bar and the buttons show: a finger's tap on the picture hides
-  /// them, and its double tap while it is zoomed, and they are gone while the
-  /// picture opens or is pulled away. Fade them.
+  /// Whether to show the buttons; fade them out when this is false. The user
+  /// hides and shows them with a tap.
   final bool showsControls;
 
-  /// Whether there is a mouse: a finger turns the pictures itself, a mouse
-  /// needs buttons for it.
+  /// Whether there is a mouse. A mouse needs buttons for the image before and
+  /// after, and a finger swipes.
   final bool hasMouse;
 
-  /// Turns to the picture before; null at the first.
+  /// Goes to the image before; null when there is none.
   final VoidCallback? previous;
 
-  /// Turns to the next picture; null at the last.
+  /// Goes to the image after; null when there is none.
   final VoidCallback? next;
 
-  /// Zooms in; null where it is as large as it gets.
+  /// Zooms in; null when it can't be larger.
   final VoidCallback? zoomIn;
 
-  /// Zooms out; null where the picture shows whole.
+  /// Zooms out; null when the whole image shows.
   final VoidCallback? zoomOut;
 
-  /// Turns to a picture: for a row of small ones.
+  /// Goes to an image, such as from a row of thumbnails.
   final ValueChanged<int> goTo;
 
-  /// Closes the viewer, through `Navigator.maybePop`.
+  /// Closes the viewer.
   final VoidCallback close;
 
-  /// The picture shown.
+  /// The image shown.
   RawViewerImage get image => images[index];
 
-  /// How many pictures there are.
+  /// The number of images.
   int get count => images.length;
 
-  /// `images[index]` small, cut to the box it is given: for a row of them.
+  /// The thumbnail of the image [index], cropped to the space it gets.
   Widget thumbnail(int index) => _SmallPicture(images[index]);
 }
 
-/// Lays out a viewer: the background, the [pictures], which fill the screen, and
-/// the bar and buttons over them.
+/// Lays out a viewer: the background, the [pictures], which fill the screen,
+/// and the buttons over them.
 ///
 /// {@category Overlays & routes}
 typedef RawImageViewerLayoutBuilder = Widget Function(
@@ -411,8 +407,8 @@ typedef RawImageViewerLayoutBuilder = Widget Function(
   Widget pictures,
 );
 
-/// Paints what stands in the middle while a picture loads; [progress] is null
-/// where nobody knows how much there is.
+/// Builds what shows while an image loads. [progress] goes from 0 to 1, or is
+/// null when it is unknown.
 ///
 /// {@category Overlays & routes}
 typedef RawImageLoadingBuilder = Widget Function(
@@ -420,8 +416,7 @@ typedef RawImageLoadingBuilder = Widget Function(
   double? progress,
 );
 
-/// Paints what stands in the place of a picture that did not load; [retry]
-/// tries again.
+/// Builds what shows when an image couldn't be loaded. [retry] loads it again.
 ///
 /// {@category Overlays & routes}
 typedef RawImageErrorBuilder = Widget Function(
@@ -434,25 +429,15 @@ const double _turnsPast = .42, _turnsAt = 350, _closesAt = 600;
 const double _doubleTapScale = 2.5, _stepScale = 1.6;
 const Duration _loadingAfter = Duration(milliseconds: 300);
 
-/// Shows pictures over the page, one at a time. Push it with
-/// `Navigator.push`; it pops with the index of the picture shown last.
+/// A viewer that shows images over the page, one at a time. Open it with
+/// `Navigator.push`, which returns the index of the image shown last.
 ///
-/// It opens out of the [RawThumbnail] of the picture and closes into that of
-/// the picture shown last; where none is on the page, and under Reduce Motion,
-/// it fades. A swipe turns the pictures, a pinch, a double tap or a mouse wheel
-/// zooms, a drag moves a zoomed picture and pulls one shown whole away, with
-/// the page coming through. The arrow keys turn too (the other way round in a
-/// right-to-left page), Home and End go to the first and the last, + and − zoom,
-/// 0 shows the whole picture, Escape closes, and so does Space unless a button
-/// has the focus. A click beside the picture closes it as well. A finger's tap
-/// hides the bar and the buttons, and so does its double tap as it zooms in.
+/// The user swipes to another image, zooms with two fingers, a double tap or
+/// the mouse wheel, and closes it with a swipe up or down, or Escape. The arrow
+/// keys work too.
 ///
-/// The picture shown is loaded, and the ones beside it once it stands, no
-/// others. As it closes the focus goes to the small picture of the one shown
-/// last, or where it was.
-///
-/// The design system lays it out ([layoutBuilder]) and says how much room the
-/// bar and the buttons take round a whole picture ([paddingOf]).
+/// [layoutBuilder] draws the background and the buttons, and [paddingOf] keeps
+/// space for them round the image.
 ///
 /// ```dart
 /// RawImageViewerRoute(
@@ -475,7 +460,7 @@ const Duration _loadingAfter = Duration(milliseconds: 300);
 /// {@category Recipes}
 /// {@category Overlays & routes}
 class RawImageViewerRoute extends PopupRoute<int> {
-  /// A viewer of [images], open at [initialIndex].
+  /// A viewer of [images] that starts at [initialIndex].
   RawImageViewerRoute({
     required this.images,
     this.initialIndex = 0,
@@ -506,55 +491,55 @@ class RawImageViewerRoute extends PopupRoute<int> {
          stiffness: 330,
        );
 
-  /// The pictures.
+  /// The images.
   final List<RawViewerImage> images;
 
-  /// The picture it opens at.
+  /// The image shown first.
   final int initialIndex;
 
-  /// Lays it out.
+  /// Builds the background and the buttons.
   final RawImageViewerLayoutBuilder layoutBuilder;
 
-  /// Paints the wait for a picture that takes a while; null: nothing.
+  /// Builds what shows while an image loads; null for nothing.
   final RawImageLoadingBuilder? loadingBuilder;
 
-  /// Paints the place of a picture that did not load; null: the words alone.
+  /// Builds what shows when an image couldn't be loaded; null shows
+  /// [RawWidgetsLocalizations.imageErrorLabel].
   final RawImageErrorBuilder? errorBuilder;
 
-  /// The room round a whole picture, for the bar and the buttons, at a screen
-  /// of this size; null: none.
+  /// The space to keep free round a whole image, for the buttons; null for
+  /// none.
   final EdgeInsets Function(BuildContext context, Size size)? paddingOf;
 
-  /// Called with the picture turned to.
+  /// Called when another image shows.
   final ValueChanged<int>? onIndexChanged;
 
-  /// How it opens, and how a picture let go settles; the other motions are this
-  /// one where they are null.
+  /// How the viewer opens, and how an image moves back when the user releases
+  /// it.
   final RawMotion motion;
 
-  /// How it closes, back into the small picture.
+  /// How the viewer closes; null uses [motion].
   final RawMotion? closeMotion;
 
-  /// How the pictures turn, after a swipe with the finger's speed.
+  /// How it goes from one image to the next; null uses [motion].
   final RawMotion? turnMotion;
 
-  /// How a double tap and the zoom buttons zoom. A [RawMotion.timed] runs on its
-  /// own curve.
+  /// How an image zooms after a double tap or a button; null uses [motion].
   final RawMotion? zoomMotion;
 
-  /// The room between two pictures.
+  /// The space between two images.
   final double spacing;
 
-  /// How large a double tap makes a picture, against the whole one; null: until
-  /// it fills the screen (one that nearly does already grows to 2.5).
+  /// How much a double tap zooms in, compared with the whole image; null fills
+  /// the screen.
   final double? doubleTapScale;
 
-  /// How much smaller a picture pulled away gets by the end of the screen, from
-  /// 0 to 1.
+  /// How much smaller an image gets while the user drags it away to close the
+  /// viewer, from 0 to 1.
   final double pullShrink;
 
-  /// How far a pull closes it, as a part of the screen's height. A fast one
-  /// closes it sooner.
+  /// How far the user must drag an image to close the viewer, as a share of the
+  /// height of the screen. A fast drag closes it sooner.
   final double closesPast;
 
   final RouteSpring _spring;
@@ -574,7 +559,7 @@ class RawImageViewerRoute extends PopupRoute<int> {
   TraversalEdgeBehavior get traversalEdgeBehavior =>
       TraversalEdgeBehavior.closedLoop;
 
-  /// Nominal: [motion] decides how long it takes.
+  /// Not the real time, which depends on [motion].
   @override
   Duration get transitionDuration => const Duration(milliseconds: 300);
 
@@ -631,14 +616,14 @@ class _Picture extends ChangeNotifier {
   Object? error;
   double? progress;
 
-  /// Whether it has been loading for long enough to say so.
+  /// Whether it has loaded for so long that this should show.
   bool waits = false;
 
   bool get isLoaded => _largeInfo != null || image.builder != null;
 
   ImageInfo? get info => _largeInfo ?? _smallInfo;
 
-  /// How large it is; null: not known yet.
+  /// The size of the image; null until it is known.
   Size? get size {
     if (image.size case final size?) return size;
     final info = this.info;

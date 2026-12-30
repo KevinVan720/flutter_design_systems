@@ -1,6 +1,5 @@
-/// Tests a design system runs on its round ends: a corner scale's
-/// `fullMaxRadius` holds every control that is round by its scale's full step,
-/// and leaves what is round by nature as it is.
+/// A test for `fullMaxRadius` of a design system's corner scale: it must limit
+/// every control with full corners, and leave shapes that are always round.
 ///
 /// ```dart
 /// testRoundEnds(
@@ -21,25 +20,18 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'src/internal/drawn_corners.dart';
 
-/// Tests that ui_core's `RawCornerScale.fullMaxRadius` is the most a round end
-/// reaches in the design system.
+/// Tests that no round corner in a design system is larger than ui_core's
+/// `RawCornerScale.fullMaxRadius`.
 ///
-/// [app] makes its app with a home, its theme's corner scale with this
-/// `fullMaxRadius`; null leaves the scale as it is.
+/// [app] puts a page in the design system's app, with this `fullMaxRadius` in
+/// its theme; null doesn't change the theme.
 ///
-/// [ends] are the controls that are a pill or a circle because their corners
-/// take the full step, in the theme or in a style: buttons, chips, tags,
-/// badges, fields. Each is round with null, and has no corner over 6 with 6
-/// and none at all with 0.
+/// [ends] builds the controls that are round because their corners are full,
+/// such as buttons, chips and tags. [always] builds those that must stay round,
+/// such as a radio button, a switch or an avatar.
 ///
-/// [always] are the parts whose round shape says what they are: a radio button,
-/// a switch, a slider, a progress bar, a person's picture. They draw the same
-/// corners whatever the scale says.
-///
-/// What each draws is read, not how it looks: a shape, its border and what it
-/// cuts its content to, all but what is less than 7 wide or high. Of [ends],
-/// what is less than half as high as the whole control is left out too: a light
-/// that lies on it, a sign in it.
+/// It doesn't look at shapes less than 7 pixels wide or high, nor in [ends] at
+/// those less than half as high as the control.
 void testRoundEnds({
   required Widget Function(double? fullMaxRadius, Widget home) app,
   required Map<String, Widget Function()> ends,

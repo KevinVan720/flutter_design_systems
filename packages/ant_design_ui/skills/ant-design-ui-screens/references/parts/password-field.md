@@ -14,23 +14,23 @@ A password field hides what is typed into it, and shows it when asked.
 `AntPassword(…)`
 
 - `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Its name, over it.
 - `String? hintText`: What stands in it while it is empty.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
-- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
-- `Widget? prefix`: What stands before the text: an icon.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `Widget? prefix`: What is before the text, such as an icon.
 - `ValueChanged<String>? onChanged`: Called with the text at each change.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
-- `TextInputAction? textInputAction`: The keyboard's action key.
+- `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What a password manager can fill in; take `AutofillHints.newPassword` where an account is made.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `bool required = false`: Whether it has to be filled in.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool required = false`: Whether it must be filled in.
 - `bool hideOnBlur = true`: Whether the letters are dots again when the field loses the focus.
-- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
-- `AntFieldVariant? variant`: How its box looks; as its form says when null.
+- `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
+- `AntFieldVariant? variant`: How the field looks; when null, as in its form.
 
 ## Its pieces
 

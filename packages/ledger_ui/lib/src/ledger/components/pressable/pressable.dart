@@ -11,42 +11,22 @@ import '../../parts/field_frame.dart';
 import '../../parts/pointer_wash.dart';
 import '../../theme.dart';
 
-/// What a [LedgerPressable] is to assistive technology.
+/// What a [LedgerPressable] is for a screen reader.
 enum LedgerPressRole {
-  /// A button: it actions.
+  /// A button.
   button,
 
-  /// A link: it goes somewhere.
+  /// A link, which opens something.
   link,
 }
 
-/// The one press machine every Ledger control rides, on ui_core's
-/// [RawButton]: the tap, the pointer's click cursor, keyboard focus
-/// with Enter and Space, and the semantics of the control it makes (a
-/// button or a link, enabled or not, selected, checked or toggled). Ledger
-/// says each state in its rules and its text colour, never in light or depth: a
-/// press leaves the surface where it is and deepens its marks a shade toward
-/// the text colour, like a stamp pressed harder, and the bare paper of its box (its
-/// corners [borderRadius]) takes the same text colour under them, so a surface drawn
-/// in the text colour itself still shows it ([LedgerImpression]); keyboard
-/// focus rules the accountant's double rule in the text colour under the surface
-/// ([LedgerFocusRing]), only while the keyboard moved focus; under a mouse
-/// pointer the surface takes a lighter impression than a press's (two thirds
-/// as deep, about Material's hover layer), and a press goes its own depth
-/// past it; a hover or a press colours a row's dot leader in
-/// ([LedgerPressStates] carries them to the surface). An option that writes
-/// focus in its own words ([rulesFocus] false) takes the pointer's impression
-/// under the keys too. Each change moves in Ledger's one motion ([LedgerEase],
-/// [LedgerSurface]): the impression fades in and out, the rule is drawn in as
-/// a pen draws it, and a change mid-way turns from where it is. Plumbing of
-/// the components; a page places one only to make a row or card it
-/// composed by hand one tap target.
+/// Makes a widget of your own a button that behaves like Ledger's: with a
+/// mouse, a finger, the keyboard and a screen reader.
 ///
-/// A null [onTap] makes it inert: the child is drawn as it is, the node is
-/// announced as disabled, and nothing answers a tap or a key. [semanticLabel] is the
-/// spoken name and replaces what the child says when [excludeChild] is true.
+/// Ledger's own components have it already. Give it a [semanticLabel] when
+/// [child] doesn't say what it does.
 class LedgerPressable extends StatelessWidget {
-  /// A control of [child] that calls [onTap].
+  /// A button that shows [child].
   const LedgerPressable({
     required this.onTap,
     required this.child,
@@ -72,72 +52,65 @@ class LedgerPressable extends StatelessWidget {
     super.key,
   }) : assert(pressedOpacity >= 0 && pressedOpacity <= 1);
 
-  /// What a press does; null makes the control inert.
+  /// Called when pressed; null disables it.
   final VoidCallback? onTap;
 
-  /// What a long press does, when anything.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The control's surface.
+  /// What it shows.
   final Widget child;
 
-  /// The spoken name; null leaves the child's own semantics.
+  /// The name for a screen reader; null reads what [child] says.
   final String? semanticLabel;
 
-  /// The spoken value after the name (the month a switch shows).
+  /// The value a screen reader reads after the name.
   final String? value;
 
-  /// The spoken hint after the value (what a press does, when the name
-  /// does not say it).
+  /// What a screen reader adds about what a press does.
   final String? hint;
 
-  /// What the control is to assistive technology.
+  /// What it is for a screen reader.
   final LedgerPressRole role;
 
-  /// Set for one option of a set (a tab, a chip): chosen or not.
+  /// Whether it is selected; null when it can't be.
   final bool? selected;
 
-  /// Set for an on/off control (a switch, a heart): on or off.
+  /// Whether a switch is on; null when it isn't one.
   final bool? toggled;
 
-  /// Set for a checkbox or a radio: ticked or not.
+  /// Whether a checkbox or a radio button is checked; null when it isn't one.
   final bool? checked;
 
-  /// A checkbox partly ticked.
+  /// Whether a checkbox is partly checked.
   final bool mixed;
 
-  /// One of a set where only one is chosen: a radio.
+  /// Whether it is one of a group of which only one can be chosen.
   final bool inMutuallyExclusiveGroup;
 
-  /// Set for a disclosure (a select's menu): open or not.
+  /// Whether what it opens is open; null when it opens nothing.
   final bool? expanded;
 
-  /// What it holds is wrong: the node says so.
+  /// Whether its value is wrong.
   final bool isError;
 
-  /// The surface's corners: the focus rule keeps to the straight run of its
-  /// foot, and a press's overlay of the paper takes them.
+  /// The corners of [child], for what shows a press and the focus.
   final BorderRadiusGeometry borderRadius;
 
-  /// How far inside the child's box the surface stands.
+  /// How far inside [child] its background is.
   final EdgeInsetsGeometry ringInsets;
 
-  /// Whether keyboard focus rules the double rule under the surface. False
-  /// where the surface writes focus in its own text instead (an option in an
-  /// open list doubles the rule under its text, on its own row, where a
-  /// rule across the list would read as a break between options); such a
-  /// surface reads focus from [LedgerPressStates].
+  /// Whether the focus is shown as two lines below it. If false, show it
+  /// yourself by [LedgerPressStates].
   final bool rulesFocus;
 
-  /// Whether the child's own semantics are replaced by [semanticLabel].
+  /// Whether a screen reader reads only the [semanticLabel] and not [child].
   final bool excludeChild;
 
-  /// The surface's opacity while a finger is down; 1, the default, deepens its
-  /// text colour instead ([LedgerImpression]).
+  /// The opacity while it is pressed; at 1 its colours get darker instead.
   final double pressedOpacity;
 
-  /// The caller's focus node, which the caller disposes; null keeps one of
-  /// the pressable's own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
@@ -322,14 +295,9 @@ Widget _dress(
   );
 }
 
-/// A radio in a [LedgerPressable]'s dress: Flutter's RawRadio, of the
-/// RadioGroup above it or of [registry], which takes the tap, the focus and
-/// the keys and says it is checked and one of a group; Ledger draws the
-/// press, the focus and the states over [child] as a pressable does. [semanticLabel]
-/// names it in place of what [child] says. Plumbing of Ledger's radios, in
-/// the parts library for a control built from Ledger's parts.
+/// Makes a widget of your own a radio button that behaves like Ledger's.
 class LedgerRadioPress<T> extends StatefulWidget {
-  /// A radio for [value] over [child].
+  /// A radio button for [value] that shows [child].
   const LedgerRadioPress({
     required this.value,
     required this.enabled,
@@ -346,25 +314,25 @@ class LedgerRadioPress<T> extends StatefulWidget {
     super.key,
   });
 
-  /// What choosing it sets.
+  /// The value it stands for.
   final T value;
 
-  /// What it holds is wrong: the node says so, as [LedgerPressable.isError].
+  /// Whether the choice is wrong.
   final bool isError;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// What it draws.
+  /// What it shows.
   final Widget child;
 
-  /// Its group; null: the RadioGroup above it.
+  /// The group it belongs to; null takes the [RadioGroup] above it.
   final RadioGroupRegistry<T>? registry;
 
-  /// Whether a press on the chosen one clears the choice.
+  /// Whether pressing the chosen one clears the choice.
   final bool toggleable;
 
-  /// Its spoken name, in place of what [child] says.
+  /// The name for a screen reader; null reads what [child] says.
   final String? semanticLabel;
 
   /// As [LedgerPressable.borderRadius].
@@ -373,11 +341,11 @@ class LedgerRadioPress<T> extends StatefulWidget {
   /// As [LedgerPressable.ringInsets].
   final EdgeInsetsGeometry ringInsets;
 
-  /// Whether its box takes the impression of a press and of a pointer; false:
-  /// [child] shows both on a face of its own ([LedgerPressStates]).
+  /// Whether a press and a mouse are shown on it. If false, show them yourself
+  /// by [LedgerPressStates].
   final bool impressed;
 
-  /// Its focus; never disposed when given.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
@@ -495,27 +463,24 @@ class _LedgerRadioPressState<T> extends State<LedgerRadioPress<T>> {
   }
 }
 
-/// The states of the nearest [LedgerPressable] above (hovered, pressed,
-/// focused, selected), for a surface that answers them in its own text colour: a
-/// row's dot leader colours in, a frameless button's text takes the underline.
-/// Plumbing of the controls; pages never place one.
+/// The states of the [LedgerPressable] around a widget, such as pressed.
 class LedgerPressStates extends InheritedWidget {
-  /// [states] for the surfaces under [child].
+  /// Gives [states] to [child].
   const LedgerPressStates({
     required this.states,
     required super.child,
     super.key,
   });
 
-  /// What the pressable is now.
+  /// The states.
   final Set<WidgetState> states;
 
-  /// The states of the pressable above [context]; empty under none.
+  /// The states at [context]; none without a [LedgerPressable].
   static Set<WidgetState> of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LedgerPressStates>()?.states ??
       const {};
 
-  /// Whether the pressable above [context] is hovered or pressed.
+  /// Whether it is pressed or a mouse is over it.
   static bool isHot(BuildContext context) {
     final states = of(context);
     return states.contains(WidgetState.hovered) ||
@@ -533,19 +498,9 @@ class LedgerPressStates extends InheritedWidget {
   }
 }
 
-/// The focus mark a Ledger control wears: the accountant's double rule,
-/// two lines of [LedgerChromeMetrics.focusRing] in [color],
-/// [LedgerChromeMetrics.focusGap] apart and twice that under the surface
-/// standing [insets] inside [child]'s box, clear of the surface's drop. It is
-/// centred under the surface and as long as the surface less the larger of the
-/// corners of its foot ([borderRadius]), never shorter than three quarters
-/// of the surface. It is drawn in
-/// from the reading start as a pen draws it, in [LedgerMotion.base], and
-/// drawn back out when focus leaves. Painted over the child, it takes no
-/// space and no taps.
-/// Plumbing of the controls; pages never place one.
+/// The two lines below what has the focus.
 class LedgerFocusRing extends StatelessWidget {
-  /// The double rule under [child].
+  /// Two lines below [child].
   const LedgerFocusRing({
     required this.borderRadius,
     required this.color,
@@ -555,19 +510,19 @@ class LedgerFocusRing extends StatelessWidget {
     super.key,
   });
 
-  /// The corners of the surface it rules under.
+  /// The corners of [child].
   final BorderRadiusGeometry borderRadius;
 
-  /// The rule's colour.
+  /// The colour of the lines.
   final Color color;
 
-  /// How far the surface stands inside the child's box.
+  /// How far inside [child] its background is.
   final EdgeInsetsGeometry insets;
 
-  /// The control the rule stands under.
+  /// What has the focus.
   final Widget child;
 
-  /// Whether the rule is drawn: the control keeps one tree either way.
+  /// Whether the lines are shown.
   final bool shown;
 
   @override
@@ -619,8 +574,7 @@ class LedgerFocusRing extends StatelessWidget {
   }
 }
 
-/// Two rules of [LedgerChromeMetrics.focusRing], centred under a surface of
-/// corner [radius], [drawn] of the way along from the reading start.
+/// Paints the two lines.
 class _DoubleRule extends CustomPainter {
   const _DoubleRule(this.color, this.radius, this.drawn, {required this.rtl});
 

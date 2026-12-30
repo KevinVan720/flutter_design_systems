@@ -17,7 +17,7 @@ A split button joins an action with a menu of its variants.
 - `required VoidCallback? onPressed`: Called when the primary half is pressed; null disables it.
 - `required List<RawSplitAction> actions`: Secondary menu actions opened by the chevron half.
 - `String? menuLabel`: Semantic label for the menu button.
-- `String? semanticLabel`: What a screen reader says for the primary half: `label`'s words when null.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `MenuController? controller`: Optional controller for opening/closing the menu programmatically.
 
 ## Choose how to save

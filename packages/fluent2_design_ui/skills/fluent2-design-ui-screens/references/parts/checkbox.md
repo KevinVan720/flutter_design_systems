@@ -16,11 +16,11 @@ A checkbox answers one question with yes or no.
 - `required bool? value`: Whether a receipt is requested.
 - `required ValueChanged<bool>? onChanged`: Updates the request when the checkbox changes.
 - `Widget? label`: Names the choice.
-- `String? semanticLabel`: What a screen reader says; null says `label`.
-- `Fluent2CheckboxShape shape = Fluent2CheckboxShape.square`: Fluent's `shape`: square or circular.
-- `Fluent2CheckboxSize size = Fluent2CheckboxSize.medium`: Fluent's `size`: medium or large.
-- `Fluent2LabelPosition labelPosition = Fluent2LabelPosition.after`: `Fluent2LabelPosition.before` or `Fluent2LabelPosition.after` (Fluent's checkbox has no other; above and below are refused).
-- `bool invalid = false`: Whether its value is wrong: the box's stroke turns red (`paletteRedBorder2`), as an invalid input's does, and it says it is invalid.
+- `String? semanticLabel`: The name for a screen reader; `label` when null.
+- `Fluent2CheckboxShape shape = Fluent2CheckboxShape.square`: The shape.
+- `Fluent2CheckboxSize size = Fluent2CheckboxSize.medium`: The size of the box.
+- `Fluent2LabelPosition labelPosition = Fluent2LabelPosition.after`: Whether the label is `Fluent2LabelPosition.before` or `Fluent2LabelPosition.after` the box; the others aren't allowed.
+- `bool invalid = false`: Whether it has a red border for an error.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

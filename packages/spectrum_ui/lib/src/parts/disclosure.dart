@@ -14,21 +14,24 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'row_layout.dart';
 
-/// How much room the rows of a [SpectrumDisclosure] have.
+/// The height of the titles of a [SpectrumDisclosure].
 ///
 /// {@category Containers}
 enum SpectrumDisclosureDensity {
-  /// Close together.
+  /// Low titles.
   compact,
 
-  /// As usual.
+  /// The default height.
   regular,
 
-  /// Far apart.
+  /// High titles.
   spacious,
 }
 
-/// A title that opens and closes what is under it.
+/// A title that shows or hides its content when pressed.
+///
+/// Put several into a [SpectrumAccordion], which sets their [size], [density]
+/// and [quiet].
 ///
 /// ```dart
 /// SpectrumDisclosure(
@@ -37,12 +40,9 @@ enum SpectrumDisclosureDensity {
 /// )
 /// ```
 ///
-/// Put several in a [SpectrumAccordion]: it gives them its size, its density
-/// and the lines between them.
-///
 /// {@category Containers}
 class SpectrumDisclosure extends StatelessWidget {
-  /// A [title] that opens [child].
+  /// A disclosure with [title].
   const SpectrumDisclosure({
     super.key,
     required this.title,
@@ -61,48 +61,49 @@ class SpectrumDisclosure extends StatelessWidget {
     this.style,
   });
 
-  /// Its title.
+  /// The title.
   final Widget title;
 
-  /// What it opens.
+  /// The content.
   final Widget child;
 
-  /// What stands at the title's end with a press of its own: a button.
+  /// A button at the end of the title, which has its own press.
   final Widget? trailing;
 
-  /// What a [SpectrumAccordion] calls it.
+  /// The value it stands for in the [SpectrumAccordion.expanded] of its group.
   final Object? value;
 
-  /// Whether it is open; its own state when null.
+  /// Whether it is open; when null, it keeps this itself.
   final bool? expanded;
 
-  /// Whether it is open at first, where [expanded] is null.
+  /// Whether it is open at first, when [expanded] is null.
   final bool initiallyExpanded;
 
-  /// Called with whether it is to be open.
+  /// Called with the new value when the title is pressed.
   final ValueChanged<bool>? onExpansionChanged;
 
   /// Whether it can be opened and closed.
   final bool enabled;
 
-  /// How large the title is; the accordion's size when null, and medium outside
+  /// The size of the title; when null, that of its accordion, or medium without
   /// one.
   final SpectrumSize? size;
 
-  /// How much room the title has; the accordion's when null.
+  /// The height of the title; when null, that of its accordion.
   final SpectrumDisclosureDensity? density;
 
-  /// Whether it has no lines; the accordion's when null.
+  /// Whether it has no lines above and below; when null, as in its accordion.
   final bool? quiet;
 
-  /// The title's level among the page's headings.
+  /// The level of the title as a heading for a screen reader, from 1 to 6.
   final int? headingLevel;
 
-  /// Whether [child] keeps its state while it is closed.
+  /// Whether [child] keeps its state while it is hidden.
   final bool maintainState;
 
-  /// Its look over [SpectrumThemeData.disclosureStyle]: the title's ground,
-  /// words and padding.
+  /// The style of the title, over [SpectrumThemeData.disclosureStyle].
+  ///
+  /// Doesn't use `side`, `shadows` and `iconSize`.
   final SpectrumStyle? style;
 
   @override
@@ -326,10 +327,10 @@ class SpectrumDisclosure extends StatelessWidget {
   }
 }
 
-/// Several [SpectrumDisclosure]s under one another.
+/// Several [SpectrumDisclosure]s below each other.
 ///
-/// Each needs a [SpectrumDisclosure.value], by which [expanded] names the open
-/// ones.
+/// Give each of them a [SpectrumDisclosure.value]; [expanded] has the values of
+/// the open ones.
 ///
 /// ```dart
 /// SpectrumAccordion<String>(
@@ -351,7 +352,7 @@ class SpectrumDisclosure extends StatelessWidget {
 ///
 /// {@category Containers}
 class SpectrumAccordion<T> extends StatelessWidget {
-  /// The disclosures [children].
+  /// An accordion with [children].
   const SpectrumAccordion({
     super.key,
     required this.children,
@@ -368,25 +369,25 @@ class SpectrumAccordion<T> extends StatelessWidget {
   /// The disclosures.
   final List<Widget> children;
 
-  /// The open ones; its own state when null.
+  /// The values of the open ones; when null, it keeps them itself.
   final Set<T>? expanded;
 
-  /// The ones open at first, where [expanded] is null.
+  /// The values of those that are open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Called with the ones that are to be open.
+  /// Called with the values that should be open when a title is pressed.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several can be open at once.
+  /// Whether several can be open.
   final bool multiple;
 
   /// Whether the last open one can be closed.
   final bool collapsible;
 
-  /// How large the titles are.
+  /// The size of the titles.
   final SpectrumSize size;
 
-  /// How much room the titles have.
+  /// The height of the titles.
   final SpectrumDisclosureDensity density;
 
   /// Whether there are no lines between them.

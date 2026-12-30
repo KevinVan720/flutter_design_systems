@@ -13,11 +13,9 @@ import 'common.dart';
 import 'link.dart' show nothingLinkFace;
 import 'page.dart';
 
-/// The bar at the top of a page: its name, a way back and the page's actions.
-///
-/// It lies on the page without a face of its own. On a page that was opened
-/// from another it brings a button back. For a page with a large title that
-/// shrinks into the bar take a [NothingSliverAppBar].
+/// The bar at the top of a page, with a title and buttons. On a page that was
+/// opened from another one it has a back button. For a large title that gets
+/// smaller when the page scrolls, use a [NothingSliverAppBar].
 ///
 /// ```dart
 /// NothingAppBar(
@@ -45,25 +43,24 @@ class NothingAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title.
   final Widget? title;
 
-  /// What stands before it, in place of the button back.
+  /// What is before the title, in place of the back button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button where one can go back.
   final bool automaticallyImplyLeading;
 
-  /// How far its name and its buttons stand apart at most: as wide as what the
-  /// page holds, in the middle of the bar. [double.infinity] puts them at the
-  /// bar's ends.
+  /// The largest distance between the title and the buttons: give it the width
+  /// of the page's content. [double.infinity] puts them at the ends of the bar.
   final double maxWidth;
 
-  /// Its look over [NothingThemeData.appBarStyle]: the face, none unless it is
-  /// given, the title's words and the padding.
+  /// Its style, over [NothingThemeData.appBarStyle]: the background, which is
+  /// none by default, the title's text and the space around it.
   final NothingStyle? style;
 
   @override
@@ -158,22 +155,22 @@ class NothingAppBar extends StatelessWidget {
   }
 }
 
-/// One step of a [NothingBreadcrumb].
+/// A step of a [NothingBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class NothingCrumb {
-  /// A step that reads [label].
+  /// A step called [label].
   const NothingCrumb({required this.label, this.onPressed});
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// Goes there; null for the page that is open.
+  /// Called when pressed; null for the current page.
   final VoidCallback? onPressed;
 }
 
-/// The way from an app's first page to the one that is open.
+/// Where a page is in an app, as links to the pages above it.
 ///
 /// ```dart
 /// NothingBreadcrumb(
@@ -186,7 +183,7 @@ class NothingCrumb {
 ///
 /// {@category Navigation}
 class NothingBreadcrumb extends StatelessWidget {
-  /// The way along [crumbs]; the last is the page that is open.
+  /// The steps of [crumbs].
   const NothingBreadcrumb({
     super.key,
     required this.crumbs,
@@ -194,14 +191,14 @@ class NothingBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The steps, the first page first.
+  /// The steps, the current page last.
   final List<NothingCrumb> crumbs;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.linkStyle]: the words and the
-  /// padding.
+  /// Its style, over [NothingThemeData.linkStyle]: the text, the space around
+  /// it and the mouse cursor.
   final NothingStyle? style;
 
   @override
@@ -309,8 +306,7 @@ class NothingBreadcrumb extends StatelessWidget {
   }
 }
 
-/// How high a page's bar is: 72 on a desktop, on a phone 56, and 48 where it has
-/// a way [back]. Not exported.
+/// The height of a page's bar, with a [back] button or without one.
 double nothingBarHeight(NothingPart part, {required bool back}) =>
     part.isCompact
     ? 72
@@ -318,13 +314,12 @@ double nothingBarHeight(NothingPart part, {required bool back}) =>
     ? 48
     : 56;
 
-/// How far a page's name stands from the button back in front of it. The arrow
-/// grows with large text and the button does not, so the name makes room. Not
-/// exported.
+/// The space between the back button and the title, which gets smaller when the
+/// arrow grows with the text size.
 double nothingBackGap(BuildContext context, double usual) =>
     usual + math.max(0, MediaQuery.textScalerOf(context).scale(24) - 24) / 2;
 
-/// The name of a page in its bar: the large one, small. Not exported.
+/// The style of the title in a page's bar.
 TextStyle nothingBarTitle(NothingPart part) {
   final large = part.type.display;
   return NothingTextTheme.sized(
@@ -333,8 +328,7 @@ TextStyle nothingBarTitle(NothingPart part) {
   );
 }
 
-/// The button back on a page that can be left; null on one that can't. Not
-/// exported.
+/// The back button of a page, or null if there is no page before it.
 Widget? nothingBack(BuildContext context) =>
     ModalRoute.canPopOf(context) ?? false
     ? NothingIconButton.plain(

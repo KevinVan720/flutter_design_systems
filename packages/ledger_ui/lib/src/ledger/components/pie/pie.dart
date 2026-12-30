@@ -1,5 +1,4 @@
-/// Shares of a whole and a line's short history, in Ledger's hand: a ruled
-/// ring of shares and a sparkline.
+/// A ring of shares and a small line chart.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,33 +15,28 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// One share of a [LedgerPieChart]: its [label] and its [value].
+/// A share of a [LedgerPieChart].
 @immutable
 class LedgerShare {
-  /// A share worded [label] of [value].
+  /// A share called [label].
   const LedgerShare(this.label, this.value) : assert(value >= 0);
 
-  /// Its text.
+  /// Its name.
   final String label;
 
-  /// Its amount.
+  /// Its value.
   final double value;
 }
 
-/// Shares of a whole (October's spending by category): a ring cut into its
-/// shares, each in one of Ledger's colours (the text colour, the green, the vermilion,
-/// the secondary text colour, the light rule), parted by a hair of the paper, the
-/// whole in the serif in its middle; beside or under it a key, each share's
-/// swatch, its text, its amount in the mono and its part of the whole.
-/// Five shares at most; fold the rest into one ("Other"). A screen reader
-/// hears the whole and each share with its part. The figures and parts are
-/// in the reader's digits; the word under the whole is [totalLabel].
+/// The shares of a whole, as a ring with a legend.
+///
+/// It takes five [shares] at most: add up the rest as "Other".
 ///
 /// ```dart
 /// LedgerPieChart(label: Text('October by category'), format: (v) => LedgerFormat.money(context, v), shares: const [LedgerShare('Rent', 1150), LedgerShare('Groceries', 486)])
 /// ```
 class LedgerPieChart extends StatelessWidget {
-  /// A ring of [shares].
+  /// A chart of [shares].
   const LedgerPieChart({
     required this.label,
     required this.shares,
@@ -57,35 +51,30 @@ class LedgerPieChart extends StatelessWidget {
   /// What the whole is.
   final Widget label;
 
-  /// The shares, largest first.
+  /// The shares, the largest first.
   final List<LedgerShare> shares;
 
-  /// How an amount prints; null: the plain number in the reader's digits
-  /// ("1,150"). Money is the caller's: `format: (v) => LedgerFormat.money(context, v)`.
+  /// Writes a value, such as an amount; null writes only the number.
   final String Function(double value)? format;
 
-  /// The word under the whole, in the small capitals; null: Total in
-  /// English, and in another language none (the whole stands alone; pass
-  /// the app's word, 'الإجمالي', 'Gesamt').
+  /// The text below the sum in the middle; null says "Total" in English, and
+  /// nothing in another language.
   final Widget? totalLabel;
 
   String _print(BuildContext context, double v) =>
       format?.call(v) ?? RawWidgetsLocalizations.of(context).formatDecimal(v);
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of that table, such as "Category"; null
+  /// shows none.
   final String? labelHeader;
 
   @override
@@ -177,7 +166,6 @@ class LedgerPieChart extends StatelessWidget {
                 pie: pie,
                 inks: inks,
                 ink: t.textPrimary,
-                paper: t.background,
                 lit: at,
                 focused: focused,
               ),
@@ -326,16 +314,12 @@ class LedgerPieChart extends StatelessWidget {
   static const double _beside = 480;
 }
 
-/// The ring as ui_core lays it out: each share an arc in its ink from twelve
-/// o'clock, a hair of the paper between shares; the [lit] share's arc
-/// wider, out past the ring; while the keys' focus shows, Ledger's double
-/// rule in ink along its edge.
+/// Paints the ring.
 class _Ring extends CustomPainter {
   _Ring({
     required this.pie,
     required this.inks,
     required this.ink,
-    required this.paper,
     required this.lit,
     required this.focused,
   });
@@ -343,7 +327,6 @@ class _Ring extends CustomPainter {
   final RawPieChartDetails pie;
   final List<Color> inks;
   final Color ink;
-  final Color paper;
   final int? lit;
   final bool focused;
 
@@ -355,6 +338,14 @@ class _Ring extends CustomPainter {
     final inner = pie.holeRadius;
     final band = outer - inner;
     final rect = Rect.fromCircle(center: c, radius: inner + band / 2);
+    // A hair between shares, open to what the ring stands on.
+    canvas.save();
+    if (pie.slices.where((s) => s.sweepAngle != 0).length > 1) {
+      clipOut(canvas, (Offset.zero & size).inflate(_room), [
+        for (final s in pie.slices)
+          if (s.sweepAngle != 0) _hair(c, s.startAngle, inner, outer),
+      ]);
+    }
     for (final (i, s) in pie.slices.indexed) {
       if (s.sweepAngle == 0) continue;
       final picked = i == lit;
@@ -371,21 +362,7 @@ class _Ring extends CustomPainter {
           ..strokeWidth = picked ? band + _grow : band,
       );
     }
-    // A hair of the paper between shares.
-    final drawn = pie.slices.where((s) => s.sweepAngle != 0).length;
-    if (drawn > 1) {
-      for (final s in pie.slices) {
-        if (s.sweepAngle == 0) continue;
-        final p = Offset(math.cos(s.startAngle), math.sin(s.startAngle));
-        canvas.drawLine(
-          c + p * (inner - 1),
-          c + p * (outer + _grow + 1),
-          Paint()
-            ..color = paper
-            ..strokeWidth = 2,
-        );
-      }
-    }
+    canvas.restore();
     if (focused && lit != null && lit! < pie.slices.length) {
       final s = pie.slices[lit!];
       final rule = Paint()
@@ -404,6 +381,15 @@ class _Ring extends CustomPainter {
     }
   }
 
+  // The hair at [angle], 2 px wide from the hole to past the picked arc.
+  static Path _hair(Offset c, double angle, double inner, double outer) {
+    final out = Offset(math.cos(angle), math.sin(angle));
+    final side = Offset(-out.dy, out.dx);
+    final from = c + out * (inner - 1), to = c + out * (outer + _grow + 1);
+    return Path()
+      ..addPolygon([from + side, to + side, to - side, from - side], true);
+  }
+
   static const double _thick = 18;
 
   // How far the picked share's arc stands out past the ring.
@@ -417,15 +403,11 @@ class _Ring extends CustomPainter {
       old.pie != pie ||
       !listEquals(old.inks, inks) ||
       old.ink != ink ||
-      old.paper != paper ||
       old.lit != lit ||
       old.focused != focused;
 }
 
-/// A figure's short history (a balance's last 30 days) as one fine line in
-/// the text colour, its last point a dot, set beside a figure or in a row; with
-/// [baseline] a dotted rule where the figure started. It says its [label]
-/// and its first and last values to a screen reader.
+/// A small line chart without an axis, for a row or beside an amount.
 ///
 /// ```dart
 /// LedgerSparkline(label: 'Balance, 30 days', values: const [4.2, 4.6, 4.1, 5.0, 6.2])
@@ -444,13 +426,13 @@ class LedgerSparkline extends StatelessWidget {
   }) : assert(width > 0),
        assert(height > 0);
 
-  /// What the line follows.
+  /// What it shows, as the name for a screen reader.
   final String label;
 
-  /// The values, oldest first.
+  /// The values, the oldest first; at least two.
   final List<double> values;
 
-  /// Whether a dotted rule marks the first value.
+  /// Whether there is a dotted line at the first value.
   final bool baseline;
 
   /// Its width.
@@ -459,14 +441,13 @@ class LedgerSparkline extends StatelessWidget {
   /// Its height.
   final double height;
 
-  /// How a value prints to a screen reader; null: as a number.
+  /// Writes a value for a screen reader; null writes the number with two
+  /// decimals.
   final String Function(double value)? format;
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
   @override

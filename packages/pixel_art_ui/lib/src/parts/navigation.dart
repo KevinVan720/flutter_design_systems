@@ -24,16 +24,13 @@ import 'route_theme.dart';
 import 'select.dart';
 import 'text_field.dart';
 
-/// An app bar's band: as tall as a bar with keys, so a root page's bar and a
-/// pushed page's are one height. A side column's name stands in one as tall.
+/// The height of the row in an app bar, the same with and without a back
+/// button.
 double _barBand(BuildContext context, PixelThemeData theme) =>
     PixelGrid.of(context).art(pixelKeyFace(context, theme) + theme.relief.band);
 
-/// How far a bar's title stands up off its row's middle, in art pixels, so
-/// its capitals' middle is level with its keys' glyphs: a key centres its
-/// face over its front band, a glyph is drawn on its 12-pixel box's sixth
-/// row, and a face's capitals stand below its line's middle. Without the
-/// lift a back key's arrow stood 2 art pixels over the title's capitals.
+/// How many art pixels the title of a bar is moved up, so that it is level with
+/// the buttons beside it.
 int _titleLift(BuildContext context, PixelThemeData theme, TextStyle title) {
   final face = PixelFace.ofFamily(title.fontFamily);
   final size = title.fontSize;
@@ -55,15 +52,13 @@ int _titleLift(BuildContext context, PixelThemeData theme, TextStyle title) {
   return ((caps - glyph) / 2).round();
 }
 
-/// A page's bar: its [title], a way back at its start and its [actions] at
-/// its end, on the window's face over a hard line.
+/// The bar at the top of a page, with its [title] and [actions].
 ///
-/// On a pushed page the way back is a back key unless [leading] stands
-/// there or [automaticallyImplyLeading] is false.
+/// On a page that was opened from another one it has a back button.
 ///
 /// {@category Navigation}
 class PixelAppBar extends StatelessWidget {
-  /// A bar titled [title].
+  /// An app bar with [title].
   const PixelAppBar({
     super.key,
     this.title,
@@ -73,24 +68,22 @@ class PixelAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name, one line: its words stand in [PixelTextTheme.title].
+  /// The title of the page, on one line.
   final Widget? title;
 
-  /// What stands at the start, over the back key.
+  /// Something before the title, instead of the back button.
   final Widget? leading;
 
-  /// The page's keys, at the end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a pushed page gets a back key when [leading] is null.
+  /// Whether it has a back button when there is a page to go back to.
   final bool automaticallyImplyLeading;
 
-  /// Overrides, over [PixelThemeData.appBarStyle]: the face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the line under
-  /// it ([PixelStyle.sideColor]), the title ([PixelStyle.foregroundColor],
-  /// [PixelStyle.textStyle]) and the room round its row ([PixelStyle.padding],
-  /// rounded to art pixels; by default 4 at the sides, 3 over and 4 under), so
-  /// its title and keys can stand on a page's own margins.
+  /// Its style, over [PixelThemeData.appBarStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `padding`,
+  /// `textStyle` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -180,21 +173,21 @@ class PixelAppBar extends StatelessWidget {
   }
 }
 
-/// One of an app's places: a glyph and a name.
+/// A destination of the app's navigation.
 ///
 /// {@category Navigation}
 @immutable
 class PixelDestination {
-  /// A place.
+  /// A destination with [icon] and [label].
   const PixelDestination({required this.icon, required this.label, this.key});
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// A key for its item, for a test to find it by.
+  /// The key of its button, to find it in a test.
   final Key? key;
 }
 
@@ -481,12 +474,11 @@ List<Widget> _ownPlaces(
 
 void _ignore(int _) {}
 
-/// A phone's places: a row along the foot of the window, the current one's
-/// glyph in a sunk plate.
+/// The navigation bar at the bottom of a phone.
 ///
 /// {@category Navigation}
 class PixelNavigationBar extends StatelessWidget {
-  /// A row of places.
+  /// A bar with [destinations].
   const PixelNavigationBar({
     super.key,
     required this.destinations,
@@ -504,18 +496,19 @@ class PixelNavigationBar extends StatelessWidget {
 
   final List<Widget>? _items;
 
-  /// The places.
+  /// The destinations, in order.
   final List<PixelDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Overrides, over [PixelThemeData.navigationStyle]: the bar's face
-  /// (`backgroundColor`) and line ([PixelStyle.sideColor]); each place's
-  /// words and glyph for its state, and the current place's lamp.
+  /// Its style, over [PixelThemeData.navigationStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `textStyle`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -614,12 +607,12 @@ class PixelNavigationBar extends StatelessWidget {
   }
 }
 
-/// A wider window's places: a rail down its start, the places stacked; or,
-/// [extended], a column of rows with a [header] and a [footer].
+/// The navigation at the side of a tablet or a desktop, with an icon and a
+/// label for each destination.
 ///
 /// {@category Navigation}
 class PixelNavigationRail extends StatelessWidget {
-  /// A rail of places.
+  /// A rail with [destinations].
   const PixelNavigationRail({
     super.key,
     required this.destinations,
@@ -645,31 +638,33 @@ class PixelNavigationRail extends StatelessWidget {
 
   final List<Widget>? _items;
 
-  /// The places.
+  /// The destinations, in order.
   final List<PixelDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Whether the places are rows, each glyph beside its name.
+  /// Whether the labels are beside the icons, as in a sidebar.
   final bool extended;
 
-  /// The app's name over an [extended] rail's places, one line.
+  /// Something above the destinations, such as the name of the app. It is shown
+  /// only when [extended].
   final Widget? header;
 
-  /// A key over the places: the main action.
+  /// A button above the destinations, for the app's main action.
   final Widget? action;
 
-  /// What stands at the rail's foot.
+  /// Shown at the bottom.
   final Widget? footer;
 
-  /// Overrides, as [PixelNavigationBar.style] reads them.
+  /// Its style, as in [PixelNavigationBar.style].
   final PixelStyle? style;
 
-  /// The rail's width in art pixels: stacked, and [extended].
+  /// The width in art pixels, without and with [extended]. It is larger for
+  /// large text.
   static const (int, int) artWidths = (34, 96);
 
   // The art pixels of the longest place's name: a rail is never narrower
@@ -827,15 +822,15 @@ class PixelNavigationRail extends StatelessWidget {
   }
 }
 
-/// An app's places round its pages, as its window's width asks: a bar along
-/// the foot under 600, a rail to 1024, a column of rows past it.
+/// An app's navigation round its pages: a bar at the bottom on a phone, a rail
+/// at the side on a tablet and a sidebar on a desktop.
 ///
-/// While a phone's keyboard is up the page ends at its top. The bar stays
-/// where it is, under the keyboard.
+/// While a phone's keyboard is open, the page ends above it. The bar stays
+/// where it is, behind the keyboard.
 ///
 /// {@category Navigation}
 class PixelScaffold extends StatelessWidget {
-  /// The app's places round its own [body].
+  /// The navigation around [body].
   const PixelScaffold({
     super.key,
     required this.destinations,
@@ -854,8 +849,7 @@ class PixelScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, each with a stack of pages of its own, starting on
-  /// its [branches] page.
+  /// The navigation, with pages of its own for each destination.
   const PixelScaffold.branches({
     super.key,
     required this.destinations,
@@ -874,60 +868,65 @@ class PixelScaffold extends StatelessWidget {
     this.style,
   }) : body = null;
 
-  /// The places for a shell [width] wide: the bar under 600, the rail to
-  /// 1024, the column of rows past it.
+  /// In a bar below a width of 600, in a rail below 1024, and in a sidebar from
+  /// there on.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1024
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The places.
+  /// The destinations, in order.
   final List<PixelDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's own pages; null for [PixelScaffold.branches].
+  /// The page; null with [PixelScaffold.branches].
   final Widget? body;
 
-  /// Each place's first page; null round a [body].
+  /// Builds the first page of each destination; null with a [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators, to push onto one from outside it.
+  /// The navigators of the destinations, to push a page from outside.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where going back leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the phone's bar steps away while a page is pushed over a
-  /// place's first page; the rail and the column stay.
+  /// Whether the bar at the bottom is hidden while a page is open over the
+  /// first one of a destination.
   final bool hideBarOnPush;
 
-  /// The column's header (from 1024): the app's name, one line.
+  /// Something above the destinations in the sidebar, such as the name of the
+  /// app.
   final Widget? header;
 
-  /// A key over the rail's places: the main action.
+  /// A button for the app's main action, above the destinations in the rail and
+  /// in the sidebar. The bar at the bottom doesn't have it.
   final Widget? action;
 
-  /// The same action as a key with words, in the column of rows.
+  /// The same button for the sidebar, where there is space for a label;
+  /// [action] when null.
   final Widget? wideAction;
 
-  /// The column's foot.
+  /// Something at the bottom of the sidebar, such as the settings or an
+  /// account.
   final Widget? footer;
 
-  /// Whether the places show.
+  /// Whether the navigation is shown.
   final bool showNavigation;
 
-  /// How the places show for the shell's width: [modeFor] by default.
+  /// Which navigation shows at which width.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// Overrides, over [PixelThemeData.scaffoldStyle] then
-  /// [PixelThemeData.navigationStyle], as [PixelNavigationBar.style] reads
-  /// them; [PixelStyle.backgroundColor] is the page behind the body.
+  /// Its style, over [PixelThemeData.scaffoldStyle], then
+  /// [PixelThemeData.navigationStyle], as in [PixelNavigationBar.style].
+  ///
+  /// The `backgroundColor` is also that of the page.
   final PixelStyle? style;
 
   PixelStyle? _own(PixelThemeData theme) =>
@@ -1059,36 +1058,36 @@ class PixelScaffold extends StatelessWidget {
   }
 }
 
-/// A step of a [PixelBreadcrumb]'s trail.
+/// A page in a [PixelBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class PixelCrumb {
-  /// A step named [label]; a link when [onPressed] is given.
+  /// A page with [label].
   const PixelCrumb({required this.label, this.onPressed});
 
-  /// Its name.
+  /// Its label.
   final String label;
 
-  /// Goes there. The last step, the page shown, is never a link.
+  /// Called when pressed; null for a page without a link. The last page, which
+  /// is the current one, is never a link.
   final VoidCallback? onPressed;
 }
 
-/// The way to this page: its parents as links, a chevron between each, the
-/// page itself last in plain words. Wraps where the trail outgrows the
-/// width.
+/// The path from the first page to the current one, with a link to each page.
 ///
 /// {@category Navigation}
 class PixelBreadcrumb extends StatelessWidget {
-  /// A trail of [crumbs].
+  /// A breadcrumb with [crumbs].
   const PixelBreadcrumb({super.key, required this.crumbs, this.style});
 
-  /// The steps, the page shown last.
+  /// The pages, from the top one to the current one.
   final List<PixelCrumb> crumbs;
 
-  /// Overrides, over [PixelThemeData.breadcrumbStyle]: the page's words
-  /// ([PixelStyle.foregroundColor], [PixelStyle.textStyle]) and the
-  /// chevrons ([PixelStyle.iconColor]).
+  /// Its style, over [PixelThemeData.breadcrumbStyle].
+  ///
+  /// Uses only `foregroundColor`, `iconColor` and `textStyle`. The links keep
+  /// their own colour.
   final PixelStyle? style;
 
   @override
@@ -1254,13 +1253,13 @@ class _PageKey extends StatelessWidget {
   }
 }
 
-/// The pages of a long list: a key a page, the current one latched, the far
-/// ones folded into dots, and a key each way. Fewer pages show on a narrow
-/// window.
+/// Buttons for the pages of a long list, and for the previous and the next one.
+///
+/// Without space for all pages it leaves some out.
 ///
 /// {@category Navigation}
 class PixelPagination extends StatelessWidget {
-  /// Keys for [pageCount] pages, [page] (from 0) the current one.
+  /// Buttons for [pageCount] pages, of which [page] is the current one.
   const PixelPagination({
     super.key,
     required this.page,
@@ -1277,17 +1276,20 @@ class PixelPagination extends StatelessWidget {
   /// The current page, from 0.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// Called with the page chosen; null turns the keys off.
+  /// Called with the page to go to; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// What the pages are of, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.paginationStyle]: a key's ramp, words
-  /// and band for its state (selected for the current page).
+  /// Its style, over [PixelThemeData.paginationStyle]. The current page has
+  /// [WidgetState.selected] there.
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`,
+  /// `depth`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -1397,17 +1399,14 @@ TextStyle _fitAll(
   return k == whole ? style : style.copyWith(fontSize: step * k);
 }
 
-/// Where a task stands: its steps in a row, each a numbered box on one
-/// line, the ones done ticked in the fill colour, the current one raised.
+/// The steps of a longer task, with a number each; those that are done have a
+/// check mark.
 ///
-/// A name never breaks inside a word: the names step down a size together,
-/// then a step takes its name's width where an even share can't hold it,
-/// and where the row can't hold them all (large text on a phone) the steps
-/// stand in a column, each name beside its box.
+/// Without space for a row, they are below each other.
 ///
 /// {@category Navigation}
 class PixelStepProgress extends StatelessWidget {
-  /// The [steps]' names, [currentStep] (from 0) the one in hand.
+  /// Progress through [steps], at [currentStep] (from 0).
   const PixelStepProgress({
     super.key,
     required this.steps,
@@ -1415,16 +1414,16 @@ class PixelStepProgress extends StatelessWidget {
     this.style,
   }) : assert(currentStep >= 0, 'a step from 0');
 
-  /// The steps' names.
+  /// The names of the steps, in order.
   final List<String> steps;
 
-  /// The step in hand, from 0; the steps before it are done. Past the last
-  /// step, every step is done.
+  /// The index of the current step; the number of steps when all are done.
   final int currentStep;
 
-  /// Overrides, over [PixelThemeData.stepProgressStyle]: the done colour
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and the names
-  /// ([PixelStyle.foregroundColor], [PixelStyle.textStyle]).
+  /// Its style, over [PixelThemeData.stepProgressStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor` and `slots` for the steps that
+  /// are done, and `foregroundColor` and `textStyle` for the names.
   final PixelStyle? style;
 
   @override
@@ -1651,12 +1650,12 @@ class PixelStepProgress extends StatelessWidget {
   }
 }
 
-/// Which of a few pages shows: a row of small squares, the shown page's
-/// larger and in the fill colour. With [onPageChanged] each is a key.
+/// A dot for each page, the current one filled. With [onPageChanged] each goes
+/// to its page.
 ///
 /// {@category Navigation}
 class PixelPageDots extends StatelessWidget {
-  /// Dots for [pageCount] pages, [page] (from 0) the one shown.
+  /// Dots for [pageCount] pages.
   const PixelPageDots({
     super.key,
     required this.pageCount,
@@ -1665,18 +1664,20 @@ class PixelPageDots extends StatelessWidget {
     this.style,
   }) : assert(page >= 0 && page < pageCount, 'page is one of them');
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// The page shown, from 0.
+  /// The index of the current page. The first is 0.
   final int page;
 
-  /// Called with the page whose dot is pressed.
+  /// Called with the page of the pressed dot; when null, the dots only show the
+  /// page.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [PixelThemeData.pageDotsStyle]: the shown page's
-  /// colour (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and the
-  /// others' ([PixelStyle.sideColor]).
+  /// Its style, over [PixelThemeData.pageDotsStyle].
+  ///
+  /// Uses only `backgroundColor` and `slots` for the current dot, `sideColor`
+  /// for all, and `mouseCursor`.
   final PixelStyle? style;
 
   @override
@@ -1749,12 +1750,12 @@ class PixelPageDots extends StatelessWidget {
   }
 }
 
-/// A command of a [PixelMenuBarMenu].
+/// A command in a [PixelMenuBarMenu].
 ///
 /// {@category Navigation}
 @immutable
 class PixelMenuBarItem {
-  /// A command named [label].
+  /// A command with [label].
   const PixelMenuBarItem({
     required this.label,
     required this.onPressed,
@@ -1764,7 +1765,7 @@ class PixelMenuBarItem {
     this.isDestructiveAction = false,
   }) : _divider = false;
 
-  /// A dotted rule between groups of commands.
+  /// A line between groups of commands.
   const PixelMenuBarItem.divider()
     : label = '',
       onPressed = null,
@@ -1776,47 +1777,48 @@ class PixelMenuBarItem {
 
   final bool _divider;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// Runs it; null turns it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before its name.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// The keys that run it, written at its end.
+  /// The shortcut, shown at the end. It is only a text: the app has to listen
+  /// for the keys itself.
   final String? shortcut;
 
-  /// Whether it is ticked, for a command that turns something on and off.
+  /// Whether it has a check mark; null for a command that isn't switched on and
+  /// off.
   final bool? checked;
 
-  /// Whether it destroys something: its words turn danger.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 }
 
-/// One of a [PixelMenuBar]'s menus: its title and its commands.
+/// A menu of a [PixelMenuBar], with its title and its commands.
 ///
 /// {@category Navigation}
 @immutable
 class PixelMenuBarMenu {
-  /// A menu titled [label].
+  /// A menu with the title [label].
   const PixelMenuBarMenu({required this.label, required this.items});
 
-  /// Its title in the bar.
+  /// The title in the bar.
   final String label;
 
-  /// Its commands.
+  /// The commands.
   final List<PixelMenuBarItem> items;
 }
 
-/// A desktop window's menus: titles along a bar, each opening a window of
-/// commands. The open title turns the fill colour. The arrows walk the
-/// titles and the commands; the titles wrap where they outgrow the width.
+/// A row of menus for a desktop window. While one is open, moving the pointer
+/// along the bar or pressing left and right opens the others.
 ///
 /// {@category Navigation}
 class PixelMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A menu bar with [menus].
   const PixelMenuBar({
     super.key,
     required this.menus,
@@ -1827,12 +1829,14 @@ class PixelMenuBar extends StatelessWidget {
   /// The menus.
   final List<PixelMenuBarMenu> menus;
 
-  /// The bar's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.menuBarStyle]: the bar's face and line
-  /// and a title's words for its state; the open title's plate
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`, selected).
+  /// Its style, over [PixelThemeData.menuBarStyle]. The title of the open menu
+  /// has [WidgetState.selected] there.
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`,
+  /// `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -1965,7 +1969,7 @@ class PixelMenuBar extends StatelessWidget {
 /// {@category Navigation}
 @immutable
 class PixelCommand {
-  /// A command named [label].
+  /// A command with [label].
   const PixelCommand({
     required this.label,
     required this.onPressed,
@@ -1975,30 +1979,29 @@ class PixelCommand {
     this.keywords = const [],
   });
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// Runs it; null turns it off.
+  /// Called when the command is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// The heading it stands under.
+  /// The heading above it, shared by the commands of a group.
   final String? group;
 
-  /// A glyph before its name.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The keys that run it, written at its end.
+  /// The keyboard shortcut to show at the end. It doesn't create the shortcut.
   final String? shortcut;
 
-  /// More words a search finds it by.
+  /// Other words that find it.
   final List<String> keywords;
 }
 
-/// Every command, found by typing: a search field over the commands that
-/// match, grouped under their headings. The arrows move through them, Enter
-/// runs the lit one.
+/// A search field over a list of commands, the best matches first. The arrow
+/// keys move through them and Enter runs one.
 ///
-/// [showPixelCommandPalette] opens one over the page.
+/// Open one over the page with [showPixelCommandPalette].
 ///
 /// {@category Navigation}
 class PixelCommandPalette extends StatelessWidget {
@@ -2016,20 +2019,22 @@ class PixelCommandPalette extends StatelessWidget {
   /// The commands.
   final List<PixelCommand> commands;
 
-  /// Called with the command chosen, over its own [PixelCommand.onPressed].
+  /// Called with the command the user chose, in place of its own
+  /// [PixelCommand.onPressed].
   final ValueChanged<PixelCommand>? onSelected;
 
-  /// The search field's hint: the localized Search by default.
+  /// Shown while the field is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// What it says when nothing matches.
+  /// The text when nothing matches; ui_core's when null.
   final String? emptyText;
 
-  /// Whether the field takes the focus when the palette appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.commandPaletteStyle]: the window's
-  /// ramp and line.
+  /// Its style, over [PixelThemeData.commandPaletteStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {
@@ -2160,10 +2165,10 @@ Widget _paletteWindow(BuildContext context, PixelStyle? style, Widget child) {
   );
 }
 
-/// Opens a [PixelCommandPalette] of [commands] over the page, on the
-/// dialog's dithered scrim, unrolling as a dialog does. Choosing a command
-/// closes it, then runs the command; Escape or a tap on the scrim closes
-/// it.
+/// Opens a [PixelCommandPalette] with [commands] over the page.
+///
+/// Choosing a command closes it and runs the command. Escape or a press outside
+/// only closes it.
 ///
 /// {@category Navigation}
 Future<void> showPixelCommandPalette(

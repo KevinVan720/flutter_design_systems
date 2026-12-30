@@ -1,8 +1,9 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+import 'package:ui_core/ui_core.dart' show RawBackdropScope, RawPlatformScope;
 
+import '../parts/first_use.dart';
 import '../parts/light_frame.dart';
 import '../parts/toaster.dart';
 import '../theme.dart';
@@ -63,7 +64,7 @@ class FrostedHost extends StatelessWidget {
   /// ```
   final FrostedDensity? density;
 
-  /// Pins the appearance; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour Frosted's parts follow (scroll physics, text
@@ -143,18 +144,20 @@ class FrostedHost extends StatelessWidget {
           child: Builder(
             builder: (context) {
               final now = context.frostedTheme;
-              return ColoredBox(
-                color: now.colorScheme.background,
-                // Words anywhere under the host, a page's own or a part's,
-                // start from the look's body in the page ink: never the
-                // app's debug style (MaterialApp's red with its yellow
-                // underline).
-                child: DefaultTextStyle(
-                  style: now.textTheme.titleMedium.copyWith(
-                    color: now.colorScheme.textPrimary,
-                    decoration: TextDecoration.none,
+              return FrostedFirstUse(
+                child: RawBackdropScope(
+                  color: now.colorScheme.background,
+                  // Words anywhere under the host, a page's own or a part's,
+                  // start from the look's body in the page ink: never the
+                  // app's debug style (MaterialApp's red with its yellow
+                  // underline).
+                  child: DefaultTextStyle(
+                    style: now.textTheme.titleMedium.copyWith(
+                      color: now.colorScheme.textPrimary,
+                      decoration: TextDecoration.none,
+                    ),
+                    child: app,
                   ),
-                  child: app,
                 ),
               );
             },

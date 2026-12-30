@@ -1,6 +1,4 @@
-/// Pickers: a month as `cal` prints it, a date and a range of dates chosen
-/// from one under a field, a time typed `hh:mm`, and a colour from an area
-/// of half-block cells or the palette's sixteen.
+/// Calendars, and fields for a date, a time and a colour.
 library;
 
 import 'dart:math' as math;
@@ -34,9 +32,8 @@ import 'text_field.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
-/// [date] as a terminal writes one, `2026-11-14`: year, month and day in
-/// that order, in [localizations]' digits when given (Arabic's
-/// `٢٠٢٦-١١-١٤`), else ASCII.
+/// [date] as a text such as `2026-11-14`, with the digits of [localizations] if
+/// you give them.
 String termDate(DateTime date, {RawWidgetsLocalizations? localizations}) {
   final l = localizations;
   String figure(int n, int width) => l == null
@@ -51,17 +48,15 @@ String _dateForm(RawWidgetsLocalizations l) =>
     '${l.dateFieldYearPlaceholder}-${l.dateFieldMonthPlaceholder}-'
     '${l.dateFieldDayPlaceholder}';
 
-/// A month as `cal` prints it: the month's name between `‹` and `›`, the
-/// weekdays in two letters, each day in its own cells, the chosen one in
-/// inverse video, the keyboard's in brackets, today underlined, a range's
-/// days on a shaded background. The arrows move by a day, Page Up and Down by
-/// a month.
+/// A month to choose a day or a range from.
+///
+/// You make its [controller] and dispose it.
 ///
 /// ```dart
 /// TermCalendar(controller: calendar, onChanged: (day) => setState(() {}))
 /// ```
 class TermCalendar extends StatelessWidget {
-  /// A calendar over [controller].
+  /// A calendar for [controller].
   const TermCalendar({
     super.key,
     required this.controller,
@@ -73,33 +68,30 @@ class TermCalendar extends StatelessWidget {
     this.style,
   });
 
-  /// The shown month, the keyboard's day and the selection; the caller's
-  /// to dispose.
+  /// The month that is shown and what is chosen.
   final RawCalendarController controller;
 
-  /// Called with each day chosen.
+  /// Called with the day that is chosen.
   final ValueChanged<DateTime>? onChanged;
 
-  /// How many months side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default. They need a [controller] that chooses a range.
+  /// Ranges to choose by their name, such as "Last 7 days". They need a
+  /// [controller] that chooses a range.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The days' focus; one given is the caller's to dispose.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermComponentThemes.calendar]: `fill` (a
-  /// chosen day), `foreground` (the days) and `edge` (the keyboard's day's
-  /// brackets).
+  /// Its style, over [TermComponentThemes.calendar]. `backgroundColor` is that
+  /// of a chosen day, `sideColor` that of the brackets of the day with the
+  /// focus.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners` and `padding`.
   final TermStyle? style;
 
   @override
@@ -365,9 +357,7 @@ class TermCalendar extends StatelessWidget {
   }
 }
 
-/// A date chosen under its field: the field in a frame, as a [TermSelect]
-/// is, writing the date `2026-11-14`; pressed, a [TermCalendar] opens in
-/// place under it, and a day chosen closes it.
+/// A field that opens a calendar to choose a day.
 ///
 /// ```dart
 /// TermDatePicker(
@@ -379,7 +369,7 @@ class TermCalendar extends StatelessWidget {
 /// )
 /// ```
 class TermDatePicker extends StatefulWidget {
-  /// A date field over [value].
+  /// A field for [value].
   const TermDatePicker({
     super.key,
     required this.value,
@@ -397,52 +387,47 @@ class TermDatePicker extends StatefulWidget {
     this.style,
   });
 
-  /// The date chosen, or null.
+  /// The chosen day; null for none.
   final DateTime? value;
 
-  /// Called with the day chosen; null disables it.
+  /// Called with the day that is chosen; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What the date is.
+  /// The label above it.
   final String? labelText;
 
-  /// The dim text while none is chosen.
-  ///
-  /// Null: the date's form in the reader's placeholders (`yyyy-mm-dd` in
-  /// English, from [RawWidgetsLocalizations]); a string is shown as given.
+  /// Shown while nothing is chosen; null shows how a date is written, such as
+  /// "yyyy-mm-dd".
   final String? hintText;
 
-  /// Help under the frame.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of the help.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s text (see
-  /// [TermTextField.label]).
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: the field is in error
-  /// while it is given.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day that is marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Overrides for the field, over the theme's [TermComponentThemes.select];
-  /// the calendar reads [TermComponentThemes.calendar].
+  /// Its style, over [TermComponentThemes.select]. The calendar takes
+  /// [TermComponentThemes.calendar].
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `foregroundColor` and `alignment`.
   final TermStyle? style;
 
   @override
@@ -505,9 +490,7 @@ class _TermDatePickerState extends State<TermDatePicker> {
   }
 }
 
-/// A range of dates chosen under its field, `2026-11-02 → 2026-11-09`: the
-/// first day pressed is its start, the next its end, the days between
-/// shaded as the pointer moves; the end closes it.
+/// A field that opens a calendar to choose a first and a last day.
 ///
 /// ```dart
 /// TermDateRangePicker(
@@ -519,7 +502,7 @@ class _TermDatePickerState extends State<TermDatePicker> {
 /// )
 /// ```
 class TermDateRangePicker extends StatefulWidget {
-  /// A range field over [value].
+  /// A field for [value].
   const TermDateRangePicker({
     super.key,
     required this.value,
@@ -538,57 +521,49 @@ class TermDateRangePicker extends StatefulWidget {
     this.style,
   });
 
-  /// The range chosen, or null.
+  /// The chosen range; null for none.
   final RawDateRange? value;
 
-  /// Called with the range once its end is chosen; null disables it.
+  /// Called with the range when its end is chosen; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What the range is.
+  /// The label above it.
   final String? labelText;
 
-  /// The dim text while none is chosen.
-  ///
-  /// Null: the date's form in the reader's placeholders, twice
-  /// (`yyyy-mm-dd → yyyy-mm-dd` in English); a string is shown as given.
+  /// Shown while nothing is chosen; null shows how two dates are written.
   final String? hintText;
 
-  /// Help under the frame.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of the help.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s text (see
-  /// [TermTextField.label]).
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: the field is in error
-  /// while it is given.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day that is marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by their name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
 
-  /// Overrides for the field, over the theme's [TermComponentThemes.select];
-  /// the calendar reads [TermComponentThemes.calendar].
+  /// Its style, over [TermComponentThemes.select]. The calendar takes
+  /// [TermComponentThemes.calendar].
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `foregroundColor` and `alignment`.
   final TermStyle? style;
 
   @override
@@ -990,10 +965,7 @@ class _DateFieldState extends State<_DateField> {
   }
 }
 
-/// A time typed as a terminal takes one, `14:30`, on a 24-hour clock: the
-/// text checked as they are typed, the arrows stepping it by [step]
-/// minutes. Its figures are the reader's digits (Arabic's `١٤:٣٠`), and
-/// either theirs or ASCII ones type it.
+/// A field to type a time from 00:00 to 23:59. The up and down keys change it.
 ///
 /// ```dart
 /// TermTimeField(
@@ -1003,7 +975,7 @@ class _DateFieldState extends State<_DateField> {
 /// )
 /// ```
 class TermTimeField extends StatefulWidget {
-  /// A time field over [value].
+  /// A field for [value].
   const TermTimeField({
     super.key,
     required this.value,
@@ -1017,41 +989,35 @@ class TermTimeField extends StatefulWidget {
     this.errorText,
   });
 
-  /// The time, or null.
+  /// The time; null for none.
   final TermTime? value;
 
-  /// Called with each valid time typed or stepped; null disables it.
+  /// Called with every correct time; null disables it.
   final ValueChanged<TermTime>? onChanged;
 
-  /// What the time is.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under the frame; by default the times it takes and, where keys
-  /// are shown ([termKeysShown]), the keys that step it, `00:00–23:59 · ↑↓`,
-  /// in the reader's digits. Under touch there are no arrow keys to press.
+  /// The help text under it. The default says which times and which keys there
+  /// are.
   final String? helperText;
 
-  /// The label as a widget, in place of [labelText]'s text (see
-  /// [TermTextField.label]).
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// How many minutes an arrow steps it.
+  /// How many minutes the up and down keys change it by.
   final int step;
 
-  /// Overrides for the field, over the theme's
-  /// [TermComponentThemes.textField].
+  /// Its style, over [TermComponentThemes.textField].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `backgroundColor` and `alignment`.
   final TermStyle? style;
 
-  /// What is wrong with the time, in the frame's bottom line after a `✗`, as
-  /// [TermTextField.errorText]. Words typed that are no time say so in its
-  /// place until they are one.
+  /// The error text under it. For a text that isn't a time it shows one by
+  /// itself.
   final String? errorText;
 
   @override
@@ -1176,23 +1142,14 @@ class _TermTimeFieldState extends State<TermTimeField> {
   }
 }
 
-/// A day and a time typed as a terminal takes them, `2026-12-14 09:30` in
-/// the reader's order, each figure a field the cursor steps through: the
-/// one the keys are on in the cursor's block, the arrows stepping it. A
-/// `[▾]` at the line's end opens the month (as `cal` prints it) and the
-/// time under the field; OK sets both at once, Cancel or Escape leaves the
-/// value as it was.
-///
-/// [onChanged] gets the moment once every figure is set, and null when one
-/// is cleared. [initialTime] is the time the panel offers before one is set
-/// (null makes it typed). The clock runs to 24 unless
-/// [alwaysUse24HourFormat] is false.
+/// A field for a day and a time, to type them or to choose them from a
+/// calendar.
 ///
 /// ```dart
 /// TermDateTimePicker(labelText: 'call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class TermDateTimePicker extends StatelessWidget {
-  /// A date-time field over [value].
+  /// A field for [value].
   const TermDateTimePicker({
     super.key,
     required this.value,
@@ -1209,47 +1166,45 @@ class TermDateTimePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The moment, or null while a figure is empty.
+  /// The day with its time; null until both are complete.
   final DateTime? value;
 
-  /// Called with the moment typed or chosen; null disables it.
+  /// Called with the new value, or with null when something is removed; null
+  /// disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The time the panel offers while [value] is null; null leaves it to be
-  /// typed.
+  /// The time the calendar begins with while there is no [value]; null leaves
+  /// it empty.
   final RawTimeOfDay? initialTime;
 
-  /// What the moment is.
+  /// The label above it.
   final String? labelText;
 
-  /// Help in the frame's bottom line.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, after the `✗`.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Today; null: the clock's.
+  /// The day that is marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Whether the clock runs to 24 (a terminal's way); false follows the
-  /// platform.
+  /// Whether it has 24 hours; false follows the device.
   final bool alwaysUse24HourFormat;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermComponentThemes.textField]: `edge`
-  /// (the frame's line), `foreground` (the figures) and `textStyle`.
+  /// Its style, over [TermComponentThemes.textField]. `sideColor` is the colour
+  /// of the frame.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `backgroundColor`, `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   // The figures in the frame every field draws: the one the keys are on in
@@ -1512,16 +1467,16 @@ class TermDateTimePicker extends StatelessWidget {
   }
 }
 
-/// A colour picker drawn in cells: an area of saturation across and
-/// brightness up, each cell two half-block pixels as a terminal draws a
-/// picture; a hue bar of cells under it; the colour's hex; and the
-/// palette's sixteen colours to take one from.
+/// Controls to choose a colour: an area, a bar for the hue, and the theme's
+/// sixteen colours.
+///
+/// You make its [controller] and dispose it.
 ///
 /// ```dart
 /// TermColorPicker(controller: colour)
 /// ```
 class TermColorPicker extends StatelessWidget {
-  /// A picker over [controller].
+  /// Controls for the colour of [controller].
   const TermColorPicker({
     super.key,
     required this.controller,
@@ -1529,17 +1484,17 @@ class TermColorPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The colour; the caller's to dispose.
+  /// The chosen colour.
   final RawColorController controller;
 
-  /// The area's height in lines.
+  /// The height of the area, in lines of the grid.
   final int lines;
 
-  /// Overrides, over the theme's [TermComponentThemes.colorPicker]: `edge`
-  /// (the ring on the thumbs and the swatches) and `foreground` (the hex).
+  /// Its style, over [TermComponentThemes.colorPicker]. `sideColor` is the
+  /// colour of the rings around what is chosen.
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `side`, `shape`, `borderRadius` and
+  /// `corners`.
   final TermStyle? style;
 
   @override
@@ -1923,12 +1878,10 @@ class _BandPainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// A time of day as a [TermTimeField] holds one: an [hour] on a 24-hour
-/// clock and a [minute], with no date or zone (and no Material type in the
-/// look's API).
+/// A time of the day, for a [TermTimeField].
 @immutable
 class TermTime {
-  /// [hour] from 0 to 23, [minute] from 0 to 59.
+  /// A time with [hour] and [minute].
   const TermTime({required this.hour, required this.minute})
     : assert(hour >= 0 && hour < 24),
       assert(minute >= 0 && minute < 60);
@@ -1939,7 +1892,7 @@ class TermTime {
   /// The minute, from 0 to 59.
   final int minute;
 
-  /// This time with [hour] or [minute] replaced.
+  /// A copy with the given values replaced.
   TermTime copyWith({int? hour, int? minute}) =>
       TermTime(hour: hour ?? this.hour, minute: minute ?? this.minute);
 
@@ -1956,7 +1909,7 @@ class TermTime {
       '${minute.toString().padLeft(2, '0')})';
 }
 
-/// The most a calendar's day grows with the reader's text.
+/// How much a day grows at most with the device's text size.
 const double _dayScaleCap = 2;
 
 // [build] under the reader's text scale capped at [cap] (at most

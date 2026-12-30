@@ -157,9 +157,8 @@ class ExpressiveCheckbox extends StatefulWidget {
 
   /// Stateful visual overrides for this control or labelled row.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `iconSize`, `borderRadius`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `textStyle`, `iconColor`, `alignment`, `elevation`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Checked (true), unchecked (false) or indeterminate (null, [tristate]).
@@ -183,10 +182,10 @@ class ExpressiveCheckbox extends StatefulWidget {
   /// What a screen reader says for the box on its own.
   final String? semanticLabel;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -604,9 +603,8 @@ class ExpressiveRadio extends StatelessWidget {
 
   /// Stateful visual overrides for this control or labelled row.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `iconSize`, `borderRadius`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `textStyle`, `iconColor`, `alignment`, `elevation`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether this option is the group's selection.
@@ -624,10 +622,10 @@ class ExpressiveRadio extends StatelessWidget {
   /// What a screen reader says for the radio on its own.
   final String? semanticLabel;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether the choice is wrong: the ring and the dot in the error colour,
@@ -905,7 +903,7 @@ class ExpressiveRadioOption<T> {
   /// grows with the text only if it is drawn to.
   final Widget? leading;
 
-  /// Whether the option can be chosen.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
@@ -945,13 +943,7 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
 
   /// Stateful visual overrides for this control or labelled row.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// Each row's [ExpressiveRadioRow.contentPadding]: [EdgeInsets.zero]
@@ -971,7 +963,7 @@ class ExpressiveRadioGroup<T> extends StatelessWidget {
   /// Whether it takes input: false when onChanged is null, as in Flutter.
   bool get enabled => onChanged != null;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -1133,9 +1125,8 @@ class ExpressiveSwitch extends StatefulWidget {
 
   /// Stateful visual overrides for this control or labelled row.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `iconSize`, `borderRadius`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `textStyle`, `iconColor`, `alignment`, `elevation`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Whether the switch is on.
@@ -1160,10 +1151,10 @@ class ExpressiveSwitch extends StatefulWidget {
   /// What a screen reader says for the switch on its own.
   final String? semanticLabel;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -1773,10 +1764,10 @@ class _ControlRow extends StatelessWidget {
   final bool controlLeads;
   final ExpressiveComponentThemeData? style;
 
-  /// The focus node of its press target; null lets the target keep its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -1986,11 +1977,7 @@ class ExpressiveCheckboxRow extends StatelessWidget {
 
   /// Stateful visual overrides for this control or labelled row.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The row's start and end space around its control and text, as
@@ -2019,16 +2006,16 @@ class ExpressiveCheckboxRow extends StatelessWidget {
   /// Whether [value] may be null.
   final bool tristate;
 
-  /// Whether the row takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the box draws the error colours.
   final bool isError;
 
-  /// The focus node of its press target; null lets the target keep its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -2137,11 +2124,7 @@ class ExpressiveRadioRow extends StatelessWidget {
 
   /// Stateful visual overrides for this control or labelled row.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The row's start and end space around its control and text, as
@@ -2172,13 +2155,13 @@ class ExpressiveRadioRow extends StatelessWidget {
   /// Flutter's `RadioListTile`).
   final VoidCallback? onPressed;
 
-  /// Whether the row takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The focus node of its press target; null lets the target keep its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -2270,11 +2253,7 @@ class ExpressiveSwitchRow extends StatelessWidget {
 
   /// Stateful visual overrides for this control or labelled row.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The row's start and end space around its control and text, as
@@ -2300,7 +2279,7 @@ class ExpressiveSwitchRow extends StatelessWidget {
   /// `SwitchListTile`).
   final ValueChanged<bool>? onChanged;
 
-  /// Whether the row takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The thumb's content while on: an icon, sized 16dp and coloured by
@@ -2310,10 +2289,10 @@ class ExpressiveSwitchRow extends StatelessWidget {
   /// The thumb's content while off.
   final Widget? uncheckedIcon;
 
-  /// The focus node of its press target; null lets the target keep its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

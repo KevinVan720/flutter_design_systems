@@ -1,6 +1,4 @@
-/// What comes up over the screen besides a dialog: a pane at the side, a
-/// list of actions at the foot, a pane by what opened it (on a press or
-/// under a pointer), a tooltip, and a menu.
+/// Side sheets, action sheets, popovers, tooltips and menus.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -25,12 +23,9 @@ import 'route_theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
-/// A side sheet's surface: a raised pane the screen's height, [title] cut
-/// into its top line, the keys that work in its bottom one.
-///
-/// Show one with [showTermSideSheet].
+/// A sheet at the side of the screen. Open one with [showTermSideSheet].
 class TermSideSheet extends StatelessWidget {
-  /// A side sheet showing [child].
+  /// A sheet with [child].
   const TermSideSheet({
     super.key,
     this.title,
@@ -39,24 +34,20 @@ class TermSideSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What it is about.
+  /// Its title.
   final Widget? title;
 
-  /// What it shows; it scrolls when long.
+  /// Its content, which scrolls.
   final Widget child;
 
-  /// The keys that work in it.
-  ///
-  /// Left as [TermCloseHint], it is the reader's text for `esc close`
-  /// (`TermLocalizations.closeKeyHint`): Arabic or German in an app in either.
+  /// The text in the bottom of the frame; it says "esc close" in the app's
+  /// language if you give none.
   final Widget? footer;
 
-  /// Overrides, over the theme's [TermComponentThemes.sheet]: `fill` (the
-  /// background), `foreground` (the title) and `edge` (the box lines).
+  /// Its style, over [TermComponentThemes.sheet]. `sideColor` is the colour of
+  /// the frame.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
   @override
@@ -114,10 +105,8 @@ class _TermSideSheetRoute<T> extends RawSideSheetRoute<T> {
   ) => FadeTransition(opacity: animation, child: child);
 }
 
-/// Raises the side sheet [builder] makes at the screen's [edge] (the end,
-/// by default), [cols] cells wide, the screen behind dimmed: it comes up
-/// in place in a very short fade, a finger drags it away, Escape or a tap
-/// outside closes it, and it completes with what it pops.
+/// Opens the side sheet of [builder] at the [edge] of the screen, [cols] cells
+/// wide. The result is the value it is closed with, or null.
 ///
 /// ```dart
 /// showTermSideSheet<void>(
@@ -152,31 +141,31 @@ Future<T?> showTermSideSheet<T>({
   );
 }
 
-/// One choice of [showTermActionSheet].
+/// An action of [showTermActionSheet].
 @immutable
 class TermSheetAction<T> {
-  /// A choice saying [label] that completes the sheet with [value].
+  /// An action called [label].
   const TermSheetAction({
     required this.label,
     required this.value,
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// Its label.
   final Widget label;
 
-  /// What the sheet completes with.
+  /// The result when it is chosen.
   final T value;
 
-  /// Whether it destroys something: in the danger colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 }
 
-/// A list of actions at the screen's foot, and in the middle of a window
-/// [dialogFrom] wide: [title] cut into the top line,
-/// [message] dim under it, a row per action (lit under the keyboard or a
-/// pointer, the destructive in red) and `cancel` last. Completes with the
-/// chosen action's value, or null.
+/// Shows a few actions at the bottom of the screen. The result is the value of
+/// the chosen one, or null.
+///
+/// From [dialogFrom] wide they are in the middle of the window; null keeps them
+/// at the bottom.
 ///
 /// ```dart
 /// final what = await showTermActionSheet<String>(
@@ -188,10 +177,7 @@ class TermSheetAction<T> {
 ///   ],
 /// );
 /// ```
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `alignment`, `textStyle`, `mouseCursor` and `shadows`.
+/// [style] is that of the sheet, over [TermComponentThemes.sheet].
 Future<T?> showTermActionSheet<T>({
   required BuildContext context,
   required List<TermSheetAction<T>> actions,
@@ -212,9 +198,9 @@ Future<T?> showTermActionSheet<T>({
   ),
 );
 
-/// The surface of [showTermActionSheet]: a sheet of action rows.
+/// The sheet that [showTermActionSheet] opens.
 class TermActionSheet<T> extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const TermActionSheet({
     super.key,
     required this.actions,
@@ -225,31 +211,26 @@ class TermActionSheet<T> extends StatelessWidget {
     this.style,
   });
 
-  /// Takes the chosen action's value (null for cancel); null: the sheet
-  /// pops its route with it.
+  /// Called with the value of the chosen action, or with null for cancel; null
+  /// closes the sheet with it.
   final ValueChanged<T?>? onSelected;
 
-  /// The choices.
+  /// The actions.
   final List<TermSheetAction<T>> actions;
 
-  /// What they act on.
+  /// The title.
   final Widget? title;
 
-  /// More about it, dim.
+  /// The text below the title.
   final Widget? message;
 
-  /// The last row's text.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.cancelLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// The label of the last row; null takes [TermLocalizations.cancelLabel].
   final String? cancelLabel;
 
-  /// Overrides for the sheet, over the theme's
-  /// [TermComponentThemes.sheet]; its rows read [TermComponentThemes.menu].
+  /// Its style, over [TermComponentThemes.sheet]. The rows take
+  /// [TermComponentThemes.menu].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
   @override
@@ -346,8 +327,7 @@ Widget _surface(
   );
 }
 
-/// A raised pane by what opened it, revealed from its top line on a
-/// press, as a menu is; focus goes in, Escape or a tap outside closes it.
+/// A small frame that opens from a button, such as with details.
 ///
 /// ```dart
 /// TermPopover(
@@ -357,8 +337,7 @@ Widget _surface(
 /// )
 /// ```
 class TermPopover extends StatelessWidget {
-  /// A popover over what [builder] makes, opened by [anchorBuilder]'s
-  /// press.
+  /// A frame with what [builder] makes, which opens from [anchorBuilder].
   const TermPopover({
     super.key,
     required this.anchorBuilder,
@@ -370,33 +349,29 @@ class TermPopover extends StatelessWidget {
     this.style,
   });
 
-  /// What opens it: give the anchor's `toggle` to its press.
+  /// Builds the button that opens it; call the anchor's `toggle` when it is
+  /// pressed.
   final RawOverlayAnchorBuilder anchorBuilder;
 
-  /// What it shows.
+  /// Builds what is in the frame.
   final WidgetBuilder builder;
 
-  /// Words cut into its top line.
+  /// The title in the frame.
   final Widget? title;
 
-  /// The most cells across it takes.
+  /// Its greatest width, in cells.
   final int cols;
 
-  /// How it lines up with what opened it: at the end for a button at the end of
-  /// a page.
+  /// Which side of the button it is aligned with.
   final RawPopoverAlign align;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader; null reads the [title].
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.popover]: `fill`,
-  /// `foreground` (the title) and `edge` (the box lines).
+  /// Its style, over [TermComponentThemes.popover]. `sideColor` is the colour
+  /// of the frame.
   ///
-  /// `mouseCursor` doesn't apply: the box takes no press; what it holds reads its own.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
   @override
@@ -423,10 +398,11 @@ class TermPopover extends StatelessWidget {
   );
 }
 
-/// A raised pane that comes up while a pointer rests on [child] (or the
-/// keyboard is on it, or a finger holds it): more about a person, a commit
-/// or a link, read without leaving the screen. For a tap to open it too,
-/// give [child]'s press the [controller]'s `open`.
+/// A small frame that opens while a mouse is over something, such as about a
+/// person.
+///
+/// It also opens by a long press and by the focus. To open it by a tap too,
+/// call `open` of your [controller].
 ///
 /// ```dart
 /// TermHoverCard(
@@ -435,7 +411,7 @@ class TermPopover extends StatelessWidget {
 /// )
 /// ```
 class TermHoverCard extends StatelessWidget {
-  /// A card about [child].
+  /// A frame about [child].
   const TermHoverCard({
     super.key,
     required this.child,
@@ -449,26 +425,22 @@ class TermHoverCard extends StatelessWidget {
   /// What it is about.
   final Widget child;
 
-  /// What it shows.
+  /// Builds what is in the frame.
   final WidgetBuilder builder;
 
-  /// Words cut into its top line.
+  /// The title in the frame.
   final Widget? title;
 
-  /// The most cells across it takes.
+  /// Its greatest width, in cells.
   final int cols;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a
-  /// phone, where no pointer rests; null keeps one of its own.
+  /// Opens and closes it from your code; null creates one.
   final MenuController? controller;
 
-  /// Overrides, over the theme's [TermComponentThemes.popover].
+  /// Its style, over [TermComponentThemes.popover]. `sideColor` is the colour
+  /// of the frame.
   ///
-  /// `mouseCursor` doesn't apply: the card takes no press; what it holds reads its own.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
   @override
@@ -509,24 +481,14 @@ class TermHoverCard extends StatelessWidget {
   }
 }
 
-/// A line of text on a block of the foreground's colour, shown while a
-/// pointer rests on [child] or the keyboard is on it, and after a long
-/// press; a screen reader hears [message] as [child]'s tooltip.
-///
-/// The behaviour is Flutter's [RawTooltip]: the pointer may rest on the
-/// tip, Escape hides it, and one shows at a time. ui_core's
-/// [RawTooltipFocusTrigger] shows it on the keyboard's focus too, and
-/// [RawTooltipPlacement] sets it on the line above, or below where there is
-/// no line above. Terminal paints the block and its reveal. While a
-/// [TermMenu] or a [TermPopover] that [child] opened is open, the tip shows
-/// nothing over it, as Material's `PopupMenuButton` hides its tip as its
-/// menu opens.
+/// A small text about a control, shown by a mouse over it, a long press or the
+/// focus.
 ///
 /// ```dart
 /// TermTooltip(message: 'rerun (r)', child: TermIconButton(glyph: Text('r'), semanticLabel: 'rerun', onPressed: rerun))
 /// ```
 class TermTooltip extends StatelessWidget {
-  /// A tooltip saying [message] about [child].
+  /// Explains [child] with [message].
   const TermTooltip({
     super.key,
     required this.message,
@@ -535,26 +497,21 @@ class TermTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// Its text: what a screen reader hears, and what the tip shows with no
-  /// [content].
+  /// The text; a screen reader reads it too.
   final String message;
 
-  /// What the tip shows in place of [message]'s text: a key and text, an
-  /// icon. A [Text] in the tip's colour; any other widget on whole cells.
+  /// What is shown in place of [message], such as a shortcut with a text.
   final Widget? content;
 
-  /// What it is about.
+  /// The control.
   final Widget child;
 
-  /// Overrides, over the theme's [TermComponentThemes.tooltip]: `fill` (the
-  /// background) and `foreground` (the text).
+  /// Its style, over [TermComponentThemes.tooltip].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor` and `mouseCursor`. Also uses `iconSize`.
   final TermStyle? style;
 
-  /// How long a pointer rests on [child] before the tip shows.
+  /// How long a mouse is over [child] before the text is shown.
   static const Duration _hoverDelay = Duration(milliseconds: 500);
 
   @override
@@ -748,10 +705,10 @@ class _TipPresenceState extends State<_TipPresence>
       _gone ? const SizedBox.shrink() : widget.builder(context, _presence);
 }
 
-/// One item of a [TermMenu].
+/// An entry of a [TermMenu].
 @immutable
 class TermMenuItem {
-  /// An item saying [label] that calls [onPressed].
+  /// An entry called [label].
   const TermMenuItem({
     required this.label,
     required this.onPressed,
@@ -761,34 +718,27 @@ class TermMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// Its label.
   final Widget label;
 
-  /// Whether it is the choice in force: a mark before it, and its row in
-  /// inverse video. Null where the item is no choice; in a menu of choices the
-  /// others are false, so that all their words begin in one column.
+  /// Whether it is the chosen one; null for an entry that isn't a choice. Where
+  /// one entry is a choice, set all of them.
   final bool? checked;
 
-  /// A sign before its text, in the text's colour; a destructive item's
-  /// stands in place of the `✗`.
+  /// The icon before its label.
   final Widget? leading;
 
-  /// What it does; null disables it.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// The key that does the same, dim at the end.
+  /// A shortcut that is shown at its end. It only shows it: set it up yourself.
   final String? shortcut;
 
-  /// Whether it destroys something: in the danger colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 }
 
-/// A menu, by what opened it: a raised pane of rows revealed from its top
-/// line, each with its key dim at the end. The keys and the pointer mark a
-/// row with the accent (its text, and a block at its start). The keys
-/// start on the first row; the arrows walk it, round from the last to the
-/// first, Home and End go to the ends, a letter to the next row it starts;
-/// Return picks, Escape closes and the keys are back on what opened it.
+/// A menu that opens from a button.
 ///
 /// ```dart
 /// TermMenu(
@@ -798,7 +748,7 @@ class TermMenuItem {
 /// )
 /// ```
 class TermMenu extends StatelessWidget {
-  /// A menu of [items], opened by [anchorBuilder]'s press.
+  /// A menu with [items], which opens from [anchorBuilder].
   const TermMenu({
     super.key,
     required this.anchorBuilder,
@@ -809,28 +759,26 @@ class TermMenu extends StatelessWidget {
     this.style,
   });
 
-  /// What opens it: give the anchor's `toggle` to its press.
+  /// Builds the button that opens it; call the anchor's `toggle` when it is
+  /// pressed.
   final RawOverlayAnchorBuilder anchorBuilder;
 
-  /// Its items.
+  /// The entries.
   final List<TermMenuItem> items;
 
-  /// Its width in cells.
+  /// Its width, in cells.
   final int cols;
 
-  /// How it lines up with what opened it: at the end for a button at the end of
-  /// a page.
+  /// Which side of the button it is aligned with.
   final RawPopoverAlign align;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for its rows, over the theme's
-  /// [TermComponentThemes.menu]: `fill` (the highlighted row) and `foreground`.
+  /// Its style, over [TermComponentThemes.menu]. `backgroundColor` is that of
+  /// the highlighted row.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `shadows`.
+  /// Also uses `iconSize` and `shadows`.
   final TermStyle? style;
 
   @override

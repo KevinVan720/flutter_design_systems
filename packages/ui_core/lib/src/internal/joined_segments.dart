@@ -2,39 +2,40 @@
 // from the last segment of the day to the first of the time.
 import 'package:flutter/widgets.dart';
 
-/// A field typed in segments, as the field beside it reaches it.
+/// A field typed in segments, as the field beside it sees it.
 abstract interface class SegmentedField {
-  /// Typing goes on to the first segment; [gap] is the text typed between the
-  /// two fields so far.
+  /// Goes on typing in the first segment. [gap] is the text typed between the
+  /// two fields.
   void typeFrom(String gap);
 
-  /// Types [text] from the first segment, if all of it fits. With [dry] it
-  /// only says whether it does.
+  /// Types [text] from the first segment on if all of it fits, and returns
+  /// whether it does. With [dry] it only checks.
   bool insertFrom(String gap, String text, {bool dry = false});
 
-  /// A Backspace in the empty first segment of the field after this one.
+  /// Moves the focus back to the last segment of this field.
   void typeBack();
 
-  /// Where it stands on the screen.
+  /// Its place on the screen.
   Rect get place;
 
-  /// Whether a segment of it is empty.
+  /// Whether a segment is empty.
   bool get isIncomplete;
 
-  /// A press at [position] on the screen, beside the segments: to the first
-  /// empty one while there is one, else to the nearest.
+  /// Takes a press at [position] on the screen, beside the segments: the focus
+  /// goes to the first empty one, or else to the nearest.
   void pressBeside(Offset position);
 }
 
-/// Joins the fields below it.
+/// Connects a date field and a time field, so that typing goes on from one to
+/// the other.
 class JoinedSegments extends InheritedWidget {
-  /// Joins the [fields] below it.
+  /// Connects the [fields] in [child].
   const JoinedSegments({super.key, required this.fields, required super.child});
 
-  /// The day's field, then the time's; each puts itself in when it is built.
+  /// The date field, then the time field. Each adds itself.
   final List<SegmentedField?> fields;
 
-  /// The fields joined round [context]; null where a field stands alone.
+  /// The connected fields round [context]; null without any.
   static List<SegmentedField?>? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<JoinedSegments>()?.fields;
 

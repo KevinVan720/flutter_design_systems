@@ -1,4 +1,4 @@
-/// A board: columns of a text screen with the app's own cards in them.
+/// A board with columns of cards.
 library;
 
 import 'dart:math' as math;
@@ -21,19 +21,11 @@ export 'package:ui_core/ui_core.dart'
 // The cells between two columns.
 const int _between = 2;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. Each column's name stands on a rule over its cards;
-/// a card is a frame, and one that is picked up goes from cell to cell.
+/// A board with columns of cards that can be moved, such as the tasks of a
+/// project.
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
-///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// You keep the lists: change them in [onMove], or the card goes back. A board
+/// needs a limited height, such as from an [Expanded].
 ///
 /// ```dart
 /// TermBoard<String>(
@@ -47,7 +39,7 @@ const int _between = 2;
 /// )
 /// ```
 class TermBoard<T extends Object> extends StatelessWidget {
-  /// A board of [columns].
+  /// A board with [columns].
   const TermBoard({
     super.key,
     required this.columns,
@@ -64,49 +56,44 @@ class TermBoard<T extends Object> extends StatelessWidget {
     this.style,
   }) : assert(columnCols > 0);
 
-  /// The columns, from the start of the reading direction.
+  /// The columns.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is in a card.
+  /// Builds what is on a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called when a card was moved; null makes the cards stay.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card may go to a place; null allows all.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// What tells one card from the others; null takes the card itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width in cells where the columns don't all fit; where they do
-  /// they share the board's width.
+  /// The width of a column, in cells, where they don't all fit; otherwise they
+  /// share the width.
   final int columnCols;
 
-  /// The space round the columns, which scrolls with them.
+  /// The space around the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// The scroll controller of the board; null creates one.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A card's style, over the theme's [TermComponentThemes.board], at each of
-  /// its states (`dragged` while it is held): its frame's, as
-  /// [TermPane.style] reads it.
+  /// Its style, over [TermComponentThemes.board]. It is that of each card; one
+  /// that is dragged has the state `dragged`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
   @override

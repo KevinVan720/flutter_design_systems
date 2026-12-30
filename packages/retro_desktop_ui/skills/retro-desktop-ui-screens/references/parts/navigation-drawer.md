@@ -17,9 +17,9 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<RetroDesktopNavItem> items`: The destinations in reading order.
 - `int selectedIndex = 0`: Zero-based index of the visible page.
 - `ValueChanged<int>? onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: Optional content above the main items.
-- `Widget? footer`: Optional content below the main items.
-- `String? semanticLabel`: The visible or accessible name of this part.
+- `Widget? header`: What is above the pages.
+- `Widget? footer`: What is below the pages.
+- `String? semanticLabel`: The name for a screen reader; null takes one in the app's language.
 
 Used with it: [`RetroDesktopNavItem`](page.md), [`RetroDesktopSurface`](page.md).
 

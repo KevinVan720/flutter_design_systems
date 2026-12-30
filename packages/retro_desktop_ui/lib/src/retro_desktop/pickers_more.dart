@@ -28,9 +28,7 @@ import 'component_themes.dart' show RetroDesktopStyle;
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
-/// A slider's grip, in the appearance's hand: Platinum's grey block with its
-/// ridges, Chisel's bevelled block. Held, it shows its press (Platinum's
-/// darker grey, Chisel's sunken surface).
+/// The thumb of a slider, with its focus.
 // A slider's grip at its own size (16 by 24), the focus ring round it.
 Widget _gripWithRing(RetroDesktopThemeData t, Set<WidgetState> states) =>
     SizedBox(
@@ -104,7 +102,7 @@ class _Grip extends CustomPainter {
       old.t != t || old.rtl != rtl || !setEquals(old.states, states);
 }
 
-/// The groove a slider runs in, the chosen stretch lit in the highlight.
+/// Paints the track of a slider.
 class _Groove extends CustomPainter {
   const _Groove(this.t, this.start, this.end, {required this.rtl});
   final RetroDesktopThemeData t;
@@ -150,14 +148,13 @@ class _Groove extends CustomPainter {
       old.t != t || old.start != start || old.end != end || old.rtl != rtl;
 }
 
-/// A slider with two grips for a stretch of values: a price from and to, a time window. The grips never cross; the
-/// arrows move the focused one. ui_core's range slider carries both handles, their keys and semantics.
+/// A slider with two thumbs for a range, such as a price from and to.
 ///
 /// ```dart
 /// RetroDesktopRangeSlider(label: Text('Price'), values: const RawRangeValues(20, 80), max: 100, onChanged: (_) {})
 /// ```
 class RetroDesktopRangeSlider extends StatelessWidget {
-  /// Creates a [RetroDesktopRangeSlider].
+  /// A slider that shows [values].
   const RetroDesktopRangeSlider({
     super.key,
     this.style,
@@ -172,39 +169,37 @@ class RetroDesktopRangeSlider extends StatelessWidget {
     this.endLabel,
   }) : assert(divisions == null || divisions > 0);
 
-  /// The stretch chosen.
+  /// The two values.
   final RawRangeValues values;
 
-  /// Reports a new stretch; null disables the slider.
+  /// Called with the new values; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// The scale's start.
+  /// The least value.
   final double min;
 
-  /// The scale's end.
+  /// The greatest value.
   final double max;
 
-  /// How many steps the scale has; null is continuous.
+  /// Into how many steps it is divided; null for none.
   final int? divisions;
 
-  /// The text above the slider.
+  /// The label above it.
   final Widget? label;
 
-  /// Formats a grip's value as a screen reader speaks it, as [RetroDesktopSlider.valueLabel] does; null speaks the
-  /// number.
+  /// Writes a value for a screen reader; null writes the number.
   final String Function(double value)? valueLabel;
 
-  /// The start grip's name for a screen reader.
+  /// The name of the first thumb for a screen reader; null takes one in the app's language.
   final String? startLabel;
 
-  /// The end grip's name for a screen reader.
+  /// The name of the second thumb for a screen reader; null takes one in the app's language.
   final String? endLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -316,18 +311,15 @@ class RetroDesktopRangeSlider extends StatelessWidget {
   }
 }
 
-/// A colour chooser: a field of shade and brightness for the hue, a hue strip
-/// (and an opacity strip with [showAlpha]), the swatch and its hex. ui_core's
-/// colour picker carries the channels, their keys and semantics.
+/// A colour picker: an area for the colour, a slider for the hue, and a field for the hex code.
 ///
-/// Give it a [value] and an [onChanged], or hand in a [controller] to set and
-/// read the colour from outside.
+/// Give it a [value], or a [controller] to set and read the colour from outside.
 ///
 /// ```dart
 /// RetroDesktopColorPicker(value: RetroDesktopTheme.of(context).colors.highlight, onChanged: (color) {})
 /// ```
 class RetroDesktopColorPicker extends StatelessWidget {
-  /// Creates a [RetroDesktopColorPicker].
+  /// A picker that shows [value] or the colour of [controller].
   const RetroDesktopColorPicker({
     super.key,
     this.style,
@@ -341,34 +333,25 @@ class RetroDesktopColorPicker extends StatelessWidget {
          'A controller holds the colour: give the colour to the controller.',
        );
 
-  /// The colour being chosen, for a caller that sets or reads it from
-  /// outside. The caller makes it and disposes it; the picker only listens.
-  /// Null: the picker keeps a controller of its own, starting at [value], and
-  /// disposes it.
+  /// Holds the colour. Dispose it yourself; null lets the picker keep its own, which starts at [value].
   final RawColorController? controller;
 
-  /// The colour shown when no [controller] is handed in; a new value moves the
-  /// picker to it. Null starts at black.
+  /// The colour, without a [controller]; null starts with black.
   final Color? value;
 
-  /// Called with the colour each time it changes: the user's picks, and with a
-  /// [controller], any change made to it. Moving to a new [value] is not
-  /// reported.
+  /// Called when the colour changes, but not when you give another [value].
   final ValueChanged<Color>? onChanged;
 
-  /// Whether an opacity strip shows.
+  /// Whether there is a slider for the opacity.
   final bool showAlpha;
 
-  /// The shade field's height.
+  /// The height of the area for the colour.
   final double areaHeight;
 
   /// {@macro retro_desktop.style}
   ///
-  /// `depth` and `shadows` don't apply: the picker draws flat wells, ruled round, and no relief of its own.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -633,12 +616,7 @@ class _ColorPickerHostState extends State<_ColorPickerHost> {
       widget.picker._draw(context, _controller);
 }
 
-/// A month's day in the calendar's grid: the chosen day (and a range's ends)
-/// lit in the highlight, the days between tinted, today outlined, the days of
-/// other months and the days off-limits quieter. While a range waits for its
-/// end, the day under the pointer or the keyboard (ui_core's
-/// [RawCalendarDayDetails.isPreviewEnd]) is lit as the end it would be, so the
-/// preview's band ends where the range would.
+/// A day of a calendar.
 Widget _day(
   BuildContext context,
   RawCalendarDayDetails day,
@@ -853,17 +831,16 @@ Widget _weekday(BuildContext context, int weekday, String label) {
   );
 }
 
-/// A month or two on paper, in a well: a day, a set of days or a range, chosen with the pointer or the arrows.
-/// ui_core's calendar carries the keys, the selection and the announcements.
+/// A calendar for one day, several days or a range, with one month or more.
 ///
-/// For one day, give it [firstDate], [lastDate], a [value] and an [onChanged]. For a range or a set of days, or to turn
-/// the month from outside, hand in a [controller].
+/// For one day, give it [firstDate], [lastDate], a [value] and [onChanged]; for more than that, a [controller]. With a
+/// keyboard, the arrow keys move between the days.
 ///
 /// ```dart
 /// RetroDesktopCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), value: DateTime(2026, 11, 6), onChanged: (day) {})
 /// ```
 class RetroDesktopCalendar extends StatelessWidget {
-  /// Creates a [RetroDesktopCalendar].
+  /// A calendar for one day, or for what [controller] chooses.
   const RetroDesktopCalendar({
     super.key,
     this.style,
@@ -886,47 +863,37 @@ class RetroDesktopCalendar extends StatelessWidget {
          'A controller holds the limits and the choice: give them to it.',
        );
 
-  /// What is chosen, the month shown and the limits, for a caller that sets or
-  /// reads them from outside (a range, a set of days). The caller makes it and
-  /// disposes it; the calendar only listens. Null: the calendar keeps a
-  /// controller of its own for one day between [firstDate] and [lastDate], and
-  /// disposes it.
+  /// Holds what is chosen, the month and the limits, for a range or several days. Dispose it yourself; null chooses one
+  /// day between [firstDate] and [lastDate].
   final RawCalendarController? controller;
 
-  /// The first day that can be chosen, when no [controller] is handed in.
+  /// The first day that can be chosen; null with a [controller].
   final DateTime? firstDate;
 
-  /// The last day that can be chosen, when no [controller] is handed in.
+  /// The last day that can be chosen; null with a [controller].
   final DateTime? lastDate;
 
-  /// The chosen day when no [controller] is handed in; a new value chooses it
-  /// and turns to its month.
+  /// The chosen day; null with a [controller].
   final DateTime? value;
 
-  /// How many months stand side by side.
+  /// How many months are beside each other.
   final int months;
 
-  /// Called with the day the user chooses. With a [controller], read the
-  /// whole choice (a range, the days) from it.
+  /// Called with the day that is pressed. With a [controller], read the whole range from that.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The week's first day (`DateTime.monday`..`sunday`); null starts it where
-  /// the locale does (`RawWidgetsLocalizations.firstDayOfWeek`: Sunday in English).
+  /// The first day of the week, such as `DateTime.monday`; null follows the language.
   final int? firstWeekday;
 
-  /// The narrowest a day may be, so it keeps its target in a narrow month.
+  /// The least width of a day.
   final double minDayWidth;
 
-  /// The space between two months side by side.
+  /// The space between two months.
   static const double _monthGap = 16;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _CalendarHost(this);
@@ -1116,14 +1083,13 @@ class _CalendarHostState extends State<_CalendarHost> {
       widget.calendar._draw(context, _controller);
 }
 
-/// A stretch of days: the range read out above two months (one on a phone), its ends lit and the days between tinted,
-/// the hover's range previewed.
+/// A calendar to choose a first and a last day from. In a form, use a [RetroDesktopDateRangeField].
 ///
 /// ```dart
 /// RetroDesktopDateRangePicker(labelText: 'Stay', firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (_) {})
 /// ```
 class RetroDesktopDateRangePicker extends StatefulWidget {
-  /// Creates a [RetroDesktopDateRangePicker].
+  /// A calendar that shows [value].
   const RetroDesktopDateRangePicker({
     super.key,
     this.style,
@@ -1139,9 +1105,7 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
     this.errorText,
   });
 
-  /// What is wrong, said under the calendar as a field says it, the warning sign leading the words; the calendar's box
-  /// takes the heavier edge, and a screen reader hears it as invalid, the words as its hint. Inside a
-  /// [RetroDesktopFormField], leave it null and give the field the error.
+  /// The error text under it. In a [RetroDesktopFormField] give the error to that instead.
   final String? errorText;
 
   /// The first day that can be chosen.
@@ -1150,36 +1114,30 @@ class RetroDesktopDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The range chosen first.
+  /// The days that are chosen at first.
   final RawDateRange? value;
 
-  /// Reports each change of the range; null shows it still.
+  /// Called when the chosen days change; null disables it.
   final ValueChanged<RawDateRange?>? onChanged;
 
-  /// The text above the readout.
+  /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
-  /// given.
+  /// A widget in place of [labelText]. If you give both, a screen reader reads [labelText].
   final Widget? label;
 
-  /// The month shown first.
+  /// The month that is shown first.
   final DateTime? initialMonth;
 
-  /// The day marked as today when it first shows; the device's when null.
+  /// The day that is marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the calendar or in a row over it, the one with the
-  /// days chosen marked. None by default.
+  /// Ranges with a name, such as "Last 7 days", to choose beside the calendar.
   final List<RawNamedDateRange> namedRanges;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopDateRangePicker> createState() => _RangePickerState();

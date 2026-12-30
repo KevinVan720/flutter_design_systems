@@ -52,9 +52,7 @@ class NeumorphicTabBar extends StatefulWidget {
 
   /// Tab surfaces and labels, before segmentedButtonStyle.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `edge` and `iconSize`. Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The view labels, in display order: a [Text] is drawn in the tab's lettering and read by its text; any other
@@ -67,7 +65,7 @@ class NeumorphicTabBar extends StatefulWidget {
   /// Reports a user-requested value change; update the supplied value to reflect it.
   final ValueChanged<int>? onChanged;
 
-  /// The text identifying this item or control.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A count after a tab's name, beside it, by the tab's index: what is new
@@ -580,7 +578,7 @@ class NeumorphicPageDots extends StatelessWidget {
   /// The zero-based index of the selected item.
   final int selectedIndex;
 
-  /// The text identifying this item or control.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Reports a user-requested value change; update the supplied value to reflect it.
@@ -592,8 +590,7 @@ class NeumorphicPageDots extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.paginationStyle].
   ///
-  /// Reads only `fill`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Uses only `fill`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -834,9 +831,7 @@ class NeumorphicStepProgress extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.progressIndicatorStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `edge`, `padding` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -967,9 +962,7 @@ class NeumorphicPagination extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.paginationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1267,11 +1260,8 @@ class NeumorphicBreadcrumb extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.breadcrumbStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1458,8 +1448,7 @@ class NeumorphicCarouselView extends StatefulWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.carouselStyle].
   ///
-  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
+  /// Doesn't use `fill`, `foreground`, `edge`, `textStyle`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicCarouselView> createState() => _NeumorphicCarouselState();

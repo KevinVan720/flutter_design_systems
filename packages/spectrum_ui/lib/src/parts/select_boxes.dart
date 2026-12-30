@@ -12,12 +12,12 @@ import '../theme/theme.dart';
 import 'choices.dart';
 import 'common.dart';
 
-/// One box of a [SpectrumSelectBoxes].
+/// An option of a [SpectrumSelectBoxes].
 ///
 /// {@category Inputs}
 @immutable
 class SpectrumSelectBox<T> {
-  /// The choice of [value], which reads [label].
+  /// An option with [label] that stands for [value].
   const SpectrumSelectBox({
     required this.value,
     required this.label,
@@ -26,23 +26,23 @@ class SpectrumSelectBox<T> {
     this.enabled = true,
   });
 
-  /// What it chooses.
+  /// The value it stands for.
   final T value;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// A line under the name; it shows where the boxes lie on their side.
+  /// A second text, shown only when the boxes are horizontal.
   final String? description;
 
-  /// A picture, a `SpectrumIllustration`; 48 wide.
+  /// A picture, usually a [SpectrumIllustration]. It is 48 wide.
   final Widget? illustration;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// Large boxes with a picture, to choose one of a few things, or several.
+/// Large boxes with a picture and a label, to select one option or several.
 ///
 /// ```dart
 /// SpectrumSelectBoxes<Kind>(
@@ -62,7 +62,7 @@ class SpectrumSelectBox<T> {
 ///
 /// {@category Inputs}
 class SpectrumSelectBoxes<T> extends StatelessWidget {
-  /// The boxes [boxes], of which one can be chosen.
+  /// Boxes of which one can be selected.
   const SpectrumSelectBoxes({
     super.key,
     required this.boxes,
@@ -75,7 +75,7 @@ class SpectrumSelectBoxes<T> extends StatelessWidget {
        onSelectionChanged = null,
        _several = false;
 
-  /// The boxes [boxes], of which several can be chosen.
+  /// Boxes of which several can be selected.
   const SpectrumSelectBoxes.multiple({
     super.key,
     required this.boxes,
@@ -88,30 +88,32 @@ class SpectrumSelectBoxes<T> extends StatelessWidget {
        onChanged = null,
        _several = true;
 
-  /// The boxes, in order.
+  /// The options, in order.
   final List<SpectrumSelectBox<T>> boxes;
 
-  /// The one chosen.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns them off.
+  /// Called with the new value; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// The ones chosen, where several can be.
+  /// The selected values, when several can be selected.
   final Set<T> selected;
 
-  /// Called with the ones that are to be chosen; null turns them off.
+  /// Called with all the selected values after a press; null disables all of
+  /// them.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// The picture over the name, or before it with the description under the
-  /// name.
+  /// Whether the picture is above the label or before it. Only a horizontal box
+  /// shows a description.
   final Axis direction;
 
-  /// What a screen reader calls them.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.selectBoxStyle]: the box, its edge, the
-  /// words, the picture and the padding.
+  /// The style of the boxes, over [SpectrumThemeData.selectBoxStyle].
+  ///
+  /// Doesn't use `minimumSize`.
   final SpectrumStyle? style;
 
   final bool _several;

@@ -11,16 +11,15 @@ import 'chart_parts.dart';
 import 'charts.dart';
 import 'common.dart';
 
-/// A cell of a heatmap, by its row and its column.
+/// A cell of an [AntHeatmap], as the index of its row and of its column.
 ///
 /// {@category Charts}
 typedef AntHeatmapCell = RawHeatmapCell;
 
-/// Amounts in rows and columns, as colours from pale yellow to dark blue: which
-/// hours are busy, which days were missed.
+/// Values in rows and columns, shown as colours from pale yellow to dark blue,
+/// such as the busy hours of a week.
 ///
-/// A cell without a value is empty. The cell that is picked, or
-/// [highlighted], has a line round it.
+/// A cell without a value is empty.
 ///
 /// ```dart
 /// AntHeatmap(
@@ -37,7 +36,7 @@ typedef AntHeatmapCell = RawHeatmapCell;
 ///
 /// {@category Charts}
 class AntHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a row for each of [rowLabels].
+  /// A heatmap of [values].
   const AntHeatmap({
     super.key,
     required this.values,
@@ -59,7 +58,7 @@ class AntHeatmap extends StatelessWidget {
     this.style,
   });
 
-  /// The values by row, then by column; null where one is missing.
+  /// The values, a list for each row; null for a missing one.
   final List<List<double?>> values;
 
   /// The names of the rows.
@@ -68,49 +67,51 @@ class AntHeatmap extends StatelessWidget {
   /// The names of the columns.
   final List<String> columnLabels;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The value of the palest colour; null, the least of the values.
+  /// The value of the palest colour; the lowest of the [values] when null.
   final double? min;
 
-  /// The value of the darkest colour; null, the greatest of the values.
+  /// The value of the darkest colour; the highest of the [values] when null.
   final double? max;
 
-  /// How high a row is. The columns share the width.
+  /// The height of a row, at least that of its name.
   final double cellHeight;
 
-  /// How values are written.
+  /// How a value is written; as a plain number when null.
   final AntChartValueFormat? valueFormat;
 
-  /// The cell that has the ring while none is picked: this hour, today.
+  /// The cell with a ring while none is picked, such as the one of today.
   final AntHeatmapCell? highlighted;
 
-  /// Whether a strip over it says what the colours stand for.
+  /// Whether a legend above it shows what the colours stand for.
   final bool showLegend;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a cell. A pointer over it and the arrow
-  /// keys always do.
+  /// Which gestures pick a cell. In a card that can be pressed, use
+  /// [AntChartInteraction.dragOnly].
   final AntChartInteraction interaction;
 
-  /// Called with the picked cell, or null when it is let go.
+  /// Called with the picked cell, and with null when none is picked.
   final ValueChanged<AntHeatmapCell?>? onActiveCellChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null, its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AntThemeData.chartStyle]: the words round the cells.
+  /// Its style, over [AntThemeData.chartStyle].
+  ///
+  /// Uses only `foregroundColor` and `textStyle`.
   final AntStyle? style;
 
   @override

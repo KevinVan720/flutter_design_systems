@@ -17,7 +17,7 @@ Step progress shows the steps of a task and which one people are at.
 - `required int count`: Total number of steps.
 - `required int currentStep`: Zero-based index of the current step.
 - `required String name`: Accessible name for the sequence.
-- `Widget? phase`: A word for how it stands ('Optional'); null shows none.
+- `Widget? phase`: A short text beside the name, such as "Optional".
 
 Used with it: [`Fluent2Button`](button.md).
 

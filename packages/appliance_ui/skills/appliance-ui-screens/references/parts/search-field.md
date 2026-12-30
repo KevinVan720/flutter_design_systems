@@ -14,14 +14,14 @@ A search field narrows a list to what matches the words typed into it.
 
 `ApplianceSearchField(…)`
 
-- `TextEditingController? controller`: The text's controller; one you give is yours to dispose.
+- `TextEditingController? controller`: The controller for the text; null creates one.
 - `FocusNode? focusNode`
 - `String? hintText`: Prompt shown before a query is entered.
-- `String? semanticLabel`: The field's name for a screen reader; null reads the reader's word ("Search").
-- `String? clearLabel`: The clear key's name for a screen reader; null reads the reader's word ("Clear").
+- `String? semanticLabel`: The name for a screen reader; null says "Search" in the user's language.
+- `String? clearLabel`: The name of the button that clears it, for a screen reader; null says "Clear" in the user's language.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
-- `ValueChanged<String>? onSubmitted`: Runs the search.
-- `bool enabled = true`: Whether the field takes words.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter or the search key.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 
 ## Find a title

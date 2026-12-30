@@ -16,18 +16,18 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 - `String? semanticLabel`: Identifies the value and its unit.
-- `Widget? prefix`: Fixed words before the text.
+- `Widget? prefix`: A fixed text before the typed text.
 - `Widget? suffix`: Fixed kilogram unit beside the editable value.
-- `Widget? leading`: A control or glyph before `prefix`.
-- `Widget? trailing`: A control or glyph after `suffix`.
-- `String? hintText`: Its empty words.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in its place in the placeholder's type and text colour; `hintText` (or a `Text`'s words) still names the field to a screen reader.
-- `TextEditingController? controller`: The text; null keeps its own.
+- `Widget? leading`: An icon or a small button before `prefix`.
+- `Widget? trailing`: An icon or a small button after `suffix`.
+- `String? hintText`: Shown while it is empty.
+- `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
-- `ValueChanged<String>? onSubmitted`: Told the text on the keyboard's action.
-- `bool enabled = true`: False draws it out of use.
-- `bool invalid = false`: Draw the error stroke.
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: Fluent's `appearance`.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user submits it with the keyboard.
+- `bool enabled = true`: Whether it can be used.
+- `bool invalid = false`: Whether it has a red border for an error.
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How its box is drawn.
 
 ## Its pieces
 

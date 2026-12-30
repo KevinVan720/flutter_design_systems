@@ -76,7 +76,7 @@ class ClayDialPicker extends StatelessWidget {
   /// What it sets, under the figures ("Living room").
   final String? label;
 
-  /// What a screen reader calls it; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// The dial's width and height.
@@ -91,7 +91,7 @@ class ClayDialPicker extends StatelessWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

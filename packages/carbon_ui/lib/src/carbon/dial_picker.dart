@@ -1,5 +1,4 @@
-/// Carbon's dial picker: [CarbonDialPicker], the slider's thumb turned round
-/// an arc.
+/// A dial to turn for a number.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,22 +11,9 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialDetails;
 
-/// A number set by turning a thumb round an arc, as on a thermostat. Carbon
-/// has no dial; this one is its slider bent round: a 4 px `border-subtle`
-/// track from the lower left round the top to the lower right, the stretch
-/// up to the value in `layer-selected-inverse`, the slider's round thumb at
-/// its end. The value stands in the middle in `heading-05` figures of one
-/// width, [label] under it, the scale's ends under the arc.
+/// A dial to turn, for choosing a number such as a temperature.
 ///
-/// Press anywhere on the dial, or drag round it, to point it at a value; it
-/// snaps to [step]. The thumb grows from 14 to 20 under a pointer, a press
-/// or the keyboard's focus, and focused it turns `interactive` with a
-/// `layer` ring inside, as the slider's does. With the dial focused the
-/// arrow keys move a step, Page Up and Page Down [pageStep], Home and End to
-/// the ends. A screen reader hears a slider named [semanticLabel] (else
-/// [label]) with the value as [format] writes it ("21.5 °C"). Right to left
-/// the arc rises from the right. Inside a field in error the stretch takes
-/// `support-error` and the value `text-error`.
+/// The arrow keys move it by [step], Page Up and Page Down by [pageStep].
 ///
 /// ```dart
 /// CarbonDialPicker(value: 21, min: 10, max: 30, step: 0.5, label: 'Living room', onChanged: (degrees) {}, format: (v, l) => '${l.formatDecimal(v)} °C')
@@ -35,7 +21,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 ///
 /// {@category Forms}
 class CarbonDialPicker extends StatelessWidget {
-  /// A dial at [value], between [min] and [max].
+  /// A dial from [min] to [max], at [value].
   const CarbonDialPicker({
     super.key,
     required this.value,
@@ -54,48 +40,47 @@ class CarbonDialPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value the thumb points at.
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each new value. Null turns the dial off.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value, at the arc's start.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value, at the arc's end.
+  /// The highest value.
   final double max;
 
-  /// The values it settles on: every [step] from [min].
+  /// The distance between two values.
   final double step;
 
-  /// A page key's change; null: a tenth of the range, at least a [step].
+  /// How far Page Up and Page Down move it; null is a tenth of the range.
   final double? pageStep;
 
-  /// Writes a value for the figures, the ends and a screen reader, with its
-  /// unit ("21.5 °C"); null: the reader's numbers.
+  /// The text of a value, such as with a unit; null writes only the number.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What it sets, under the figures ("Living room").
+  /// The label below the value, also the name for a screen reader.
   final String? label;
 
-  /// What a screen reader calls it; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// The dial's width and height.
+  /// Its width and height.
   final double size;
 
-  /// A press or a drag begun.
+  /// Called with the value when a change starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// A press or a drag let go.
+  /// Called with the new value when a change is finished.
   final ValueChanged<double>? onChangeEnd;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

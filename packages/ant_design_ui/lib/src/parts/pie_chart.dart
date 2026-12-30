@@ -12,16 +12,13 @@ import 'chart_parts.dart';
 import 'charts.dart';
 import 'common.dart';
 
-/// One slice of an [AntPieChart]: a name and an amount.
+/// A slice of an [AntPieChart], with a name and a value.
 ///
 /// {@category Charts}
 typedef AntPieSlice = RawPieSlice;
 
-/// The parts of a whole, as a round piece cut into slices, or a ring with an
+/// A chart that shows the shares of a whole as slices, or as a ring with an
 /// [innerRadius].
-///
-/// Each slice has a colour of its own. Beside [highlighted] the others are
-/// faint.
 ///
 /// ```dart
 /// AntPieChart(
@@ -37,7 +34,7 @@ typedef AntPieSlice = RawPieSlice;
 ///
 /// {@category Charts}
 class AntPieChart extends StatelessWidget {
-  /// The parts [slices].
+  /// A chart with [slices].
   const AntPieChart({
     super.key,
     required this.slices,
@@ -57,52 +54,58 @@ class AntPieChart extends StatelessWidget {
     this.style,
   });
 
-  /// The parts, the greatest first where their order is free.
+  /// The slices, in order. Start with the largest unless another order says
+  /// more.
   final List<AntPieSlice> slices;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// How wide it is.
+  /// The width and the height.
   final double size;
 
-  /// How much of the radius stays open in the middle, from 0 to 1.
+  /// The radius of the hole in the middle, as a fraction of the whole radius
+  /// from 0 to 1.
   final double innerRadius;
 
-  /// What stands in the open middle: a total.
+  /// What is in the hole, such as the total.
   final Widget? center;
 
-  /// Whether the names of the slices stand over it.
+  /// Whether the names of the slices are listed above it.
   final bool legend;
 
-  /// How the amounts are written.
+  /// How a value is written; as a plain number when null.
   final AntChartValueFormat? valueFormat;
 
-  /// The slice that stands out while none is picked.
+  /// The index of the slice that stands out while none is picked.
   final int? highlighted;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a slice. A pointer over it and the arrow
-  /// keys always do.
+  /// Which gestures pick a slice. In a card that can be pressed, use
+  /// [AntChartInteraction.dragOnly].
   final AntChartInteraction interaction;
 
-  /// Called with the picked slice's place, or null when it is let go.
+  /// Called with the index of the picked slice, and with null when none is
+  /// picked.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null, its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AntThemeData.chartStyle]: the words.
+  /// Its style, over [AntThemeData.chartStyle].
+  ///
+  /// Uses only `backgroundColor`, the colour of the first slice,
+  /// `foregroundColor`, `textStyle`, and `borderRadius`, for the focus ring.
   final AntStyle? style;
 
   @override

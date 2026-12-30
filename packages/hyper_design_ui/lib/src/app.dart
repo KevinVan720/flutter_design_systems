@@ -169,7 +169,7 @@ class HyperApp extends StatefulWidget {
   /// The dark theme; [HyperThemeData.dark] when null.
   final HyperThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The look's feel in both themes, in place of their own.
@@ -359,7 +359,7 @@ class HyperHost extends StatefulWidget {
   /// The dark theme; [HyperThemeData.dark] when null.
   final HyperThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The look's feel in both themes, in place of their own.
@@ -449,9 +449,9 @@ class _HyperHostState extends State<HyperHost> {
       behavior: widget.scrollBehavior,
       child: HyperTheme(
         data: data,
-        child: RawBackdropScope(
-          color: data.colors.page,
-          child: HyperFirstUse(
+        child: HyperFirstUse(
+          child: RawBackdropScope(
+            color: data.colors.page,
             child: HyperLightScope(
               child: HyperToaster(
                 child: FocusTraversalGroup(policy: _order, child: widget.child),

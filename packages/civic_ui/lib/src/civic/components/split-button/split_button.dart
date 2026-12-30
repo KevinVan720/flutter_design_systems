@@ -12,17 +12,14 @@ import '../../theme.dart';
 import '../tooltip/tooltip.dart';
 import '../../parts/glyph_slot.dart';
 
-/// One of a [CivicSplitButton]'s other actions: its [label] on a menu row,
-/// what it runs ([onPressed]; null disables it), a glyph before it
-/// ([icon]), the error colour when it destroys something
-/// ([isDestructiveAction]).
+/// An entry in the menu of a [CivicSplitButton].
 ///
 /// ```dart
 /// CivicSplitAction('Save and come back later', onPressed: () {})
 /// ```
 @immutable
 class CivicSplitAction {
-  /// An action worded [label] that runs [onPressed].
+  /// An entry with [label].
   const CivicSplitAction(
     this.label, {
     required this.onPressed,
@@ -31,50 +28,28 @@ class CivicSplitAction {
     this.isDestructiveAction = false,
   });
 
-  /// What it does, in words.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words (a label with a count, words in
-  /// two styles); null shows [label], which stays its name to a screen
-  /// reader.
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// Runs it, once the menu has closed; null disables it.
+  /// Called when it is picked, after the menu has closed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before [label].
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: its text in the error colour.
+  /// Whether the action is destructive, such as deleting. Its text is then red.
   final bool isDestructiveAction;
 }
 
-/// An action ([label], [onPressed]) with, joined to it, a narrow surface whose
-/// chevron opens a menu of the actions like it ([actions]): Send now, and
-/// in the menu Send later or Save as a draft. Two buttons in Civic's
-/// material, two tap targets and two tab stops: ui_core's
-/// [RawSplitButton], Civic's painting.
+/// A button with a second, narrow one beside it that opens a menu with related
+/// [actions].
 ///
-/// The unnamed constructor is the page's one action (solid in the action
-/// colour); [CivicSplitButton.secondary] stands beside it in the action's
-/// tint. The chevron's surface is named for a screen reader and shown as a
-/// tooltip ([menuLabel]: "More options" by default; name it where a page
-/// has two). Down on either half opens the menu; a pointer greys a row and
-/// the keys move the yellow plate; Escape closes it and the focus goes back
-/// to the chevron. The chevron turns while the menu is open. The halves
-/// share one height however the action's words wrap. Below 600 wide the
-/// action spans its column as a phone's does, the chevron at its end; from
-/// 600 the pair keeps its text's width at the column's start, and the menu
-/// is as wide as its widest row and at least the pair. Disabled
-/// ([onPressed] null), both halves are.
-///
-/// The menu's actions are lesser ones, each also reachable on the page or
-/// in the service (a menu is never the only way to do a thing).
-///
-/// Reads the buttons' styles ([CivicThemeData.primaryButtonStyle],
-/// [CivicThemeData.secondaryButtonStyle]) under its `style:` for both
-/// halves (their `corners` the pair's outer ones: the seam's stay small),
-/// and [CivicThemeData.menuStyle] for the menu.
+/// The unnamed constructor is the main action of a page,
+/// [CivicSplitButton.secondary] another one. Don't put an action only in the
+/// menu.
 ///
 /// ```dart
 /// CivicSplitButton(
@@ -87,7 +62,7 @@ class CivicSplitAction {
 /// )
 /// ```
 class CivicSplitButton extends StatelessWidget {
-  /// The page's action, with [actions] in its menu.
+  /// The main action of a page.
   const CivicSplitButton({
     super.key,
     required this.label,
@@ -99,7 +74,7 @@ class CivicSplitButton extends StatelessWidget {
     this.controller,
   }) : _secondary = false;
 
-  /// An action beside the page's one, with [actions] in its menu.
+  /// Another action.
   const CivicSplitButton.secondary({
     super.key,
     required this.label,
@@ -113,30 +88,29 @@ class CivicSplitButton extends StatelessWidget {
 
   final bool _secondary;
 
-  /// The main action's words, most often a [Text].
+  /// The label.
   final Widget label;
 
-  /// The main action; null disables both halves.
+  /// Called when the main action is pressed; null disables both halves.
   final VoidCallback? onPressed;
 
-  /// The menu's actions, in order.
+  /// The entries of the menu, in order.
   final List<CivicSplitAction> actions;
 
-  /// What a screen reader and the tooltip call the chevron's surface; null:
-  /// [RawWidgetsLocalizations.splitButtonMenuLabel] ("More options").
+  /// The name of the second half, for a screen reader and its tooltip; "More
+  /// options" in the app's language when null.
   final String? menuLabel;
 
-  /// Whether the action spans its column; null spans it below 600 wide.
+  /// Whether it fills the available width; when null, only in a window below
+  /// 600 wide.
   final bool? expand;
 
-  /// Overrides for both halves' look, over the button kind's theme.
+  /// The style of both halves, over the theme's for the kind of button.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize` and `depth`.
+  /// Doesn't use `shadows`. Also uses `iconColor`, `alignment` and `depth`.
   final CivicStyle? style;
 
-  /// Opens and closes the menu from outside; null: its own.
+  /// Opens and closes the menu; null creates one.
   final MenuController? controller;
 
   @override

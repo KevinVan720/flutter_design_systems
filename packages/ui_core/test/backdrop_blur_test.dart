@@ -4,9 +4,9 @@
 import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:ui_core/ui_core.dart';
 
 const _window = Size(400, 600);
@@ -86,6 +86,39 @@ void _size(WidgetTester tester) {
     ..devicePixelRatio = 3;
   addTearDown(tester.view.reset);
 }
+
+List<Widget> _barAndButton(double x) => [
+  _light(),
+  Positioned(
+    left: x,
+    top: 210,
+    width: 60,
+    height: 60,
+    child: const ColoredBox(color: Color(0xFFFFE040)),
+  ),
+  Positioned(
+    left: 20,
+    top: 200,
+    height: 64,
+    child: BackdropGroup(
+      child: Row(
+        spacing: 12,
+        children: [
+          SizedBox(
+            width: 240,
+            height: 64,
+            child: _glass(grouped: true, shape: const StadiumBorder()),
+          ),
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: _glass(grouped: true, shape: const CircleBorder()),
+          ),
+        ],
+      ),
+    ),
+  ),
+];
 
 Future<void> _frames(WidgetTester tester, int count) async {
   for (var i = 0; i < count; i++) {
@@ -335,9 +368,10 @@ void main() {
     }
     await drag.up();
     await tester.pumpAndSettle();
-    // The page rests: its picture is made between the frames.
+    // The page has rested for long: its picture is made in one of the next frames.
     final made = RawBackdropScope.debugFrame.made;
-    await tester.pump(const Duration(milliseconds: 700));
+    await tester.pump(const Duration(seconds: 5));
+    await _frames(tester, 4);
     expect(RawBackdropScope.debugFrame.made - made, 1);
     for (final value in ['ab', 'abc', 'abcd']) {
       words.value = value;
@@ -387,6 +421,54 @@ void main() {
       made = now;
     }
     expect(RawBackdropScope.debugFrame.kept, 5);
+  });
+
+  testWidgets('what is drawn ahead gets its picture in its second frame', (
+    tester,
+  ) async {
+    _size(tester);
+    Widget page(List<Widget> children) => RawBackdropScope(
+      color: const Color(0xFF102030),
+      child: Stack(children: children),
+    );
+    await tester.pumpWidget(
+      Directionality(
+        textDirection: TextDirection.ltr,
+        child: RawDrawAhead(
+          enabled: true,
+          pieces: [
+            (_) => page([
+              _light(),
+              Positioned(
+                left: 20,
+                top: 40,
+                width: 200,
+                height: 90,
+                child: _glass(grouped: true),
+              ),
+              Positioned(
+                left: 0,
+                right: 0,
+                top: 0,
+                height: 80,
+                child: _glass(),
+              ),
+            ]),
+          ],
+          child: page([_light()]),
+        ),
+      ),
+    );
+    final made = RawBackdropScope.debugFrame.made;
+    var drawn = 0;
+    for (var i = 0; i < 80; i++) {
+      await tester.pump(const Duration(milliseconds: 16));
+      if (find.byType(RawBackdropBlur).evaluate().isEmpty) continue;
+      drawn++;
+      // The card's, and the bar's over it.
+      expect(RawBackdropScope.debugFrame.made - made, (drawn - 1) * 2);
+    }
+    expect(drawn, 2);
   });
 
   testWidgets('glass over what can not be read blurs for itself', (
@@ -470,6 +552,20 @@ void main() {
             ),
         ],
       );
+    });
+
+    testWidgets('a bar and the button beside it', (tester) async {
+      // A bright square goes from the one under the other.
+      for (final x in [150.0, 262.0]) {
+        await _looksTheSame(tester, () => _barAndButton(x));
+        expect(RawBackdropScope.debugFrame.blurs, 0);
+      }
+      await tester.pumpWidget(const SizedBox());
+      for (final x in [150.0, 262.0]) {
+        await tester.pumpWidget(_app(_barAndButton(x)));
+        final cost = RawBackdropScope.debugFrame;
+        expect((cost.blurs, cost.alone), (1, 0), reason: 'one for both');
+      }
     });
 
     testWidgets('a bar over cards of one group', (tester) async {
@@ -819,6 +915,49 @@ void main() {
         ],
       );
     });
+  });
+
+  testWidgets('a page that stops for a moment is not kept', (tester) async {
+    _size(tester);
+    final scroll = ScrollController();
+    addTearDown(scroll.dispose);
+    await tester.pumpWidget(
+      _app([
+        ListView.builder(
+          controller: scroll,
+          itemCount: 40,
+          itemBuilder: (context, i) => SizedBox(
+            height: 40,
+            child: ColoredBox(color: Colors.primaries[i % 18]),
+          ),
+        ),
+        for (final (i, grouped) in [false, true].indexed)
+          Positioned(
+            left: 0,
+            right: 0,
+            top: 200.0 * i,
+            height: 60,
+            child: _glass(grouped: grouped),
+          ),
+      ]),
+    );
+    await _frames(tester, 20);
+    await tester.pump(const Duration(seconds: 2));
+    scroll.jumpTo(10);
+    await tester.pump();
+    final made = RawBackdropScope.debugFrame.made;
+    for (var i = 0; i < 8; i++) {
+      scroll.jumpTo(20 + 17.3 * i);
+      // The scroll bar goes, a caret blinks.
+      await _frames(tester, 20);
+      await tester.pump(const Duration(milliseconds: 900));
+    }
+    expect(RawBackdropScope.debugFrame.made, made);
+    // It rests for long: a caret costs no blur any more.
+    await tester.pump(const Duration(seconds: 5));
+    await _frames(tester, 6);
+    final still = RawBackdropScope.debugFrame;
+    expect((still.blurs, still.alone, still.kept), (0, 0, 2));
   });
 
   testWidgets('glass of one group sees nothing of the other', (tester) async {

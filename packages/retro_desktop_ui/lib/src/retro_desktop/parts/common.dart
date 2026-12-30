@@ -26,9 +26,7 @@ import '../row_ground.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-/// Whether the last input was a key (else the pointer's press or move): a menu lights its focused row only for the
-/// keyboard, as the period's menus lit the row the keys moved to; opened by the pointer, the focus a menu puts on its
-/// first row stays unlit (lit, it read as chosen), and the row under the pointer is the highlighted one.
+/// Tells whether the last input came from the keyboard, so that a menu shows its focus only then.
 abstract final class RetroDesktopLastInput {
   static bool _listening = false;
   static bool _byKey = false;
@@ -39,7 +37,7 @@ abstract final class RetroDesktopLastInput {
     return _byKey;
   }
 
-  /// Starts following the input; calling it again is harmless.
+  /// Starts to follow the input. Calling it again does nothing.
   static void listen() {
     // The keyboard's handler goes in again each time, taken out first so it is never in twice: a test binding clears
     // the keyboard's handlers after each test, and a flag alone left every test after the first unheard.
@@ -63,10 +61,7 @@ abstract final class RetroDesktopLastInput {
   }
 }
 
-/// Whether a menu's row stands lit: the keyboard's row once a key was the last input, else the row under the
-/// pointer. The look draws the two alike, in the highlight's bar, so a menu has one current row, as the period's had:
-/// with the pointer resting on one row and the keys on another, the keys' row alone. Opened by a click a menu lights
-/// none until the pointer or the keys move (the focus ui_core puts on its first row is the keys' place, unlit).
+/// Whether a row of a menu is highlighted: the one with the focus after a key, and else the one under the mouse.
 bool retroDesktopMenuRowHighlighted(
   Set<WidgetState> states, {
   required bool enabled,
@@ -76,14 +71,7 @@ bool retroDesktopMenuRowHighlighted(
         ? states.contains(WidgetState.focused)
         : states.contains(WidgetState.hovered));
 
-/// A raised panel: a popup's, a menu's, a sheet's. The machine's grey, the
-/// family's outline and the hard shadow every raised thing casts.
-///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-/// `foregroundBuilder`.
+/// The panel of a menu, a popover or a sheet. [style] doesn't use `tapTargetSize`.
 Widget retroDesktopPanel(
   BuildContext context, {
   required Widget child,
@@ -114,8 +102,7 @@ Widget retroDesktopPanel(
   );
 }
 
-/// The outline of a row inside a panel or a well: concentric with the panel,
-/// never squarer than a control.
+/// The outline of a row in a panel.
 OutlinedBorder retroDesktopItemShape(RetroDesktopThemeData t) =>
     RetroDesktopShapes.atLeast(
       RetroDesktopShapes.inset(
@@ -125,10 +112,7 @@ OutlinedBorder retroDesktopItemShape(RetroDesktopThemeData t) =>
       t.shapes.small,
     );
 
-/// A row of a menu, a list of options or a palette: lit in the highlight when
-/// [highlighted] (the row under the pointer, the keyboard's row, or the row a
-/// menu bar has open), its text in the colour on the highlight; quieter when
-/// disabled. The row draws no hover of its own: its caller says which row is lit.
+/// A row of a menu or a list, in the accent colour if [highlighted].
 Widget retroDesktopHighlightRow(
   BuildContext context, {
   required Widget child,
@@ -169,16 +153,9 @@ Widget retroDesktopHighlightRow(
   );
 }
 
-/// A segment's background while it is held or chosen: Platinum's darker grey, or
-/// Chisel's sunken surface over its held grey. Null draws nothing extra. Its text
-/// sinks a pixel with the surface unless [sink] is false (a list's chosen row,
-/// whose text stays on the list's one line).
+/// The background of a segment that is held or chosen. Its label moves by a pixel, unless [sink] is false.
 ///
-/// Platinum's well is a rectangle [bleed] taller than [child] above and below;
-/// given an [outline] (a frame's, square where the well meets no corner of it)
-/// it fills that outline's inner path instead, over [child] grown by [reach]:
-/// concentric with the frame, its corners the frame's less the outline's width,
-/// its turned-in bevel following them.
+/// [outline] is that of the frame it is in, if the background must fit its corners.
 Widget retroDesktopHeldWell(
   RetroDesktopThemeData t, {
   required bool held,
@@ -242,11 +219,9 @@ Widget retroDesktopHeldWell(
   );
 }
 
-/// A menu's row that takes the keyboard's focus as the pointer moves over it, so the keys go on from the row the
-/// pointer lit (beside [retroDesktopMenuRowHighlighted]). Only a move does: a row that comes to stand under a resting pointer
-/// (a menu opened from the keys) leaves the keys where they are. Built inside the row's own [Focus]; it draws nothing.
+/// Moves the focus to a row of a menu when the mouse moves over it.
 class RetroDesktopPointerFocus extends StatelessWidget {
-  /// [child], a row that takes the focus under a moving pointer while [enabled].
+  /// Around the row [child].
   const RetroDesktopPointerFocus({
     super.key,
     required this.enabled,
@@ -317,8 +292,7 @@ class _GroundPainter extends RetroDesktopPixelPainter {
       old.reach != reach;
 }
 
-/// The well's own outline inside a frame's [outline]: its inner path, the
-/// outline's width taken on whole device pixels as the frame draws it.
+/// The outline of a background that fits into the frame [outline].
 OutlinedBorder? _wellOutline(
   RetroDesktopPixelGrid px,
   OutlinedBorder? outline,
@@ -326,9 +300,7 @@ OutlinedBorder? _wellOutline(
     ? null
     : RetroDesktopShapes.inset(outline, px.extent(outline.side.width));
 
-/// Platinum's turned-in bevel inside a held or chosen segment: one pixel of [shade] along the top and the start, one of
-/// [light] along the bottom and the end, on whole device pixels. The light stands at the top start: the top right right
-/// to left.
+/// Paints the edges of a segment that is held or chosen, in the Platinum appearance.
 class _TurnedInPainter extends RetroDesktopPixelPainter {
   const _TurnedInPainter({
     required this.shade,
@@ -412,19 +384,18 @@ class _SunkenBevelPainter extends RetroDesktopPixelPainter {
   bool shouldRepaint(_SunkenBevelPainter old) => old.colors != colors;
 }
 
-/// Chisel's two-step sunken bevel, painted over a box; right to left
-/// ([textDirection]) its mirror.
+/// Paints the edges of something that is set in, in the Chisel appearance.
 class RetroDesktopSunkenPainter extends CustomPainter {
-  /// Paints the sunken bevel in [colors].
+  /// Edges in [colors].
   const RetroDesktopSunkenPainter(
     this.colors, {
     this.textDirection = TextDirection.ltr,
   });
 
-  /// The theme's colours.
+  /// The colours.
   final RetroDesktopColors colors;
 
-  /// Which side is the start: right to left, the bevel is mirrored.
+  /// Whether it is painted from left to right or from right to left.
   final TextDirection textDirection;
 
   @override
@@ -440,14 +411,7 @@ class RetroDesktopSunkenPainter extends CustomPainter {
       old.colors != colors || old.textDirection != textDirection;
 }
 
-/// The white box a field sinks into, its states drawn the way a text field
-/// draws them; [child] is what stands in it.
-///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-/// `foregroundBuilder`.
+/// The white box of a field, around [child]. [style] doesn't use `tapTargetSize`.
 Widget retroDesktopSunkenBox(
   BuildContext context, {
   required Set<WidgetState> states,
@@ -476,14 +440,21 @@ Widget retroDesktopSunkenBox(
   );
 }
 
-/// A bare editor in the look's type and caret, for parts that draw their own
-/// box round it (an input group, a combobox, a tag input, a palette).
+/// How high a line of a field is, for a finger or a mouse.
+double retroDesktopEntryHeight(BuildContext context) {
+  final style = RetroDesktopTheme.of(context).textTheme.body;
+  final line =
+      MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
+      (style.height ?? 1.3);
+  return RetroDesktopReach.padsAcross(context)
+      ? math.max(line + 12, RetroDesktopReach.least(context))
+      : line + 12;
+}
+
+/// A text field without a box, for a component that draws its own.
 ///
-/// Enter: a part whose field gives the focus up on Enter passes [onSubmitted]; a
-/// part whose field keeps it (a combobox, a tag input) passes
-/// [onEditingComplete] alone. Never both: Flutter restarts the text input of a
-/// field told of a submit that still has the focus, and in a browser the
-/// restarted input takes no typing.
+/// Give [onSubmitted] or [onEditingComplete], never both: in a browser, a field that keeps the focus after both takes
+/// no more text.
 Widget retroDesktopBareEditor(
   BuildContext context, {
   required TextEditingController controller,
@@ -510,9 +481,7 @@ Widget retroDesktopBareEditor(
   final line =
       MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
       (style.height ?? 1.3);
-  final least = RetroDesktopReach.padsAcross(context)
-      ? math.max(line + 12, RetroDesktopReach.least(context))
-      : line + 12;
+  final least = retroDesktopEntryHeight(context);
   // The decorator's minimum height alone grows the box under the line, so the
   // line takes the slack as padding above and below, the text field's way.
   final pad = math.max(0.0, (least - line) / 2);
@@ -586,17 +555,15 @@ Widget retroDesktopBareEditor(
   );
 }
 
-/// The words of [text] when it is a [Text]: a hint a screen reader hears.
+/// The text of a [Text], or null for another widget.
 String? retroDesktopPlainWords(Widget text) => switch (text) {
   Text(:final data?) => data,
   Text(:final textSpan?) => textSpan.toPlainText(),
   _ => null,
 };
 
-/// [child] hung [start] over its box's start edge: its box begins [start] in
-/// from the child's, which paints and is hit over the edge. A part with no
-/// surface at rest (a quiet button) keeps its text on its column's edge, and
-/// the surface it shows held or focused stands out past it by its padding.
+/// Puts [child] further to the start by [start], so that the label of a button without a border is in line with the
+/// text above it.
 Widget retroDesktopOutdent({required double start, required Widget child}) =>
     start <= 0 ? child : _Outdent(start: start, child: child);
 

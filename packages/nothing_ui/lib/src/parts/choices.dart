@@ -13,7 +13,7 @@ import 'common.dart';
 import 'field.dart';
 import 'list_tile.dart';
 
-/// The face of a round box that is on or off.
+/// The surface of a checkbox or a radio button.
 NothingFace nothingMarkFace(NothingPart part, {required bool on}) {
   final c = part.colors;
   return NothingFace(
@@ -29,7 +29,7 @@ NothingFace nothingMarkFace(NothingPart part, {required bool on}) {
   );
 }
 
-/// What stands on a round box that is on.
+/// The colour of the mark in a checkbox that is on.
 Color nothingMarkInk(NothingPart part) =>
     part.look.iconColor ?? part.colors.onMain;
 
@@ -178,10 +178,7 @@ Widget _labelled(
   );
 }
 
-/// A checkbox: a thin ring that fills and gets a tick when it is on.
-///
-/// With [tristate], null is a third value, drawn as a bar. In a [NothingField]
-/// with an error its ring is red.
+/// A checkbox. With [tristate] it has a third value, null, for "some of them".
 ///
 /// ```dart
 /// NothingCheckbox(
@@ -193,7 +190,7 @@ Widget _labelled(
 ///
 /// {@category Inputs}
 class NothingCheckbox extends StatelessWidget {
-  /// A checkbox at [value].
+  /// A checkbox with the value [value].
   const NothingCheckbox({
     super.key,
     required this.value,
@@ -208,35 +205,35 @@ class NothingCheckbox extends StatelessWidget {
     this.style,
   }) : assert(tristate || value != null, 'null needs tristate');
 
-  /// Whether it is on; null for neither, with [tristate].
+  /// Whether it is on; null is the third value of [tristate].
   final bool? value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null is a value.
+  /// Whether it can be null.
   final bool tristate;
 
-  /// Whether what it says is wrong.
+  /// Whether it is marked as an error.
   final bool isError;
 
-  /// Words beside it, part of what is pressed.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.checkboxStyle]: the box, the tick
-  /// ([NothingStyle.iconColor]), the words, the corner and the cursor.
+  /// Its style, over [NothingThemeData.checkboxStyle]: the box, the check mark
+  /// ([NothingStyle.iconColor]), the text, the corners and the mouse cursor.
   final NothingStyle? style;
 
   bool? get _next => switch (value) {
@@ -304,13 +301,12 @@ class NothingCheckbox extends StatelessWidget {
   }
 }
 
-/// One of a group of choices: a thin ring, and a thick one when it is chosen.
-///
-/// [NothingRadioGroup] gives a whole group its arrows and its name.
+/// A radio button, for one option of several. For a whole group with a label
+/// and the arrow keys, use a [NothingRadioGroup].
 ///
 /// {@category Inputs}
 class NothingRadio<T> extends StatelessWidget {
-  /// The choice [value] of a group at [groupValue].
+  /// A radio button for [value], in a group whose value is [groupValue].
   const NothingRadio({
     super.key,
     required this.value,
@@ -324,32 +320,32 @@ class NothingRadio<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What it stands for.
+  /// The option it stands for.
   final T value;
 
-  /// The group's choice.
+  /// The chosen option of the group.
   final T? groupValue;
 
-  /// Called with [value] on a press; null turns it off.
+  /// Called with [value] when pressed; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Words beside it, part of what is pressed.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.radioStyle]: the ring
-  /// ([NothingStyle.backgroundColor]), the words and the cursor.
+  /// Its style, over [NothingThemeData.radioStyle]: the ring
+  /// ([NothingStyle.backgroundColor]), the text and the mouse cursor.
   final NothingStyle? style;
 
   @override
@@ -388,12 +384,12 @@ class NothingRadio<T> extends StatelessWidget {
   }
 }
 
-/// A group of choices of which one holds: [NothingRadio]s with their words,
-/// one stop for the keyboard, with the arrows moving in it.
+/// Several radio buttons with their labels, of which one is chosen. With a
+/// keyboard, the arrow keys change it.
 ///
 /// {@category Inputs}
 class NothingRadioGroup<T> extends StatelessWidget {
-  /// The choices [options], at [groupValue].
+  /// Radio buttons for [options], with [groupValue] chosen.
   const NothingRadioGroup({
     super.key,
     required this.options,
@@ -410,40 +406,40 @@ class NothingRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options in their order.
   final List<T> options;
 
-  /// The one chosen.
+  /// The chosen option.
   final T? groupValue;
 
-  /// Each choice's words.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// Called with the choice made; null turns the group off.
+  /// Called with the new option; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// Draws a choice's words in place of [labelOf]'s.
+  /// Builds an option in place of the text of [labelOf].
   final Widget Function(BuildContext context, T value)? itemBuilder;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// Down the page, or along it.
+  /// Whether they are below each other or beside each other.
   final Axis direction;
 
-  /// The group's name over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in place of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it; [labelText] when null.
+  /// The name for a screen reader; null reads the [labelText].
   final String? semanticLabel;
 
-  /// Each choice's look over [NothingThemeData.radioStyle].
+  /// The style of the radio buttons, over [NothingThemeData.radioStyle].
   final NothingStyle? style;
 
   @override
@@ -575,7 +571,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
   }
 }
 
-/// The track and the knob of a switch at [value]. Not exported.
+/// The drawing of a switch with the value [value].
 Widget nothingSwitchFace(
   BuildContext context,
   NothingPart part, {
@@ -620,14 +616,12 @@ Widget nothingSwitchFace(
   );
 }
 
-/// A switch: a grey track with a knob nearly as high; the track is dark when it
-/// is on (pale on a dark page).
-///
-/// For a row of a list that switches take a [NothingListTile.toggle].
+/// A switch, for a setting that changes at once. For a row with a switch, use a
+/// [NothingListTile.toggle].
 ///
 /// {@category Inputs}
 class NothingSwitch extends StatelessWidget {
-  /// A switch at [value].
+  /// A switch with the value [value].
   const NothingSwitch({
     super.key,
     required this.value,
@@ -643,26 +637,26 @@ class NothingSwitch extends StatelessWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Words beside it, part of what is pressed.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.switchStyle]: the track, the knob
-  /// ([NothingStyle.iconColor]), the words and the cursor.
+  /// Its style, over [NothingThemeData.switchStyle]: the track, the knob
+  /// ([NothingStyle.iconColor]), the text and the mouse cursor.
   final NothingStyle? style;
 
   @override

@@ -686,6 +686,9 @@ void main() {
     });
 
     testWidgets('runs at its angle, clipped to any outline', (tester) async {
+      // The map has one pixel to a logical one.
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
       const diagonal = RawPattern(
         kind: RawPatternKind.lines,
         color: _ink,
@@ -707,11 +710,11 @@ void main() {
           '..........##....',
           '...##......##...',
           '...###......##..',
-          '....###.....##..',
-          '.....###.....##.',
+          '....###......#..',
+          '.....###......#.',
           '......###.......',
           '.......###......',
-          '.##.....###.....',
+          '.#......###.....',
           '.##......###....',
           '..##......###...',
           '...##......##...',
@@ -811,6 +814,56 @@ void main() {
           color: Color(0xFFFFE066),
         ),
       );
+    });
+  });
+
+  group('clipOut', () {
+    const keys = {'p': Color(0xFF0000FF), 'l': Color(0xFFFF0000)};
+
+    testWidgets('leaves holes that lie on each other open', (tester) async {
+      final rows = await pixelMap(tester, const Size(12, 4), (canvas) {
+        canvas
+          ..drawColor(keys['p']!, BlendMode.src)
+          ..save();
+        clipOut(canvas, const Rect.fromLTWH(0, 0, 12, 4), [
+          Path()..addRect(const Rect.fromLTWH(1, 1, 3, 2)),
+          Path()..addRect(const Rect.fromLTWH(3, 0, 3, 2)),
+          Path()..addRect(const Rect.fromLTWH(9, 1, 6, 2)),
+          Path()..addRect(const Rect.fromLTWH(20, 1, 2, 2)),
+        ]);
+        canvas
+          ..drawRect(
+            const Rect.fromLTWH(0, 0, 12, 4),
+            Paint()..color = keys['l']!,
+          )
+          ..restore()
+          ..drawRect(
+            const Rect.fromLTWH(1, 1, 1, 1),
+            Paint()..color = keys['l']!,
+          );
+      }, keys);
+      expect(rows, [
+        'lllppplllll'
+            'l',
+        'llpppplllppp',
+        'lppplllllppp',
+        'llllllllllll',
+      ]);
+    });
+
+    test('clips once where the holes stand apart, and not at all for none', () {
+      int clips(List<Path> holes) {
+        final canvas = TestRecordingCanvas();
+        clipOut(canvas, const Rect.fromLTWH(0, 0, 100, 10), holes);
+        return canvas.invocations
+            .where((call) => call.invocation.memberName == #clipPath)
+            .length;
+      }
+
+      Path at(double x) => Path()..addRect(Rect.fromLTWH(x, 2, 6, 6));
+      expect(clips([]), 0);
+      expect(clips([for (var x = 0.0; x < 90; x += 10) at(x)]), 1);
+      expect(clips([at(0), at(4), at(20)]), 2);
     });
   });
 }

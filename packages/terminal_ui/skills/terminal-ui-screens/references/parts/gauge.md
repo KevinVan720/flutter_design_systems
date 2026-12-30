@@ -23,8 +23,8 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `String? label`: What it measures; also its screen reader name.
 - `RawChartValueFormat? valueFormat`: Writes the reading and the scale's ends with their unit; null, a percentage.
 - `int cols = 20`: The bar's length in cells.
-- `String? semanticLabel`: What a screen reader calls it; null, `label`.
-- `String? semanticValue`: What a screen reader hears as the reading; null, the reading as `valueFormat` writes it.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
+- `String? semanticValue`: The value for a screen reader; null reads it as it is written.
 
 Used with it: [`TermButton`](button.md).
 

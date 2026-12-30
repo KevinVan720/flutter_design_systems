@@ -105,7 +105,7 @@ class GlassCodeBlock extends StatelessWidget {
   /// The style of the code, over the part's own: a font of the app's.
   final TextStyle? style;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   // Apple's Footnote, on a phone too: some forty characters a line.

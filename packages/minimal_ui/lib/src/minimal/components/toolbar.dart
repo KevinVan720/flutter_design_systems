@@ -1,4 +1,4 @@
-/// A strip of commands that takes one tab stop.
+/// A row of buttons that is one Tab stop.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,26 +9,16 @@ import '../helpers/controls.dart';
 import '../helpers/styled.dart';
 import '../theme.dart';
 
-/// The commands that act on one thing (an editor's formatting, a selection's
-/// actions) in one strip, as Radix's Toolbar drawn the shadcn/ui way: a
-/// quiet card on a hairline (`shapes.small`), the controls 4 px apart inside
-/// 2 px of room, the way [MinimalMenuBar] draws its strip. Put
-/// [MinimalButton]s, [MinimalIconButton]s, toggles, a
-/// [MinimalSegmentedButton] or a vertical [MinimalDivider] in it.
+/// A row of buttons that work on the same thing, such as the format of a text.
+/// Between two groups put a [MinimalDivider.vertical].
 ///
-/// The strip is one tab stop: Tab lands on the control used last (the first
-/// at first), and the next Tab leaves. Left and Right ([direction]'s arrows,
-/// mirrored right to left) move between the controls and wrap, Home and End
-/// go to the ends, turned-off controls are passed over and a text field
-/// keeps its own arrows. Each control draws its own focus ring. A screen
-/// reader hears a group named [semanticLabel] round the controls' own nodes.
-/// The behaviour is ui_core's ([RawToolbar]).
+/// It is one Tab stop; the arrow keys move between the buttons.
 ///
 /// ```dart
 /// MinimalToolbar(semanticLabel: 'Text formatting', children: [MinimalIconButton(const MinimalGlyph(RawGlyph.check), semanticLabel: 'Bold', onPressed: bold)])
 /// ```
 class MinimalToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A toolbar with [children].
   const MinimalToolbar({
     super.key,
     required this.children,
@@ -37,18 +27,17 @@ class MinimalToolbar extends StatelessWidget {
     this.overflowBuilder,
   });
 
-  /// The controls, in order.
+  /// The buttons.
   final List<Widget> children;
 
-  /// What a screen reader calls the strip ("Text formatting").
+  /// The name for a screen reader, such as "Text formatting".
   final String? semanticLabel;
 
-  /// Along (the default) or down.
+  /// Whether the buttons stand beside or below each other.
   final Axis direction;
 
-  /// Builds a "More" control for the commands that do not fit (a
-  /// [MinimalMenu] under a [MinimalIconButton], say), given the indexes of
-  /// the hidden [children]; null: the strip never folds.
+  /// Builds a button for those that don't fit, such as one with a menu, from
+  /// their indexes in [children]. When null, the toolbar scrolls.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
   @override

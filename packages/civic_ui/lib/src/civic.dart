@@ -1,8 +1,6 @@
-/// Civic: the plain, trustworthy look of public services, where the job is
-/// that anyone, on any device, in a hurry or with a disability, can finish
-/// the task. One thing per page, large type, a heavy yellow focus, errors
-/// said in words at the top and at the field, answers checked before they
-/// are sent.
+/// Civic: a design system for public services, made so that anyone can finish a
+/// task on any device. It has large text, clear errors and a strong yellow
+/// focus.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.

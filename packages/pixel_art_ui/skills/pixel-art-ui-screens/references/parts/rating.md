@@ -17,10 +17,10 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `required ValueChanged<double>? onChanged`: Called with the new value; null turns it off.
 - `int count = 5`: How many stars.
 - `bool allowHalf = false`: Whether a half star can be given.
-- `bool readOnly = false`: Whether it only shows a value.
+- `bool readOnly = false`: Whether it only shows `value`.
 - `String? semanticLabel`: Its name, for a screen reader.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`PixelGapY`](page.md).
 

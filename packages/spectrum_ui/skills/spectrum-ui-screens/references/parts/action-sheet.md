@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showSpectrumActionSheet(…)` gives `Future<void>`: Opens a sheet at a phone's foot with a few `actions` on what is under it, and a modal in the middle of a window `dialogFrom` wide (null: at the foot there too).
+`showSpectrumActionSheet(…)` gives `Future<void>`: Opens a sheet at the bottom of the screen with `actions` for one thing.
 
 - `required BuildContext context`: A context inside the app, below its navigator.
 - `required List<SpectrumSheetAction> actions`: The choices. Each `SpectrumSheetAction` has a label and `onPressed`, and can have an icon or `isDestructiveAction`.
@@ -25,11 +25,11 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `SpectrumSheetAction(label, …)`
 
-- `String label`: Its words.
-- `required VoidCallback? onPressed`: Called once the sheet is gone; null turns it off.
-- `Widget? icon`: An icon before the words.
-- `String? description`: A line under them.
-- `bool isDestructiveAction = false`: Whether it can't be undone.
+- `String label`: The label.
+- `required VoidCallback? onPressed`: Called when pressed, after the sheet has closed; null disables it.
+- `Widget? icon`: An icon before the label.
+- `String? description`: A second line below the label.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
 
 Used with it: [`SpectrumButton`](button.md).
 

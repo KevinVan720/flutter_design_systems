@@ -19,12 +19,12 @@ A slider sets a value by moving a handle along a track.
 - `double min = 0`: The lowest value.
 - `double max = 1`: The highest value.
 - `int? divisions`: How many steps; null: any value.
-- `ValueChanged<double>? onChangeStart`: Called as a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called as a drag ends.
+- `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
 - `String? semanticLabel`: Names the slider for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says the value.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the volume
 

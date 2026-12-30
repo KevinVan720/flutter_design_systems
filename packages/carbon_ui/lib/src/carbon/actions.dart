@@ -1,5 +1,5 @@
-/// Carbon's other actions: keys drawn side by side in one box (a button
-/// group), the split key, the link and a key's cap.
+/// A button group, a button with a menu, a link, a key of the keyboard and a
+/// toolbar.
 library;
 
 import 'dart:math' as math;
@@ -17,32 +17,30 @@ import 'parts/styled.dart';
 import 'layer.dart';
 import 'theme.dart';
 
-/// One key of a [CarbonButtonGroup].
+/// A button of a [CarbonButtonGroup].
 ///
 /// {@category Forms}
 @immutable
 class CarbonButtonGroupItem {
-  /// A key reading [label] that does [onPressed]; null turns it off.
+  /// A button labelled [label].
   const CarbonButtonGroupItem({
     required this.label,
     required this.onPressed,
     this.icon,
   });
 
-  /// Its text; with [CarbonButtonGroup.iconsOnly], its name to a screen
-  /// reader.
+  /// Its label. Where only the icon shows, it is the name for a screen reader.
   final String label;
 
-  /// What a press does; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// Keys side by side on one tonal plane: a toolbar. Each key tints under
-/// a pointer and shows the focus rule under its text after a key on its
-/// own. Keys too wide for the row scroll along it.
+/// Buttons joined in one frame, for actions of the same kind. When they don't
+/// fit the width, they scroll sideways.
 ///
 /// ```dart
 /// CarbonButtonGroup(items: [CarbonButtonGroupItem(label: 'Copy', onPressed: copy), CarbonButtonGroupItem(label: 'Share', onPressed: share)])
@@ -50,7 +48,7 @@ class CarbonButtonGroupItem {
 ///
 /// {@category Forms}
 class CarbonButtonGroup extends StatelessWidget {
-  /// A box of [items].
+  /// A group of [items].
   const CarbonButtonGroup({
     super.key,
     required this.items,
@@ -58,28 +56,16 @@ class CarbonButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The keys, in order.
+  /// The buttons.
   final List<CarbonButtonGroupItem> items;
 
-  /// Whether the keys show their glyphs alone (each item needs an icon).
+  /// Whether buttons with an icon show only the icon.
   final bool iconsOnly;
 
-  /// Overrides, over [CarbonThemeData.buttonGroupStyle] (then
-  /// [CarbonThemeData.buttonStyle]): the plane's fill ([RawStyle.backgroundColor]), its
-  /// line and the rules between the keys ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners]) and [RawStyle.shadows]; each key, for its state:
-  /// its overlay ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
-  /// its target ([RawStyle.tapTargetSize]) and its pointer
-  /// ([RawStyle.mouseCursor]).
+  /// Its style, over [CarbonThemeData.buttonGroupStyle] and
+  /// [CarbonThemeData.buttonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows` and `tapTargetSize`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -258,16 +244,16 @@ class _GroupKey extends StatelessWidget {
   }
 }
 
-/// One action in a [CarbonSplitButton]'s menu.
+/// An action in the menu of a [CarbonSplitButton].
 ///
 /// {@category Forms}
 typedef CarbonSplitAction = RawSplitAction;
 
-/// Carbon's combo button: the main action and, a pixel apart, a square
-/// key with a chevron that opens the other actions in a menu. Each part
-/// takes Carbon's button tokens for its state and shows its focus on its
-/// own. The default wears the secondary button's colours, as
-/// [CarbonButton]; [CarbonSplitButton.primary], Carbon's own, the primary's.
+/// A button with a menu of similar actions beside it, such as "Save" with "Save
+/// a copy" in the menu; Carbon's combo button.
+///
+/// It is a secondary button; for the main action on a screen use
+/// [CarbonSplitButton.primary].
 ///
 /// ```dart
 /// CarbonSplitButton(label: const Text('Save'), onPressed: save, actions: [CarbonSplitAction(label: 'Save a copy', onPressed: saveCopy)])
@@ -275,7 +261,7 @@ typedef CarbonSplitAction = RawSplitAction;
 ///
 /// {@category Forms}
 class CarbonSplitButton extends StatelessWidget {
-  /// A split key in the secondary button's colours.
+  /// A secondary button with [actions] in its menu.
   const CarbonSplitButton({
     super.key,
     required this.label,
@@ -287,7 +273,8 @@ class CarbonSplitButton extends StatelessWidget {
     this.menuStyle,
   }) : _primary = false;
 
-  /// The screen's main action, filled with the text colour.
+  /// A primary button with [actions] in its menu, for the main action on a
+  /// screen.
   const CarbonSplitButton.primary({
     super.key,
     required this.label,
@@ -301,43 +288,31 @@ class CarbonSplitButton extends StatelessWidget {
 
   final bool _primary;
 
-  /// The main action's words, on one line (a [Text] takes the label
-  /// style).
+  /// The label of the button, usually a [Text].
   final Widget label;
 
-  /// The main action's name to a screen reader; null: [label]'s words.
+  /// The button's name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// The main action; null turns the main part off (the menu stays).
+  /// Called when the button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The actions in the menu.
   final List<CarbonSplitAction> actions;
 
-  /// The menu part's name to a screen reader.
+  /// The name of the menu's button for a screen reader; null uses a standard
+  /// one.
   final String? menuLabel;
 
-  /// Overrides, over [CarbonThemeData.splitButtonStyle] (then the theme's
-  /// style for its kind, [CarbonThemeData.buttonStyle] or
-  /// [CarbonThemeData.primaryButtonStyle]): each part's fill
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]) and [RawStyle.shadows];
-  /// each part, for its state (selected while its menu is open): its overlay
-  /// ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the chevron ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the main part's space ([RawStyle.padding]), each
-  /// part's size ([RawStyle.minimumSize], [RawStyle.maximumSize],
-  /// [RawStyle.fixedSize]) and target ([RawStyle.tapTargetSize]).
+  /// Its style, over [CarbonThemeData.splitButtonStyle] and the theme's style
+  /// for its kind, [CarbonThemeData.buttonStyle] or
+  /// [CarbonThemeData.primaryButtonStyle]. The menu's button is
+  /// [WidgetState.selected] while the menu is open; it doesn't use `padding`.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final CarbonStyle? style;
 
-  /// Overrides for the menu it opens, over [CarbonThemeData.menuStyle], as
-  /// [CarbonMenu.style] reads them.
+  /// The menu's style, over [CarbonThemeData.menuStyle], as [CarbonMenu.style].
   final CarbonStyle? menuStyle;
 
   @override
@@ -510,9 +485,7 @@ class CarbonSplitButton extends StatelessWidget {
   }
 }
 
-/// A link: words in the accent with a line under them, for a way somewhere
-/// else in running words or under a form. A pointer tints them; after a
-/// key the focus rule runs under them in place of the line.
+/// A link: text that opens something else, in a paragraph or under a form.
 ///
 /// ```dart
 /// CarbonLink(const Text('Forgot your password?'), onPressed: recover)
@@ -520,7 +493,7 @@ class CarbonSplitButton extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonLink extends StatelessWidget {
-  /// A link reading [label] that does [onPressed]; null turns it off.
+  /// A link with the text [label].
   const CarbonLink(
     this.label, {
     super.key,
@@ -530,29 +503,23 @@ class CarbonLink extends StatelessWidget {
     this.style,
   });
 
-  /// The text (a [Text] takes the body hand in the link's text colour).
+  /// The text of the link, usually a [Text].
   final Widget label;
 
-  /// What a press does; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CarbonThemeData.linkStyle], for its state: its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the line under
-  /// them ([RawStyle.side], else [RawStyle.sideColor]; a text colour of its
-  /// own), its overlay ([RawStyle.overlayColor]), its space ([RawStyle.padding]),
-  /// its target ([RawStyle.tapTargetSize]) and its pointer
-  /// ([RawStyle.mouseCursor]). `fill`, `shape`, `borderRadius`,
-  /// `corners` and `shadows` don't apply: a link is words in running text.
+  /// Its style, over [CarbonThemeData.linkStyle]. `side` and `sideColor` are
+  /// the line under the text, which shows while the link is hovered or pressed.
   ///
-  /// Reads only `foreground`, `edge`, `overlay`, `side`, `padding`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `mouseCursor` and
-  /// `tapTargetSize`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `padding`, `textStyle`,
+  /// `mouseCursor` and `tapTargetSize`.
   final CarbonStyle? style;
 
   @override
@@ -648,9 +615,7 @@ class _UnderlinePainter extends CustomPainter {
       old.color != color || old.width != width;
 }
 
-/// A key's cap that names a key on the keyboard (⌘, K, Esc), as a shortcut
-/// is written beside a menu row or in help: a small square on the next
-/// plane up, a hairline round it, its figure in the label type.
+/// A key of the keyboard, such as `K` or `Esc`, to show a shortcut.
 ///
 /// ```dart
 /// const Row(children: [CarbonKbd(Text('⌘')), SizedBox(width: 4), CarbonKbd(Text('K'))])
@@ -658,27 +623,18 @@ class _UnderlinePainter extends CustomPainter {
 ///
 /// {@category Forms}
 class CarbonKbd extends StatelessWidget {
-  /// A cap reading [label].
+  /// The key [label].
   const CarbonKbd(this.label, {super.key, this.semanticLabel, this.style});
 
-  /// What is printed on the cap (a [Text] takes the small reading hand
-  /// with tabular figures).
+  /// The key, usually a [Text].
   final Widget label;
 
-  /// What a screen reader says for it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.kbdStyle]: the cap's fill
-  /// ([RawStyle.backgroundColor]), its line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows], its
-  /// space ([RawStyle.padding]), its size (26 square at least of its own)
-  /// and its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]).
-  /// `overlay` doesn't apply: a cap only names a key.
+  /// Its style, over [CarbonThemeData.kbdStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -748,18 +704,12 @@ class CarbonKbd extends StatelessWidget {
   }
 }
 
-/// Carbon's toolbar (the `.cds--table-toolbar` strip): its [children],
-/// usually ghost [CarbonIconButton]s and a button or two, side by side on
-/// the next layer up (`layer-01` on the background), with no gaps between
-/// them; along a column with [direction] [Axis.vertical]. Where they don't
-/// fit, the strip scrolls; one with an [Expanded] or a [Spacer] keeps to its
-/// room.
+/// A bar of icon buttons and buttons that work on the same thing, such as a
+/// table.
 ///
-/// The strip is one Tab stop: Tab enters on the control last used, else the
-/// first, and the next Tab leaves. Left and Right (Up and Down down a
-/// column) move between the controls, round the ends, mirrored right to
-/// left; Home and End go to the first and the last. Controls that are off
-/// are passed over. A screen reader hears a group named [semanticLabel].
+/// It is one Tab stop; the arrow keys move between the buttons. When they don't
+/// fit, it scrolls; with an [Expanded] or a [Spacer] among [children] it keeps
+/// to its width.
 ///
 /// ```dart
 /// CarbonToolbar(semanticLabel: 'Table actions', children: [CarbonIconButton(icon: const CarbonIcon(CarbonIcons.download), semanticLabel: 'Download', onPressed: download)])
@@ -767,7 +717,7 @@ class CarbonKbd extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A toolbar with [children].
   const CarbonToolbar({
     super.key,
     required this.children,
@@ -776,19 +726,18 @@ class CarbonToolbar extends StatelessWidget {
     this.style,
   });
 
-  /// Its controls, in order.
+  /// The buttons.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Along a row (the default) or down a column.
+  /// Whether the buttons stand beside or below each other.
   final Axis direction;
 
-  /// The strip's fill ([RawStyle.backgroundColor]) and its space
-  /// ([RawStyle.padding]).
+  /// Its style. The theme has none for it.
   ///
-  /// Reads only `fill` and `padding`.
+  /// Uses only `backgroundColor` and `padding`.
   final CarbonStyle? style;
 
   @override

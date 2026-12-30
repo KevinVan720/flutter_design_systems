@@ -17,22 +17,22 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<LedgerNavItem> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget body`: The current place's page, or the router's branches; null with `branches`.
+- `required Widget body`: The page of the selected destination; null with `branches`.
 - `Widget? brand`: Names the app beside its navigation on wider windows.
-- `bool raised = true`: Whether the middle one of five places is raised: the green disc in the tab bar, the green action in the rail and the side bar.
-- `LedgerShellAction? action`: The app's action beside its places.
+- `bool raised = true`: Whether the middle one of five destinations is the main action, as a round button on a phone.
+- `LedgerShellAction? action`: The main action, when it isn't one of the `destinations`.
 
-`LedgerAppShell.branches(…)`: A frame whose places each keep their own stack of pages, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`LedgerAppShell.branches(…)`: A layout in which each destination has pages of its own, starting with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 ## Its pieces
 
 `LedgerNavItem(icon, label, …)`
 
-- `Widget icon`: The destination's glyph, usually an `Icon`: drawn at the bar's glyph size in its text colour (`IconTheme`), a left or right chevron or arrow turned in a right-to-left page.
-- `String label`: The destination's name, printed and spoken.
-- `Widget? selectedIcon`: The glyph while current; null keeps `icon`.
+- `Widget icon`: Its icon, usually an `Icon`.
+- `String label`: Its label.
+- `Widget? selectedIcon`: The icon while it is selected; null keeps `icon`.
 
-`LedgerNavItem.action(…)`: The app's main action as a tab (the green disc on a phone), whose action in the sidebar says `actionLabel`: "Move money" where the disc is "Move". Also takes `required String actionLabel`. Without `selectedIcon`.
+`LedgerNavItem.action(…)`: The main action among the destinations, shown as a round button in the tab bar and as a button called `actionLabel` in the sidebar. Also takes `required String actionLabel`. Without `selectedIcon`.
 
 Used with it: [`LedgerScreen`](page.md), [`LedgerShellAction`](page.md), [`LedgerTopBar`](app-bar.md).
 

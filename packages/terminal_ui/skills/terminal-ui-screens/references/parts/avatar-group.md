@@ -15,7 +15,7 @@ An avatar group shows several people in little room.
 
 - `required List<String> names`: The people in display order.
 - `int max = 4`: The maximum number of people shown before the overflow count.
-- `String? semanticLabel`: What a screen reader hears for the group, in place of its names.
+- `String? semanticLabel`: The name for a screen reader; null reads the names.
 
 Used with it: [`TermButton`](button.md).
 

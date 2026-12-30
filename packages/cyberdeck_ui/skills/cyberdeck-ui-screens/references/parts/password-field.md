@@ -20,10 +20,10 @@ A password field hides what is typed into it, and shows it when asked.
 - `String? hintText`: Placeholder hint.
 - `String? helperText`: Optional helper copy.
 - `String? errorText`: Optional validation error message.
-- `Widget? label`: The label, any widget, in place of `labelText`.
-- `Widget? hint`: The placeholder, any widget, in place of `hintText`.
-- `Widget? helper`: Help under the field, any widget, in place of `helperText`.
-- `Widget? error`: What is wrong, any widget, in place of `errorText`.
+- `Widget? label`: A widget above it, in place of `labelText`.
+- `Widget? hint`: A widget that is shown while it is empty, in place of `hintText`.
+- `Widget? helper`: A widget under it for help, in place of `helperText`.
+- `Widget? error`: A widget under it for an error, in place of `errorText`.
 - `ValueChanged<String>? onChanged`: Called when text changes.
 - `ValueChanged<String>? onSubmitted`: Called when submitted.
 - `bool enabled = true`: Whether input is enabled.

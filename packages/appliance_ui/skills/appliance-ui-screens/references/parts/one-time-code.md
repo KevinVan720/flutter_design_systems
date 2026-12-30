@@ -14,13 +14,13 @@ A one-time code field takes a code of a known length, with a place for each char
 `ApplianceOtpField(…)`
 
 - `int length = 6`: Number of digits expected.
-- `RawOtpController? controller`: The code's controller; one you give is yours to dispose.
+- `RawOtpController? controller`: The controller for the code; null creates one.
 - `FocusNode? focusNode`
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
-- `ValueChanged<String>? onCompleted`: Called with the code once every cell is full.
+- `ValueChanged<String>? onCompleted`: Called with the code when all characters are there.
 - `String? semanticLabel`: Names the single code entry.
-- `bool isError = false`: Whether the code is wrong: the cells' borders turn red.
-- `bool enabled = true`: Whether the field takes a code.
+- `bool isError = false`: Whether the code is wrong; the border is then red.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 - `bool obscureText = false`: Whether the characters are hidden.
 

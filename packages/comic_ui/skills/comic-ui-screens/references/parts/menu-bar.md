@@ -15,7 +15,7 @@ A menu bar holds all the commands of an app in a row of named menus.
 `ComicMenuBar(…)`
 
 - `required List<RawMenuEntry> menus`: Top-level menus and their ordered commands.
-- `String? semanticLabel`: What a screen reader calls the bar.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Run an editing command
 

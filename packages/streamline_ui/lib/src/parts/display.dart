@@ -19,8 +19,7 @@ import 'entries.dart' show FocusWithin;
 import 'readout.dart';
 import 'status.dart';
 
-/// A key of the keyboard as text shows it ("Ctrl", "K"): a tiny custard
-/// catalin keycap seated in the page, its legend engraved, as written.
+/// A key of the keyboard in text, as "Ctrl" or "K".
 ///
 /// ```dart
 /// Row(
@@ -35,18 +34,17 @@ import 'status.dart';
 ///
 /// {@category Display}
 class StreamlineKbd extends StatelessWidget {
-  /// A cap reading [label].
+  /// A key with [label].
   const StreamlineKbd(this.label, {super.key, this.semanticLabel, this.style});
 
-  /// What the cap reads.
+  /// The label, shown as given.
   final String label;
 
-  /// What a screen reader hears ("Control").
+  /// The name for a screen reader, as "Control"; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.kbdStyle]: `backgroundColor` (the
-  /// catalin of its cap), `foregroundColor` and `textStyle` (its words), and
-  /// its own light
+  /// Its style, over [StreamlineThemeData.kbdStyle]. Uses `backgroundColor`,
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -64,7 +62,7 @@ class StreamlineKbd extends StatelessWidget {
     return Semantics(
       label: semanticLabel ?? label,
       excludeSemantics: true,
-      child: InkPaint(
+      child: StreamlinePaint(
         painter: _Cap(m),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -126,11 +124,11 @@ class _Cap extends CustomPainter {
   bool shouldRepaint(_Cap old) => old.m != m;
 }
 
-/// How a [StreamlineStat]'s figure moved.
+/// Whether the number of a [StreamlineStat] went up, went down or stayed.
 typedef StreamlineStatTrend = RawStatTrend;
 
-/// Stats beside each other whose figures are drawn in one size: as small as
-/// the one that needs it most.
+/// Shows the numbers of several stats side by side in one size, the one that
+/// suits the longest.
 ///
 /// ```dart
 /// StreamlineStatGroup(
@@ -143,12 +141,11 @@ typedef StreamlineStatTrend = RawStatTrend;
 /// {@category Display}
 typedef StreamlineStatGroup = RawStatGroup;
 
-/// One figure that matters: its name printed above, the figure lit behind
-/// an instrument's glass, how it moved and against what, and a pen trace
-/// of its history.
+/// A number that matters, with its label above it and, below it, how much it
+/// changed and a small line of its past values.
 ///
-/// Stats beside each other go in a [StreamlineStatGroup]: their figures are
-/// drawn in one size, where each alone shrinks to its own tile.
+/// Put stats that stand side by side in a [StreamlineStatGroup], so that their
+/// numbers have the same size.
 ///
 /// ```dart
 /// StreamlineStat(
@@ -162,7 +159,7 @@ typedef StreamlineStatGroup = RawStatGroup;
 ///
 /// {@category Display}
 class StreamlineStat extends StatelessWidget {
-  /// The figure [value] named [label].
+  /// A stat with [value] and [label].
   const StreamlineStat({
     super.key,
     required this.label,
@@ -177,36 +174,36 @@ class StreamlineStat extends StatelessWidget {
     this.style,
   });
 
-  /// What it counts.
+  /// The label.
   final String label;
 
-  /// The figure, as words.
+  /// The number, as text.
   final String value;
 
-  /// How much it moved, as words, unsigned.
+  /// How much it changed, as text without a sign.
   final String? change;
 
-  /// Which way it moved.
+  /// Whether it went up, went down or stayed.
   final StreamlineStatTrend? trend;
 
-  /// Whether a rise is good news (seats sold) or bad (minutes late).
+  /// Whether a rise is good, as for seats sold, or bad, as for minutes late.
   final bool increaseIsPositive;
 
-  /// What it moved against ("vs last week").
+  /// What the change is compared with, as "vs last week".
   final String? comparison;
 
-  /// A note under it.
+  /// A note below it.
   final String? footnote;
 
-  /// Its recent values, oldest first, traced in ink under it.
+  /// The past values, the oldest first, drawn as a line below it.
   final List<double>? history;
 
-  /// What the trace says, for a screen reader.
+  /// What the line shows, for a screen reader.
   final String? historySummary;
 
-  /// Its style over [StreamlineThemeData.statStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.statStyle]. Uses `foregroundColor`,
+  /// `textStyle` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -317,7 +314,7 @@ class StreamlineStat extends StatelessWidget {
               child: SizedBox(
                 height: 28,
                 width: double.infinity,
-                child: InkPaint(painter: _Trace(s.history, c.inkSoft)),
+                child: StreamlinePaint(painter: _Trace(s.history, c.inkSoft)),
               ),
             ),
           ],
@@ -340,7 +337,7 @@ class StreamlineStat extends StatelessWidget {
   }
 }
 
-/// A pen trace of [values] printed across the box, its last point a dot.
+/// The line of the past [values], with a dot at the last.
 class _Trace extends CustomPainter {
   _Trace(this.values, this.ink);
 
@@ -394,9 +391,9 @@ TextStyle _avatarLetters(
   letters,
 );
 
-/// A person: their initials enamelled on a round cream plate in a chrome
-/// ring, or their portrait behind a round glass porthole in that ring. The
-/// plate grows with larger text, up to 1.6 times; a portrait keeps [size].
+/// A person's picture or initials, round in a chrome ring. With initials it
+/// grows with the user's text size, up to 1.6 times; with a picture it keeps
+/// [size].
 ///
 /// ```dart
 /// const StreamlineAvatar(initials: 'AL', semanticLabel: 'Ada Lund')
@@ -404,7 +401,7 @@ TextStyle _avatarLetters(
 ///
 /// {@category Display}
 class StreamlineAvatar extends StatelessWidget {
-  /// A plate of [initials], or a porthole showing [child].
+  /// An avatar with [initials] or with a picture as its [child].
   const StreamlineAvatar({
     super.key,
     this.initials,
@@ -414,21 +411,20 @@ class StreamlineAvatar extends StatelessWidget {
     this.style,
   }) : assert(initials != null || child != null);
 
-  /// One or two letters, enamelled when there is no [child].
+  /// One or two letters, shown when there is no [child].
   final String? initials;
 
-  /// The portrait, usually an [Image], cut round by the ring.
+  /// The picture, usually an [Image], cut to a circle.
   final Widget? child;
 
-  /// Its width and height.
+  /// The width and height.
   final double size;
 
-  /// Who it is, for a screen reader.
+  /// The person's name, for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.avatarStyle]: `backgroundColor` (the
-  /// catalin of its disc), `foregroundColor` and `textStyle` (its words), and
-  /// its own light
+  /// Its style, over [StreamlineThemeData.avatarStyle]. Uses `backgroundColor`,
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -449,7 +445,7 @@ class StreamlineAvatar extends StatelessWidget {
     if (picture != null) {
       d = size;
       final rim = math.max(2.0, size * 0.065);
-      face = InkPaint(
+      face = StreamlinePaint(
         painter: _Rim(m, rim),
         foregroundPainter: _Glass(m, rim),
         child: Padding(
@@ -463,7 +459,7 @@ class StreamlineAvatar extends StatelessWidget {
       final text = MediaQuery.textScalerOf(context).scale(size) / size;
       d = size * math.min(text, 1.6);
       final letters = initials ?? '';
-      face = InkPaint(
+      face = StreamlinePaint(
         painter: _BadgePainter(m),
         child: Center(
           child: Text(
@@ -535,8 +531,7 @@ class _Rim extends CustomPainter {
   bool shouldRepaint(_Rim old) => old.m != m || old.rim != rim;
 }
 
-/// The porthole's glass over the portrait: shade under the bezel's lip and
-/// the room caught along its top.
+/// The glass over a picture.
 class _Glass extends CustomPainter {
   _Glass(this.m, this.rim);
 
@@ -559,21 +554,15 @@ class _Glass extends CustomPainter {
       face.width * 0.6,
       face.height * 0.28,
     );
-    c.drawOval(
-      sky,
-      vgrad(sky, [
-        m.night ? const Color(0x1AFFFFFF) : const Color(0x47FFFFFF),
-        const Color(0x00FFFFFF),
-      ]).paint,
-    );
+    c.sheen(sky, m.night ? const Color(0x1AFFFFFF) : const Color(0x47FFFFFF));
   }
 
   @override
   bool shouldRepaint(_Glass old) => old.m != m || old.rim != rim;
 }
 
-/// A row of [StreamlineAvatar]s, each porthole lying over the next one's
-/// edge, the first on top. Past [max], one more porthole counts the rest.
+/// A row of [StreamlineAvatar]s that overlap, the first on top. After [max] of
+/// them one more shows how many are left.
 ///
 /// ```dart
 /// const StreamlineAvatarGroup(
@@ -602,16 +591,16 @@ class StreamlineAvatarGroup extends StatelessWidget {
   /// The avatars, each [size] across.
   final List<Widget> children;
 
-  /// How many to show before counting the rest; all when null.
+  /// How many it shows before the count of the rest; null shows all.
   final int? max;
 
-  /// How wide each porthole is.
+  /// The width of each avatar.
   final double size;
 
-  /// How far each lies over the next.
+  /// How far each covers the next.
   final double overlap;
 
-  /// Who they are, for a screen reader ("Ada, Ben and 2 more").
+  /// The names for a screen reader, as "Ada, Ben and 2 more".
   final String? semanticLabel;
 
   @override
@@ -684,22 +673,21 @@ class StreamlineAvatarGroup extends StatelessWidget {
   }
 }
 
-/// One line of a [StreamlineDescriptionList]: a [term] and its [details].
+/// One line of a [StreamlineDescriptionList].
 @immutable
 class StreamlineDescription {
   /// [details] for [term].
   const StreamlineDescription(this.term, this.details);
 
-  /// What is described.
+  /// The name of the line, as "Departs".
   final String term;
 
-  /// What it is, usually a [Text].
+  /// What it says, usually a [Text].
   final Widget details;
 }
 
-/// Facts set out as terms and their details, as on a timetable's card: the
-/// terms printed soft at the start, the details beside them. Narrow, or
-/// with large text, each detail goes under its term.
+/// A list of facts, each with its name at the start and the details beside it.
+/// In a narrow space or with large text the details go below the name.
 ///
 /// ```dart
 /// const StreamlineDescriptionList(
@@ -725,18 +713,18 @@ class StreamlineDescriptionList extends StatelessWidget {
   /// The lines.
   final List<StreamlineDescription> items;
 
-  /// Whether each detail goes under its term; when null, it does narrower
-  /// than 360 or with large text.
+  /// Whether the details stand below their name; null does so in less than 360
+  /// width and with large text.
   final bool? stacked;
 
-  /// The terms' share of the width, side by side.
+  /// The names' share of the width, when side by side.
   final int termFlex;
 
-  /// The details' share of the width, side by side.
+  /// The details' share of the width, when side by side.
   final int detailsFlex;
 
-  /// Its style over [StreamlineThemeData.descriptionListStyle]:
-  /// `foregroundColor` and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.descriptionListStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -816,8 +804,8 @@ class StreamlineDescriptionList extends StatelessWidget {
   }
 }
 
-/// Which page of a set is showing: a row of jewel lamps, the current one
-/// lit. With [onPageChanged], each lamp is a key to its page.
+/// A row of small lights that shows which page is open. With [onPageChanged] a
+/// press on one opens its page.
 ///
 /// ```dart
 /// StreamlinePageDots(
@@ -829,7 +817,7 @@ class StreamlineDescriptionList extends StatelessWidget {
 ///
 /// {@category Navigation}
 class StreamlinePageDots extends StatelessWidget {
-  /// Lamps for [pageCount] pages, [page] lit.
+  /// Dots for [pageCount] pages, of which [page] is open.
   const StreamlinePageDots({
     super.key,
     required this.pageCount,
@@ -839,23 +827,23 @@ class StreamlinePageDots extends StatelessWidget {
     this.style,
   });
 
-  /// How many pages.
+  /// The number of pages.
   final int pageCount;
 
-  /// The page showing, from 0.
+  /// The index of the open page.
   final int page;
 
-  /// Called with a page's index when its lamp is pressed; null: the lamps
-  /// only show.
+  /// Called with the index of the pressed page; null only shows the dots.
   final ValueChanged<int>? onPageChanged;
 
-  /// A page's name for a screen reader; "Slide 2 of 4" when null.
+  /// The name of a page for a screen reader; null says "Slide 2 of 4" in the
+  /// user's language.
   final String Function(int index, int count)? pageLabel;
 
-  /// Each lamp's cell: wide enough for a finger between its neighbours.
+  /// The space for each dot, wide enough for a finger.
   static const double _cell = 24;
 
-  /// Its style over [StreamlineThemeData.pageDotsStyle]: its own light
+  /// Its style, over [StreamlineThemeData.pageDotsStyle]. Uses only its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -944,9 +932,9 @@ class _PageLamp extends StatelessWidget {
   }
 }
 
-/// A score out of [count]: a row of amber jewel lamps lit up to [value],
-/// half a lamp for a half with [allowHalf]. A pointer over it lights, at
-/// half strength, the lamps it would set; arrow keys step it.
+/// A rating: a row of [count] lights, on up to [value]. With [allowHalf] one
+/// can be half on. A mouse over it shows faintly what a press would set, and
+/// the arrow keys change it.
 ///
 /// ```dart
 /// StreamlineRating(
@@ -958,7 +946,7 @@ class _PageLamp extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineRating extends StatelessWidget {
-  /// A rating showing [value].
+  /// A rating with [value].
   const StreamlineRating({
     super.key,
     required this.value,
@@ -973,34 +961,34 @@ class StreamlineRating extends StatelessWidget {
     this.style,
   });
 
-  /// The score, from 0 to [count].
+  /// The rating, from 0 to [count].
   final double value;
 
-  /// Called with a new score; null: disabled.
+  /// Called with the new rating; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// How many lamps.
+  /// The number of lights.
   final int count;
 
-  /// Whether a half lamp can be set.
+  /// Whether halves can be set.
   final bool allowHalf;
 
-  /// Shows a score only: it takes no focus or input.
+  /// Whether it only shows a rating, without focus or input.
   final bool readOnly;
 
-  /// Each lamp's width and height.
+  /// The width and height of each light.
   final double size;
 
-  /// What is rated, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The rating's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [StreamlineThemeData.ratingStyle]: its own light
+  /// Its style, over [StreamlineThemeData.ratingStyle]. Uses only its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -1032,7 +1020,7 @@ class StreamlineRating extends StatelessWidget {
             tween: Tween(end: focused ? 1 : 0),
             duration: const Duration(milliseconds: 120),
             builder: (context, f, child) =>
-                InkPaint(painter: _RatingPool(m, f), child: child),
+                StreamlinePaint(painter: _RatingPool(m, f), child: child),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: row,
@@ -1048,7 +1036,7 @@ class StreamlineRating extends StatelessWidget {
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: target),
               duration: const Duration(milliseconds: 120),
-              builder: (context, lit, _) => InkPaint(
+              builder: (context, lit, _) => StreamlinePaint(
                 size: Size.square(size),
                 painter: _RatingLamp(
                   m,
@@ -1131,12 +1119,12 @@ class _RatingLamp extends CustomPainter {
       old.m != m || old.lit != lit || old.half != half || old.rtl != rtl;
 }
 
-/// Turns a [StreamlineCarousel] from outside: [RawCarouselController].
+/// Turns a [StreamlineCarousel] from outside. It is ui_core's
+/// [RawCarouselController].
 typedef StreamlineCarouselController = RawCarouselController;
 
-/// Slides seen one at a time through a window in a chrome frame, as on a
-/// slide viewer: a swipe, the step keys or a page's lamp turns them. Under
-/// the window, the keys either side of a row of [StreamlinePageDots].
+/// A carousel, which shows one slide at a time. A swipe, the buttons below it
+/// or the [StreamlinePageDots] between them turn it.
 ///
 /// ```dart
 /// StreamlineCarousel(
@@ -1149,7 +1137,7 @@ typedef StreamlineCarouselController = RawCarouselController;
 ///
 /// {@category Display}
 class StreamlineCarousel extends StatelessWidget {
-  /// A carousel of [itemCount] slides built by [itemBuilder].
+  /// A carousel of [itemCount] slides that [itemBuilder] builds.
   const StreamlineCarousel({
     super.key,
     required this.itemCount,
@@ -1166,7 +1154,7 @@ class StreamlineCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides.
+  /// The number of slides.
   final int itemCount;
 
   /// Builds a slide.
@@ -1175,39 +1163,39 @@ class StreamlineCarousel extends StatelessWidget {
   /// Turns the slides from outside.
   final StreamlineCarouselController? controller;
 
-  /// The slide it opens on.
+  /// The index of the first slide shown.
   final int initialPage;
 
-  /// How much of the window's width a slide takes; under 1 the next one
-  /// shows at the edge.
+  /// How much of the width a slide takes. Below 1 the next one shows at the
+  /// edge.
   final double viewportFraction;
 
-  /// Whether the last slide leads on to the first.
+  /// Whether the first slide follows the last.
   final bool loop;
 
-  /// How often it turns by itself; never when null. It stops while hovered
-  /// or focused, and under Reduce Motion.
+  /// How often it turns by itself; null never does. It stops under a mouse,
+  /// while it has the focus, and with Reduce Motion.
   final Duration? autoplayInterval;
 
-  /// Called with the slide it turns to.
+  /// Called with the index of the new slide.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the keys and lamps show under the window.
+  /// Whether the buttons and dots below it show.
   final bool showControls;
 
-  /// The frame's height; when null, the height it is given, or 240 where
-  /// that is unbounded.
+  /// The height of the slides; null takes the available height, or 240 where
+  /// that is unlimited.
   final double? height;
 
-  /// The chrome round the window.
+  /// The width of the chrome edge.
   static const double _rim = 5;
 
-  /// Its style over [StreamlineThemeData.carouselStyle]: `borderRadius`, and
-  /// its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.carouselStyle]. Uses `borderRadius`
+  /// and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1296,8 +1284,7 @@ class StreamlineCarousel extends StatelessWidget {
   }
 }
 
-/// The carousel's window: the slides behind a chrome frame (a seat on a
-/// framed surface), lit from below while the keyboard is on it.
+/// The edge round the slides, lit from below while it has the keyboard focus.
 class _Window extends StatelessWidget {
   const _Window({required this.focused, required this.child});
 
@@ -1314,7 +1301,7 @@ class _Window extends StatelessWidget {
       tween: Tween(end: focused ? 1 : 0),
       duration: const Duration(milliseconds: 120),
       builder: (context, f, child) =>
-          InkPaint(painter: _WindowFrame(m, seated, r, f), child: child),
+          StreamlinePaint(painter: _WindowFrame(m, seated, r, f), child: child),
       child: Padding(
         padding: EdgeInsets.all(inset),
         child: ClipRRect(

@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show Rect;
 
-/// An icon: one shape in one colour.
+/// The shape of an icon, in one colour.
 ///
 /// {@category Icons}
 @immutable
@@ -45,10 +45,9 @@ class AntIconData {
   int get hashCode => Object.hash(path, box, evenOdd, directional);
 }
 
-/// Ant Design's icons, under the names it gives them: outlined ones for most
-/// places, filled ones for signs.
+/// The icons of Ant Design with their own names, outlined and filled.
 ///
-/// Only the ones an app names end up in it.
+/// Only the icons that an app uses are included in it.
 ///
 /// {@category Icons}
 abstract final class AntIcons {

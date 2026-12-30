@@ -12,12 +12,13 @@ import 'common.dart';
 import 'glide_row.dart';
 import 'ground.dart';
 
-/// One choice of a [NothingSegmentedButton].
+/// A segment of a [NothingSegmentedButton] or an option of a
+/// [NothingToggleGroup].
 ///
 /// {@category Inputs}
 @immutable
 class NothingSegment<T> {
-  /// The choice [value], shown as [label].
+  /// A segment for [value], called [label].
   const NothingSegment({
     required this.value,
     required this.label,
@@ -26,24 +27,23 @@ class NothingSegment<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says in place of [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A few choices side by side in one pill, of which one holds: a black piece
-/// (white on a dark page) lies under it and glides to the next.
+/// A few options beside each other, of which one is chosen.
 ///
 /// ```dart
 /// NothingSegmentedButton<int>(
@@ -59,7 +59,7 @@ class NothingSegment<T> {
 ///
 /// {@category Inputs}
 class NothingSegmentedButton<T> extends StatelessWidget {
-  /// The choices [segments], at [value].
+  /// A control with [segments], of which that of [value] is chosen.
   const NothingSegmentedButton({
     super.key,
     required this.segments,
@@ -70,24 +70,25 @@ class NothingSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The segments in their order.
   final List<NothingSegment<T>> segments;
 
-  /// The one chosen; null for none yet.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it is as wide as its place.
+  /// Whether it fills the width.
   final bool expand;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.segmentedStyle]: the words, the cursor
-  /// and, with [NothingStyle.minimumSize], how high it is; [NothingStyle.backgroundColor] in [WidgetState.selected] is the
-  /// chosen piece's face.
+  /// Its style, over [NothingThemeData.segmentedStyle]: the text, the space
+  /// inside, the height ([NothingStyle.minimumSize]) and the mouse cursor.
+  /// [NothingStyle.backgroundColor] in [WidgetState.selected] is behind the
+  /// chosen segment.
   final NothingStyle? style;
 
   @override

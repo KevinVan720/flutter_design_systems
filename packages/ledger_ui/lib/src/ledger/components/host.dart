@@ -7,37 +7,11 @@ import '../density.dart';
 import '../theme.dart';
 import 'toast.dart';
 
-/// Ledger over a whole app, its one mount: the theme for the brightness in
-/// force ([theme] in light mode, [darkTheme] in dark mode), published
-/// as a [LedgerTheme]; the background painted behind the app, the body type as
-/// the default text style, the status bar's polarity, Ledger's page motion
-/// for pushed routes, and the toasts ([LedgerToaster]) for
-/// `LedgerToast.show`. It lets the reader's text size reach [maxTextScale]
-/// (200%): rows grow and wrap to it, and past it a page stands at 200%
-/// rather than break. Light to dark, or one palette to another, the paper and
-/// the text colour fade across in [LedgerMotion.slow] ([AnimatedLedgerTheme]); with
-/// reduced motion on they change at once.
+/// Gives a whole app its theme, its background, its toasts and its [currency].
 ///
-/// [LedgerApp] mounts one. An app on `MaterialApp`, `CupertinoApp` or
-/// `WidgetsApp` mounts it once in the app's `builder`, above its
-/// Navigator, so every page, dialog and menu stands inside it. A bare [LedgerTheme] gives a
-/// subtree the theme alone: no toasts, no background, no fade.
-///
-/// The parts under the host behave as the platform in force
-/// ([RawPlatformScope.of]: the device's unless a scope above says otherwise):
-/// a scroll's physics and bar, a page's motion and its swipe back, a text
-/// field's handles, lens and menu. Given a [platform], the host puts that one
-/// in force below it: a preview drawing one platform's screen on another
-/// device passes the one it draws. Gestures stay the device's.
-///
-/// How its settings combine: [brightness] (or the platform) picks light or
-/// dark. In light mode the theme is [theme]; in dark mode it is [darkTheme]. Either
-/// left out is Ledger's own book in that brightness
-/// ([LedgerThemeData.light], [LedgerThemeData.dark]). [density], when given, stands
-/// over both, whichever theme they come from. The window's width changes
-/// none of them: the parts follow the width themselves.
-/// Money prints in the app's [currency], an ISO 4217 code: every part that
-/// shows an amount reads it from the host ([currencyOf]).
+/// A [LedgerApp] has one already. In a `MaterialApp`, `CupertinoApp` or
+/// `WidgetsApp` put one into the `builder`, so that dialogs and menus are below
+/// it too. Text grows with the device's text size, up to [maxTextScale].
 ///
 /// ```dart
 /// MaterialApp(
@@ -46,7 +20,7 @@ import 'toast.dart';
 /// )
 /// ```
 class LedgerHost extends StatelessWidget {
-  /// Mounts Ledger over [child].
+  /// A host for [child].
   const LedgerHost({
     required this.currency,
     required this.child,
@@ -58,46 +32,37 @@ class LedgerHost extends StatelessWidget {
     super.key,
   });
 
-  /// The light theme; null is Ledger's own book in light mode,
-  /// [LedgerThemeData.light] (an app's own colours: [LedgerThemeData.from]).
+  /// The light theme; null takes [LedgerThemeData.light].
   final LedgerThemeData? theme;
 
-  /// The dark theme; null is Ledger's own dark book,
-  /// [LedgerThemeData.dark].
+  /// The dark theme; null takes [LedgerThemeData.dark].
   final LedgerThemeData? darkTheme;
 
-  /// Pins the appearance; null follows the platform.
+  /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// The platform whose behaviour the app follows, put in force below the
-  /// host as ui_core's [RawPlatformScope]: a scroll's physics and bar, a
-  /// page's motion and its swipe back, a text field's handles, lens and menu.
-  /// Null follows the platform above, else the device's. Gestures stay the
-  /// device's.
+  /// The platform the app behaves like, for scrolling, page changes and text
+  /// fields; null takes the device's.
   final TargetPlatform? platform;
 
-  /// How tightly controls and rows are set, in light and dark mode; null keeps
-  /// the theme's own (a palette's follows the platform: compact on a
-  /// desktop).
+  /// How high buttons, fields and rows are, in both themes; null takes each
+  /// theme's own.
   ///
   /// ```dart
   /// LedgerHost(currency: 'EUR', density: LedgerDensity.compact, child: app)
   /// ```
   final LedgerDensity? density;
 
-  /// The app's currency, as an ISO 4217 code ('EUR', 'USD', 'JPY'). Every
-  /// amount Ledger prints is in it: its symbol and where it stands, its
-  /// digits and separators follow the reader's locale ("$1,326.44" in
-  /// American English, "1.326,44 €" in German), and a currency with no minor
-  /// unit (the yen) prints no cents. Read it below the host with
-  /// [currencyOf].
+  /// The currency of every amount, as an ISO 4217 code such as 'EUR'.
+  ///
+  /// How an amount is written follows the app's language. [currencyOf] reads
+  /// the currency.
   final String currency;
 
   /// The app.
   final Widget child;
 
-  /// The currency of the [LedgerHost] above [context]. A part that prints an
-  /// amount needs one: with no host above, it throws, naming the fix.
+  /// The [currency] of the host above [context]. Without a host it throws.
   ///
   /// ```dart
   /// Text(LedgerHost.currencyOf(context))
@@ -120,17 +85,11 @@ class LedgerHost extends StatelessWidget {
     return scope.currency;
   }
 
-  /// The largest text scale a Ledger page lays out at: 200%, as WCAG's
-  /// resize text asks.
+  /// The greatest text size, as a multiple of the normal one.
   static const double maxTextScale = 2.0;
 
-  /// The app's own root navigator, where Ledger raises what covers the
-  /// whole app (a sheet, a dialog, a menu, a toast): the outermost Navigator
-  /// between [context] and the host above it. A render host that nests the
-  /// app under a navigator of its own (a preview frame) stays outside, so
-  /// what the app mounts above its navigator (its provider scope, its router)
-  /// reaches the route. With no navigator below the host (a page preview),
-  /// the nearest one.
+  /// The navigator that holds sheets, dialogs, menus and toasts: the outermost
+  /// one below the host.
   ///
   /// ```dart
   /// LedgerHost.navigatorOf(context).push(route)
@@ -150,14 +109,15 @@ class LedgerHost extends StatelessWidget {
     return outermost ?? Navigator.of(context);
   }
 
-  /// The status bar's polarity over [theme]'s background.
+  /// Light or dark icons in the status bar, so that they can be seen on
+  /// [theme].
   static SystemUiOverlayStyle systemBarsOf(LedgerThemeData theme) =>
       theme.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 
   // LedgerSpacing's steps are every 2 from 2 to 40: the grid it declares.
   static const _grid = RawSpacing(grid: 2);
 
-  /// The theme in [brightness] when the app gives none: Ledger's own book.
+  /// Ledger's own theme in [brightness].
   LedgerThemeData _base(Brightness brightness) {
     return LedgerThemeData.fromPalette(
       LedgerThemeData.defaultPalette,
@@ -263,7 +223,7 @@ class LedgerHost extends StatelessWidget {
   }
 }
 
-/// The host's currency, for [LedgerHost.currencyOf].
+/// The currency, for [LedgerHost.currencyOf].
 class _CurrencyScope extends InheritedWidget {
   const _CurrencyScope({required this.currency, required super.child});
 
@@ -273,8 +233,7 @@ class _CurrencyScope extends InheritedWidget {
   bool updateShouldNotify(_CurrencyScope old) => old.currency != currency;
 }
 
-/// Where the app below a [LedgerHost] begins: [LedgerHost.navigatorOf]
-/// looks for navigators up to here and no further.
+/// Where the app begins, for [LedgerHost.navigatorOf].
 class _HostMark extends StatelessWidget {
   const _HostMark({required this.child});
 
@@ -284,14 +243,13 @@ class _HostMark extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// Stands [child] on the media background: the host's dark tokens under a light
-/// status bar, for chrome drawn over a full-bleed photograph or video (the
-/// shell's bar on a media tab). Nothing in it blurs.
+/// Gives [child] the dark theme and a light status bar, for buttons over a
+/// photo or a video.
 class LedgerMediaBackground extends StatelessWidget {
-  /// Stands [child] on the media background.
+  /// The dark theme for [child].
   const LedgerMediaBackground({required this.child, super.key});
 
-  /// The chrome drawn over the media.
+  /// What is over the photo or the video.
   final Widget child;
 
   @override

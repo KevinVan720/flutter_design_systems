@@ -14,28 +14,26 @@ import '../input/field_core.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// Where a [Fluent2Composer] writes: a chat's message box or an
-/// assistant's prompt box.
+/// The layout of a [Fluent2Composer].
 enum Fluent2ComposerAppearance {
-  /// A message composer: a field with its send button.
+  /// For a chat: one line that grows, with the buttons beside it.
   messages,
 
-  /// An assistant's prompt: a taller field with its tools under it.
+  /// For an assistant: two lines or more, with the buttons below.
   assistant,
 }
 
-/// A multiline message field with a send button and optional attachment,
-/// emoji, and custom actions. Enter on a computer's keyboard sends and
-/// Shift+Enter starts a line ([sendOnEnter]). Sending clears the draft.
+/// A field to write a message in, with a send button. After sending it is empty
+/// again.
 ///
-/// Set [onSend] to null to disable the composer. Use [hintText] to explain
-/// why the user cannot send a message.
+/// On a computer Enter sends and Shift+Enter starts a new line; see
+/// [sendOnEnter].
 ///
 /// ```dart
 /// Fluent2Composer(onSend: (text) => post(text), hintText: 'Message Design team', onAttach: attach)
 /// ```
 class Fluent2Composer extends StatefulWidget {
-  /// A composer: a field for a message, with its send button.
+  /// A message field that calls [onSend].
   const Fluent2Composer({
     required this.onSend,
     this.sendOnEnter = true,
@@ -55,58 +53,57 @@ class Fluent2Composer extends StatefulWidget {
     super.key,
   });
 
-  /// Called with the trimmed message when the user sends it.
+  /// Called with the text when the user sends it, without spaces at its ends;
+  /// null disables the field.
   final ValueChanged<String>? onSend;
 
-  /// Whether Enter on a computer's keyboard sends, as in a messenger, and
-  /// Shift+Enter starts a line. False, for long texts: Enter starts a line.
-  /// Cmd or Ctrl+Enter sends either way, and a phone's own keyboard always
-  /// starts a line.
+  /// Whether Enter on a computer's keyboard sends. When false it starts a new
+  /// line, and Cmd+Enter or Ctrl+Enter sends.
   final bool sendOnEnter;
 
   /// {@template fluent2.textController}
-  /// The controller that holds the text; null makes its own.
+  /// The controller of the text; null creates one.
   /// {@endtemplate}
   final TextEditingController? controller;
 
-  /// Placeholder text. Defaults to the localized equivalent of “Type a message”.
+  /// Shown while it is empty; "Type a message" in the app's language when null.
   final String? hintText;
 
-  /// How the message could go on, whole (as [Fluent2TextField.suggestion]).
+  /// How the message could go on; see [Fluent2TextField.suggestion].
   final String? suggestion;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen
+  /// reader.
   final Widget? hint;
 
-  /// The text field's spoken name; null is "Message" in the app's language.
+  /// The name for a screen reader; "Message" in the app's language when null.
   final String? semanticLabel;
 
-  /// Called by the attach button; null shows none.
+  /// Called by a button to attach a file; null shows none.
   final VoidCallback? onAttach;
 
-  /// Called by the emoji button; null shows none.
+  /// Called by a button for emoji; null shows none.
   final VoidCallback? onEmoji;
 
-  /// More commands before send (small subtle icon buttons).
+  /// More buttons, before the send button.
   final List<Widget> actions;
 
-  /// The message or assistant layout.
+  /// The layout: for a chat or for an assistant.
   final Fluent2ComposerAppearance style;
 
-  /// The most lines the text grows to before they scroll.
+  /// The most lines it grows to before it scrolls.
   final int maxLines;
 
-  /// Called with the text each time the user changes them.
+  /// Called with the text whenever it changes, and with an empty text after
+  /// sending.
   final ValueChanged<String>? onChanged;
 
   /// {@template fluent2.fieldFocusNode}
-  /// The focus node it takes focus with; null makes its own.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -390,12 +387,8 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
   }
 }
 
-/// A message composer's row: the text, the commands and the send, side by
-/// side while the text stands on one line beside them; once they grow past
-/// [fold] there, the text takes the whole width and the commands and the
-/// send stand on a row under them, the commands at its start and the send
-/// at its end. Decided by the text's height beside the commands, so a draft
-/// that would fit one line under them never flips back.
+/// Places the text, the buttons and the send button: beside each other, or the
+/// buttons below the text when it has several lines.
 class _ComposerRow extends MultiChildRenderObjectWidget {
   const _ComposerRow({
     required this.fold,
@@ -459,7 +452,7 @@ class _RenderComposerRow extends RenderBox
     markNeedsLayout();
   }
 
-  /// Whether the last layout stood the commands under the text.
+  /// Whether the buttons are below the text.
   bool stacked = false;
 
   @override
@@ -475,7 +468,7 @@ class _RenderComposerRow extends RenderBox
     return (words, commands, childAfter(commands)!);
   }
 
-  /// The width the text keeps beside the commands and the send.
+  /// The width that is left for the text beside the buttons.
   double _beside(double width, double commands, double send) =>
       math.max(0, width - _gap - commands - send);
 

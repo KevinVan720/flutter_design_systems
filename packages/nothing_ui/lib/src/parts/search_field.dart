@@ -9,8 +9,7 @@ import '../theme/theme.dart';
 import 'text_field.dart';
 import 'well.dart';
 
-/// A field to search in: a pill without an edge, a magnifier before the words
-/// and a button that empties it once there are any.
+/// A search field, with a button that clears it.
 ///
 /// ```dart
 /// NothingSearchField(
@@ -21,7 +20,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class NothingSearchField extends StatefulWidget {
-  /// A field to search in.
+  /// A search field.
   const NothingSearchField({
     super.key,
     this.controller,
@@ -36,36 +35,36 @@ class NothingSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; its own when null.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Its name for a screen reader, where no [labelText] shows one; "Search" in
-  /// the reader's language when null.
+  /// The name for a screen reader, if there is no [labelText]; null is "Search"
+  /// in the app's language.
   final String? semanticLabel;
 
-  /// Called with the text as it changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.textFieldStyle]: the face, its
-  /// edge, the words, the corner and the padding.
+  /// Its style, over [NothingThemeData.textFieldStyle]: the background, the
+  /// outline, the text, the corners, the space inside and the smallest size.
   final NothingStyle? style;
 
   @override

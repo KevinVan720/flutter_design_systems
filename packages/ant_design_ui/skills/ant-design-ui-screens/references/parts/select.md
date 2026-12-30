@@ -21,15 +21,15 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? hintText`: What stands in it while nothing is chosen.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether a choice has to be made.
+- `bool required = false`: Whether it must be filled in.
 - `Widget? prefix`: What stands before the choice: an icon, a word.
 - `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
 - `AntFieldVariant? variant`: How its box looks; as its form says when null.
 - `bool popupMatchesWidth = true`: Whether the list is as wide as the field; as wide as its longest row otherwise.
-- `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
-- `AntStyle? popupStyle`: The list's look over `AntThemeData.dropdownStyle`.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
+- `AntStyle? popupStyle`: The style of the list, over `AntThemeData.dropdownStyle`.
 
 ## Its pieces
 
@@ -37,11 +37,11 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `AntSelectOption<T>(…)`
 
-- `required T value`: What it stands for.
-- `required String label`: Its words.
-- `String? description`: A line under them in the list.
-- `Widget? icon`: An icon before them.
-- `bool enabled = true`: Whether it can be chosen.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `String? description`: A second line below the label in the list.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
 
 `AntSize`: `small`, `middle`, `large`
 

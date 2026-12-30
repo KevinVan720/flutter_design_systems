@@ -31,6 +31,7 @@ import 'host.dart';
 import 'places.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
+import 'parts/shape_clip.dart';
 import 'parts/status_bar.dart';
 import 'parts/words.dart';
 
@@ -56,16 +57,16 @@ class _MarkPainter extends RetroDesktopPixelPainter {
   bool shouldRepaint(_MarkPainter o) => o.c != c;
 }
 
-/// The system's own mark: two windows, one in front. Beside the app's name, and while something loads.
+/// Retro Desktop's logo, two windows, for beside an app's name.
 ///
 /// ```dart
 /// RetroDesktopSystemMark(size: 24)
 /// ```
 class RetroDesktopSystemMark extends StatelessWidget {
-  /// Creates a [RetroDesktopSystemMark].
+  /// The logo.
   const RetroDesktopSystemMark({super.key, this.size = 16});
 
-  /// The size of the visible surface; minimum interactive reach is retained.
+  /// Its width and height.
   final double size;
   @override
   Widget build(BuildContext context) => retroDesktopOwnSize(
@@ -168,7 +169,7 @@ class _MenuBar extends StatelessWidget {
   });
   final String brand;
 
-  /// The places come from the scope as it holds them, so a copy of this file keeps the scope's own item type.
+  /// What the app's frame gives to this bar.
   final RetroDesktopChromeScope? chrome;
   final int active;
   final List<RetroDesktopUtility> utility;
@@ -177,7 +178,7 @@ class _MenuBar extends StatelessWidget {
   final Widget? leading;
   final List<Widget> actions;
 
-  /// The shell's places, built by `RawAdaptiveShell` (each presses and speaks), in place of the scope's.
+  /// The pages as the app's frame has built them, in place of the bar's own.
   final Widget? places;
   @override
   Widget build(BuildContext context) {
@@ -395,14 +396,15 @@ class _GripPainter extends RetroDesktopPixelPainter {
   bool shouldRepaint(_GripPainter o) => o.c != c || o.width != width;
 }
 
-/// The phone's strip of places at the foot of the screen: raised buttons, the current one lit like a pressed key. A
-/// desktop keeps its places in the menu bar.
+/// The app's pages in a bar at the bottom of a phone.
+///
+/// A [RetroDesktopAppShell] shows it by itself, and has them in the menu bar on a wide window.
 ///
 /// ```dart
 /// RetroDesktopNavigationBar(items: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: Icon(RetroDesktopGlyphs.folder))], onDestinationSelected: (_) {})
 /// ```
 class RetroDesktopNavigationBar extends StatelessWidget {
-  /// Creates a [RetroDesktopNavigationBar].
+  /// A bar with [items].
   const RetroDesktopNavigationBar({
     super.key,
     required this.items,
@@ -412,25 +414,21 @@ class RetroDesktopNavigationBar extends StatelessWidget {
     this.style,
   }) : assert(selectedIndex >= 0);
 
-  /// The items displayed in their supplied order.
+  /// The pages.
   final List<RetroDesktopNavItem> items;
 
-  /// Reports the index of the navigation destination activated.
+  /// Called with the page that is pressed.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The index of the currently selected item.
+  /// The open page.
   final int selectedIndex;
 
-  /// The app's one act, a square button in the middle of the strip.
+  /// The main action of the app, a button in the middle of the bar.
   final RetroDesktopAppAction? action;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -552,18 +550,18 @@ class RetroDesktopNavigationBar extends StatelessWidget {
   }
 }
 
-/// One module of a `RetroDesktopDeskStrip`.
+/// A fact in a [RetroDesktopDeskStrip].
 class RetroDesktopStripItem {
-  /// Creates a [RetroDesktopStripItem].
+  /// A fact that says [text].
   const RetroDesktopStripItem(this.text, {this.icon, this.highlighted = false});
 
-  /// The text displayed by this part.
+  /// Its text.
   final String text;
 
-  /// The glyph shown with the content.
+  /// Its icon.
   final Widget? icon;
 
-  /// Whether this item receives the active highlight.
+  /// Whether it is highlighted.
   final bool highlighted;
 }
 
@@ -589,26 +587,21 @@ class _ModulePainter extends RetroDesktopPixelPainter {
   bool shouldRepaint(_ModulePainter o) => o.c != c;
 }
 
-/// A desktop's small live facts in a row of modules, flush to the screen's edge under the windows, ending in a grip.
-/// Three to five. A phone hasn't the space: give the same facts to a window as well if they matter there.
+/// A bar at the bottom of a desktop with three to five facts about the app, such as whether it is online.
+///
+/// It isn't shown on a phone, so put important facts into a window too.
 ///
 /// ```dart
 /// RetroDesktopDeskStrip(items: const [RetroDesktopStripItem('Sunrise 07:22', icon: Icon(RetroDesktopGlyphs.sunrise), highlighted: true), RetroDesktopStripItem('SW 24 km/h', icon: Icon(RetroDesktopGlyphs.wind))])
 /// ```
 class RetroDesktopDeskStrip extends StatelessWidget {
-  /// Creates a [RetroDesktopDeskStrip].
+  /// A bar with [items].
   const RetroDesktopDeskStrip({super.key, required this.items, this.style});
 
-  /// The items displayed in their supplied order.
+  /// The facts.
   final List<RetroDesktopStripItem> items;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -707,25 +700,16 @@ class RetroDesktopDeskStrip extends StatelessWidget {
 
 // --- An app's tabs, page and shell. ---
 
-/// The app's frame: its places and its pages, at every width, through ui_core's `RawAdaptiveShell`. Under
-/// [retroDesktopDeskWidth] the places stand in the phone's strip at the foot ([RetroDesktopNavigationBar]'s raised
-/// buttons, the current one lit like a pressed key), the [action] a square button in its middle, and each page draws
-/// its own menu bar with the app's [brand]; on a desk the places are the menu bar's menus beside the [brand], the
-/// [action], [utility] and [initials] at its end, and each page's own bar stands under it with its way back, its
-/// subtitle and its actions. [modeForWidth] moves that width; a rail or a sidebar shows the strip's buttons down the
-/// start. A screen reader hears the places as tabs, the current one selected; the arrows move along them, Enter or
-/// Space chooses one, and F6 moves to the page. Notices stand above the strip.
+/// The app's navigation: a bar at the bottom of a phone, and a menu bar at the top of a window from 1024 wide.
 ///
-/// [RetroDesktopAppShell.branches] keeps a stack of pages for each place: a page pushed on one
-/// (`Navigator.of(context).push`) keeps the menu bar while the phone's strip steps away, and back pops it.
-/// [RetroDesktopAppShell] stands round the app's own [body] (an `IndexedStack`, a router's shell), and [showNavigation]
-/// hides the strip.
+/// [RetroDesktopAppShell.branches] gives each destination pages of its own; the other one is for a [body] of yours,
+/// such as that of a router. For another width, or a rail or a sidebar, set [modeForWidth].
 ///
 /// ```dart
 /// RetroDesktopAppShell.branches(brand: 'Shelf', destinations: const [RetroDesktopNavItem(label: 'Books', short: 'Books', icon: Icon(RetroDesktopGlyphs.folder)), RetroDesktopNavItem(label: 'Settings', short: 'Settings', icon: Icon(RetroDesktopGlyphs.settings))], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const Text('Books'), (context) => const Text('Settings')])
 /// ```
 class RetroDesktopAppShell extends StatelessWidget {
-  /// The app's places round its own [body].
+  /// A navigation around [body].
   const RetroDesktopAppShell({
     super.key,
     required this.destinations,
@@ -743,7 +727,8 @@ class RetroDesktopAppShell extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, each with a stack of pages of its own, starting on its [branches] page.
+  /// A navigation whose destinations each keep their own pages. A page pushed with `Navigator.of(context).push` opens
+  /// inside it.
   const RetroDesktopAppShell.branches({
     super.key,
     required this.destinations,
@@ -761,54 +746,53 @@ class RetroDesktopAppShell extends StatelessWidget {
     this.showNavigation = true,
   }) : body = null;
 
-  /// Retro Desktop's places for a shell [width] wide: the phone's strip under [retroDesktopDeskWidth], where the look
-  /// lays a phone's page, and the menu bar from there, where it lays a desk.
+  /// The default of [modeForWidth]: a bar at the bottom below 1024, and a menu bar from there.
   static RawNavigationMode modeFor(double width) =>
       width < retroDesktopDeskWidth
       ? RawNavigationMode.bar
       : RawNavigationMode.top;
 
-  /// The app's places, in order: each one's `label` names it in the menu bar and to a screen reader, its `short`
-  /// under its glyph in the strip; [onDestinationSelected] chooses it (its own `onPressed` is not called).
+  /// The app's pages. The menu bar and a screen reader use the `label` of each, a phone's bar its `short` one. Its
+  /// `onPressed` isn't called.
   final List<RetroDesktopNavItem> destinations;
 
-  /// The place shown.
+  /// The open page.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the page that is chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's own pages ([RetroDesktopAppShell]); null for [RetroDesktopAppShell.branches].
+  /// The content; null with [RetroDesktopAppShell.branches].
   final Widget? body;
 
-  /// Each place's first page ([RetroDesktopAppShell.branches]); null round a [body].
+  /// Builds the first page of each destination; null with a [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators, to push onto one from outside it (a notification opening a page).
+  /// The keys of the destinations' navigators, to open a page from elsewhere, such as from a notification.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where "back" leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the phone's strip steps away while a page is pushed over a place's first page; the menu bar stays.
+  /// Whether the bar at the bottom of a phone is hidden while another page is open.
   final bool hideBarOnPush;
 
-  /// The app's name, after the system mark at the menu bar's start.
+  /// The app's name, at the start of the menu bar.
   final String? brand;
 
-  /// The app's one act.
+  /// The main action of the app.
   final RetroDesktopAppAction? action;
 
-  /// Small facts at the menu bar's end (synced, an hour).
+  /// Small facts at the end of the menu bar, such as whether the app is synced.
   final List<RetroDesktopUtility> utility;
 
-  /// The account's two letters, at the menu bar's end.
+  /// The initials of the user, at the end of the menu bar.
   final String? initials;
 
-  /// How the places show for the shell's width: [modeFor] by default.
+  /// Which navigation there is at a width; null takes [modeFor].
   final RawNavigationModeForWidth modeForWidth;
 
-  /// Whether the phone's strip shows: false while a page of the app's own covers a place's first page.
+  /// Whether the bar at the bottom of a phone is shown.
   final bool showNavigation;
 
   @override
@@ -1234,18 +1218,16 @@ class _PageFact extends StatelessWidget {
   }
 }
 
-/// A page: the menu bar over a desktop of windows. [body] is usually a `RetroDesktopDesktop`, which says which window
-/// is active. Anything else is put in a window of its own, titled from [appBar], and that window is the active one: a
-/// page can't come out with no window or no hero. A pushed page keeps its way back at the menu bar's start. In a sheet
-/// there is no desktop: the sheet is the window.
+/// A page: a menu bar with a desktop of windows below it.
 ///
-/// While a phone's keyboard is up the page and its footer stand over it.
+/// Its [body] is usually a [RetroDesktopDesktop]. Anything else is put into one window, with the title of [appBar]. In
+/// a sheet there is only the content.
 ///
 /// ```dart
 /// RetroDesktopScaffold(appBar: RetroDesktopAppBar(title: Text('Today')), body: RetroDesktopDesktop(active: 'Today', tiles: [RetroDesktopWindowColumn(span: 8, windows: [RetroDesktopWindow(title: Text('Today'), child: hero)]), RetroDesktopWindowColumn(span: 4, windows: [RetroDesktopWindow(title: Text('Recent'), child: list)])]))
 /// ```
 class RetroDesktopScaffold extends StatelessWidget {
-  /// Creates a [RetroDesktopScaffold].
+  /// A page with [body].
   const RetroDesktopScaffold({
     super.key,
     required this.body,
@@ -1258,31 +1240,28 @@ class RetroDesktopScaffold extends StatelessWidget {
     this.utility = const [],
   });
 
-  /// The main content shown beneath the heading.
+  /// The content.
   final Widget body;
 
-  /// Usually a `RetroDesktopAppBar`: the title of the window a plain [body] goes in, and a pushed page's way back.
-  /// Anything else stands over the page as given.
+  /// Usually a [RetroDesktopAppBar], with the page's title and its buttons. Any other widget is shown above the page.
   final Widget? appBar;
 
-  /// What stands fixed at a pushed page's foot: the one action. On a desk its keys end where the page's window ends (on
-  /// a desk of windows, where the windows end); on a phone, on a full-bleed page and in a sheet, at the strip's end.
+  /// What stays at the bottom of the page, such as a Save button.
   final Widget? footer;
 
-  /// False: [body] takes the height left and scrolls itself.
+  /// Whether the page scrolls; if false, [body] fills the height and scrolls itself.
   final bool scroll;
 
-  /// [body] takes the page's whole width, with no window and no inset.
+  /// Whether [body] takes the whole width, without a window around it.
   final bool fullBleed;
 
-  /// An optional externally owned scroll controller.
+  /// Scrolls the page from your code.
   final ScrollController? scrollController;
 
-  /// The account's two letters, at the menu bar's end (under a [RetroDesktopAppShell] on a desk, at the end of the
-  /// page's own bar; the shell's [RetroDesktopAppShell.initials] stand in its menu bar).
+  /// The initials of the user, at the end of the page's bar. For the whole app, use [RetroDesktopAppShell.initials].
   final String? initials;
 
-  /// Small facts at the menu bar's end (under a [RetroDesktopAppShell] on a desk, at the end of the page's own bar).
+  /// Small facts at the end of the page's bar. For the whole app, use [RetroDesktopAppShell.utility].
   final List<RetroDesktopUtility> utility;
   @override
   Widget build(BuildContext context) {
@@ -1549,8 +1528,7 @@ class RetroDesktopScaffold extends StatelessWidget {
   }
 }
 
-/// Where a page's window stands across a desk [width], counted as the desk's tiles count it: 24 in from the start,
-/// [span] of 12 columns on a grid at most 1680 wide with 24 between columns.
+/// Where the window of a page starts and ends on a desktop.
 (double, double) _pageColumn(double width, {int span = 8}) {
   const pad = 24.0, gutter = 24.0, most = 1680.0;
   final grid = math.min(width - 2 * pad, most);
@@ -1558,9 +1536,7 @@ class RetroDesktopScaffold extends StatelessWidget {
   return (pad, (pad + span * unit - gutter).roundToDouble());
 }
 
-/// Where [desk]'s windows stand across a desk [width], counted as the desk lays its tiles: 24 in from the start, on a
-/// grid at most 1680 wide that leaves 24 at the end, or the marks' 96 rail and 24 more. Tiles side by side fill the
-/// grid; one tile narrower than its 12 columns ends where its columns end.
+/// Where the windows of a [RetroDesktopDesktop] start and end.
 (double, double) _deskColumn(double width, RetroDesktopDesktop desk) {
   const pad = 24.0, gutter = 24.0, most = 1680.0, rail = 96.0;
   final room = desk.marks == null ? gutter : rail + gutter;
@@ -1572,8 +1548,7 @@ class RetroDesktopScaffold extends StatelessWidget {
   return (pad, (pad + sum * unit - gutter).roundToDouble());
 }
 
-/// The page's column on a desk, for the page's own bar under the shell's menu bar: its way back starts where the window
-/// does, its actions end where it ends.
+/// Tells a page's bar where its window is.
 class _PageInset extends InheritedWidget {
   const _PageInset({
     required this.width,
@@ -1582,7 +1557,7 @@ class _PageInset extends InheritedWidget {
     required super.child,
   });
 
-  /// The bar's width, and where the window starts and ends across it.
+  /// The width of the bar, and where the window starts and ends.
   final double width, start, end;
   @override
   bool updateShouldNotify(_PageInset old) =>
@@ -1593,7 +1568,7 @@ class _Foot extends StatelessWidget {
   const _Foot({required this.child, this.column});
   final Widget child;
 
-  /// Where the page's window stands across the strip's width, on a desk; null: the page has none (full bleed, a sheet).
+  /// Where the window starts and ends for a width; null for a page without one.
   final (double, double) Function(double width)? column;
   @override
   Widget build(BuildContext context) {
@@ -1660,7 +1635,7 @@ class _Foot extends StatelessWidget {
   }
 }
 
-/// A page's scroll: on a desktop the windows are at least a screen tall, so they and the strip stand on the whole desk.
+/// Lets a page scroll. Its windows are at least as high as the screen.
 class _PageScroll extends StatelessWidget {
   const _PageScroll({required this.child, required this.fill});
   final Widget child;
@@ -1694,7 +1669,7 @@ class _PageScroll extends StatelessWidget {
   }
 }
 
-/// A page with a [_PageScroll] in it: a tap on an iPhone's status bar leads that to its top.
+/// Scrolls a page to its top when the status bar of an iPhone is tapped.
 class _ScrollingPage extends StatefulWidget {
   const _ScrollingPage({required this.controller, required this.child});
   final ScrollController? controller;
@@ -1720,14 +1695,15 @@ class _ScrollingPageState extends State<_ScrollingPage> {
   );
 }
 
-/// The way out of a pushed page or a sheet: a raised triangle or cross. In the menu bar it's a small one, on a phone
-/// with space around it for a thumb.
+/// The back button of a page, or the close button of a sheet.
+///
+/// A page has it by itself.
 ///
 /// ```dart
 /// RetroDesktopBackButton(onPressed: () => Navigator.maybePop(context))
 /// ```
 class RetroDesktopBackButton extends StatelessWidget {
-  /// Creates a [RetroDesktopBackButton].
+  /// A back button.
   const RetroDesktopBackButton({
     super.key,
     this.close = false,
@@ -1737,14 +1713,10 @@ class RetroDesktopBackButton extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// Whether the button closes its surface (a sheet) rather than going back.
+  /// Whether it closes a sheet instead of going back.
   final bool close;
 
   /// {@macro retro_desktop.onPressed}
@@ -1795,15 +1767,15 @@ class RetroDesktopBackButton extends StatelessWidget {
   }
 }
 
-/// What a page says about itself. Its [title] goes on the window a plain body stands in, and a sheet shows it as its
-/// head. [leading] and [actions] stand in the menu bar. A page never authors its own back or close: leave [leading]
-/// unset, or pass [autoLeading] to key it.
+/// The title of a page, with its buttons. In a [RetroDesktopScaffold] the title is on the page's window.
+///
+/// The back button comes by itself: leave [leading] out.
 ///
 /// ```dart
 /// RetroDesktopAppBar(title: Text('Build plan'), leading: RetroDesktopAppBar.autoLeading(context, key: const ValueKey('back')))
 /// ```
 class RetroDesktopAppBar extends StatelessWidget {
-  /// Creates a [RetroDesktopAppBar].
+  /// A bar with [title].
   const RetroDesktopAppBar({
     super.key,
     this.title,
@@ -1815,28 +1787,22 @@ class RetroDesktopAppBar extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget? title;
 
-  /// A line more about the page. In a [RetroDesktopScaffold] it stands in the info strip under the page window's title
-  /// (a page that brings its own window gives it `info` there); under the shell's menu bar on a desk, when the page
-  /// brings its own windows, in the page's bar under its title.
+  /// A second text about the page, below the title.
   final Widget? subtitle;
 
-  /// Optional content before the main content in reading order.
+  /// What is before the title; null shows the back button where one can go back.
   final Widget? leading;
 
-  /// The actions displayed after the content.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// The route's own exit: the way back on a pushed page, the close on a sheet, nothing on a root.
+  /// The back button of a page that can go back, or the close button of a sheet; null on the first page.
   static Widget? autoLeading(BuildContext context, {Key? key}) {
     final presentation = RawRoutePresentation.of(context);
     if (presentation == RawRoutePresentation.root) return null;
@@ -1997,15 +1963,15 @@ class _PhotoEdge extends RetroDesktopPixelPainter {
       o.color != color || o.onlyBottom != onlyBottom;
 }
 
-/// A picture from [image], in a hairline frame; until it loads, or if it never does, a panel with the system's mark
-/// ([placeholder] stands in for it), one step off the machine in light mode and dark in dark mode, so pictures read as a set. It takes the width it's
-/// given and sets its height by [aspect].
+/// A picture in a thin frame. While it loads, and if it fails, [placeholder] is shown.
+///
+/// It takes the width it is given.
 ///
 /// ```dart
 /// RetroDesktopMedia(image: AssetImage('images/bench.png'), aspect: 4 / 3, semanticLabel: 'The bench')
 /// ```
 class RetroDesktopMedia extends StatelessWidget {
-  /// Creates a [RetroDesktopMedia].
+  /// Shows [image].
   const RetroDesktopMedia({
     super.key,
     this.style,
@@ -2020,30 +1986,28 @@ class RetroDesktopMedia extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
   final RetroDesktopStyle? style;
 
-  /// The picture, such as an `AssetImage` or a `NetworkImage`; null shows [placeholder] alone.
+  /// The picture; null shows only the [placeholder].
   final ImageProvider? image;
 
-  /// What stands in until [image] loads, and in its place if it never does or is null. Null draws a panel with the
-  /// system's mark.
+  /// What is shown until the picture has loaded; null takes a grey panel with Retro Desktop's logo.
   final Widget? placeholder;
 
-  /// The width-to-height ratio of the content.
+  /// The width divided by the height.
   final double aspect;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How the image fits inside its frame.
+  /// How the picture fills its frame.
   final BoxFit fit;
 
-  /// Only for a thumbnail in a row: 48 to 96. Anywhere else it takes the width it's given.
+  /// Its width, for a small one in a row; null takes the width it is given.
   final double? width;
 
-  /// No hairline of its own: it stands against a frame's.
+  /// Whether it has no frame.
   final bool bare;
   @override
   Widget build(BuildContext context) {
@@ -2083,19 +2047,17 @@ class RetroDesktopMedia extends StatelessWidget {
           decoration: bare
               ? BoxDecoration(border: Border(bottom: border))
               : ShapeDecoration(shape: shape),
-          child: ClipPath(
+          child: RetroDesktopShapeClip(
             // Bare in a card, it meets the card's top corners concentrically.
-            clipper: ShapeBorderClipper(
-              shape: bare
-                  ? retroDesktopEdgeShape(
-                      context,
-                      top: true,
-                      bottom: false,
-                      inset: 1,
-                      kind: RetroDesktopMedia,
-                    )
-                  : shape,
-            ),
+            shape: bare
+                ? retroDesktopEdgeShape(
+                    context,
+                    top: true,
+                    bottom: false,
+                    inset: 1,
+                    kind: RetroDesktopMedia,
+                  )
+                : shape,
             child: switch (image) {
               final picture? => Image(
                 image: picture,
@@ -2144,15 +2106,15 @@ class RetroDesktopMedia extends StatelessWidget {
   }
 }
 
-/// A picture over its text, the picture bleeding to a small raised frame: one piece of a collection, a place, a
-/// person. The picture is [image]. A piece with no picture of its own takes an [art] instead, drawn large in
-/// the picture's place: never a shelf of missing pictures. Lay them out in `RetroDesktopGridOf`, inside a window.
+/// A card with a picture above its text, such as in a collection.
+///
+/// Put several into a [RetroDesktopGridOf]. For something without a picture, give a drawing as [art].
 ///
 /// ```dart
 /// RetroDesktopPictureCard(image: AssetImage('images/first.png'), title: Text('First piece'), subtitle: Text('Oak'), trailing: const RetroDesktopFlag(Text('new')), onPressed: open)
 /// ```
 class RetroDesktopPictureCard extends StatelessWidget {
-  /// Creates a [RetroDesktopPictureCard].
+  /// A card with [title].
   const RetroDesktopPictureCard({
     super.key,
     this.style,
@@ -2168,41 +2130,35 @@ class RetroDesktopPictureCard extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The picture, such as an `AssetImage` or a `NetworkImage`; with no [art] either, the system's mark stands in.
+  /// The picture; without it and without [art] Retro Desktop's logo is shown.
   final ImageProvider? image;
 
-  /// Any image, SVG or drawing supplied by the app.
+  /// A drawing in place of the picture.
   final Widget? art;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// Secondary information displayed with the main content.
+  /// The text below the title.
   final Widget? subtitle;
 
-  /// A number that belongs to the piece, in the system typeface.
+  /// A number below the text.
   final Widget? figure;
 
-  /// A `RetroDesktopFlag` or `RetroDesktopChip`.
+  /// What is at the end of the last line, such as a [RetroDesktopFlag] or a [RetroDesktopChip].
   final Widget? trailing;
 
-  /// The width-to-height ratio of the content.
+  /// The width of the picture divided by its height.
   final double aspect;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
 
   /// {@template retro_desktop.ownFocusNode}
-  /// The focus node this part uses; when null it makes and disposes its own.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
@@ -2230,14 +2186,12 @@ class RetroDesktopPictureCard extends StatelessWidget {
                   foreground: true,
                   // Concentric with the card where it meets its top corners.
                   child: Builder(
-                    builder: (context) => ClipPath(
-                      clipper: ShapeBorderClipper(
-                        shape: retroDesktopEdgeShape(
-                          context,
-                          top: true,
-                          bottom: false,
-                          inset: 1,
-                        ),
+                    builder: (context) => RetroDesktopShapeClip(
+                      shape: retroDesktopEdgeShape(
+                        context,
+                        top: true,
+                        bottom: false,
+                        inset: 1,
                       ),
                       child: ColoredBox(color: t.colors.paper, child: drawn),
                     ),
@@ -2343,14 +2297,13 @@ class RetroDesktopPictureCard extends StatelessWidget {
   }
 }
 
-/// While data loads: the busy pointer (the wristwatch, or Chisel's hourglass) turning over its name, with optional help
-/// and action.
+/// What is shown in place of a page while it loads.
 ///
 /// ```dart
 /// RetroDesktopLoadingState(title: Text('Opening documents'))
 /// ```
 class RetroDesktopLoadingState extends StatelessWidget {
-  /// Creates a [RetroDesktopLoadingState].
+  /// A page that is loading.
   const RetroDesktopLoadingState({
     super.key,
     this.style,
@@ -2359,20 +2312,19 @@ class RetroDesktopLoadingState extends StatelessWidget {
     this.action,
   });
 
-  /// The heading displayed above the content.
+  /// What is loading; null says "Loading" in the app's language.
   final Widget? title;
 
-  /// The message displayed to the user.
+  /// The text below the title.
   final Widget? message;
 
-  /// An optional action shown beside the content.
+  /// A button below the text.
   final Widget? action;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -2462,13 +2414,13 @@ class RetroDesktopLoadingState extends StatelessWidget {
   }
 }
 
-/// When a page's data could not load: an alert saying what happened, and a way to try again.
+/// What is shown in place of a page that couldn't be loaded.
 ///
 /// ```dart
 /// RetroDesktopErrorState(title: Text('Could not load'), message: Text('Check your connection.'), onRetry: retry)
 /// ```
 class RetroDesktopErrorState extends StatelessWidget {
-  /// Creates a [RetroDesktopErrorState].
+  /// A page that says [title].
   const RetroDesktopErrorState({
     super.key,
     this.style,
@@ -2478,23 +2430,22 @@ class RetroDesktopErrorState extends StatelessWidget {
     this.action,
   });
 
-  /// The heading displayed above the content.
+  /// What happened.
   final Widget title;
 
-  /// The message displayed to the user.
+  /// The text below the title.
   final Widget? message;
 
-  /// Called when the user activates the retry action.
+  /// Called when "Try again" is pressed; null shows no such button.
   final VoidCallback? onRetry;
 
-  /// An optional action shown beside the content.
+  /// Another button.
   final Widget? action;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -2589,9 +2540,7 @@ class _DesktopRasterPainter extends RetroDesktopDeskPainter {
   ui.Image? _image;
   Size? _size;
 
-  /// The most device pixels a cached desk spans each way: a desk as tall as a
-  /// long page laid out whole (14,700 at a ratio of 3) is past what a GPU's
-  /// render target holds, and is drawn as it is instead.
+  /// The greatest size of a desktop that is kept as a picture, in pixels.
   static const _most = 8192;
 
   @override

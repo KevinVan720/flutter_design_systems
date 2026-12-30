@@ -19,10 +19,10 @@ A stat tile shows one figure with its name, and often its change.
 - `Widget? unit`: A unit after the figure, set smaller in body1: h, GB.
 - `Fluent2StatDelta? delta`: The change: its words with their sign (+12%), up or down, and whether that is good (good: true for Refunds' fall). A tint badge in success's green or danger's red with its arrow; a screen reader hears up or down.
 - `Widget? caption`: A quiet line under the figure: vs last month, Goal 20 h.
-- `Widget? icon`: A glyph before the label, in the brand.
+- `Widget? icon`: An icon before the label.
 - `List<double>? trend`: Recent values, drawn as a sparkline at the foot; the tile says the figure, not the trend.
 - `Fluent2StatSize size = Fluent2StatSize.medium`: medium (title1) for a tile in a row, large (largeTitle) for the one lead figure of a view.
-- `bool framed = true`: Draw the card round it.
+- `bool framed = true`: Whether it is on a card.
 - `VoidCallback? onPressed`: Opens what it counts: the card is a button that says the same sentence.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
@@ -31,24 +31,26 @@ A stat tile shows one figure with its name, and often its change.
 
 `Fluent2StatDelta(text, …)`
 
-- `String text`: The change's words, such as "+12% vs last week".
-- `Widget? child`: `text` as a widget of the app's own, drawn in its place; `text` still names it (for a screen reader, search and type-ahead).
-- `bool up = true`: Whether the figure went up.
-- `bool? good`: Whether the change is good; null takes up as good.
+- `String text`: The text.
+- `Widget? child`: Shown instead of `text`, which still names it for a screen reader.
+- `bool up = true`: Whether the number went up; false for down.
+- `bool? good`: Whether the change is good, which makes it green instead of red.
 
 `Fluent2StatSize`: `medium`, `large`
 
 ## Read the week's figures
 
-Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. The figures share one baseline even where a name wraps.
+Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. Side by side the tiles are equally high and their numbers have one size; where there is no room, they go under each other.
 
 ```dart
 import 'package:fluent2_design_ui/fluent2_design_ui.dart';
 
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
-  static const _tiles = [
+  static const _stats = [
     Fluent2Stat(
       label: Text('Revenue'),
       value: Text(r'$12,400'),
@@ -76,27 +78,23 @@ class ReadWeeklyFigures extends StatelessWidget {
     child: ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 720),
       child: LayoutBuilder(
-        // A row of tiles on one baseline where they fit, else one under another.
         builder: (context, box) => box.maxWidth < 520
-            ? Column(
+            ? const Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(height: 12),
-                    tile,
-                  ],
-                ],
+                spacing: 12,
+                children: _stats,
               )
-            : Row(
-                crossAxisAlignment: CrossAxisAlignment.baseline,
-                textBaseline: TextBaseline.alphabetic,
-                children: [
-                  for (final (i, tile) in _tiles.indexed) ...[
-                    if (i > 0) const SizedBox(width: 12),
-                    Expanded(child: tile),
-                  ],
-                ],
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
               ),
       ),
     ),

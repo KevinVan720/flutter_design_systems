@@ -12,9 +12,8 @@ final Map<double, ui.ImageShader?> _shaders = {};
 const double _tileWidth = 480;
 const double _tileHeight = 96;
 
-/// The grain shader for [devicePixelRatio], drawn at device pixels so a
-/// streak is one device pixel tall at any scale; null where the platform
-/// cannot make an image without waiting.
+/// The grain of brushed metal as a shader, for a screen with [devicePixelRatio]; null when the platform can't make an
+/// image at once.
 ui.ImageShader? studioBrushShader(double devicePixelRatio) {
   final ratio = (devicePixelRatio * 4).roundToDouble() / 4;
   return _shaders.putIfAbsent(ratio, () {
@@ -73,8 +72,8 @@ ui.ImageShader? studioBrushShader(double devicePixelRatio) {
 
 final Map<double, ui.ImageShader?> _stipples = {};
 
-/// A fine even stipple for [devicePixelRatio], as bead blasting or powder coat leaves: single device pixels, light and
-/// dark, faint; null where the platform cannot make an image without waiting.
+/// The grain of blasted metal as a shader, for a screen with [devicePixelRatio]; null when the platform can't make an
+/// image at once.
 ui.ImageShader? studioStippleShader(double devicePixelRatio) {
   final ratio = (devicePixelRatio * 4).roundToDouble() / 4;
   return _stipples.putIfAbsent(ratio, () {

@@ -16,7 +16,7 @@ A split button joins an action with a menu of its variants.
 - `Widget label`: Name of the primary action.
 - `required VoidCallback? onPressed`: Saves the current draft.
 - `required List<RawSplitAction> actions`: Supplies the alternate save action.
-- `bool filled = false`: Whether it is the page's green action.
+- `bool filled = false`: Whether it is green, as `LedgerButton.filled` is.
 - `String? menuLabel`: Names the control that opens the alternate action.
 
 ## Choose how to save

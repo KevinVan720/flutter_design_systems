@@ -1,12 +1,12 @@
-/// The label of the [ComicFormField] a control stands in, so the control does not say it a second time.
+/// The label of the field around a control, so that a screen reader reads it
+/// only once.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// Set by a form field around its control: the field's [label], and whether the control is read in the field's own
-/// node ([merged]) or keeps its nodes as a group does.
+/// Tells a control the label of the field around it.
 class ComicFieldLabel extends InheritedWidget {
-  /// Marks [child] as the control of a field labelled [label].
+  /// Creates a [ComicFieldLabel].
   const ComicFieldLabel({
     super.key,
     required this.label,
@@ -14,14 +14,14 @@ class ComicFieldLabel extends InheritedWidget {
     required super.child,
   });
 
-  /// The field's label, as it is drawn and read.
+  /// The label of the field.
   final String label;
 
-  /// Whether the control is read in the field's node.
+  /// Whether the control is read together with the field.
   final bool merged;
 
-  /// [name], or null when the field around [context] already says it: a control read in the field's node, or a
-  /// [group]'s own name, that repeats the field's label.
+  /// [name], or null when a screen reader already reads it from the field
+  /// around [context].
   static String? unsaid(
     BuildContext context,
     String? name, {

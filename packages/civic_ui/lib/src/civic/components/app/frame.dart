@@ -14,10 +14,11 @@ import '../../knobs.dart' show civicSpringOf;
 // own widget instead.
 const Widget _drawnByThePlace = SizedBox.shrink();
 
-/// The app's one act beside its places (Apply, Report a problem): a square
-/// in the action colour at the end of the places on a phone, over them in a
-/// tablet's rail, a button under them from 1024 wide. Give it a [label]: it
-/// is what a screen reader says, and from 1024 wide what the button says.
+/// A button in the navigation of a [CivicAppShell], for the most common action
+/// of the app.
+///
+/// From a window width of [CivicLayout.expanded] it shows the [label]; below,
+/// only the [icon].
 ///
 /// ```dart
 /// CivicShellAction(
@@ -28,7 +29,7 @@ const Widget _drawnByThePlace = SizedBox.shrink();
 /// ```
 @immutable
 class CivicShellAction {
-  /// The act.
+  /// A button with [icon].
   const CivicShellAction({
     required this.icon,
     required this.onPressed,
@@ -37,47 +38,33 @@ class CivicShellAction {
     this.key,
   });
 
-  /// Its glyph, an [Icon] or any widget.
+  /// The icon.
   final Widget icon;
 
-  /// What it does, run with a context under the app's navigator.
+  /// Called when pressed. The context is below the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// Its text: what a screen reader says, and from 1024 wide what the
-  /// button says.
+  /// The label, which also names the button for a screen reader. Always set it:
+  /// without one a screen reader has no name for the button.
   final String? label;
 
-  /// Whether it stands in the action colour; otherwise in the text colour.
+  /// Whether it has the action colour, to stand out.
   final bool accent;
 
-  /// The key its control carries, for a test to find it by.
+  /// The key of the button.
   final Key? key;
 }
 
-/// An app's frame: its places along the bottom of a phone, in a rail from
-/// 600 wide and in a side navigation from 1024, with the page beside them.
+/// The frame of an app: its navigation, with the page beside or above it.
 ///
-/// The places are painted as [CivicNavigationBar] and [CivicSideNavigation]
-/// paint them, with the app's one [action] beside them.
+/// The navigation is at the bottom on a phone, a narrow column at the side from
+/// a window width of [CivicLayout.medium], and a wide one with [brand] from
+/// [CivicLayout.expanded].
 ///
-/// [CivicAppShell.branches] gives each place its own stack of pages: a page
-/// pushed with `Navigator.of(context).push` stands over its place, the
-/// rail or the side navigation still beside it while a phone's bar steps
-/// away ([hideBarOnPush]), and back pops it. Choosing the place again goes
-/// back to its first page. A page pushed on the app's root navigator
-/// covers the whole frame, as a full-screen form does. [CivicAppShell]
-/// stands the app's own [child] instead (a router's branches), with
-/// [showPlaces] false while a page is pushed over a place.
-///
-/// ui_core's [RawAdaptiveShell] under Civic's painting and Civic's
-/// widths: the places are one tab stop, the arrow keys moving along them
-/// (Up and Down in the rail and the side navigation) and Enter or Space
-/// choosing; F6 moves the focus between the places and the page. A screen
-/// reader hears each place as a tab with its place ("Tab 1 of 3"), and the
-/// side navigation as the navigation menu.
-///
-/// [showPlaces] false takes the bar off a phone, on a spring; from 600
-/// wide the places stay on every page.
+/// With [CivicAppShell.branches] every item has pages of its own: a pushed page
+/// leaves the navigation beside it, and a press on the current item goes back
+/// to its first page. The unnamed constructor shows [child], such as the one of
+/// a router.
 ///
 /// ```dart
 /// CivicAppShell.branches(
@@ -94,7 +81,7 @@ class CivicShellAction {
 /// )
 /// ```
 class CivicAppShell extends StatelessWidget {
-  /// The frame around the app's own [child].
+  /// A frame around [child].
   const CivicAppShell({
     super.key,
     required this.destinations,
@@ -109,8 +96,8 @@ class CivicAppShell extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// A frame whose places each keep their own stack of pages, starting on
-  /// its [branches] page.
+  /// A frame in which every item has pages of its own, starting with the one in
+  /// [branches].
   const CivicAppShell.branches({
     super.key,
     required this.destinations,
@@ -125,45 +112,45 @@ class CivicAppShell extends StatelessWidget {
     this.showPlaces = true,
   }) : child = null;
 
-  /// The app's places, in order.
+  /// The items, in order.
   final List<CivicNavigationDestination> destinations;
 
-  /// The place the reader is in.
+  /// The index of the current item.
   final int selectedIndex;
 
-  /// Called with a place's index when the reader picks it.
+  /// Called with the index of the pressed item, also when it is the current
+  /// one; null disables them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The page, or the router's branches; null with [branches].
+  /// The current page; null with [branches].
   final Widget? child;
 
-  /// Each place's first page; null with [child].
+  /// The first page of every item; null with [child].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside (a
-  /// notification opening a detail); null: the frame's own.
+  /// The keys of the items' navigators, to push a page from outside, such as
+  /// from a notification; when null, the frame makes its own.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place at its first page: to the first place,
-  /// then out of the app.
+  /// Where the back button goes from the first page of an item: to the first
+  /// item and then out of the app, unless you set it.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether a phone's bar steps away while a page is pushed over a place
-  /// ([CivicAppShell.branches]); the rail and the side navigation stay.
+  /// Whether the navigation at the bottom hides while a page is pushed. At the
+  /// side it always stays. Only with [CivicAppShell.branches].
   final bool hideBarOnPush;
 
-  /// The app's one act.
+  /// A button beside the items; null for none.
   final CivicShellAction? action;
 
-  /// The service's name, above the places from 1024 wide.
+  /// The name of the service, above the items from a window width of
+  /// [CivicLayout.expanded].
   final String? brand;
 
-  /// Whether a phone shows the places' bar.
+  /// Whether the navigation at the bottom is shown. At the side it always is.
   final bool showPlaces;
 
-  /// How the places stand in a window [width] wide: Civic's widths, not
-  /// Material's (a bar below [CivicLayout.medium], a rail to
-  /// [CivicLayout.expanded], the site's side navigation from there).
+  /// Where the navigation is in a window of [width].
   static RawNavigationMode modeFor(double width) => !CivicLayout.isApp(width)
       ? RawNavigationMode.sidebar
       : width >= CivicLayout.medium
@@ -356,8 +343,7 @@ class CivicAppShell extends StatelessWidget {
   }
 }
 
-/// The act: a square of its glyph in an app; from 1024 wide its text
-/// beside the glyph when it has them.
+/// The button of the navigation.
 class _Act extends StatelessWidget {
   const _Act(this.action, {required this.wide});
 

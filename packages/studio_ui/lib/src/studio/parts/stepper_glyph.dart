@@ -1,17 +1,15 @@
-/// The one indicator Studio's fields with choices share: a select, a
-/// combobox.
+/// The two small arrows at the end of a field that opens a list.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
-/// The stepper glyph a field with choices shows at its end: a small pair
-/// of wedges, up and down, easing to a new [color].
+/// Two small arrows, up and down, which move to a new [color].
 class StudioStepperGlyph extends StatelessWidget {
-  /// A glyph in [color].
+  /// Two small arrows in [color].
   const StudioStepperGlyph({super.key, required this.color});
 
-  /// The wedges' colour.
+  /// The colour.
   final Color color;
 
   @override

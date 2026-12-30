@@ -15,7 +15,7 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 `ComicWorkMark(…)`
 
 - `required RawWorkState state`: Waiting, working, needs you, paused, done or failed.
-- `double size = 20`: Its side, at the reader's normal text size; it grows with the text.
+- `double size = 20`: The width and height.
 - `String? semanticLabel`: What a screen reader says in place of the state.
 
 Used with it: [`ComicButton`](button.md), [`ComicListTile`](list-row.md).

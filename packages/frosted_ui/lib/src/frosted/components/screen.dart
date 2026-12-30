@@ -122,10 +122,6 @@ class FrostedScaffold extends StatefulWidget {
 
   /// This part's style, over the theme's `components.scaffold`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -313,17 +309,19 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       left: 0,
       top: 0,
       right: 0,
-      child: FrostedReportHeight(
-        onHeight: _measuredBar,
-        child: _FrostBar(
-          top: top,
-          child: page(
-            Padding(
-              padding: EdgeInsets.only(
-                left: room.left,
-                right: room.right,
-              ).add(past),
-              child: bar!,
+      child: RepaintBoundary(
+        child: FrostedReportHeight(
+          onHeight: _measuredBar,
+          child: _FrostBar(
+            top: top,
+            child: page(
+              Padding(
+                padding: EdgeInsets.only(
+                  left: room.left,
+                  right: room.right,
+                ).add(past),
+                child: bar!,
+              ),
             ),
           ),
         ),
@@ -428,20 +426,22 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       left: 0,
       right: 0,
       bottom: 0,
-      child: FrostedReportHeight(
-        onHeight: _measuredFoot,
-        child: FrostedBottomStand(
-          child: FrostedFootGlass(
-            padding: FrostedScaffold.footerInsets.copyWith(
-              left:
-                  outside.left +
-                  (wide ? room.left : FrostedScaffold.footerInsets.left),
-              right:
-                  outside.right +
-                  (wide ? room.right : FrostedScaffold.footerInsets.right),
-              bottom: math.max(FrostedScaffold.footerInsets.bottom, safe),
+      child: RepaintBoundary(
+        child: FrostedReportHeight(
+          onHeight: _measuredFoot,
+          child: FrostedBottomStand(
+            child: FrostedFootGlass(
+              padding: FrostedScaffold.footerInsets.copyWith(
+                left:
+                    outside.left +
+                    (wide ? room.left : FrostedScaffold.footerInsets.left),
+                right:
+                    outside.right +
+                    (wide ? room.right : FrostedScaffold.footerInsets.right),
+                bottom: math.max(FrostedScaffold.footerInsets.bottom, safe),
+              ),
+              child: foot(footer),
             ),
-            child: foot(footer),
           ),
         ),
       ),
@@ -455,20 +455,22 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       left: 0,
       right: 0,
       bottom: 0,
-      child: FrostedReportHeight(
-        onHeight: _measuredFoot,
-        child: FrostedBottomStand(
-          child: Padding(
-            padding: EdgeInsets.only(
-              left:
-                  outside.left +
-                  (wide ? room.left : FrostedChromeMetrics.tabBarSide),
-              right:
-                  outside.right +
-                  (wide ? room.right : FrostedChromeMetrics.tabBarSide),
-              bottom: slabFoot,
+      child: RepaintBoundary(
+        child: FrostedReportHeight(
+          onHeight: _measuredFoot,
+          child: FrostedBottomStand(
+            child: Padding(
+              padding: EdgeInsets.only(
+                left:
+                    outside.left +
+                    (wide ? room.left : FrostedChromeMetrics.tabBarSide),
+                right:
+                    outside.right +
+                    (wide ? room.right : FrostedChromeMetrics.tabBarSide),
+                bottom: slabFoot,
+              ),
+              child: FrostedFootSlab(child: foot(footer)),
             ),
-            child: FrostedFootSlab(child: foot(footer)),
           ),
         ),
       ),
@@ -479,6 +481,7 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
     final stage = Stack(
       fit: StackFit.expand,
       children: [
+        RepaintBoundary(child: ColoredBox(color: t.colorScheme.background)),
         if (widget.lights) const FrostedBackdropView(),
         Padding(
           padding: EdgeInsets.only(bottom: lift),
@@ -489,11 +492,14 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
               fit: StackFit.expand,
               children: [
                 // Words straight on the backdrop take the ink that reads on
-                // it.
-                BackdropGroup(
-                  child: widget.lights
-                      ? FrostedPageForeground(child: content)
-                      : content,
+                // it. The page, its bar and its footer are painted apart, so
+                // that a change in one leaves what the others' glass shows.
+                RepaintBoundary(
+                  child: BackdropGroup(
+                    child: widget.lights
+                        ? FrostedPageForeground(child: content)
+                        : content,
+                  ),
                 ),
                 if (pinned) pinnedBar(),
                 if (footer != null)
@@ -505,13 +511,10 @@ class _FrostedScaffoldState extends State<FrostedScaffold> {
       ],
     );
 
-    final drawn = ColoredBox(
-      color: t.colorScheme.background,
-      child: DefaultTextStyle(
-        // What an app puts here reads Frosted's typeface.
-        style: frostedMaterialBodyStyle(context.frostedTheme),
-        child: stage,
-      ),
+    final drawn = DefaultTextStyle(
+      // What an app puts here reads Frosted's typeface.
+      style: frostedMaterialBodyStyle(context.frostedTheme),
+      child: stage,
     );
     // An app's outline for the page: the page, its backdrop and its bars are
     // cut to it, so a bar at a corner runs with the page's corner.
@@ -594,7 +597,7 @@ class _InSight extends SingleChildRenderObjectWidget {
         ..under = under;
 }
 
-class _RenderInSight extends RenderProxyBox {
+class _RenderInSight extends RenderProxyBox implements RawPaintsNothing {
   _RenderInSight(this.view, this.over, this.under);
 
   double view, over, under;

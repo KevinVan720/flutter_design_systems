@@ -212,7 +212,7 @@ class PolariscopePopover extends StatelessWidget {
   /// The plate's content; `close` closes it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// What a screen reader calls the popover.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How it lines up with what opens it: with its start, its middle or its end.

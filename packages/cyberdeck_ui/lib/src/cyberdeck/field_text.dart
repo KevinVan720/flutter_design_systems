@@ -2,9 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// The text style a field's words start from before Cyberdeck's own: the body
-/// size and spacing Flutter's text fields have, in Cyberdeck's text face and
-/// colour.
+/// The style the text of a field starts from: the size and the spacing of
+/// Flutter's text fields, with Cyberpunk's font and colour.
 TextStyle cyberdeckFieldBaseStyle(CyberdeckThemeData theme) => TextStyle(
   inherit: false,
   fontFamily: theme.textTheme.body.fontFamily,

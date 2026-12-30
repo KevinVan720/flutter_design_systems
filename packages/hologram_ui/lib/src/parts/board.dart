@@ -16,20 +16,17 @@ export 'package:ui_core/ui_core.dart'
 // Between a column's edge and its cards.
 const double _inset = 8;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. Each column is a pane of light with cards of light
-/// on it; the card held stands over them, and where it will lie only its
-/// emitter burns, a line with no pane over it yet.
+/// A board with cards in columns, which can be moved within a column and to
+/// another one.
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
+/// The app keeps the lists: [onMove] says where a card was dropped, and the
+/// board shows the [columns] you give it then. [canMove] can refuse a place.
 ///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
+/// A mouse drags a card at once, and a finger after a short hold. With the
+/// keyboard, the arrow keys go from card to card, Space picks one up and drops
+/// it, and Escape puts it back.
 ///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// It needs a height, as from an [Expanded] or a [SizedBox].
 ///
 /// ```dart
 /// SizedBox(height: 400, child: HologramBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
@@ -37,7 +34,7 @@ const double _inset = 8;
 ///
 /// {@category Parts}
 class HologramBoard<T extends Object> extends StatelessWidget {
-  /// A board of [columns].
+  /// A board with [columns].
   const HologramBoard({
     super.key,
     required this.columns,
@@ -54,45 +51,44 @@ class HologramBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, from the start.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is on a card.
+  /// Builds the content of a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called with a move; null doesn't let cards move.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; null allows all places.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// What identifies a card on the board; null uses the card itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called with a card on a tap or Enter; null does nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column when not all fit; otherwise they share the width.
   final double columnWidth;
 
   /// The space round the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// The scroll controller for the direction across; null creates one. You
+  /// dispose your own.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A card's style over [HologramThemeData.boardStyle]: `sideColor` (its
-  /// light), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`.
+  /// The style of a card, over [HologramThemeData.boardStyle].
+  ///
+  /// Uses `sideColor` for the surface, `foregroundColor`, `textStyle`,
+  /// `borderRadius` and `padding`.
   final RawStyle? style;
 
   @override

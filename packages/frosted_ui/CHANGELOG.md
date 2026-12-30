@@ -2,19 +2,43 @@
 
 ### Added
 
-- `RawStatGroup` round `FrostedStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `FrostedStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
+  own tile, so the longer number was the smaller one.
+- The skill `frosted-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
+  package's.
+
+### Changed
+
+- In a browser a page of glass takes a fraction of the work. Each pane was blurred for itself in every frame, also while
+  only a caret blinked. The cards of a page now show one kept picture of its light, and a bar, a menu or a sheet blurs a
+  drawing a few pixels across, and only while something moves under it. A scrolled page of twenty panes went from some 40
+  steps for the graphics card over 8 times the window to 5 steps over 1.1 times. It looks as before. `FrostedApp` and
+  `FrostedHost` bring it with them; everywhere but on the web nothing changed.
+- In a browser the first scroll of a visit, the first menu and the first change of page no longer wait for the graphics
+  card to prepare what they show. Once the first page stands, each kind of glass and what lies on it is drawn once,
+  unseen, while nobody touches the page (`RawDrawAhead`).
 
 ### Fixed
 
 - The arrows of a `FrostedBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- A page scrolls with a growing message until the whole `FrostedComposer` is in view. The assistant's, whose buttons stand
-  under the words, had them out of sight near a window's foot.
+- A page scrolls with a growing message until the whole `FrostedComposer` is in view. One whose buttons stand under the
+  text had them out of sight near the bottom of a window.
 - The list of a `FrostedCombobox` and a `FrostedMultiSelect` stands 4 clear of its field, under it and over it, as a
   `FrostedSelect`'s, and the help under the field makes way for it. A multi-select's list touched its field; a combobox's
   stood under the help, or over the name.
 - The example of `FrostedSlideToConfirm` compiles.
+- The lists of a `FrostedCombobox` and a `FrostedMultiSelect` are a `FrostedSelect`'s: rows as high and as far apart,
+  their text on the same line, and the value's row doesn't look pressed as the list opens.
+- The text of a row in a `FrostedMenuBar`, a `FrostedContextMenu`, a `FrostedSplitButton`'s menu and a `FrostedCommand`
+  is vertically centred by its capitals, as in a `FrostedMenu`.
+- A press at the edge of a `FrostedMultiSelect` goes to its field, as in a `FrostedTextField`. It did nothing.
+- A `FrostedMultiSelect` is as high as a `FrostedTextField` under a pointer, 36, with a tag as without one. It was 40,
+  and 44 with a tag.
+- A `FrostedIconButton` in a `FrostedTextField` or a `FrostedInputGroup` leaves the field's edge free, 4 px over and
+  under it. It was 1 px from it.
+- An `IntrinsicHeight` round a row of `FrostedStat`s with a `history` makes them equally high. It was an error in
+  Flutter.
 
 ## 5.11.1
 

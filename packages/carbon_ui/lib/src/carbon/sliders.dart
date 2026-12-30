@@ -1,5 +1,4 @@
-/// Carbon's sliders: a 2 px `border-subtle` track, the stretch chosen in
-/// `layer-selected-inverse` over it, a round thumb riding it.
+/// Sliders for one value and for a range.
 library;
 
 import 'dart:math' as math;
@@ -17,23 +16,15 @@ import 'parts/styled.dart';
 import 'layer.dart';
 import 'theme.dart';
 
-/// A value as the slider writes it, in the reader's digits.
+/// Writes a number in the app's language.
 String Function(double value) _plain(BuildContext context) {
   final words = RawWidgetsLocalizations.of(context);
   return (v) =>
       words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
 }
 
-/// Carbon's slider (`Slider`): an optional [labelText] in `label-01` 8 over
-/// a row of the least value's label, the track, the most value's label and
-/// a 64 x 40 text input, 16 apart. The track is a 2 px `border-subtle` line
-/// (a 2 x 4 mark over its middle), the stretch up to the value in
-/// `layer-selected-inverse` over it; a 14 round `layer-selected-inverse`
-/// thumb rides it and grows to 20 under a pointer, a press or the
-/// keyboard's focus (an `interactive` thumb with a `layer` ring then).
-/// The arrows step it; with [divisions] it snaps. The pointer is the click
-/// cursor over the track, a grab over the thumb, grabbing for a whole drag
-/// and the arrow when it is off.
+/// A slider to choose a number. It also shows the lowest and the highest value
+/// and a field to type the number, where there is room.
 ///
 /// ```dart
 /// CarbonSlider(labelText: 'Daily goal', value: goal, min: 5, max: 60, divisions: 11, onChanged: (v) => setState(() => goal = v))
@@ -61,63 +52,55 @@ class CarbonSlider extends StatefulWidget {
     this.style,
   }) : assert(min < max, 'min is less than max');
 
-  /// Where the thumb is.
+  /// The value.
   final double value;
 
-  /// Called as it moves; null turns the slider off.
+  /// Called with the new value while it moves; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps the line has; smooth when null.
+  /// How many steps there are between [min] and [max]; null allows any value.
   final int? divisions;
 
-  /// What it sets, over it (Carbon's `labelText`).
+  /// The label above it.
   final String? labelText;
 
-  /// Whether the least and the most values stand at the track's ends, in
-  /// [valueText]'s words (Carbon's range labels).
+  /// Whether [min] and [max] show at the ends.
   final bool showRange;
 
-  /// Whether a text input after the track shows the value and takes one
-  /// typed (Carbon's, unless `hideTextInput`).
+  /// Whether there is a field to type the value.
   final bool showInput;
 
-  /// Its name, for a screen reader; null: [labelText].
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
-  /// The value in words ("20 minutes"), for a screen reader and the range
-  /// labels.
+  /// Writes a value with its unit, such as "20 minutes", for the ends and for a
+  /// screen reader; null writes only the number.
   final String Function(double value)? valueText;
 
-  /// Called as a drag starts.
+  /// Called with the value when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as it ends.
+  /// Called with the value when a drag ends, such as to save it.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The thumb's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CarbonThemeData.sliderStyle]: [RawStyle.backgroundColor] the
-  /// text colour of the stretch chosen and the thumb, [RawStyle.sideColor] the line; for
-  /// each thumb's state, its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]; round of its own),
-  /// [RawStyle.shadows], its size ([RawStyle.fixedSize],
-  /// [RawStyle.minimumSize], [RawStyle.maximumSize]) and the plate round it
-  /// ([RawStyle.overlayColor]); the pointer over it ([RawStyle.mouseCursor],
-  /// resolved for the disabled and dragged states). The motion the thumb
-  /// follows a key on ([RawStyle.motion]).
+  /// Its style, over [CarbonThemeData.sliderStyle]. `backgroundColor` is the
+  /// chosen length and the thumb, `sideColor` the line; the shape, sizes,
+  /// `shadows` and `overlayColor` are the thumb's.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `shadows` and
+  /// Uses only `backgroundColor`, `sideColor`, `shape`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `shadows`, `overlayColor`, `mouseCursor` and
   /// `motion`.
   final CarbonStyle? style;
 
@@ -685,17 +668,13 @@ class _LinePainter extends CustomPainter {
       old.inset != inset;
 }
 
-/// A range slider's two values, the lower first.
+/// The two values of a [CarbonRangeSlider], the lower one first.
 ///
 /// {@category Forms}
 typedef CarbonRangeValues = RawRangeValues;
 
-/// Carbon's two-handle slider: its label, a number input at each end, the
-/// range in words either side of the track, the stretch between the two
-/// values in `layer-selected-inverse` and Carbon's caret-and-bar thumb on
-/// each value. Each thumb is a slider of its own to the keys and a screen
-/// reader ("Minimum", "Maximum" in the app's words, or [startLabel] and
-/// [endLabel]); a press on the line moves the nearer thumb.
+/// A slider to choose a range, with a thumb for each end. Pressing the line
+/// moves the nearer one.
 ///
 /// ```dart
 /// CarbonRangeSlider(labelText: 'Pages', values: const RawRangeValues(20, 45), min: 5, max: 60, onChanged: setSpan)
@@ -703,7 +682,7 @@ typedef CarbonRangeValues = RawRangeValues;
 ///
 /// {@category Forms}
 class CarbonRangeSlider extends StatelessWidget {
-  /// A range slider at [values].
+  /// A slider at [values].
   const CarbonRangeSlider({
     super.key,
     required this.values,
@@ -726,56 +705,51 @@ class CarbonRangeSlider extends StatelessWidget {
   /// The two values.
   final CarbonRangeValues values;
 
-  /// Its label over it, in label-01 (the screen reader's name for both
-  /// thumbs and inputs unless [startLabel] and [endLabel] name them).
+  /// The label above it.
   final String? labelText;
 
-  /// Whether [min] and [max] stand in words either side of the track
-  /// (through [valueText]) where there is space, as Carbon's.
+  /// Whether [min] and [max] show at the ends, where there is room.
   final bool showRange;
 
-  /// Whether a number input stands at each end, the lower value's before
-  /// the track and the upper's after it, where there is space, as Carbon's.
+  /// Whether there is a field at each end to type the value, where there is
+  /// room.
   final bool showInput;
 
-  /// Called as a thumb moves; null turns it off.
+  /// Called with the new values while a thumb moves; null disables it.
   final ValueChanged<CarbonRangeValues>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps the line has; smooth when null.
+  /// How many steps there are between [min] and [max]; null allows any value.
   final int? divisions;
 
-  /// The least space kept between the two values.
+  /// How far apart the two values stay at least.
   final double minGap;
 
-  /// The lower thumb's name for a screen reader.
+  /// The name of the lower thumb for a screen reader; null uses [labelText].
   final String? startLabel;
 
-  /// The upper thumb's name.
+  /// The name of the upper thumb for a screen reader; null uses [labelText].
   final String? endLabel;
 
-  /// A value in words, for a screen reader.
+  /// Writes a value with its unit, such as "20 minutes", for the ends and for a
+  /// screen reader; null writes only the number.
   final String Function(double value)? valueText;
 
-  /// Called as a drag starts.
+  /// Called with the values when a drag starts.
   final ValueChanged<RawRangeValues>? onChangeStart;
 
-  /// Called as it ends.
+  /// Called with the values when a drag ends, such as to save them.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// Overrides, over [CarbonThemeData.sliderStyle]: [RawStyle.backgroundColor] the
-  /// text colour of the stretch and the thumbs, [RawStyle.sideColor] the line, and the
-  /// pointer over the slider ([RawStyle.mouseCursor], resolved per state by
-  /// ui_core's `RawRangeSlider`: the click cursor over the track, a grab
-  /// over a thumb, grabbing for a whole drag, the arrow when off, of its
-  /// own).
+  /// Its style, over [CarbonThemeData.sliderStyle]. `backgroundColor` is the
+  /// chosen length and the thumbs, `sideColor` the line.
   ///
-  /// Reads only `fill`, `edge` and `mouseCursor`.
+  /// Uses only `backgroundColor`, `sideColor` and `mouseCursor`.
   final CarbonStyle? style;
 
   @override

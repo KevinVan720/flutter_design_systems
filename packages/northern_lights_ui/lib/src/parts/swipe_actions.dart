@@ -10,7 +10,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One action behind an [AuroraSwipeActions]' row.
+/// An action behind the row of an [AuroraSwipeActions].
 ///
 /// {@category Containers}
 typedef AuroraSwipeAction = RawSwipeAction;
@@ -20,11 +20,8 @@ typedef AuroraSwipeAction = RawSwipeAction;
 /// {@category Containers}
 typedef AuroraSwipeActionsController = RawSwipeActionsController;
 
-/// A row that slides aside from the actions behind it. The one a long swipe
-/// is about to run is lit from below.
-///
-/// A screen reader and the keyboard reach the actions from the row's own menu
-/// of actions, without a swipe.
+/// A row that is swiped to show actions behind it. A screen reader and a
+/// keyboard reach them without a swipe.
 ///
 /// ```dart
 /// AuroraSwipeActions(
@@ -42,7 +39,7 @@ typedef AuroraSwipeActionsController = RawSwipeActionsController;
 ///
 /// {@category Containers}
 class AuroraSwipeActions extends StatelessWidget {
-  /// [child] with [startActions] and [endActions] behind it.
+  /// The row [child] with [startActions] and [endActions] behind it.
   const AuroraSwipeActions({
     super.key,
     required this.child,
@@ -57,24 +54,23 @@ class AuroraSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe towards the reading end shows, from the row's edge.
+  /// The actions at the start, from the edge of the row.
   final List<AuroraSwipeAction> startActions;
 
-  /// The actions a swipe towards the reading start shows, from the row's
-  /// edge.
+  /// The actions at the end, from the edge of the row.
   final List<AuroraSwipeAction> endActions;
 
-  /// Whether a long swipe runs the outermost action.
+  /// Whether a long swipe calls the outermost action.
   final bool fullSwipe;
 
   /// Opens and closes it from outside.
   final AuroraSwipeActionsController? controller;
 
-  /// Called when it opens or closes.
+  /// Called with whether it is open now.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Its look over [AuroraThemeData.swipeActionsStyle]: the actions' face and
-  /// light, their words and icons, and the corner.
+  /// Its style, over [AuroraThemeData.swipeActionsStyle]: the background and
+  /// the light of the actions, their text and icons, and the corners.
   final AuroraStyle? style;
 
   @override

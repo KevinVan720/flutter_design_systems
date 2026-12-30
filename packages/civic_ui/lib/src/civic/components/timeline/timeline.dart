@@ -8,11 +8,10 @@ import '../../parts/paint.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// One event in a [CivicTimeline]: what happened ([title]), when ([date]),
-/// and anything more ([child]: a sentence, a document's link, an action).
+/// An event in a [CivicTimeline].
 @immutable
 class CivicTimelineEntry {
-  /// An event.
+  /// An event with [title] and [date].
   const CivicTimelineEntry({
     required this.title,
     required this.date,
@@ -20,30 +19,20 @@ class CivicTimelineEntry {
     this.mark,
   });
 
-  /// What happened: Application received, Permit approved.
+  /// The title, such as "Application received".
   final String title;
 
-  /// When, in words: 3 November 2026, 10:42am.
+  /// The date as text, such as "3 November 2026, 10:42am".
   final String date;
 
-  /// What more there is to say or do.
+  /// Something below the date, such as a text or a link.
   final Widget? child;
 
-  /// A mark of your own on the line in the dot's place, such as a
-  /// `CivicWorkMark`; null: the dot.
+  /// Shown instead of the dot, such as a [CivicWorkMark]; the dot when null.
   final Widget? mark;
 }
 
-/// A record's history, newest first: each event's title in bold, its date
-/// under it, then what it means, down a text-coloured rule at the start edge with a
-/// solid square mark at each event (each has happened); where things stand
-/// now is the first.
-///
-/// A screen reader reads it as a list, each event one item: its title, its
-/// date, then its text.
-///
-/// Reads [CivicStyle]'s edge (the rule), fill (the marks) and textStyle
-/// (the titles): its `style:`, then [CivicThemeData.timelineStyle].
+/// A list of events with their dates, such as the history of an application.
 ///
 /// ```dart
 /// CivicTimeline(
@@ -61,15 +50,15 @@ class CivicTimelineEntry {
 /// )
 /// ```
 class CivicTimeline extends StatelessWidget {
-  /// A history of [entries], newest first.
+  /// A list of [entries].
   const CivicTimeline({super.key, required this.entries, this.style});
 
-  /// The events, newest first.
+  /// The events, from top to bottom, usually with the newest one first.
   final List<CivicTimelineEntry> entries;
 
-  /// Overrides for this timeline's look.
+  /// Its style, over [CivicThemeData.timelineStyle].
   ///
-  /// Reads only `fill`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
@@ -182,7 +171,7 @@ class CivicTimeline extends StatelessWidget {
           ],
         );
 
-  /// The space at the start for the rule and the marks.
+  /// The space before the text, for the line and the dots.
   static const double _gutter = CivicSpacing.s40;
 
   // A mark's side at 100 % text.
@@ -214,8 +203,8 @@ class _Gutter extends CustomPainter {
 
   final bool last;
 
-  /// Whether the app's own mark stands here, and at the next entry: the rule
-  /// leaves it room.
+  /// Whether this event, and the next one, has its own
+  /// [CivicTimelineEntry.mark].
   final bool hasMark;
   final bool nextHasMark;
   final Color rule;
@@ -223,7 +212,7 @@ class _Gutter extends CustomPainter {
   final TextDirection direction;
   final double markCentre;
 
-  /// How wide the marks' column is, and how high an app's own mark.
+  /// The width of the column with the dots, and the height of an own mark.
   final double column;
   final double markSide;
 

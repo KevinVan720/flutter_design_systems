@@ -1,5 +1,4 @@
-/// Drawing an app's dear pieces once before they are needed:
-/// [RawDrawAhead].
+/// Draws expensive effects once before they are needed.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -7,20 +6,19 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// Draws [pieces] once each, too faint to be seen, soon after the app's first
-/// picture stands, so that the first swipe or the first menu doesn't wait for
-/// them. On the web the graphics card is given the program for a blur, a rim
-/// or a shadow when one is first drawn, and that takes longer than a frame.
+import 'internal/drawn_ahead.dart';
+
+/// Draws [pieces] once, too faint to be seen, soon after the app has started,
+/// so that the first menu or swipe isn't slow. On the web a blur or a shadow
+/// takes longer the first time it is drawn.
 ///
-/// A design system puts it round its app, below its theme, and builds in
-/// [pieces] one of each kind it draws, as large as on a page. It begins once
-/// frames come quickly, gives each piece two frames of its own, and leaves 40
-/// frames to a finger after every touch. Nothing of a piece can be pressed or
-/// is heard by a screen reader.
+/// A design system puts it round its app, below its theme, with one piece for
+/// each kind of effect. It waits while the user touches the page, scrolls or
+/// changes pages.
 ///
 /// {@category Shapes & painting}
 class RawDrawAhead extends StatefulWidget {
-  /// Draws [pieces] over [child].
+  /// Draws [pieces] once in front of [child].
   const RawDrawAhead({
     super.key,
     this.pieces = const [],
@@ -32,24 +30,20 @@ class RawDrawAhead extends StatefulWidget {
   /// The app.
   final Widget child;
 
-  /// What is drawn ahead, the dearest first, each filling the app's box in a
-  /// faint layer. Read once, as the app starts; [add] takes what turns up
-  /// later.
+  /// What to draw, the slowest first, each as large as the app. Read once, when
+  /// the app starts; use [add] later.
   final List<WidgetBuilder> pieces;
 
-  /// What is drawn right on the window and not in a layer, after [pieces]: the
-  /// last step has a program of its own there. Each must be too faint to be
-  /// seen by itself.
+  /// More pieces, drawn without the layer that makes [pieces] faint, for
+  /// effects that need it. Make each too faint to be seen yourself.
   final List<WidgetBuilder> windowPieces;
 
-  /// Whether it draws: by default on the web, and not in a debug build.
-  /// Elsewhere the programs are ready when the app starts. Read once.
+  /// Whether it draws anything. True by default on the web, except in a debug
+  /// build. Read once.
   final bool enabled;
 
-  /// Draws [pieces] and [windowPieces] too, before what is still to come: a
-  /// page on a picture has glass of another kind than a plain one. What comes
-  /// under the same [id] again is drawn no second time, and nothing is without
-  /// a [RawDrawAhead] round [context].
+  /// Draws more pieces, before those still waiting. It does nothing when [id]
+  /// was added before, or without a [RawDrawAhead] above [context].
   static void add(
     BuildContext context,
     Object id, {
@@ -94,8 +88,12 @@ class _RawDrawAheadState extends State<RawDrawAhead> {
   // Each stays for two frames: the web leaves one out when it is late.
   bool _again = false;
 
-  // Frames it still leaves to a finger and to what that has set going.
+  // Frames it still leaves to a finger and to what moves.
   int _busy = 0;
+
+  // The fingers and mouse buttons that are down, and whether it waits for them.
+  final Set<int> _down = {};
+  bool _held = false;
 
   static List<_Piece> _pieces(
     List<WidgetBuilder> pieces,
@@ -125,7 +123,29 @@ class _RawDrawAheadState extends State<RawDrawAhead> {
   void _touched(PointerEvent event) {
     if (event is PointerHoverEvent) return;
     _busy = 40;
-    // The piece a finger breaks off is drawn again later.
+    if (event is PointerDownEvent) {
+      _down.add(event.pointer);
+    } else if (event is PointerUpEvent || event is PointerCancelEvent) {
+      _down.remove(event.pointer);
+      if (_held && _down.isEmpty) {
+        _held = false;
+        _next();
+      }
+    }
+    _breakOff();
+  }
+
+  // A list that scrolls by itself, a page that comes or goes.
+  bool _moves(Notification notification) {
+    if (notification is ScrollNotification ||
+        notification is NavigationNotification) {
+      _busy = 40;
+    }
+    return false;
+  }
+
+  // The piece that is broken off is drawn again later.
+  void _breakOff() {
     if (_now case final now?) {
       setState(() => _now = null);
       _left.insert(0, now);
@@ -156,8 +176,13 @@ class _RawDrawAheadState extends State<RawDrawAhead> {
     final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
     _quick = now - _last < const Duration(milliseconds: 40) ? _quick + 1 : 0;
     _last = now;
+    if (_down.isNotEmpty) {
+      _held = true;
+      return;
+    }
     if (_busy > 0) {
       _busy--;
+      _breakOff();
       return _next();
     }
     if (_now == null && _quick < 4 && _waited++ < 60) return _next();
@@ -178,18 +203,23 @@ class _RawDrawAheadState extends State<RawDrawAhead> {
     alignment: Alignment.topLeft,
     fit: StackFit.passthrough,
     children: [
-      widget.child,
+      NotificationListener<Notification>(
+        onNotification: _enabled ? _moves : null,
+        child: widget.child,
+      ),
       if (_now case (:final build, :final onWindow))
         Positioned.fill(
           key: ValueKey(_number),
           child: IgnorePointer(
             child: ExcludeSemantics(
-              child: onWindow
-                  ? Builder(builder: build)
-                  : Opacity(
-                      opacity: 1 / 255,
-                      child: Builder(builder: build),
-                    ),
+              child: DrawnAhead(
+                child: onWindow
+                    ? Builder(builder: build)
+                    : Opacity(
+                        opacity: 1 / 255,
+                        child: Builder(builder: build),
+                      ),
+              ),
             ),
           ),
         ),

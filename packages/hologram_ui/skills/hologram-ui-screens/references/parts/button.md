@@ -19,14 +19,14 @@ A button runs an action on the current screen.
 - `VoidCallback? onLongPress`: Called on a long press.
 - `Widget? icon`: A glyph before the words.
 - `bool isDestructiveAction = false`: Whether the action destroys something: the danger light.
-- `FocusNode? focusNode`: The focus node.
-- `bool autofocus = false`: Whether it takes focus first.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader says in place of the words.
-- `WidgetStatesController? statesController`: Drives the button's states from outside.
+- `WidgetStatesController? statesController`: The states of the button, to read or to set.
 
-`HologramButton.primary(…)`: The screen's main action.
+`HologramButton.primary(…)`: A button for the main action of a page.
 
-`HologramButton.text(…)`: A quiet action: light only on hover, press and focus.
+`HologramButton.text(…)`: A button for a less important action, with only a label.
 
 ## Save a draft
 

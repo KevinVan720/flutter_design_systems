@@ -8,10 +8,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A place that scrolls, with a thin grey bar on its end that can be dragged.
+/// A scroll view with a scroll bar that can be dragged.
 ///
-/// The keyboard reaches it: the arrows, Page Up and Page Down, Home and End
-/// scroll it.
+/// The arrow keys, Page Up, Page Down, Home and End scroll it while it has the
+/// focus.
 ///
 /// ```dart
 /// AntScrollArea(
@@ -22,7 +22,7 @@ import 'common.dart';
 ///
 /// {@category Layout}
 class AntScrollArea extends StatelessWidget {
-  /// A bar beside [child], a scroll view on [controller].
+  /// A scroll bar for [child].
   const AntScrollArea({
     super.key,
     required this.controller,
@@ -34,26 +34,28 @@ class AntScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// What [child] scrolls on; give it the same one.
+  /// The controller of [child]. Give it the same one.
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// Whether it scrolls up and down or sideways.
   final Axis axis;
 
-  /// Whether the bar shows at rest too.
+  /// Whether the bar is always shown, not only while it scrolls.
   final bool alwaysShown;
 
-  /// Whether the keyboard reaches the area itself.
+  /// Whether it can get the keyboard's focus.
   final bool focusable;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.scrollAreaStyle]: the bar's grey, and the
-  /// corner of the line round the area while the keyboard is on it.
+  /// Its style, over [AntThemeData.scrollAreaStyle].
+  ///
+  /// Uses only `backgroundColor`, the colour of the bar, and `borderRadius`,
+  /// for the focus ring.
   final AntStyle? style;
 
   @override

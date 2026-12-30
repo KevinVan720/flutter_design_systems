@@ -13,12 +13,12 @@ import '../theme/style.dart';
 import 'common.dart';
 import 'feedback.dart' show PolariscopeBadge;
 
-/// One choice of a [PolariscopeSegmentedButton].
+/// An option of a [PolariscopeSegmentedButton].
 ///
 /// {@category Actions}
 @immutable
 class PolariscopeToggleOption<T> {
-  /// A choice of [value] reading [label].
+  /// An option with [label].
   const PolariscopeToggleOption({
     required this.value,
     required this.label,
@@ -26,20 +26,20 @@ class PolariscopeToggleOption<T> {
     this.enabled = true,
   });
 
-  /// What choosing it gives.
+  /// The value that choosing it gives.
   final T value;
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// [PolariscopeSegmentedButton] under the name it had before 5.0.0.
+/// The old name of [PolariscopeSegmentedButton].
 ///
 /// `dart fix --apply` renames it.
 ///
@@ -49,9 +49,9 @@ class PolariscopeToggleOption<T> {
 )
 typedef PolariscopeSegmented<T> = PolariscopeSegmentedButton<T>;
 
-/// One choice of a few, moulded as one piece: grooves between the
-/// choices, the chosen one marked in the plastic. All four arrows move the
-/// choice, as a radio group's do.
+/// One choice of a few, side by side.
+///
+/// It is one Tab stop; the arrow keys choose.
 ///
 /// ```dart
 /// PolariscopeSegmentedButton<String>(
@@ -66,7 +66,7 @@ typedef PolariscopeSegmented<T> = PolariscopeSegmentedButton<T>;
 ///
 /// {@category Actions}
 class PolariscopeSegmentedButton<T> extends StatefulWidget {
-  /// One piece of [options] with [value] chosen.
+  /// A button for each of [options], with the one for [value] selected.
   const PolariscopeSegmentedButton({
     super.key,
     required this.options,
@@ -77,26 +77,28 @@ class PolariscopeSegmentedButton<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<PolariscopeToggleOption<T>> options;
 
   /// The chosen value.
   final T? value;
 
-  /// Called with the choice; null turns it off.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it fills the width it is given, its choices sharing it evenly.
+  /// Whether it fills the width, with all options equally wide.
   final bool expanded;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.segmentedStyle]: `backgroundColor`
-  /// (the ink of the chosen one), `foregroundColor` (the words, and the chosen
-  /// ones for [WidgetState.selected]), `textStyle`, `borderRadius`,
-  /// `minimumSize`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.segmentedStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `minimumSize`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the selected option, and
+  /// `foregroundColor` for [WidgetState.selected] that of its text.
   final PolariscopeStyle? style;
 
   @override
@@ -281,12 +283,12 @@ class _SegmentedState<T> extends State<PolariscopeSegmentedButton<T>> {
   }
 }
 
-/// One tab of a [PolariscopeTabBar].
+/// A tab of a [PolariscopeTabBar].
 ///
 /// {@category Navigation}
 @immutable
 class PolariscopeTab {
-  /// A tab reading [label].
+  /// A tab with [label].
   const PolariscopeTab({
     required this.label,
     this.icon,
@@ -294,27 +296,29 @@ class PolariscopeTab {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A count or a dot of its own, at the end of its words, so it reads as
-  /// this tab's and not the whole bar's. A screen reader hears it after the
-  /// tab's name: its `semanticLabel`, else its label.
+  /// A count or a dot after the label.
+  ///
+  /// A screen reader reads its `semanticLabel`, or else its label, after the
+  /// name of the tab.
   final PolariscopeBadge? badge;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A row of tabs moulded as one bar; the chosen tab is marked in the
-/// plastic and the mark slides as the choice changes.
+/// Tabs side by side, one of them selected.
+///
+/// They are one Tab stop; the arrow keys move between them.
 ///
 /// {@category Navigation}
 class PolariscopeTabBar extends StatefulWidget {
-  /// A bar of [tabs] with [selectedIndex] chosen.
+  /// A bar with [tabs].
   const PolariscopeTabBar({
     super.key,
     required this.tabs,
@@ -324,23 +328,26 @@ class PolariscopeTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// The tabs.
+  /// The tabs, in order.
   final List<PolariscopeTab> tabs;
 
-  /// The chosen tab.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen.
+  /// Called with the index of the pressed tab.
   final ValueChanged<int> onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.tabsStyle]: `backgroundColor` (the
-  /// ink of the chosen tab), `foregroundColor` (the words, and the chosen ones
-  /// for [WidgetState.selected]), `textStyle`, `borderRadius`, `padding` (of
-  /// each tab), `minimumSize`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.tabsStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius`,
+  /// `padding` and `minimumSize`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the selected tab, and `foregroundColor`
+  /// for [WidgetState.selected] that of its text.
   final PolariscopeStyle? style;
 
   @override
@@ -507,38 +514,38 @@ class _TabBarState extends State<PolariscopeTabBar>
   }
 }
 
-/// A place of a [PolariscopeNavigationBar].
+/// A destination of a [PolariscopeNavigationBar], a [PolariscopeNavigationRail]
+/// or a [PolariscopeScaffold].
 ///
 /// {@category Navigation}
 @immutable
 class PolariscopeDestination {
-  /// A place reading [label] under [icon].
+  /// A destination with [icon] and [label].
   const PolariscopeDestination({
     required this.icon,
     required this.label,
     this.semanticLabel,
   });
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// What a screen reader says for it, where the icon says more than the name
-  /// does: "Today, 3 questions" for one with a badge.
+  /// The name for a screen reader, when it must say more than [label], such as
+  /// "Today, 3 questions".
   final String? semanticLabel;
 }
 
-/// How far a bar's label keeps from its place's edges.
+/// The space beside the label of a destination.
 const double _kBarLabelRoom = 6;
 
-/// The bar of a phone's main places, moulded as one plate; the current
-/// place is marked in the plastic.
+/// The navigation bar at the bottom of a phone.
 ///
 /// {@category Navigation}
 class PolariscopeNavigationBar extends StatefulWidget {
-  /// A bar of [destinations] with [selectedIndex] current.
+  /// A bar with [destinations].
   const PolariscopeNavigationBar({
     super.key,
     required this.destinations,
@@ -547,20 +554,22 @@ class PolariscopeNavigationBar extends StatefulWidget {
     this.style,
   });
 
-  /// The places.
+  /// The destinations, in order.
   final List<PolariscopeDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Its style over [PolariscopeThemeData.navigationStyle]: `backgroundColor`
-  /// (its plate), `foregroundColor` and `textStyle` (its words),
-  /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
-  /// and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.navigationStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` for [WidgetState.selected] is the colour of the selected
+  /// destination.
   final PolariscopeStyle? style;
 
   @override
@@ -763,12 +772,12 @@ class _NavigationBarState extends State<PolariscopeNavigationBar> {
   }
 }
 
-/// A chip moulded as a small pill: a filter that toggles, or an input that
-/// can be removed.
+/// A small button for a filter that is on or off, or for a value that can be
+/// removed.
 ///
 /// {@category Actions}
 class PolariscopeChip extends StatelessWidget {
-  /// A chip reading [label]; with [selected] it toggles.
+  /// A chip with [label].
   const PolariscopeChip({
     super.key,
     required this.label,
@@ -780,28 +789,31 @@ class PolariscopeChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// For a filter: whether it is on. Null: not a filter.
+  /// Whether it is on; null for a chip that isn't a filter.
   final bool? selected;
 
-  /// Called with the new state when pressed; null disables a filter.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onSelected;
 
-  /// Shows a remove cross that calls this.
+  /// Called when its remove button is pressed; null shows none.
   final VoidCallback? onDeleted;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [PolariscopeThemeData.chipStyle]: `backgroundColor` (its
-  /// ink when on), `foregroundColor`, `textStyle`, `borderRadius`, `padding`,
-  /// `minimumSize`, `mouseCursor`, and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.chipStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius`,
+  /// `padding`, `minimumSize` and `mouseCursor`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is its colour when it is on.
   final PolariscopeStyle? style;
 
   @override
@@ -926,7 +938,7 @@ class _ChipDelete extends StatelessWidget {
   final Color color;
   final String label;
 
-  /// The chip's own height.
+  /// The height of the chip.
   final double height;
 
   @override

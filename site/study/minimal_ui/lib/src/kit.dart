@@ -1473,7 +1473,10 @@ class _MinimalKit extends StudioKit {
                 )
               : column,
       ],
-      columnWidth: math.max(leastStage(context), ((box.maxWidth - 36) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 36) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
@@ -1487,7 +1490,7 @@ class _MinimalKit extends StudioKit {
   Widget lifted(BuildContext context, Widget child) {
     final t = context.minimalTheme;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: t.card,
         borderRadius: BorderRadius.circular(t.shapeScheme.corners.medium),
         border: Border.all(color: t.borderStrong),

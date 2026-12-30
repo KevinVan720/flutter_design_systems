@@ -5,21 +5,16 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/change.dart';
 import '../../theme.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of
-/// text. The new piece
-/// fades in where the old one stood, without travel, and the width follows.
-/// Changed back half way, it goes back the way it came. Under Reduce Motion
-/// the new piece stands there at once.
+/// A small widget, such as a word or an icon, that fades when it changes.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that
-/// held the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// A screen reader isn't told about the change; use a `Semantics(liveRegion:
+/// true)` for that.
 ///
 /// ```dart
 /// CivicSwap<bool>(value: copied, builder: (context, copied) => Text(copied ? 'Copied' : 'Copy'))
 /// ```
 class CivicSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// The widget for [value].
   const CivicSwap({
     super.key,
     required this.value,
@@ -28,19 +23,19 @@ class CivicSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// The value that decides what is shown.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the widget for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: where the old one
-  /// stood, so in a button with room to spare the word keeps its place.
+  /// Where the widgets are while the size changes; when null, where the old one
+  /// was.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [CivicThemeData.swapStyle].
+  /// Its style, over [CivicThemeData.swapStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final CivicStyle? style;
 
   @override

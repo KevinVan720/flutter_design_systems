@@ -10,9 +10,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Words that lead somewhere, in the accent with a line under them.
-///
-/// In a sentence it takes the sentence's type:
+/// A text that opens another page or a website. In a sentence it has the size
+/// of the text around it:
 ///
 /// ```dart
 /// Text.rich(
@@ -34,7 +33,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class SpectrumLink extends StatelessWidget {
-  /// A link that reads [child].
+  /// A link with [child].
   const SpectrumLink({
     super.key,
     required this.onPressed,
@@ -49,35 +48,37 @@ class SpectrumLink extends StatelessWidget {
     required this.child,
   });
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it has the colour of the words round it.
+  /// Whether it has the colour of the text around it instead of the accent
+  /// colour.
   final bool secondary;
 
-  /// Whether the line shows only under a pointer and with the keyboard's focus.
+  /// Whether it is underlined only while it is hovered or focused.
   final bool quiet;
 
-  /// Its colour on a picture or a coloured ground.
+  /// White or black, for a link on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of its words.
+  /// The name for a screen reader; the text when null.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.linkStyle]: the words, the corner of the
-  /// ring and the padding.
+  /// Its style, over [SpectrumThemeData.linkStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final SpectrumStyle? style;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override

@@ -19,7 +19,7 @@ An accordion is a stack of headings that each open their own text.
 - `ValueChanged<Set<T>>? onExpansionChanged`: Called with the values of the open sections after a press.
 - `bool multiple = true`: Whether several sections can be open at once.
 - `bool collapsible = true`: Whether the last open section can be closed.
-- `bool framed = true`: Whether it brings its panel; without one it stands on what is round it.
+- `bool framed = true`: Whether it has a panel around it.
 
 Used with it: [`AuroraDisclosure`](disclosure.md).
 

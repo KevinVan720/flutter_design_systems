@@ -1,6 +1,4 @@
-/// A dialog's or a sheet's actions, laid out the same in every design system:
-/// side by side while they fit, else one column of one width with the
-/// confirming action on top.
+/// A row of buttons for a dialog or a sheet.
 library;
 
 import 'dart:math' as math;
@@ -12,29 +10,12 @@ import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
 
-/// A row of actions that stacks when it does not fit: a dialog's or a
-/// sheet's actions, laid out the same in every design system. The design
-/// system styles each action (its rank, its destructive tone); the bar draws
-/// nothing.
+/// A row of buttons for a dialog or a sheet that puts them one below the other
+/// when they don't fit side by side.
 ///
-/// Side by side while every action fits at its own width, [spacing] apart
-/// and placed by [alignment] (at the end of the row by default), or sharing
-/// the row equally when [expanded]. The row runs in the reader's direction:
-/// right to left, the first action stands at the right. When they do not fit
-/// (long labels, a phone, large text), they stack in one column, every action
-/// as wide as the bar and [overflowSpacing] apart, the last given (the
-/// confirming action) on top and the first (the dismissive one) at the foot,
-/// as Material and iOS stack them. Never two on a line and one under them.
-///
-/// Whether they fit is read from each action's widest content (its max
-/// intrinsic width), so an action the design system widens once stacked
-/// does not keep the bar stacked, and the bar stacks as the text grows:
-/// labels that fit at 1x stack at 2x.
-///
-/// Give the actions in reading order, the dismissive one first and the
-/// confirming one last, as Material's `AlertDialog` takes them. Each keeps
-/// its own semantics node and focus; a screen reader and the Tab key read
-/// them as they stand (the stack top down).
+/// Give them in reading order, the one that cancels first and the one that
+/// confirms last. In a column the last one stands on top, and all are as wide
+/// as the bar. It draws nothing itself.
 ///
 /// ```dart
 /// RawActionBar(
@@ -44,8 +25,8 @@ import 'backdrop_blur.dart';
 ///
 /// {@category Controls}
 class RawActionBar extends MultiChildRenderObjectWidget {
-  /// A bar of [children], in reading order: the dismissive one first, the
-  /// confirming one last.
+  /// A bar of [children] in reading order: the one that cancels first, the one
+  /// that confirms last.
   const RawActionBar({
     super.key,
     this.spacing = 8,
@@ -56,25 +37,21 @@ class RawActionBar extends MultiChildRenderObjectWidget {
     super.children,
   }) : assert(spacing >= 0 && overflowSpacing >= 0);
 
-  /// The gap between actions side by side. Defaults to 8.
+  /// The space between buttons side by side.
   final double spacing;
 
-  /// The gap between stacked actions. Defaults to 8.
+  /// The space between buttons one below the other.
   final double overflowSpacing;
 
-  /// Where actions side by side stand in the row, in the reader's direction.
-  /// Defaults to [MainAxisAlignment.end], as Material's dialogs set theirs.
-  /// Not read when [expanded], nor once they stack.
+  /// Where the buttons stand when they are side by side; at the end by default.
+  /// Not used with [expanded].
   final MainAxisAlignment alignment;
 
-  /// Whether actions side by side share the row's width equally, as a
-  /// phone's dialog spreads its two keys. They stack once the widest no
-  /// longer fits its share. Defaults to false.
+  /// Whether buttons side by side share the whole width equally.
   final bool expanded;
 
-  /// Called after a layout that stacks the actions, or lays them side by
-  /// side again (and after the first layout, when it stacks them): a design
-  /// system that draws a stacked bar apart builds again with it.
+  /// Called with true when the buttons change to one below the other, and with
+  /// false when they change back.
   final ValueChanged<bool>? onStackedChanged;
 
   @override

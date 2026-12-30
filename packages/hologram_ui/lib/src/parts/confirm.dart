@@ -20,18 +20,15 @@ export 'package:ui_core/ui_core.dart'
 // button that is held.
 const double _track = 52, _rim = 5, _holdWidth = 170;
 
-/// Slide to confirm: a knob of light on a pane, for a step that should never
-/// happen by accident, like paying. The knob goes with the finger or the mouse
-/// and leaves dense light on the way it has come. At the end, where a ring marks
-/// the place, it confirms; let go before, it runs back and the light goes with
-/// it.
+/// A knob to slide to the end, to confirm something that shouldn't happen by
+/// accident, such as a payment.
 ///
-/// [onConfirm] may return a Future: the knob shows the work, then a check, or it
-/// runs back when it fails. Done stays done; to start again, give it a new key.
+/// When it is let go before the end, it goes back. While the Future of
+/// [onConfirm] runs, it shows a progress ring, and then a tick, or it goes back
+/// after an error. To use it again, give it a new key.
 ///
-/// Without sliding: press the knob, then the place at the end of the pane. With
-/// the keyboard, the arrow keys and End move the knob and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// It also works without sliding: tap the knob and then the end. With the
+/// keyboard, the arrow keys and End move the knob, and Enter confirms.
 ///
 /// ```dart
 /// HologramSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
@@ -39,7 +36,7 @@ const double _track = 52, _rim = 5, _holdWidth = 170;
 ///
 /// {@category Parts}
 class HologramSlideToConfirm extends StatelessWidget {
-  /// A bar that says [label] and calls [onConfirm] at its end.
+  /// A bar with a [label] that calls [onConfirm] at its end.
   const HologramSlideToConfirm({
     super.key,
     required this.label,
@@ -54,36 +51,39 @@ class HologramSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the bar: what sliding does.
+  /// The text on the bar.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs, it
-  /// can't be slid again.
+  /// Called at the end; null disables it. It can't be moved while the returned
+  /// Future runs.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null uses "Working" in the
+  /// user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null uses "Done" in the user's language.
   final String? doneLabel;
 
-  /// The icon on the knob; null: an arrow.
+  /// The icon on the knob; null shows an arrow.
   final Widget? icon;
 
-  /// Whether it deletes something: its light speaks in danger.
+  /// Whether it destroys something. It has the danger colour then.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with an error of [onConfirm]; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [HologramThemeData.confirmStyle]: `sideColor` (its light),
-  /// `foregroundColor` and `textStyle` (its words), `borderRadius`.
+  /// Its style, over [HologramThemeData.confirmStyle].
+  ///
+  /// Uses `sideColor` for the surfaces, `foregroundColor` and `textStyle` for
+  /// the text, and `borderRadius`.
   final RawStyle? style;
 
   @override
@@ -297,16 +297,15 @@ class HologramSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button that light fills while it is held, for a step that
-/// should never happen by accident, like deleting. The light rises from the
-/// button's emitter, its bottom edge, behind a bright front; once it is full it
-/// confirms. Let go before, it sinks back and says to keep holding.
+/// A button to hold until it is full, to confirm something that shouldn't
+/// happen by accident, such as deleting.
 ///
-/// [onConfirm] may return a Future: the button shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
+/// When it is let go before, it empties and says to keep holding. While the
+/// Future of [onConfirm] runs, it shows a progress ring, and then a tick, or
+/// that it failed. To use it again, give it a new key.
 ///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// Enter and Space can be held too. With a screen reader it takes two taps
+/// instead.
 ///
 /// ```dart
 /// HologramHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
@@ -314,7 +313,7 @@ class HologramSlideToConfirm extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramHoldToConfirm extends StatelessWidget {
-  /// A key that says [label] and calls [onConfirm] once it is full.
+  /// A button with a [label] that calls [onConfirm] when it is full.
   const HologramHoldToConfirm({
     super.key,
     required this.label,
@@ -330,39 +329,42 @@ class HologramHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The label.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it is full; null disables it. It can't be held again while the
+  /// returned Future runs.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null uses "Working" in the
+  /// user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null uses "Done" in the user's language.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// The icon before the label; null shows none.
   final Widget? icon;
 
-  /// Whether it deletes something: its light speaks in danger.
+  /// Whether it destroys something. It has the danger colour then.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with an error of [onConfirm]; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [HologramThemeData.confirmStyle]: `sideColor` (its light),
-  /// `foregroundColor` and `textStyle` (its words), `borderRadius`.
+  /// Its style, over [HologramThemeData.confirmStyle].
+  ///
+  /// Uses `sideColor` for the surfaces, `foregroundColor` and `textStyle` for
+  /// the text, and `borderRadius`.
   final RawStyle? style;
 
   @override

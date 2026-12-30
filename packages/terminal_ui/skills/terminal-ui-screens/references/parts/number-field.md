@@ -19,9 +19,9 @@ A number field takes a number, typed or changed in steps.
 - `required String semanticLabel`: Identifies the quantity being adjusted.
 - `int min = 0`: Smallest quantity allowed.
 - `int max = 99`: Largest quantity allowed.
-- `int step = 1`: How far a press steps it.
-- `String? unit`: Dim text after the number: `GB`, `min`.
-- `String? errorText`: What is wrong with the number, on the line under it after a `✗`, as a field's error: the number turns to the danger colour and a screen reader hears it as invalid.
+- `int step = 1`: How much a button or an arrow key changes it.
+- `String? unit`: The unit after the number, such as "GB".
+- `String? errorText`: The error text under it.
 
 ## Choose a quantity
 

@@ -146,10 +146,10 @@ class ClayCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
@@ -164,7 +164,7 @@ class ClayCalendar extends StatefulWidget {
   /// A span chosen (once both ends are); null disables it.
   final ValueChanged<ClayDateRange>? onRangeChanged;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: all between the bounds.
@@ -178,15 +178,13 @@ class ClayCalendar extends StatefulWidget {
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it takes the focus once built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its own style, over [ClayThemeData.calendarStyle]: `fill` the chosen
   /// day's ball.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground` and `iconSize`.
   final ClayStyle? style;
 
   final bool _range;
@@ -583,6 +581,7 @@ class _PickerField extends StatelessWidget {
     required this.error,
     required this.semanticLabel,
     required this.styles,
+    this.hintWidget,
     this.spoken,
   });
 
@@ -592,6 +591,9 @@ class _PickerField extends StatelessWidget {
   /// What a screen reader hears for [text]; null: [text].
   final String? spoken;
   final String? hint;
+
+  /// Drawn in place of [hint].
+  final Widget? hintWidget;
   final RawGlyph icon;
   final bool enabled;
   final bool error;
@@ -635,6 +637,18 @@ class _PickerField extends StatelessWidget {
         // Its height is a floor: a date on two lines makes the well taller.
         final box = layered.boxOf(BoxConstraints(minHeight: height));
         final ball = math.max(0.0, box.minHeight - 12);
+        // A long date at a large text size takes a second line rather than
+        // losing its month.
+        final lines = MediaQuery.textScalerOf(context).scale(10) >= 15 ? 2 : 1;
+        final style = theme.textTheme.body
+            .merge(layered.textStyle)
+            .copyWith(
+              color: !enabled
+                  ? c.textDisabled
+                  : text == null
+                  ? c.textSecondary
+                  : layered.foregroundColor ?? c.text,
+            );
         return ConstrainedBox(
           constraints: box,
           child: AnimatedClaySurface(
@@ -660,25 +674,20 @@ class _PickerField extends StatelessWidget {
                       // A shown value is said once, as the key's value.
                       child: ExcludeSemantics(
                         excluding: text != null,
-                        child: Text(
-                          text ?? hint ?? '',
-                          // A long date at a large text size takes a second
-                          // line rather than losing its month.
-                          maxLines:
-                              MediaQuery.textScalerOf(context).scale(10) >= 15
-                              ? 2
-                              : 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: theme.textTheme.body
-                              .merge(layered.textStyle)
-                              .copyWith(
-                                color: !enabled
-                                    ? c.textDisabled
-                                    : text == null
-                                    ? c.textSecondary
-                                    : layered.foregroundColor ?? c.text,
+                        child: text == null && hintWidget != null
+                            ? claySlot(
+                                hintWidget!,
+                                style,
+                                (words, style) => Text(words, style: style),
+                                maxLines: lines,
+                                overflow: TextOverflow.ellipsis,
+                              )
+                            : Text(
+                                text ?? hint ?? '',
+                                maxLines: lines,
+                                overflow: TextOverflow.ellipsis,
+                                style: style,
                               ),
-                        ),
                       ),
                     ),
                   ),
@@ -803,46 +812,44 @@ class ClayDatePicker extends StatelessWidget {
   /// A day chosen; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
   final Widget? label;
 
-  /// What the empty well says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint in the empty field, as a widget. Used over [hintText].
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under the field, as a widget. Used over [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// This field's own style, over [ClayThemeData.datePickerStyle]: `fill`
   /// the well, `edge` its focus glow, `foreground` the date, `shape` its
   /// corners.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `edge`.
   final ClayStyle? style;
 
   @override
@@ -880,7 +887,8 @@ class ClayDatePicker extends StatelessWidget {
           // said in full.
           text: value == null ? null : words.formatMediumDate(value!),
           spoken: value == null ? null : words.formatFullDate(value!),
-          hint: hintText,
+          hint: hintText ?? clayTextOf(hint),
+          hintWidget: hint,
           icon: RawGlyph.calendar,
           enabled: enabled,
           error:
@@ -888,7 +896,9 @@ class ClayDatePicker extends StatelessWidget {
               error != null ||
               RawInputDecorator.isErrorOf(context)),
           // The field names it by its label; with none, its hint names it.
-          semanticLabel: labelText == null ? hintText : null,
+          semanticLabel: labelText == null
+              ? hintText ?? clayTextOf(hint)
+              : null,
           styles: [style, theme.datePickerStyle],
         ),
         overlayBuilder: (context, info) => ClayMenuReveal(
@@ -957,37 +967,37 @@ class ClayDateRangePicker extends StatelessWidget {
   /// A span chosen; null disables it.
   final ValueChanged<ClayDateRange>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
   final Widget? label;
 
-  /// What the empty well says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint in the empty field, as a widget. Used over [hintText].
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under the field, as a widget. Used over [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -999,9 +1009,7 @@ class ClayDateRangePicker extends StatelessWidget {
   /// `fill` the well, `edge` its focus glow, `foreground` the span, `shape`
   /// its corners.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `edge`.
   final ClayStyle? style;
 
   @override
@@ -1041,7 +1049,8 @@ class ClayDateRangePicker extends StatelessWidget {
           text: value == null
               ? null
               : _rangeWords(words, value!, currentDate ?? DateTime.now()),
-          hint: hintText,
+          hint: hintText ?? clayTextOf(hint),
+          hintWidget: hint,
           icon: ClayGlyph.dateRange,
           enabled: enabled,
           error:
@@ -1049,7 +1058,9 @@ class ClayDateRangePicker extends StatelessWidget {
               error != null ||
               RawInputDecorator.isErrorOf(context)),
           // The field names it by its label; with none, its hint names it.
-          semanticLabel: labelText == null ? hintText : null,
+          semanticLabel: labelText == null
+              ? hintText ?? clayTextOf(hint)
+              : null,
           styles: [style, theme.dateRangePickerStyle],
         ),
         overlayBuilder: (context, info) => ClayMenuReveal(
@@ -1308,7 +1319,7 @@ class ClayWheelPicker<T> extends StatelessWidget {
   /// An item's words.
   final String Function(T item) labelOf;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many rows show.
@@ -1320,9 +1331,7 @@ class ClayWheelPicker<T> extends StatelessWidget {
   /// This wheel's own style, over [ClayThemeData.wheelPickerStyle]: `fill`
   /// the pill the chosen row stands on, `foreground` its text.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1395,7 +1404,7 @@ class ClayTimePicker extends StatelessWidget {
   /// The minutes it steps by.
   final int minuteInterval;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What is wrong, under it, as a text field shows it: the pill takes the
@@ -1406,9 +1415,7 @@ class ClayTimePicker extends StatelessWidget {
   /// This picker's own style, over [ClayThemeData.timePickerStyle]: `fill`
   /// the pill the time stands on, `foreground` its figures.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1600,19 +1607,19 @@ class ClayTimeField extends StatelessWidget {
   /// A time typed; null turns the field off.
   final ValueChanged<ClayTime?>? onChanged;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
   final Widget? label;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under the field, as a widget. Used over [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
@@ -1621,14 +1628,12 @@ class ClayTimeField extends StatelessWidget {
   /// Whether it takes seconds too.
   final bool showSeconds;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// This field's own style, over [ClayThemeData.timeFieldStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`. Also uses `edge`.
   final ClayStyle? style;
 
   @override
@@ -1820,9 +1825,7 @@ class ClayColorPicker extends StatefulWidget {
   /// This picker's own style, over [ClayThemeData.colorPickerStyle]: `fill`
   /// the clay its balls are moulded in, `foreground` the hex words.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override

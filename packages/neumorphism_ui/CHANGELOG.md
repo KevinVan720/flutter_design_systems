@@ -2,8 +2,10 @@
 
 ### Added
 
-- `RawStatGroup` round `NeumorphicStatTile`s that stand beside each other draws their figures in one size. Each shrank
-  to its own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `NeumorphicStatTile`s that stand side by side shows their numbers in one size. Each shrank to fit
+  its own tile, so the longer number was the smaller one.
+- The skill `neumorphism-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
 
 ### Fixed
 
@@ -11,12 +13,21 @@
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A button at the end of a `NeumorphicAppBar` or a `NeumorphicPageHead` stands on the middle of the title, where the
   head is that one line. It stood 7 px over it.
+- A `NeumorphicMultiSelect` is as high as a `NeumorphicTextField`, with a chip as without one: 48 under a finger, 40
+  under a pointer. It was 8 to 14 px higher.
+- A `NeumorphicChip` with a `shape` of an app's own is as high as one without. It was up to 9 px lower.
+- A `NeumorphicIconButton` in a `NeumorphicTextField` or a `NeumorphicInputGroup` leaves the field's edge free, 4 px
+  over and under it.
+- At 200 % text size a `NeumorphicNumberField`, a `NeumorphicMultiSelect` and a `NeumorphicSelect` are as high as a
+  `NeumorphicTextField`, 60. They were 44 to 64.
 - The count of a place in a `NeumorphicNavigationBar` or a `NeumorphicNavigationRail` lies on its icon's corner. It
   covered half of the icon.
-- The figure of a `NeumorphicNumberField` stands in the middle. It stood 1.25 px to the left.
-- The light and the shade of raised and sunken parts, and of one the pointer or the keys are on cost a phone's browser
-  less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
-  drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+- The number in a `NeumorphicNumberField` stands in the middle. It stood 1.25 px to the left.
+- The light and the shadow of raised and sunken components, also of one under the pointer or with the keyboard's focus,
+  cost a phone's browser less: the engine blurred each in passes of its own, again in every frame, also while a page
+  only scrolled. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+- The lists of a `NeumorphicCombobox` and a `NeumorphicMultiSelect` are a `NeumorphicSelect`'s: rows as high, the check
+  as large, and the value's row pressed no deeper as the list opens.
 
 ## 5.10.1
 

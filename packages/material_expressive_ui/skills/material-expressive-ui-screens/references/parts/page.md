@@ -23,7 +23,7 @@ The app itself: the look in light and dark mode, page motion, snackbars.
 - `ExpressiveThemeData? darkTheme`: The theme in dark mode; null is Baseline's.
 - `ExpressiveThemeData? highContrastTheme`: The theme in light mode while the platform asks for high contrast, as `ExpressiveHost.highContrastTheme`.
 - `ExpressiveThemeData? highContrastDarkTheme`: The theme in dark mode while the platform asks for high contrast, as `ExpressiveHost.highContrastDarkTheme`.
-- `Brightness? brightness`: Pins the appearance; null follows the platform's.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `TargetPlatform? platform`: The platform whose behaviour the app follows, as `ExpressiveHost.platform`; null follows the device's.
 - `ExpressiveDensity? density`: How tight the controls stand, as `ExpressiveHost.density`.
 - `Locale? locale`: The app's language, as `WidgetsApp.locale`; null follows the device.
@@ -61,7 +61,7 @@ One place of the app shell.
 - `Widget label`: The label under (or beside) the glyph.
 - `Widget? selectedIcon`: The glyph while selected; null fills `icon` instead.
 - `Widget? badge`: A badge on the glyph's top end corner: an `ExpressiveBadge`.
-- `bool enabled = true`: Whether the item can be selected.
+- `bool enabled = true`: Whether it can be chosen.
 
 ## `ExpressiveAppBarAction`
 
@@ -72,8 +72,8 @@ One action of an app bar; what has no room goes into its menu.
 - `Widget icon`: The glyph: one of `ExpressiveSymbols`.
 - `required String label`: What the action is called: the button's label and tooltip, the overflow item's text.
 - `required VoidCallback? onPressed`: What a tap does; null disables it.
-- `FocusNode? focusNode`: The focus node of its press target; null lets the target keep its own.
-- `bool autofocus = false`: Whether it takes focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

@@ -1,5 +1,4 @@
-/// Hatching that a hand lays stroke by stroke: what fills behind a knob that is
-/// pushed, and a key that is held.
+/// Lines that fill a surface little by little, such as behind the knob of a switch.
 library;
 
 import 'dart:math' as math;
@@ -12,10 +11,9 @@ import '../pencil.dart';
 import '../theme.dart';
 import 'styled.dart';
 
-/// Hatching in [color] inside the outline of [decoration], as far as [share] of
-/// the box from its start: whole strokes, and the last one as long as it has got.
+/// Fills the surface of [decoration] with lines in [color], from its start up to [share] of it.
 class SketchHatching extends StatelessWidget {
-  /// Hatching over [share] of its box, under [child].
+  /// Lines over [share] of the surface, behind [child].
   const SketchHatching({
     super.key,
     required this.decoration,
@@ -26,28 +24,25 @@ class SketchHatching extends StatelessWidget {
     this.child,
   });
 
-  /// What it stays inside: the frame round it.
+  /// The surface that the lines stay inside.
   final SketchDecoration decoration;
 
-  /// The strokes' colour.
+  /// The colour of the lines.
   final Color color;
 
-  /// How much is hatched: 0 none, 1 all of it. The strokes lean, so between the
-  /// two their edge leans as well.
+  /// How much of the surface has lines, from 0 for none to 1 for all.
   final double share;
 
-  /// The seed the strokes are drawn from.
+  /// The number that decides how the lines wobble. See [sketchSeed].
   final int seed;
 
-  /// How far from the box's start the strokes reach, whatever [share] says: to a
-  /// half round there, about a knob as high as the box; null: to its end.
+  /// How far from the start the lines can reach, in pixels; null lets them reach the end.
   final double? end;
 
-  /// What stands on it.
+  /// The content.
   final Widget? child;
 
-  /// The share at which the strokes' edge crosses the middle of a box `size` at
-  /// `x` from its start.
+  /// The [share] at which the lines reach [x] from the start, at half the height of a surface of [size].
   static double shareAt(double x, Size size) =>
       (x + size.height / 2) / (size.width + size.height);
 
@@ -186,10 +181,9 @@ class _Hatching extends CustomPainter {
       old.direction != direction;
 }
 
-/// The paper a hand leaves round words that stand on hatching: its strokes stop
-/// short of them, one a little sooner than the next.
+/// An empty space round a text, so that it can be read over lines.
 class SketchSpared extends StatelessWidget {
-  /// Paper round [child]; nothing at all while it is not [shown].
+  /// An empty space round [child], if [shown] is true.
   const SketchSpared({
     super.key,
     required this.color,
@@ -198,16 +192,16 @@ class SketchSpared extends StatelessWidget {
     required this.child,
   });
 
-  /// The paper's colour.
+  /// The colour of the space.
   final Color color;
 
-  /// The seed its edge is drawn from.
+  /// The number that decides how the edge of the space looks. See [sketchSeed].
   final int seed;
 
-  /// Whether there is hatching to keep out.
+  /// Whether the space shows.
   final bool shown;
 
-  /// The words, with their glyph.
+  /// The content.
   final Widget child;
 
   @override

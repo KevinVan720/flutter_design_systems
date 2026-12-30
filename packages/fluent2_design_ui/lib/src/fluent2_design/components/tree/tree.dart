@@ -10,27 +10,23 @@ import '../icon/icon.dart';
 import '../../parts/words.dart';
 import '../../parts/subtle.dart';
 
-/// A tree's size, Fluent's `size`: [small] items 24 tall in caption1,
-/// [medium] 32 in body1 (the default). On a phone every item keeps 44.
+/// The height of a tree's rows.
 enum Fluent2TreeSize {
-  /// The small size.
+  /// 24 tall, with small text.
   small,
 
-  /// The medium size.
+  /// 32 tall, the default.
   medium,
 }
 
-/// One item of a [Fluent2Tree]: its [value], its [label], a glyph before it
-/// ([icon], [openIcon] while its branch is open), a quiet [aside] at its end
-/// (a count) and the items under it ([children]); with children it is a
-/// branch.
+/// An item of a [Fluent2Tree]. With [children] it can be opened.
 ///
 /// ```dart
 /// Fluent2TreeItem('design', 'Design', icon: Fluent2Icon(Fluent2Icons.folder), openIcon: Fluent2Icon(Fluent2Icons.folderFilled), children: [Fluent2TreeItem('brand', 'Brand guidelines.pdf', icon: Fluent2Icon(Fluent2Icons.documentText))])
 /// ```
 @immutable
 class Fluent2TreeItem<T> {
-  /// A tree item for [value], labelled [label].
+  /// An item for [value] with [label].
   const Fluent2TreeItem(
     this.value,
     this.label, {
@@ -41,41 +37,33 @@ class Fluent2TreeItem<T> {
     this.children = const [],
   });
 
-  /// The value the item stands for.
+  /// The value it stands for.
   final T value;
 
-  /// The item's words.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The glyph before [label]; null shows none.
+  /// An icon before [label].
   final Widget? icon;
 
-  /// The glyph while its branch is open; null keeps [icon].
+  /// The icon while the item is open; [icon] when null.
   final Widget? openIcon;
 
-  /// A quiet word at the item's end (a count); null shows none.
+  /// A small text at the end, such as a count.
   final String? aside;
 
-  /// The items under it; with any it is a branch.
+  /// The items inside it.
   final List<Fluent2TreeItem<T>> children;
 
-  /// Whether it has items under it.
+  /// Whether it has [children].
   bool get isBranch => children.isNotEmpty;
 }
 
-/// Fluent 2's Tree: nested [items] (a workspace's folders and files, a channel
-/// list), each a row 32 tall (44 on a phone) on the subtle fill's hover and
-/// pressed steps, indented 24 a level: a branch leads with its 12 chevron in a
-/// 24 column (turning down while open, `durationNormal`), a leaf stands where
-/// the chevron would. A press on a branch opens or shuts it; a press on a leaf
-/// asks [onChanged] for its value, and the item whose value is [value] wears
-/// the subtle selected fill. Open branches are the tree's own, from
-/// [initiallyExpanded]. Read as items that say whether they are expanded and
-/// which is selected.
+/// A list of items inside items, such as folders with files. A press opens or
+/// closes an item with children; only items without children can be selected.
 ///
 /// ```dart
 /// Fluent2Tree<String>(items: [Fluent2TreeItem('design', 'Design', children: [Fluent2TreeItem('brand', 'Brand guidelines.pdf')])], value: 'brand', initiallyExpanded: const {'design'}, onChanged: open)
@@ -93,33 +81,28 @@ class Fluent2Tree<T> extends StatefulWidget {
     super.key,
   });
 
-  /// The top-level items, in order.
+  /// The items at the top, in order.
   final List<Fluent2TreeItem<T>> items;
 
-  /// The selected leaf's value.
+  /// The value of the selected item.
   final T? value;
 
-  /// Asked for a leaf's value when it is pressed; null draws the leaves
-  /// inert.
+  /// Called with the value of a pressed item without children; null disables
+  /// those.
   final ValueChanged<T>? onChanged;
 
-  /// The branches open on the first frame.
+  /// The values of the items that are open at first. After that the tree
+  /// remembers what is open.
   final Set<T>? initiallyExpanded;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The height of the rows.
   final Fluent2TreeSize size;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.tree]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.tree], around the whole component;
+  /// see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -260,7 +243,7 @@ class _TreeRow<T> extends StatelessWidget {
   final bool open;
   final bool selected;
 
-  /// A leaf no one listens to: drawn in the disabled text colour.
+  /// Whether it is disabled.
   final bool inert;
   final Fluent2TreeSize size;
   final Set<WidgetState> states;

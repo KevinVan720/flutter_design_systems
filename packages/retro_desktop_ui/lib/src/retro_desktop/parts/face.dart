@@ -18,34 +18,31 @@ import '../shapes.dart';
 import '../tokens.dart';
 import 'box_step.dart';
 import 'glyph.dart';
+import 'shape_clip.dart';
 import 'words.dart';
 import 'face_bounds.dart';
 
-/// The scale a surface is drawn at: its corners and outline follow it; public shape slots remain [OutlinedBorder]
-/// values.
+/// What kind of surface it is; it decides the corners.
 enum RetroDesktopSurfaceScale {
-  /// A compact interactive control surface: a field, a checkbox, a stepper.
+  /// A field, a checkbox or another small control.
   control,
 
-  /// A push button, popup or chip: the appearance's button outline.
+  /// A button or a chip.
   button,
 
-  /// A content surface with the look's edge.
+  /// A card or a panel.
   surface,
 
-  /// A desktop window surface.
+  /// A window.
   window,
 
-  /// A small identifying mark or avatar surface.
+  /// A small mark, such as the picture of a person.
   mark,
 }
 
-/// The outline that content flush inside the nearest surface meets, so a row's
-/// fill and highlight take the group's corners on its first and last rows.
+/// Gives rows the corners of what they are in, for a panel of your own with round corners.
 ///
-/// Read it with [maybeOf]. An app's own container publishes its inner outline
-/// with one, and the rows inside keep concentric with it as with the look's
-/// list box; a part chooses whether to ([RetroDesktopMerge]).
+/// The first and the last row then follow its corners. A [RetroDesktopMerge] turns that off for a row.
 ///
 /// ```dart
 /// RetroDesktopInnerOutline(
@@ -56,17 +53,17 @@ enum RetroDesktopSurfaceScale {
 ///
 /// {@category Theme}
 class RetroDesktopInnerOutline extends InheritedWidget {
-  /// Provides [outline] to the surface's content.
+  /// Gives [outline] to the rows in [child].
   const RetroDesktopInnerOutline({
     super.key,
     required this.outline,
     required super.child,
   });
 
-  /// The surface's outline, inset by its edge and padding.
+  /// The outline inside the panel, without its border and its space.
   final OutlinedBorder outline;
 
-  /// The nearest surface's inner outline, if any.
+  /// The nearest one, or null.
   static OutlinedBorder? maybeOf(BuildContext context) => context
       .getInheritedWidgetOfExactType<RetroDesktopInnerOutline>()
       ?.outline;
@@ -81,12 +78,11 @@ class RetroDesktopInnerOutline extends InheritedWidget {
   }
 }
 
-/// Where a row stands in its group: first and last rows take the group's
-/// corners, rows between are square.
+/// Tells a row whether it is the first or the last of its group, whose corners it then takes.
 ///
 /// {@category Theme}
 class RetroDesktopRowPlace extends InheritedWidget {
-  /// Places the rows below.
+  /// Tells it to the rows below.
   const RetroDesktopRowPlace({
     super.key,
     required this.first,
@@ -94,13 +90,13 @@ class RetroDesktopRowPlace extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether the row meets the group's top edge.
+  /// Whether it is the first row.
   final bool first;
 
-  /// Whether the row meets the group's bottom edge.
+  /// Whether it is the last row.
   final bool last;
 
-  /// The nearest place, if any.
+  /// The nearest one, or null.
   static RetroDesktopRowPlace? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<RetroDesktopRowPlace>();
   @override
@@ -116,9 +112,7 @@ class RetroDesktopRowPlace extends InheritedWidget {
   }
 }
 
-/// A row's outline in its group: the group's inner corners on the edges it
-/// meets, square elsewhere, so its fill and highlight never cross the group.
-/// A row of [kind] that stands apart ([RetroDesktopMerge.separate]) is square.
+/// The outline of a row in its group. One of the type [kind] is square if it doesn't adapt to its group.
 OutlinedBorder retroDesktopRowShape(BuildContext context, {Type? kind}) {
   final place = RetroDesktopRowPlace.maybeOf(context);
   return retroDesktopEdgeShape(
@@ -129,11 +123,7 @@ OutlinedBorder retroDesktopRowShape(BuildContext context, {Type? kind}) {
   );
 }
 
-/// The outline of content flush inside the nearest surface, [inset] further in:
-/// the surface's inner corners on the [top] and [bottom] edges it meets, square
-/// on the others (concentric with the surface where they meet it). A part of
-/// [kind] that stands apart ([RetroDesktopMerge.separate]) meets no surface's
-/// corners: it is square.
+/// The outline of something that is [inset] inside a panel and touches its [top] or its [bottom].
 OutlinedBorder retroDesktopEdgeShape(
   BuildContext context, {
   required bool top,
@@ -172,26 +162,12 @@ OutlinedBorder retroDesktopEdgeShape(
       : const RoundedRectangleBorder();
 }
 
-/// Draws the shared state-resolved surface for a control or surface, in the
-/// theme's appearance: Platinum's outline and soft one-step bevel (a [gradient]
-/// surface, darkened when pressed), or Chisel's hard two-step bevel on a [flat]
-/// surface whose label moves a pixel down and toward the end (away from the
-/// light, at the top start) when pressed.
-/// [openBottom] joins a selected folder tab to its panel without covering content;
-/// [openDepth] is how far the tab's foot reaches into the panel below the
-/// panel's outline, where the tab's sides stop (its outline at the panel's
-/// rule, its bevel a row lower, meeting the panel's). With [openAtStart] the
-/// tab stands at the panel's own start, and that side goes on into the panel's.
-/// [defaultRing] draws the appearance's default-button ring outside the surface;
-/// with [ringInBox] the ring stands inside the part's box, the surface giving it
-/// its space, so the part shows the size of every button beside it. [ringColor]
-/// text colours the ring in place of the frame's.
+/// Draws the background, the outline and the edges of a component in the theme's appearance.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-/// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-/// `foregroundBuilder`.
+/// [openBottom] joins the open tab to its panel, which it reaches into by [openDepth]. [defaultRing] adds the ring of
+/// the main button, inside its space with [ringInBox] and in [ringColor].
+///
+/// [style] doesn't use `tapTargetSize`.
 Widget retroDesktopSurface({
   required Widget child,
   required Set<WidgetState> states,
@@ -241,9 +217,7 @@ Widget retroDesktopSurface({
   child: child,
 );
 
-/// A field's note under it: its helper in the meta grey, or its error in the text colour
-/// after the warning sign. The look has no red; the sign and the darker text
-/// is how an error reads as one, in both appearances.
+/// The text under a field: help, or an error with its icon.
 Widget retroDesktopFieldNote(
   RetroDesktopThemeData t,
   Widget child, {
@@ -267,11 +241,7 @@ Widget retroDesktopFieldNote(
   );
 }
 
-/// A field's box while its value is wrong: a 2 lp line in the text colour round it, over its sunk edge, as the note
-/// under it gains the warning sign. The look has no red; the heavier edge is how the box itself reads as wrong, in light
-/// and dark mode, and it stays inside the box, so the focus ring outside it still shows. It stands round the box with or
-/// without an error, drawing only while [on], so an error that turns up leaves the box's editor, its text and its
-/// focus where they are.
+/// The heavier outline of a field that is wrong. It is drawn only while [on].
 Widget retroDesktopErrorEdge(
   RetroDesktopThemeData t,
   OutlinedBorder shape, {
@@ -289,14 +259,11 @@ Widget retroDesktopErrorEdge(
   child: child,
 );
 
-/// The fill of a Chisel checkbox or radio while the pointer holds it: the PC
-/// greyed the white box until the button came up. In dark mode the box is darker
-/// than the surface, so it lifts to the lighter grey.
+/// The background of a checkbox or a radio button that is held, in the Chisel appearance.
 Color retroDesktopChiselHeldBox(RetroDesktopColors c) =>
     c.brightness == Brightness.dark ? c.platinumLight : c.platinum;
 
-/// The one flat tone a part's [gradient] stands for: its colour half way along. No part fades (the material law); a
-/// part keeps its tones as a gradient so a pressed surface and a default surface read as they did, and paints this one.
+/// The colour in the middle of [gradient].
 Color retroDesktopMiddleTone(Gradient gradient) {
   final colors = gradient.colors;
   if (colors.length == 1) return colors.single;
@@ -313,11 +280,7 @@ Color retroDesktopMiddleTone(Gradient gradient) {
   return colors.last;
 }
 
-/// A plain glyph that presses, inside a field's box at its end: a password's
-/// eye, a search's clear. It has no surface of its own (the field is its surface),
-/// its glyph in the field's secondary text colour, the text colour itself while held;
-/// on a desk its reach is the pointer's minimum, which the field's line holds,
-/// its glyph on the field's end inset.
+/// A button with only an icon inside a field, such as the one that shows a password.
 Widget retroDesktopFieldButton(
   BuildContext context, {
   required Widget icon,
@@ -343,8 +306,7 @@ Widget retroDesktopFieldButton(
   );
 }
 
-/// The outline that [style] over [component] gives a surface, [own] where neither names one: for what is drawn round
-/// the surface or stands in its place (a focus ring, the place a card goes to), so that it has the surface's corners.
+/// The outline of a component with [style] and the style of the theme, or [own] if neither has one.
 OutlinedBorder retroDesktopOutlineOf(
   BuildContext context, {
   required OutlinedBorder own,
@@ -363,20 +325,15 @@ OutlinedBorder retroDesktopOutlineOf(
   );
 }
 
-/// The edge a surface draws around its content: its outline and its bevel.
+/// How wide the outline and the edges of a panel are together.
 double retroDesktopEdgeWidth(RetroDesktopThemeData t) =>
     t.strokes.regular + retroDesktopBevelWidth(t);
 
-/// How wide a raised part's bevel is drawn: the theme's hairline times its bevel's depth.
+/// How wide the edges of a raised component are.
 double retroDesktopBevelWidth(RetroDesktopThemeData t) =>
     t.strokes.hairline * t.bevel.depth;
 
-/// The focus ring of a part joined to its neighbours (a folder tab, a place on the menu bar, a stepper's value): inside
-/// the part, as a segmented button's cell draws it, so it crosses no neighbour and no outline it shares. Platinum's
-/// ring, outside a part that stands alone, here takes its gap inside [outlineWidth] (the part's own outline and bevel; none for
-/// a part that draws neither); Chisel's dotted rectangle stands inside every surface already and keeps its place. With no
-/// [focused], the ring follows the press above and takes its feedback ahead of the surface in [child], which then draws
-/// none: build it in the press's builder, as a surface is, so it reads the press's states as they change.
+/// A focus ring inside a component that touches its neighbours, such as a tab.
 Widget retroDesktopJoinedRing({
   required OutlinedBorder shape,
   required Widget child,
@@ -420,10 +377,7 @@ Widget retroDesktopJoinedRing({
   },
 );
 
-/// The height a button's surface shows, a line button's: one line of its text,
-/// its padding at the theme's density, and its edge. Every control that stands
-/// in a row with buttons (a popup, an icon button, a joined strip) shows it,
-/// so a row has one top and one bottom.
+/// The height of a button, for everything that is in a row with one.
 double retroDesktopButtonSurfaceHeight(BuildContext context) {
   final t = RetroDesktopTheme.of(context);
   final style = t.textTheme.chrome;
@@ -441,9 +395,7 @@ double retroDesktopButtonSurfaceHeight(BuildContext context) {
   return line + 2 * pad + 2 * retroDesktopEdgeWidth(t);
 }
 
-/// The height a small line button's surface shows: one line of its text, its
-/// small padding at the theme's density, and its edge. A small icon button that
-/// stands beside one (a month head's arrows beside its Today) shows it too.
+/// The height of a small button.
 double retroDesktopSmallButtonSurfaceHeight(BuildContext context) {
   final t = RetroDesktopTheme.of(context);
   final style = t.textTheme.chrome;
@@ -461,16 +413,11 @@ double retroDesktopSmallButtonSurfaceHeight(BuildContext context) {
   return line + 2 * pad + 2 * retroDesktopEdgeWidth(t);
 }
 
-/// How far outside a default button's surface the appearance's ring reaches:
-/// Chisel's one more black line, Platinum's heavier ring a pixel away.
+/// How far the ring of the main button is outside of it.
 double retroDesktopDefaultRingExtent(RetroDesktopThemeData t) =>
     t.chisel ? t.strokes.hairline : 1 + 2 * t.strokes.regular;
 
-/// Paints a Chisel bevel on the square [rect]: an [outer] step, then an
-/// [inner] one, each light along the top and the start and shade along the
-/// bottom and the end, as [edge] gives them ([litFromRight]: the start is the
-/// right). For square parts drawn by hand: a caption button, a scroll arrow, a
-/// progress trough.
+/// Paints the two light and the two dark edges of a square box in the Chisel appearance.
 void retroDesktopPaintChiselRect(
   Canvas canvas,
   Rect rect,
@@ -516,13 +463,7 @@ void retroDesktopPaintChiselRect(
   step(rect.deflate(outer), inner, edge.innerLight, edge.innerShade);
 }
 
-/// The line round an empty checkbox or radio in dark mode, where nothing else
-/// tells it from a page: the control line itself. A [round] one is smoothed, and
-/// at one pixel a unit half its light is lost: it is lighter by as much.
-///
-/// In light mode its line is black, or Chisel's bevel, whose light edge needs a
-/// ground it shows on: on the white paper of a list box or a well it takes the
-/// bevel's grey, or the box is open at its foot and its end. Null elsewhere.
+/// The outline of an empty checkbox or radio button, where it would be hard to see without one; otherwise null.
 Color? retroDesktopChoiceLine(BuildContext context, {bool round = false}) {
   final t = RetroDesktopTheme.of(context), c = t.colors;
   if (c.brightness == Brightness.dark) {
@@ -536,10 +477,7 @@ Color? retroDesktopChoiceLine(BuildContext context, {bool round = false}) {
   return light / (ground.computeLuminance() + .05) < 1.2 ? c.bevelDark : null;
 }
 
-/// The two colours of each step of a Chisel bevel, outer step first:
-/// raised (light above and toward the start), sunken (a field) or pressed
-/// (inverted). A sunken box has [line] for its light step where it is given
-/// ([retroDesktopChoiceLine]).
+/// The colours of the edges in the Chisel appearance: raised, set in or pressed.
 ({Color outerLight, Color outerShade, Color innerLight, Color innerShade})
 retroDesktopChiselEdge(
   RetroDesktopColors c, {
@@ -887,16 +825,13 @@ class _Face extends StatelessWidget {
                 // Content is clipped inside the rim, concentric with the
                 // outline: a fill flush with it (a header, a selected row)
                 // takes the face's inner corners rather than square ones.
-                child: ClipPath(
-                  clipper: ShapeBorderClipper(
-                    shape: RetroDesktopShapes.inset(
-                      outline.copyWith(side: BorderSide.none),
-                      outline.dimensions
-                              .resolve(Directionality.of(context))
-                              .left +
-                          (_bevelWidth(theme)),
-                      textDirection: Directionality.of(context),
-                    ),
+                child: RetroDesktopShapeClip(
+                  shape: RetroDesktopShapes.inset(
+                    outline.copyWith(side: BorderSide.none),
+                    outline.dimensions
+                            .resolve(Directionality.of(context))
+                            .left +
+                        (_bevelWidth(theme)),
                     textDirection: Directionality.of(context),
                   ),
                   child: _behind(
@@ -1167,9 +1102,7 @@ class _RenderUnder extends RenderShiftedBox {
   }
 }
 
-/// The default button's ring, [extent] outside its surface: [gap] clear, then the
-/// ring, concentric with the surface (its radius the surface's plus the distance).
-/// On the device's grid like the surface, so both its sides are as crisp.
+/// Paints the ring of the main button.
 class _DefaultRingPainter extends RetroDesktopPixelPainter {
   const _DefaultRingPainter(
     this.shape,
@@ -1276,11 +1209,7 @@ class _SurfacePainter extends RetroDesktopPixelPainter {
       decoration != old.decoration || direction != old.direction;
 }
 
-/// Both the outer edge and the inset bevel follow the supplied outline at the
-/// current size. Platinum: the outline's own edge, then a one-step bevel.
-/// Chisel ([chisel] set): two steps, the edge's width then the bevel's, each
-/// light above and toward the start and dark below and toward the end; a coloured edge
-/// ([keepSide]) stands in for the outer step.
+/// Paints the outline and the edges of a component.
 class _BevelPainter extends RetroDesktopPixelPainter {
   const _BevelPainter(
     this.shape,
@@ -1493,11 +1422,9 @@ class _BevelPainter extends RetroDesktopPixelPainter {
       outlineIn != old.outlineIn;
 }
 
-/// Chisel's drop button at the end of a field with a list behind it (the
-/// select's, the combo box's): a bevelled grey square holding a down arrow,
-/// pushed in while [down].
+/// Paints the arrow button of a field that opens a list, in the Chisel appearance.
 class RetroDesktopArrowButtonPainter extends RetroDesktopPixelPainter {
-  /// Creates a [RetroDesktopArrowButtonPainter].
+  /// A button in [colors].
   const RetroDesktopArrowButtonPainter(
     this.colors,
     this.down,
@@ -1505,16 +1432,16 @@ class RetroDesktopArrowButtonPainter extends RetroDesktopPixelPainter {
     this.inner,
   );
 
-  /// The theme's colours.
+  /// The colours.
   final RetroDesktopColors colors;
 
-  /// Whether the button is held.
+  /// Whether it is held.
   final bool down;
 
-  /// The bevel's outer stroke.
+  /// The width of the outer edge.
   final double outer;
 
-  /// The bevel's inner stroke.
+  /// The width of the inner edge.
   final double inner;
   @override
   void paint(RetroDesktopPixelGrid px, Size size) {
@@ -1556,18 +1483,11 @@ class RetroDesktopArrowButtonPainter extends RetroDesktopPixelPainter {
       inner != old.inner;
 }
 
-/// A step [across] and [down] away from a light at the top start of [direction]:
-/// down and toward the end. A held surface's text sinks by (1, 1), a raised part's
-/// shadow falls by (2, 2): to the right left to right, to the left right to left.
+/// An offset away from the light: [down], and [across] to the end.
 Offset retroDesktopFall(TextDirection direction, double across, double down) =>
     Offset(direction == TextDirection.rtl ? -across : across, down);
 
-/// One step of a bevel: the band between [outer] and [inner], [light] where it
-/// faces the light (the band less [outer] moved by [width]), [shade] where it
-/// faces away. [width] steps away from the light: down and toward the end, as
-/// [RetroDesktopPixelGrid.fall] or [retroDesktopFall] gives it (to the right
-/// left to right, to the left right to left). A turned-in well passes [light]
-/// and [shade] the other way round.
+/// Paints one light and one dark edge between [outer] and [inner].
 void retroDesktopBevelStep(
   Canvas canvas,
   Path outer,
@@ -1602,16 +1522,11 @@ void retroDesktopBevelStep(
   canvas.restore();
 }
 
-/// A part with no surface of its own, styled: [style] over [component] (its part theme), resolved for [states]. The fill
-/// and the side draw behind it in the shape given (the small shape when none is), the padding stands round it, its box
-/// takes the minimum, maximum and fixed sizes as a button's does ([retroDesktopStyleSizes]), and its text and glyphs
-/// that set no colour of their own take the foreground, the text style and the icon size. A part that sizes its own marks
-/// by the style (a rating's stars, a step bar's steps) passes [sized] false, and its box is left to them. Untouched
-/// (every slot null) it is [child] as it was.
+/// Applies a style to a component that has no background of its own.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle` and `iconSize`.
+/// [style] uses only `backgroundColor`, `foregroundColor`, `iconColor`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`. [sized] is false for one that uses
+/// the sizes itself.
 ///
 /// ```dart
 /// retroDesktopPartStyled(context, component: RetroDesktopTheme.of(context).ratingTheme, child: const Text('5'))
@@ -1673,9 +1588,7 @@ Widget retroDesktopPartStyled(
   return out;
 }
 
-/// The box [layers]' sizes give a part, as ButtonStyle holds them: at least the minimum size ([least] where no layer
-/// sets one), at most the maximum size, and a fixed side exactly that size, held between the two. A side a size leaves
-/// infinite stays free (`Size.fromHeight(32)` fixes the height alone).
+/// The least and the greatest size that the styles [layers] give, with [least] where none sets a minimum.
 ///
 /// ```dart
 /// ConstrainedBox(constraints: retroDesktopStyleSizes([style, theme.tagTheme], const {}), child: face)
@@ -1709,8 +1622,7 @@ BoxConstraints retroDesktopStyleSizes(
   return sizes;
 }
 
-/// Whether [layers] set a shape of their own (a shape, a radius or corners). A mark the look draws round (a radio's dot)
-/// then follows the surface's own outline inward, concentric with it.
+/// Whether one of the styles [layers] sets an outline.
 ///
 /// ```dart
 /// retroDesktopShapeSet([style, theme.radioTheme], states)
@@ -1723,8 +1635,7 @@ bool retroDesktopShapeSet(
     RetroDesktopStyle.first(layers, (s) => s.borderRadius, states) != null ||
     RetroDesktopStyle.first(layers, (s) => s.corners, states) != null;
 
-/// The size a part the look draws at [own] takes under [layers]' sizes: a fixed side that size, a free one [own], each
-/// held between the minimum and the maximum size. With no size set it is [own].
+/// The size of something that is usually [own], with the styles [layers].
 ///
 /// ```dart
 /// SizedBox.fromSize(size: retroDesktopStyleBox([style, theme.radioTheme], states, const Size.square(18)))

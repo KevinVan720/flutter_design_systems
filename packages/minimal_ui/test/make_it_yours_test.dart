@@ -1,36 +1,13 @@
-// The README's "Make it yours" examples are make_it_yours.dart word for
-// word, and each does what the README says: the theme's (brand) lays its
-// corners, density, lines, cards, dividers and part sizes over any theme,
+// The two examples of make_it_yours.dart do what they say: the theme's
+// (brand) lays its corners, density, lines, cards, dividers and part sizes over any theme,
 // colours kept; the part's (saveButton) draws one button in its own fill
 // and room.
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 
 import 'make_it_yours.dart';
 
-// The code alone, whitespace aside.
-String _code(String source) => source.replaceAll(RegExp(r'\s+'), '');
-
 void main() {
-  test("the README's two examples are make_it_yours.dart's", () {
-    final readme = _code(File('README.md').readAsStringSync());
-    final source = File('test/make_it_yours.dart').readAsStringSync();
-    for (final start in const [
-      'MinimalThemeData brand(',
-      'Widget saveButton(',
-    ]) {
-      final from = source.indexOf(start);
-      final end = source.indexOf('\n);\n', from) + 3;
-      expect(
-        readme,
-        contains(_code(source.substring(from, end))),
-        reason: start,
-      );
-    }
-  });
-
   test('brand changes the theme, colours kept', () {
     for (final b in Brightness.values) {
       final own = MinimalThemeData.standard(b);

@@ -11,12 +11,12 @@ import '../theme/theme.dart';
 import 'chart_parts.dart';
 import 'common.dart';
 
-/// One series of a chart: a name and its points.
+/// A series of a chart, with a name and points.
 ///
 /// {@category Charts}
 typedef AntChartSeries = RawChartSeries;
 
-/// One point of a series: an `x` and a `y`, null where a value is missing.
+/// A point of a series, with `x` and `y`; `y` is null for a missing value.
 ///
 /// {@category Charts}
 typedef AntChartPoint = RawChartPoint;
@@ -26,17 +26,17 @@ typedef AntChartPoint = RawChartPoint;
 /// {@category Charts}
 typedef AntChartXAxis = RawChartXAxis;
 
-/// A point of a chart, by its series and its place in it.
+/// A point in a chart, as the index of its series and its own.
 ///
 /// {@category Charts}
 typedef AntChartPointRef = RawChartPointRef;
 
-/// How a chart writes its values: a prefix, a suffix, the decimals.
+/// How a chart writes its values, such as with a unit or with decimals.
 ///
 /// {@category Charts}
 typedef AntChartValueFormat = RawChartValueFormat;
 
-/// Which touches and clicks pick a point of a chart.
+/// Which gestures pick a point of a chart.
 ///
 /// {@category Charts}
 typedef AntChartInteraction = RawChartInteraction;
@@ -62,54 +62,56 @@ abstract class _SeriesChart extends StatelessWidget {
     this.style,
   });
 
-  /// The data, each series in order along x.
+  /// The series. Their points must be in the order of x.
   final List<AntChartSeries> series;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The names of the x values, where these are categories: a point's x is
-  /// then its category's place, from 0.
+  /// The categories below the chart. The x of a point is then the index of its
+  /// category.
   final List<String>? categories;
 
-  /// How high it is, without its legend.
+  /// The height without the legend; when null, 300, or as much as the rows of a
+  /// horizontal bar chart need.
   final double? height;
 
-  /// How values are written, on the axis, over a picked point and for a
-  /// screen reader.
+  /// How values are written; as plain numbers when null.
   final AntChartValueFormat? valueFormat;
 
-  /// The point that has the accent while none is picked: the one of today, the
-  /// one that is still running.
+  /// A point that stands out while none is picked, such as the one of today.
   final AntChartPointRef? highlighted;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a point. A pointer over it and the arrow
-  /// keys always do.
+  /// Which gestures pick a point. In a card that can be pressed, use
+  /// [AntChartInteraction.dragOnly].
   final AntChartInteraction interaction;
 
-  /// What stands in the plot while there are no values; null, the reader's
-  /// words for "no results".
+  /// The text when there are no values; "No results" in the app's language when
+  /// null.
   final String? emptyLabel;
 
-  /// Called with the picked point, or null when it is let go.
+  /// Called with the picked point, and with null when none is picked.
   final ValueChanged<AntChartPointRef?>? onActivePointChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null, its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AntThemeData.chartStyle]: the first series'
-  /// colour ([AntStyle.backgroundColor]) and the words round the plot.
+  /// Its style, over [AntThemeData.chartStyle].
+  ///
+  /// Uses only `backgroundColor`, the colour of the first series, `sideColor`,
+  /// the fill of the marked points of a line, and `foregroundColor` and
+  /// `textStyle` for the texts.
   final AntStyle? style;
 
   _Mark get _mark;
@@ -136,10 +138,7 @@ abstract class _SeriesChart extends StatelessWidget {
   }
 }
 
-/// Values over a run of time or categories, as lines.
-///
-/// Each line has a colour of its own. A dot stands on the point that is picked,
-/// or on [highlighted].
+/// A line chart, for values over time or for categories.
 ///
 /// ```dart
 /// AntLineChart(
@@ -162,7 +161,7 @@ abstract class _SeriesChart extends StatelessWidget {
 ///
 /// {@category Charts}
 class AntLineChart extends _SeriesChart {
-  /// A line for each of [series].
+  /// A line chart with [series].
   const AntLineChart({
     super.key,
     required super.series,
@@ -184,13 +183,13 @@ class AntLineChart extends _SeriesChart {
     super.style,
   });
 
-  /// What the x values are where there are no [categories].
+  /// What the x values are, without [categories].
   final AntChartXAxis xAxis;
 
-  /// Writes an x value; null, the reader's numbers or dates.
+  /// Writes a value of x; when null, a number or a date in the app's language.
   final String Function(double value)? formatX;
 
-  /// Whether the scale of the values begins at 0.
+  /// Whether the values start at 0.
   final bool yIncludesZero;
 
   @override
@@ -206,8 +205,7 @@ class AntLineChart extends _SeriesChart {
   bool get _fromZero => yIncludesZero;
 }
 
-/// Values over a run of time or categories, as fields of colour down
-/// to 0: how much there was, not only how it moved.
+/// A line chart with the area below each line filled, for amounts.
 ///
 /// ```dart
 /// AntAreaChart(
@@ -230,7 +228,7 @@ class AntLineChart extends _SeriesChart {
 ///
 /// {@category Charts}
 class AntAreaChart extends _SeriesChart {
-  /// An area for each of [series].
+  /// An area chart with [series].
   const AntAreaChart({
     super.key,
     required super.series,
@@ -251,10 +249,10 @@ class AntAreaChart extends _SeriesChart {
     super.style,
   });
 
-  /// What the x values are where there are no [categories].
+  /// What the x values are, without [categories].
   final AntChartXAxis xAxis;
 
-  /// Writes an x value; null, the reader's numbers or dates.
+  /// Writes a value of x; when null, a number or a date in the app's language.
   final String Function(double value)? formatX;
 
   @override
@@ -267,9 +265,7 @@ class AntAreaChart extends _SeriesChart {
   String Function(double value)? get _formatX => formatX;
 }
 
-/// Amounts of a few categories, as columns, or as rows when [horizontal].
-///
-/// Beside [highlighted] the others are faint.
+/// Amounts for a few categories as bars, vertical or [horizontal].
 ///
 /// ```dart
 /// AntBarChart(
@@ -293,7 +289,7 @@ class AntAreaChart extends _SeriesChart {
 ///
 /// {@category Charts}
 class AntBarChart extends _SeriesChart {
-  /// Columns of [series] over [categories].
+  /// A bar chart with [series].
   const AntBarChart({
     super.key,
     required super.series,
@@ -314,12 +310,11 @@ class AntBarChart extends _SeriesChart {
     super.style,
   });
 
-  /// Whether the categories run down and their amounts across: for long
-  /// names, or many of them.
+  /// Whether the bars are horizontal.
   final bool horizontal;
 
-  /// Whether each amount stands over its column, or after its row. They are left
-  /// out where one is wider than its column has room for.
+  /// Whether each value is written above its bar, or after a horizontal one. A
+  /// value without enough space is left out.
   final bool showValues;
 
   @override
@@ -329,9 +324,7 @@ class AntBarChart extends _SeriesChart {
   Axis get _direction => horizontal ? Axis.vertical : Axis.horizontal;
 }
 
-/// Points by two numbers: how one goes with the other.
-///
-/// Beside [highlighted] the others are faint.
+/// Points with two numbers each, to show how one depends on the other.
 ///
 /// ```dart
 /// AntScatterChart(
@@ -351,7 +344,7 @@ class AntBarChart extends _SeriesChart {
 ///
 /// {@category Charts}
 class AntScatterChart extends _SeriesChart {
-  /// The points of [series].
+  /// A chart with the points of [series].
   const AntScatterChart({
     super.key,
     required super.series,
@@ -371,10 +364,10 @@ class AntScatterChart extends _SeriesChart {
     super.style,
   });
 
-  /// Writes an x value; null, the reader's numbers.
+  /// Writes a value of x; when null, a number in the app's language.
   final String Function(double value)? formatX;
 
-  /// Whether the scale of the values begins at 0.
+  /// Whether the values start at 0.
   final bool yIncludesZero;
 
   @override

@@ -1,7 +1,5 @@
-/// Gloss's collections: the data table, the scroll area, the split view,
-/// the carousel, the reorderable list, the swipe row, pull to refresh and
-/// the tree, each on the headless behaviour, drawn in porcelain, wells and
-/// gel.
+/// The data table, scroll area, split view, carousel, reorderable list, swipe
+/// actions, pull to refresh and the tree.
 library;
 
 import 'parts/part_style.dart';
@@ -30,7 +28,7 @@ import 'parts/corners.dart';
 
 /// A column of a [GlossDataTable].
 class GlossDataColumn<R> extends RawDataColumn<R> {
-  /// A column [id] headed [label].
+  /// A column [id] with the heading [label].
   const GlossDataColumn({
     required super.id,
     required super.label,
@@ -44,8 +42,8 @@ class GlossDataColumn<R> extends RawDataColumn<R> {
   final int flex;
 }
 
-/// The rows, sorting, filtering, paging and selection of a
-/// [GlossDataTable]: make it in a State, dispose it there.
+/// The rows of a [GlossDataTable] and how they are sorted, filtered, paged and
+/// selected. Create it in a State and dispose it there.
 class GlossTableController<R> extends RawDataTableController<R> {
   /// A controller over [rows] in [columns].
   GlossTableController({
@@ -57,8 +55,7 @@ class GlossTableController<R> extends RawDataTableController<R> {
   });
 }
 
-/// A small socket a row's selection shows in: jade gel and a tick when on,
-/// a bar when some are.
+/// The checkbox of a row, mixed when some rows are selected.
 Widget _tick(
   GlossColors c, {
   required double corner,
@@ -91,17 +88,14 @@ Widget _tick(
   ),
 );
 
-/// A data table: rows that sort by their headings, select, filter and
-/// page, on a porcelain card. The headings are letterpressed; a chosen row
-/// is glazed pale jade; the pages are a [GlossPagination] under it. With
-/// [detailBuilder] a row has something inside: a chevron at its start, or the
-/// right and left arrow keys, open it below the row.
+/// A table whose rows can be sorted, selected, filtered and paged. With
+/// [detailBuilder] a row opens to show more.
 ///
 /// ```dart
 /// GlossDataTable<({String name, int minutes})>(controller: controller, cell: (recipe, column) => column == 'name' ? recipe.name : '${recipe.minutes} min')
 /// ```
 class GlossDataTable<R> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A table over [controller].
@@ -117,35 +111,30 @@ class GlossDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// Its rows, columns and state.
+  /// The rows, columns and state.
   final GlossTableController<R> controller;
 
-  /// A cell's words.
+  /// A cell's text.
   final String Function(R row, String columnId)? cell;
 
-  /// Builds a custom cell, over its text formatter.
+  /// Builds a cell of your own, in place of its text.
   final Widget Function(BuildContext, R, String)? cellBuilder;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// What a row shows when it is opened, with the arrow at its start or the
+  /// left and right arrow keys; null for a row that doesn't open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Whether rows can be chosen.
+  /// Whether rows can be selected.
   final bool selectable;
 
-  /// A row opened (Enter, a double press).
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// What it says with no rows; null: the platform's words.
+  /// The text for a table without rows; ui_core's when null.
   final String? emptyText;
 
-  /// Its own style, over [GlossThemeData.dataTableStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.dataTableStyle].
   final GlossStyle? style;
 
   static const double _box = 48;
@@ -548,18 +537,17 @@ class GlossDataTable<R> extends StatelessWidget {
   }
 }
 
-/// A scroll area: [child] scrolling with a pearl bead for its thumb in a
-/// groove along its edge, shown while it scrolls or the pointer is near.
-/// The keys scroll it once it has the focus.
+/// A scroll view with Gloss's scroll bar, shown while it scrolls or the pointer
+/// is near.
 ///
 /// ```dart
 /// GlossScrollArea(controller: scroll, child: Column(children: rows))
 /// ```
 class GlossScrollArea extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A scroll area over [child], scrolled by [controller].
+  /// Scrolls [child] with [controller].
   const GlossScrollArea({
     super.key,
     required this.controller,
@@ -569,7 +557,7 @@ class GlossScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// The scroll position: the caller's, given to [child]'s scrollable too.
+  /// The scroll controller, which [child]'s scroll view uses too.
   final ScrollController controller;
 
   /// What scrolls.
@@ -578,15 +566,10 @@ class GlossScrollArea extends StatelessWidget {
   /// Which way it scrolls.
   final Axis axis;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its own style, over [GlossThemeData.scrollAreaStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.scrollAreaStyle].
   final GlossStyle? style;
 
   @override
@@ -661,18 +644,16 @@ class GlossScrollArea extends StatelessWidget {
   }
 }
 
-/// A split view: two panes with a groove between them and a pearl grip in
-/// the groove's middle; a drag on the groove, or the arrows once it has the
-/// focus, moves it.
+/// Two panes with a divider that can be dragged or moved with the arrow keys.
 ///
 /// ```dart
 /// GlossSplitView(first: RecipeList(), second: RecipeDetail())
 /// ```
 class GlossSplitView extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Two panes side by side (or one over the other).
+  /// Two panes, side by side or one above the other.
   const GlossSplitView({
     super.key,
     required this.first,
@@ -686,36 +667,31 @@ class GlossSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The first pane (the start, or the top).
+  /// The first pane: at the start, or on top.
   final Widget first;
 
   /// The second pane.
   final Widget second;
 
-  /// Side by side (horizontal) or stacked.
+  /// Horizontal for side by side, vertical for one above the other.
   final Axis axis;
 
-  /// The first pane's share to begin with.
+  /// The first pane's share at first.
   final double initialFraction;
 
-  /// The narrowest the first pane gets.
+  /// The least size of the first pane.
   final double minFirst;
 
-  /// The narrowest the second pane gets.
+  /// The least size of the second pane.
   final double minSecond;
 
-  /// The first pane's new share.
+  /// Called with the first pane's new share.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the grip; null: the platform's words.
+  /// The divider's name for a screen reader; ui_core's when null.
   final String? semanticLabel;
 
-  /// Its own style, over [GlossThemeData.splitViewStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.splitViewStyle].
   final GlossStyle? style;
 
   static const double _line = 2;
@@ -814,23 +790,17 @@ class GlossSplitView extends StatelessWidget {
   }
 }
 
-/// A carousel: slides in a sunken frame, a pearl bead each side to turn
-/// them and page dots between. A swipe turns them too; the arrows do once
-/// the frame has the focus.
+/// Slides turned by swiping, with the buttons at the sides or with the arrow
+/// keys.
 ///
 /// ```dart
 /// GlossCarousel(itemCount: 3, itemBuilder: (context, i) => photos[i])
 /// ```
 class GlossCarousel extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.carouselStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.carouselStyle].
   final GlossStyle? style;
 
   /// A carousel of [itemCount] slides.
@@ -851,19 +821,14 @@ class GlossCarousel extends StatelessWidget {
   /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The frame's width over its height.
+  /// The width divided by the height.
   final double aspectRatio;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Turns the carousel from outside, as a [PageController] does a [PageView].
+  /// Dispose it yourself.
   ///
   /// ```dart
   /// GlossCarousel(
@@ -967,27 +932,20 @@ class GlossCarousel extends StatelessWidget {
   }
 }
 
-/// A reorderable list: rows in a well, engraved lines between, each with
-/// a grip pressed into its start. A drag on the grip (or a long press)
-/// lifts the row out of the well as a porcelain plate to set down
-/// elsewhere; a screen reader moves rows with its actions.
+/// A list whose rows can be moved: by the handle at the start, a long press, or
+/// a screen reader's actions.
 ///
 /// ```dart
 /// GlossReorderableList<String>(items: steps, labelOf: (s) => s, onReorder: (from, to) {}, itemBuilder: (context, s) => Text(s))
 /// ```
 class GlossReorderableList<T extends Object> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.reorderableListStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.reorderableListStyle].
   final GlossStyle? style;
 
-  /// A list of [items] in their order.
+  /// A list of [items], in order.
   const GlossReorderableList({
     this.style,
     super.key,
@@ -1001,16 +959,16 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
   /// The items.
   final List<T> items;
 
-  /// Moves the item at `from` to `to` (after it is taken out).
+  /// Called to move the item at `from` to `to`, counted after it is taken out.
   final void Function(int from, int to) onReorder;
 
   /// A row's body.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// An item's words, for a screen reader's moves.
+  /// An item's text, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Whether it is as tall as its rows (inside another scroll).
+  /// Whether it is as tall as its rows, as inside another scroll view.
   final bool shrinkWrap;
 
   @override
@@ -1123,7 +1081,7 @@ class GlossReorderableList<T extends Object> extends StatelessWidget {
 /// One action behind a [GlossSwipeRow].
 @immutable
 class GlossSwipeAction {
-  /// An action [label]led that does [onPressed].
+  /// An action [label] that calls [onPressed].
   const GlossSwipeAction({
     required this.label,
     this.semanticLabel,
@@ -1135,51 +1093,41 @@ class GlossSwipeAction {
   /// Its text.
   final Widget label;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// What it does.
   final VoidCallback onPressed;
 
-  /// Its glyph: an [Icon] (sized and coloured by the action), an SVG, a
-  /// painted mark.
+  /// An icon; an [Icon] takes the action's size and colour.
   final Widget? icon;
 
-  /// Whether it destroys something: ruby gel.
+  /// Whether it destroys something, which makes it red.
   final bool isDestructiveAction;
 }
 
-/// A row with actions behind it: a swipe slides it aside to show them as
-/// gel keys (ruby for one that destroys, jade otherwise) seated in the strip
-/// it uncovers; a full swipe does the outermost.
+/// A row with actions that swiping it uncovers. A full swipe runs the
+/// outermost.
 ///
-/// The swipe is touch's shortcut. A mouse can drag the row too, but nothing
-/// on it shows that it slides, so give a pointer the same actions in the
-/// row's own menu: a trailing "…" [GlossMenu] (see the README's list).
-/// From the keys, with focus on the row, the arrow toward its start shows
-/// its end actions (the arrow toward its end, its start actions) and
-/// focuses the first; Tab moves between them and Escape closes the row. A
-/// screen reader offers them as the row's actions.
+/// Nothing shows that a row slides, so give the same actions a menu too: a
+/// [GlossMenu] at the row's end. With the keyboard, an arrow key uncovers the
+/// actions and Escape closes them; a screen reader offers them as the row's
+/// actions.
 ///
 /// ```dart
 /// GlossSwipeRow(endActions: [GlossSwipeAction(label: Text('Delete'), isDestructiveAction: true, onPressed: () {})], child: const GlossListTile(title: Text('Lemon risotto')))
 /// ```
 class GlossSwipeRow extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.swipeRowStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.swipeRowStyle].
   final GlossStyle? style;
 
-  /// A row over its actions.
+  /// A row with actions behind it.
   const GlossSwipeRow({
     this.style,
     super.key,
@@ -1339,26 +1287,20 @@ class _InsideTheWall extends CustomClipper<Rect> {
   bool shouldReclip(_InsideTheWall oldClipper) => false;
 }
 
-/// Pull to refresh: a pull down past the top lowers a pearl bead with an
-/// arrow that turns jade gel once letting go would refresh, then a spinner
-/// while [onRefresh] runs, then a tick.
+/// Refreshes a list when it is pulled down at its top, with a spinner until
+/// [onRefresh] completes.
 ///
 /// ```dart
 /// GlossPullToRefresh(onRefresh: sync, child: ListView(children: rows))
 /// ```
 class GlossPullToRefresh extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.pullToRefreshStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.pullToRefreshStyle].
   final GlossStyle? style;
 
-  /// Pull to refresh over [child] (a scrollable).
+  /// Pull to refresh for [child], a scroll view.
   const GlossPullToRefresh({
     this.style,
     super.key,
@@ -1427,10 +1369,10 @@ class GlossPullToRefresh extends StatelessWidget {
   }
 }
 
-/// The nodes and the open and chosen state of a [GlossTree]: make it in a
-/// State, dispose it there.
+/// The nodes of a [GlossTree] and which are open and selected. Create it in a
+/// State and dispose it there.
 class GlossTreeController<T extends Object> extends RawTreeController<T> {
-  /// A controller over [roots], [childrenOf] each.
+  /// A controller with [roots], whose children [childrenOf] gives.
   GlossTreeController({
     required super.roots,
     required super.childrenOf,
@@ -1438,15 +1380,14 @@ class GlossTreeController<T extends Object> extends RawTreeController<T> {
   });
 }
 
-/// A tree: nested rows with grooves down the levels, each branch opened by
-/// its chevron; the chosen row stands on a pale glazed plate with jade
-/// words. The arrows walk it, Right opens and Left closes.
+/// Rows inside rows, which open and close. The arrow keys move through them:
+/// right opens, left closes.
 ///
 /// ```dart
 /// GlossTree<String>(controller: controller, labelOf: (folder) => folder)
 /// ```
 class GlossTree<T extends Object> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A tree over [controller].
@@ -1464,28 +1405,22 @@ class GlossTree<T extends Object> extends StatelessWidget {
   /// Its nodes and state.
   final GlossTreeController<T> controller;
 
-  /// A node's words.
+  /// A node's text.
   final String Function(T node) labelOf;
 
-  /// A custom label for this node.
+  /// A label of your own for a node.
   final Widget Function(BuildContext, T)? itemBuilder;
 
-  /// A node's glyph: an [Icon] (sized and coloured by the row), an SVG, a
-  /// painted mark.
+  /// A node's icon; an [Icon] takes the row's size and colour.
   final Widget? Function(T node)? iconOf;
 
-  /// A node opened (Enter, a press).
+  /// Called when a node is opened with Enter or a press.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its own style, over [GlossThemeData.treeStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.treeStyle].
   final GlossStyle? style;
 
   @override

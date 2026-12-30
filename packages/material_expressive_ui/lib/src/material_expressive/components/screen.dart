@@ -4,6 +4,7 @@ library;
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -216,6 +217,16 @@ class _ExpressiveScreenState extends State<ExpressiveScaffold>
 
   bool _onScroll(ScrollNotification n, {required double? range}) {
     if (n.depth != 0 || n.metrics.axis != Axis.vertical) return false;
+    // A fling ends while the page is laid out when its content gets short in the
+    // middle of it: no build may be asked for then, so it is heard after the
+    // frame.
+    final scheduler = SchedulerBinding.instance;
+    if (scheduler.schedulerPhase == SchedulerPhase.persistentCallbacks) {
+      scheduler.addPostFrameCallback((_) {
+        if (mounted) _onScroll(n, range: range);
+      });
+      return false;
+    }
     if (n is ScrollStartNotification && n.dragDetails != null) {
       _snap.stop();
       _settling = false;

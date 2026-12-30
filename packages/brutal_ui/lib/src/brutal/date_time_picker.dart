@@ -1,5 +1,4 @@
-/// Brutal's date-time picker: [BrutalDateTimePicker], a day and a time typed
-/// in one field, or picked on one panel and committed once.
+/// [BrutalDateTimePicker], a day and a time in one field.
 library;
 
 import 'dart:math' as math;
@@ -18,24 +17,13 @@ import 'shared/state_rule.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// A day and a time as one value, such as when a call starts: typed into one
-/// ruled field (the day's figures, then the time's), or picked on the panel
-/// the calendar cell at the field's end opens: the month above an Enter time
-/// field, Cancel and OK under them. It is the date picker's field and panel
-/// with figures to type, committed once as MUI X's and Ant Design's are.
+/// A day and a time in one field, such as the start of a call. The user types
+/// them, or opens a calendar with a time field below it.
 ///
-/// The panel holds a draft: a day picked and a time typed change only the
-/// draft, OK (or Enter in the time) sends it to [onChanged] once, Cancel or
-/// Escape drops it. The field sends a value once both its day and its time
-/// are complete, and null when a figure is cleared. The day is kept between
-/// [firstDate] and [lastDate]; one typed outside them puts the field in
-/// error.
-///
-/// Tab goes through the day's figures and the time's, then to the calendar
-/// cell; the figure being typed turns over, ink for paper. A screen reader
-/// hears the field's label and its value, the panel as a dialog and each day
-/// by its date. Right to left the figures and the month's days run from the
-/// right; where the field is too narrow the time moves under the day.
+/// In the calendar, OK or Enter calls [onChanged] once, and Cancel or Escape
+/// changes nothing. In the field, [onChanged] is called when the day and the
+/// time are both complete, and with null when one of them isn't any more. A day
+/// before [firstDate] or after [lastDate] is an error.
 ///
 /// ```dart
 /// BrutalDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
@@ -43,7 +31,7 @@ import 'theme.dart';
 ///
 /// {@category Inputs}
 class BrutalDateTimePicker extends StatelessWidget {
-  /// A date-time field at [value].
+  /// A field with the day and time [value].
   const BrutalDateTimePicker({
     super.key,
     required this.value,
@@ -61,46 +49,45 @@ class BrutalDateTimePicker extends StatelessWidget {
     this.alwaysUse24HourFormat,
   });
 
-  /// The day and time; null while there is none.
+  /// The day and time; null for none.
   final DateTime? value;
 
-  /// A day and a time committed or typed, or null when a figure is cleared;
-  /// null turns the field off.
+  /// Called with the new day and time, or with null when one of them is no
+  /// longer complete; null disables the field.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above the field.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A label of your own, instead of [labelText].
   final Widget? label;
 
-  /// Help under it.
+  /// The help text below the field.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A help text of your own, instead of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text below the field.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// An error of your own, instead of [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// The time the panel offers while [value] is null; null leaves it empty,
-  /// so OK waits for one to be typed.
+  /// The time that the calendar starts with while [value] is null; null leaves
+  /// it empty, so that the user has to type one.
   final BrutalTime? initialTime;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether times have 24 hours; null follows the device.
   final bool? alwaysUse24HourFormat;
 
   @override
@@ -293,7 +280,6 @@ Widget _field(
               child: Padding(
                 padding: const EdgeInsetsDirectional.symmetric(
                   horizontal: BrutalSpacing.small,
-                  vertical: BrutalSpacing.tight,
                 ),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
@@ -429,9 +415,14 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
   final c = theme.colors;
   final on = segment.states.contains(WidgetState.focused);
   final enabled = !segment.states.contains(WidgetState.disabled);
-  final touch = RawTapTargets.of(context).touch;
   return ConstrainedBox(
-    constraints: BoxConstraints(minHeight: touch.height),
+    constraints: BoxConstraints(
+      // A finger's floor, as far as the field lets.
+      minHeight: math.min(
+        RawTapTargets.of(context).sizeOn().height,
+        theme.controlHeight - 2 * theme.borderWidth,
+      ),
+    ),
     child: Center(
       widthFactor: 1,
       heightFactor: 1,

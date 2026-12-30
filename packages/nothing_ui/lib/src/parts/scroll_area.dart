@@ -8,10 +8,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A place that scrolls, with a thin grey bar on its end that can be dragged.
-///
-/// The keyboard reaches it: the arrows, Page Up and Page Down, Home and End
-/// scroll it.
+/// A scroll view with a thin scroll bar that can be dragged, and that can be
+/// scrolled with a keyboard.
 ///
 /// ```dart
 /// NothingScrollArea(
@@ -22,7 +20,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class NothingScrollArea extends StatelessWidget {
-  /// A bar beside [child], a scroll view on [controller].
+  /// A scroll bar for [child], which scrolls with [controller].
   const NothingScrollArea({
     super.key,
     required this.controller,
@@ -34,26 +32,26 @@ class NothingScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// What [child] scrolls on; give it the same one.
+  /// The scroll controller of [child].
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// Whether it scrolls down or sideways.
   final Axis axis;
 
-  /// Whether the bar shows at rest too.
+  /// Whether the scroll bar is always visible.
   final bool alwaysShown;
 
-  /// Whether the keyboard reaches the area itself.
+  /// Whether the area can have the keyboard focus.
   final bool focusable;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.scrollAreaStyle]: the bar's grey, and the
-  /// corner of the line round the area while the keyboard is on it.
+  /// Its style, over [NothingThemeData.scrollAreaStyle]: the colour of the bar,
+  /// and the corners of the line around the area while it has the focus.
   final NothingStyle? style;
 
   @override
@@ -126,10 +124,10 @@ class NothingScrollArea extends StatelessWidget {
   }
 }
 
-/// The line round a place the keyboard is on that has no face of its own: a
-/// scroll area, a carousel, a chart. Not exported.
+/// The line of the keyboard focus around something without a surface, such as a
+/// scroll area or a chart.
 class NothingFocusFrame extends StatelessWidget {
-  /// [child] with a line round it while [part] has the focus.
+  /// The [child] with a line around it while [part] has the focus.
   const NothingFocusFrame({
     super.key,
     required this.part,
@@ -137,13 +135,13 @@ class NothingFocusFrame extends StatelessWidget {
     required this.child,
   });
 
-  /// The part, with its states.
+  /// The component, with its states.
   final NothingPart part;
 
-  /// The corner of the line, where the part's look sets none.
+  /// The radius of the line's corners, if the style has none.
   final double radius;
 
-  /// What it stands round.
+  /// What the line is around.
   final Widget child;
 
   @override

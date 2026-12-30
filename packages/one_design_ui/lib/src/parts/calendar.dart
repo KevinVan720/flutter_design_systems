@@ -113,7 +113,7 @@ class OneCalendar extends StatefulWidget {
   /// calendar off.
   final ValueChanged<OneDateRange>? onRangeChanged;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.

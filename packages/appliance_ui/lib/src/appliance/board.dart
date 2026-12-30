@@ -1,4 +1,4 @@
-/// A board: columns of the app's own cards, moved from one to another.
+/// [ApplianceBoard], with columns of cards that can be moved.
 library;
 
 import 'dart:math' as math;
@@ -15,26 +15,19 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. Each column is a bay of drawers under
-/// its name and count, each card a drawer front with a pull; the bay a card would go
-/// in lights its lamp.
+/// A board: columns with cards that can be moved within a column and to another, as for the steps of a task. It needs a
+/// height, as from an [Expanded].
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
+/// Your app keeps the lists: [onMove] tells where a card was put, and the board shows what [columns] say then.
 ///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// A mouse drags a card at once, a finger after a long press. The arrow keys move between the cards, Space picks one up
+/// and puts it down, and Escape puts it back.
 ///
 /// ```dart
 /// SizedBox(height: 400, child: ApplianceBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
 /// ```
 class ApplianceBoard<T extends Object> extends StatelessWidget {
-  /// A board of [columns].
+  /// A board with [columns].
   const ApplianceBoard({
     super.key,
     required this.columns,
@@ -51,45 +44,43 @@ class ApplianceBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, in order.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is on a card.
+  /// Builds the content of a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called when a card was moved; null doesn't let the user move them.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can be put in a place; null allows all.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// A key for each card, unique on the board; null uses the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed, also with Enter; null does nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column when they don't all fit. When they do, they share the width of the board.
   final double columnWidth;
 
   /// The space round the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// The controller for scrolling sideways. You create it and dispose it.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This part's style, over [ApplianceThemeData.boardStyle]: `fill`, `foreground`, `edge`,
-  /// `side`, `shape`, `borderRadius`, `corners`, `padding` and `textStyle`, for the
-  /// drawer fronts.
+  /// The style of the cards, over [ApplianceThemeData.boardStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `padding`
+  /// and `textStyle`.
   final ApplianceStyle? style;
 
   @override

@@ -20,21 +20,21 @@ A range slider sets a lowest and a highest value on one track.
 - `int? divisions`: How many steps it has; any value when null.
 - `double minGap = 0`: The least there is between the two.
 - `List<AntSliderMark> marks = const []`: Words under some of its values, each with a dot on the line.
-- `bool showTicks = false`: Whether each of the `divisions` has a dot on the line.
+- `bool showTicks = false`: Whether there is a dot on the line for each of the `divisions`.
 - `String Function(double)? tooltip`: What a handle's bubble says for a value; the number when null.
-- `bool showTooltip = true`: Whether a handle under a pointer has a bubble.
+- `bool showTooltip = true`: Whether the value is shown above a handle under the pointer or while it is dragged; never on a phone.
 - `String? startLabel`: What a screen reader calls the first handle.
 - `String? endLabel`: What a screen reader calls the second one.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader says for a value; the bubble's words when null.
-- `ValueChanged<AntRangeValues>? onChangeStart`: Called as a drag begins.
-- `ValueChanged<AntRangeValues>? onChangeEnd`: Called as a drag ends.
+- `ValueChanged<AntRangeValues>? onChangeStart`: Called when a drag begins.
+- `ValueChanged<AntRangeValues>? onChangeEnd`: Called when a drag ends.
 
 ## Its pieces
 
 `AntSliderMark(value, label)`
 
-- `double value`: Where it stands.
-- `String label`: Its words.
+- `double value`: The value.
+- `String label`: The label.
 
 ## Choose a price range
 

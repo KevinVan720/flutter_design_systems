@@ -1,6 +1,4 @@
-/// The contribution grid (weeks by seven days, three intensities, today
-/// outlined), the general heatmap, the gauge and the scatter chart: a
-/// monochrome instrument's data views.
+/// A grid of days, a heatmap, a gauge and a scatter chart.
 library;
 
 import 'dart:math' as math;
@@ -29,28 +27,16 @@ export 'package:ui_core/ui_core.dart'
 
 part 'value_pickers.dart';
 
-/// A habit's or a contributor's record as a grid of small squares — one
-/// column per week, seven days down (Monday first), oldest week at the
-/// start: at the left, or at the right in a right-to-left language, so
-/// time runs the way the page's charts run. Each day is a level: 0 nothing
-/// (the hairline colour, in dark mode the stronger hairline's), 1 some (the
-/// success colour at half strength), 2 full (success); days past the end of
-/// [levels] are the future and stay blank. [today] is outlined in the text colour.
+/// A record of days as small squares, a column for each week, Monday first.
+/// Each day is empty, half or full. For other values use [MinimalHeatmap.grid].
 ///
-/// Squares are 11 px on 3 px gaps, and shrink to fit when the weeks would
-/// run past the width, however many there are: the grid never paints past
-/// its box. Past about a year at phone width the squares fall under 4 px
-/// and stop reading as days, so show a year at most. Today's mark is one
-/// colour border just inside its square's edge, the day's own level still showing
-/// in the middle, so it reads the same on a kept day and an empty one and
-/// the square stays its neighbours' size, inside the grid. [legend] adds
-/// the `Less ▢▢▢ More` key under it.
+/// It gets smaller to fit; on a phone, more than a year is too small to see.
 ///
 /// ```dart
 /// MinimalHeatmap(levels: last84, today: 81)
 /// ```
 class MinimalHeatmap extends StatelessWidget {
-  /// A grid of day squares, each shaded by its value.
+  /// A square for each day in [levels].
   const MinimalHeatmap({
     super.key,
     required this.levels,
@@ -75,19 +61,8 @@ class MinimalHeatmap extends StatelessWidget {
        autofocus = false,
        interaction = RawChartInteraction.tapAndDrag;
 
-  /// A general heatmap: [values] a list per row, each cell a square in four
-  /// steps from the muted grey to the foreground (below zero on a scale
-  /// that crosses it, the same steps as outlines), [rowLabels] at the rows'
-  /// start, [columnLabels] under the grid (as many as fit) and the scale's
-  /// key under them ([legend]). It is ui_core's [RawHeatmap]: a mouse shows
-  /// the cell under it in a card, a tap holds one, a finger scrubs a row;
-  /// one Tab stop, the arrows move a cell at a time (passing over cells
-  /// with no value), Home and End go to a row's ends and, with Control or
-  /// Command, the grid's, Escape lets go; Minimal's focus ring goes round
-  /// the grid. A screen reader hears [semanticLabel] and a sentence about
-  /// the data ([semanticSummary]), or the picked cell ("Mon, 9 AM: 4"), and
-  /// "Show data table" when [onShowTable] is given. [highlight] rings the
-  /// app's own cell (now) as the picked one is ringed.
+  /// A heatmap of [values], a list for each row. The darker a cell, the higher
+  /// its value; pressing one or moving the mouse over it shows the value.
   ///
   /// ```dart
   /// MinimalHeatmap.grid(
@@ -124,104 +99,89 @@ class MinimalHeatmap extends StatelessWidget {
        weeks = null,
        today = null;
 
-  /// One level (0, 1 or 2) per day, oldest first, column by column; empty
-  /// for [MinimalHeatmap.grid].
+  /// The days, oldest first: 0 for nothing, 1 for some, 2 for all.
   final List<int> levels;
 
-  /// A general heatmap's values, a list per row ([MinimalHeatmap.grid]);
-  /// null, the contribution grid of [levels].
+  /// The values of [MinimalHeatmap.grid], a list for each row; null for an
+  /// empty cell.
   final List<List<double?>>? values;
 
-  /// A general heatmap's row names, at each row's start.
+  /// The names of the rows.
   final List<String>? rowLabels;
 
-  /// A general heatmap's column names, under the grid (as many as fit).
+  /// The names of the columns. When there is no room for all, some are left
+  /// out.
   final List<String>? columnLabels;
 
-  /// A general heatmap's least value; null, the least value given.
+  /// The value of the lightest cell; null uses the lowest value.
   final double? min;
 
-  /// A general heatmap's greatest value; null, the greatest value given.
+  /// The value of the darkest cell; null uses the highest value.
   final double? max;
 
-  /// How a general heatmap writes a value, with its unit, in the readout,
-  /// the key and what a screen reader hears; null, the reader's numbers.
+  /// How a value is written, such as with a unit; null writes only the number.
   final RawChartValueFormat? valueFormat;
 
-  /// Writes a general heatmap's value in place of [valueFormat].
+  /// The text of a value, in place of [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// A general heatmap's own cell to ring (now), as the picked cell is.
+  /// A cell with a ring around it, such as today's.
   final RawHeatmapCell? highlight;
 
-  /// What a screen reader hears of a general heatmap's data; null, a
-  /// sentence built from it.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// The words a general heatmap with no values shows; null, "No data".
+  /// Shown when there are no values; "No data" when null.
   final String? emptyLabel;
 
-  /// Called when the picked cell changes; null when none is picked.
+  /// Called with the cell that is picked, or with null when none is.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Offered to a screen reader as "Show data table".
+  /// Called when somebody asks a screen reader for the values as a table; null
+  /// doesn't offer it.
   final VoidCallback? onShowTable;
 
-  /// The grid's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the grid takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click on a general heatmap does: picks a cell (the
-  /// default), or goes on to a card holding the grid
-  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
-  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  /// Which touches pick a cell. The others go to what is around it, such as a
+  /// card that can be pressed.
   final RawChartInteraction interaction;
 
-  /// How many week columns to draw; null takes as many as [levels] fills.
+  /// How many weeks it shows; null uses as many as [levels] needs.
   final int? weeks;
 
-  /// The index into [levels] of today.
+  /// The index of today in [levels], which gets a border.
   final int? today;
 
-  /// Show the key under the grid: the three steps (`Less ▢▢▢ More`), or
-  /// a general heatmap's scale, least to greatest.
+  /// Whether the colours are explained below it.
   final bool legend;
 
-  /// What a screen reader calls it (a general heatmap's is required); null
-  /// composes `71 of 81 days kept`
-  /// ([MinimalLocalizations.daysKeptOf], in the app's language and plurals)
-  /// over the days recorded (the future is not counted). Pass one built
-  /// from the same figures when a header above prints the record.
+  /// The name for a screen reader; when null, how many days have something,
+  /// such as "71 of 81 days kept". [MinimalHeatmap.grid] needs one.
   final String? semanticLabel;
 
-  /// The grid's style, over `components.heatmap`: `fill` the kept days'
-  /// colour (a full day in it, a partial day at the middle strength; the
-  /// success tone unless given), `edge` the empty days' grey, `side`
-  /// today's border colour, `minimumSize`, `maximumSize` and `fixedSize` a
-  /// square's full size, and `foreground` and `textStyle` the key's words.
-  /// The grid is painted marks on nothing: `shape`, `borderRadius`,
-  /// `corners` (the squares keep the look's corner), `padding`,
-  /// `iconColor`, `iconSize`, `shadows` and `depth` do not apply.
+  /// Its style, over [MinimalComponentThemes.heatmap]: `backgroundColor` is a
+  /// full day, `sideColor` an empty one, `side` the border of today, the size
+  /// that of a square. [MinimalHeatmap.grid] uses none.
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
 
-  /// A square's side at full size, and the gap between two.
+  /// The size of a square, when all fit.
   static const double cell = 11;
 
-  /// The gap between two squares at full size.
+  /// The gap between two squares, when all fit.
   static const double gap = 3;
 
-  /// Today's colour border at full size, inside its square's edge; it thins with
-  /// the squares, so the day's level always shows in the middle.
+  /// The width of today's border.
   static const double ringStroke = 1.5;
 
-  /// The fill of [level] in [t]. An empty day is the hairline's grey; in
-  /// dark mode the stronger hairline's, since a small square of the hairline
-  /// all but sinks into the dark background. The middle step is the success
-  /// tone at 45% in light mode and 60% in dark mode, so it stands about as far from
-  /// the empty grey as from the full tone in both (at 45% in dark mode it sat
-  /// next to the raised empty grey).
+  /// The colour of a day with the [level] 0, 1 or 2.
   static Color levelColor(MinimalThemeData t, int level) => switch (level) {
     <= 0 => t.isLightAppearance ? t.border : t.borderStrong,
     1 => t.success.withValues(alpha: t.isLightAppearance ? 0.45 : 0.6),
@@ -592,18 +552,10 @@ class _HeatmapPainter extends CustomPainter {
       !listEquals(old.colors, colors);
 }
 
-/// A reading on an arc, as Minimal draws an instrument: a hairline arc for the
-/// scale, the reading a thin arc of ink over it from the scale's start, hairline
-/// ticks outside it and the figure in the middle. Ink, not colour: the
-/// arc and the figure take the warning or the destructive tone only in the
-/// zone [low], [high] and [optimum] call worse.
+/// A gauge that shows a value on a scale, such as a speed.
 ///
-/// The gauge is ui_core's [RawGauge]: a screen reader hears one node, its
-/// [semanticLabel] (else [label]) and the reading as [valueFormat] writes it
-/// ("72 km/h"), else a whole percentage of the scale. [low], [high] and
-/// [optimum] split the scale into zones as an HTML meter's do, and the
-/// reading takes its zone's colour. The arc runs from the reading start, the
-/// other way round right to left.
+/// With [low], [high] and [optimum] it turns amber or red where the value isn't
+/// good, as the HTML `meter` does.
 ///
 /// ```dart
 /// MinimalGauge(
@@ -615,7 +567,7 @@ class _HeatmapPainter extends CustomPainter {
 /// )
 /// ```
 class MinimalGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge from [min] to [max], at [value].
   const MinimalGauge({
     super.key,
     required this.value,
@@ -632,44 +584,42 @@ class MinimalGauge extends StatelessWidget {
     this.semanticValue,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value; outside the scale it shows the nearest end.
   final double value;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// Where the low part of the scale ends; null, at [min].
+  /// Where the low part of the scale ends; null for none.
   final double? low;
 
-  /// Where the high part of the scale starts; null, at [max].
+  /// Where the high part of the scale starts; null for none.
   final double? high;
 
-  /// The best reading, which says which part of the scale is good; null,
-  /// the middle of the scale.
+  /// The best value: the part of the scale it is in is the good one. Null is
+  /// the middle.
   final double? optimum;
 
-  /// What it measures, under the reading; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label below the value, also the name for a screen reader.
   final String? label;
 
-  /// How the reading and the scale's ends are written, with their unit;
-  /// null, a whole percentage of the scale.
+  /// How the value and the two ends are written, such as with a unit; null
+  /// writes a percentage.
   final RawChartValueFormat? valueFormat;
 
-  /// About how many ticks the scale has.
+  /// About how many marks stand around it.
   final int tickCount;
 
-  /// The gauge's width and height.
+  /// Its width and height.
   final double size;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears as the reading; null, the reading as
-  /// [valueFormat] writes it.
+  /// What a screen reader reads as the value; null uses the text that is shown.
   final String? semanticValue;
 
   @override
@@ -865,7 +815,7 @@ class _MinimalGaugePainter extends CustomPainter {
   final _MinimalDataInk ink;
   final TextScaler scaler;
 
-  /// The scale's least and greatest values, written.
+  /// The text of the lowest and the highest value.
   final (String, String) ends;
 
   @override
@@ -924,17 +874,7 @@ class _MinimalGaugePainter extends CustomPainter {
       old.ends != ends;
 }
 
-/// (The general grid behind [MinimalHeatmap.grid].)
-///
-/// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
-/// a tap holds one, a finger scrubs along a row; it is one Tab stop, the
-/// arrows move a cell at a time (passing over cells with no value), Home
-/// and End go to a row's ends and, with Control or Command, the grid's,
-/// Escape lets go. A screen reader hears [semanticLabel] and a sentence
-/// about the data, or the picked cell ("Mon, 9 AM: 4"), and "Show data
-/// table" when [onShowTable] is given. Colour is never the only channel:
-/// the readout and the table say every value. Its cells are square, filling
-/// the width.
+/// The heatmap of [MinimalHeatmap.grid].
 ///
 /// ```dart
 /// MinimalHeatmap.grid(
@@ -968,61 +908,55 @@ class _MinimalHeatGrid extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The values, a list per row; null, a cell with no value (drawn empty).
+  /// The values, a list for each row; null for an empty cell.
   final List<List<double?>> values;
 
-  /// Each row's name, at the row's start.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name, under the grid (as many as fit).
+  /// The names of the columns.
   final List<String> columnLabels;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The scale's least value; null, the least value given.
+  /// The value of the lightest cell; null uses the lowest value.
   final double? min;
 
-  /// The scale's greatest value; null, the greatest value given.
+  /// The value of the darkest cell; null uses the highest value.
   final double? max;
 
-  /// How a value is written, with its unit, in the readout, the legend and
-  /// what a screen reader hears; null, the reader's numbers.
+  /// How a value is written; null writes only the number.
   final RawChartValueFormat? valueFormat;
 
-  /// Writes a value in place of [valueFormat].
+  /// The text of a value, in place of [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// The app's own cell to mark (today, the current hour), drawn as the
-  /// picked cell is.
+  /// A cell with a ring around it.
   final RawHeatmapCell? highlight;
 
-  /// Show the scale's key, least to greatest, under the grid.
+  /// Whether the colours are explained below it.
   final bool legend;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// The words a heatmap with no values shows; null, the look's own.
+  /// Shown when there are no values.
   final String? emptyLabel;
 
-  /// Called when the picked cell changes; null when none is picked.
+  /// Called with the cell that is picked, or with null when none is.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Offered to a screen reader as "Show data table": show the values as a
-  /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
+  /// Called when somebody asks a screen reader for the values as a table.
   final VoidCallback? onShowTable;
 
-  /// The grid's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the grid takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a cell (the default), or goes on to
-  /// a card holding the grid ([RawChartInteraction.dragOnly],
-  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
-  /// screen reader pick in every mode.
+  /// Which touches pick a cell.
   final RawChartInteraction interaction;
 
   @override
@@ -1299,14 +1233,14 @@ class _MinimalHeatmapPainter extends CustomPainter {
       !listEquals(old.columnLabels, columnLabels);
 }
 
-/// The scale's key: five cells from the least value to the greatest.
+/// Paints the scale: five cells from the lowest value to the highest.
 class _MinimalRampPainter extends CustomPainter {
   _MinimalRampPainter(this.ink, {required this.signed, required this.rtl});
 
   final _MinimalDataInk ink;
   final bool signed;
 
-  /// Whether the least value stands at the right, as the reader reads.
+  /// Whether the lowest value is at the right.
   final bool rtl;
 
   @override
@@ -1328,22 +1262,10 @@ class _MinimalRampPainter extends CustomPainter {
       old.ink != ink || old.signed != signed || old.rtl != rtl;
 }
 
-/// Points against two scales, as Minimal draws a chart: 4 px dots in the
-/// tertiary ink on hairline rules, the read one larger in the foreground
-/// with hairline guides to its scales and a card with its values. A second
-/// series takes the next mark (a square, a triangle, a diamond), not a
-/// colour.
+/// A scatter chart: a dot for each pair of values. A second series gets another
+/// shape, not another colour.
 ///
-/// The chart is ui_core's [RawChart] picking the nearest point: a mouse
-/// shows the point nearest it, a tap holds one, a finger scrubs; it is one
-/// Tab stop, Left and Right step through a series' points in x order, Up and
-/// Down go to the next or previous series at the point nearest along x.
-/// A screen reader hears [semanticLabel] and a sentence about the data, or
-/// the picked point ("2.6, Cats: 4.4"), and "Show data table" when
-/// [onShowTable] is given. Each series has its own mark as well as its own
-/// ink, so colour is never the only channel. Points are taken in x order
-/// (the chart sorts them), and [RawChartPointRef.index] counts them in that
-/// order.
+/// Pressing a dot or moving the mouse near it shows its values.
 ///
 /// ```dart
 /// MinimalScatterChart(
@@ -1357,7 +1279,7 @@ class _MinimalRampPainter extends CustomPainter {
 /// )
 /// ```
 class MinimalScatterChart extends StatelessWidget {
-  /// A scatter chart of [series].
+  /// A chart of [series].
   const MinimalScatterChart({
     super.key,
     required this.series,
@@ -1375,48 +1297,48 @@ class MinimalScatterChart extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The points, a series each.
+  /// The series, each with its points in any order. In [RawChartPointRef.index]
+  /// they are sorted by `x`.
   final List<RawChartSeries> series;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The plot's height with its labels (the key, for more than one series,
-  /// goes under it).
+  /// The height with the labels, but without the legend that more than one
+  /// series gets.
   final double height;
 
-  /// Writes an x value on the axis, in the readout and to a screen reader;
-  /// null, the reader's numbers.
+  /// The text of an `x` value; null writes only the number.
   final RawChartFormat? formatX;
 
-  /// Writes a y value in place of [valueFormat].
+  /// The text of a `y` value, in place of [valueFormat].
   final RawChartFormat? formatY;
 
-  /// How y values are written, with their unit; null, the reader's numbers.
+  /// How `y` values are written, such as with a unit; null writes only the
+  /// number.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// The words a chart with no points shows; null, the look's own.
+  /// Shown when there are no points; "No data" when null.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null when none is picked.
+  /// Called with the point that is picked, or with null when none is.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Offered to a screen reader as "Show data table".
+  /// Called when somebody asks a screen reader for the values as a table; null
+  /// doesn't offer it.
   final VoidCallback? onShowTable;
 
-  /// The chart's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the chart takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a point and a drag scrubs (the
-  /// default), or goes on to a card holding the chart
-  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
-  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  /// Which touches pick a point. The others go to what is around it, such as a
+  /// card that can be pressed.
   final RawChartInteraction interaction;
 
   @override
@@ -1674,7 +1596,7 @@ class _MinimalScatterPainter extends CustomPainter {
       old.many != many;
 }
 
-/// A series' mark in the key.
+/// Paints the mark of a series in the legend.
 class _MinimalKeyPainter extends CustomPainter {
   _MinimalKeyPainter(this.ink, this.series);
 
@@ -1690,8 +1612,7 @@ class _MinimalKeyPainter extends CustomPainter {
       old.ink != ink || old.series != series;
 }
 
-/// Lays a readout over [anchor]: above it by [lift], below it when there is
-/// no room above, and inside the box.
+/// Puts [child] above [anchor], or below it when there is no room.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.anchor,
@@ -1703,8 +1624,7 @@ class _Readout extends StatelessWidget {
   final Offset anchor;
   final double lift;
 
-  /// How far the mark reaches below [anchor]: a readout with no room above
-  /// stands that far lower, clear of it.
+  /// How far the mark reaches below [anchor].
   final double extent;
   final Widget child;
 
@@ -1752,8 +1672,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.lift != lift || old.extent != extent;
 }
 
-/// The mark of series [shape]: a disc, a square, a triangle, a diamond, in
-/// turn, each about as heavy as a disc of [radius] round [centre].
+/// The mark of a series: a circle, a square, a triangle or a diamond.
 Path _markPath(int shape, Offset centre, double radius) {
   switch (shape % 4) {
     case 0:
@@ -1791,18 +1710,15 @@ TextPainter _text(
   maxLines: 1,
 )..layout();
 
-/// How many of [ticks] each named one stands for, so that names [line] high
-/// up a plot's side stay clear of each other.
+/// Which marks of the scale get a text, so that texts [line] high don't touch:
+/// 1 for all, 2 for every second.
 int _tickStride(List<RawScaleTick> ticks, double line) {
   if (ticks.length < 2) return 1;
   final pitch = (ticks[1].position - ticks[0].position).abs();
   return pitch <= 0 ? ticks.length : math.max(1, (line / pitch).ceil());
 }
 
-/// Paints the (name, centre) pairs [names] along a plot's foot at [top], each
-/// centred on its mark and held between [from] and [to]: every one, or every
-/// second, third and so on from the reading start, the most that stand [gap]
-/// apart.
+/// Paints [names] below a chart, or only some of them when they don't fit.
 void _paintFoot(
   Canvas canvas,
   List<(String, double)> names, {
@@ -2177,7 +2093,7 @@ class _MinimalDataInk {
   }
 }
 
-/// An empty plot's rules: four hairlines a third of its box apart.
+/// Paints the lines of a chart without values.
 class _MinimalEmptyRules extends CustomPainter {
   const _MinimalEmptyRules(this.rule, this.stroke);
 

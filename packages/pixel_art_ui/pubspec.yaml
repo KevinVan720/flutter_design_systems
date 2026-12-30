@@ -1,6 +1,7 @@
 name: pixel_art_ui
 description: >-
-  Flutter controls drawn as pixel art: one chunky grid snapped to the device's pixels, stepped corners, hard bevels, dithered light, pixel fonts and icons, in its palette or yours.
+  A pixel art design system for Flutter: every line, corner, letter and icon on one coarse grid, with hard edges and
+  no blur on any screen.
 version: 5.7.3
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/pixel_art/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/pixel_art/

@@ -72,8 +72,7 @@ class NeumorphicLegend extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `edge`, `padding`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -537,10 +536,6 @@ class NeumorphicTwoWayBars extends StatelessWidget {
   final String? labelHeader;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1031,10 +1026,6 @@ class NeumorphicColumnBars extends StatelessWidget {
   final String? labelHeader;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => ListenableBuilder(
@@ -1598,10 +1589,6 @@ class NeumorphicStepLine extends StatelessWidget {
   final String? labelHeader;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1930,9 +1917,7 @@ class NeumorphicShareBars extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `edge`, `padding` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

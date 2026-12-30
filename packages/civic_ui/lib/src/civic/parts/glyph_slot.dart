@@ -1,5 +1,4 @@
-/// An app's icon widget where a Civic part puts its glyph, and a glyph a
-/// part draws by its role.
+/// Icons of the theme and icons that the app gives.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,11 +7,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Draws [glyph] from the theme's [CivicThemeData.glyphs], at [size] and in
-/// [color] when given, else in the `IconTheme`'s; a directional role
-/// mirrors right to left. An app's glyph for the role stands in its place.
+/// The theme's icon for a role, such as closing. In a right-to-left language an
+/// arrow is mirrored.
 class CivicGlyph extends StatelessWidget {
-  /// [glyph] as the theme draws it.
+  /// The icon for [glyph].
   const CivicGlyph(
     this.glyph, {
     super.key,
@@ -21,16 +19,17 @@ class CivicGlyph extends StatelessWidget {
     this.applyTextScaling,
   });
 
-  /// The role drawn.
+  /// The role.
   final RawGlyph glyph;
 
-  /// Its size; null: the `IconTheme`'s.
+  /// The size; the one of the `IconTheme` when null.
   final double? size;
 
-  /// Its colour; null: the `IconTheme`'s.
+  /// The colour; the one of the `IconTheme` when null.
   final Color? color;
 
-  /// Whether it grows with the reader's text size; null: the `IconTheme`'s.
+  /// Whether it grows with the user's text size; as the `IconTheme` says when
+  /// null.
   final bool? applyTextScaling;
 
   @override
@@ -59,13 +58,10 @@ class CivicGlyph extends StatelessWidget {
   }
 }
 
-/// [icon], an app's [Icon] or any widget, where a Civic part draws its glyph:
-/// at [size] in [color] through the ambient [IconTheme], centred in a square
-/// of that side (grown with the reader's text size when
-/// [applyTextScaling]), so an image or a glyph of the app's own takes the
-/// space an [Icon] takes.
+/// An icon that the app gives, in the size and colour of the component. An
+/// image or another widget gets the same space as an [Icon].
 class CivicGlyphSlot extends StatelessWidget {
-  /// [icon] at [size], in [color] when given.
+  /// [icon] in [size].
   const CivicGlyphSlot(
     this.icon, {
     super.key,
@@ -74,16 +70,16 @@ class CivicGlyphSlot extends StatelessWidget {
     this.applyTextScaling = false,
   });
 
-  /// The app's icon.
+  /// The icon.
   final Widget icon;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// Its colour; null keeps the ambient icon colour.
+  /// The colour; the one around it when null.
   final Color? color;
 
-  /// Whether it grows with the reader's text size, as [Icon.applyTextScaling].
+  /// Whether it grows with the user's text size.
   final bool applyTextScaling;
 
   @override

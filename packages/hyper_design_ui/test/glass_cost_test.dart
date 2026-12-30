@@ -63,10 +63,12 @@ void main() {
           final cost = RawBackdropScope.debugFrame;
           expect((cost.blurs, cost.alone), (onPicture ? 3 : 1, 0));
         }
-        await t.pump(const Duration(seconds: 2));
-        await t.pump(const Duration(seconds: 2));
-        t.binding.scheduleFrame();
-        await t.pump();
+        // Once the page has rested for long.
+        await t.pump(const Duration(seconds: 5));
+        for (var i = 0; i < 6; i++) {
+          t.binding.scheduleFrame();
+          await t.pump(const Duration(milliseconds: 16));
+        }
         final still = RawBackdropScope.debugFrame;
         expect((still.blurs, still.alone), (0, 0));
       },

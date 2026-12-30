@@ -19,9 +19,9 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - `ValueChanged<Duration>? onSeek`: Called with the new position when someone presses or drags along the bars.
 - `String? semanticLabel`: The name of the recording, for a screen reader.
 
-`NothingSoundBars.recording(…)`: Sound coming in now, at `level`, 0 to 1: a bar comes in at the end ten times a second and the others move over. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
+`NothingSoundBars.recording(…)`: A recording with the loudness `level`, from 0 to 1. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
 
-Used with it: [`NothingIcon`](marks.md), [`NothingIconButton`](icon-button.md), [`NothingSwap`](swap.md).
+Used with it: [`NothingIcon`](icons-and-pictures.md), [`NothingIconButton`](icon-button.md), [`NothingSwap`](swap.md).
 
 ## Play a voice message
 

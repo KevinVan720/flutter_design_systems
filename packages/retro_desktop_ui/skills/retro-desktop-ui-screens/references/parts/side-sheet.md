@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showRetroDesktopSheet<T>(context, …)` gives `Future<T?>`: Opens a `RetroDesktopSheet` at `edge`; returns what it is popped with.
+`showRetroDesktopSheet<T>(context, …)` gives `Future<T?>`: Opens a `RetroDesktopSheet` at the `edge` of the screen, and returns what it was closed with.
 
 - `BuildContext context`
 - `required String title`: Heading in the panel’s title bar.

@@ -15,12 +15,12 @@ A command palette finds a command by its name and runs it.
 
 - `required List<RawCommand> commands`: Searchable action names and callbacks.
 - `String? hintText`: Prompt in the search field.
-- `String? semanticLabel`: What a screen reader calls the field and its results.
-- `ValueChanged<RawCommand>? onRun`: Runs a chosen command; null runs its own `onPressed`.
-- `TextEditingController? controller`: The field's text; null keeps its own.
-- `FocusNode? focusNode`: The field's focus node, if any; the palette makes its own when null.
-- `bool autofocus = false`: Whether the field takes focus when built.
-- `double maxHeight = 320`: The results' greatest height before they scroll.
+- `String? semanticLabel`: The name for a screen reader; ui_core's when null.
+- `ValueChanged<RawCommand>? onRun`: Called with the chosen command, in place of its own `onPressed`.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node of the search field; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `double maxHeight = 320`: The most height of the list.
 
 Used with it: [`ComicButton`](button.md).
 

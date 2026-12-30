@@ -1,4 +1,4 @@
-/// Images over the whole screen, one at a time, with a status line under them.
+/// Pictures over the whole screen.
 library;
 
 import 'dart:math' as math;
@@ -19,18 +19,13 @@ import 'route_theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
-/// A small picture that opens the image viewer at itself: one of [images], in
-/// the box it is given.
-///
-/// Under the pointer a line at its foot says its title; the keyboard's focus is
-/// that line in the accent. The viewer opens out of it, and closes into the
-/// small picture of the image shown last.
+/// A small picture that opens the image viewer.
 ///
 /// ```dart
 /// AspectRatio(aspectRatio: 3 / 2, child: TermThumbnail(images: photos, index: 0))
 /// ```
 class TermThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// The picture at [index] of [images].
   const TermThumbnail({
     super.key,
     required this.images,
@@ -43,19 +38,19 @@ class TermThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The pictures the viewer shows.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of this picture.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// What is shown in place of the picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null reads the picture's title.
   final String? semanticLabel;
 
   /// {@macro term.focusNode}
@@ -64,10 +59,10 @@ class TermThumbnail extends StatelessWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermComponentThemes.imageViewer]: `fill` and
-  /// `foreground` the line at its foot.
+  /// Its style, over [TermComponentThemes.imageViewer]. It is that of the line with the title, which a mouse or the
+  /// focus shows.
   ///
-  /// Reads only `fill`, `foreground` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor` and `textStyle`.
   final TermStyle? style;
 
   @override
@@ -163,16 +158,10 @@ class TermThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole screen, beginning with the one at [initialIndex]. The result is the index of the last
+/// one shown.
 ///
-/// The images stand on the screen's own background, over a status line with their
-/// place, their words and the buttons. It opens out of the image's
-/// [TermThumbnail], where one is on the page, and closes into that of the image
-/// shown last. [actionsBuilder] adds buttons to the line (share, delete) for the
-/// image shown.
+/// [actionsBuilder] adds buttons for the picture that is shown, such as one to share it.
 ///
 /// ```dart
 /// await showTermImageViewer(

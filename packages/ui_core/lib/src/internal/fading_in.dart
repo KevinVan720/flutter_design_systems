@@ -1,18 +1,17 @@
-/// A fade that is no layer once it has ended. Inside ui_core; not exported.
+/// A fade that costs nothing when it has ended. Inside ui_core; not exported.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child] at the opacity [opacity] says. Fully there it is painted as if
-/// nothing stood round it, where a `FadeTransition` keeps a layer of its own;
-/// the taps and a screen reader reach it from the first frame on.
+/// Fades [child] in. Unlike a `FadeTransition`, it needs no layer once the
+/// [opacity] is 1, and a child with an opacity of 0 can still be tapped.
 class FadingIn extends SingleChildRenderObjectWidget {
-  /// Paints [child] at [opacity].
+  /// Shows [child] with [opacity].
   const FadingIn({super.key, required this.opacity, super.child});
 
-  /// 0 for nothing, 1 for fully there.
+  /// From 0 (invisible) to 1.
   final ValueListenable<double> opacity;
 
   @override

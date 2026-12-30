@@ -8,10 +8,9 @@ import '../components/text-field/text_field.dart' show LedgerTextField;
 import '../theme.dart';
 import 'corners.dart';
 
-/// A part's style layers over the surface Ledger would draw: what each part
-/// reads of a `LedgerStyle`. Plumbing of the controls; pages never use it.
+/// What the components read from a [LedgerStyle].
 extension LedgerStyled on RawStyleOf {
-  /// Whether no layer is set: the surface stays the book's.
+  /// Whether nothing is set.
   bool get isBare => layers.every((l) => l == null);
 
   // The states that speak for themselves: their rim keeps its own colour
@@ -28,29 +27,23 @@ extension LedgerStyled on RawStyleOf {
       states.any(_speaking.contains) &&
       slot(RawStyleOf(layers, states.difference(_speaking))) == slot(this);
 
-  /// [side] for a part whose border is [own] in its present state: in an error
-  /// or disabled state a plain side (one the style gives at rest too) keeps
-  /// its width and style in [own], the state's colour; a side the style
-  /// gives for that state wins whole. Null where the style gives no side.
+  /// The border [side], in the colour [own] of an error or a disabled control
+  /// unless the style sets one for that state. Null without a [side].
   BorderSide? sideOver(Color own) {
     final given = side;
     if (given == null) return null;
     return _plainIn((s) => s.side) ? given.copyWith(color: own) : given;
   }
 
-  /// [sideColor] over [own], a border's colour in the present state: in an error or
-  /// disabled state a plain edge (one the style gives at rest too) leaves
-  /// [own]; an edge the style gives for that state wins.
+  /// The border's colour, [own] for an error or a disabled control unless the
+  /// style sets one for that state.
   Color edgeOver(Color own) {
     final given = sideColor;
     if (given == null || _plainIn((s) => s.sideColor)) return own;
     return given;
   }
 
-  /// [face] with this style's paper, text colour, rule, corners, shadows and overlay
-  /// over it. A [nested] surface (one standing inside another) keeps the
-  /// background's corners, concentric with its outer's ([ledgerNested]); its
-  /// shape's rule still draws.
+  /// [face] with this style over it; a [nested] one keeps its corners.
   LedgerSurfaceStyle dress(LedgerSurfaceStyle face, {bool nested = false}) {
     if (isBare) return face;
     final g = face.decoration;
@@ -84,7 +77,7 @@ extension LedgerStyled on RawStyleOf {
       foregroundColor: foregroundColor ?? face.foregroundColor,
       quiet: face.quiet,
       rule: face.rule == null ? null : (foregroundColor ?? face.rule),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: wash == null
             ? paper
             : Color.alphaBlend(wash, paper ?? const Color(0x00000000)),
@@ -108,8 +101,7 @@ extension LedgerStyled on RawStyleOf {
     );
   }
 
-  /// [paper] with this style's fill, rule, corners and overlay over it: a
-  /// surface's background, with no text colour of its own.
+  /// A background with this style over it.
   BoxDecoration paper(BoxDecoration paper) => isBare
       ? paper
       : dress(
@@ -119,9 +111,7 @@ extension LedgerStyled on RawStyleOf {
           ),
         ).decoration;
 
-  /// [own] under this style's sizes: [fixedSize] pins an axis, else
-  /// [minimumSize] raises the least and [maximumSize] lowers the most. An
-  /// infinite side leaves its axis as it was.
+  /// [own] with this style's sizes over it.
   BoxConstraints sized(BoxConstraints own) {
     final fixed = fixedSize, least = minimumSize, most = maximumSize;
     if (fixed == null && least == null && most == null) return own;
@@ -141,8 +131,7 @@ extension LedgerStyled on RawStyleOf {
     );
   }
 
-  /// The shadows a surface casts: this style's [shadows], else [own] at its
-  /// [depth] (0 flat, 1 as drawn, 2 twice as deep).
+  /// The shadows: this style's, or [own] multiplied by [depth].
   List<BoxShadow>? lift(List<BoxShadow>? own) {
     final given = shadows;
     if (given != null) return given;
@@ -161,8 +150,7 @@ extension LedgerStyled on RawStyleOf {
     ];
   }
 
-  /// [child] held to this style's sizes ([sized]), or [child] as it is when
-  /// the style gives none: a part whose own box takes its parts' sizes.
+  /// [child] in this style's sizes.
   Widget bounded(Widget child) {
     if (fixedSize == null && minimumSize == null && maximumSize == null) {
       return child;
@@ -173,8 +161,7 @@ extension LedgerStyled on RawStyleOf {
     );
   }
 
-  /// [base] with this style's text merged over it, in its `foreground`
-  /// when it gives one: text that keep their own text colour otherwise.
+  /// [base] with this style's text style and colour over it.
   TextStyle textStyleOver(TextStyle base) {
     final over = textStyle;
     final ink = foregroundColor;
@@ -182,16 +169,13 @@ extension LedgerStyled on RawStyleOf {
     return ink == null ? merged : merged.copyWith(color: ink);
   }
 
-  /// [base] with this style's text style merged over it, in [color].
+  /// [base] with this style's text style over it, in [color].
   TextStyle textStyleIn(TextStyle base, Color color) {
     final over = textStyle;
     return (over == null ? base : base.merge(over)).copyWith(color: color);
   }
 
-  /// [t] with this style's colours, for a part that draws in the theme's
-  /// colours (a chart): [foregroundColor] its text colour, [sideColor] its rules, [backgroundColor] its
-  /// paper and [textStyle] over its labels' type. With none of them given it
-  /// is [t] itself.
+  /// [t] with this style's colours, for a chart.
   LedgerThemeData themeOver(LedgerThemeData t) {
     final ink = foregroundColor,
         rule = sideColor,
@@ -208,9 +192,7 @@ extension LedgerStyled on RawStyleOf {
     );
   }
 
-  /// [child] in this style's frame: its [padding], its sizes, a surface where a
-  /// fill, side, shape or shadows are given, and [iconSize] over its glyphs.
-  /// With none given it is [child] itself.
+  /// [child] with this style's padding, sizes, background and icon size.
   Widget framed(LedgerThemeData t, TextDirection direction, Widget child) {
     var out = child;
     if (iconSize case final size?) {
@@ -229,7 +211,7 @@ extension LedgerStyled on RawStyleOf {
         shadows != null ||
         cornered) {
       out = DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: backgroundColor,
           borderRadius: cornered ? ledgerRadius(t, this, RawCorner.none) : null,
           border: edgeLine == null ? null : Border.fromBorderSide(edgeLine),
@@ -242,13 +224,12 @@ extension LedgerStyled on RawStyleOf {
   }
 }
 
-/// [style] over [theme]: a part's own style, then the theme of what it is,
-/// handed on to the part it is built on (a receipt's slip).
+/// [style] over [theme]; either can be null.
 RawStyle? ledgerLayered(RawStyle? style, RawStyle? theme) =>
     style == null ? theme : style.merge(theme);
 
-/// The corners of [shape] as a box's radius: a rounded rectangle's own, a
-/// stadium's (every corner round), none for another outline.
+/// The corners of [shape]; null if it is neither a rounded rectangle nor a
+/// stadium.
 BorderRadiusGeometry? ledgerCorners(OutlinedBorder shape) => switch (shape) {
   RoundedRectangleBorder(:final borderRadius) => borderRadius,
   ContinuousRectangleBorder(:final borderRadius) => borderRadius,
@@ -259,9 +240,7 @@ BorderRadiusGeometry? ledgerCorners(OutlinedBorder shape) => switch (shape) {
 // Larger than any face's half height: a stadium's corners.
 const double _round = 999;
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the body line, so a field, a select and a button side by
-/// side stay one height and large text stays clear of their edges.
+/// The [height] of a control at the device's text size.
 double ledgerGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(
       context,

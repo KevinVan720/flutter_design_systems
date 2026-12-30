@@ -8,13 +8,11 @@ import 'common.dart';
 import 'field.dart';
 import 'kit.dart';
 
-/// A small round key inside a field's pane: clear, show the password, step
-/// a number. It keeps to the height of the pane's text line, so the field
-/// does not grow when it appears.
+/// A small button inside a text field, such as one that clears it.
 ///
 /// {@category Inputs}
 class PolariscopeFieldButton extends StatelessWidget {
-  /// A key showing [icon], heard as [semanticLabel].
+  /// A button with [icon].
   const PolariscopeFieldButton({
     super.key,
     required this.icon,
@@ -26,14 +24,14 @@ class PolariscopeFieldButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// What a press does; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// For a toggle (show the password): whether it is on. Null: not a
-  /// toggle.
+  /// Whether it is on, for a button that switches something on and off; null
+  /// for any other.
   final bool? selected;
 
   @override
@@ -48,8 +46,7 @@ class PolariscopeFieldButton extends StatelessWidget {
   );
 }
 
-/// A search field: a text field with a lens before the words and, once
-/// there are words, a key that clears them.
+/// A search field, with a button that clears it once it has text.
 ///
 /// ```dart
 /// PolariscopeSearchField(hintText: 'Search tasks', onChanged: filter)
@@ -57,7 +54,7 @@ class PolariscopeFieldButton extends StatelessWidget {
 ///
 /// {@category Inputs}
 class PolariscopeSearchField extends StatefulWidget {
-  /// A search field editing [controller]'s text.
+  /// A search field for the text of [controller].
   const PolariscopeSearchField({
     super.key,
     this.controller,
@@ -72,34 +69,36 @@ class PolariscopeSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, above it.
+  /// The label above it.
   final String? label;
 
-  /// What shows while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// What a screen reader calls it; "Search" when there is no [label].
+  /// The name for a screen reader; [label] when null, or "Search" in the app's
+  /// language without one.
   final String? semanticLabel;
 
-  /// Called as the text changes (with '' when cleared).
+  /// Called as the text changes, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's search key.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [PolariscopeThemeData.textFieldStyle]: as
+  /// Its style, over [PolariscopeThemeData.textFieldStyle], as in
   /// [PolariscopeTextField.style].
   final PolariscopeStyle? style;
 
@@ -179,8 +178,7 @@ class _SearchFieldState extends State<PolariscopeSearchField> {
   }
 }
 
-/// A password field: what is typed shows as dots until the eye key shows
-/// it; with [hideOnBlur], it hides again when focus leaves.
+/// A text field for a password, with a button to show it.
 ///
 /// ```dart
 /// PolariscopePasswordField(label: 'Password', onSubmitted: signIn)
@@ -188,7 +186,7 @@ class _SearchFieldState extends State<PolariscopeSearchField> {
 ///
 /// {@category Inputs}
 class PolariscopePasswordField extends StatefulWidget {
-  /// A password field editing [controller]'s text.
+  /// A password field for the text of [controller].
   const PolariscopePasswordField({
     super.key,
     this.controller,
@@ -207,47 +205,48 @@ class PolariscopePasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, above it.
+  /// The label above it.
   final String? label;
 
-  /// What shows while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it; puts it in error.
+  /// The error text under it; null when there is no error.
   final String? errorText;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on the keyboard's action.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether a shown password hides when focus leaves the field.
+  /// Whether the password is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// The keyboard's action key.
+  /// What the button for done on an on-screen keyboard says.
   final TextInputAction? textInputAction;
 
-  /// What autofill may put in it ([AutofillHints.newPassword] for a new
-  /// one).
+  /// What a password manager can fill in. Use [AutofillHints.newPassword] when
+  /// an account is created.
   final Iterable<String> autofillHints;
 
-  /// Its style over [PolariscopeThemeData.textFieldStyle]: as
+  /// Its style, over [PolariscopeThemeData.textFieldStyle], as in
   /// [PolariscopeTextField.style].
   final PolariscopeStyle? style;
 
@@ -301,9 +300,8 @@ class _PasswordFieldState extends State<PolariscopePasswordField> {
   }
 }
 
-/// A combobox: a text field whose words filter a plate of options under
-/// it; choosing one fills the field. With [requireSelection], the field
-/// keeps only an option's words.
+/// A text field with a list of matching options, which opens while the user
+/// types.
 ///
 /// ```dart
 /// PolariscopeCombobox<String>(
@@ -316,7 +314,7 @@ class _PasswordFieldState extends State<PolariscopePasswordField> {
 ///
 /// {@category Inputs}
 class PolariscopeCombobox<T extends Object> extends StatelessWidget {
-  /// A combobox over [options].
+  /// A combobox with [options].
   const PolariscopeCombobox({
     super.key,
     required this.options,
@@ -336,50 +334,50 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The options, filtered by what is typed.
+  /// The options. The list shows those that match the text.
   final Iterable<T> options;
 
-  /// An option's words.
+  /// The text of an option.
   final String Function(T option) displayStringForOption;
 
-  /// Called with the option chosen.
+  /// Called with the option the user chose.
   final ValueChanged<T>? onSelected;
 
-  /// The option chosen, marked in the list.
+  /// The chosen option.
   final T? value;
 
-  /// Its name, above it.
+  /// The label above it.
   final String? label;
 
-  /// What shows while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the field keeps only an option's words when focus leaves.
+  /// Whether the field must have the text of an option when it loses the focus.
   final bool requireSelection;
 
-  /// Whether an option can be chosen.
+  /// Whether an option can be chosen; null for all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The field's text; the combobox keeps its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [PolariscopeThemeData.textFieldStyle]: as
+  /// Its style, over [PolariscopeThemeData.textFieldStyle], as in
   /// [PolariscopeTextField.style].
   final PolariscopeStyle? style;
 
-  /// The list's style over [PolariscopeThemeData.menuStyle].
+  /// The style of its list, over [PolariscopeThemeData.menuStyle].
   final PolariscopeStyle? menuStyle;
 
   @override

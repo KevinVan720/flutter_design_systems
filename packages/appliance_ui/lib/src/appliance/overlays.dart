@@ -1,9 +1,6 @@
-/// Appliance's overlays: [ApplianceDialog] (a lid: a raised faceplate over
-/// the dimmed housing), the sheet ([ApplianceSheet], a lid sliding up its
-/// track from the screen's foot), the side sheet ([ApplianceSideSheet], a
-/// tall lid from the side), the action sheet ([ApplianceActionSheet], a
-/// short lid of choices) and the toast ([ApplianceToaster], a small
-/// display window of smoked glass with its legend lit).
+/// What opens over a page: [ApplianceDialog], [ApplianceSheet],
+/// [ApplianceSideSheet], [ApplianceActionSheet] and toasts, with the functions
+/// that show them.
 library;
 
 import 'dart:math' as math;
@@ -27,15 +24,9 @@ import 'theme.dart';
 
 Color _none(Color c) => c.withValues(alpha: 0);
 
-/// A dialog: a lid of smooth plastic raised over the dimmed housing, its
-/// [title], its [content] and its [actions] (keys: [ApplianceButton], the
-/// main one [ApplianceButton.filled]) at its foot, the main one last. On a
-/// phone the keys share the available width. When they do not fit side by
-/// side (long labels, large text), they stack, each as wide as the dialog,
-/// the main one on top.
-///
-/// Reads [style]'s `fill`, `padding`, `textStyle` (the title) and
-/// `iconColor` (the [icon]), then [ApplianceThemeData.dialogStyle]'s.
+/// A dialog with a [title], a [content] and buttons. When the buttons don't fit
+/// side by side they stand below each other, with the main one at the top. Show
+/// it with [showApplianceDialog].
 ///
 /// ```dart
 /// ApplianceDialog(title: const Text('Remove this item?'), content: const Text('It goes back on the shelf.'), actions: [ApplianceButton(onPressed: () => Navigator.pop(context), child: const Text('Keep')), ApplianceButton.filled(isDestructiveAction: true, onPressed: () => Navigator.pop(context, true), child: const Text('Remove'))])
@@ -51,28 +42,24 @@ class ApplianceDialog extends StatelessWidget {
     this.style,
   });
 
-  /// A glyph over [title] at its start, 24 across in the style's
-  /// `iconColor` (the print unless given).
+  /// An icon above the title.
   final Widget? icon;
 
-  /// What it asks or says: a [Text] in the lid's title style, or any widget
-  /// as given.
+  /// The title: a [Text] or any widget.
   final Widget? title;
 
-  /// What it explains.
+  /// The text or widget below the title.
   final Widget? content;
 
-  /// Its keys, the main one last.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
   /// Its style, over [ApplianceThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`. Also uses `iconColor` and `iconSize`.
   final ApplianceStyle? style;
 
-  /// The widest a dialog stands.
+  /// The largest width.
   static const double maxWidth = 420;
 
   @override
@@ -173,8 +160,7 @@ class ApplianceDialog extends StatelessWidget {
   }
 }
 
-/// A lid: a raised plate with a soft, wide shade under it, as a hinged lid
-/// stands proud of the housing.
+/// A raised panel with a wide shadow, for dialogs and sheets.
 class _Lid extends StatelessWidget {
   const _Lid({required this.child, this.fill, this.top = true, this.look});
 
@@ -244,14 +230,12 @@ class _Lid extends StatelessWidget {
   }
 }
 
-/// Shows [builder]'s dialog (usually an [ApplianceDialog]) over the dimmed
-/// housing, in the middle of the screen, on ui_core's [RawModalDialogRoute]:
-/// the lid rises a little on its spring ([ApplianceMotion.lid]) and comes
-/// to rest (under Reduce Motion it fades). Focus moves into it and stays
-/// there, and goes back to what held it as it closes. Escape and Back close
-/// it; tapping the scrim does when [barrierDismissible] (null: unless
-/// [isAlert]). A screen reader hears a dialog, or an alert with [isAlert].
-/// It stands clear of the keyboard.
+/// Shows a dialog in the middle of the screen, over a darker page. The focus
+/// moves into it, and back when it closes.
+///
+/// Escape and Back close it. So does a press outside when [barrierDismissible]
+/// is true; null means yes for a dialog and no with [isAlert]. A screen reader
+/// reads it as a dialog, or as an alert with [isAlert].
 ///
 /// ```dart
 /// final remove = await showApplianceDialog<bool>(context: context, builder: (context) => const ApplianceDialog(title: Text('Remove this item?')));
@@ -367,20 +351,15 @@ class _AtTheFoot extends StatelessWidget {
   );
 }
 
-/// A sheet: a lid of smooth plastic risen from the screen's foot, a
-/// moulded grip at its top, its [title] and a close key, its [child], and
-/// [footer] keys at its foot. On a phone it spans the screen; wider, it
-/// stands 560 px wide in the middle of the window, all its corners round and
-/// no grip on it.
-///
-/// Reads [style]'s `fill`, `padding` and `textStyle` (the title), then
-/// [ApplianceThemeData.dialogStyle]'s.
+/// A sheet with a [title], a close button, a [child] and buttons in [footer].
+/// On a phone it has the width of the screen and a handle at its top; in a
+/// wider window it is 560 wide. Show it with [showApplianceSheet].
 ///
 /// ```dart
 /// ApplianceSheet(title: const Text('Filter'), onClose: () => Navigator.pop(context), child: const Text('In stock only'))
 /// ```
 class ApplianceSheet extends StatelessWidget {
-  /// A sheet of [child].
+  /// A sheet with [child].
   const ApplianceSheet({
     super.key,
     required this.child,
@@ -390,28 +369,25 @@ class ApplianceSheet extends StatelessWidget {
     this.style,
   });
 
-  /// Its content.
+  /// The content.
   final Widget child;
 
-  /// Its name.
+  /// The title: a [Text] or any widget.
   final Widget? title;
 
-  /// Closes it; null: no close key.
+  /// Called by the close button; null shows no close button.
   final VoidCallback? onClose;
 
-  /// Keys at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> footer;
 
-  /// Its style, over [ApplianceThemeData.sheetStyle], then [ApplianceThemeData.dialogStyle].
+  /// Its style, over [ApplianceThemeData.sheetStyle] and
+  /// [ApplianceThemeData.dialogStyle].
   ///
-  /// `iconSize` doesn't apply: a sheet draws no glyph of its own.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `foregroundColor`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
-  /// The widest a sheet stands.
+  /// The largest width.
   static const double maxWidth = 560;
 
   @override
@@ -587,18 +563,13 @@ class ApplianceSheet extends StatelessWidget {
   }
 }
 
-/// Raises [builder]'s sheet (an [ApplianceSheet]) from the screen's foot on
-/// ui_core's [RawBottomSheetRoute], sliding up its track on
-/// [ApplianceMotion.slide] (under Reduce Motion it fades). A drag takes it
-/// down with the finger (its content hands the drag over at its top); let
-/// go past half way, or flung, it closes. Tapping the scrim closes it when
-/// [barrierDismissible]; Escape and Back always do; the sheet's grip and
-/// close key are a screen reader's ways out. Focus moves in and back. It
-/// rises clear of the keyboard. A screen reader calls it [semanticLabel]
-/// (null: the text for a bottom sheet).
+/// Shows a sheet from the bottom of the screen, or in the middle of a window at
+/// least [dialogFrom] wide; null keeps it at the bottom. The focus moves into
+/// it, and back when it closes.
 ///
-/// In a window [dialogFrom] wide it stands in the middle, as a dialog; null
-/// keeps it at the foot there too.
+/// A pull down, Escape and Back close it, and a press outside does with
+/// [barrierDismissible]. With Reduce Motion it fades in. [semanticLabel] is its
+/// name for a screen reader.
 ///
 /// ```dart
 /// showApplianceSheet<void>(context: context, builder: (context) => ApplianceSheet(title: const Text('Filter'), onClose: () => Navigator.pop(context), child: const Text('In stock only')))
@@ -639,8 +610,8 @@ Future<T?> showApplianceSheet<T>({
   );
 }
 
-/// [showApplianceSheet] with an [ApplianceSheet] of [title] round
-/// [builder]'s content and a close key.
+/// Shows an [ApplianceSheet] with [title], a close button and the content of
+/// [builder], as [showApplianceSheet] does.
 ///
 /// ```dart
 /// showApplianceBottomSheet<void>(context: context, title: const Text('Filter'), builder: (context) => const Text('In stock only'))
@@ -665,13 +636,8 @@ Future<T?> showApplianceBottomSheet<T>({
   ),
 );
 
-/// Toasts over [child]: each a small display window, smoked glass in a
-/// raised bezel, its lamp lit and its legend glowing, at the foot of the
-/// screen. Mount it once over the app (in its `builder:`, inside
-/// [ApplianceTheme]).
-///
-/// Every toast reads [style]'s `fill` (the glass), `foreground` (the
-/// legend) and `textStyle`, then [ApplianceThemeData.toastStyle]'s.
+/// Shows the toasts of [showApplianceToast] over [child], at the bottom of the
+/// screen. [ApplianceApp] and [ApplianceHost] have one already.
 ///
 /// ```dart
 /// ApplianceToaster(child: app)
@@ -683,13 +649,9 @@ class ApplianceToaster extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// Every toast's style, over [ApplianceThemeData.toastStyle].
+  /// The style of all toasts, over [ApplianceThemeData.toastStyle].
   ///
-  /// `iconSize` doesn't apply: a toast draws no glyph of its own.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -892,11 +854,11 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows a toast saying [message] from the nearest [ApplianceToaster]: what
-/// just happened, with an optional [actionLabel] and [onAction] (Undo).
+/// Shows a toast with [message], and a button when [actionLabel] and [onAction]
+/// are given, as "Undo".
 ///
-/// It stays [duration]: unless given, 4 s, or 10 s with an action, time to
-/// reach its key. [persist] keeps it until it is dismissed.
+/// It stays for [duration]: 4 seconds by default, or 10 with a button. With
+/// [persist] it stays until the user closes it.
 ///
 /// ```dart
 /// showApplianceToast(context, 'Added to basket', actionLabel: 'Undo', onAction: () {})
@@ -921,15 +883,14 @@ RawToastController showApplianceToast(
   ),
 );
 
-/// A side sheet: a tall lid slid in from the screen's side over the dimmed
-/// housing, its [title] and a close key at its top, its [child] under them
-/// and [footer] keys at its foot. Drag it back toward its edge to close it.
+/// A sheet at the side of the screen, with a [title], a close button, a [child]
+/// and buttons in [footer]. Show it with [showApplianceSideSheet].
 ///
 /// ```dart
 /// ApplianceSideSheet(title: const Text('Filters'), onClose: () => Navigator.pop(context), child: const Text('In stock only'))
 /// ```
 class ApplianceSideSheet extends StatelessWidget {
-  /// A side sheet of [child].
+  /// A side sheet with [child].
   const ApplianceSideSheet({
     super.key,
     required this.child,
@@ -940,25 +901,26 @@ class ApplianceSideSheet extends StatelessWidget {
     this.style,
   });
 
-  /// Its content.
+  /// The content.
   final Widget child;
 
-  /// Its name.
+  /// The title: a [Text] or any widget.
   final Widget? title;
 
-  /// Closes it; null: no close key.
+  /// Called by the close button; null shows no close button.
   final VoidCallback? onClose;
 
-  /// Keys at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> footer;
 
-  /// The screen side it stands against; its open side is rounded.
+  /// The side of the screen where it stands.
   final AxisDirection side;
 
-  /// Its style, over [ApplianceThemeData.sheetStyle], then [ApplianceThemeData.dialogStyle].
+  /// Its style, over [ApplianceThemeData.sheetStyle] and
+  /// [ApplianceThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1109,9 +1071,9 @@ class ApplianceSideSheet extends StatelessWidget {
   }
 }
 
-/// Slides an [ApplianceSideSheet] of [title] round [builder]'s content in
-/// from the reading end (or start), over the dimmed housing. Tapping the
-/// scrim, Escape, Back and the close key close it; so does a drag back.
+/// Shows an [ApplianceSideSheet] with [title] and the content of [builder], at
+/// the side that [edge] says. A press outside, Escape, Back, the close button
+/// and a drag to the side close it.
 ///
 /// ```dart
 /// showApplianceSideSheet<void>(context: context, title: const Text('Filters'), builder: (context) => const Text('In stock only'))
@@ -1151,36 +1113,35 @@ Future<T?> showApplianceSideSheet<T>({
   );
 }
 
-/// One choice of an [ApplianceActionSheet].
+/// An action of an [ApplianceActionSheet].
 @immutable
 class ApplianceSheetAction {
-  /// A choice reading [label].
+  /// An action with [label].
   const ApplianceSheetAction(
     this.label, {
     required this.onPressed,
     this.isDestructiveAction = false,
   });
 
-  /// Its text: a [Text] in a menu row's print (said to a screen reader), or
-  /// any widget as given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// Runs it ([showApplianceActionSheet] closes the sheet first).
+  /// Called when it is pressed; [showApplianceActionSheet] closes the sheet
+  /// first.
   final VoidCallback onPressed;
 
-  /// Whether it destroys something: printed in the danger colour.
+  /// Whether the action destroys something; it is then in the danger colour.
   final bool isDestructiveAction;
 }
 
-/// An action sheet: a short lid risen from the screen's foot with a few
-/// choices on it as rows, what they are about over them, and a key apart
-/// to cancel.
+/// A sheet with a few actions, and a button to cancel. Show it with
+/// [showApplianceActionSheet].
 ///
 /// ```dart
 /// ApplianceActionSheet(title: const Text('Order 1042'), actions: [ApplianceSheetAction(const Text('Cancel the order'), isDestructiveAction: true, onPressed: () {})], onCancel: () => Navigator.pop(context))
 /// ```
 class ApplianceActionSheet extends StatelessWidget {
-  /// An action sheet of [actions].
+  /// A sheet with [actions].
   const ApplianceActionSheet({
     super.key,
     required this.actions,
@@ -1191,29 +1152,26 @@ class ApplianceActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The actions, in order.
   final List<ApplianceSheetAction> actions;
 
-  /// Closes it without a choice.
+  /// Called by the button to cancel.
   final VoidCallback onCancel;
 
-  /// What they are about.
+  /// The title: a [Text] or any widget.
   final Widget? title;
 
-  /// A line more on it.
+  /// A text below the title.
   final Widget? message;
 
-  /// The cancel key's legend; null reads the reader's word ("Cancel").
+  /// The label of the button to cancel; null says "Cancel" in the user's
+  /// language.
   final String? cancelLabel;
 
-  /// Its style, over [ApplianceThemeData.sheetStyle], then
-  /// [ApplianceThemeData.dialogStyle]: textStyle (the title).
+  /// Its style, over [ApplianceThemeData.sheetStyle] and
+  /// [ApplianceThemeData.dialogStyle].
   ///
-  /// `iconSize` doesn't apply: an action sheet draws no glyph of its own.
-  ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `backgroundColor` and `foregroundColor`.
   final ApplianceStyle? style;
 
   @override
@@ -1330,8 +1288,9 @@ class ApplianceActionSheet extends StatelessWidget {
   }
 }
 
-/// Raises an [ApplianceActionSheet] of [actions] from the screen's foot, or in
-/// the middle of a window [dialogFrom] wide; a choice closes it and then runs.
+/// Shows an [ApplianceActionSheet] with [actions] from the bottom of the
+/// screen, or in the middle of a window at least [dialogFrom] wide. An action
+/// closes it and then runs.
 ///
 /// ```dart
 /// showApplianceActionSheet(context: context, title: const Text('Order 1042'), actions: [ApplianceSheetAction(const Text('Cancel the order'), isDestructiveAction: true, onPressed: () {})])
@@ -1366,30 +1325,28 @@ Future<void> showApplianceActionSheet({
   ),
 );
 
-/// How tall an [ApplianceSheetPage] stands.
+/// The height of an [ApplianceSheetPage].
 enum ApplianceSheetSize {
-  /// Nine tenths of the screen's height.
+  /// Nine tenths of the screen.
   standard,
 
-  /// A drawer: a little over half the screen's height.
+  /// A little over half of the screen.
   drawer,
 
-  /// The whole screen, its corners square.
+  /// The whole screen.
   fullScreen,
 }
 
-/// The router's page for a sheet, raised on the root navigator over the
-/// app's frame: a lid rising from the screen's foot, 560 px wide in the middle
-/// of a wider window, as tall as its [size] says: nine tenths of the screen by
-/// default, a drawer a little over half, full screen all of it. The page inside
-/// is told it stands as a sheet, so its bar's way out is a close key
-/// ([ApplianceAppBar.autoLeading]).
+/// A sheet as a page of a [Router] or a [Navigator], as high as [size] says. In
+/// a wide window it is 560 wide and stands in the middle.
+///
+/// [ApplianceAppBar.autoLeading] shows a close button in it.
 ///
 /// ```dart
 /// Navigator(pages: const [ApplianceSheetPage<void>(key: ValueKey('filter'), size: ApplianceSheetSize.drawer, child: FilterPage())], onDidRemovePage: (page) {})
 /// ```
 class ApplianceSheetPage<T> extends Page<T> {
-  /// A sheet of [child].
+  /// A sheet with [child].
   const ApplianceSheetPage({
     required this.child,
     this.size = ApplianceSheetSize.standard,
@@ -1401,11 +1358,11 @@ class ApplianceSheetPage<T> extends Page<T> {
   /// The page in the sheet.
   final Widget child;
 
-  /// How tall it stands.
+  /// The height.
   final ApplianceSheetSize size;
 
-  /// The window's width from which it stands in the middle as a dialog; null: it
-  /// stands at the foot of every window. A full-screen one always does.
+  /// The width of the window from which it stands in the middle; null keeps it
+  /// at the bottom. Has no effect with [ApplianceSheetSize.fullScreen].
   final double? dialogFrom;
 
   @override

@@ -1,5 +1,5 @@
-/// A field that suggests options as you type, and the same field choosing
-/// several as tags, painted on ui_core's combobox and tag input.
+/// A field that suggests options while you type, and one that takes several as
+/// tags.
 library;
 
 import 'dart:math' as math;
@@ -28,21 +28,47 @@ import 'pressable.dart';
 
 String _text(Object option) => option.toString();
 
-/// The open list's inset inside its card.
-const EdgeInsets _cardInset = EdgeInsets.all(MinimalSpacing.s4);
+/// The padding of the open list.
+EdgeInsets _cardInset(BuildContext context, MinimalStyle? style) {
+  final t = context.minimalTheme;
+  final rim = RawStyleOf([
+    style,
+    t.components.menu,
+  ], const {}).borderSide(t.border, t.borderWidth);
+  return EdgeInsets.all(rim.width + MinimalSpacing.s4);
+}
 
-/// Space between the field's hairline and its chips, including wrapped rows.
-const EdgeInsets _tagBoxInset = EdgeInsets.all(MinimalSpacing.s4);
+/// The padding around the tags in the field.
+const double _tagBoxInset = MinimalSpacing.s4;
 
-/// The space before a tag's words, inside its hairline.
+/// The padding before a tag's text.
 const double _tagWords = MinimalSpacing.s8;
 
-/// The open list under a combobox: Minimal's panel, 4 px off the field.
+/// The panel of the open list.
 Widget _surface(BuildContext context, Widget list, MinimalStyle? style) =>
     Padding(
       padding: const EdgeInsets.symmetric(vertical: MinimalSpacing.s4),
-      child: MinimalKitPanel(style: style, padding: _cardInset, child: list),
+      child: MinimalKitPanel(
+        style: style,
+        padding: _cardInset(context, style),
+        child: list,
+      ),
     );
+
+/// The shape of an option's highlight.
+OutlinedBorder _rowShape(BuildContext context, MinimalStyle? style) {
+  final t = context.minimalTheme;
+  final card = RawStyleOf([style, t.components.menu], const {});
+  final rim = card.borderSide(t.border, t.borderWidth);
+  final room = card.paddingIn(context);
+  return MinimalShapes.inset(
+    card.outline(t, RawCorner.medium),
+    rim.width +
+        (room == null
+            ? MinimalSpacing.s4
+            : _startOf(room, Directionality.of(context))),
+  );
+}
 
 /// The start side of [padding] in [direction].
 double _startOf(EdgeInsetsGeometry padding, TextDirection direction) {
@@ -50,50 +76,35 @@ double _startOf(EdgeInsetsGeometry padding, TextDirection direction) {
   return direction == TextDirection.ltr ? p.left : p.right;
 }
 
-/// The card's leading inset before its rows, in [style] over the menu's.
+/// The space before the options in the panel.
 double _cardStart(BuildContext context, MinimalStyle? style) {
   final t = context.minimalTheme;
   final card = RawStyleOf([
     style,
     t.components.menu,
   ], const {}).paddingIn(context);
-  return _startOf(card ?? _cardInset, Directionality.of(context));
+  return _startOf(
+    card ?? _cardInset(context, style),
+    Directionality.of(context),
+  );
 }
 
-/// The leading padding that aligns an option's label with the field value.
+/// The padding that lines an option up with the field's text.
 double _rowStart(BuildContext context, double value, MinimalStyle? style) =>
     math.max(0, value - _cardStart(context, style));
 
-/// A text field that suggests from [options] as you type: a city, an
-/// assignee, a country. The field is a [MinimalTextField] with a chevron at
-/// its end; the list opens under it in Minimal's panel of 32 px rows, the
-/// chosen value in the full text colour at medium weight with a check (the other
-/// options muted), and the highlighted row (the keyboard's, or the
-/// pointer's) on the muted fill. Words no option fits say so in the panel
-/// ("No results").
+/// A text field that suggests [options] while you type, such as a city or a
+/// person.
 ///
-/// Up and Down move the highlight, Enter takes it, Escape hides the list,
-/// a tap takes an option; a screen reader hears the highlight and whether
-/// the typing found anything. With [requireSelection] it is a searchable
-/// select: leaving the field puts back [value]'s text, so it never holds
-/// text that is not an option.
-///
-/// With [search] the options come from a search that may take time and
-/// fail (a server's): it runs once typing rests for [debounceDuration],
-/// the panel says it is loading (a small spinner and "Loading") while it
-/// runs, and a failed one says so with a "Try again" row that Down reaches
-/// and Enter or a tap runs, the focus staying in the field; only the
-/// latest words' result shows. The behaviour is ui_core's
-/// ([RawCombobox]); Minimal paints it.
-///
-/// [style] dresses the box over `components.textField`; [listStyle]
-/// the panel over `components.menu`.
+/// With [requireSelection] it can only hold one of the options. Use [search] to
+/// look them up on a server; the list then shows that it is loading, and a
+/// button to try again after an error.
 ///
 /// ```dart
 /// MinimalCombobox<String>(labelText: 'City', options: const ['Lisbon', 'London', 'Lyon'], value: city, onSelected: setCity)
 /// ```
 class MinimalCombobox<T extends Object> extends StatelessWidget {
-  /// A combobox over [options].
+  /// A field that suggests [options], or what [search] finds.
   const MinimalCombobox({
     super.key,
     this.options = const [],
@@ -116,62 +127,60 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The options typing filters (case-insensitively, by [displayStringForOption]),
-  /// when there is no [search].
+  /// The options, filtered by what is typed. Capitals make no difference.
   final Iterable<T> options;
 
-  /// Finds the options for the text typed, in place of filtering
-  /// [options]: a future for a search that takes time, which may fail.
+  /// Finds the options for the text, in place of [options]. It can take time
+  /// and fail.
   final RawOptionSearch<T>? search;
 
-  /// How long typing rests before [search] runs; null runs it at every
-  /// letter.
+  /// How long to wait after the last letter before calling [search]; null
+  /// doesn't wait.
   final Duration? debounceDuration;
 
-  /// An option's words: what the filter matches and the field shows.
+  /// The text of an option, in the list and in the field.
   final String Function(T option) displayStringForOption;
 
-  /// The option taken: checked in the list, and the field's text while it
-  /// is not being edited.
+  /// The selected option.
   final T? value;
 
-  /// Called with the option taken.
+  /// Called with the option that is selected.
   final ValueChanged<T>? onSelected;
 
-  /// Whether the field only ever holds an option's text.
+  /// Whether it can only hold an option: other text goes back to [value]'s when
+  /// the field loses the focus.
   final bool requireSelection;
 
-  /// The field's name, over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// What the empty field shows.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A quiet line under the box; the [errorText] replaces it.
+  /// The help text under it.
   final String? helperText;
 
-  /// The message under the box.
+  /// The error text under it.
   final String? errorText;
 
-  /// A glyph at the box's start (a search glass).
+  /// An icon at the start.
   final Widget? icon;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The field's text, when the caller holds it.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus, when the caller holds it.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The box's style, over `components.textField`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.textField].
+  ///
+  /// Doesn't use `foregroundColor`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// The list's panel style, over `components.menu`.
+  /// The style of its list, over [MinimalComponentThemes.menu].
   final MinimalStyle? listStyle;
 
   /// {@macro minimal.autofocus}
@@ -193,9 +202,10 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
       displayStringForOption: displayStringForOption,
       value: value,
       onSelected: onSelected,
-      // The pointer's row and the keys' are painted alike (the muted fill):
-      // one place, which the pointer moves, as in a native menu.
+      // One place, which the pointer and the keys move, as in a native menu;
+      // the keys' has the ring, as a select's.
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       requireSelection: requireSelection,
       controller: controller,
       focusNode: focusNode,
@@ -234,6 +244,8 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
         choosing: value != null,
         start: start,
         style: listStyle,
+        shape: _rowShape(context, listStyle),
+        ring: true,
       ),
       surfaceBuilder: (context, list) => _surface(context, list, listStyle),
       // Words no option fits say so where the rows would stand, quiet.
@@ -323,25 +335,17 @@ class MinimalCombobox<T extends Object> extends StatelessWidget {
   }
 }
 
-/// Several choices as tags in one field: labels on an issue, recipients,
-/// skills. The chosen values stand as small tags (the quiet fill, a remove
-/// cross) in a box that grows a line as they wrap; typing suggests more
-/// from [options] in Minimal's panel, and with [onCreate] free text becomes
-/// a tag on Enter or a comma (a pasted "a, b, c" makes three).
+/// A field that holds several values as tags, such as labels or recipients.
+/// While you type it suggests [options]; with [onCreate] it also takes other
+/// text, on Enter or a comma.
 ///
-/// Backspace on the empty field (or Left at its start) steps onto the tags;
-/// Backspace or Delete on a tag removes it, and a screen reader offers the
-/// same as an action. The behaviour is ui_core's ([RawTagInput]);
-/// Minimal paints it. [style] dresses the box over
-/// `components.textField`; [listStyle] the panel over `components.menu`.
-/// With no [onChanged] it is disabled: it dims, its tags lose their remove
-/// keys and the field takes no typing.
+/// Backspace in the empty field goes to the last tag, and once more removes it.
 ///
 /// ```dart
 /// MinimalMultiSelect<String>(labelText: 'Labels', values: labels, options: const ['Bug', 'Design', 'Docs'], onChanged: setLabels)
 /// ```
 class MinimalMultiSelect<T extends Object> extends StatefulWidget {
-  /// A multi-select over [values].
+  /// A field with the tags [values].
   const MinimalMultiSelect({
     super.key,
     required this.values,
@@ -360,46 +364,44 @@ class MinimalMultiSelect<T extends Object> extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// The chosen values, in order.
+  /// The selected values.
   final List<T> values;
 
-  /// Called with the new list as a tag is added or removed; null disables
-  /// the field: it dims, its tags lose their remove keys and it takes no
-  /// typing, as a Flutter control with a null `onChanged` does.
+  /// Called with the new values; null disables it.
   final ValueChanged<List<T>>? onChanged;
 
-  /// What typing suggests (less what is chosen).
+  /// The options it suggests, without those already selected.
   final Iterable<T> options;
 
-  /// A value's words.
+  /// The text of a value.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a value of free text, or null to refuse it; null takes only
-  /// suggestions.
+  /// Makes a value from text that isn't an option; return null to refuse it.
+  /// When this is null, only options can be selected.
   final T? Function(String text)? onCreate;
 
   /// The most tags it takes; null for no limit.
   final int? maxTags;
 
-  /// The field's name, over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// What the empty field shows.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A quiet line under the box; the [errorText] replaces it.
+  /// The help text under it.
   final String? helperText;
 
-  /// The message under the box.
+  /// The error text under it.
   final String? errorText;
 
-  /// The box's style, over `components.textField`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.textField].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `minimumSize`.
   final MinimalStyle? style;
 
-  /// The list's panel style, over `components.menu`.
+  /// The style of its list, over [MinimalComponentThemes.menu].
   final MinimalStyle? listStyle;
 
   /// {@macro minimal.focusNode}
@@ -459,13 +461,12 @@ class _MinimalMultiSelectState<T extends Object>
     extends State<MinimalMultiSelect<T>> {
   FocusNode? _owned;
 
-  /// The caller's focus node, or one of its own (disposed with it; one
-  /// handed in never is).
+  /// The focus node that was given, or else its own.
   FocusNode get _focus =>
       widget.focusNode ??
       (_owned ??= FocusNode(debugLabel: 'MinimalMultiSelect'));
 
-  /// Whether it takes input: an [MinimalMultiSelect.onChanged] to call.
+  /// Whether it can be used.
   bool get _enabled => widget.onChanged != null;
 
   void _changed(List<T> values) {
@@ -487,11 +488,6 @@ class _MinimalMultiSelectState<T extends Object>
     // layout, which draws the box); their words start on the tags' words:
     // the box's rim and inset, a tag's hairline and its leading air.
     final tagBox = RawStyleOf([widget.style, t.components.textField], const {});
-    final inset =
-        tagBox.borderSide(t.border, t.borderWidth).width +
-        (tagBox.paddingIn(context) ?? _tagBoxInset)
-            .resolve(Directionality.of(context))
-            .top;
     final height =
         tagBox.minimumSize?.height ??
         minimalGrownHeight(
@@ -501,22 +497,24 @@ class _MinimalMultiSelectState<T extends Object>
     // A run can grow to the editable line before the nominal control height,
     // especially at 200% text or compact density. Its chips fill that line.
     final entryLine = minimalLineHeight(context, t.body);
-    final tagHeight = math.max(
-      math.max(entryLine, MinimalIconSize.i14 + 2 * t.hairline),
-      height - 2 * inset,
-    );
+    final least = math.max(entryLine, MinimalIconSize.i14 + 2 * t.hairline);
+    final rim = tagBox.borderSide(t.border, t.borderWidth).width;
+    // Less room round them in a field too low for it, so it is no higher.
+    final room =
+        tagBox.paddingIn(context) ??
+        EdgeInsets.all(
+          ((height - 2 * rim - least) / 2)
+              .clamp(0.0, _tagBoxInset)
+              .floorToDouble(),
+        );
+    final inset = rim + room.resolve(Directionality.of(context)).top;
+    final tagHeight = math.max(least, height - 2 * inset);
     // The tap floor where the field stands: inside it the field's own parts
     // read none, so its runs of tags space themselves by this one.
     final tapFloor = minimalTapTargetHeight(context);
     final start = _rowStart(
       context,
-      tagBox.borderSide(t.border, t.borderWidth).width +
-          _startOf(
-            tagBox.paddingIn(context) ?? _tagBoxInset,
-            Directionality.of(context),
-          ) +
-          t.hairline +
-          _tagWords,
+      rim + _startOf(room, Directionality.of(context)) + t.hairline + _tagWords,
       widget.listStyle,
     );
 
@@ -614,7 +612,7 @@ class _MinimalMultiSelectState<T extends Object>
           ),
           child: MinimalTapReach(
             child: Padding(
-              padding: so.paddingIn(context) ?? _tagBoxInset,
+              padding: so.paddingIn(context) ?? room,
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: child,
@@ -630,6 +628,7 @@ class _MinimalMultiSelectState<T extends Object>
       onChanged: _changed,
       // One place, as the combobox's.
       highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       options: widget.options,
       displayStringForOption: widget.displayStringForOption,
       onCreate: widget.onCreate,
@@ -672,6 +671,8 @@ class _MinimalMultiSelectState<T extends Object>
         label: Text(widget.displayStringForOption(option)),
         start: start,
         style: widget.listStyle,
+        shape: _rowShape(context, widget.listStyle),
+        ring: true,
       ),
       tagBuilder: (context, value, d) => tag(value, d),
       surfaceBuilder: (context, list) =>

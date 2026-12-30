@@ -19,16 +19,16 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `required String semanticLabel`: What the chart shows, for a screen reader.
 - `double? min`: The low end of the scale. By default the smallest value.
 - `double? max`: The high end of the scale. By default the largest value.
-- `double cellHeight = 28`: How high a row is.
+- `double cellHeight = 28`: The height of a row, at least that of its name.
 - `SpectrumChartValueFormat? valueFormat`: How the value of the picked cell is written.
-- `SpectrumHeatmapCell? highlighted`: The cell that has the ring while none is picked: this hour, today.
-- `bool showLegend = true`: Whether a line under it says what faint and strong stand for.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `SpectrumChartInteraction interaction = SpectrumChartInteraction.tapAndDrag`: Which touches and clicks pick a cell.
-- `ValueChanged<SpectrumHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or null when it is let go.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
-- `FocusNode? focusNode`: Its focus; null, its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `SpectrumHeatmapCell? highlighted`: The cell with a ring while none is picked, such as the one of today.
+- `bool showLegend = true`: Whether the colours are explained under the chart.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `SpectrumChartInteraction interaction = SpectrumChartInteraction.tapAndDrag`: Which gestures pick a cell.
+- `ValueChanged<SpectrumHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, and with null when none is picked.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Read a week of activity
 

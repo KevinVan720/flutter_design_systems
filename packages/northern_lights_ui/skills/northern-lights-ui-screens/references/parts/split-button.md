@@ -18,9 +18,9 @@ A split button joins an action with a menu of its variants.
 - `required List<RawSplitAction> actions`: The other actions, shown in the menu.
 - `Widget? icon`: An icon before the text.
 - `String? menuLabel`: The name of the menu button, for a screen reader.
-- `AuroraStyle? menuStyle`: The menu's look over `AuroraThemeData.menuStyle`.
+- `AuroraStyle? menuStyle`: The style of the menu, over `AuroraThemeData.menuStyle`.
 
-`AuroraSplitButton.primary(…)`: The main action, lit from below.
+`AuroraSplitButton.primary(…)`: A main button, with light at its lower edge.
 
 ## Choose how to save
 

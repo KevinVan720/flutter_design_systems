@@ -1,5 +1,4 @@
-/// A list row's slots: the part at its end, where the row's own space is round
-/// it, the line its text and end part share, and its leading part.
+/// The start, the end and the line of a list row.
 library;
 
 import 'dart:math' as math;
@@ -7,16 +6,13 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Marks [child] as standing at a list row's end: the row keeps 8 over and
-/// under its text, so a part that pads itself where it stands alone (a
-/// bare switch's 8 round its track) drops that padding here, and a row
-/// with a switch stands as tall as its neighbours. Plumbing of the
-/// components; pages never place one.
+/// Marks what is at the end of a list row, so that it drops its own padding
+/// there.
 class Fluent2InRow extends InheritedWidget {
-  /// Marks [child] as standing at a list row's end.
+  /// Marks [child] as the end of a row.
   const Fluent2InRow({required super.child, super.key});
 
-  /// Whether [context] stands at a list row's end.
+  /// Whether [context] is at the end of a row.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Fluent2InRow>() != null;
 
@@ -24,15 +20,10 @@ class Fluent2InRow extends InheritedWidget {
   bool updateShouldNotify(Fluent2InRow oldWidget) => false;
 }
 
-/// A list row's words and its end part on one line: the end part at its own
-/// width up to [endShare] of the line, on the end keyline, the text taking
-/// the rest. An end part wider than its share (a long tag) is held to it and
-/// ellipsizes, as Material's ListTile holds its trailing to the tile, so the
-/// title keeps at least a third of the line. Unlike a LayoutBuilder it
-/// answers intrinsic sizes. Plumbing of the components; pages never place
-/// one.
+/// A title with something at its end on one line. What is at the end takes at
+/// most [endShare] of the line, the title the rest.
 class Fluent2RowLine extends MultiChildRenderObjectWidget {
-  /// [title] then [end], [gap] apart.
+  /// [title], then [end], [gap] apart.
   Fluent2RowLine({
     super.key,
     required Widget title,
@@ -41,10 +32,10 @@ class Fluent2RowLine extends MultiChildRenderObjectWidget {
     this.endShare = 2 / 3,
   }) : super(children: [title, end]);
 
-  /// The space between the title and the trailing part.
+  /// The space between the two.
   final double gap;
 
-  /// The most of the line the trailing part takes.
+  /// The largest share of the line that the end takes, 0 to 1.
   final double endShare;
 
   @override
@@ -114,7 +105,7 @@ class _RenderRowLine extends RenderBox
     }
   }
 
-  /// The most the trailing part takes of a line [width] wide.
+  /// The largest width of the end on a line [width] wide.
   double _endMax(double width) =>
       width.isFinite ? math.max(0, (width - _gap) * _endShare) : width;
 
@@ -215,12 +206,10 @@ class _RenderRowLine extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// Marks a list row's leading part with the row's [title], so a mark there
-/// that only repeats it (an avatar of the title's own name) stays out of the
-/// row's spoken name: a screen reader hears "Piranesi", not "Piranesi,
-/// Piranesi". Plumbing of the components; pages never place one.
+/// Marks what is at the start of a list row, so that an avatar with the same
+/// name as the row's [title] isn't read out twice.
 class Fluent2RowLeading extends InheritedWidget {
-  /// Marks [child] as the leading part of a row titled [title].
+  /// Marks [child] as the start of a row with [title].
   const Fluent2RowLeading({
     required this.title,
     required super.child,
@@ -230,7 +219,7 @@ class Fluent2RowLeading extends InheritedWidget {
   /// The row's title.
   final String title;
 
-  /// Whether [name] only repeats the title of the row [context] leads.
+  /// Whether [name] only repeats the title of the row around [context].
   static bool repeatsTitle(BuildContext context, String name) {
     final title = context
         .getInheritedWidgetOfExactType<Fluent2RowLeading>()

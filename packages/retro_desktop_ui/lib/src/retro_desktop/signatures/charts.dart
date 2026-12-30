@@ -105,23 +105,22 @@ class _GaugePainter extends RetroDesktopPixelPainter {
       o.c != c || o.share != share || o.shape != shape || o.rtl != rtl;
 }
 
-/// How much of a whole: a scroll thumb sized to it in a sunk track, with its three grip lines.
+/// A bar that shows how much of something is used, drawn like a scroll bar.
 ///
 /// ```dart
 /// RetroDesktopThumbGauge(share: .28)
 /// ```
 class RetroDesktopThumbGauge extends StatelessWidget {
-  /// Creates a [RetroDesktopThumbGauge].
+  /// A bar filled to [share].
   const RetroDesktopThumbGauge({super.key, this.style, required this.share});
 
-  /// The proportion represented by this part.
+  /// How much is used, from 0 to 1.
   final double share;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -161,13 +160,13 @@ class RetroDesktopThumbGauge extends StatelessWidget {
   }
 }
 
-/// A gauge and its text: the amount big, of what, a share at the end; the bar; a small line each end under it.
+/// A bar for how much is used, with its numbers above it, such as the space on a disk.
 ///
 /// ```dart
 /// RetroDesktopGaugeBlock(value: '1.38 GB', of: 'of 5 GB', share: .28, endLabel: Text('28%'), footStart: Text('Used'), footEnd: Text('3.62 GB free'))
 /// ```
 class RetroDesktopGaugeBlock extends StatelessWidget {
-  /// Creates a [RetroDesktopGaugeBlock].
+  /// A bar filled to [share], with [value] above it.
   const RetroDesktopGaugeBlock({
     super.key,
     this.style,
@@ -179,29 +178,28 @@ class RetroDesktopGaugeBlock extends StatelessWidget {
     this.footEnd,
   });
 
-  /// The current value to display or edit.
+  /// How much is used, as text.
   final String value;
 
-  /// The capacity or total beside [value], such as "of 5 GB".
+  /// What it is a share of, such as "of 5 GB".
   final String? of;
 
-  /// The ending label or boundary.
+  /// The text at the end of the line above the bar.
   final Widget? endLabel;
 
-  /// The footnote at the start edge.
+  /// The small text at the start, below the bar.
   final Widget? footStart;
 
-  /// The footnote at the end edge.
+  /// The small text at the end, below the bar.
   final Widget? footEnd;
 
-  /// The proportion represented by this part.
+  /// How much is used, from 0 to 1.
   final double share;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -306,9 +304,9 @@ class RetroDesktopGaugeBlock extends StatelessWidget {
   }
 }
 
-/// One day's small marks in a `RetroDesktopMonthGrid`: [remaining] solid pips, [completed] outlined, and an [icon].
+/// What a [RetroDesktopMonthGrid] shows on a day: dots for what is open and what is done, and an icon.
 class RetroDesktopDayMarks {
-  /// Creates a [RetroDesktopDayMarks].
+  /// The marks of a day.
   const RetroDesktopDayMarks({
     this.remaining = 0,
     this.completed = 0,
@@ -316,16 +314,16 @@ class RetroDesktopDayMarks {
     this.overdue = false,
   });
 
-  /// The number of unfinished items represented by the open pips.
+  /// How many things are still open, as filled dots.
   final int remaining;
 
-  /// The number of completed items represented by the completed pips.
+  /// How many things are done, as empty dots.
   final int completed;
 
-  /// The glyph shown with the content.
+  /// An icon.
   final Widget? icon;
 
-  /// The date goes inverted.
+  /// Whether something is overdue: the date is then white on black.
   final bool overdue;
 }
 
@@ -391,13 +389,13 @@ class _CellPainter extends RetroDesktopPixelPainter {
       o.shape != shape;
 }
 
-/// The head over a month: its name big, and the small buttons that move it.
+/// The name of a month, with buttons to go to another one.
 ///
 /// ```dart
 /// RetroDesktopMonthHead(Text('November 2026'), onPrevious: () {}, onToday: () {}, onNext: () {})
 /// ```
 class RetroDesktopMonthHead extends StatelessWidget {
-  /// Creates a [RetroDesktopMonthHead].
+  /// A month called [title].
   const RetroDesktopMonthHead(
     this.title, {
     super.key,
@@ -407,23 +405,22 @@ class RetroDesktopMonthHead extends StatelessWidget {
     this.onNext,
   });
 
-  /// The heading displayed above the content.
+  /// The name of the month.
   final Widget title;
 
-  /// Called to move to the previous period.
+  /// Called to go to the month before; null disables the button.
   final VoidCallback? onPrevious;
 
-  /// Called to return to the current calendar day.
+  /// Called when "Today" is pressed; null shows no such button.
   final VoidCallback? onToday;
 
-  /// Called to move to the next period.
+  /// Called to go to the month after; null disables the button.
   final VoidCallback? onNext;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -511,15 +508,16 @@ class RetroDesktopMonthHead extends StatelessWidget {
   }
 }
 
-/// A month from its numbers: weeks from Monday, the days of other months quieter, this week tinted, today lit, a pip
-/// for each thing on a day. Nothing is hand-laid: give it a year, a month and what's on. It brings its well.
+/// A month with what is on each day, such as the tasks of a plan. To choose a date, use a [RetroDesktopDatePicker].
+///
+/// Weeks start on Monday.
 ///
 /// ```dart
 /// RetroDesktopMonthGrid(year: 2026, month: 11, today: 11, days: const {11: RetroDesktopDayMarks(remaining: 4, completed: 1), 9: RetroDesktopDayMarks(remaining: 1, overdue: true)})
 /// ```
 class RetroDesktopMonthGrid extends StatelessWidget
     implements RetroDesktopFlush {
-  /// Creates a [RetroDesktopMonthGrid].
+  /// The month [month] of [year].
   const RetroDesktopMonthGrid({
     super.key,
     this.style,
@@ -531,31 +529,25 @@ class RetroDesktopMonthGrid extends StatelessWidget
     this.onDay,
   });
 
-  /// The enclosing well's shape, edge, fill and spacing over its component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Its style, over that of a [RetroDesktopWell].
   final RetroDesktopStyle? style;
 
-  /// The calendar year displayed by this part.
+  /// The year.
   final int year;
 
-  /// The month value or label displayed by this part.
+  /// The month, from 1 to 12.
   final int month;
 
-  /// The day of this month to light; none, if it isn't this month.
+  /// The day of this month that is today; null if today is in another one.
   final int? today;
 
-  /// The data for the days displayed in the calendar.
+  /// What is on each day of the month.
   final Map<int, RetroDesktopDayMarks> days;
 
-  /// Seven names, Monday first.
+  /// The names of the days, Monday first; null takes them in the app's language.
   final List<String>? weekdays;
 
-  /// Reports the calendar day selected by the user.
+  /// Called with the day that is pressed.
   final ValueChanged<int>? onDay;
   @override
   Widget build(BuildContext context) {
@@ -816,23 +808,22 @@ class RetroDesktopMonthGrid extends StatelessWidget
   }
 }
 
-/// What a page's small marks mean, under a month or a chart. `(mark, words)`, any small widget as the mark.
+/// Says what the small marks of a calendar or a chart mean.
 ///
 /// ```dart
 /// RetroDesktopLegend(const [(RetroDesktopLegendMark.solid, 'open'), (RetroDesktopLegendMark.outline, 'done')])
 /// ```
 class RetroDesktopLegend extends StatelessWidget {
-  /// Creates a [RetroDesktopLegend].
+  /// A line with [items].
   const RetroDesktopLegend(this.items, {super.key, this.style});
 
-  /// The items displayed in their supplied order.
+  /// The marks, each with what it means.
   final List<(RetroDesktopLegendMark, String)> items;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -917,51 +908,51 @@ class RetroDesktopLegend extends StatelessWidget {
   }
 }
 
-/// The small keys of a `RetroDesktopLegend`.
+/// A mark of a [RetroDesktopLegend].
 enum RetroDesktopLegendMark {
-  /// A solid-filled chart mark.
+  /// A filled dot.
   solid,
 
-  /// An outlined chart mark.
+  /// An empty dot.
   outline,
 
-  /// The mark of a span the month picks out (this week): a box outlined in the highlight, as the month outlines it.
+  /// A box in the accent colour, as around the current week.
   tint,
 
-  /// The outgoing value represented by this mark.
+  /// The icon for sending.
   send,
 }
 
-/// The sky of an hour, in the text a forecast gives. Each draws its own tone and sprites in a `RetroDesktopPixelSky`.
+/// The weather of an hour, for the picture of a [RetroDesktopPixelSky].
 enum RetroDesktopSkyCondition {
-  /// Rain weather or its drawing color.
+  /// Rain.
   rain,
 
-  /// Light drizzle weather or its drawing color.
+  /// A little rain.
   drizzle,
 
-  /// Cloudy daylight weather or its drawing color.
+  /// Clouds.
   cloud,
 
-  /// Partly cloudy daylight weather or its drawing color.
+  /// Sun and clouds.
   partSun,
 
-  /// Clear daylight weather or its drawing color.
+  /// Sun.
   sun,
 
-  /// Sunset weather or its drawing color.
+  /// Sunset.
   sunset,
 
-  /// Clear night weather or its drawing color.
+  /// A clear night.
   clearNight,
 
-  /// Cloudy night weather or its drawing color.
+  /// A night with clouds.
   cloudNight,
 }
 
-/// One column of a `RetroDesktopHourStrip`.
+/// An hour of a `RetroDesktopHourStrip`.
 class RetroDesktopHour {
-  /// Creates a [RetroDesktopHour].
+  /// The hour called [label].
   const RetroDesktopHour({
     required this.label,
     required this.icon,
@@ -972,25 +963,25 @@ class RetroDesktopHour {
     this.shareLabel,
   });
 
-  /// The visible or accessible name of this part.
+  /// The time, as text.
   final String label;
 
-  /// The glyph shown with the content.
+  /// The icon for its weather.
   final Widget icon;
 
-  /// The number the stepped line rides.
+  /// The number that the line shows, such as a temperature.
   final double value;
 
-  /// That number as text: '8°'.
+  /// That number as text, such as "8°".
   final String reading;
 
-  /// The visual category used to draw this item.
+  /// Its weather, for the picture.
   final RetroDesktopSkyCondition kind;
 
-  /// The bar under it, 0 to 1.
+  /// How far the bar is filled, from 0 to 1, such as for the chance of rain.
   final double share;
 
-  /// The label describing the displayed proportion.
+  /// The text of the bar; null writes [share] as a percentage.
   final String? shareLabel;
 }
 
@@ -1052,7 +1043,7 @@ const _moonShape = [
   '..####..',
 ];
 
-/// Which of the sky's 13 tones a kind wears, the first hour of a run and those after.
+/// The colours of each weather.
 const _tones = <RetroDesktopSkyCondition, List<int>>{
   RetroDesktopSkyCondition.rain: [0, 1],
   RetroDesktopSkyCondition.drizzle: [2],
@@ -1156,7 +1147,7 @@ class _SkyPainter extends RetroDesktopPixelPainter {
       }
     }
 
-    /// Each run of a kind, as (first, last).
+    /// Where the same weather goes on, by its first and its last hour.
     List<(int, int)> runs(bool Function(RetroDesktopSkyCondition) test) {
       final out = <(int, int)>[];
       for (var i = 0; i < n; i++) {
@@ -1410,15 +1401,15 @@ bool _same(List<Object?> a, List<Object?> b) {
   return true;
 }
 
-/// A time-lapse in big square pixels: a column of flat tone per hour, dithered at the joins, with rain, cloud, the sun,
-/// the moon and stars placed by rule from what each hour is. It paints to the size it's given. [art] accepts an
-/// optional app drawing over the plot. Use a `RetroDesktopHourStrip`, which brings the numbers.
+/// A picture of the weather through some hours, made of large pixels.
+///
+/// A `RetroDesktopHourStrip` shows it with the numbers.
 ///
 /// ```dart
 /// RetroDesktopPixelSky(kinds: const [RetroDesktopSkyCondition.rain, RetroDesktopSkyCondition.cloud, RetroDesktopSkyCondition.sun], height: 72)
 /// ```
 class RetroDesktopPixelSky extends StatelessWidget {
-  /// Creates a [RetroDesktopPixelSky].
+  /// The picture for [kinds].
   const RetroDesktopPixelSky({
     super.key,
     this.style,
@@ -1428,23 +1419,22 @@ class RetroDesktopPixelSky extends StatelessWidget {
     this.art,
   });
 
-  /// The weather categories in chronological order.
+  /// The weather of each hour.
   final List<RetroDesktopSkyCondition> kinds;
 
-  /// The proportions plotted in their supplied order.
+  /// How much rain there is in each hour, from 0 to 1.
   final List<double> shares;
 
-  /// The height in logical pixels.
+  /// Its height; null takes 168 in a wide window and 72 on a phone.
   final double? height;
 
-  /// Optional caller-supplied illustration or decoration.
+  /// A drawing of your own over the picture.
   final Widget? art;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -1613,7 +1603,7 @@ class _NowFrame extends RetroDesktopPixelPainter {
   final double width;
   final bool rtl;
 
-  /// Where the frame starts: under the sky, so its side never cuts the art.
+  /// Where the frame starts, below the picture.
   final double top;
   @override
   void paint(RetroDesktopPixelGrid px, Size s) {
@@ -1634,7 +1624,7 @@ class _NowFrame extends RetroDesktopPixelPainter {
       o.c != c || o.width != width || o.top != top || o.rtl != rtl;
 }
 
-/// A one-pixel line round a month grid's week row; none without a colour (every other week).
+/// Paints a frame around a week.
 class _WeekFrame extends RetroDesktopPixelPainter {
   const _WeekFrame(this.color);
   final Color? color;
@@ -1662,16 +1652,16 @@ String _share(BuildContext context, double share, {required bool sign}) {
       : words.formatDecimal((share * 100).round());
 }
 
-/// The next hours, one column each: a time-lapse of the sky over them, the time, an icon, a stepped line with the
-/// reading, a hatched bar with its figure. The first column is now, framed and tinted. It brings its well, and needs
-/// about 22 wide a column: past that, columns are hidden from the end.
+/// The weather of the next hours: a picture with a line and a bar for each hour. The first one is now.
+///
+/// Where there is little space, the last hours are left out.
 ///
 /// ```dart
 /// RetroDesktopHourStrip(hours: const [RetroDesktopHour(label: 'Now', icon: Icon(RetroDesktopGlyphs.cloudRain), value: 8, reading: '8°', kind: RetroDesktopSkyCondition.rain, share: .6, shareLabel: '60')])
 /// ```
 class RetroDesktopHourStrip extends StatelessWidget
     implements RetroDesktopFlush {
-  /// Creates a [RetroDesktopHourStrip].
+  /// The weather of [hours].
   const RetroDesktopHourStrip({
     super.key,
     this.style,
@@ -1679,19 +1669,13 @@ class RetroDesktopHourStrip extends StatelessWidget
     this.art,
   });
 
-  /// The enclosing well's shape, edge, fill and spacing over its component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Its style, over that of a [RetroDesktopWell].
   final RetroDesktopStyle? style;
 
-  /// The hourly readings in chronological order.
+  /// The hours in their order.
   final List<RetroDesktopHour> hours;
 
-  /// Optional caller-supplied illustration or decoration.
+  /// A drawing of your own over the picture.
   final Widget? art;
   @override
   Widget build(BuildContext context) {
@@ -1911,7 +1895,7 @@ class _ShareBar extends StatelessWidget {
 
 /// A day of a `RetroDesktopRangeShape`.
 class RetroDesktopDayRange {
-  /// Creates a [RetroDesktopDayRange].
+  /// A day from [low] to [high].
   const RetroDesktopDayRange({
     required this.weekday,
     required this.date,
@@ -1926,37 +1910,37 @@ class RetroDesktopDayRange {
     this.highLabel,
   });
 
-  /// The weekday label displayed by this part.
+  /// The weekday.
   final String weekday;
 
-  /// The calendar date represented by this item.
+  /// The date, as text.
   final String date;
 
-  /// The glyph shown with the content.
+  /// Its icon.
   final Widget icon;
 
-  /// The low value in the displayed range.
+  /// The least value.
   final double low;
 
-  /// The high value in the displayed range.
+  /// The greatest value.
   final double high;
 
-  /// How wet it is, 0 to 1: the day's tone.
+  /// How dark its bar is, from 0 to 1, such as for the chance of rain.
   final double share;
 
-  /// The label describing the displayed proportion.
+  /// The text for [share].
   final String? shareLabel;
 
-  /// The amount represented by the bar or reading.
+  /// A text for an amount, such as that of the rain.
   final String? amount;
 
-  /// The label for the low value.
+  /// The text for [low]; null writes the number.
   final String? lowLabel;
 
-  /// The label for the high value.
+  /// The text for [high]; null writes the number.
   final String? highLabel;
 
-  /// The date goes inverted.
+  /// Whether there is a warning: the date is then white on black.
   final bool warn;
 }
 
@@ -2029,17 +2013,14 @@ class _RangePainter extends RetroDesktopPixelPainter {
       !_same(o.days, days);
 }
 
-/// A run of days in pixels: each day a block of flat tone from its low to its high, its own outline round it, one
-/// pixel of background between two days, with the readings over and under each day, the first day framed as today. The tone
-/// is how wet it is, so a key says dry to wet. Its cells are whole pixels. It brings its well, and its days share the
-/// well's width.
+/// The least and the greatest value of some days as bars, such as their temperatures. The first day is today.
 ///
 /// ```dart
 /// RetroDesktopRangeShape(days: const [RetroDesktopDayRange(weekday: 'Mon', date: '16', icon: Icon(RetroDesktopGlyphs.cloudRain), low: 7, high: 12, share: .95, warn: true)], keyLabel: Text('Rain chance, rain mm'), dry: Text('dry'), wet: Text('wet'))
 /// ```
 class RetroDesktopRangeShape extends StatelessWidget
     implements RetroDesktopFlush {
-  /// Creates a [RetroDesktopRangeShape].
+  /// Bars for [days].
   const RetroDesktopRangeShape({
     super.key,
     this.style,
@@ -2050,28 +2031,22 @@ class RetroDesktopRangeShape extends StatelessWidget
     this.wet,
   });
 
-  /// The enclosing well's shape, edge, fill and spacing over its component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Its style, over that of a [RetroDesktopWell].
   final RetroDesktopStyle? style;
 
-  /// The data for the days displayed in the calendar.
+  /// The days in their order.
   final List<RetroDesktopDayRange> days;
 
-  /// The unit shown beside the value.
+  /// The unit after the numbers.
   final Widget unit;
 
-  /// The label describing the visual key.
+  /// What the darkness of the bars means, such as "Rain".
   final Widget? keyLabel;
 
-  /// Dry weather.
+  /// The label of the lightest bar, such as "Dry".
   final Widget? dry;
 
-  /// Wet weather.
+  /// The label of the darkest bar, such as "Wet".
   final Widget? wet;
   @override
   Widget build(BuildContext context) {
@@ -2473,7 +2448,7 @@ class _RulePainter extends RetroDesktopPixelPainter {
   final RetroDesktopColors c;
   final List<double> fractions;
 
-  /// The axis line stands at the reading start, beside the figures (at the right in right-to-left).
+  /// Whether it is painted from right to left.
   final bool rtl;
   @override
   void paint(RetroDesktopPixelGrid px, Size s) {
@@ -2499,28 +2474,28 @@ class _RulePainter extends RetroDesktopPixelPainter {
 TextStyle _noteStyle(RetroDesktopThemeData t) =>
     t.textTheme.mono(11, 12, weight: FontWeight.w600);
 
-/// A note on a `RetroDesktopHatchBars`: text over one bar.
+/// A text above a bar of a `RetroDesktopHatchBars`.
 class RetroDesktopBarNote {
-  /// Creates a [RetroDesktopBarNote].
+  /// A text above the bar [index].
   const RetroDesktopBarNote(this.index, this.text) : assert(index >= 0);
 
-  /// The index of the active data position.
+  /// Which bar it is above; the first is 0.
   final int index;
 
-  /// The labels describing the plotted values.
+  /// The text.
   final String text;
 }
 
-/// Hatched bars over an axis, one for each number. The first is now, in the highlight; a value of 0 is a thin line; a
-/// span of bars ([spanFrom] to [spanTo]) can carry [spanLabel] (dry from here to here), a [divider] marks a turn in the
-/// run. It brings its well.
+/// A bar for each number, such as the rain of the next hours, with the current one highlighted.
+///
+/// A press or the arrow keys choose a bar and show its value.
 ///
 /// ```dart
 /// RetroDesktopHatchBars(values: const [.8, 1.4, 0, 0], max: 1.5, axis: const ['1.5', '1.0', '0.5', '0'], labels: const ['09', '', '', '12'], notes: const [RetroDesktopBarNote(1, '1.4 at 10:00')])
 /// ```
 class RetroDesktopHatchBars extends StatelessWidget
     implements RetroDesktopFlush {
-  /// Creates a [RetroDesktopHatchBars].
+  /// Bars for [values].
   const RetroDesktopHatchBars({
     super.key,
     this.style,
@@ -2541,66 +2516,52 @@ class RetroDesktopHatchBars extends StatelessWidget
     this.labelHeader,
   }) : assert(max == null || max > 0);
 
-  /// The enclosing well's shape, edge, fill and spacing over its component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Its style, over that of a [RetroDesktopWell].
   final RetroDesktopStyle? style;
 
-  /// The values plotted in their supplied order.
+  /// The numbers.
   final List<double> values;
 
-  /// The value at the top; the largest, if left out.
+  /// The number at the top of the chart; null takes the greatest of [values].
   final double? max;
 
-  /// Top to bottom. Each draws a rule across the bars.
+  /// The labels beside the chart from top to bottom, each with a line across.
   final List<String> axis;
 
-  /// One a bar, most of them empty.
+  /// The label below each bar; an empty one leaves it out.
   final List<String> labels;
 
-  /// Each bar's whole name ("10:00"), as its tooltip shows it, a screen
-  /// reader says it and the table lists it; null, or short: its label, and
-  /// a bar with an empty one is named by its place.
+  /// The full name of each bar, such as "10:00", for the tooltip, a screen reader and the table; null takes [labels].
   final List<String>? names;
 
-  /// The notes displayed with the chart.
+  /// Texts above some of the bars.
   final List<RetroDesktopBarNote> notes;
 
-  /// The beginning of the highlighted interval.
+  /// The first of the bars that are marked with [spanLabel].
   final int? spanFrom;
 
-  /// The end of the highlighted interval.
+  /// The last of the bars that are marked.
   final int? spanTo;
 
-  /// The index of the bar a rule stands before, marking a turn in the run; null for none.
+  /// The bar that has a line before it, such as at midnight; null for none.
   final int? divider;
 
-  /// The label describing the highlighted interval.
+  /// What the marked bars are, such as "Dry".
   final Widget? spanLabel;
 
-  /// The position of the current-time marker.
+  /// The bar that is highlighted as the current one.
   final int nowAt;
 
-  /// The chart's name for a screen reader, and what its values are of.
-  ///
-  /// The bars are one tab stop: a pointer over a bar, a finger, or the arrow
-  /// keys pick a bar, its column washed in the highlight and its value in a
-  /// tooltip; a screen reader hears each bar's label and value.
+  /// The name for a screen reader, which is also what the values are called.
   final String? semanticLabel;
 
-  /// What a screen reader hears after the name; null: the notes and the span's
-  /// label.
+  /// What a screen reader reads after the name; null reads the [notes] and the [spanLabel].
   final String? semanticSummary;
 
-  /// Whether a disclosure under the well shows the values as a table. A
-  /// screen reader's "Show data table" opens the table either way.
+  /// Whether one can open a table of the values below the chart. A screen reader can always ask for it.
   final bool showTableToggle;
 
-  /// The table's first column header (the labels); null leaves it blank.
+  /// The title of the table's first column; null leaves it empty.
   final String? labelHeader;
   @override
   Widget build(BuildContext context) {
@@ -3094,14 +3055,13 @@ class _DashAcross extends RetroDesktopPixelPainter {
   bool shouldRepaint(_DashAcross o) => o.color != color;
 }
 
-/// A few days' numbers on the machine: each bar hatched, its figure on top, the last one now, and a dashed line at a
-/// limit.
+/// A bar for each of a few days with its number above it, and a line at a limit. The last one is highlighted.
 ///
 /// ```dart
 /// RetroDesktopDayBars(values: const [41, 52, 47], labels: const ['Thu\n5', 'Fri\n6', 'Sat\n7'], limit: 50, max: 62)
 /// ```
 class RetroDesktopDayBars extends StatelessWidget {
-  /// Creates a [RetroDesktopDayBars].
+  /// Bars for [values].
   const RetroDesktopDayBars({
     super.key,
     this.style,
@@ -3115,41 +3075,34 @@ class RetroDesktopDayBars extends StatelessWidget {
     this.labelHeader,
   }) : assert(max == null || max > 0);
 
-  /// The values plotted in their supplied order.
+  /// The numbers.
   final List<double> values;
 
-  /// Labels corresponding to the supplied data positions.
+  /// The label below each bar.
   final List<String> labels;
 
-  /// The chart's name for a screen reader, and what its values are of.
-  ///
-  /// The bars are one tab stop: a pointer over a bar, a finger, or the arrow
-  /// keys pick a bar, its column washed in the highlight and its figure
-  /// strong; a screen reader hears each bar's label and value.
+  /// The name for a screen reader, which is also what the values are called.
   final String? semanticLabel;
 
-  /// What a screen reader hears after the name: the chart's gist, with the
-  /// limit when there is one ("Limit 50"), as the dashed line shows it.
+  /// What a screen reader reads after the name, such as "Limit 50".
   final String? semanticSummary;
 
-  /// Whether a disclosure under the chart shows the values as a table. A
-  /// screen reader's "Show data table" opens the table either way.
+  /// Whether one can open a table of the values below the chart. A screen reader can always ask for it.
   final bool showTableToggle;
 
-  /// The table's first column header (the labels); null leaves it blank.
+  /// The title of the table's first column; null leaves it empty.
   final String? labelHeader;
 
-  /// The boundary used to scale the plotted values.
+  /// Where the line is; null for none.
   final double? limit;
 
-  /// The maximum value used to scale the plot.
+  /// The number at the top of the chart; null takes the greatest of [values].
   final double? max;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -3577,14 +3530,13 @@ class _ScalePainter extends RetroDesktopPixelPainter {
       o.rtl != rtl;
 }
 
-/// Where a reading stands on a scale of named bands: a track that hatches closer band by band and a lit knob at the
-/// value. A band's name and range go under it; [fine] is a footnote.
+/// Shows where a value is on a scale from good to bad, such as the quality of the air.
 ///
 /// ```dart
 /// RetroDesktopScaleBar(at: .14, bands: const ['Good\n0–50', 'Fair\n51–100', 'Poor\n101+'], fine: '* for sensitive groups')
 /// ```
 class RetroDesktopScaleBar extends StatelessWidget {
-  /// Creates a [RetroDesktopScaleBar].
+  /// A scale of [bands] with a mark at [at].
   const RetroDesktopScaleBar({
     super.key,
     this.style,
@@ -3595,18 +3547,17 @@ class RetroDesktopScaleBar extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
-  /// The position of the current marker, 0 to 1 along the whole scale.
+  /// Where the mark is, from 0 to 1.
   final double at;
 
-  /// The reference ranges displayed behind the values.
+  /// The names of the scale's steps, with a second line for their numbers.
   final List<String> bands;
 
-  /// Fine, clear weather.
+  /// A small text below the scale.
   final String? fine;
   @override
   Widget build(BuildContext context) {
@@ -3824,14 +3775,15 @@ class _SpanPainter extends RetroDesktopPixelPainter {
       o.rtl != rtl;
 }
 
-/// A span in a whole: a lit stretch in a sunk track, and a lit pin at now. Hours of daylight, a booking in a month. The
-/// labels go under their places, and one that would hit another stays out.
+/// A part of a whole on a bar, such as the daylight of a day, with a mark for now.
+///
+/// Labels that would touch another are left out.
 ///
 /// ```dart
 /// RetroDesktopSpanBar(from: .31, to: .68, at: .39, fromLabel: Text('07:22'), toLabel: Text('16:21'), startLabel: Text('00'), endLabel: Text('24'))
 /// ```
 class RetroDesktopSpanBar extends StatelessWidget {
-  /// Creates a [RetroDesktopSpanBar].
+  /// A bar that is filled between [from] and [to].
   const RetroDesktopSpanBar({
     super.key,
     this.style,
@@ -3844,32 +3796,31 @@ class RetroDesktopSpanBar extends StatelessWidget {
     this.endLabel,
   });
 
-  /// The start of the displayed interval.
+  /// Where the filled range starts, from 0 to 1.
   final double from;
 
-  /// The end of the displayed interval.
+  /// Where the filled range ends, from 0 to 1.
   final double to;
 
-  /// The position of the current marker.
+  /// Where the mark for now is, from 0 to 1; null for none.
   final double? at;
 
-  /// The label for the start of the interval.
+  /// The label below [from], such as a time.
   final Widget? fromLabel;
 
-  /// The label for the end of the interval.
+  /// The label below [to].
   final Widget? toLabel;
 
-  /// The label at the start of the range.
+  /// The label at the start of the bar.
   final Widget? startLabel;
 
-  /// The label shown at the end of the range.
+  /// The label at the end of the bar.
   final Widget? endLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

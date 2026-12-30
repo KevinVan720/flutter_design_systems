@@ -15,19 +15,19 @@ A combobox is a field that suggests matching items from a list as people type.
 `Fluent2Combobox<T>(…)`
 
 - `required List<Fluent2Option<T>> options`: The three city suggestions.
-- `required T? value`: The chosen option's value; null leaves the field empty.
+- `required T? value`: The value of the chosen option; null leaves the field empty.
 - `required ValueChanged<T>? onChanged`: Commits the chosen city to the destination.
 - `String? semanticLabel`: Names the field.
-- `String? hintText`: The text shown while it is empty.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in its place in the placeholder's type and text colour; `hintText` (or a `Text`'s words) still names the field to a screen reader.
+- `String? hintText`: Shown while it is empty.
+- `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
-- `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`: how large it is drawn.
+- `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
 - `bool invalid = false`
-- `String? empty`: What the list says when nothing matches the typed words; null is `RawWidgetsLocalizations.noResultsLabel`.
+- `String? empty`: Shown when no option matches; "No matches" in the app's language when null.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `FutureOr<Iterable<Fluent2Option<T>>> Function(String)? search`: Finds the options for the typed words, in place of filtering `options`: an app's own search, at once or on its way.
-- `Duration? debounceDuration`: How long typing rests before `search` runs: one search a pause, not one a letter.
+- `FutureOr<Iterable<Fluent2Option<T>>> Function(String)? search`: Finds the options for the typed text, instead of filtering `options`.
+- `Duration? debounceDuration`: How long to wait after the last key before `search` runs; null runs it on every change.
 
 ## Its pieces
 
@@ -37,12 +37,12 @@ A combobox is a field that suggests matching items from a list as people type.
 
 `Fluent2Option<T>(value, label, …)`
 
-- `T value`: The value the option stands for.
-- `String label`: The option's words.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `Widget? icon`: The glyph before `label`; null shows none.
-- `String? secondary`: Quieter words at the option's end; null shows none.
-- `bool enabled = true`: False draws the option disabled; it cannot be chosen.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before `label`.
+- `String? secondary`: A second, grey text at the end.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Find a city
 

@@ -18,8 +18,8 @@ A carousel shows a short series of items that people move through sideways.
 - `required IndexedWidgetBuilder itemBuilder`: Builds each slide.
 - `required String semanticLabel`: Names the set of slides for a screen reader.
 - `double height = 240`: The slides’ height.
-- `double viewportFraction = 1`: Each slide's share of the view (under 1 shows the neighbours).
-- `int initialPage = 0`: The slide it starts on.
+- `double viewportFraction = 1`: The width of a page, as a fraction of the carousel; below 1 the next pages are partly visible.
+- `int initialPage = 0`: The page shown at first.
 - `RawCarouselController? controller`: Turns the carousel from your own buttons and reads the slide in view, as a PageController does for a PageView.
 - `ValueChanged<int>? onPageChanged`: Receives the slide now in sight.
 - `String? previousLabel`: The label on the previous button.

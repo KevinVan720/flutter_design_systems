@@ -14,17 +14,17 @@ A search field narrows a list to what matches the words typed into it.
 
 `CivicSearchField(…)`
 
-- `TextEditingController? controller`: The text; the field's own when null, and never disposed when given.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`
-- `String? labelText`: What is searched, above the box; null says "Search".
-- `String? helperText`: What a search can find.
+- `String? labelText`: The label; "Search" in the app's language when null.
+- `String? helperText`: The help text under the label.
 - `String? hintText`: Prompt shown before a query is entered.
-- `String? buttonLabel`: What a screen reader says for the button; null says "Search".
-- `bool enabled = true`: Whether it takes input.
+- `String? buttonLabel`: The name of the button for a screen reader; "Search" in the app's language when null.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Applies the current query from Enter or the search button.
-- `CivicStyle? buttonStyle`: Overrides for the button's look.
+- `CivicStyle? buttonStyle`: The style of the button, over `CivicThemeData.searchButtonStyle`.
 
 ## Find a title
 

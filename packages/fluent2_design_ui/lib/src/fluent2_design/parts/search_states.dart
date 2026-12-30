@@ -8,8 +8,7 @@ import '../components/feedback/spinner.dart';
 import '../components/input/field_core.dart';
 import '../theme.dart';
 
-/// The list while a search is on its way: Fluent's extra-tiny spinner with
-/// "Loading" beside it, where the options stand.
+/// The row shown while a search is loading.
 Widget fluent2SearchLoading(BuildContext context) => Padding(
   padding: const EdgeInsets.symmetric(
     horizontal: Fluent2Spacing.s,
@@ -26,10 +25,7 @@ Widget fluent2SearchLoading(BuildContext context) => Padding(
   ),
 );
 
-/// The list after a search threw ([failure]): that it failed, in the
-/// secondary text colour, and "Try again" as an option row, highlighted while the keys are on
-/// it ([RawSearchError.focused]) and under the pointer. The focus stays in
-/// the field: the row is no tab stop.
+/// The rows shown after a search has failed, with a button to try again.
 Widget fluent2SearchFailed(BuildContext context, RawSearchError failure) {
   final t = context.fluent2Theme;
   final words = RawWidgetsLocalizations.of(context);

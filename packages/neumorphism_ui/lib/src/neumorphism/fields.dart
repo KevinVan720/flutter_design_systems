@@ -32,6 +32,7 @@ import 'helpers/pointer_depth.dart';
 import 'helpers/reach.dart';
 import 'helpers/searching.dart';
 import 'helpers/text_entry.dart';
+import 'helpers/in_field.dart';
 import 'localizations.dart';
 import 'shapes.dart';
 import 'theme.dart';
@@ -219,16 +220,16 @@ class NeumorphicPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// An optional caller-owned controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The text above the field, and its spoken name.
+  /// The label above it.
   final String? labelText;
 
-  /// Placeholder text.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Supporting text under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// Validation text; non-null marks the field invalid.
@@ -243,23 +244,19 @@ class NeumorphicPasswordField extends StatelessWidget {
   /// The keyboard's action key.
   final TextInputAction? textInputAction;
 
-  /// An optional caller-owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it asks for focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether this is a new password (autofill offers to make one) rather than the current one.
   final bool newPassword;
 
   /// Visual slots before the text-field component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -373,10 +370,10 @@ class NeumorphicInputGroup extends StatefulWidget {
   /// The text above the groove, and the field's spoken name.
   final String? labelText;
 
-  /// An optional caller-owned controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Placeholder text.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Text before the value.
@@ -400,23 +397,19 @@ class NeumorphicInputGroup extends StatefulWidget {
   /// Validation text; non-null marks the field invalid.
   final String? errorText;
 
-  /// Supporting text under the groove.
+  /// The help text under it.
   final String? helperText;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The keyboard the platform shows.
   final TextInputType? keyboardType;
 
-  /// An optional caller-owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Visual slots before the text-field component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -616,6 +609,8 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                       t.density.height(48),
                       neumorphicLineHeight(context, t.textTheme.body) + 16,
                     );
+                    Widget beside(Widget child) =>
+                        NeumorphicInField(most: control - 8, child: child);
                     // A link, an address or a number is written left to right in any page, its add-ons with it: set in a
                     // right-to-left page's direction, https:// your-home .com read ".com your-home //:https".
                     final leftToRight = const [
@@ -639,7 +634,7 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                               padding: const EdgeInsetsDirectional.only(
                                 start: 12,
                               ),
-                              child: Center(child: widget.leading),
+                              child: Center(child: beside(widget.leading!)),
                             ),
                           Expanded(
                             child: Padding(
@@ -669,7 +664,7 @@ class _NeumorphicInputGroupState extends State<NeumorphicInputGroup> {
                           if (widget.trailing != null)
                             Padding(
                               padding: const EdgeInsetsDirectional.only(end: 6),
-                              child: Center(child: widget.trailing),
+                              child: Center(child: beside(widget.trailing!)),
                             ),
                           if (widget.suffix != null) ...[
                             line,
@@ -734,10 +729,10 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
   /// How long typing rests before [search] runs; null runs it at every change.
   final Duration? debounceDuration;
 
-  /// The text above the field, and its spoken name.
+  /// The label above it.
   final String? labelText;
 
-  /// Placeholder text.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The current choice.
@@ -758,17 +753,13 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
   /// Validation text; non-null marks the field invalid.
   final String? errorText;
 
-  /// Supporting text under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Visual slots before the text-field component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -800,6 +791,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
             // The pointer's row and the keys' place both stand up off the panel, so they are one place, as in a
             // native menu: the pointer moves the keys' place, and two rows never read as two current options.
             highlightFollowsPointer: true,
+            focusedByKeysOnly: true,
             requireSelection: requireSelection,
             semanticLabel: labelText,
             // The input says the label, the help and the error; the label stands above and the lines under the
@@ -837,6 +829,7 @@ class NeumorphicCombobox<T extends Object> extends StatelessWidget {
               inset: list.row,
               panelInset: list.panel,
               checkAtEnd: true,
+              style: neumorphicOptionStyle,
             ),
             surfaceBuilder: (context, rows) => surface(
               NeumorphicPanel(padding: EdgeInsets.all(list.panel), child: rows),
@@ -951,7 +944,7 @@ class NeumorphicMultiSelect<T extends Object> extends StatefulWidget {
   /// The text above the groove, and its spoken name.
   final String? labelText;
 
-  /// Placeholder text.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// A value's text; `toString` by default.
@@ -969,14 +962,10 @@ class NeumorphicMultiSelect<T extends Object> extends StatefulWidget {
   /// Validation text; non-null marks the field invalid.
   final String? errorText;
 
-  /// Supporting text under the groove.
+  /// The help text under it.
   final String? helperText;
 
   /// Visual slots before the text-field component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -1049,15 +1038,23 @@ class _NeumorphicMultiSelectState<T extends Object>
     final local = NeumorphicLocalizations.of(context);
     final words =
         widget.displayStringForOption ?? (T value) => value.toString();
-    final shape = t.shapes.corner(t.shapes.well);
     final off = widget.onChanged == null;
-    Widget chip(T value, VoidCallback? onDeleted) => NeumorphicChip(
-      label: Text(words(value)),
-      dense: true,
-      isEnabled: !off,
-      onDeleted: onDeleted,
-      deleteLabel: local.remove(words(value)),
-    );
+    Widget chip(BuildContext context, T value, VoidCallback? onDeleted) =>
+        NeumorphicInField(
+          most: neumorphicFieldHeight(context) - 8,
+          child: NeumorphicChip(
+            style: t.chipStyle?.shape == null
+                ? NeumorphicStyle(
+                    shape: WidgetStatePropertyAll(_chipShape(context)),
+                  )
+                : null,
+            label: Text(words(value)),
+            dense: true,
+            isEnabled: !off,
+            onDeleted: onDeleted,
+            deleteLabel: local.remove(words(value)),
+          ),
+        );
     // Its list stands clear of the well, and while it is up the well rests.
     return NeumorphicFieldListOwner(
       builder: (context, open, surface) => Column(
@@ -1085,6 +1082,7 @@ class _NeumorphicMultiSelectState<T extends Object>
               isOptionEnabled: widget.isOptionEnabled,
               // One place for the pointer and the keys, as the combobox's.
               highlightFollowsPointer: true,
+              focusedByKeysOnly: true,
               onCreate: widget.onCreate,
               maxTags: widget.maxTags,
               semanticLabel: widget.labelText,
@@ -1108,51 +1106,78 @@ class _NeumorphicMultiSelectState<T extends Object>
                   expanded: field.isOpen,
                 ),
               ),
-              layoutBuilder: (context, tags, field) => NeumorphicOutOfUse(
-                off: off,
-                child: NeumorphicFieldBox(
-                  style: widget.style,
-                  multiline: true,
-                  shape: shape,
-                  states: {
-                    if (_editing && !open) WidgetState.focused,
-                    if (widget.errorText != null ||
-                        RawInputDecorator.isErrorOf(context))
-                      WidgetState.error,
-                    if (off) WidgetState.disabled,
-                  },
-                  // The chips start where the words of any field start, and the words line goes on after the last chip,
-                  // on its line while there is room, as one flow. With chips the flow stands further in above and
-                  // below, 9 less the air its line leaves above a chip's face, so the first chip's face stands as far
-                  // in from the well's top as from its side, square in its corner.
-                  padding: EdgeInsets.symmetric(
-                    horizontal: 10,
-                    vertical: tags.isEmpty
-                        ? 0
-                        : math.max(0, 9 - _chipAir(context)),
-                  ),
-                  // Out of use, each chip is shown alone: no ✕, and no remove action for a screen reader.
-                  child: _TagFlow(
-                    line: NeumorphicChromeMetrics.lineOf(context),
-                    children: [
-                      if (off) ...[
-                        for (final value in widget.values)
-                          KeyedSubtree(
-                            key: ValueKey<Object>(value),
-                            child: chip(value, null),
+              layoutBuilder: (context, tags, field) {
+                // A line of the flow is as high as any other field, and the first chip stands as far in from the box's side
+                // as from its top. The words line goes on after the last chip, on its line while there is room; on a line
+                // of its own it starts where the words of any field start.
+                final line = neumorphicFieldHeight(context);
+                final start = tags.isEmpty ? 0.0 : _chipAir(context);
+                return NeumorphicOutOfUse(
+                  off: off,
+                  child: NeumorphicFieldBox(
+                    style: widget.style,
+                    multiline: true,
+                    states: {
+                      if (_editing && !open) WidgetState.focused,
+                      if (widget.errorText != null ||
+                          RawInputDecorator.isErrorOf(context))
+                        WidgetState.error,
+                      if (off) WidgetState.disabled,
+                    },
+                    padding: tags.isEmpty
+                        ? const EdgeInsets.symmetric(horizontal: 14)
+                        : EdgeInsets.zero,
+                    child: Padding(
+                      padding: EdgeInsets.symmetric(horizontal: start),
+                      child: ConstrainedBox(
+                        constraints: BoxConstraints(minHeight: line),
+                        child: Align(
+                          alignment: AlignmentDirectional.centerStart,
+                          heightFactor: 1,
+                          // Out of use, each chip is shown alone: no ✕, and no remove action for a screen reader.
+                          // Tab comes to the words first, then to each chip's ✕, wherever they stand.
+                          child: FocusTraversalGroup(
+                            policy: OrderedTraversalPolicy(),
+                            child: _TagFlow(
+                              line: line,
+                              children: [
+                                if (off) ...[
+                                  for (final value in widget.values)
+                                    KeyedSubtree(
+                                      key: ValueKey<Object>(value),
+                                      child: chip(context, value, null),
+                                    ),
+                                ] else
+                                  ...tags,
+                                Padding(
+                                  padding: EdgeInsets.symmetric(
+                                    horizontal: tags.isEmpty
+                                        ? 0
+                                        : math.max(0, 14 - start),
+                                  ),
+                                  child: FocusTraversalOrder(
+                                    order: const NumericFocusOrder(0),
+                                    child: field,
+                                  ),
+                                ),
+                              ],
+                            ),
                           ),
-                      ] else
-                        ...tags,
-                      field,
-                    ],
+                        ),
+                      ),
+                    ),
                   ),
-                ),
-              ),
+                );
+              },
               tagBuilder: (context, value, tag) {
-                final face = chip(value, tag.onDeleted);
+                final face = chip(context, value, tag.onDeleted);
                 if (!tag.focused) return face;
                 return CustomPaint(
-                  foregroundPainter: neumorphicFocusLift(t, t.shapes.capsule),
+                  foregroundPainter: neumorphicFocusLift(
+                    t,
+                    neumorphicStyleOf([t.chipStyle], const {}).shape ??
+                        _chipShape(context),
+                  ),
                   child: face,
                 );
               },
@@ -1163,6 +1188,7 @@ class _NeumorphicMultiSelectState<T extends Object>
                 inset: list.row,
                 panelInset: list.panel,
                 checkAtEnd: true,
+                style: neumorphicOptionStyle,
               ),
               surfaceBuilder: (context, rows) => surface(
                 NeumorphicPanel(
@@ -1231,13 +1257,13 @@ class NeumorphicFormField extends StatelessWidget {
   /// text when it is a [Text].
   final Widget? label;
 
-  /// The text above it.
+  /// The label above it.
   final String? labelText;
 
   /// The help drawn under it, in place of [helperText]'s text.
   final Widget? helper;
 
-  /// Supporting text under it.
+  /// The help text under it.
   final String? helperText;
 
   /// The failure drawn under it, in place of [errorText]'s text; the field is in error while either is given.
@@ -1249,7 +1275,7 @@ class NeumorphicFormField extends StatelessWidget {
   /// Whether it must be filled: a mark after the label, "required" spoken.
   final bool required;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether [child] is a group of controls, which the label names as a group while each control keeps its own node;
@@ -1297,8 +1323,7 @@ class NeumorphicFormField extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.formFieldStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1560,10 +1585,6 @@ class NeumorphicRangeSlider extends StatelessWidget {
   final String Function(double value)? valueLabel;
 
   /// Visual overrides before the slider theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -1816,10 +1837,6 @@ class NeumorphicColorPicker extends StatefulWidget {
   /// The picker's own style, over the theme's [NeumorphicThemeData.colorPickerStyle]: its shape, fill, edge and relief
   /// are the colour area's well, its fixed, least or most height the area's, its padding the space round the picker and
   /// its text the code's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicColorPicker> createState() => _NeumorphicColorPickerState();
@@ -2248,12 +2265,26 @@ class _RenderTagFlow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// The space a line of a field's flow leaves above and below a chip's surface: the medium line
-/// ([NeumorphicChromeMetrics.lineOf]) less the chip's surface (its 36 at the density), halved; none where the surface is the
-/// taller.
+/// A chip's pill in a field.
+OutlinedBorder _chipShape(BuildContext context) => neumorphicChipPill(
+  NeumorphicTheme.of(context).shapes.corners.fullMaxRadius ?? 24,
+);
+
+/// The space a line of a field's flow leaves above and below a chip's surface.
 double _chipAir(BuildContext context) {
-  final face = NeumorphicTheme.of(context).density.height(36);
-  return math.max(0.0, NeumorphicChromeMetrics.lineOf(context) - face) / 2;
+  final t = NeumorphicTheme.of(context);
+  final cut = _chipShape(context).dimensions
+      .resolve(TextDirection.ltr)
+      .vertical;
+  final words = math.max(
+    neumorphicLineHeight(context, t.textTheme.caption),
+    math.min(
+      MediaQuery.textScalerOf(context)
+          .scale(math.max(0, t.density.height(32) - cut)),
+      neumorphicFieldHeight(context) - 8 - cut,
+    ),
+  );
+  return math.max(0.0, neumorphicFieldHeight(context) - words - cut) / 2;
 }
 
 // What Material's text field laid under a style it was given (its theme's
@@ -2296,19 +2327,19 @@ class NeumorphicFieldset extends StatelessWidget {
   /// The controls.
   final List<Widget> children;
 
-  /// The legend: what the controls answer.
+  /// The label above it.
   final String? labelText;
 
-  /// Supporting text under the controls.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, in the help's place, or null.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether an answer is required: a mark after the legend, "required" spoken.
   final bool required;
 
-  /// Whether the controls take input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Down (the default) or along, wrapping.
@@ -2396,16 +2427,16 @@ class NeumorphicCheckboxGroup<T> extends StatelessWidget {
   /// Told the options checked, in the options' order; null turns every row off.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the rows answer.
+  /// The label above it.
   final String? labelText;
 
-  /// Supporting text under the rows.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong with the set, or null: every check sinks into its error state.
   final String? errorText;
 
-  /// Whether an answer is required.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// Whether an option takes a press; null: all do.
@@ -2417,7 +2448,7 @@ class NeumorphicCheckboxGroup<T> extends StatelessWidget {
   /// Down (the default) or along, wrapping.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   @override

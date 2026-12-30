@@ -1,5 +1,4 @@
-/// Slides turned one at a time under a ledger's page marks, on ui_core's
-/// carousel.
+/// Slides that are turned one at a time.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,20 +16,13 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// Slides turned one at a time (this month's highlights, a goal's
-/// milestones): each slide in the slip's small corners, [height] tall at
-/// the standard text size and growing with the reader's, a
-/// swipe, the arrow keys or the ringed arrows at its foot turning it in
-/// Ledger's one motion, and the page dots between the arrows saying where it
-/// stands (each a press to that slide). [viewportFraction] under 1 shows a
-/// sliver of its neighbours. A screen reader hears it as [semanticLabel]
-/// and each slide as its place of the count.
+/// Slides that are turned one at a time, with arrows and dots below them.
 ///
 /// ```dart
 /// LedgerCarousel(semanticLabel: 'Highlights', itemCount: 3, itemBuilder: (context, i) => Text('Slide $i'))
 /// ```
 class LedgerCarousel extends StatelessWidget {
-  /// [itemCount] slides [itemBuilder] builds.
+  /// A carousel of [itemCount] slides.
   const LedgerCarousel({
     required this.itemCount,
     required this.itemBuilder,
@@ -45,28 +37,23 @@ class LedgerCarousel extends StatelessWidget {
        assert(height > 0),
        assert(viewportFraction > 0 && viewportFraction <= 1);
 
-  /// How many slides.
+  /// How many slides there are.
   final int itemCount;
 
-  /// Builds slide `index`.
+  /// Builds the slide at an index.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The slides' height.
+  /// The height of a slide at the normal text size.
   final double height;
 
-  /// Each slide's share of the width.
+  /// How much of the width a slide takes; below 1, the next ones can be seen.
   final double viewportFraction;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Turns the slides from your code, and tells which one is shown; null
+  /// creates one.
   ///
   /// ```dart
   /// LedgerCarousel(
@@ -78,14 +65,13 @@ class LedgerCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called as the slide shown changes.
+  /// Called when another slide is shown.
   final ValueChanged<int>? onPageChanged;
 
-  /// Its look, over `components.carousel`.
+  /// Its style, over [LedgerComponentThemes.carousel]. `sideColor` is the line
+  /// of the focus.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -145,7 +131,7 @@ class LedgerCarousel extends StatelessWidget {
               horizontal: viewportFraction < 1 ? LedgerSpacing.s4 : 0,
             ),
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: so.backgroundColor,
             borderRadius: corners,
             boxShadow: so.lift(null),

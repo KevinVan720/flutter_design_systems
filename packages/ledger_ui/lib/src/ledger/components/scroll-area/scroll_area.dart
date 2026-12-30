@@ -1,5 +1,4 @@
-/// A scrolling region with Ledger's margin rule for a scrollbar, on ui_core's
-/// scroll area.
+/// A scroll view with its own scroll bar.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,18 +11,16 @@ import '../../theme.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A scrolling region (the terms of a transfer, a long note) whose scrollbar
-/// is a fine rule in the margin: the light text colour 3 wide, the secondary text colour and 5
-/// wide under a pointer or while dragged, fading after scrolling stops (at
-/// once with reduced motion). Its pointer target is 12 across. It is a tab
-/// stop the arrow keys scroll; while the keyboard is on it the double rule
-/// stands round it. [child] is the scroll view, on the same [controller].
+/// A part of a page that scrolls by itself, with a scroll bar and the arrow
+/// keys.
+///
+/// Give [child] the same [controller].
 ///
 /// ```dart
 /// LedgerScrollArea(controller: scroll, semanticLabel: 'Terms', child: SingleChildScrollView(controller: scroll, child: const Text('Terms')))
 /// ```
 class LedgerScrollArea extends StatelessWidget {
-  /// [child] scrolling on [controller] with Ledger's rule for a scrollbar.
+  /// A scroll bar and keys for [child].
   const LedgerScrollArea({
     required this.controller,
     required this.child,
@@ -33,22 +30,22 @@ class LedgerScrollArea extends StatelessWidget {
     super.key,
   });
 
-  /// The controller [child] scrolls on; the caller's, who disposes it.
+  /// The scroll controller of [child].
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// The way it scrolls.
+  /// Whether it scrolls down or sideways.
   final Axis axis;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look, over `components.scrollbar`.
+  /// Its style, over [LedgerComponentThemes.scrollbar].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `textStyle`, `iconSize`,
+  /// `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

@@ -8,10 +8,8 @@ import '../theme/colors.dart';
 import '../theme/theme.dart';
 import 'face.dart';
 
-/// One piece of Nothing: a flat rounded box behind [child], which passes from
-/// one [face] to the next in 150 ms.
-///
-/// Every part stands on one or more.
+/// A flat box with rounded corners behind [child]: what all components are
+/// drawn on, for one of your own. It fades to a new [face].
 ///
 /// ```dart
 /// NothingSurface(
@@ -22,7 +20,7 @@ import 'face.dart';
 ///
 /// {@category Surfaces}
 class NothingSurface extends StatefulWidget {
-  /// A piece with [face].
+  /// A surface that looks like [face].
   const NothingSurface({
     super.key,
     required this.face,
@@ -34,14 +32,14 @@ class NothingSurface extends StatefulWidget {
   /// How it looks.
   final NothingFace face;
 
-  /// The opacity of the box, as a route opens; the child's is its own.
+  /// The opacity of the box, but not of [child].
   final Animation<double>? opacity;
 
-  /// How far the box is drawn past [child], off the screen: a sheet's edge
-  /// without its corners.
+  /// How far the box is drawn beyond [child], such as past the edge of the
+  /// screen.
   final EdgeInsets overhang;
 
-  /// What stands on it.
+  /// What is on it.
   final Widget? child;
 
   @override
@@ -146,7 +144,7 @@ class _Piece extends SingleChildRenderObjectWidget {
       box._set(this);
 }
 
-/// Paints a [NothingSurface].
+/// The render object of a [NothingSurface].
 ///
 /// {@category Surfaces}
 class RenderNothingSurface extends RenderProxyBox {
@@ -179,7 +177,7 @@ class RenderNothingSurface extends RenderProxyBox {
     }
   }
 
-  /// The face as it is drawn now.
+  /// How it looks at this moment.
   NothingFace get face =>
       NothingFace.lerp(_piece.from, _piece.to, _piece.clock?.value ?? 1);
 

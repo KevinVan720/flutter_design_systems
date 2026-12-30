@@ -17,8 +17,8 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required List<StudioDestination> destinations`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? header`: The app's name or mark, at the top.
-- `Widget? footer`: What stands at the foot: an account, a readout.
+- `Widget? header`: The app's name or logo, at the top.
+- `Widget? footer`: A widget at the bottom, as the user's account.
 
 Used with it: [`StudioDestination`](page.md).
 

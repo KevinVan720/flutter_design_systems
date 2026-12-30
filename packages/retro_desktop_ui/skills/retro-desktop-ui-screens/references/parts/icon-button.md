@@ -18,11 +18,11 @@ An icon button is a button with a symbol in place of words.
 - `VoidCallback? onPressed`: Adds one day to the current loan period.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `bool? selected`: Whether the part represents the current selection.
-- `String? badgeLabel`: An optional count or status announced with the action.
-- `RetroDesktopButtonSize size = RetroDesktopButtonSize.medium`: The size of the visible surface; minimum interactive reach is retained.
+- `bool? selected`: Whether it is on; null for a button that can't be.
+- `String? badgeLabel`: A number or a state that a screen reader adds to the name.
+- `RetroDesktopButtonSize size = RetroDesktopButtonSize.medium`: Its size.
 
-`RetroDesktopIconButton.triangle(…)`: The direction of the triangular glyph. Also takes `AxisDirection triangle`. Without `icon`.
+`RetroDesktopIconButton.triangle(…)`: A button with a triangle that points to `triangle`. Also takes `AxisDirection triangle`. Without `icon`.
 
 ## Its pieces
 

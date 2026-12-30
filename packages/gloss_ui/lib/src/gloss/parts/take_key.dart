@@ -8,13 +8,13 @@ import '../theme.dart';
 import 'corners.dart';
 import 'glyph.dart';
 
-/// What takes the words a field suggests, behind them: a small pearl key with
-/// the Tab key's name, or on a phone an arrow.
+/// The button that takes a field's suggested text: the Tab key, or an arrow on
+/// a phone.
 class GlossTakeKey extends StatelessWidget {
-  /// A key that calls [take].
+  /// A button that calls [take].
   const GlossTakeKey({super.key, required this.take});
 
-  /// Takes the suggested words.
+  /// Takes the suggested text.
   final VoidCallback take;
 
   @override

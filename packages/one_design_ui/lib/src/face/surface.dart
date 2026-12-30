@@ -174,6 +174,10 @@ class _OneSurfaceState extends State<OneSurface>
   OneColors? _colors;
   late OneFeel _feel;
 
+  // Its piece stays the same where one that is seen through gets a layer of its
+  // own round it.
+  final GlobalKey _whole = GlobalKey(debugLabel: 'OneSurface');
+
   // The colour of the words by now, and the one they come from; null at rest.
   Color? _ink, _fromInk;
 
@@ -321,7 +325,9 @@ class _OneSurfaceState extends State<OneSurface>
     // one picture.
     final fading = OneFading.maybeOf(context);
     final child = widget.builder?.call(context, _ink!) ?? widget.child;
-    return _Piece(
+    final shares = RawBackdropScope.shares;
+    final piece = _Piece(
+      key: shares ? _whole : null,
       numbers: _n,
       face: widget.face,
       wash: widget.wash ?? colors.wash,
@@ -343,11 +349,15 @@ class _OneSurfaceState extends State<OneSurface>
               child: FadeTransition(opacity: fading, child: child),
             ),
     );
+    return shares && widget.face.through > 0
+        ? RawBackdropSurface(child: piece)
+        : piece;
   }
 }
 
 class _Piece extends SingleChildRenderObjectWidget {
   const _Piece({
+    super.key,
     required this.numbers,
     required this.face,
     required this.wash,
@@ -404,6 +414,7 @@ class RenderOneSurface extends RenderProxyBox {
   final LayerHandle<ClipRRectLayer> _round = LayerHandle();
   final LayerHandle<ClipPathLayer> _smooth = LayerHandle();
   final LayerHandle<BackdropFilterLayer> _behind = LayerHandle();
+  final LayerHandle<RawBackdropBlurLayer> _shared = LayerHandle();
 
   late bool _blurs = _piece.blurs;
 
@@ -468,6 +479,7 @@ class RenderOneSurface extends RenderProxyBox {
     _round.layer = null;
     _smooth.layer = null;
     _behind.layer = null;
+    _shared.layer = null;
   }
 
   Rect get _box => _piece.overhang.inflateRect(Offset.zero & size);
@@ -639,13 +651,36 @@ class RenderOneSurface extends RenderProxyBox {
     final bar = _piece.face.lift == OneLift.low;
     final sigma = (bar ? 17.0 : 24.0) * _piece.glass.blur!;
     final box = outline.rect;
+    // Pieces of one group have their blur together in a browser where it has the
+    // same colours: each is tinted by itself then.
+    final tintsAfter = RawBackdropScope.shares && _piece.group != null;
+    final colors = _under(
+      tintsAfter ? const Color(0x00000000) : tint,
+      1 + (bar ? 0.8 : 2.1) * _piece.glass.vividness!,
+    );
+    if (RawBackdropScope.shares) {
+      _round.layer = null;
+      _smooth.layer = null;
+      _behind.layer = null;
+      final layer = _shared.layer ??= RawBackdropBlurLayer();
+      layer
+        ..outline = outline.smooth < 0.01 ? outline.circles : outline.toPath()
+        ..sigma = sigma
+        ..colors = colors
+        ..grouped = _piece.group != null
+        ..opacity = shown;
+      context.pushLayer(layer, (context, _) {
+        if (!tintsAfter) return;
+        context.canvas.drawRect(box.inflate(1), Paint()..color = tint);
+      }, Offset.zero);
+      return;
+    }
+    _shared.layer = null;
     void behind(PaintingContext context, Offset _) {
       final layer = _behind.layer ??= BackdropFilterLayer();
       layer.backdropKey = _piece.group;
       layer.filter = ui.ImageFilter.compose(
-        outer: ColorFilter.matrix(
-          _under(tint, 1 + (bar ? 0.8 : 2.1) * _piece.glass.vividness!),
-        ),
+        outer: ColorFilter.matrix(colors),
         inner: ui.ImageFilter.blur(
           sigmaX: sigma,
           sigmaY: sigma,

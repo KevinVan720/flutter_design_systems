@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showBrutalSideSheet<T>(…)` gives `Future<T?>`: Opens a panel the full height of the screen from its end edge (start, with `fromStart`) under the look's scrim: a title row with a square close cell, a rule, then `builder`'s content, scrolling.
+`showBrutalSideSheet<T>(…)` gives `Future<T?>`: Opens a sheet at the end of the screen, or at the start with `fromStart`, as high as the screen: a `title` with a close button, a line, and the content of `builder`, which scrolls.
 
 - `required BuildContext context`
 - `required String title`: Heading at the top of the panel.

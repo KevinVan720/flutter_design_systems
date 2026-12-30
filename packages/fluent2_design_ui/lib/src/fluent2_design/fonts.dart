@@ -1,20 +1,14 @@
-/// Where Fluent 2's typefaces come from. An app built from this source bundles
-/// Fluent2 Text, Cascadia Mono and the icon typefaces itself; the `fluent2_design_ui` package bundles them in the package, and its
-/// build sets [fluent2FontPackage] to its own name, which is the one line in
-/// which the package differs from this source.
+/// The bundled fonts. The `fluent2_design_ui` package brings its own. An app that copies this source bundles them
+/// itself and sets [fluent2FontPackage] to null.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
-/// The package that bundles Fluent 2's typefaces, or null when the app does. Every
-/// Fluent 2 text style names its family under it, as Flutter registers it, and
-/// every glyph passes it (`IconData.fontPackage`).
+/// The package that bundles the fonts; null when the app does.
 // ignore: unnecessary_nullable_for_final_variable_declarations, the package's build names it.
 const String? fluent2FontPackage = 'fluent2_design_ui';
 
-/// [family] under the name Flutter registers it by: `Fluent2 Text` when the app
-/// bundles it, `packages/fluent2_design_ui/Fluent2 Text` from the package. A test that
-/// loads the typefaces itself loads them under this name.
+/// [family] under the name Flutter registers it by, such as `packages/fluent2_design_ui/Fluent2 Text`.
 ///
 /// ```dart
 /// final loader = FontLoader(fluent2FontFamily('Fluent2 Text'))..addFont(bytes);
@@ -24,12 +18,10 @@ String fluent2FontFamily(String family) => fluent2FontPackage == null
     ? family
     : 'packages/$fluent2FontPackage/$family';
 
-/// The typeface of code, monospaced: a browser has none of its own to give. One
-/// weight, Latin only.
+/// The font for code: monospaced, one weight, Latin only.
 const String fluent2CodeFamily = 'Cascadia Mono';
 
-/// The typefaces Fluent 2 bundles, by family, each file's name under
-/// `assets/fonts/`.
+/// The bundled fonts by family, each file's name under `assets/fonts/`.
 const Map<String, List<String>> _faces = {
   'Fluent2 Text': [
     'Fluent2Text-Regular',
@@ -41,18 +33,16 @@ const Map<String, List<String>> _faces = {
   'Fluent2IconsFilled': ['Fluent2Icons-Filled'],
 };
 
-/// Loads the typefaces Fluent 2 bundles into a widget test.
+/// Loads the bundled fonts in a widget test.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// An app doesn't need it: Flutter loads a package's fonts itself. `flutter_test` draws text in its own test font until
+/// a test loads others, as one with goldens does:
 ///
 /// ```dart
 /// setUpAll(fluent2LoadFonts);
 /// ```
 ///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
+/// A font file that can't be loaded is reported by name, and the rest still load.
 Future<void> fluent2LoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
     fluent2FontFamily(family): [

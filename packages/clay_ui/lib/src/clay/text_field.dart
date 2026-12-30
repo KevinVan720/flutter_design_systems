@@ -10,6 +10,7 @@ import 'package:flutter/services.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'fonts.dart';
+import 'in_field.dart';
 import 'shared/corners.dart';
 import 'shared/error_rims.dart';
 import 'shared/pointed_well.dart';
@@ -52,7 +53,7 @@ class ClayFieldLabel extends StatelessWidget {
   /// Its own style, over [ClayThemeData.fieldLabelStyle]: `foreground` the
   /// words, `textStyle` their surface.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -120,13 +121,13 @@ class ClayFieldMessage extends StatelessWidget {
   /// edge.
   final bool inset;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under the field, as a widget. Used over [helperText].
   final Widget? helper;
 
-  /// What is wrong; it replaces [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
@@ -135,7 +136,7 @@ class ClayFieldMessage extends StatelessWidget {
   /// Its own style, over [ClayThemeData.fieldMessageStyle]: `foreground`
   /// the help (an error keeps the danger text colour), `textStyle` the text's surface.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -265,13 +266,13 @@ class ClayTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field makes its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The label above the field.
+  /// The label above it.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
@@ -283,13 +284,13 @@ class ClayTextField extends StatefulWidget {
   /// The hint in the empty field, as a widget. Used over [hintText].
   final Widget? hint;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under the field, as a widget. Used over [helperText].
   final Widget? helper;
 
-  /// What is wrong with the text, under the field in the danger text colour.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
@@ -326,7 +327,7 @@ class ClayTextField extends StatefulWidget {
   /// Called when the keyboard's action key is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether the field takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text can be read and selected but not changed.
@@ -352,14 +353,12 @@ class ClayTextField extends StatefulWidget {
   /// Null: none.
   final String? suggestion;
 
-  /// What a screen reader calls the field, when not its [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// This field's own style, over [ClayThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `foreground`. Also uses `edge` and `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -548,12 +547,15 @@ class _ClayTextFieldState extends State<ClayTextField> {
           ),
         );
         // Beside several lines it has the middle of a field of one line.
-        Widget beside(Widget child) => oneLine
-            ? child
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: sized.minHeight),
-                child: Center(widthFactor: 1, heightFactor: 1, child: child),
-              );
+        Widget beside(Widget child) => ClayInField(
+          most: sized.minHeight - 8,
+          child: oneLine
+              ? child
+              : ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: sized.minHeight),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: child),
+                ),
+        );
         final field = MouseRegion(
           cursor: widget.enabled
               ? SystemMouseCursors.text

@@ -17,23 +17,23 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<MinimalNavItem> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget body`: The app's pages; null with `branches`.
-- `MinimalShellAction? action`: The app's one act from every place.
+- `required Widget body`: The current page; null with `branches`.
+- `MinimalShellAction? action`: The most important action of the app, as a button on every page.
 - `Widget? header`: Names the app beside its navigation on wider windows.
-- `double sidebarWidth = defaultSidebarWidth`: The sidebar's width.
-- `bool extended = true`: Whether a wide shell shows the sidebar (true) or folds it to the rail (false).
-- `ValueChanged<bool>? onExtendedChanged`: Called with the `extended` the person asks for from the key at the sidebar's head or the folded rail's top; null: no key, the caller alone folds it.
+- `double sidebarWidth = defaultSidebarWidth`: The width of the sidebar.
+- `bool extended = true`: Whether a wide window has the sidebar; if not, it has the rail.
+- `ValueChanged<bool>? onExtendedChanged`: Called with the new value of `extended` by a button that folds the sidebar; null leaves the button out.
 
-`MinimalAppShell.branches(…)`: A shell whose places each keep a navigator of their own, starting on its `branches` page: a page pushed on a place keeps the rail or the sidebar, and back pops it, then goes where `backBehavior` says. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`.
+`MinimalAppShell.branches(…)`: A shell that shows the page of `branches` with the index `selectedIndex`, each with its own navigator. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`. Without `body`.
 
 ## Its pieces
 
 `MinimalShellAction(…)`
 
-- `required Widget icon`: The glyph it wears.
-- `required void Function(BuildContext) onPressed`: What it does, given the context it was pressed in.
-- `String? label`: What the act does, announced for the icon-only square; null says the localized "New".
-- `bool primary = false`: Accent-fill the square for the app whose act IS its standing invitation; otherwise it wears the text colour.
+- `required Widget icon`: The icon.
+- `required void Function(BuildContext) onPressed`: Called when pressed, with the context of the button.
+- `String? label`: The label in the sidebar, and the name for a screen reader elsewhere; `MinimalLocalizations.create` when null.
+- `bool primary = false`: Whether its button is in the accent colour.
 
 Used with it: [`MinimalAppBar`](app-bar.md), [`MinimalNavItem`](page.md), [`MinimalScaffold`](page.md).
 

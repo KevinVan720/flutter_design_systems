@@ -1,5 +1,5 @@
-/// Flutter controls in black, white and grey, with round shapes, figures made
-/// of dots and page names in a slab serif.
+/// The components of Nothing OS: buttons, fields, lists and charts in black,
+/// white and grey, with numbers made of dots.
 library;
 
 export 'package:flutter/services.dart'

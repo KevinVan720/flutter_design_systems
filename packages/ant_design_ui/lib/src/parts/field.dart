@@ -11,39 +11,39 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Where a field's name stands on a computer. On a phone it stands over it.
+/// Where the label of a field is on a desktop. On a phone it is always above.
 ///
 /// {@category Inputs}
 enum AntLabelPosition {
-  /// Over the field.
+  /// Above the field.
   top,
 
-  /// Before it, on the line of its text, with a colon after it.
+  /// Before the field, with a colon after it.
   side,
 }
 
-/// How a field's box looks on a computer.
+/// How a field looks on a desktop.
 ///
 /// {@category Inputs}
 enum AntFieldVariant {
-  /// White with a line: the usual one.
+  /// A white box with a border; the default.
   outlined,
 
-  /// Grey without a line, until it is typed in.
+  /// A grey box without a border until it has the focus.
   filled,
 
-  /// Without a box: no ground, no line, no shadow and no room at its edge, not
-  /// those of the theme's style either.
+  /// No background, border, shadow or space at the edge, also when the style in
+  /// the theme sets them.
   borderless,
 
-  /// With a line under it, and none round it.
+  /// A line below it and no box.
   underlined,
 }
 
-/// Fields that belong together, one under another: it gives those in it one
-/// size, one look and one place for their names.
+/// Fields below each other that share one size, one look and one place for
+/// their labels.
 ///
-/// On a phone they are the rows of a list, with a line between them.
+/// On a phone they are the rows of a list.
 ///
 /// ```dart
 /// AntForm(
@@ -54,12 +54,11 @@ enum AntFieldVariant {
 /// )
 /// ```
 ///
-/// It checks and saves what is in it as Flutter's [Form] does: give that a key
-/// round it.
+/// To check and save the fields, put Flutter's [Form] with a key around it.
 ///
 /// {@category Inputs}
 class AntForm extends StatelessWidget {
-  /// A column of [children].
+  /// A form with [children].
   const AntForm({
     super.key,
     required this.children,
@@ -69,19 +68,19 @@ class AntForm extends StatelessWidget {
     this.labelWidth = 120,
   });
 
-  /// The fields, and what stands between them.
+  /// The fields, and anything between them.
   final List<Widget> children;
 
-  /// How large they are.
+  /// The size of the fields.
   final AntSize size;
 
-  /// How their boxes look.
+  /// How the fields look on a desktop.
   final AntFieldVariant variant;
 
-  /// Where their names stand.
+  /// Where the labels are.
   final AntLabelPosition labelPosition;
 
-  /// How wide the names are where they stand beside their fields.
+  /// The width of the labels when they are before the fields.
   final double labelWidth;
 
   @override
@@ -143,9 +142,9 @@ class AntForm extends StatelessWidget {
   }
 }
 
-/// What an [AntForm] tells the fields in it. Not exported.
+/// Tells the fields in an [AntForm] its settings.
 class AntFormScope extends InheritedWidget {
-  /// Tells [child].
+  /// Tells the fields in [child].
   const AntFormScope({
     super.key,
     required this.size,
@@ -155,27 +154,28 @@ class AntFormScope extends InheritedWidget {
     required super.child,
   });
 
-  /// How large the fields are.
+  /// The size of the fields.
   final AntSize size;
 
-  /// How their boxes look.
+  /// How the fields look on a desktop.
   final AntFieldVariant variant;
 
-  /// Where their names stand.
+  /// Where the labels are.
   final AntLabelPosition labelPosition;
 
-  /// How wide a name beside its field is.
+  /// The width of the labels when they are before the fields.
   final double labelWidth;
 
-  /// The form round [context], or null.
+  /// The form above [context]; null without one.
   static AntFormScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AntFormScope>();
 
-  /// [own], or the size of the form round [context], or the middle one.
+  /// [own], or else the size of the form around [context], or [AntSize.middle].
   static AntSize sizeOf(BuildContext context, AntSize? own) =>
       own ?? maybeOf(context)?.size ?? AntSize.middle;
 
-  /// [own], or what the form round [context] says.
+  /// [own], or else the variant of the form around [context], or
+  /// [AntFieldVariant.outlined].
   static AntFieldVariant variantOf(
     BuildContext context,
     AntFieldVariant? own,
@@ -189,15 +189,14 @@ class AntFormScope extends InheritedWidget {
       old.labelWidth != labelWidth;
 }
 
-/// A control with its name over it, and a line of help or what is wrong under
-/// it.
+/// A label above a control, with a help text or an error text below it.
 ///
-/// [AntInput] and [AntSelect] bring their own; use this round anything else. A
-/// control inside one with an [errorText] shows itself as wrong.
+/// [AntInput] and [AntSelect] have their own; use this one around other
+/// controls, which get red with an [errorText].
 ///
 /// {@category Inputs}
 class AntField extends StatelessWidget {
-  /// [child] with its words.
+  /// A label and texts for [child].
   const AntField({
     super.key,
     this.labelText,
@@ -210,27 +209,28 @@ class AntField extends StatelessWidget {
     required this.child,
   });
 
-  /// Its name.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText]; an empty string marks the
-  /// control without words.
+  /// The error text, shown instead of [helperText]. An empty text makes only
+  /// the control red.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus: a tap on the name gives it.
+  /// The focus node of the control. A press on the label then gives it the
+  /// focus.
   final FocusNode? focusNode;
 
-  /// Whether the name, the control and the help are read as one; decided by
-  /// the control when null.
+  /// Whether a screen reader reads the label, the control and the help text as
+  /// one; when null, the control decides.
   final bool? mergeSemantics;
 
   /// The control.
@@ -260,10 +260,11 @@ class AntField extends StatelessWidget {
   }
 }
 
-/// [child] with a field's words. With [showsLabel] off the name is only heard;
-/// a [group] of choices is as wide as they are, where a field is as wide as its
-/// place. A field on a phone that is [bare] stands on what is there: a search
-/// field has a box of its own. Not exported.
+/// [child] with the label and the texts of a field.
+///
+/// Without [showsLabel], only a screen reader gets the label. A [group] is as
+/// wide as its options. On a phone, a [bare] field has no background of its
+/// own, and [arrow] shows an arrow at the end.
 Widget antField({
   AntSize size = AntSize.middle,
   String? labelText,
@@ -516,19 +517,18 @@ Widget _phoneFrame(
         );
 }
 
-/// The ground of a phone's field, darker while a control that fills it is held.
-/// Not exported.
+/// The background of a field on a phone, darker while its control is pressed.
 class AntFieldGround extends StatefulWidget {
-  /// The ground of [child].
+  /// A background for [child].
   const AntFieldGround({super.key, required this.corners, required this.child});
 
-  /// Its corners.
+  /// The radius of the corners.
   final double corners;
 
   /// The field.
   final Widget child;
 
-  /// Tells the ground round [context] whether its control is [held].
+  /// Tells the background around [context] whether its control is pressed.
   static void press(BuildContext context, {required bool held}) =>
       context.findAncestorStateOfType<_AntFieldGroundState>()?._hold(held);
 
@@ -556,8 +556,8 @@ class _AntFieldGroundState extends State<AntFieldGround> {
   }
 }
 
-/// The box of a computer's field: its line turns blue under a pointer, and a
-/// pale band comes round it while it is typed in. Not exported.
+/// How the box of a field looks on a desktop. [active] is while it has the
+/// focus or is open.
 AntFace antFieldFace(
   AntPart part, {
   required AntFieldVariant variant,
@@ -616,9 +616,8 @@ AntFace antFieldFace(
   return part.face(face, ring: false);
 }
 
-/// The styles a field reads, the nearest first: [own], then the [theme]'s. One
-/// without a box takes the words from the theme and nothing of the box. Not
-/// exported.
+/// The styles of a field: [own], then that of the [theme]. A borderless field
+/// takes only the text and icon styles of the theme.
 AntLayers antFieldLayers(
   AntStyle? own,
   AntStyle? theme,
@@ -637,7 +636,7 @@ AntLayers antFieldLayers(
         ),
 ];
 
-/// [child] with the one line of an underlined field. Not exported.
+/// [child] with the line of an underlined field.
 Widget antUnderline(
   AntPart part, {
   required AntFieldVariant variant,
@@ -670,7 +669,7 @@ Widget antUnderline(
   );
 }
 
-/// The room between a field's edge and its text. Not exported.
+/// The space between the edge of a field and its text.
 double antFieldEdge(AntPart part, AntFieldVariant variant) {
   final edge = switch (part.size) {
     AntSize.small => 8.0,
@@ -684,12 +683,12 @@ double antFieldEdge(AntPart part, AntFieldVariant variant) {
   };
 }
 
-/// The colour of what stands beside a field's text. Not exported.
+/// The colour of a text or an icon beside the text of a field.
 Color antAside(AntPart part) => part.isDisabled
     ? part.colors.textQuaternary
     : part.isError
     ? part.colors.error.base
     : part.colors.text;
 
-/// The styles of a field, from the nearest. Not exported.
+/// The styles of a field; the first one wins.
 typedef AntLayers = List<AntStyle?>;

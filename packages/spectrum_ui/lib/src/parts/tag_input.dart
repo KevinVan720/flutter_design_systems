@@ -17,10 +17,10 @@ import 'menu.dart';
 import 'option_views.dart';
 import 'text_field.dart';
 
-/// A field that holds several choices as tags, found by typing.
+/// A text field for several values, each shown as a tag.
 ///
-/// Backspace in the empty field takes the last tag away; the arrow keys go
-/// back into the tags.
+/// Backspace in the empty field removes the last tag, and the arrow keys move
+/// to the tags.
 ///
 /// ```dart
 /// SpectrumTagInput<String>(
@@ -34,7 +34,7 @@ import 'text_field.dart';
 ///
 /// {@category Inputs}
 class SpectrumTagInput<T extends Object> extends StatefulWidget {
-  /// A field that holds [values].
+  /// A field with [values].
   const SpectrumTagInput({
     super.key,
     required this.values,
@@ -60,71 +60,74 @@ class SpectrumTagInput<T extends Object> extends StatefulWidget {
     this.menuStyle,
   });
 
-  /// What it holds.
+  /// The values.
   final List<T> values;
 
-  /// Called with what it holds as a tag comes or goes.
+  /// Called with all the values when a tag is added or removed.
   final ValueChanged<List<T>> onChanged;
 
-  /// What typing suggests.
+  /// The options that are suggested while the user types.
   final Iterable<T> options;
 
-  /// Finds the suggestions for what is typed, in place of matching [options]. The
-  /// list says that they are on their way, or that they did not come.
+  /// Finds the options for the typed text, such as on a server, instead of
+  /// [options].
   final FutureOr<Iterable<T>> Function(String query)? search;
 
-  /// How long typing has to rest before [search] runs; at every letter when
-  /// null.
+  /// How long it waits after a key before it calls [search]; null doesn't wait.
   final Duration? debounceDuration;
 
-  /// The words of a choice; typing is matched with them.
+  /// The label of a value, which is also what the typed text is compared with.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a choice of what was typed, or null to refuse it; without it only
-  /// [options] can be taken.
+  /// Makes a value from the typed text; null when the text isn't good. Without
+  /// it only [options] can be chosen.
   final T? Function(String text)? onCreate;
 
-  /// The most tags it takes; null: any number.
+  /// The most tags; null for any number.
   final int? maxTags;
 
-  /// The letters that end a tag, besides Enter.
+  /// The characters that end a tag, besides Enter.
   final List<String> separators;
 
-  /// Its text; its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the face,
-  /// its edge, the words, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
-  /// The tags' look over [SpectrumThemeData.tagStyle]: the faces and the words.
+  /// The style of the tags, over [SpectrumThemeData.tagStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle` and `iconColor`.
   final SpectrumStyle? tagStyle;
 
-  /// The list's look over [SpectrumThemeData.menuStyle].
+  /// The style of the list, over [SpectrumThemeData.menuStyle].
   final SpectrumStyle? menuStyle;
 
   static String _words(Object value) => value.toString();
@@ -169,6 +172,22 @@ class _SpectrumTagInputState<T extends Object>
     // The tags are a step smaller than the field, and keep as far from its
     // edge at its end as over them.
     final room = (part.height - 4 - part.px(24)) / 2;
+    // A line of them is as high as what a finger needs for the words after them,
+    // and the field no higher than another with it.
+    final tall = math.max(
+      part.px(24),
+      math.min(32.0, RawTapTargets.of(context).sizeOn().height),
+    );
+    final air = (tall - part.px(24)) / 2;
+    // The line that is typed, in a field as high as a text field.
+    final line = math.max(
+      tall,
+      MediaQuery.textScalerOf(context).scale(part.line) +
+          part.height -
+          part.line -
+          4 -
+          2 * (room - air),
+    );
     return spectrumField(
       size: own,
       labelText: widget.labelText,
@@ -238,26 +257,24 @@ class _SpectrumTagInputState<T extends Object>
                 end: part.edge,
               ),
               child: Padding(
-                padding: EdgeInsets.symmetric(vertical: room),
+                padding: EdgeInsets.symmetric(vertical: room - air),
                 child: RawWrap(
                   spacing: 4,
-                  runSpacing: 4,
+                  runSpacing: math.max(0, 4 - 2 * air),
                   crossAxisAlignment: WrapCrossAlignment.center,
                   children: [
-                    ...tags,
+                    for (final tag in tags)
+                      Padding(
+                        padding: EdgeInsets.symmetric(vertical: air),
+                        child: tag,
+                      ),
                     ConstrainedBox(
                       constraints: BoxConstraints(
                         // The hint of an empty field has the whole line.
                         minWidth: tags.isEmpty ? double.infinity : 72,
                       ),
                       child: SizedBox(
-                        height: math.max(
-                          MediaQuery.textScalerOf(context).scale(part.px(24)),
-                          math.min(
-                            32,
-                            RawTapTargets.of(context).sizeOn().height,
-                          ),
-                        ),
+                        height: line,
                         child: IntrinsicWidth(child: field),
                       ),
                     ),

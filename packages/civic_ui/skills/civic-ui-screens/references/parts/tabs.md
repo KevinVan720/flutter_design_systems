@@ -22,9 +22,9 @@ Tabs switch between the sections of one page.
 
 `CivicTab(…)`
 
-- `required Widget label`: Its name.
-- `Widget? icon`: A glyph before `label`: any widget.
-- `String? semanticLabel`: What a screen reader calls the tab; null: `label`'s words.
+- `required Widget label`: The label.
+- `Widget? icon`: An icon before `label`.
+- `String? semanticLabel`: The name for a screen reader; `label` when null.
 
 ## Switch sections
 

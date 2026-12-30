@@ -15,16 +15,16 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 - `Widget? leading`: What stands before the words: a glyph or a unit.
 - `Widget? trailing`: What stands after them: a unit or a key.
-- `TextEditingController? controller`: Its words.
-- `FocusNode? focusNode`: The field's focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Its label, over it.
-- `String? hintText`: Its hint, in it while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it in the danger light.
-- `TextInputType? keyboardType`: The keyboard it asks for.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `TextInputType? keyboardType`: The type of keyboard.
 - `ValueChanged<String>? onChanged`: Called as the words change.
-- `bool enabled = true`: Whether it takes words.
-- `TextDirection? textDirection`: The direction of the words and add-ons, where it is not the page's: left to right for an address in a right-to-left app, as a browser keeps a URL field.
+- `bool enabled = true`: Whether it can be used.
+- `TextDirection? textDirection`: The direction of the text and of what is beside it, when it isn't that of the page, as for an address in an app from right to left.
 
 ## Weigh a parcel
 

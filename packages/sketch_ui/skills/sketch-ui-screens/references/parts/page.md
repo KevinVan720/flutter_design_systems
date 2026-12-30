@@ -8,10 +8,10 @@ The app itself: Sketch in light and dark mode, page motion, toasts.
 
 - `GlobalKey<NavigatorState>? navigatorKey`
 - `Widget? home`
-- `SketchThemeData? theme`: The theme in light mode; Sketch's own (`SketchThemeData.light`) when null.
-- `SketchThemeData? darkTheme`: The theme in dark mode; Sketch's own (`SketchThemeData.dark`) when null.
-- `Brightness? brightness`: Light or dark, whatever the device says; the device's when null.
-- `SketchEffects? effects`: The look's effects (`SketchEffects.quiet`, `SketchEffects.plain`, a mix) over either theme's; the theme's own when null.
+- `SketchThemeData? theme`: The theme in light mode; null uses `SketchThemeData.light`.
+- `SketchThemeData? darkTheme`: The theme in dark mode; null uses `SketchThemeData.dark`.
+- `Brightness? brightness`: Light or dark; null follows the platform.
+- `SketchEffects? effects`: The effects in place of those of the themes, such as `SketchEffects.quiet`; null keeps the themes'.
 - `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
 - `String? initialRoute`
 - `RouteFactory? onGenerateRoute`
@@ -22,7 +22,7 @@ The app itself: Sketch in light and dark mode, page motion, toasts.
 - `TransitionBuilder? builder`
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
-- `Color? color`: The app's colour in the platform's task switcher; the light theme's accent when null.
+- `Color? color`: The app's colour in the platform's app switcher; null uses the accent colour of `theme`.
 - `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
 - `LocaleListResolutionCallback? localeListResolutionCallback`
@@ -34,9 +34,9 @@ The app itself: Sketch in light and dark mode, page motion, toasts.
 - `Map<ShortcutActivator, Intent>? shortcuts`
 - `Map<Type, Action<Intent>>? actions`
 - `String? restorationScopeId`
-- `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; `SketchScrollBehavior` when null.
+- `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; null uses `SketchScrollBehavior`.
 
-`SketchApp.router(…)`: An app whose pages a `Router` gives: `routerConfig`, or `routerDelegate` with the parts that go with it. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`SketchApp.router(…)`: An app whose pages come from a `Router`, with a `routerConfig` or a `routerDelegate`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `SketchScreen`
 
@@ -45,13 +45,13 @@ Every page: its top bar, its scrolling body, its footer for a form's Save.
 `SketchScreen(…)`
 
 - `required Widget body`: The page's content.
-- `Widget? topBar`: Its top bar.
-- `Widget? footer`: Keys at its foot (a form's Save): fixed at the window's foot on a phone, one key as wide as the page; from 600 wide at the column's end, right under the body (at the window's foot once the body is taller than the window).
-- `bool scroll = true`: Whether the body scrolls.
-- `bool fullBleed = false`: Whether the body runs edge to edge, with no margin.
-- `double? maxWidth`: The widest the body stands; null: the style's `RawStyle.maximumSize` width, else `pageWidth`.
-- `AlignmentGeometry alignment = Alignment.topCenter`: Where the page's column stands in a window wider than it, its top bar's title and keys and its footer with it: in the middle by default, `AlignmentDirectional.topStart` at the start.
-- `ScrollController? scrollController`: The body's scroll controller.
+- `Widget? topBar`: The bar at the top, usually a `SketchAppBar`.
+- `Widget? footer`: Buttons at the bottom, such as Save.
+- `bool scroll = true`: Whether the page scrolls.
+- `bool fullBleed = false`: Whether `body` fills the width, without the margins of the page.
+- `double? maxWidth`: The largest width of the content; null uses the style's, or else `pageWidth`.
+- `AlignmentGeometry alignment = Alignment.topCenter`: Where the content is in a window that is wider than it; in the middle by default.
+- `ScrollController? scrollController`: The scroll controller of the page.
 
 ## `SketchPageRoute`
 
@@ -59,7 +59,7 @@ Pushes a page.
 
 `SketchPageRoute<T>(…)`
 
-- `required WidgetBuilder builder`: Builds the screen.
+- `required WidgetBuilder builder`: Builds the page.
 - `bool maintainState = true`
 - `RouteSettings? settings`
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
@@ -73,7 +73,7 @@ One place of the app shell.
 
 `SketchDestination(…)`
 
-- `required Widget icon`: Its glyph.
+- `required Widget icon`: The icon.
 - `required String label`: Its name.
 
 ## `SketchPaper`
@@ -82,30 +82,30 @@ The sheet a page is drawn on: plain, ruled, squared, dotted or a picture.
 
 `SketchPaper.ruled(…)`
 
-- `double gap = 28`: How far apart the lines or the dots stand.
-- `double? margin = 64`: How far in from the inline start a ruled sheet's margin line stands; null draws none.
-- `double lineWidth = 1`: The printed lines' width (a dot's is twice it across).
-- `Color? color`: The paper; null takes `SketchColors.paper`.
-- `Color? lineColor`: The printed lines and dots; null takes `SketchColors.hairline`.
-- `Color? marginColor`: A ruled sheet's margin line; null takes `SketchColors.danger` at half strength.
+- `double gap = 28`: The distance between two lines or dots.
+- `double? margin = 64`: How far the margin line is from the start; null shows none.
+- `double lineWidth = 1`: The width of the lines.
+- `Color? color`: The colour of the paper; null uses `SketchColors.paper`.
+- `Color? lineColor`: The colour of the lines and dots; null uses `SketchColors.hairline`.
+- `Color? marginColor`: The colour of the margin line; null uses `SketchColors.danger` at half its opacity.
 
-`SketchPaper.grid(…)`: Squares `gap` across. Without `margin`, `marginColor`.
+`SketchPaper.grid(…)`: Squares with a width of `gap`. Without `margin`, `marginColor`.
 
-`SketchPaper.dots(…)`: A dot every `gap` across and down. Without `margin`, `marginColor`.
+`SketchPaper.dots(…)`: Dots, `gap` apart. Without `margin`, `marginColor`.
 
-`SketchPaper.image(…)`: `image` over the paper's `color` (kraft, a board, a photo of a page). Also takes `DecorationImage image`. Without `gap`, `margin`, `lineWidth`, `lineColor`, `marginColor`.
+`SketchPaper.image(…)`: An `image` over the `color`. Also takes `DecorationImage image`. Without `gap`, `margin`, `lineWidth`, `lineColor`, `marginColor`.
 
 ## Its pieces
 
 `SketchEffects(…)`
 
-- `double wobble = 1`: How much the line wobbles: 0 a ruler's line and a true circle, 1 the look's, 2 twice the look's shake: every line, circle and icon the pencil draws.
-- `double bowing = 0`: How much a line curves along its whole length, as a hand's long stroke bows: 0 none (the look's), 1 a curve of about a hundredth of the line's length, each side of a box its own way.
-- `double overshoot = 1`: How far the line runs past a square corner (and a framed loop past its start): 0 meeting exactly, 1 the look's, 2 twice as far.
-- `SketchSecondPass secondPass = SketchSecondPass.apart`: How a second pass marks emphasis.
-- `SketchHatch hatch = SketchHatch.dense`: How hatching fills a patch.
-- `bool drawOn = true`: Whether the focus scribble and a pencil tick draw on from their start; when not, they appear whole (Reduce Motion stills them either way).
-- `bool pageTravel = true`: Whether a new page travels up as it settles; when not, it fades through the paper alone.
-- `bool tilt = true`: Whether a dialog turns a hair as it is laid down; when not, it only settles.
+- `double wobble = 1`: How much the lines, circles and icons wobble: 0 is not at all, 1 is the default, and 2 is twice as much.
+- `double bowing = 0`: How much a line curves along its length: 0, the default, is not at all, and 1 is about a hundredth of its length.
+- `double overshoot = 1`: How far a line runs past a corner: 0 is not at all, 1 is the default, and 2 is twice as far.
+- `SketchSecondPass secondPass = SketchSecondPass.apart`: How a stronger outline is drawn.
+- `SketchHatch hatch = SketchHatch.dense`: The lines that fill a surface.
+- `bool drawOn = true`: Whether check marks and the line for the keyboard focus are drawn from their start.
+- `bool pageTravel = true`: Whether a new page moves up as it opens.
+- `bool tilt = true`: Whether a dialog turns a little as it opens.
 
 `SketchPaperKind`: `plain`, `ruled`, `grid`, `dots`, `image`

@@ -31,8 +31,7 @@ import '../../parts/styled.dart';
 
 // --- The menu ----------------------------------------------------------------
 
-/// One item of a [LedgerMenu]: its [value], its [label] and an [amount] at
-/// its end; checked, on the paper and semibold when it is the menu's value.
+/// An entry of a [LedgerMenu].
 ///
 /// ```dart
 /// LedgerMenuItem(value: 10, label: 'October 2026', amount: 2486.12)
@@ -43,7 +42,7 @@ import '../../parts/styled.dart';
 /// ```
 @immutable
 class LedgerMenuItem<T> {
-  /// An item worded [label] that chooses [value], with an optional [amount].
+  /// An entry labelled [label].
   const LedgerMenuItem({
     required this.value,
     required this.label,
@@ -53,43 +52,32 @@ class LedgerMenuItem<T> {
     this.key,
   });
 
-  /// What choosing it gives the menu's `onChanged`.
+  /// What [LedgerMenu.onChanged] is called with.
   final T value;
 
-  /// The item's text.
+  /// Its label.
   final String label;
 
-  /// A sign before the text.
+  /// What is before the label, usually an icon.
   final Widget? leading;
 
-  /// An amount at the item's end, in the mono.
+  /// An amount at its end.
   final num? amount;
 
-  /// Whether it can be chosen; a disabled item stands in the muted text colour.
+  /// Whether it can be chosen.
   final bool enabled;
 
-  /// The item's own key (its press target).
+  /// The key of the widget that is pressed.
   final Key? key;
 }
 
-/// A menu: a slip of the raised paper, lifted on the
-/// menu's shadow, a mono [head] over its [items], one choice of a set
-/// (the months Spending can show). It is 300 wide with a [head] or amounts,
-/// else as wide as its words, from 180 to 300. Each item is 46 tall, the chosen one checked
-/// in the green on the paper. Stand it 10 under the control that opens it
-/// (centred under it on a phone, at its start from 1024). One item at a
-/// time is marked under its text, the pointer's underline or the
-/// keyboard's double rule, whichever moved last; with the keys in it, the
-/// pointer moves their place too. Read as its [semanticLabel], each item a
-/// button that says whether it is chosen. One choice, as Flutter's
-/// RadioGroup takes it: the menu holds the chosen [value], and [onChanged]
-/// hears the item pressed.
+/// A menu that chooses one of its [items], drawn in place.
 ///
 /// ```dart
 /// LedgerMenu<int>(head: Text('Spent by month'), semanticLabel: 'Months', value: 10, onChanged: (month) {}, items: const [LedgerMenuItem(value: 10, label: 'October 2026', amount: 2486.12), LedgerMenuItem(value: 9, label: 'September 2026', amount: 2310.4)])
 /// ```
 class LedgerMenu<T> extends StatelessWidget {
-  /// A menu of [items] under a [head], [value] the chosen one.
+  /// A menu of [items].
   const LedgerMenu({
     required this.items,
     this.value,
@@ -100,28 +88,22 @@ class LedgerMenu<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The choices, in order.
+  /// The entries.
   final List<LedgerMenuItem<T>> items;
 
-  /// The chosen item's value; null (or one no item has) checks none, and the
-  /// menu keeps no place for the check then.
+  /// The value of the chosen entry; null checks none.
   final T? value;
 
-  /// Called with the value of the item pressed, the chosen one's too (a
-  /// menu closes on any choice); null leaves the menu inert.
+  /// Called with the value of the entry that is pressed, also of the chosen one; null disables the menu.
   final ValueChanged<T>? onChanged;
 
-  /// The mono text over the items, set in capitals.
+  /// The heading; it is shown in capitals.
   final Widget? head;
 
-  /// What a screen reader says the menu is.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look, over `components.menu`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over [LedgerComponentThemes.menu].
   final LedgerStyle? style;
 
   @override
@@ -187,7 +169,7 @@ class LedgerMenu<T> extends StatelessWidget {
             so.padding(Directionality.of(context)) ??
             const EdgeInsets.symmetric(vertical: _padY),
         decoration: so.paper(
-          BoxDecoration(
+          RawBoxDecoration(
             color: t.surface,
             borderRadius: ledgerStep(t, RawCorner.medium),
             boxShadow: t.menuShadow,
@@ -348,16 +330,13 @@ class LedgerMenu<T> extends StatelessWidget {
 
 // --- The suggestion ----------------------------------------------------------
 
-/// A suggested figure to take: the [amount] in the green
-/// serif, its [title] (semibold) over the [text] that says where it comes
-/// from, and a round [action] in the green mono capitals, on the green's
-/// faint overlay in a green rule. The whole line is one button.
+/// A suggested [amount] with a button that takes it.
 ///
 /// ```dart
 /// LedgerSuggestion(amount: 275, text: Text('Your September and October average, rounded to \$5.'), onTap: () {})
 /// ```
 class LedgerSuggestion extends StatelessWidget {
-  /// A suggested [amount], explained by [text].
+  /// A suggestion of [amount].
   const LedgerSuggestion({
     required this.amount,
     required this.text,
@@ -371,13 +350,13 @@ class LedgerSuggestion extends StatelessWidget {
     super.key,
   });
 
-  /// The suggested sum, in whole dollars.
+  /// The amount; it is shown in whole units.
   final num amount;
 
-  /// Where the figure comes from.
+  /// Where the amount comes from.
   final Widget text;
 
-  /// Takes the figure; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onTap;
 
   /// {@macro ledger.focusNode}
@@ -386,22 +365,18 @@ class LedgerSuggestion extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// The suggestion's name, over its [text].
-  /// Null says `LedgerLocalizations.suggested` ("Suggested" in English).
+  /// The title; null takes [LedgerLocalizations.suggested].
   final Widget? title;
 
-  /// The action's text, in the green mono capitals.
-  /// Null says `LedgerLocalizations.use` ("Use" in English).
+  /// The label of the button; null takes [LedgerLocalizations.use].
   final Widget? action;
 
-  /// The spoken name; "Use the suggested $275" when null.
+  /// The name for a screen reader; null reads such as "Use the suggested $275".
   final String? semanticLabel;
 
-  /// Its look, over `components.notice`.
+  /// Its style, over [LedgerComponentThemes.notice].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -556,17 +531,15 @@ class LedgerSuggestion extends StatelessWidget {
 
 // --- Categories: the tile, the option, the mini -------------------------------
 
-/// One option of a choice: its glyph, its [label] and a round
-/// check at its end, 10 above and below; the [selected] one green (its
-/// glyph ringed and washed, the check filled). Stand them in `LedgerRows`
-/// for the hairlines between (a sheet's categories). Each is a button that
-/// says whether it is chosen.
+/// One choice of a list, with an icon and a check mark.
+///
+/// Put several into a [LedgerRows].
 ///
 /// ```dart
 /// LedgerOption(icon: Icon(LucideIcons.utensils), label: Text('Dining out'), selected: true, onTap: () {})
 /// ```
 class LedgerOption extends StatelessWidget {
-  /// An option worded [label] with its [icon].
+  /// A choice labelled [label].
   const LedgerOption({
     required this.icon,
     required this.label,
@@ -578,13 +551,13 @@ class LedgerOption extends StatelessWidget {
     super.key,
   });
 
-  /// The option's glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// The option's text.
+  /// Its label.
   final Widget label;
 
-  /// Chooses the option; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onTap;
 
   /// {@macro ledger.focusNode}
@@ -593,14 +566,10 @@ class LedgerOption extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Whether this is the chosen option.
+  /// Whether it is chosen.
   final bool selected;
 
-  /// Its look, over `components.row`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over [LedgerComponentThemes.row].
   final LedgerStyle? style;
 
   @override
@@ -705,34 +674,29 @@ class LedgerOption extends StatelessWidget {
 
 // --- The icon picker ---------------------------------------------------------
 
-/// One glyph a [LedgerIconPicker] offers, and the [name] it is read by.
+/// An icon of a [LedgerIconPicker].
 ///
 /// ```dart
 /// LedgerIconChoice(LucideIcons.plane, 'plane')
 /// ```
 class LedgerIconChoice {
-  /// A choice of [icon], read as [name].
+  /// An icon called [name].
   const LedgerIconChoice(this.icon, this.name);
 
-  /// The glyph offered.
+  /// The icon.
   final IconData icon;
 
-  /// The glyph's name, read as "Icon: name".
+  /// Its name for a screen reader.
   final String name;
 }
 
-/// A form's choice of one glyph: its [choices] in rounds of
-/// 48, five to a line spread across it on a phone (16 apart from its start
-/// from 600), 10 between lines; the [value]
-/// one green on its overlay, ringed out in the green past the paper. Read as
-/// a group ([semanticLabel]), each glyph a radio named "Icon: plane",
-/// checked when chosen.
+/// A choice of one icon.
 ///
 /// ```dart
 /// LedgerIconPicker(choices: const [LedgerIconChoice(LucideIcons.plane, 'plane'), LedgerIconChoice(LucideIcons.shield, 'shield')], value: LucideIcons.plane, onChanged: (glyph) {})
 /// ```
 class LedgerIconPicker extends StatelessWidget {
-  /// A choice among [choices], [value] the chosen one.
+  /// A choice among [choices].
   const LedgerIconPicker({
     required this.choices,
     required this.value,
@@ -742,24 +706,21 @@ class LedgerIconPicker extends StatelessWidget {
     super.key,
   });
 
-  /// The glyphs offered, in order.
+  /// The icons to choose from.
   final List<LedgerIconChoice> choices;
 
-  /// The chosen glyph; null (or one not among [choices]) chooses none.
+  /// The chosen icon; null for none.
   final IconData? value;
 
-  /// Called with the glyph pressed; null disables the picker.
+  /// Called with the icon that is pressed; null disables it.
   final ValueChanged<IconData>? onChanged;
 
-  /// What a screen reader says the group is.
-  /// Null says `LedgerLocalizations.icon` ("Icon" in English).
+  /// The name for a screen reader; null takes [LedgerLocalizations.icon].
   final String? semanticLabel;
 
-  /// Its look, over `components.toggleGroup`.
+  /// Its style, over [LedgerComponentThemes.toggleGroup].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -808,7 +769,7 @@ class LedgerIconPicker extends StatelessWidget {
             BoxConstraints.tight(const Size.square(_round)),
           ),
           decoration: so.paper(
-            BoxDecoration(
+            RawBoxDecoration(
               color: on ? t.accentSubtle : t.background,
               shape: BoxShape.circle,
               border: Border.all(color: on ? t.accent : t.border),
@@ -895,14 +856,13 @@ class LedgerIconPicker extends StatelessWidget {
 
 // --- Move's ways ---------------------------------------------------------------
 
-/// One of [LedgerWays]: its glyph, its [title] in the serif and the [text]
-/// under it (what it moves, or what waits).
+/// An entry of a [LedgerWays].
 ///
 /// ```dart
 /// LedgerWay(icon: Icon(LucideIcons.arrowRightLeft), title: 'Transfer', text: 'Between your accounts', onTap: () {})
 /// ```
 class LedgerWay {
-  /// A way titled [title] with its [icon] and [text].
+  /// An entry called [title].
   const LedgerWay({
     required this.icon,
     required this.title,
@@ -911,33 +871,30 @@ class LedgerWay {
     this.key,
   });
 
-  /// The way's glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// The way's name, in the serif.
+  /// Its title.
   final String title;
 
-  /// What the way moves, or what waits.
+  /// A short text below the title.
   final String text;
 
-  /// Opens the way.
+  /// Called when pressed.
   final VoidCallback? onTap;
 
-  /// The way's own key (its press target).
+  /// The key of the widget that is pressed.
   final Key? key;
 }
 
-/// The ways to move money, large: under an dark rule, two to a
-/// line on a phone (each its glyph ringed in the text colour beside its title in
-/// the serif 24, its text under both, ruled apart), four in a line from
-/// 1024 (the glyph over the title over the text); from 600 each at most
-/// [cell] across, from the column's start. Each way is one link.
+/// Large buttons for what somebody can do next, such as the ways to move money: two in a row on a phone, four from 1024
+/// wide.
 ///
 /// ```dart
 /// LedgerWays(ways: const [LedgerWay(icon: Icon(LucideIcons.arrowRightLeft), title: 'Transfer', text: 'Between your accounts')])
 /// ```
 class LedgerWays extends StatelessWidget {
-  /// The [ways], laid out for the window.
+  /// A button for each of [ways].
   const LedgerWays({
     required this.ways,
     this.semanticLabel,
@@ -945,18 +902,13 @@ class LedgerWays extends StatelessWidget {
     super.key,
   });
 
-  /// The ways, in order.
+  /// The entries.
   final List<LedgerWay> ways;
 
-  /// What a screen reader says the group is.
-  /// Null says `LedgerLocalizations.waysToMoveMoney` ("Ways to move money" in English).
+  /// The name for a screen reader; null takes [LedgerLocalizations.waysToMoveMoney].
   final String? semanticLabel;
 
-  /// Its look, over `components.quickActions`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over [LedgerComponentThemes.quickActions].
   final LedgerStyle? style;
 
   @override
@@ -1044,7 +996,7 @@ class LedgerWays extends StatelessWidget {
     );
   }
 
-  /// The most a way takes across from 600.
+  /// The greatest width of a button from 600 wide.
   static const double cell = 208;
 
   Widget _way(
@@ -1175,16 +1127,15 @@ class LedgerWays extends StatelessWidget {
 
 // --- Allocation and holdings ---------------------------------------------------
 
-/// One kind of an allocation: its hatched swatch (the
-/// [tone] its part wears in the [LedgerStackBar] over it), its [name] on
-/// the leader to its [amount], and its [share] of the whole in the quiet
-/// mono, 11 above and below. Stand them in `LedgerRows` under the bar.
+/// A share of a whole in a row: its pattern, its [name], its [amount] and its [share].
+///
+/// Put several into a [LedgerRows], below a [LedgerStackBar].
 ///
 /// ```dart
 /// LedgerAllocationRow(tone: LedgerStackTone.ink, name: Text('Stocks'), amount: 39432.60, share: Text('80.6%'))
 /// ```
 class LedgerAllocationRow extends StatelessWidget {
-  /// A kind named [name] holding [amount], swatched in [tone].
+  /// A row for [name].
   const LedgerAllocationRow({
     required this.tone,
     required this.name,
@@ -1194,23 +1145,21 @@ class LedgerAllocationRow extends StatelessWidget {
     super.key,
   });
 
-  /// The tone the kind's part wears in the stack bar.
+  /// The pattern it has in the [LedgerStackBar].
   final LedgerStackTone tone;
 
-  /// The kind's name.
+  /// Its name.
   final Widget name;
 
-  /// What the kind holds.
+  /// Its amount.
   final num amount;
 
-  /// Its share of the whole, as the page writes it ("80.6%").
+  /// Its share, such as "80.6%".
   final Widget share;
 
-  /// Its look, over `components.row`.
+  /// Its style, over [LedgerComponentThemes.row].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `sideColor`, `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -1245,7 +1194,7 @@ class LedgerAllocationRow extends StatelessWidget {
                 so.shadows == null &&
                 !ledgerGivesCorners(so)
             ? null
-            : BoxDecoration(
+            : RawBoxDecoration(
                 color: so.backgroundColor,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)
@@ -1328,9 +1277,7 @@ class LedgerAllocationRow extends StatelessWidget {
   static const double _pctWidth = 52;
 }
 
-/// A key's hatched swatch: a 1 px frame round repeating
-/// stripes (120° 0 .7 of 2.6; 60° .7 of 3 in the green; 120° .6 of 4.4 in
-/// the faint text colour).
+/// Paints the pattern of a share.
 class _AllocSwatch extends CustomPainter {
   _AllocSwatch(this.tone, this.t);
 
@@ -1369,18 +1316,18 @@ class _AllocSwatch extends CustomPainter {
 
 // --- A row of two acts -----------------------------------------------------------
 
-/// Two actions side by side: each [children] item half
-/// the row, 12 apart (a sent transfer's Back to Home and View transfer).
-/// Give it `LedgerButton`s with `expand: true`.
+/// Two buttons side by side, each half as wide as the row.
+///
+/// Give it [LedgerButton]s with `expand: true`.
 ///
 /// ```dart
 /// LedgerButtonRow(children: [LedgerButton.filled(Text('Back to Home'), icon: Icon(LucideIcons.house), expand: true, onPressed: () {}), LedgerButton(Text('View transfer'), icon: Icon(LucideIcons.receipt), expand: true, onPressed: () {})])
 /// ```
 class LedgerButtonRow extends StatelessWidget {
-  /// Two actions side by side.
+  /// A row of [children].
   const LedgerButtonRow({required this.children, super.key});
 
-  /// The actions, each taking half the row.
+  /// The buttons.
   final List<Widget> children;
 
   @override

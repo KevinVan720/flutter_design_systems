@@ -11,25 +11,21 @@ import 'spring.dart';
 import 'glyph_slot.dart';
 import 'style_slots.dart';
 
-/// Which of Civic's buttons a [CivicButtonSurface] paints.
+/// The kind of a button.
 enum CivicButtonKind {
-  /// The page's one action, solid in the action colour.
+  /// The most important button of a page.
   primary,
 
-  /// An action beside it, the action's tint.
+  /// A less important button.
   secondary,
 
-  /// The start of a service, larger, with its arrow.
+  /// A larger button with an arrow, to start a service.
   start,
 }
 
-/// A Civic button's surface in [states]: its fill on the solid edge a press
-/// sinks onto, deeper under a pointer, the yellow flood over the text colour bar
-/// for the keyboard, every change on Civic's springs. [CivicButton] and
-/// each half of [CivicSplitButton] paint with it. Plumbing; pages never
-/// place one.
+/// The surface of a button, without the pressing.
 class CivicButtonSurface extends StatelessWidget {
-  /// A surface of [kind] round [child].
+  /// A surface for [child].
   const CivicButtonSurface({
     super.key,
     required this.states,
@@ -45,46 +41,43 @@ class CivicButtonSurface extends StatelessWidget {
     this.outerEnd = true,
   });
 
-  /// The pressable's states.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// Which button it is.
+  /// The kind of button.
   final CivicButtonKind kind;
 
-  /// The text (or a glyph, which takes their colour).
+  /// The label or the icon.
   final Widget child;
 
-  /// Whether it confirms a loss: the error colour.
+  /// Whether it is red, for a button that deletes something.
   final bool destructive;
 
-  /// A glyph after the text.
+  /// An icon after the label.
   final Widget? icon;
 
-  /// The part's own style, over its kind's theme.
+  /// Its style, over the one of the theme for [kind].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize` and `depth`.
+  /// Doesn't use `shadows`. Also uses `iconColor`, `alignment` and `depth`.
   final CivicStyle? style;
 
-  /// The space round [child] where the style gives none; null: the kind's.
+  /// The space around the content, when the style has none; the one of [kind]
+  /// when null.
   final EdgeInsets? contentPadding;
 
-  /// Whether its press is being sent: the text cross to a turning arc and
-  /// [busyLabel], said to a screen reader, and a pointer neither deepens
-  /// nor sinks it.
+  /// Whether it shows a spinner and [busyLabel] instead of its content.
   final bool busy;
 
-  /// The text while [busy]; null: "Loading". Given, the surface holds the
-  /// width of the wider of its two words, busy or not.
+  /// The label while [busy]; "Loading" in the app's language when null. When
+  /// set, the button is always as wide as the wider of the two labels.
   final String? busyLabel;
 
-  /// Whether an app's corners reach the surface's start corners: false where
-  /// it joins another surface there (a split button's chevron).
+  /// Whether the corners at the start can be round; false when another button
+  /// is joined there.
   final bool outerStart;
 
-  /// Whether an app's corners reach the surface's end corners: false where it
-  /// joins another surface there (a split button's action).
+  /// Whether the corners at the end can be round; false when another button is
+  /// joined there.
   final bool outerEnd;
 
   @override
@@ -338,7 +331,7 @@ class CivicButtonSurface extends StatelessWidget {
 double _hoverStep(bool dark, bool destructive) =>
     !dark ? 0.45 : (destructive ? 0.40 : 0.34);
 
-/// The part theme a button of [kind] reads under its own style.
+/// The style of the theme for a button of [kind].
 CivicStyle? civicButtonKindStyle(
   CivicThemeData t,
   CivicButtonKind kind, {
@@ -351,8 +344,8 @@ CivicStyle? civicButtonKindStyle(
         CivicButtonKind.start => t.startButtonStyle,
       };
 
-/// The box a surface takes: at least [least], at most the style's
-/// `maximumSize`, and its `fixedSize` on each finite side, within those.
+/// The limits for a button's size: at least [least], and the sizes of the
+/// style.
 BoxConstraints civicSizeBox(RawStyleOf so, Size least) {
   final most = so.maximumSize ?? Size.infinite;
   final fixed = so.fixedSize;

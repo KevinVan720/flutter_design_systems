@@ -1,7 +1,5 @@
-/// Cyberdeck's containers and rows: [CyberdeckCard], a cut panel (a hero
-/// one carries hazard stripes); [CyberdeckSectionHeader], a label tab on a
-/// 2 px rule; [CyberdeckListTile], a row over a 1 px rule; [CyberdeckTag], a
-/// small cut outline with a status mark.
+/// Cards and rows: [CyberdeckCard], [CyberdeckSectionHeader],
+/// [CyberdeckListTile] and [CyberdeckTag].
 library;
 
 import 'dart:math' as math;
@@ -16,10 +14,7 @@ import 'frame.dart';
 import 'label.dart';
 import 'theme.dart';
 
-/// The hazard stripes' colours on [colors] in [stripes]: their own or [ink]
-/// or the fill colour for the bands; under them their own, else nothing in
-/// dark mode or when a colour is given, and the text colour in light mode,
-/// which the fill colour stands out on.
+/// The colours of warning stripes, and of what is between them.
 ({Color stripe, Color under}) _hazard(
   CyberdeckColors colors,
   CyberdeckStripes stripes,
@@ -37,24 +32,21 @@ import 'theme.dart';
   );
 }
 
-/// A band of hazard stripes: 7 px bands at -45 degrees, 7 px apart. Kept
-/// for a screen's hero and a dialog that destroys.
+/// Warning stripes, as above something dangerous.
 ///
 /// ```dart
 /// const SizedBox(height: 9, child: CyberdeckHazard())
 /// ```
 class CyberdeckHazard extends StatelessWidget {
-  /// Stripes in the fill text colour, or in [color].
+  /// Stripes in [color], or in the main colour.
   const CyberdeckHazard({super.key, this.color, this.style});
 
-  /// The stripes' text colour: the style's `fill`, then the theme's stripes' own,
-  /// then the fill text colour, when null.
+  /// The colour of the stripes; null takes that of the style, then that of the
+  /// theme's stripes, then the main colour.
   final Color? color;
 
-  /// Overrides for this band, over [CyberdeckThemeData.hazardStyle]: its
-  /// `fill` is the stripes' text colour.
-  ///
-  /// Reads only `fill`.
+  /// Its style, over [CyberdeckThemeData.hazardStyle]. Uses only
+  /// `backgroundColor`.
   final CyberdeckStyle? style;
 
   @override
@@ -79,18 +71,13 @@ class CyberdeckHazard extends StatelessWidget {
   }
 }
 
-/// A card: a flat panel with its corners cut 16, on a 1 px rule. With
-/// [hero], the screen's lead panel: its line in the fill text colour, half as heavy
-/// again, a strip of hazard stripes at its top end. With [onTap] the whole
-/// card is one button, and the keyboard's focus fills its corners with
-/// pips. Reads [CyberdeckThemeData.cardStyle] (`fill`, `edge`, `shape`
-/// corner by corner, `padding`).
+/// A card. With [onTap] all of it can be pressed.
 ///
 /// ```dart
 /// CyberdeckCard(hero: true, child: Text('Reading now'))
 /// ```
 class CyberdeckCard extends StatelessWidget {
-  /// A card holding [child].
+  /// A card with [child].
   const CyberdeckCard({
     super.key,
     required this.child,
@@ -101,27 +88,25 @@ class CyberdeckCard extends StatelessWidget {
     this.statesController,
   });
 
-  /// What the card holds.
+  /// What is on the card.
   final Widget child;
 
-  /// Whether it is the screen's lead panel.
+  /// Whether it is the most important card of a page, with stripes and a
+  /// stronger line.
   final bool hero;
 
-  /// Called when the card is pressed; null for a card that is not a button.
+  /// Called when the card is pressed; null for a card that can't be.
   final VoidCallback? onTap;
 
-  /// What a screen reader calls the card, when it is a button.
+  /// The name for a screen reader, if the card can be pressed.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.cardStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.cardStyle]. Also uses `overlayColor`,
+  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
@@ -273,18 +258,13 @@ class CyberdeckCard extends StatelessWidget {
   }
 }
 
-/// A section's head: a commanding chamfered label bar of the fill text colour (with an
-/// optional inverted [index] code like `01`) standing on a heavy 3 px ruled
-/// track with telemetry tail blocks, plugging into [CyberdeckScreen]'s
-/// start-edge bus line. [trailing] (a text button) stands at the rule's end.
-/// Reads [CyberdeckThemeData.sectionHeaderStyle] (`fill` for the bar and the
-/// rule, `foreground` for its text).
+/// The title of a section, with a line and an optional button.
 ///
 /// ```dart
 /// CyberdeckSectionHeader(index: const Text('01'), title: const Text('Appearance'))
 /// ```
 class CyberdeckSectionHeader extends StatelessWidget {
-  /// A head reading [title], optionally prefixed by [index].
+  /// The title [title].
   const CyberdeckSectionHeader({
     super.key,
     required this.title,
@@ -293,22 +273,17 @@ class CyberdeckSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The section's name: a [Text] is set in the label's capitals; any other
-  /// widget is laid out as given.
+  /// The title. A [Text] is written in capitals.
   final Widget title;
 
-  /// Optional short index or code (`01`, `02`, `SEC-A`) in a contrasting
-  /// block, in the monospace surface.
+  /// A short number or code before the title, such as `01`.
   final Widget? index;
 
-  /// An action at the rule's end.
+  /// What is at the end, such as a text button.
   final Widget? trailing;
 
-  /// Overrides, over [CyberdeckThemeData.sectionHeaderStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [CyberdeckThemeData.sectionHeaderStyle]: `backgroundColor`
+  /// is behind the title and `foregroundColor` its text.
   final CyberdeckStyle? style;
 
   @override
@@ -536,15 +511,13 @@ class _SelectedRowScope extends InheritedWidget {
   bool updateShouldNotify(_SelectedRowScope old) => old.selected != selected;
 }
 
-/// Column header bar for a ruled data manifest inside [CyberdeckDataFrame]:
-/// aligns with [CyberdeckListTile]'s optional `index` column and `trailing`
-/// status column on both compact phone and desktop widths.
+/// The titles of the columns in a [CyberdeckDataFrame].
 ///
 /// ```dart
 /// const CyberdeckListHeader(indexLabel: Text('No.'), titleLabel: Text('Title'), trailingLabel: Text('Status'))
 /// ```
 class CyberdeckListHeader extends StatelessWidget {
-  /// A ruled column header row.
+  /// A row of titles.
   const CyberdeckListHeader({
     super.key,
     this.indexLabel,
@@ -553,26 +526,19 @@ class CyberdeckListHeader extends StatelessWidget {
     this.style,
   });
 
-  /// Label for the start index column (e.g. `No.`, `ID`). A [Text] is set
-  /// in the caption's capitals; any other widget is laid out as given, as
-  /// are the other labels.
+  /// The title of the first column, such as "No.". A [Text] is written in
+  /// capitals, as in the others.
   final Widget? indexLabel;
 
-  /// Label for the primary content column.
+  /// The title of the main column.
   final Widget titleLabel;
 
-  /// Optional label for the trailing status / value column.
+  /// The title of the last column.
   final Widget? trailingLabel;
 
-  /// Overrides, over [CyberdeckThemeData.listHeaderStyle]: the bar's
-  /// `fill`, its foot rule (`edge` or `side`), `padding`, and the labels'
-  /// `foreground` and `textStyle`; `minimumSize`, `maximumSize` and
-  /// `fixedSize` size the bar. `shape`, `borderRadius` and `corners`
-  /// don't apply: the bar is a band across its frame, square under the
-  /// frame's own corners.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Its style, over [CyberdeckThemeData.listHeaderStyle]: `sideColor` or
+  /// `side` is the line below it. Doesn't use `shape`, `borderRadius` and
+  /// `corners`.
   final CyberdeckStyle? style;
 
   @override
@@ -710,25 +676,17 @@ class CyberdeckListHeader extends StatelessWidget {
   }
 }
 
-/// An opaque chamfered HUD data sheet framing a group of [CyberdeckListTile]s
-/// (with an optional [CyberdeckListHeader] column bar), armored corner-lock
-/// clamps, and a bus tap connecting to [CyberdeckScreen]'s vertical start bus.
+/// A frame around rows, such as [CyberdeckListTile]s,
+/// `CyberdeckSwitchListTile`s or a `CyberdeckRadioGroup`. The rows have the
+/// space to its sides.
 ///
-/// Pass [trailingWidth] when rows share a trailing column so header and row
-/// column dividers align along one continuous vertical rule.
-///
-/// The frame has no padding of its own: its rows carry its inset, their words
-/// and controls 16 in from both sides, clear of the corner clamps. These are
-/// [CyberdeckListTile], [CyberdeckListHeader], `CyberdeckSwitchListTile`,
-/// `CyberdeckCheckboxListTile` and `CyberdeckRadioGroup`'s rows. Anything
-/// else, such as a field or a paragraph, goes in a [CyberdeckCard], which pads
-/// what it holds.
+/// Put anything else, such as a text field, into a [CyberdeckCard].
 ///
 /// ```dart
 /// CyberdeckDataFrame(header: const CyberdeckListHeader(indexLabel: Text('No.'), titleLabel: Text('Title')), children: rows)
 /// ```
 class CyberdeckDataFrame extends StatelessWidget {
-  /// A framed data list containing [children].
+  /// A frame around [children].
   const CyberdeckDataFrame({
     super.key,
     this.header,
@@ -737,21 +695,18 @@ class CyberdeckDataFrame extends StatelessWidget {
     this.style,
   });
 
-  /// Optional column header bar (e.g. [CyberdeckListHeader]).
+  /// The titles of the columns, as a [CyberdeckListHeader].
   final Widget? header;
 
-  /// The list rows inside the frame.
+  /// The rows.
   final List<Widget> children;
 
-  /// Optional fixed width for the trailing column so dividers align across rows.
+  /// The width of the last column in all rows; null: each row has its own.
   final double? trailingWidth;
 
-  /// Overrides, over [CyberdeckThemeData.dataFrameStyle] and
-  /// [CyberdeckThemeData.cardStyle]: the frame's fill, edge or side, shape,
-  /// corners and padding.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Its style, over [CyberdeckThemeData.dataFrameStyle] and
+  /// [CyberdeckThemeData.cardStyle]. Doesn't use `foregroundColor`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -844,19 +799,14 @@ const _chosenRowPips = CyberdeckPipSpec(
   clipToBox: true,
 );
 
-/// A row: an optional ruled [index] column, a [title], a [subtitle] under it,
-/// a [leading] glyph or thumbnail and a [trailing] mark, over a 1 px rule.
-/// With [onTap] the row is one button; [selected] inverts it into a symmetric
-/// 4-corner cut block of the fill text colour. A control of the row's own (its menu
-/// key) goes in [action], after the row's end, where it keeps its own press
-/// and its own node. Reads [CyberdeckThemeData.listTileStyle] for its fill,
-/// foreground, padding and corners.
+/// A row of a list. With [onTap] all of it can be pressed; a button of its own
+/// goes into [action].
 ///
 /// ```dart
 /// CyberdeckListTile(index: const Text('01'), title: const Text('Piranesi'), subtitle: const Text('Susanna Clarke'), onTap: open)
 /// ```
 class CyberdeckListTile extends StatelessWidget {
-  /// A row reading [title].
+  /// A row with [title].
   const CyberdeckListTile({
     super.key,
     required this.title,
@@ -872,56 +822,43 @@ class CyberdeckListTile extends StatelessWidget {
     this.action,
   });
 
-  /// The row's first line.
+  /// The first line.
   final Widget title;
 
-  /// Its second line.
+  /// The second line.
   final Widget? subtitle;
 
-  /// Optional short index (`01`, `02`) set in a ruled tabular monospace
-  /// column: a [Text] takes the monospace surface; any other widget is laid out
-  /// as given.
+  /// A short number before the title, such as `01`.
   final Widget? index;
 
-  /// A glyph or a thumbnail at its start.
+  /// What is at the start, such as an icon.
   final Widget? leading;
 
-  /// A mark, a tag or a figure at its end, read with the row, or under its
-  /// words where it leaves the title no room for its longest word. A control
-  /// goes in [action].
+  /// What is at the end, such as a number or a tag. It moves below the text if
+  /// there isn't enough space. For something that can be pressed, use [action].
   final Widget? trailing;
 
-  /// Called when the row is pressed; null for a row that is not a button.
+  /// Called when the row is pressed; null for a row that can't be.
   final VoidCallback? onTap;
 
-  /// Whether the row is the chosen one: marked as
-  /// [CyberdeckThemeData.selection] says (inverted into the fill text colour by
-  /// default).
+  /// Whether it is chosen. [CyberdeckThemeData.selection] says how it is shown.
   final bool selected;
 
-  /// Whether a 1 px rule runs under it.
+  /// Whether there is a line below it.
   final bool showRule;
 
-  /// Overrides, over [CyberdeckThemeData.listTileStyle].
-  ///
-  /// `depth` and `shadows` don't apply: a row is clipped to its outline, flat
-  /// in its list.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-  /// `motion`.
+  /// Its style, over [CyberdeckThemeData.listTileStyle]. Also uses `iconColor`,
+  /// `overlayColor`, `iconSize`, `mouseCursor` and `motion`.
   final CyberdeckStyle? style;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// A control after the row's end (its menu key, a `CyberdeckIconButton`).
-  /// It stands on the row's fill, a chosen row's block of the fill text colour
-  /// included, where a plain icon button takes the text colour on the fill; but it is
-  /// its own target and its own node, apart from the row's press and the
-  /// words read with it. In a [CyberdeckDataFrame] give every row an action
-  /// or none, so the trailing column lines up.
+  /// A button at the end of the row, such as one for a menu, which is pressed
+  /// apart from it.
+  ///
+  /// In a [CyberdeckDataFrame] give one to all rows or to none, so that the
+  /// columns agree.
   ///
   /// ```dart
   /// CyberdeckListTile(
@@ -1311,37 +1248,35 @@ class _ActionListTileState extends State<_ActionListTile> {
   }
 }
 
-/// What a [CyberdeckTag] says: its text colour and its mark.
+/// What a tag means; it decides its colour and its mark.
 enum CyberdeckTagTone {
-  /// A plain fact: a dash.
+  /// Nothing special.
   neutral,
 
-  /// Information: a hollow square.
+  /// Information.
   info,
 
-  /// Done: a solid square.
+  /// Done, or good.
   success,
 
-  /// Needs a look: a solid diamond.
+  /// Needs attention.
   warning,
 
-  /// Failed, overdue: a hollow diamond.
+  /// Failed, or late.
   danger,
 
-  /// Chosen or new: a block of the fill text colour.
+  /// Chosen, or new.
   fill,
 }
 
-/// A tag: a 22 high cut outline in its [tone]'s text colour, a small mark and a
-/// word in small capitals; [CyberdeckTagTone.fill] fills it with the fill
-/// text colour. The mark says the tone without its colour. Reads
-/// [CyberdeckThemeData.tagStyle] (`foreground` for its text colour).
+/// A small label for a state, such as "Paid". Its mark says the same as its
+/// colour.
 ///
 /// ```dart
 /// const CyberdeckTag(label: Text('Overdue'), tone: CyberdeckTagTone.danger)
 /// ```
 class CyberdeckTag extends StatelessWidget {
-  /// A tag reading [label].
+  /// A tag called [label].
   const CyberdeckTag({
     super.key,
     required this.label,
@@ -1349,18 +1284,13 @@ class CyberdeckTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its word: a [Text] is set in the tag surface's capitals; any other widget
-  /// is laid out as given.
+  /// The text. A [Text] is written in capitals.
   final Widget label;
 
-  /// What it says.
+  /// What it means.
   final CyberdeckTagTone tone;
 
-  /// Overrides, over [CyberdeckThemeData.tagStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Its style, over [CyberdeckThemeData.tagStyle]. Also uses `iconColor`.
   final CyberdeckStyle? style;
 
   @override

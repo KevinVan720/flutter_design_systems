@@ -12,28 +12,26 @@ import 'common.dart';
 /// {@category Containers}
 @immutable
 class AuroraTableColumn {
-  /// A column under [label].
+  /// A column with the title [label].
   const AuroraTableColumn({
     required this.label,
     this.numeric = false,
     this.flex = 1,
   }) : assert(flex > 0);
 
-  /// Its heading.
+  /// The title.
   final Widget label;
 
-  /// Whether it holds figures, which stand at its end, one under the other.
+  /// Whether it has numbers, which are aligned at the end.
   final bool numeric;
 
-  /// Its share of the room that is left once every column has what its words
-  /// need.
+  /// Its share of the width that is left when each column has what its text
+  /// needs.
   final double flex;
 }
 
-/// Figures and words in rows and columns, to be read. One that sorts, or
-/// whose rows are chosen, is an `AuroraDataTable`.
-///
-/// Where the columns have no room, the table goes sideways; no word breaks.
+/// A table to read. For one that can be sorted or whose rows can be chosen, use
+/// an `AuroraDataTable`. A table that is too wide scrolls sideways.
 ///
 /// ```dart
 /// const AuroraTable(
@@ -50,7 +48,7 @@ class AuroraTableColumn {
 ///
 /// {@category Containers}
 class AuroraTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table with [rows] and [columns].
   const AuroraTable({
     super.key,
     required this.columns,
@@ -60,19 +58,20 @@ class AuroraTable extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, in reading order.
+  /// The columns in their order.
   final List<AuroraTableColumn> columns;
 
-  /// The rows, from the top, each with a cell for every column.
+  /// The rows, each with a cell for every column.
   final List<List<Widget>> rows;
 
-  /// Whether every second row has a grey ground, in place of the hairlines.
+  /// Whether every second row has a grey background, in place of lines.
   final bool striped;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AuroraThemeData.tableStyle]: the cells' words and their padding.
+  /// Its style, over [AuroraThemeData.tableStyle]: the text of the cells and
+  /// the space around it.
   final AuroraStyle? style;
 
   @override
@@ -188,7 +187,7 @@ class AuroraTable extends StatelessWidget {
   }
 }
 
-/// A column's width: its share of the room, and never less than its words need.
+/// The width of a column: its share, but never less than its text needs.
 class _ByWords extends IntrinsicColumnWidth {
   const _ByWords({super.flex});
 

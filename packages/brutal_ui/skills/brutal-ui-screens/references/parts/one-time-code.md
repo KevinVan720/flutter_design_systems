@@ -14,21 +14,21 @@ A one-time code field takes a code of a known length, with a place for each char
 `BrutalCodeField(…)`
 
 - `int length = 6`: Number of digits expected.
-- `RawOtpController? controller`: The code.
+- `RawOtpController? controller`: The code; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: Names the single code entry.
-- `String? helperText`: Help under the cells.
-- `String? errorText`: What is wrong, under the cells in red.
+- `String? helperText`: The help text below the cells.
+- `String? errorText`: The error text below the cells.
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
-- `ValueChanged<String>? onCompleted`: Called once every cell holds a character.
+- `ValueChanged<String>? onCompleted`: Called when all cells are filled.
 - `bool autofocus = false`
-- `bool enabled = true`: Whether it takes input.
-- `bool obscureText = false`: Whether the characters are hidden.
-- `TextInputAction? textInputAction`: The keyboard's action key; null takes the platform's (done).
-- `ValueChanged<String>? onSubmitted`: Called with the code when the action key is pressed.
-- `VoidCallback? onEditingComplete`: Called when the action key finishes the edit, in place of the platform's.
-- `Widget Function(Widget)? decorate`: Wraps the input in your own semantics in place of the field's name (`BrutalTextField.decorate`).
-- `Widget Function(Widget)? failureLine`: Wraps the drawn error line in place of its live region.
+- `bool enabled = true`: Whether the field is enabled.
+- `bool obscureText = false`: Whether squares are shown instead of the characters.
+- `TextInputAction? textInputAction`: What Enter does on a phone's keyboard; null uses "Done".
+- `ValueChanged<String>? onSubmitted`: Called with the code when the user presses Enter.
+- `VoidCallback? onEditingComplete`: Called when the user presses Enter, instead of the usual action, which leaves the field.
+- `Widget Function(Widget)? decorate`: Puts your own semantics around the input, instead of the name of the field (`BrutalTextField.decorate`).
+- `Widget Function(Widget)? failureLine`: Builds something around the error text, instead of announcing it.
 
 ## Enter a code
 

@@ -1,6 +1,5 @@
-/// Sketch's display parts: a timeline, avatars, a badge, a framed image,
-/// a status view (empty, wrong, offline, done, loading), a description
-/// list, a skeleton, a meter, a banner and a spinner.
+/// Sketch's spinners, timelines, avatars, badges, pictures, status views, description lists, skeletons, meters and
+/// banners.
 library;
 
 import 'dart:math' as math;
@@ -22,10 +21,8 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// A spinner: a pencil circle being drawn round and round while something
-/// loads; with [value] it is drawn up to that share instead. A screen
-/// reader hears the app's "Loading" (and the share). With the platform's
-/// animations off it stands still.
+/// A circle that turns while something loads. With a [value] it shows how much is done instead. With Reduce Motion it
+/// doesn't turn.
 ///
 /// ```dart
 /// const SketchSpinner()
@@ -33,7 +30,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 ///
 /// {@category Feedback}
 class SketchSpinner extends StatefulWidget {
-  /// A spinner; [value] 0 to 1 draws a share, null turns.
+  /// A spinner with a width of [size].
   const SketchSpinner({
     super.key,
     this.value,
@@ -43,26 +40,21 @@ class SketchSpinner extends StatefulWidget {
     this.style,
   });
 
-  /// The share done, 0 to 1; null while it is not known.
+  /// How much is done, from 0 to 1; null if that isn't known.
   final double? value;
 
-  /// Its side; null: the style's size, else 28.
+  /// The width and height; null uses the style's, or else 28.
   final double? size;
 
-  /// Its colour; null: [RawStyle.foregroundColor], else the theme's accent.
+  /// The colour; null uses the style's `foregroundColor`, or else the accent colour.
   final Color? color;
 
-  /// What a screen reader hears; null: the app's "Loading".
+  /// The name for a screen reader; null says "Loading" in the user's language.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.spinnerStyle]: its colour
-  /// ([RawStyle.foregroundColor]), its track ([RawStyle.side], else
-  /// [RawStyle.sideColor]; the side's width the pen's) and its side (its size).
-  /// `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: a spinner is a ring and no surface.
+  /// The style; it overrides [SketchThemeData.spinnerStyle]. `side` is for the circle behind the turning line.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final SketchStyle? style;
 
   @override
@@ -206,7 +198,7 @@ class _SpinPainter extends CustomPainter {
 /// {@category Lists and data}
 @immutable
 class SketchTimelineEntry {
-  /// An entry titled [title].
+  /// An entry with [title].
   const SketchTimelineEntry({
     required this.title,
     this.time,
@@ -218,23 +210,21 @@ class SketchTimelineEntry {
   /// What happened.
   final String title;
 
-  /// When, as the app writes it.
+  /// The time, as text.
   final String? time;
 
-  /// More text under it.
+  /// A second text below the title.
   final String? body;
 
-  /// Whether it has happened: an inked dot; to come, a pencil ring.
+  /// Whether it has happened. Its dot is then filled.
   final bool done;
 
-  /// A small mark in the dot's place, 20 across at the reader's normal text
-  /// size: a `SketchWorkMark`. [done] isn't shown then.
+  /// A small widget in place of the dot, such as a `SketchWorkMark`, 20 wide at the normal text size. [done] isn't
+  /// shown then.
   final Widget? mark;
 }
 
-/// A timeline: entries down a pencil line, an inked dot by each one that
-/// has happened and a pencil ring by each one to come; the time over the
-/// title in the pencil's grey.
+/// Events in order along a line, each with a dot, which is filled if it has happened.
 ///
 /// ```dart
 /// SketchTimeline(entries: const [SketchTimelineEntry(title: 'Started Middlemarch', time: 'Nov 2, 2026')])
@@ -242,21 +232,17 @@ class SketchTimelineEntry {
 ///
 /// {@category Lists and data}
 class SketchTimeline extends StatelessWidget {
-  /// A timeline of [entries], oldest first.
+  /// A timeline with [entries], the first at the top.
   const SketchTimeline({super.key, required this.entries, this.style});
 
-  /// Its entries.
+  /// The entries, in order.
   final List<SketchTimelineEntry> entries;
 
-  /// Overrides, over [SketchThemeData.timelineStyle]: the inked dots
-  /// ([RawStyle.backgroundColor]), the line and the rings of what is to come
-  /// ([RawStyle.side], else [RawStyle.sideColor]; the side's width the pen's),
-  /// each title's text ([RawStyle.foregroundColor], [RawStyle.textStyle]), the
-  /// space round it and its size. `shape`, `borderRadius`, `corners`,
-  /// `depth` and `shadows` don't apply: a timeline has no surface.
+  /// The style; it overrides [SketchThemeData.timelineStyle]. `backgroundColor` is for the filled dots, and `side` for
+  /// the line and the empty dots. `shape`, `borderRadius`, `corners` and `shadows` do nothing.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -372,7 +358,7 @@ class _TimelinePainter extends CustomPainter {
     required this.roughness,
   });
 
-  /// How tall the mark in the dot's place is; null: the dot.
+  /// The height of the widget in place of the dot; null for none.
   final double? mark;
   final bool done;
   final bool first;
@@ -476,9 +462,7 @@ String _initials(String name, Locale? locale) {
   return upperCaseFor(first, locale) + upperCaseFor(last, locale);
 }
 
-/// An avatar: a person's picture in a pencil circle, or their initials in
-/// the hand on a light overlay when there is none. A screen reader hears the
-/// name.
+/// An avatar: the picture of a person in a circle, or their initials if there is none.
 ///
 /// ```dart
 /// const SketchAvatar(name: 'Mary Ann Evans')
@@ -486,7 +470,7 @@ String _initials(String name, Locale? locale) {
 ///
 /// {@category Lists and data}
 class SketchAvatar extends StatelessWidget {
-  /// [name]'s avatar.
+  /// An avatar for [name].
   const SketchAvatar({
     super.key,
     required this.name,
@@ -495,26 +479,19 @@ class SketchAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Whose it is.
+  /// The person's name, for the initials and for a screen reader.
   final String name;
 
-  /// Their picture; null shows their initials.
+  /// The picture; null shows the initials.
   final ImageProvider? image;
 
-  /// Its side; null: the style's size, else 40.
+  /// The width and height; null uses the style's, or else 40.
   final double? size;
 
-  /// Overrides, over [SketchThemeData.avatarStyle]: its paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline (a circle unless [RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners] give another; the picture is cut to it),
-  /// [RawStyle.shadows], the initials' text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the space round the picture ([RawStyle.padding])
-  /// and its size.
+  /// The style; it overrides [SketchThemeData.avatarStyle]. It is a circle unless the style has a shape.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -583,9 +560,7 @@ class SketchAvatar extends StatelessWidget {
   }
 }
 
-/// Avatars overlapping in a row, each ringed in paper; past [max] the
-/// rest are counted in a last circle ("+3"). A screen reader hears the
-/// names.
+/// The avatars of several people, one partly over the other, with the number of those that aren't shown.
 ///
 /// ```dart
 /// const SketchAvatarGroup(avatars: [SketchAvatar(name: 'Ada'), SketchAvatar(name: 'Grace')])
@@ -605,20 +580,17 @@ class SketchAvatarGroup extends StatelessWidget {
   /// The avatars.
   final List<SketchAvatar> avatars;
 
-  /// How many show before the rest are counted.
+  /// How many avatars show at most.
   final int max;
 
-  /// Each one's side; null: the style's size, else 36.
+  /// The width and height of an avatar; null uses the style's, or else 36.
   final double? size;
 
-  /// Overrides, over [SketchThemeData.avatarStyle], for each avatar (one's
-  /// own style wins) and the count at the end: their paper, line, outline,
-  /// shadows, text, space and size, as [SketchAvatar.style] reads them; the
-  /// count's space round its figure ([RawStyle.padding]).
+  /// The style; it overrides [SketchThemeData.avatarStyle]. It is for the number at the end and for each avatar without
+  /// a style of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -787,8 +759,8 @@ class _PileRingPainter extends CustomPainter {
       old.roughness != roughness;
 }
 
-/// A badge: a count in an inked circle at the top end of [child] (a
-/// glyph, an avatar); past [maxCount] it reads "99+"; at 0 it hides.
+/// A badge: a small number in a filled circle at the top corner of [child]. Above [maxCount] it shows "99+", and at 0
+/// it isn't shown.
 ///
 /// ```dart
 /// SketchBadge(count: 3, semanticLabel: '3 new notes', child: SketchIcon(SketchIcons.bell))
@@ -796,7 +768,7 @@ class _PileRingPainter extends CustomPainter {
 ///
 /// {@category Feedback}
 class SketchBadge extends StatelessWidget {
-  /// A badge of [count].
+  /// A badge with [count] on [child], or on its own.
   const SketchBadge({
     super.key,
     required this.count,
@@ -806,28 +778,22 @@ class SketchBadge extends StatelessWidget {
     this.style,
   });
 
-  /// The count.
+  /// The number.
   final int count;
 
-  /// What it marks; null: the badge alone.
+  /// What it marks; null shows the badge on its own.
   final Widget? child;
 
-  /// The most it writes before "+".
+  /// The largest number shown. Above it, a plus sign follows, such as "99+".
   final int maxCount;
 
-  /// What a screen reader hears; null: the figure.
+  /// What a screen reader reads for it, such as "3 new"; null reads what the badge shows.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.badgeStyle]: its paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline (a pill unless [RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners] give another), [RawStyle.shadows], the figure's
-  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]), the space round it
-  /// and its size (at least 20 by 20 of its own).
+  /// The style; it overrides [SketchThemeData.badgeStyle]. By default it is round, and at least 20 by 20.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -901,8 +867,7 @@ class SketchBadge extends StatelessWidget {
   }
 }
 
-/// A picture in a pencil frame at [aspectRatio], said to a screen reader
-/// by [semanticLabel].
+/// A picture with an outline. Without an [image], or if that can't be loaded, it shows an icon.
 ///
 /// ```dart
 /// SketchMedia(image: const AssetImage('cover.png'), semanticLabel: 'The cover of Middlemarch')
@@ -910,7 +875,7 @@ class SketchBadge extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class SketchMedia extends StatelessWidget {
-  /// [image], framed; a drawn picture glyph while [image] is null.
+  /// The picture [image].
   const SketchMedia({
     super.key,
     required this.image,
@@ -920,30 +885,23 @@ class SketchMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; null (not chosen or not loaded yet) shows a picture
-  /// glyph in the frame, named [semanticLabel] all the same.
+  /// The picture; null shows an icon.
   final ImageProvider? image;
 
-  /// What it shows, for a screen reader.
+  /// What the picture shows, for a screen reader.
   final String semanticLabel;
 
-  /// Its width over its height.
+  /// The width divided by the height.
   final double aspectRatio;
 
   /// How the picture fills the frame.
   final BoxFit fit;
 
-  /// Overrides, over [SketchThemeData.mediaStyle]: its paper
-  /// ([RawStyle.backgroundColor]), its frame's line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners]; the picture is cut to it, its corners less the
-  /// space between), [RawStyle.shadows], the space round the picture
-  /// ([RawStyle.padding]), the glyph shown with no picture
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
+  /// The style; it overrides [SketchThemeData.mediaStyle]. `iconColor` and `iconSize` are for the icon that is shown
+  /// without a picture.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `textStyle`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1021,30 +979,28 @@ class SketchMedia extends StatelessWidget {
   }
 }
 
-/// What a [SketchStatusView] says.
+/// What a [SketchStatusView] shows.
 ///
 /// {@category Lists and data}
 enum SketchStatus {
-  /// Nothing here yet.
+  /// There is nothing here yet.
   empty,
 
   /// Something went wrong.
   error,
 
-  /// No connection.
+  /// There is no connection.
   offline,
 
-  /// It worked.
+  /// Something worked.
   success,
 
-  /// Still coming.
+  /// Something is loading.
   loading,
 }
 
-/// A status view: a glyph drawn in a pencil circle (a spinner while
-/// loading), a hand-lettered title, a line of text and the actions under
-/// them, centred where something would be. Wrong and offline are said as
-/// they arrive.
+/// A message in place of content, such as that there is nothing yet, that something failed or that it is loading. It
+/// has an icon, a [title], a [message] and [actions].
 ///
 /// ```dart
 /// SketchStatusView(status: SketchStatus.empty, title: const Text('No books yet'), message: const Text('Add the first to start a shelf.'), actions: [addBook])
@@ -1052,7 +1008,7 @@ enum SketchStatus {
 ///
 /// {@category Feedback}
 class SketchStatusView extends StatelessWidget {
-  /// A status view titled [title].
+  /// A status view with [title].
   const SketchStatusView({
     super.key,
     required this.status,
@@ -1063,32 +1019,25 @@ class SketchStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// What it shows.
   final SketchStatus status;
 
-  /// Its title, in the hand (a [Text] takes the title style).
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// More text under it.
+  /// A text below the title, such as the reason or what to do.
   final Widget? message;
 
-  /// Its glyph; null: the status's own (an [Icon] is redrawn in pencil).
+  /// The icon; null uses the one of [status].
   final Widget? icon;
 
-  /// Buttons under it.
+  /// Buttons below the text.
   final List<Widget> actions;
 
-  /// Overrides, over [SketchThemeData.statusViewStyle]: the circle round
-  /// its glyph (its paper [RawStyle.backgroundColor], its line [RawStyle.side] or
-  /// [RawStyle.sideColor], its outline [RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners], [RawStyle.shadows] and its size), the glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the title's text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the space round it
-  /// all ([RawStyle.padding]).
+  /// The style; it overrides [SketchThemeData.statusViewStyle]. The background, the outline, `shadows` and the size are
+  /// for the circle round the icon.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `overlayColor`, `mouseCursor`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1208,12 +1157,12 @@ class SketchStatusView extends StatelessWidget {
   }
 }
 
-/// One term of a [SketchDescriptionList].
+/// A term with its value in a [SketchDescriptionList].
 ///
 /// {@category Lists and data}
 @immutable
 class SketchDescription {
-  /// [term] and what it is.
+  /// [term] with its [description].
   const SketchDescription(this.term, this.description);
 
   /// The term.
@@ -1223,9 +1172,7 @@ class SketchDescription {
   final String description;
 }
 
-/// A description list: each term in the pencil's grey and its value in
-/// the accent, side by side where there is space and stacked where there is
-/// not, a light pencil line between entries.
+/// A list of terms with their values beside them, or below them when there is too little space.
 ///
 /// ```dart
 /// SketchDescriptionList(entries: const [SketchDescription('Author', 'George Eliot')])
@@ -1236,18 +1183,14 @@ class SketchDescriptionList extends StatelessWidget {
   /// A list of [entries].
   const SketchDescriptionList({super.key, required this.entries, this.style});
 
-  /// The entries.
+  /// The terms and values, in order.
   final List<SketchDescription> entries;
 
-  /// Overrides, over [SketchThemeData.descriptionListStyle]: each value's
-  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]), the lines between
-  /// entries ([RawStyle.side], else [RawStyle.sideColor]), each entry's space
-  /// ([RawStyle.padding]) and its size. `fill`, `shape`, `borderRadius`,
-  /// `corners`, `depth` and `shadows` don't apply: a list of terms has no
-  /// surface.
+  /// The style; it overrides [SketchThemeData.descriptionListStyle]. `foregroundColor` and `textStyle` are for the
+  /// values, and `side` for the lines. `backgroundColor`, `shape`, `borderRadius`, `corners` and `shadows` do nothing.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1322,9 +1265,8 @@ class SketchDescriptionList extends StatelessWidget {
   }
 }
 
-/// A skeleton: a pale hatched block where text or a picture will be,
-/// breathing slowly while it waits (still with the platform's animations
-/// off). A screen reader skips it unless it has a [semanticLabel].
+/// A placeholder in the shape of content that is still loading. It slowly gets lighter and darker, but not with Reduce
+/// Motion.
 ///
 /// ```dart
 /// const SketchSkeleton(width: 160)
@@ -1332,7 +1274,7 @@ class SketchDescriptionList extends StatelessWidget {
 ///
 /// {@category Feedback}
 class SketchSkeleton extends StatefulWidget {
-  /// A block [width] by [height]; null width fills the row.
+  /// A placeholder of [width] by [height], such as for a line of text or a picture.
   const SketchSkeleton({
     super.key,
     this.width,
@@ -1342,26 +1284,22 @@ class SketchSkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Its width; null: the style's, else it fills the width it is given (160 in
-  /// a [Row], which gives none).
+  /// The width; null uses the style's, or else fills the width, or is 160 in a [Row], which sets no limit.
   final double? width;
 
-  /// Its height; null: the style's, else 16.
+  /// The height; null uses the style's, or else 16.
   final double? height;
 
-  /// Whether it is a circle (an avatar's place).
+  /// Whether it is a circle, such as for an avatar. [height] is then its size.
   final bool round;
 
-  /// What a screen reader hears; null: it is skipped.
+  /// What is loading, for a screen reader. If null, a screen reader skips it.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.skeletonStyle]: the block's paper,
-  /// which breathes ([RawStyle.backgroundColor]), its hatching ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]) and its size.
+  /// The style; it overrides [SketchThemeData.skeletonStyle]. `side` is for the lines inside it.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `shadows`.
   final SketchStyle? style;
 
   @override
@@ -1531,9 +1469,10 @@ class _SkeletonPainter extends CustomPainter {
       old.roughness != roughness;
 }
 
-/// A meter: a measure (not a task's progress) as a pencil box inked up to
-/// [value]; at or past [high] the colour turns to the warning's, and the
-/// figure says so too. Its [label] and figure stand over it.
+/// A meter: a bar that shows an amount, such as the used storage. From [high] on it is in the warning colour, with an
+/// icon.
+///
+/// For the progress of a task, use `SketchProgressBar`.
 ///
 /// ```dart
 /// const SketchMeter(value: 0.62, label: Text('Shelf space'))
@@ -1559,11 +1498,9 @@ class SketchMeter extends StatelessWidget {
        onActivePartChanged = null,
        assert(max > 0, 'max is above 0');
 
-  /// A meter of several [parts], hatched one after the other in the box, each at
-  /// its own angle, and under it a line for each with its name and its value.
+  /// A meter with several [parts] of a whole, each in its own colour, with a row below for the name and value of each.
   ///
-  /// The pointer, a tap or the arrow keys pick a part: it is hatched across once
-  /// more, and the others fade.
+  /// The pointer, a tap or the arrow keys pick one, and the others get paler.
   ///
   /// ```dart
   /// SketchMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
@@ -1584,58 +1521,48 @@ class SketchMeter extends StatelessWidget {
        max = 1,
        high = null;
 
-  /// The parts, in order ([SketchMeter.parts]); null: it measures one thing.
+  /// What the whole is made of, in order; null for a meter with one [value].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole that the [parts] belong to. If it is null or less than their sum, the sum is used.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty paper.
+  /// The name of what is left of [total], such as "Free", which can then be picked too; null leaves it empty.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes the value of one of the [parts], such as "84.2 GB"; null writes the number in the user's language.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the box with its name and its value.
+  /// Whether the rows with the names and values show below.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index in [parts] of the one that is picked, with the length of [parts] for what is free, or with
+  /// null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The measure.
+  /// The value.
   final double value;
 
-  /// What it measures (a [Text] takes the body hand).
+  /// What it measures, above the bar; usually a [Text].
   final Widget label;
 
-  /// The most it measures.
+  /// The value of a full bar.
   final double max;
 
-  /// From here the measure is high; null: never.
+  /// Values from this on are high; null if none is.
   final double? high;
 
-  /// The measure as text; null: a percentage in the app's text, or of [parts]
-  /// nothing.
+  /// A text for the value, at the end of the line of the [label]; null shows a percentage, or nothing for
+  /// [SketchMeter.parts].
   final Widget? valueText;
 
-  /// What a screen reader hears it named; null: [label]'s text.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.meterStyle]: the measure's colour below
-  /// [high] ([RawStyle.foregroundColor]), the box it fills (its paper
-  /// [RawStyle.backgroundColor], its line [RawStyle.side] or [RawStyle.sideColor], its
-  /// outline [RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners], [RawStyle.shadows], its height and the space
-  /// round the colour, [RawStyle.padding]), the label's text
-  /// ([RawStyle.textStyle]) and the warning glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]). [parts] have colours of their own.
+  /// The style; it overrides [SketchThemeData.meterStyle]. `foregroundColor` is for the bar below [high], `textStyle`
+  /// for the label, and `iconColor` and `iconSize` for the warning icon. The [parts] have their own colours.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `overlayColor`, `mouseCursor`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -2097,9 +2024,7 @@ class _MeterInkPainter extends CustomPainter {
       old.roughness != roughness;
 }
 
-/// A banner across the page: a pencil box with a hatched band down its
-/// start in its tone's colour, the tone's glyph, a title and text, and text
-/// buttons at its foot. With [live] a screen reader says it as it arrives.
+/// A message across the page, with an icon, a [title], a [message] and buttons. [tone] decides its colour and icon.
 ///
 /// ```dart
 /// const SketchBanner(title: Text('Sync is paused'), message: Text('Changes stay on this device.'), tone: SketchTone.warning)
@@ -2119,35 +2044,27 @@ class SketchBanner extends StatelessWidget {
     this.style,
   });
 
-  /// What it says first, in the strong hand (a [Text] takes it).
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// More text under it.
+  /// A text below the title.
   final Widget? message;
 
-  /// Its tone.
+  /// What the message means, which decides its colour and icon.
   final SketchTone tone;
 
-  /// Its glyph; null: the tone's own (an [Icon] is redrawn in pencil).
+  /// The icon; null uses the one of [tone].
   final Widget? icon;
 
-  /// Buttons at its foot.
+  /// Buttons below the text.
   final List<Widget> actions;
 
-  /// Whether a screen reader says it as it arrives.
+  /// Whether a screen reader reads it as soon as it appears.
   final bool live;
 
-  /// Overrides, over [SketchThemeData.bannerStyle]: its paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor];
-  /// the tone's colour of its own), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows], the
-  /// title's text ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the space inside it and its
-  /// size.
+  /// The style; it overrides [SketchThemeData.bannerStyle]. By default the outline has the colour of [tone].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `overlayColor`, `mouseCursor`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

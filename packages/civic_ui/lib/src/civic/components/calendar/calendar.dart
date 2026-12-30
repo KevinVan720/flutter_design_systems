@@ -16,31 +16,14 @@ import '../icon-button/icon_button.dart';
 export 'package:ui_core/ui_core.dart'
     show RawCalendarController, RawDateRange, RawNamedDateRange;
 
-/// A month of days to choose from: the month's name between the ways to
-/// the month before and after, the weekdays, and the days on square surfaces.
-/// A month stands at most [monthWidth] wide from the start of its column, as
-/// Material's calendar does, wider only as far as larger text needs, and on
-/// a phone as wide as the page; its
-/// words grow at most [textScaleMost] times with the reader's text.
-/// The day chosen is solid in the action colour; a range's days between
-/// its ends stand on the action's tint; today's number is bold over a short
-/// rule; a pointer greys a day; the keyboard's day stands on the yellow
-/// plate over the text colour bar. Days that can't be chosen are faded.
+/// A calendar to choose a day, several days or a range.
 ///
-/// The [controller] holds the month shown, the selection (one day, a range
-/// or several, by its mode) and the days offered; the calendar draws it.
-/// Tab reaches the grid once; the arrow keys move a day or a week, Page Up
-/// and Page Down a month, Home and End the week's ends; Enter and Space
-/// choose. A screen reader hears each day in full.
+/// The [controller] decides what can be chosen and keeps it. For a date that
+/// people know, such as a date of birth, use a [CivicDateInput]; for a field
+/// that opens a calendar, a [CivicDatePicker].
 ///
-/// For a date someone knows (a date of birth), [CivicDateInput]'s typed
-/// boxes are quicker; [CivicDatePicker] offers both.
-///
-/// Reads [CivicStyle]'s fill and foreground by a day's state (selected
-/// among them): its `style:`, then [CivicThemeData.calendarStyle].
-///
-/// With `dates` a `RawCalendarController(firstDate: DateTime(2026),
-/// lastDate: DateTime(2027, 12, 31))` the page's state keeps:
+/// Keep a `RawCalendarController(firstDate: DateTime(2026), lastDate:
+/// DateTime(2027, 12, 31))` in the page's state, here `dates`:
 ///
 /// ```dart
 /// CivicCalendar(
@@ -49,7 +32,7 @@ export 'package:ui_core/ui_core.dart'
 /// )
 /// ```
 class CivicCalendar extends StatefulWidget {
-  /// A calendar over [controller].
+  /// The calendar of [controller].
   const CivicCalendar({
     super.key,
     required this.controller,
@@ -61,21 +44,20 @@ class CivicCalendar extends StatefulWidget {
     this.style,
   }) : assert(months > 0);
 
-  /// The month shown, the selection and the days offered. The caller makes
-  /// it, keeps it and disposes it.
+  /// The shown month, the selected days and the days that can be chosen.
+  /// Dispose it yourself.
   final RawCalendarController controller;
 
-  /// Called with the day a press or Enter chose, after the controller took
-  /// it.
+  /// Called with the day that was pressed, or the last day of a named range.
+  /// The [controller] already has it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// How many months show at once: two for a range on a wide window. They
-  /// stack where they don't fit side by side.
+  /// How many months are shown. They are side by side, or one below the other
+  /// when they don't fit.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default. They need a [controller] that chooses a range.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// months. Only for a [controller] that selects a range.
   final List<RawNamedDateRange> namedRanges;
 
   /// {@macro civic.focusNode}
@@ -84,31 +66,22 @@ class CivicCalendar extends StatefulWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for the days' look.
+  /// The style of the days, over [CivicThemeData.calendarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `shadows`.
   final CivicStyle? style;
 
-  /// A month's widest at the reader's usual text: seven days of 56, near
-  /// Material's 360-wide calendar. On a wide page a month stretched to
-  /// the page's width spread its days apart; larger text widens it as far
-  /// as the widest day's number needs.
+  /// The greatest width of a month at the normal text size.
   static const double monthWidth = 7 * 56;
 
-  /// The gap between months side by side.
+  /// The space between two months.
   static const double monthGap = CivicSpacing.s32;
 
-  /// The most a calendar's words (the month's name, the weekdays, the days)
-  /// grow with the reader's text: twice, as Material's calendar on a phone.
-  /// Larger, seven days' numbers outgrow a phone's width and break, and the
-  /// month's name breaks beside its arrows.
+  /// How much the user's text size can enlarge the texts.
   static const double textScaleMost = 2;
 
-  /// How wide a month stands in [context]: [monthWidth], or seven of the
-  /// widest day's number (bold, as today's and a chosen day's, at most
-  /// [textScaleMost] times) with [CivicSpacing.s8] either side, where the
-  /// reader's text needs more.
+  /// The greatest width of a month at the user's text size.
   static double monthWidthOf(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
     final painter = TextPainter(

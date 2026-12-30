@@ -28,33 +28,27 @@ import 'parts/words.dart';
 
 const _clear = Color(0x00000000);
 
-/// The size of a button's visible surface; padded hit targets keep their minimum.
+/// How large a button is. The area that can be pressed is never below the least size.
 enum RetroDesktopButtonSize {
-  /// The compact visual size.
+  /// For a button inside another component.
   small,
 
-  /// The standard visual size.
+  /// The usual size.
   medium,
 
-  /// The spacious visual size.
+  /// For the main button of a page.
   large,
 }
 
-/// A button, in Cupertino's pattern. The plain one has a raised grey surface. [isDefaultAction] is THE default button:
-/// the highlight's surface in a ringed frame, the one thing Return would press, one a window, on the action that matters.
-/// [RetroDesktopButton.text] has no surface at rest (its text stands on the column's edge) and shows its edge on keyboard
-/// focus and while pressed. [isDestructiveAction] marks an action that destroys with the stop sign before its text,
-/// the period's own picture for a loss (its alerts' stop sign, small), on the surface it would have anyway: the language
-/// had no red button. An [icon] or [mark] given takes its place.
+/// A button. The main one of a page has [isDefaultAction], and [RetroDesktopButton.text] has no border.
 ///
-/// It keeps to its text; [wide] fills its column below 600 wide (a phone's block button), and from 600 up a space at
-/// most 320 wide. With [iconOnPhone] and an [icon], a raised button on a phone shows the icon alone.
+/// It is as wide as its label; set [wide] for a button that fills a phone's width.
 ///
 /// ```dart
 /// RetroDesktopButton(Text('Save'), isDefaultAction: true, onPressed: () {})
 /// ```
 class RetroDesktopButton extends StatelessWidget {
-  /// Creates a button with a raised surface.
+  /// A grey button.
   const RetroDesktopButton(
     this.label, {
     super.key,
@@ -73,9 +67,10 @@ class RetroDesktopButton extends StatelessWidget {
     this.style,
   }) : _text = false;
 
-  /// Creates a button with no surface at rest, as Material's `TextButton`. Its text stands on its box's start; held or
-  /// focused, its surface stands out past that start by its padding (16, 10 when small), so beside another button give it
-  /// that much space before it.
+  /// A button without a border, for a minor action.
+  ///
+  /// While it is pressed or has the focus, its background goes 16 beyond its text, or 10 on a small one: leave that
+  /// much space beside another button.
   const RetroDesktopButton.text(
     this.label, {
     super.key,
@@ -94,61 +89,56 @@ class RetroDesktopButton extends StatelessWidget {
        isDefaultAction = false,
        iconOnPhone = false;
 
-  /// The visible or accessible name of this part.
+  /// The label.
   final Widget label;
 
   /// {@template retro_desktop.onPressed}
-  /// Called when the action is activated; null makes the action unavailable.
+  /// Called when pressed; null disables it.
   /// {@endtemplate}
   final VoidCallback? onPressed;
 
-  /// Whether this is the window's default action, the one Return presses (CupertinoDialogAction's flag).
+  /// Whether it is the main button of the window, the one that Enter presses. Use one in a window.
   final bool isDefaultAction;
 
-  /// Whether the action destroys something (CupertinoDialogAction's flag): the stop sign stands before its text.
+  /// Whether it deletes something: a stop sign is before the label, unless you give an [icon] or a [mark].
   final bool isDestructiveAction;
 
-  /// The size of the visible surface; minimum interactive reach is retained.
+  /// Its size.
   final RetroDesktopButtonSize size;
 
-  /// Whether the surface fills its available width below 600 wide (a phone's
-  /// block button); from 600 up it keeps to its text, at the space's start.
+  /// Whether it fills the width in a window less than 600 wide. On a wider one it fills only a space of up to 320, and
+  /// is otherwise as wide as its label.
   final bool wide;
 
-  /// Whether the action is in progress and further activation is blocked.
+  /// Whether the action is going on: it shows a loading mark and can't be pressed.
   final bool busy;
 
-  /// Overrides whether the busy indicator is drawn; busy behavior is unchanged.
+  /// Whether to show the loading mark; null follows [busy].
   final bool? showBusy;
 
   /// {@template retro_desktop.focusNode}
-  /// An optional externally owned focus node; the caller disposes it.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
   /// {@template retro_desktop.autofocus}
-  /// Whether this part takes the focus when it first appears and nothing else has it.
+  /// Whether it takes the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 
-  /// The glyph shown with the content.
+  /// The icon beside the label.
   final Widget? icon;
 
-  /// An identifying glyph or caller-supplied widget.
+  /// What is before the icon and the label, such as an avatar.
   final Widget? mark;
 
-  /// Whether a phone shows the [icon] alone, so the button can stand beside a search box.
+  /// Whether only the [icon] is shown in a window less than 1024 wide.
   final bool iconOnPhone;
 
-  /// Overrides this part's component theme ([RetroDesktopThemeData.buttonTheme],
-  /// [RetroDesktopThemeData.defaultButtonTheme] or [RetroDesktopThemeData.textButtonTheme]); unresolved slots keep
-  /// their themed values.
+  /// Its style, over the theme's for its kind: [RetroDesktopThemeData.buttonTheme],
+  /// [RetroDesktopThemeData.defaultButtonTheme] or [RetroDesktopThemeData.textButtonTheme].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
   final bool _text;
@@ -306,27 +296,25 @@ class _DefaultButton extends StatelessWidget {
     this.style,
   });
 
-  /// The visible or accessible name of this part; null, [child] says it.
+  /// The label; null shows [child].
   final String? label;
 
-  /// What stands in the place of the words when the label is no plain text.
+  /// The label as a widget.
   final Widget? child;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
 
-  /// The size of the visible surface; minimum interactive reach is retained.
+  /// Its size.
   final RetroDesktopButtonSize size;
 
-  /// Whether the surface fills its available width below 600 wide (a phone's
-  /// block button); from 600 up it keeps to its text, at the space's start.
-  /// Whether the action is in progress and further activation is blocked.
+  /// Whether it fills the width of a narrow window, and whether the action is going on.
   final bool wide, busy;
 
-  /// In a window that isn't the front one: a plain grey surface in a grey ring, in the same box.
+  /// Whether its window isn't the front one, so that it is grey.
   final bool quiet;
 
-  /// Overrides whether the busy indicator is drawn; busy behavior is unchanged.
+  /// Whether to show the loading mark; null follows [busy].
   final bool? showBusy;
 
   /// {@macro retro_desktop.focusNode}
@@ -335,17 +323,17 @@ class _DefaultButton extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// The glyph shown with the content.
+  /// The icon beside the label.
   final Widget? icon;
 
-  /// An identifying glyph or caller-supplied widget.
+  /// What is before the icon and the label.
   final Widget? mark;
 
-  /// Whether compact layouts show the glyph instead of the full label.
+  /// Whether only the [icon] is shown in a window less than 1024 wide.
   final bool iconOnPhone;
 
   /// {@template retro_desktop.style}
-  /// Overrides this part's component theme; unresolved slots keep their themed values.
+  /// Its style, over the theme's. What it doesn't set keeps the theme's value.
   /// {@endtemplate}
   final RetroDesktopStyle? style;
   @override
@@ -505,24 +493,22 @@ class _PlainButton extends StatelessWidget {
     this.style,
   });
 
-  /// The visible or accessible name of this part; null, [child] says it.
+  /// The label; null shows [child].
   final String? label;
 
-  /// What stands in the place of the words when the label is no plain text.
+  /// The label as a widget.
   final Widget? child;
 
   /// {@macro retro_desktop.onPressed}
   final VoidCallback? onPressed;
 
-  /// The size of the visible surface; minimum interactive reach is retained.
+  /// Its size.
   final RetroDesktopButtonSize size;
 
-  /// Whether the surface fills its available width below 600 wide (a phone's
-  /// block button); from 600 up it keeps to its text, at the space's start.
-  /// Whether the action is in progress and further activation is blocked.
+  /// Whether it fills the width of a narrow window, and whether the action is going on.
   final bool wide, busy;
 
-  /// Overrides whether the busy indicator is drawn; busy behavior is unchanged.
+  /// Whether to show the loading mark; null follows [busy].
   final bool? showBusy;
 
   /// {@macro retro_desktop.focusNode}
@@ -531,13 +517,13 @@ class _PlainButton extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// The glyph shown with the content.
+  /// The icon beside the label.
   final Widget? icon;
 
-  /// An identifying glyph or caller-supplied widget.
+  /// What is before the icon and the label.
   final Widget? mark;
 
-  /// Whether compact layouts show the glyph instead of the full label.
+  /// Whether only the [icon] is shown in a window less than 1024 wide.
   final bool iconOnPhone;
 
   /// {@macro retro_desktop.style}
@@ -764,13 +750,13 @@ class _ExtraButton extends StatelessWidget {
   }
 }
 
-/// An underlined text action with link semantics and the shared padded target.
+/// A link, alone or in a sentence.
 ///
 /// ```dart
 /// RetroDesktopLink(Text('Read more'), onPressed: () {})
 /// ```
 class RetroDesktopLink extends StatelessWidget {
-  /// Creates a [RetroDesktopLink].
+  /// A link that says [label].
   const RetroDesktopLink(
     this.label, {
     super.key,
@@ -788,13 +774,13 @@ class RetroDesktopLink extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// Whether the link follows surrounding text instead of standing alone.
+  /// Whether it is in a sentence, and takes the size of the text around it.
   final bool inSentence;
 
-  /// Whether the action is in progress and further activation is blocked.
+  /// Whether the action is going on: it can't be pressed.
   final bool busy;
 
-  /// The visible or accessible name of this part.
+  /// The text.
   final Widget label;
 
   /// {@macro retro_desktop.onPressed}
@@ -802,7 +788,7 @@ class RetroDesktopLink extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `foreground`, `textStyle` and `tapTargetSize`.
+  /// Uses only `foregroundColor`, `textStyle` and `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {

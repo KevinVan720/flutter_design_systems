@@ -17,8 +17,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 - `List<RawSwipeAction> startActions = const []`: The actions under its start edge.
 - `List<RawSwipeAction> endActions = const []`: The actions under its end edge.
 - `bool fullSwipe = true`: Whether a full swipe runs the outer action.
-- `PixelSwipeActionsController? controller`: Opens and closes it from outside.
-- `ValueChanged<bool>? onOpenChanged`: Called when it opens or closes.
+- `PixelSwipeActionsController? controller`: Opens and closes it from outside; null creates one.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
 
 Used with it: [`PixelButton`](button.md), [`PixelListTile`](list-row.md).
 

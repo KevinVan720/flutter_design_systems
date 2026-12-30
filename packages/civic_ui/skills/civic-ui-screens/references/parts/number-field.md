@@ -19,12 +19,12 @@ A number field takes a number, typed or changed in steps.
 - `double? min`: The least it can be.
 - `double? max`: The most it can be.
 - `double step = 1`: How far the buttons and the arrow keys move it.
-- `int? fractionDigits`: The decimals a typed number keeps; null: as many as `step` has.
+- `int? fractionDigits`: How many decimals a typed number keeps; as many as `step` has when null.
 - `String? labelText`: Asks for the number.
-- `String? helperText`: How to answer: the limits, in words.
-- `String? errorText`: What to fix; null while the number is fine.
+- `String? helperText`: The help text under the label, such as the limits.
+- `String? errorText`: The error text; null when there is no error.
 - `int widthInCharacters = 5`: Sizes the box for the number.
-- `TextEditingController? controller`: The typed text, when the caller holds it.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

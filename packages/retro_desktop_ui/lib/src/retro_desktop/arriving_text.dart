@@ -6,21 +6,18 @@ import 'component_themes.dart';
 import 'parts/steps.dart';
 import 'theme.dart';
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again. Letters
-/// come in short bursts, as they did over a modem, with an underscore cursor
-/// after the last until [done]. What has arrived never moves; the last word
-/// waits until it is whole. Under Reduce Motion new words stand there at once.
+/// Text that arrives little by little, such as captions or an answer that is
+/// being written.
 ///
-/// It is set as a [Text] is, one paragraph to each: a long text is a list of
-/// them, and only the last one costs anything as it grows. A screen reader
-/// reads what has arrived; say once that it began and once that it ended.
+/// Give it all the text so far each time, and set [done] at the end. For a long
+/// text use one of these for each paragraph. A screen reader reads what has
+/// arrived; tell it yourself when the text begins and ends.
 ///
 /// ```dart
 /// RetroDesktopArrivingText('The first train leaves at ', done: false)
 /// ```
 class RetroDesktopArrivingText extends StatelessWidget {
-  /// [text], all of it so far.
+  /// Shows [text], which is all of it so far.
   RetroDesktopArrivingText(
     String text, {
     super.key,
@@ -30,8 +27,8 @@ class RetroDesktopArrivingText extends StatelessWidget {
     this.style,
   }) : span = TextSpan(text: text);
 
-  /// [span], all of it so far: words in several styles, links, small widgets in
-  /// the line.
+  /// Shows [span], which is all of it so far, for text with several styles or
+  /// links.
   const RetroDesktopArrivingText.rich(
     this.span, {
     super.key,
@@ -44,20 +41,20 @@ class RetroDesktopArrivingText extends StatelessWidget {
   /// All the text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether the text is complete.
   final bool done;
 
-  /// Whether the words it starts with come in as well: the next paragraph of a
-  /// text that is still being written.
+  /// Whether its beginning is typed in too, as in the next paragraph of such a
+  /// text.
   final bool isNew;
 
-  /// The text's own style, over the [DefaultTextStyle].
+  /// The text style, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// This part's style, over [RetroDesktopThemeData.arrivingTextTheme]:
-  /// `foreground` the cursor.
+  /// Its style, over [RetroDesktopThemeData.arrivingTextTheme].
+  /// `foregroundColor` is that of the cursor.
   ///
-  /// Reads only `foreground` and `motion`.
+  /// Uses only `foregroundColor` and `motion`.
   final RetroDesktopStyle? style;
 
   @override

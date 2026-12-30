@@ -22,13 +22,13 @@ RawPopoverPlacement _placementOf({
   preferredExtent: 240,
 );
 
-/// A piece that opens from a button and holds what the app puts on it: a
-/// filter, a short form, an explanation.
+/// A box with any content that opens from a button, such as a filter or a short
+/// form.
 ///
-/// [builder] builds the button and opens the popover with its anchor's
-/// `toggle`. A press outside, Escape or the `close` that [content] is given
-/// close it, and the focus goes back to the button. For a list of actions take
-/// a [SpectrumMenu].
+/// [builder] builds the button and opens the popover with `anchor.toggle`. A
+/// press outside or Escape closes it.
+///
+/// For a list of actions use a [SpectrumMenu].
 ///
 /// ```dart
 /// SpectrumPopover(
@@ -43,7 +43,7 @@ RawPopoverPlacement _placementOf({
 ///
 /// {@category Overlays}
 class SpectrumPopover extends StatelessWidget {
-  /// A popover of [content] that opens from what [builder] builds.
+  /// A popover with [content].
   const SpectrumPopover({
     super.key,
     required this.builder,
@@ -57,35 +57,35 @@ class SpectrumPopover extends StatelessWidget {
     this.style,
   });
 
-  /// Builds the button.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Builds what is on it; `close` closes it.
+  /// Builds the content. Call `close` to close the popover.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Where it stands; across the button where there is no room.
+  /// The side of the button where it opens, or the other side without space
+  /// there.
   final SpectrumPlacement placement;
 
-  /// Whether its end stands under the end of what opened it, for a button at
-  /// the end of a row.
+  /// Whether it is aligned with the end of the button instead of the start or
+  /// the middle.
   final bool alignEnd;
 
-  /// How wide it is at most: 336, 416 or 576 in Spectrum, and a quarter more
-  /// under a finger.
+  /// The greatest width; a quarter more for touch.
   final double width;
 
-  /// Whether an arrow points at the button; without one it stands nearer, at the
-  /// button's start.
+  /// Whether it has an arrow that points at the button.
   final bool showArrow;
 
-  /// The room round what is on it.
+  /// The space around the content.
   final EdgeInsetsGeometry padding;
 
-  /// Its look over [SpectrumThemeData.popoverStyle]: the piece, the
-  /// words, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.popoverStyle].
+  ///
+  /// Doesn't use `iconSize`, `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -137,10 +137,10 @@ class SpectrumPopover extends StatelessWidget {
   }
 }
 
-/// A look ahead at what [child] stands for, while a pointer rests on it or it
-/// has keyboard focus: a person's card over their name.
+/// Shows more about [child] while the pointer is on it or it has the keyboard's
+/// focus, such as a card about a person.
 ///
-/// A finger never sees it, so nothing may be found only there.
+/// It never opens for touch, so show what is important in another place too.
 ///
 /// ```dart
 /// SpectrumHoverCard(
@@ -151,7 +151,7 @@ class SpectrumPopover extends StatelessWidget {
 ///
 /// {@category Overlays}
 class SpectrumHoverCard extends StatelessWidget {
-  /// [child], with [card] beside it.
+  /// A card for [child].
   const SpectrumHoverCard({
     super.key,
     required this.card,
@@ -160,17 +160,18 @@ class SpectrumHoverCard extends StatelessWidget {
     required this.child,
   });
 
-  /// Builds the card.
+  /// Builds the content of the card.
   final WidgetBuilder card;
 
-  /// How wide the card is at most.
+  /// The greatest width of the card; a quarter more for touch.
   final double width;
 
-  /// The card's look over [SpectrumThemeData.popoverStyle]: the piece, the words,
-  /// the corner and the padding.
+  /// Its style, over [SpectrumThemeData.popoverStyle].
+  ///
+  /// Doesn't use `iconSize`, `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
-  /// What the pointer rests on.
+  /// The widget that the card is about.
   final Widget child;
 
   @override

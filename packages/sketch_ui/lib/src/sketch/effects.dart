@@ -1,12 +1,4 @@
-/// Sketch's effects: the decorative layers an app may turn down, never the
-/// look itself. [SketchEffects.full] (the default) is the look as drawn;
-/// [SketchEffects.quiet] keeps the hand with the loud layers off;
-/// [SketchEffects.plain] keeps the type and the palette with the wobble
-/// gone: straight lines, true circles and Lucide's exact icons. Whatever the
-/// effects, a part keeps its line on a regular shape, paper and colour
-/// surfaces, its handwritten labels apart from the reading text, and every
-/// law: the 40 dp minimum touch target, symmetric shapes, nothing behind text, focus
-/// inside the look's material, and mirroring right to left.
+/// Sketch's effects: how much its lines wobble, and its other decoration.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,28 +7,27 @@ import 'hatch.dart';
 
 export 'hatch.dart' show SketchHatch, SketchHatchPattern;
 
-/// How a second pass of the line marks emphasis (a chosen part, an error,
-/// a field's focus after a key).
+/// How a stronger outline is drawn, such as round a chosen option, an error or
+/// a field with the keyboard focus.
 ///
 /// {@category Theme}
 enum SketchSecondPass {
-  /// A second line a hair outside the first, as a hand goes round twice:
-  /// the look's.
+  /// With a second line, a little outside the first. The default.
   apart,
 
-  /// A second line close against the first.
+  /// With a second line, close to the first.
   close,
 
-  /// No second line: the one line is drawn heavier instead, so the
-  /// emphasis still shows.
+  /// Without a second line, but thicker.
   off,
 }
 
-/// The decorative layers of [SketchThemeData], each its own knob: how much
-/// the line [wobble]s, [bowing]s along its length and [overshoot]s past
-/// corners, the [secondPass] of emphasis, the [hatch]ing, the focus scribble's [drawOn], the page's
-/// [pageTravel] and the dialog's [tilt]. Start from a preset and change
-/// what the app needs: SketchEffects.quiet.copyWith(hatch: SketchHatch.dense).
+/// How strongly Sketch looks drawn by hand: how much its lines wobble, how it
+/// fills surfaces with lines, and some of its movements.
+///
+/// There are three presets, [full], [quiet] and [plain], and each value can be
+/// set by itself, such as `SketchEffects.quiet.copyWith(hatch:
+/// SketchHatch.dense)`.
 ///
 /// ```dart
 /// SketchThemeData.light().copyWith(effects: SketchEffects.quiet)
@@ -45,7 +36,7 @@ enum SketchSecondPass {
 /// {@category Theme}
 @immutable
 class SketchEffects with Diagnosticable {
-  /// Each layer given; the look's (= [full]) by default.
+  /// Effects with the given values; the defaults are those of [full].
   const SketchEffects({
     this.wobble = 1,
     this.bowing = 0,
@@ -57,12 +48,11 @@ class SketchEffects with Diagnosticable {
     this.tilt = true,
   });
 
-  /// The look as drawn: every layer at its fullest.
+  /// All effects. The default.
   static const SketchEffects full = SketchEffects();
 
-  /// The hand with the loud layers off: a calmer wobble, the line barely
-  /// past its corners, the second pass close, sparse hatching, and still
-  /// motion (no draw-on, no travel, no tilt).
+  /// Fewer effects: the lines wobble less, surfaces are filled with fewer
+  /// lines, and pages, dialogs and check marks move less.
   static const SketchEffects quiet = SketchEffects(
     wobble: 0.6,
     overshoot: 0.3,
@@ -73,9 +63,8 @@ class SketchEffects with Diagnosticable {
     tilt: false,
   );
 
-  /// The type and the palette without the wobble: straight lines, true
-  /// circles and Lucide's exact icons, square corners met exactly, one line
-  /// (heavier for emphasis), flat tints, and still motion.
+  /// No effects: straight lines, exact circles and icons, and plain colours
+  /// instead of lines that fill a surface.
   static const SketchEffects plain = SketchEffects(
     wobble: 0,
     overshoot: 0,
@@ -86,54 +75,48 @@ class SketchEffects with Diagnosticable {
     tilt: false,
   );
 
-  /// The presets by name, for a picker: full, quiet and plain.
+  /// The presets by name: full, quiet and plain.
   static const Map<String, SketchEffects> presets = {
     'full': full,
     'quiet': quiet,
     'plain': plain,
   };
 
-  /// How much the line wobbles: 0 a ruler's line and a true circle, 1 the
-  /// look's, 2 twice the look's shake: every line, circle and icon the
-  /// pencil draws.
+  /// How much the lines, circles and icons wobble: 0 is not at all, 1 is the
+  /// default, and 2 is twice as much.
   final double wobble;
 
-  /// How much a line curves along its whole length, as a hand's long stroke
-  /// bows: 0 none (the look's), 1 a curve of about a hundredth of the
-  /// line's length, each side of a box its own way. A circle keeps its
-  /// round.
+  /// How much a line curves along its length: 0, the default, is not at all,
+  /// and 1 is about a hundredth of its length.
   final double bowing;
 
-  /// How far the line runs past a square corner (and a framed loop past its
-  /// start): 0 meeting exactly, 1 the look's, 2 twice as far. A round
-  /// part's circle keeps its own short run past its start.
+  /// How far a line runs past a corner: 0 is not at all, 1 is the default, and
+  /// 2 is twice as far.
   final double overshoot;
 
-  /// How a second pass marks emphasis.
+  /// How a stronger outline is drawn.
   final SketchSecondPass secondPass;
 
-  /// How hatching fills a patch.
+  /// The lines that fill a surface.
   final SketchHatch hatch;
 
-  /// Whether the focus scribble and a pencil tick draw on from their start;
-  /// when not, they appear whole (Reduce Motion stills them either way).
+  /// Whether check marks and the line for the keyboard focus are drawn from
+  /// their start. If false, they appear at once, as they do with Reduce Motion.
   final bool drawOn;
 
-  /// Whether a new page travels up as it settles; when not, it fades
-  /// through the paper alone.
+  /// Whether a new page moves up as it opens. If false, it only fades in.
   final bool pageTravel;
 
-  /// Whether a dialog turns a hair as it is laid down; when not, it only
-  /// settles.
+  /// Whether a dialog turns a little as it opens.
   final bool tilt;
 
-  /// [wobble], as the pencil draws with it.
+  /// The same as [wobble].
   double get line => wobble;
 
-  /// [overshoot], as the pencil draws with it.
+  /// The same as [overshoot].
   double get past => overshoot;
 
-  /// The preset these effects are, or null when a knob has moved.
+  /// The name of the preset with these values; null if there is none.
   String? get presetName {
     for (final MapEntry(:key, :value) in presets.entries) {
       if (value == this) return key;
@@ -141,7 +124,7 @@ class SketchEffects with Diagnosticable {
     return null;
   }
 
-  /// These effects with the knobs given.
+  /// A copy with the given values replaced.
   SketchEffects copyWith({
     double? wobble,
     double? bowing,
@@ -162,9 +145,7 @@ class SketchEffects with Diagnosticable {
     tilt: tilt ?? this.tilt,
   );
 
-  /// Between [a] and [b] at [t]: the wobble, the bowing, the overshoot and
-  /// the hatch's numbers run between them; each other knob is [a]'s to the
-  /// middle, then [b]'s.
+  /// The effects at [t] between [a] and [b].
   static SketchEffects lerp(SketchEffects a, SketchEffects b, double t) {
     if (identical(a, b) || t <= 0) return a;
     if (t >= 1) return b;

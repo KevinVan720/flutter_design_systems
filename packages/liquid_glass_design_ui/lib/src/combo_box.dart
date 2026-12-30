@@ -63,7 +63,7 @@ class GlassComboBox<T extends Object> extends StatefulWidget {
   /// A small mark before an option's words in the list; null: none.
   final Widget? Function(T value)? iconOf;
 
-  /// Words shown while the field is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Whether only an option can stand in the field: words that are none go back to the chosen option's when the field loses the keys.
@@ -73,13 +73,13 @@ class GlassComboBox<T extends Object> extends StatefulWidget {
   /// or no box.
   final GlassTextFieldStyle? fieldStyle;
 
-  /// What a screen reader calls the field.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What is wrong with the choice, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
   final String? errorText;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

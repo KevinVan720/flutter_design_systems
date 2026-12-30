@@ -14,37 +14,37 @@ A text field takes an answer of a few words on one line.
 `AuroraTextField(…)`
 
 - `TextEditingController? controller`: The controller of the text. By default the field has its own.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The hint in an empty field.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The outline turns red.
-- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
-- `Widget? leading`: An icon before the text.
-- `Widget? trailing`: An icon or a small button after it; in a field for several lines an `AuroraFieldButton` stands on the last.
-- `String? prefixText`: Words before the text that are not part of it, such as a currency.
-- `String? suffixText`: Words after the text that are not part of it, such as a unit.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
+- `Widget? leading`: What is before the text, such as an icon.
+- `Widget? trailing`: What is after the text, such as an icon or an `AuroraFieldButton`.
+- `String? prefixText`: Text before the value that isn't part of it, such as a currency.
+- `String? suffixText`: Text after the value that isn't part of it, such as a unit.
 - `ValueChanged<String>? onChanged`: Called with the text as it changes.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
-- `VoidCallback? onEditingComplete`: Called as `onSubmitted`, in place of moving the focus on.
-- `TextInputType? keyboardType`: The keyboard a phone shows.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: What the keyboard capitalises.
-- `bool obscureText = false`: Whether the text is hidden, as a password's.
-- `Iterable<String>? autofillHints`: What the platform can fill in.
-- `List<TextInputFormatter>? inputFormatters`: What may be typed.
+- `ValueChanged<String>? onSubmitted`: Called with the text when Enter is pressed.
+- `VoidCallback? onEditingComplete`: Called before `onSubmitted`.
+- `TextInputType? keyboardType`: The kind of keyboard.
+- `TextInputAction? textInputAction`: The keyboard's action button.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the keyboard makes capitals.
+- `bool obscureText = false`: Whether dots replace the characters, as in a password.
+- `Iterable<String>? autofillHints`: What the device can fill in.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether it can be read and copied but not changed.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `int? maxLines = 1`: The most lines it shows; null grows with the text.
-- `int? minLines`: The least lines it shows.
-- `int? maxLength`: The most characters it takes.
+- `bool readOnly = false`: Whether the text can be read and copied, but not changed.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `int? maxLines = 1`: The greatest number of lines; null grows with the text.
+- `int? minLines`: The smallest number of lines.
+- `int? maxLength`: The greatest number of characters.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows fainter.
-- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: The menu over a selection.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu of selected text.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
-- `FormFieldValidator<String>? validator`: Says what is wrong with the text, or null, in a `Form`.
+- `FormFieldValidator<String>? validator`: Checks the text in a `Form`, and returns what is wrong, or null.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself.
+- `AutovalidateMode? autovalidateMode`: When `validator` is called without submitting the `Form`.
 - `bool required = false`: Whether it has to be filled in.
 
 Used with it: [`AuroraButton`](button.md).

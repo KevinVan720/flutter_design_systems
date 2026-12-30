@@ -9,15 +9,11 @@ import 'parts/steps.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
-/// Keeps a list at its end while rows come in there (a chat, a log, a live
-/// feed), and leaves it alone once its reader looks elsewhere; a small button
-/// over its foot then goes back to the newest row, with the count of those that
-/// came since. The reader lets go with the wheel, a finger, a key, the scroll
-/// bar or by dragging over the text with a mouse. Under Reduce Motion the list
-/// stands at its new end at once.
+/// Keeps a list at its end while new rows come in, such as in a chat or a log.
 ///
-/// In a chat, [keepInView] lets a long answer be read from its start: the list
-/// stands still once the question is at the top.
+/// It stops when somebody scrolls back, and shows a button that goes to the end
+/// again. In a chat, give the last question to [keepInView]: a long answer can
+/// then be read from its start.
 ///
 /// ```dart
 /// RetroDesktopFollowEnd(
@@ -27,7 +23,7 @@ import 'tokens.dart';
 /// )
 /// ```
 class RetroDesktopFollowEnd extends StatelessWidget {
-  /// Follows the end of [child], scrolled by [controller].
+  /// Keeps [child] at its end.
   const RetroDesktopFollowEnd({
     super.key,
     required this.controller,
@@ -41,41 +37,36 @@ class RetroDesktopFollowEnd extends StatelessWidget {
     this.style,
   });
 
-  /// The controller [child] scrolls on.
+  /// The scroll controller of [child].
   final ScrollController controller;
 
-  /// Any vertical scroll view on [controller], its newest row last.
+  /// The list, with its newest row last.
   final Widget child;
 
-  /// The key of the row that following doesn't push out of the view, the last
-  /// question of a chat; the next question's key follows anew. Null: the list
-  /// always follows its end, as a log or a feed does.
+  /// The key of a row that stays in view, such as the last question of a chat;
+  /// null always follows the end.
   final GlobalKey? keepInView;
 
-  /// Where the button stands over the list, as far from every edge. At
-  /// [AlignmentDirectional.bottomEnd] it leaves the middle free, for rows with
-  /// buttons of their own.
+  /// Where the button is.
   final AlignmentGeometry alignment;
 
-  /// How many rows came since the reader let go of the end
-  /// ([onFollowingChanged]); 0 shows no count.
+  /// How many rows are new since the list stopped following, on the button; 0
+  /// shows no number.
   final int newCount;
 
-  /// Told when the list lets go of its end, and when it follows again.
+  /// Called when the list stops following its end, and when it follows again.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// What a screen reader calls the button; null:
-  /// `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
+  /// The name of the button for a screen reader; null takes one in the app's
+  /// language.
   final String? semanticLabel;
 
-  /// The words on the button for a count of new rows; null:
-  /// `RawWidgetsLocalizations.newCountLabel`.
+  /// Writes the number of new rows on the button; null writes it in the app's
+  /// language.
   final String Function(int count)? newLabel;
 
-  /// This part's style, over [RetroDesktopThemeData.followEndTheme].
-  ///
-  /// Reads only `motion` and `padding`: the button's distance to the edges, for
-  /// a page whose column stands further in than this part's own.
+  /// Its style, over [RetroDesktopThemeData.followEndTheme]. Uses only `motion`
+  /// and `padding`, the space between the button and the edges.
   final RetroDesktopStyle? style;
 
   @override

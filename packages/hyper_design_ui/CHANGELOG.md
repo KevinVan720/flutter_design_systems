@@ -2,33 +2,38 @@
 
 ### Added
 
-- `HyperStatGroup` round `HyperStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
-- `HyperSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a surface
-  that goes from light to dark: they change on the way, when both colours can be read.
+- `HyperStatGroup` round `HyperStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
+  own tile, so the longer number was the smaller one.
+- `HyperSurface.builder` builds the content of the surface with the current foreground colour, for text on a surface
+  that goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
+- The skill `hyper-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks
+  like the package's.
 
 ### Fixed
 
-- A page opened from a place shows nothing of the bar of places, which has gone there. The bar's shadow, and in the
-  compact style the blue glow of the button beside it, still lay on the page's foot.
-- A page that scrolls takes far less of a phone's browser. Each bar, button and veil of glass blurred the page by itself, in
-  every frame, also while only a caret blinked, and the strips in which a page on a picture goes out under its bars were
-  worked out over the whole window. Now a page is blurred from a small drawing, and not at all while it stands still
+- A page that hides the navigation bar no longer shows the bar's shadow at its bottom edge, nor the blue glow of the
+  button beside it in the compact style.
+- Scrolling is much less work for a phone's browser. Each bar and button of glass blurred the page in every frame, even while
+  only a caret blinked. The page is now blurred once, from a small copy, and not at all while it stands still
   (`RawBackdropScope` of ui_core 3.22.0).
-- On the black page of the dark look what is under a pointer is seen: the numbers of a `HyperPagination`, a place of a
+- The first scroll of a visit in a browser doesn't wait. What the app drew ahead for it, unseen, was far more than a
+  first page can show, and not all of it was drawn as on a page.
+- In dark mode what is under a pointer can be seen on the black page: the numbers of a `HyperPagination`, a place of a
   navigation drawer, a row that stands on no card. They were as good as black.
 - A place of a slim `HyperNavigationRail`, and of the one a `HyperScaffold` brings, shows that a pointer is on it, as a
   place of an extended one does.
 - The ring of the keyboard round a number of a `HyperPagination` lies inside it. It touched the number beside it.
-- The chosen word of a `HyperToggleGroup` can be read as well under a pointer and with the keyboard's focus as at rest.
+- The chosen word of a `HyperToggleGroup` can be read under a pointer and with the keyboard's focus as well as without.
   The grey behind it came close to its blue.
 - A short step of a `HyperBreadcrumb` is easier to press: a tap beside its word reaches it.
-- The strokes of a date are as close to a day or a month of one figure as to one of two. A press beside the figures goes
+- The slashes of a date are as close to a day or a month of one digit as to one of two. A press beside the digits goes
   to the nearest.
 - Under a pointer a `HyperTimeField` and a `HyperDateField` are as high as a `HyperTextField`. They were 2 px higher.
-- The words on a piece that turns blue as it is chosen can be read all the way: a day of a `HyperCalendar`, a
-  `HyperChip` and the number of a step in a `HyperStepProgress`. In light mode they turned white before the blue came,
-  and were gone for some 140 ms.
+- The text on something that turns blue as it is chosen can be read all the way: a day of a `HyperCalendar`, a
+  `HyperChip` and the number of a step in a `HyperStepProgress`. In light mode it turned white before the blue came, and
+  couldn't be read for some 140 ms.
+- At 200 % text size a `HyperTagInput` and a `HyperNumberField` are as high as a `HyperTextField`, 74. They were 64 and
+  76.
 - The documentation of `HyperTimelineStatus` says what is drawn: a grey disc for what is still to come, a red one with
   a cross for what went wrong.
 - The shadow of what floats, a toast or a menu, and the shadows a style gives cost a phone's browser less: the engine

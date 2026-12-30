@@ -14,18 +14,18 @@ An input group is a field with something fixed beside the answer, such as a unit
 `LedgerInputGroup(…)`
 
 - `String? labelText`: Identifies the value and its unit.
-- `String? hintText`: Text in the tertiary text colour while it is empty.
-- `String? helperText`: The note under the rule.
-- `String? errorText`: What is wrong, in the vermilion; it replaces `helperText`.
-- `Widget? before`: The add-on before the text.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? before`: What is before the text.
 - `Widget? after`: Fixed kilogram unit beside the editable value.
-- `Widget? action`: A control closing the line (a copy or a clear button).
-- `TextEditingController? controller`: Its text; null: its own.
+- `Widget? action`: A button at the end, such as one to copy the text.
+- `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `List<TextInputFormatter>? inputFormatters`: What it lets be typed.
-- `bool isRequired = false`: Whether the label carries the required mark.
-- `bool enabled = true`: Whether it takes text.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `bool isRequired = false`: Whether something must be typed.
+- `bool enabled = true`: Whether it can be used.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
 
 ## Weigh a parcel

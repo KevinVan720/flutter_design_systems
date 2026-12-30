@@ -19,8 +19,8 @@ A data table is a table whose rows people can sort.
 - `ValueChanged<R>? onActivate`: Called when a row is opened with Enter or a double tap.
 - `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
 - `int Function(RawDataColumn<R>)? flexOf`: The share of the width a column gets. By default 1.
-- `SpectrumTableDensity density = SpectrumTableDensity.regular`: How high the rows are.
-- `bool quiet = false`: Whether it has no edge round it.
+- `SpectrumTableDensity density = SpectrumTableDensity.regular`: The height of the rows.
+- `bool quiet = false`: Whether it has no border at the sides.
 - `String? selectAllLabel`: The name of the box that selects the whole page, for a screen reader.
 
 ## Its pieces

@@ -7,33 +7,34 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'segmented.dart';
 
-/// One button of a [WeButtonGroup].
+/// A button of a [WeButtonGroup].
 ///
 /// {@category Actions}
 @immutable
 class WeButtonGroupItem {
-  /// A button that reads [label] and does [onPressed].
+  /// A button with [label].
   const WeButtonGroupItem({
     required this.label,
     required this.onPressed,
     this.icon,
   });
 
-  /// Its words; a screen reader's where only the icon shows.
+  /// The label. When only the icon is shown, it is the name for a screen
+  /// reader.
   final String label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before the words, or in their place.
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// Buttons that belong together, on one grey block: cut, copy and paste.
+/// Buttons that belong together in one grey box, such as to cut, copy and
+/// paste.
 ///
-/// Each acts at once. For a choice that stays take a [WeSegmentedButton]
-/// or a [WeToggleGroup]. Where a row has no room for a whole word, the
-/// buttons stand under each other.
+/// For options that stay selected, use a [WeSegmentedButton] or a
+/// [WeToggleGroup].
 ///
 /// ```dart
 /// WeButtonGroup(
@@ -61,17 +62,19 @@ class WeButtonGroup extends StatelessWidget {
   /// The buttons.
   final List<WeButtonGroupItem> items;
 
-  /// Whether an item with an icon shows that alone.
+  /// Whether buttons with an icon show only the icon.
   final bool iconsOnly;
 
   /// Whether they share the whole width.
   final bool expand;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.buttonStyle]: the ground, the lines, the words,
-  /// the icons and the padding.
+  /// Its style, over [WeThemeData.buttonStyle]. `sideColor` is for the lines
+  /// between the buttons.
+  ///
+  /// Doesn't use `minimumSize`.
   final WeStyle? style;
 
   @override
@@ -121,10 +124,9 @@ class WeButtonGroup extends StatelessWidget {
   }
 }
 
-/// Choices that can each be on or off, on one grey block: bold, italic and
-/// underline. What is on is a darker grey.
+/// Options in one grey box that can each be on or off, such as bold and italic.
 ///
-/// For one choice of several take a [WeSegmentedButton].
+/// For one of several options, use a [WeSegmentedButton].
 ///
 /// ```dart
 /// WeToggleGroup<Mark>(
@@ -140,7 +142,7 @@ class WeButtonGroup extends StatelessWidget {
 ///
 /// {@category Actions}
 class WeToggleGroup<T> extends StatelessWidget {
-  /// A group of [options] with [selected] on.
+  /// A group of [options].
   const WeToggleGroup({
     super.key,
     required this.options,
@@ -154,32 +156,34 @@ class WeToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<WeSegment<T>> options;
 
-  /// What is on.
+  /// The values that are on.
   final Set<T> selected;
 
-  /// Called with what is on after a press; null turns the group off.
+  /// Called with all the values that are on after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether more than one can be on.
+  /// Whether several can be on.
   final bool multiSelectionEnabled;
 
-  /// Whether none can be on.
+  /// Whether all of them can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether an option with an icon shows that alone.
+  /// Whether options with an icon show only the icon.
   final bool iconsOnly;
 
   /// Whether they share the whole width.
   final bool expand;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.toggleGroupStyle]: the grounds, the lines, the
-  /// words, the icons and the padding.
+  /// Its style, over [WeThemeData.toggleGroupStyle]. `sideColor` is for the
+  /// lines between the options. It can differ for [WidgetState.selected].
+  ///
+  /// Doesn't use `minimumSize`.
   final WeStyle? style;
 
   @override

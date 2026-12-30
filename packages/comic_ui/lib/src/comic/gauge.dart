@@ -1,4 +1,4 @@
-/// Comic's gauge: [ComicGauge], a reading on an inked arc.
+/// The gauge.
 library;
 
 import 'dart:math' as math;
@@ -15,27 +15,15 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawGaugeDetails, RawMeterZone;
 
-/// A reading on an arc, inked as Comic's bars are: a band from the lower
-/// left round the top to the lower right, round at both ends, its track the
-/// bar's track and the part up to the reading printed in the bar's fill and
-/// its halftone dots, an ink line where the fill ends, the whole band
-/// outlined in ink. The reading stands in the middle in the display letters,
-/// [label] under it, the scale's ends under the arc.
+/// A value on an arc, such as a speed.
 ///
-/// With [low] or [high] (an HTML meter's marks) the fill takes the status
-/// tones, flat: success where the reading is in the [optimum]'s zone,
-/// warning a step from it, danger two steps from it.
-///
-/// Display only: no focus. A screen reader hears one node, [semanticLabel]
-/// (else [label]) and the reading as [valueFormat] writes it ("72 km/h"),
-/// else as a percentage of the scale. Right to left the arc runs the other
-/// way, as a progress bar fills.
+/// With [low] or [high] the colour shows whether the value is good.
 ///
 /// ```dart
 /// ComicGauge(value: 72, max: 120, high: 100, label: 'Speed', valueFormat: RawChartValueFormat(suffix: ' km/h'))
 /// ```
 class ComicGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge for [value].
   const ComicGauge({
     super.key,
     required this.value,
@@ -51,37 +39,38 @@ class ComicGauge extends StatelessWidget {
     this.size = 168,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value; outside [min] and [max] it is shown at the end.
   final double value;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// Where the low zone ends; null: none.
+  /// Below this the value is low; null for no such limit.
   final double? low;
 
-  /// Where the high zone starts; null: none.
+  /// Above this the value is high; null for no such limit.
   final double? high;
 
-  /// The best value, which sets which zone is good; null: the middle.
+  /// The best value. It decides whether low or high is good; the middle when
+  /// null.
   final double? optimum;
 
-  /// What it reads, under the reading ("Speed").
+  /// The label under the value.
   final String? label;
 
-  /// How the reading and the scale's ends are written.
+  /// How the value and the ends of the scale are written.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears in place of the reading.
+  /// What a screen reader reads as the value; null uses the text that is shown.
   final String? semanticValue;
 
-  /// Its width; it stands a little shorter, the arc open at its foot.
+  /// The width. The height is a little less.
   final double size;
 
   @override
@@ -305,7 +294,7 @@ class _GaugePainter extends CustomPainter {
   final double thick;
   final double radius;
 
-  /// The halftone's ink over the fill; null: the fill is flat.
+  /// The colour of the pattern on the filled part; null for none.
   final Color? dots;
   final ComicScreen screen;
   final double dpr;

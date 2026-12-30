@@ -15,21 +15,21 @@ A menu bar holds all the commands of an app in a row of named menus.
 `MinimalMenuBar(…)`
 
 - `required List<MinimalMenuEntry> menus`: Top-level menus and their ordered commands.
-- `String? semanticLabel`: What a screen reader calls the bar.
+- `String? semanticLabel`: The name for a screen reader; `MinimalLocalizations.menuBar` when null.
 
 ## Its pieces
 
 `MinimalMenuEntry(label, …)`
 
-- `String label`: Its text.
-- `VoidCallback? onPressed`: What the command does, once its menus closed; null disables a command, as a menu with no `children` is disabled.
-- `List<MinimalMenuEntry>? children`: The menu or submenu it opens; null: a command.
-- `Widget? icon`: A 16 px glyph before the text.
-- `MenuSerializableShortcut? shortcut`: The keys that run it, printed as key caps at the end in the platform's order and the reader's words (`⌘ S` on a Mac, `Ctrl S` elsewhere; ui_core's `rawShortcutKeys`): a hint, not a binding.
-- `bool? checked`: The check of an item that toggles; null: none.
-- `bool isDestructiveAction = false`: Whether the command destroys something (Delete, Remove): its text and glyph stand in the destructive colour.
+- `String label`: The label.
+- `VoidCallback? onPressed`: Called when the command is chosen, after the menu has closed; null disables it.
+- `List<MinimalMenuEntry>? children`: The entries of the menu; null for a command.
+- `Widget? icon`: An icon before the label.
+- `MenuSerializableShortcut? shortcut`: Its shortcut, shown at the end.
+- `bool? checked`: Whether it is checked; null for a command that can't be.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 
-`MinimalMenuEntry.divider(…)`: A hairline between groups of items. Without `label`, `onPressed`, `children`, `icon`, `shortcut`, `checked`, `isDestructiveAction`.
+`MinimalMenuEntry.divider(…)`: A line between two groups. Without `label`, `onPressed`, `children`, `icon`, `shortcut`, `checked`, `isDestructiveAction`.
 
 ## Run an editing command
 

@@ -243,11 +243,7 @@ abstract class ExpressiveButton extends StatelessWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The size: its height, padding, icon, type and pressed shape.
@@ -272,10 +268,10 @@ abstract class ExpressiveButton extends StatelessWidget {
   /// What a screen reader says instead of [child].
   final String? semanticLabel;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -618,11 +614,7 @@ class ExpressiveToggleButton extends StatelessWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The size.
@@ -644,10 +636,10 @@ class ExpressiveToggleButton extends StatelessWidget {
   /// window width.
   final bool expand;
 
-  /// What a screen reader says instead of [label].
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   final ExpressivePressRole _role;
@@ -899,13 +891,7 @@ class ExpressiveButtonGroup extends StatefulWidget {
   /// A style the group's buttons take, under each button's own: Stateful
   /// visual overrides before the button group theme.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The press callback a pressable inside a group reports to (null outside
@@ -1110,7 +1096,7 @@ class ExpressiveButtonSegment<T> {
   /// A leading icon, drawn filled while selected.
   final Widget? icon;
 
-  /// Whether the segment can be chosen.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
@@ -1155,13 +1141,7 @@ class ExpressiveSegmentedButton<T> extends StatelessWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The size (`ConnectedButtonGroup*Tokens`).
@@ -1266,11 +1246,7 @@ class ExpressiveMultiChoiceSegmentedButton<T> extends StatelessWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The size (`ConnectedButtonGroup*Tokens`).
@@ -1531,13 +1507,13 @@ class ExpressiveLink extends StatelessWidget {
   /// Merged over the running text's style.
   final TextStyle? style;
 
-  /// What a screen reader says instead of [text].
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// The focus node of its press target; null lets the target keep its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether it stands in a sentence ([span]): no tap target round it.
@@ -2869,9 +2845,8 @@ class ExpressiveToggleGroup<T> extends StatelessWidget {
   /// Stateful visual overrides before the toggle group theme: each
   /// segment's background, foreground, side, outline and text style, state by state.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `side`, `shape`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle`, `iconSize`, `iconColor`,
-  /// `borderRadius`, `maximumSize`, `fixedSize`, `elevation` and `shadows`.
+  /// Doesn't use `outline`, `overlayColor`, `alignment`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   final T? _value;

@@ -1,7 +1,4 @@
-/// Charts, headless: the scales, the picking of a point (a pointer, a
-/// finger, the keyboard, a screen reader), the text a screen reader hears
-/// and the spring a data change runs on. The design system draws every mark,
-/// axis, grid line and readout from the details it is handed.
+/// Charts whose lines, bars, axes and labels you draw.
 library;
 
 import 'dart:async';
@@ -22,34 +19,31 @@ import 'internal/key_owner.dart';
 import 'internal/range_cursor.dart';
 import 'localizations.dart';
 import 'motion.dart';
-import 'slider.dart' show RawSliderInteraction;
 import 'web_semantics_actions.dart';
 
 part 'parts_meter.dart';
 
-/// A point of a [RawChartSeries]: [x] and [y], or a gap where [y] is
-/// null.
-///
-/// A number that is none (an average of nothing, `0 / 0`) or is infinite is a
-/// gap too.
+/// A point of a [RawChartSeries]. With a null [y], or one that isn't a finite
+/// number, it is a gap.
 ///
 /// {@category Data display}
 @immutable
 class RawChartPoint {
-  /// A point at [x] (a number, or on a band axis a category's index).
+  /// A point at [x], which is the place of the category on a
+  /// [RawChartXAxis.band] axis.
   const RawChartPoint(this.x, double? y) : _y = y;
 
-  /// A point at a time: [x] holds its milliseconds since the epoch.
+  /// A point at a time.
   RawChartPoint.time(DateTime x, double? y)
     : x = x.millisecondsSinceEpoch.toDouble(),
       _y = y;
 
-  /// Where it stands along x.
+  /// The place along the x axis; for a time, the milliseconds since the epoch.
   final double x;
 
   final double? _y;
 
-  /// Its value; null, a gap.
+  /// The value; null for a gap.
   double? get y => switch (_y) {
     final y? when y.isFinite && x.isFinite => y,
     _ => null,
@@ -66,18 +60,18 @@ class RawChartPoint {
   String toString() => 'RawChartPoint($x, $y)';
 }
 
-/// A named run of points, in order along x.
+/// A line, an area or a set of bars in a chart: a name and its points.
 ///
 /// {@category Data display}
 @immutable
 class RawChartSeries {
-  /// A series called [label].
+  /// A series with the name [label].
   const RawChartSeries({required this.label, required this.points});
 
-  /// Its name, as a legend and a screen reader say it ("Revenue").
+  /// The name, for a legend and a screen reader.
   final String label;
 
-  /// Its points, in order along x.
+  /// The points, in order of their x values.
   final List<RawChartPoint> points;
 
   @override
@@ -93,71 +87,64 @@ class RawChartSeries {
   String toString() => 'RawChartSeries($label, ${points.length} points)';
 }
 
-/// What a [RawChart]'s x values are.
+/// What the x values of a [RawChart] are.
 ///
 /// {@category Data display}
 enum RawChartXAxis {
-  /// Numbers ([RawLinearScale]).
+  /// Numbers.
   linear,
 
-  /// Times, as milliseconds since the epoch ([RawTimeScale]).
+  /// Times, in milliseconds since the epoch ([RawChartPoint.time]).
   time,
 
-  /// Categories, by index ([RawBandScale]): bars.
+  /// Categories, by their place from 0, as for bars.
   band,
 }
 
-/// How a [RawChart] picks a point under a pointer and moves between series.
+/// Which point of a [RawChart] the pointer selects.
 ///
 /// {@category Data display}
 enum RawChartPicking {
-  /// Along x: the point nearest the pointer along x (bars: the band under
-  /// it), its series the nearest by y; Up and Down go to the series above
-  /// and below at the same x. Lines, areas and bars.
+  /// The nearest one along the x axis. For lines, areas and bars.
   alongX,
 
-  /// The nearest point to the pointer in both directions; Up and Down go to
-  /// the next and the previous series, at its point nearest along x, and
-  /// the x scale is widened to round ticks. A scatter (a bubble chart).
+  /// The nearest one in every direction, as for dots that aren't in a line. The
+  /// axes also get space round the outer points.
   nearest,
 }
 
-/// Which touches and clicks pick on a [RawChart], a [RawPieChart] or a
-/// [RawHeatmap], as [RawSliderInteraction] sets a slider's. A mouse's hover,
-/// the keyboard and a screen reader's actions pick in each.
+/// Which touches select a point in a chart. A mouse over it, the keyboard and a
+/// screen reader always can.
 ///
 /// {@category Data display}
 enum RawChartInteraction {
-  /// A tap picks and holds its pick until a tap elsewhere, and a drag along
-  /// x scrubs. Both stay with the chart: a card holding it hears neither.
+  /// A tap, and a drag along the x axis. A widget round the chart doesn't get
+  /// either of them.
   tapAndDrag,
 
-  /// A tap picks and holds its pick; a drag goes on to what holds the chart
-  /// (a list that scrolls, a page that swipes).
+  /// A tap. A drag scrolls the page or list round the chart.
   tapOnly,
 
-  /// A drag along x scrubs; a tap or a click goes on to what holds the
-  /// chart (a card that opens on a tap).
+  /// A drag along the x axis. A tap goes to the widget round the chart, such as
+  /// a card.
   dragOnly,
 
-  /// No touch or click picks: taps and drags go on to what holds the chart
-  /// (a card that opens on a tap, a page that swipes). A mouse's hover still
-  /// picks.
+  /// None: every touch goes to the widget round the chart.
   hoverOnly,
 }
 
-/// A point of a chart: the [index]th point of the [series]th series.
+/// A point in a chart, by its series and its place in it.
 ///
 /// {@category Data display}
 @immutable
 class RawChartPointRef {
-  /// A reference to the [index]th point of the [series]th series.
+  /// The point [index] of the series [series].
   const RawChartPointRef(this.series, this.index);
 
-  /// The series, by its place in [RawChart.series].
+  /// The place of the series in [RawChart.series].
   final int series;
 
-  /// The point, by its place in its series.
+  /// The place of the point in its series.
   final int index;
 
   @override
@@ -173,12 +160,12 @@ class RawChartPointRef {
   String toString() => 'RawChartPointRef($series, $index)';
 }
 
-/// A [RawChart] as its [RawChart.builder] draws it.
+/// What a [RawChart]'s builder gets to draw it.
 ///
 /// {@category Data display}
 @immutable
 class RawChartDetails {
-  /// The chart's details; the chart makes them.
+  /// Made by the chart.
   const RawChartDetails({
     required this.size,
     required this.plotArea,
@@ -195,59 +182,50 @@ class RawChartDetails {
     this.direction = Axis.horizontal,
   });
 
-  /// The chart's whole size.
+  /// The size of the chart.
   final Size size;
 
-  /// Where the marks go: the size, less [RawChart.padding] and, at the
-  /// reading start or as [RawChart.yLabelsAtEnd] says at its end,
-  /// [RawChart.yLabelGutter]'s room for the y labels.
+  /// Where to draw the points: the chart without its padding and the space for
+  /// the labels of the y axis.
   final Rect plotArea;
 
-  /// The way the x values run ([RawChart.direction]): across, or down (bars
-  /// as rows, the values then running across from the reading start).
+  /// The direction of the x axis ([RawChart.direction]).
   final Axis direction;
 
-  /// The reader's direction, which the chart is laid out in: the x scale
-  /// runs from the right and the y labels' room is at the right when it is
-  /// [TextDirection.rtl]. A builder sets its text and the y labels' side by
-  /// it.
+  /// The direction of the text. In right-to-left text the x axis starts at the
+  /// right.
   final TextDirection textDirection;
 
-  /// The x scale, ranged to [plotArea]'s width: right to left when the
-  /// reader's direction is. Down [direction]: ranged to its height, top to
-  /// bottom.
+  /// Turns an x value into a position in the chart.
   final RawScale x;
 
-  /// The y scale, ranged to [plotArea]'s height, its least value at the
-  /// bottom. Down [direction]: ranged to its width, its least value at the
-  /// reading start.
+  /// Turns a y value into a position in the chart.
   final RawLinearScale y;
 
-  /// The x axis's ticks, labelled.
+  /// The ticks of the x axis, with their labels.
   final List<RawScaleTick> xTicks;
 
-  /// The y axis's ticks, labelled.
+  /// The ticks of the y axis, with their labels.
   final List<RawScaleTick> yTicks;
 
-  /// The values as drawn now: between the old data and the new while a
-  /// change springs.
+  /// The series to draw now. While the data changes, their values are between
+  /// the old and the new ones.
   final List<RawChartSeries> series;
 
-  /// The point a pointer, a finger or the keyboard picked; null, none.
+  /// The selected point; null for none.
   final RawChartPointRef? active;
 
-  /// Where [active] stands: the readout's anchor.
+  /// The position of the [active] point, for a tooltip.
   final Offset? activePosition;
 
-  /// What picked [active]: a touch puts its readout clear of the finger;
-  /// null, the keyboard or a screen reader.
+  /// What selected the [active] point, so that a tooltip can keep away from a
+  /// finger. Null for the keyboard and a screen reader.
   final PointerDeviceKind? activeBy;
 
-  /// The chart's states: [WidgetState.focused] while its focus shows (after
-  /// a key, not after a pointer's press), [WidgetState.hovered].
+  /// The states: hovered, and focused (by the keyboard).
   final Set<WidgetState> states;
 
-  /// Where [point] stands, as drawn (a gap at the y scale's least value).
+  /// The position of [point] now. A gap is at the smallest y value.
   Offset positionOf(RawChartPointRef point) {
     final p = series[point.series].points[point.index];
     final along = x.map(p.x);
@@ -264,7 +242,7 @@ double? _finite(double? value) =>
 
 double _sliceValue(RawPieSlice slice) => math.max(0, _finite(slice.value) ?? 0);
 
-/// Draws a chart from its details.
+/// Builds a [RawChart].
 ///
 /// {@category Data display}
 typedef RawChartBuilder = Widget Function(
@@ -272,7 +250,7 @@ typedef RawChartBuilder = Widget Function(
   RawChartDetails details,
 );
 
-/// Formats a value for labels, readouts and speech.
+/// Writes a value as text.
 ///
 /// {@category Data display}
 typedef RawChartFormat = String Function(double value);
@@ -321,34 +299,15 @@ String _xText(
   }
 }
 
-/// A cartesian chart (line, area, bars, a sparkline): [builder] draws
-/// [series] from the scales and ticks in the details it is given; the chart
-/// picks points, says them, and springs from one set of data to the next.
+/// A chart with lines, areas or bars, which [builder] draws. The chart gives it
+/// the positions, ticks and labels, and moves the values when the data changes.
 ///
-/// Picking: a mouse shows the point nearest it along x (bars: the band under
-/// it), its series the nearest by y (a scatter's, [RawChartPicking.nearest]:
-/// the nearest point), and leaving clears it; a finger scrubs
-/// with a horizontal drag (a list still scrolls vertically) and lifting clears
-/// it; a tap holds the point until a tap elsewhere. The keyboard (a single tab
-/// stop): Left and Right the previous and next point along x as drawn (mirrored
-/// right to left), Up and Down the series above and below at that x, Home and
-/// End the first and last, Escape lets go; leaving the chart lets go too.
+/// The user selects a point with the pointer, a finger or the arrow keys, for a
+/// tooltip that you draw. Set [interaction] when the chart is in a card that
+/// opens on a tap, or in a list.
 ///
-/// Bars as rows ([direction] [Axis.vertical]): x runs down, the values across
-/// from the reading start. Picking goes by the pointer's height, a vertical
-/// drag scrubs (in a list that scrolls, [RawChartInteraction.tapOnly] leaves
-/// it the drag), Up and Down step the points, and Left and Right the series
-/// greater and less at that x (mirrored right to left).
-///
-/// A screen reader hears [semanticLabel], then the data in a sentence ("2
-/// series, 12 points, Jan 2026 to Dec 2026, lowest 820, highest 1,640";
-/// [semanticSummary] overrides it), or the picked point ("Mar 2026,
-/// Revenue: 1,240"); increase and decrease step through the points, series
-/// after series, each said, and "Show data table" ([onShowTable]) offers a
-/// [RawChartTable].
-///
-/// The chart fills the width it is given (300 when unbounded) and the
-/// height (half its width when unbounded).
+/// It fills the space it gets. A screen reader hears [semanticLabel] and a
+/// summary of the data, and can go through the points.
 ///
 /// ```dart
 /// RawChart(
@@ -400,114 +359,87 @@ class RawChart extends StatefulWidget {
     this.stiffness = 400,
   });
 
-  /// The data, each series in order along x.
+  /// The data. The points of each series are in order of their x values.
   final List<RawChartSeries> series;
 
-  /// Draws the chart.
+  /// Builds the chart.
   final RawChartBuilder builder;
 
-  /// The chart's name, said first ("Revenue by month").
+  /// The name for a screen reader, such as "Revenue by month".
   final String semanticLabel;
 
-  /// What the x values are. Defaults to numbers.
+  /// What the x values are.
   final RawChartXAxis xAxis;
 
-  /// A band axis's category names, by index; null: their numbers.
+  /// The names of the categories, for [RawChartXAxis.band]; null uses numbers.
   final List<String>? categories;
 
-  /// The room kept round the plot for the axes and labels [builder] draws;
-  /// start and end follow the reader's direction.
+  /// The space round the points, for the axes and labels that you draw.
   final EdgeInsetsGeometry padding;
 
-  /// Whether the y scale reaches 0. Defaults to true (bars and areas
-  /// stand on it).
+  /// Whether the y axis always includes 0, as it should for bars and areas.
   final bool yIncludesZero;
 
   /// About how many ticks each axis has.
   final int tickCount;
 
-  /// How a pointer picks a point and the arrow keys move between series:
-  /// [RawChartPicking.alongX] (the default) for lines, areas and bars,
-  /// [RawChartPicking.nearest] for a scatter, whose series hold points in
-  /// order along x but share no x values.
+  /// Which point the pointer selects.
   final RawChartPicking picking;
 
-  /// The way the x values run: [Axis.horizontal] (the default), along the
-  /// width, from the reading start; or [Axis.vertical], down the height, top
-  /// to bottom, the y values then running across from the reading start
-  /// (bars as rows). Then Up and Down step the points and Left and Right
-  /// the series, a vertical drag scrubs, and [yLabelGutter] is not taken:
-  /// [padding] keeps the labels' room.
+  /// The direction of the x axis. Use [Axis.vertical] for horizontal bars;
+  /// [yLabelGutter] has no effect then.
   final Axis direction;
 
-  /// Which touches and clicks pick a point: a tap and a drag
-  /// ([RawChartInteraction.tapAndDrag], the default), a drag alone, leaving
-  /// a tap to what holds it ([RawChartInteraction.dragOnly]: a card that opens
-  /// on a tap), or neither ([RawChartInteraction.hoverOnly]). A mouse's hover,
-  /// the keyboard and a screen reader pick in each.
+  /// Which touches select a point.
   final RawChartInteraction interaction;
 
-  /// The x values' labels, readout and speech; null: the scale's own (the
-  /// reader's numbers, dates, or [categories]).
+  /// Writes the x values; null writes numbers, dates or the [categories].
   final RawChartFormat? formatX;
 
-  /// The y values' labels, readout and speech, in place of [valueFormat];
-  /// null: [valueFormat]'s.
+  /// Writes the y values; null uses [valueFormat].
   final RawChartFormat? formatY;
 
-  /// How the y values are written on the axis, in the readout and what a
-  /// screen reader hears, with their unit (`RawChartValueFormat(suffix:
-  /// ' h')`): in the reader's digits, each tick at its scale's decimals.
-  /// Null: the reader's numbers alone.
+  /// How the y values are written, such as with a unit; null writes plain
+  /// numbers.
   final RawChartValueFormat? valueFormat;
 
-  /// The room the y labels take beside the plot, at the reading start (the
-  /// left, or the right when the reader's direction is right to left),
-  /// within [padding]: given the y ticks as labelled, it gives the width of
-  /// the widest as the design system sets it ([RawScaleTick.widestLabel]) and
-  /// any gap. Null: none, [padding] alone.
+  /// Returns the width to keep free for the labels of the y axis, such as from
+  /// [RawScaleTick.widestLabel]; null keeps only the [padding] free.
   final double Function(List<RawScaleTick> yTicks)? yLabelGutter;
 
-  /// Whether [yLabelGutter]'s room is at the reading end instead: the right,
-  /// or the left when the reader's direction is right to left.
+  /// Whether the labels of the y axis are at the end and not at the start.
   final bool yLabelsAtEnd;
 
-  /// What a screen reader hears of the data; null: a sentence built from
-  /// it.
+  /// What a screen reader hears about the data; null makes a summary.
   final String? semanticSummary;
 
-  /// Called as the picked point changes (null: none), for a readout
-  /// elsewhere or a linked chart.
+  /// Called when another point is selected; null when none is.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Shows the data as a table: offered to a screen reader as "Show data
-  /// table", on the web by a button after the chart. Null: not offered.
+  /// Called when a screen reader user asks for the data as a table; show a
+  /// [RawChartTable] then. Null doesn't offer it.
   final VoidCallback? onShowTable;
 
-  /// The chart's focus; null: its own. A node given is never disposed
-  /// here.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the chart takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// How a change of data moves: a spring ([RawMotion.spring]); a timed token
-  /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
-  /// `RawMotion.spring(dampingRatio: 1, stiffness: 400)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given. Under Reduce Motion the new
-  /// values are drawn at once.
+  /// How the values move when the data changes. Null is
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 400)`, or the old
+  /// [dampingRatio] and [stiffness]. With Reduce Motion they change at once.
+  ///
+  /// A timed motion runs as a spring of the same duration.
   final RawMotion? motion;
 
-  /// The damping of the spring a data change runs on (critically damped,
-  /// 1, under Reduce Motion). Defaults to 1.
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The stiffness of that spring. Defaults to 400.
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
@@ -641,7 +573,7 @@ class _Domain {
   final double yMin;
   final double yMax;
 
-  /// How far the scales run before the extent and after it.
+  /// The space before the first and after the last value.
   final (double, double) x;
   final (double, double) y;
 
@@ -713,7 +645,7 @@ mixin _Picking<W extends StatefulWidget> on State<W> {
 
   void clearPick();
 
-  /// The focus shows, or no longer does.
+  /// Called when the focus begins or ends to show.
   void focusShownChanged() {}
 
   void initPicking() {
@@ -1524,18 +1456,18 @@ class _RawChartState extends State<RawChart>
   }
 }
 
-/// A slice of a [RawPieChart]: a [label] and its [value].
+/// A slice of a [RawPieChart].
 ///
 /// {@category Data display}
 @immutable
 class RawPieSlice {
-  /// A slice of [value] called [label].
+  /// A slice with the name [label].
   const RawPieSlice({required this.label, required this.value});
 
-  /// Its name ("Rent").
+  /// The name, such as "Rent".
   final String label;
 
-  /// Its value, 0 or more; its share is its part of all of them.
+  /// The value. A negative one counts as 0.
   final double value;
 
   @override
@@ -1549,12 +1481,12 @@ class RawPieSlice {
   String toString() => 'RawPieSlice($label, $value)';
 }
 
-/// A slice as drawn.
+/// What a [RawPieChart]'s builder gets to draw a slice.
 ///
 /// {@category Data display}
 @immutable
 class RawPieSliceDetails {
-  /// A slice's details; the pie makes them.
+  /// Made by the chart.
   const RawPieSliceDetails({
     required this.label,
     required this.value,
@@ -1563,33 +1495,33 @@ class RawPieSliceDetails {
     required this.sweepAngle,
   });
 
-  /// Its name ([RawPieSlice.label]).
+  /// The name.
   final String label;
 
-  /// Its value as drawn now (springing).
+  /// The value to draw now, which moves when the data changes.
   final double value;
 
-  /// Its part of the whole, 0 to 1.
+  /// The share of the whole, from 0 to 1.
   final double share;
 
-  /// Where it starts, in [Canvas.drawArc]'s radians (0 at three o'clock,
-  /// clockwise): the first slice at twelve o'clock.
+  /// Where the slice starts, in radians clockwise from the right, as in
+  /// [Canvas.drawArc]. The first slice starts at the top.
   final double startAngle;
 
-  /// How far it runs: clockwise, or counter-clockwise (negative) right to
-  /// left.
+  /// How far the slice goes, in radians. Negative in right-to-left text, where
+  /// the slices go anticlockwise.
   final double sweepAngle;
 
-  /// Its middle, in the same radians.
+  /// The middle of the slice, in radians.
   double get midAngle => startAngle + sweepAngle / 2;
 }
 
-/// A [RawPieChart] as its [RawPieChart.builder] draws it.
+/// What a [RawPieChart]'s builder gets to draw it.
 ///
 /// {@category Data display}
 @immutable
 class RawPieChartDetails {
-  /// The pie's details; the pie makes them.
+  /// Made by the chart.
   const RawPieChartDetails({
     required this.size,
     required this.centre,
@@ -1602,37 +1534,85 @@ class RawPieChartDetails {
     required this.states,
   });
 
-  /// The chart's whole size.
+  /// The size of the chart.
   final Size size;
 
-  /// The pie's centre.
+  /// The centre of the pie.
   final Offset centre;
 
-  /// Its radius.
+  /// The radius of the pie, in pixels.
   final double radius;
 
-  /// The hole's radius (a donut's), in the same units; 0, none.
+  /// The radius of the hole, in pixels; 0 for none.
   final double holeRadius;
 
   /// The slices, in order.
   final List<RawPieSliceDetails> slices;
 
-  /// The slice a pointer, a finger or the keyboard picked; null, none.
+  /// The selected slice; null for none.
   final int? active;
 
-  /// The middle of [active]'s rim: the readout's anchor.
+  /// A point at the edge of the [active] slice, for a tooltip.
   final Offset? activePosition;
 
-  /// What picked [active]: a touch puts its readout clear of the finger;
-  /// null, the keyboard or a screen reader.
+  /// What selected the [active] slice, so that a tooltip can keep away from a
+  /// finger. Null for the keyboard and a screen reader.
   final PointerDeviceKind? activeBy;
 
-  /// The chart's states: [WidgetState.focused] while its focus shows (after
-  /// a key, not after a pointer's press), [WidgetState.hovered].
+  /// The states: hovered, and focused (by the keyboard).
   final Set<WidgetState> states;
+
+  /// The shape of [slice]: with a [gap] to the slices beside it, and moved
+  /// [out] from the centre, such as for the selected one.
+  Path slicePath(RawPieSliceDetails slice, {double gap = 0, double out = 0}) {
+    final half = gap / 2, sweep = slice.sweepAngle.abs();
+    final outer = radius - half;
+    if (sweep <= 0 || outer <= 0) return Path();
+    final centre = this.centre + Offset.fromDirection(slice.midAngle, out);
+    final whole = Rect.fromCircle(center: centre, radius: outer);
+    final hole = holeRadius > 0 ? holeRadius + half : 0.0;
+    if (hole >= outer) return Path();
+    if (sweep > 2 * math.pi - 0.0001) {
+      final ring = Path()
+        ..fillType = PathFillType.evenOdd
+        ..addOval(whole);
+      if (hole > 0) {
+        ring.addOval(Rect.fromCircle(center: centre, radius: hole));
+      }
+      return ring;
+    }
+    final from = math.min(
+      slice.startAngle,
+      slice.startAngle + slice.sweepAngle,
+    );
+    // The two sides, each [half] inside its own radius, which leaves a smaller
+    // angle the nearer to the centre.
+    double short(double radius) =>
+        half >= radius ? math.pi : math.asin(half / radius);
+    final o = short(outer);
+    // Thinner than the gap: nothing of it is left.
+    if (2 * o >= sweep) return Path();
+    final path = Path()..arcTo(whole, from + o, sweep - 2 * o, true);
+    final i = hole > 0 ? short(hole) : math.pi;
+    if (2 * i < sweep) {
+      path.arcTo(
+        Rect.fromCircle(center: centre, radius: hole),
+        from + sweep - i,
+        2 * i - sweep,
+        false,
+      );
+    } else {
+      // The sides meet before they reach the hole.
+      final corner = half / math.sin(sweep / 2);
+      final tip = sweep > math.pi ? math.min(corner, gap) : corner;
+      final at = centre + Offset.fromDirection(from + sweep / 2, tip);
+      path.lineTo(at.dx, at.dy);
+    }
+    return path..close();
+  }
 }
 
-/// Draws a pie chart from its details.
+/// Builds a [RawPieChart].
 ///
 /// {@category Data display}
 typedef RawPieChartBuilder = Widget Function(
@@ -1640,20 +1620,14 @@ typedef RawPieChartBuilder = Widget Function(
   RawPieChartDetails details,
 );
 
-/// A pie or donut: [builder] draws [slices] from the angles in the details
-/// it is given; the chart picks a slice, says it, and springs from one set of
-/// values to the next.
+/// A pie chart, or with a [holeRadius] a ring, which [builder] draws. The chart
+/// gives it the angles, and moves them when the data changes.
 ///
-/// A pointer or a finger picks the slice under it (by angle, inside the
-/// radius and outside the hole), as [RawChart] picks a point. The keyboard
-/// (one tab stop): Right and Down the next slice, Left and Up the previous
-/// (Left and Right mirrored right to left), Home and End the first and
-/// last, Escape lets go. A screen reader hears [semanticLabel], then "4
-/// slices, lowest 120, highest 1,200" ([semanticSummary] overrides it) or
-/// the picked slice ("40%, Rent: 1,200"), and steps through the slices.
+/// The user selects a slice with the pointer, a finger or the arrow keys, for a
+/// tooltip that you draw. The chart fills the width it gets.
 ///
-/// The pie fills the width it is given (300 when unbounded) and the
-/// height (as tall as wide when unbounded).
+/// A screen reader hears [semanticLabel] and a summary of the data, and can go
+/// through the slices.
 ///
 /// ```dart
 /// RawPieChart(
@@ -1695,74 +1669,61 @@ class RawPieChart extends StatefulWidget {
     this.stiffness = 400,
   }) : assert(holeRadius >= 0 && holeRadius < 1);
 
-  /// The slices, clockwise from twelve o'clock (counter-clockwise right to
-  /// left).
+  /// The slices, clockwise from the top.
   final List<RawPieSlice> slices;
 
-  /// Draws the pie.
+  /// Builds the chart.
   final RawPieChartBuilder builder;
 
-  /// The chart's name, said first ("Spending").
+  /// The name for a screen reader, such as "Spending".
   final String semanticLabel;
 
-  /// The room kept round the pie for the labels [builder] draws.
+  /// The space round the pie, for the labels that you draw.
   final EdgeInsetsGeometry padding;
 
-  /// A donut's hole, as a fraction of the radius: a pointer in it picks
-  /// nothing. Defaults to 0, a pie.
+  /// The size of the hole as a share of the radius, from 0 to below 1.
   final double holeRadius;
 
-  /// The values' readout and speech, in place of [valueFormat]; null:
-  /// [valueFormat]'s.
+  /// Writes the values; null uses [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// How the values are written in the readout and what a screen reader
-  /// hears, with their unit, in the reader's digits; null: the reader's
-  /// numbers alone.
+  /// How the values are written, such as with a unit; null writes plain
+  /// numbers.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader hears of the data; null: a sentence built from
-  /// it.
+  /// What a screen reader hears about the data; null makes a summary.
   final String? semanticSummary;
 
-  /// Called as the picked slice changes (null: none).
+  /// Called when another slice is selected; null when none is.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Which touches and clicks pick a slice: a tap and a drag
-  /// ([RawChartInteraction.tapAndDrag], the default), a drag alone, leaving
-  /// a tap to what holds it ([RawChartInteraction.dragOnly]: a card that opens
-  /// on a tap), or neither ([RawChartInteraction.hoverOnly]). A mouse's hover,
-  /// the keyboard and a screen reader pick in each.
+  /// Which touches select a slice.
   final RawChartInteraction interaction;
 
-  /// Shows the data as a table: offered to a screen reader as "Show data
-  /// table", on the web by a button after the chart. Null: not offered.
+  /// Called when a screen reader user asks for the data as a table; show a
+  /// [RawChartTable] then. Null doesn't offer it.
   final VoidCallback? onShowTable;
 
-  /// The chart's focus; null: its own. A node given is never disposed
-  /// here.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the chart takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// How a change of data moves: a spring ([RawMotion.spring]); a timed token
-  /// or [RawMotion.none] runs as [RawMotionPolicy.springOf] gives it. Null:
-  /// `RawMotion.spring(dampingRatio: 1, stiffness: 400)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given. Under Reduce Motion the new
-  /// values are drawn at once.
+  /// How the slices move when the data changes. Null is
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 400)`, or the old
+  /// [dampingRatio] and [stiffness]. With Reduce Motion they change at once.
+  ///
+  /// A timed motion runs as a spring of the same duration.
   final RawMotion? motion;
 
-  /// The damping of the spring a data change runs on (critically damped,
-  /// 1, under Reduce Motion). Defaults to 1.
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The stiffness of that spring. Defaults to 400.
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
@@ -2107,12 +2068,12 @@ class _RawPieChartState extends State<RawPieChart>
   }
 }
 
-/// A cell of a [RawChartTable].
+/// What a [RawChartTable]'s builder gets to draw a cell.
 ///
 /// {@category Data display}
 @immutable
 class RawChartTableCellDetails {
-  /// A cell's details; the table makes them.
+  /// Made by the table.
   const RawChartTableCellDetails({
     required this.row,
     required this.column,
@@ -2120,20 +2081,20 @@ class RawChartTableCellDetails {
     required this.isHeader,
   });
 
-  /// Its row: 0 the headers, the data from 1.
+  /// The row; 0 for the headings.
   final int row;
 
-  /// Its column: 0 the x values (or the slices' names).
+  /// The column; 0 for the x values or the names of the slices.
   final int column;
 
-  /// What it says; empty where a series has no value at that x.
+  /// The text; empty where a series has no value.
   final String text;
 
-  /// Whether it heads a column.
+  /// Whether it is the heading of a column.
   final bool isHeader;
 }
 
-/// Paints a cell of a [RawChartTable].
+/// Builds a cell of a [RawChartTable].
 ///
 /// {@category Data display}
 typedef RawChartTableCellBuilder = Widget Function(
@@ -2141,13 +2102,10 @@ typedef RawChartTableCellBuilder = Widget Function(
   RawChartTableCellDetails cell,
 );
 
-/// A chart's data as a table, the alternative an app shows instead of the
-/// chart (a screen reader's "Show data table"): a row per x value, a
-/// column per series ([RawChartTable.new]), or a row per slice with its
-/// value and share ([RawChartTable.slices]). A screen reader reads a
-/// table, its column headers and cells, a missing value as "Empty";
-/// [cellBuilder] paints each cell, and the columns are as wide as their
-/// widest cell.
+/// The data of a chart as a table, for those who can't see the chart.
+///
+/// It has a row for each x value and a column for each series, or with
+/// [RawChartTable.slices] a row for each slice.
 ///
 /// ```dart
 /// RawChartTable(
@@ -2161,7 +2119,7 @@ typedef RawChartTableCellBuilder = Widget Function(
 ///
 /// {@category Data display}
 class RawChartTable extends StatelessWidget {
-  /// A table of [series]: x values down, series across.
+  /// A table of [series].
   const RawChartTable({
     super.key,
     required List<RawChartSeries> this.series,
@@ -2177,7 +2135,7 @@ class RawChartTable extends StatelessWidget {
        valueHeader = null,
        shareHeader = null;
 
-  /// A table of [slices]: name, value and share.
+  /// A table of [slices], with their values and shares.
   const RawChartTable.slices({
     super.key,
     required List<RawPieSlice> this.slices,
@@ -2194,43 +2152,43 @@ class RawChartTable extends StatelessWidget {
        formatX = null,
        formatY = formatValue;
 
-  /// The series, for [RawChartTable.new].
+  /// The series; null for [RawChartTable.slices].
   final List<RawChartSeries>? series;
 
-  /// The slices, for [RawChartTable.slices].
+  /// The slices; null for a table of series.
   final List<RawPieSlice>? slices;
 
-  /// Paints each cell.
+  /// Builds a cell.
   final RawChartTableCellBuilder cellBuilder;
 
-  /// What the x values are, as [RawChart.xAxis].
+  /// What the x values are.
   final RawChartXAxis xAxis;
 
-  /// A band axis's category names, as [RawChart.categories].
+  /// The names of the categories, for [RawChartXAxis.band].
   final List<String>? categories;
 
-  /// The text for the x values, as [RawChart.formatX].
+  /// Writes the x values, as [RawChart.formatX].
   final RawChartFormat? formatX;
 
-  /// The text for the values, as [RawChart.formatY] (a slice's value, as
-  /// [RawPieChart.formatValue]).
+  /// Writes the values; null uses [valueFormat].
   final RawChartFormat? formatY;
 
-  /// How the values are written, as [RawChart.valueFormat].
+  /// How the values are written, such as with a unit; null writes plain
+  /// numbers.
   final RawChartValueFormat? valueFormat;
 
-  /// The first column's header: what the rows are ("Month", "Category").
+  /// The heading of the first column, such as "Month".
   final String xHeader;
 
-  /// A slices table's value column header; null:
+  /// The heading for the values of slices; null uses
   /// [RawWidgetsLocalizations.chartValueHeader].
   final String? valueHeader;
 
-  /// A slices table's share column header; null:
+  /// The heading for the shares of slices; null uses
   /// [RawWidgetsLocalizations.chartShareHeader].
   final String? shareHeader;
 
-  /// The table's name, said first; null: none.
+  /// The name for a screen reader; null for none.
   final String? semanticLabel;
 
   List<List<String>> _rows(RawWidgetsLocalizations l) {
@@ -2373,7 +2331,7 @@ class RawChartTable extends StatelessWidget {
   }
 }
 
-/// A cell of a [RawHeatmap]: its [row] and [column].
+/// A cell of a [RawHeatmap].
 ///
 /// {@category Data display}
 @immutable
@@ -2381,10 +2339,10 @@ class RawHeatmapCell {
   /// The cell in [row] and [column].
   const RawHeatmapCell(this.row, this.column);
 
-  /// Its row, from the top.
+  /// The row, from 0 at the top.
   final int row;
 
-  /// Its column, from the reading start.
+  /// The column, from 0 at the start.
   final int column;
 
   @override
@@ -2398,12 +2356,12 @@ class RawHeatmapCell {
   String toString() => 'RawHeatmapCell($row, $column)';
 }
 
-/// A [RawHeatmap] as its builder draws it.
+/// What a [RawHeatmap]'s builder gets to draw it.
 ///
 /// {@category Data display}
 @immutable
 class RawHeatmapDetails {
-  /// The heatmap's details; the heatmap makes them.
+  /// Made by the heatmap.
   const RawHeatmapDetails({
     required this.size,
     required this.grid,
@@ -2417,41 +2375,39 @@ class RawHeatmapDetails {
     this.textDirection = TextDirection.ltr,
   });
 
-  /// The heatmap's whole size.
+  /// The size of the heatmap.
   final Size size;
 
-  /// Where the cells go: the size less [RawHeatmap.padding].
+  /// Where the cells are: the heatmap without its padding.
   final Rect grid;
 
-  /// The values, a list per row; null, a cell with no value (drawn empty or
-  /// not at all).
+  /// The values of each row; null for a cell without one.
   final List<List<double?>> values;
 
-  /// How many columns: the longest row's length.
+  /// The number of columns.
   final int columns;
 
-  /// The scale's least value: the coolest colour.
+  /// The value for the first colour.
   final double min;
 
-  /// The scale's greatest value: the hottest colour.
+  /// The value for the last colour.
   final double max;
 
-  /// The cell a pointer, a finger or the keyboard picked; null, none.
+  /// The selected cell; null for none.
   final RawHeatmapCell? active;
 
-  /// What picked [active]: a touch puts its readout clear of the finger;
-  /// null, the keyboard or a screen reader.
+  /// What selected the [active] cell, so that a tooltip can keep away from a
+  /// finger. Null for the keyboard and a screen reader.
   final PointerDeviceKind? activeBy;
 
-  /// Its states: [WidgetState.focused] while its focus shows,
-  /// [WidgetState.hovered].
+  /// The states: hovered, and focused (by the keyboard).
   final Set<WidgetState> states;
 
-  /// The reader's direction: the first column is at the right when it is
-  /// [TextDirection.rtl].
+  /// The direction of the text. In right-to-left text the first column is at
+  /// the right.
   final TextDirection textDirection;
 
-  /// How many rows.
+  /// The number of rows.
   int get rows => values.length;
 
   /// The value of [cell]; null when it has none.
@@ -2459,13 +2415,12 @@ class RawHeatmapDetails {
       ? _finite(values[cell.row][cell.column])
       : null;
 
-  /// Where [value] stands between [min] and [max], 0 to 1: the colour
-  /// scale's place. Where all values are equal, none is the least or the
-  /// greatest: the middle.
+  /// Where [value] is between [min] and [max], from 0 to 1, to choose its
+  /// colour.
   double fractionOf(double value) =>
       max <= min ? 0.5 : ((value - min) / (max - min)).clamp(0.0, 1.0);
 
-  /// Where [cell] stands: its column counted from the reading start.
+  /// The position and size of [cell].
   Rect cellRect(RawHeatmapCell cell) {
     final width = columns == 0 ? 0.0 : grid.width / columns;
     final height = rows == 0 ? 0.0 : grid.height / rows;
@@ -2480,14 +2435,14 @@ class RawHeatmapDetails {
     );
   }
 
-  /// Where [active] stands: the readout's anchor.
+  /// The position and size of the [active] cell, for a tooltip; null for none.
   Rect? get activeRect {
     final a = active;
     return a == null ? null : cellRect(a);
   }
 }
 
-/// Draws a [RawHeatmap] from its details.
+/// Builds a [RawHeatmap].
 ///
 /// {@category Data display}
 typedef RawHeatmapBuilder = Widget Function(
@@ -2495,32 +2450,15 @@ typedef RawHeatmapBuilder = Widget Function(
   RawHeatmapDetails details,
 );
 
-/// A grid of values shown as colour: hours by weekdays, days by weeks (a
-/// contribution calendar), a correlation matrix. [builder] paints every
-/// cell from the details' [RawHeatmapDetails.cellRect] and
-/// [RawHeatmapDetails.fractionOf], the labels and a legend; the heatmap
-/// picks cells and says them.
+/// A grid whose cells show their values as colours, such as activity for each
+/// day and hour. [builder] draws the cells, the labels and a legend.
 ///
-/// Picking: a mouse shows the cell under it and leaving clears it; a tap
-/// holds a cell until a tap elsewhere; a finger scrubs along a row. The
-/// keyboard (a single tab stop): the arrows move a cell at a time (Left
-/// and Right as drawn, mirrored right to left), passing over cells with no
-/// value; Home and End the row's first and last cell, with Control (or
-/// Command) the grid's; Escape lets go.
+/// The user selects a cell with the pointer, a finger or the arrow keys, for a
+/// tooltip that you draw with the value.
 ///
-/// A screen reader hears [semanticLabel], then the data in a sentence ("168
-/// points, lowest 0, highest 12"; [semanticSummary] overrides it), or the
-/// picked cell ("Mon, 9 AM: 4"); increase and decrease step through the
-/// cells row by row, each said, and "Show data table" ([onShowTable])
-/// offers a [RawChartTable] of [seriesOf].
-///
-/// Colour is never the only way to tell values apart: a design system that
-/// colours cells also shows the value in the readout and in the table.
-/// The keyboard and the table follow WAI-ARIA's grid; the cells are Carbon's and
-/// Fluent's heatmap charts'.
-///
-/// The heatmap fills the width it is given (300 when unbounded) and is as
-/// tall as square cells make it, within the height it is given.
+/// It fills the width it gets, and its cells are square when the height allows.
+/// A screen reader hears [semanticLabel] and a summary of the data, and can go
+/// through the cells.
 ///
 /// ```dart
 /// RawHeatmap(
@@ -2537,7 +2475,7 @@ typedef RawHeatmapBuilder = Widget Function(
 ///
 /// {@category Data display}
 class RawHeatmap extends StatefulWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const RawHeatmap({
     super.key,
     required this.values,
@@ -2558,66 +2496,60 @@ class RawHeatmap extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// The values, a list per row, each in column order; null, a cell with
-  /// no value.
+  /// The values of each row; null for a cell without one.
   final List<List<double?>> values;
 
-  /// Each row's name, as a screen reader says it ("Mon").
+  /// The names of the rows for a screen reader, such as "Mon".
   final List<String> rowLabels;
 
-  /// Each column's name ("9 AM").
+  /// The names of the columns for a screen reader, such as "9 AM".
   final List<String> columnLabels;
 
-  /// Draws the heatmap.
+  /// Builds the heatmap.
   final RawHeatmapBuilder builder;
 
-  /// Its name, said first ("Commits by hour").
+  /// The name for a screen reader, such as "Commits by hour".
   final String semanticLabel;
 
-  /// The colour scale's least value; null: the least value given.
+  /// The value for the first colour; null uses the smallest one in [values].
   final double? min;
 
-  /// The colour scale's greatest value; null: the greatest value given.
+  /// The value for the last colour; null uses the largest one in [values].
   final double? max;
 
-  /// The room kept round the grid for the labels [builder] draws; start
-  /// and end follow the reader's direction.
+  /// The space round the cells, for the labels that you draw.
   final EdgeInsetsGeometry padding;
 
-  /// How a value is written in the readout and what a screen reader hears,
-  /// as [RawChart.valueFormat]; null: the reader's numbers.
+  /// How the values are written, such as with a unit; null writes plain
+  /// numbers.
   final RawChartValueFormat? valueFormat;
 
-  /// A value's text, in place of [valueFormat].
+  /// Writes the values; null uses [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// What a screen reader hears of the data; null: a sentence built from
-  /// it.
+  /// What a screen reader hears about the data; null makes a summary.
   final String? semanticSummary;
 
-  /// Called as the picked cell changes (null: none).
+  /// Called when another cell is selected; null when none is.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Which touches and clicks pick a cell: a tap and a drag
-  /// ([RawChartInteraction.tapAndDrag], the default), a drag alone, leaving
-  /// a tap to what holds it ([RawChartInteraction.dragOnly]: a card that opens
-  /// on a tap), or neither ([RawChartInteraction.hoverOnly]). A mouse's hover,
-  /// the keyboard and a screen reader pick in each.
+  /// Which touches select a cell.
   final RawChartInteraction interaction;
 
-  /// Shows the data as a table: offered to a screen reader as "Show data
-  /// table", on the web by a button after the chart. Null: not offered.
+  /// Called when a screen reader user asks for the data as a table; show a
+  /// [RawChartTable] then. Null doesn't offer it.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null: its own. A node given is never disposed here.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// [values] as series for a [RawChartTable] (a column per series, named
-  /// by [columnLabels]); the table's rows are the heatmap's, given as
-  /// `xAxis: RawChartXAxis.band` with `categories:` the row labels.
+  /// The [values] as series for a [RawChartTable].
+  ///
+  /// Give the table `xAxis: RawChartXAxis.band` and the names of the rows as
+  /// `categories`.
   static List<RawChartSeries> seriesOf(
     List<List<double?>> values,
     List<String> columnLabels,

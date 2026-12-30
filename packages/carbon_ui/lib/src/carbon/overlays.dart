@@ -1,6 +1,4 @@
-/// What Carbon lays over a page: a dialog (a plane on the one shadow, the
-/// page dimmed under it), a sheet (a plane sliding up from the foot) and a
-/// toast (a note at the foot).
+/// What opens over a page: dialogs, sheets, action sheets and toasts.
 library;
 
 import 'dart:math' as math;
@@ -21,32 +19,27 @@ import 'parts/notification.dart';
 import 'route_theme.dart';
 import 'theme.dart';
 
-/// Carbon's modal sizes (`Modal`'s `size`).
+/// How wide a [CarbonDialog] is, from the width of the window. In a window
+/// narrower than 672 every dialog fills the screen.
 ///
 /// {@category Overlays}
 enum CarbonModalSize {
-  /// 48 % of the window at `md`, 32 % at `lg`, 24 % at `xlg`.
+  /// 48 % of the window from 672, 32 % from 1056 and 24 % from 1312.
   xs,
 
-  /// 60 %, 42 %, 36 %.
+  /// 60 % of the window from 672, 42 % from 1056 and 36 % from 1312.
   sm,
 
-  /// Carbon's default: 84 %, 60 %, 48 %.
+  /// 84 % of the window from 672, 60 % from 1056 and 48 % from 1312; the
+  /// default.
   md,
 
-  /// 96 %, 84 %, 72 %.
+  /// 96 % of the window from 672, 84 % from 1056 and 72 % from 1312.
   lg,
 }
 
-/// Carbon's modal (`Modal`): a `layer-01` plane framed 1 px in
-/// `border-subtle-01`, as wide as Carbon's [size] makes it at the window's
-/// breakpoint (the whole screen below `md`, 672), at most 90 % of the
-/// window high (84 % from `lg` for `md`). An optional [label] in
-/// `label-01` over the [title] in `heading-03`, 16 in, Carbon's 48 close
-/// key at the top end, the [content] in `body-01` (words kept off the last
-/// fifth), scrolling, and the [actions] sharing a 64-high foot, each a
-/// 64-high button with its text at the top start, the main one last.
-/// Fields inside stand on `layer-01`.
+/// A window over the page that asks something or holds a short form. Show it
+/// with [showCarbonDialog]; in a narrow window it fills the screen.
 ///
 /// ```dart
 /// CarbonDialog(title: const Text('Remove this book?'), content: const Text('Its notes go with it.'), actions: [CarbonButton(onPressed: cancel, child: const Text('Keep')), CarbonButton.primary(isDestructiveAction: true, onPressed: remove, child: const Text('Remove'))])
@@ -54,7 +47,7 @@ enum CarbonModalSize {
 ///
 /// {@category Overlays}
 class CarbonDialog extends StatelessWidget {
-  /// A modal.
+  /// A dialog with a [title], a [content] and [actions].
   const CarbonDialog({
     super.key,
     this.title,
@@ -67,44 +60,36 @@ class CarbonDialog extends StatelessWidget {
     this.style,
   });
 
-  /// The modal's heading (Carbon's `modalHeading`), in `heading-03`.
+  /// The title, usually a [Text].
   final Widget? title;
 
-  /// Carbon's `modalLabel`: a few words over the heading in `label-01`.
+  /// A small text above the title, such as the name of the item.
   final Widget? label;
 
-  /// What it says; longer than the modal, it scrolls between the heading
-  /// and the foot. A [Text] keeps off the last fifth, as Carbon's words do.
+  /// The content; it scrolls when it is too high.
   final Widget? content;
 
-  /// Its keys, the main one last; they share the 64-high foot.
+  /// The buttons at the bottom, the main action last.
   final List<Widget> actions;
 
-  /// Carbon's size.
+  /// How wide it is.
   final CarbonModalSize size;
 
-  /// Called by the close key; null: the key closes the route.
+  /// Called by the close button; null closes the dialog.
   final VoidCallback? onClose;
 
-  /// Whether the close key shows.
+  /// Whether it has a close button.
   final bool showClose;
 
-  /// Overrides, over [CarbonThemeData.dialogStyle]: its fill
-  /// ([RawStyle.backgroundColor]), its frame ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], the heading's words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize])
-  /// and what stands under and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]); the theme's [RawStyle.motion] is the
-  /// spring [showCarbonDialog] lays it down on.
+  /// Its style, over [CarbonThemeData.dialogStyle]. `foregroundColor` and
+  /// `textStyle` are the title's, and only the width of `fixedSize` counts.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `iconSize` and `overlayColor`. Also uses `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// Carbon's width for [size] in a window [window] wide.
+  /// The width of a dialog of [size] in a window [window] wide.
   static double widthFor(CarbonModalSize size, double window) {
     if (window < 672) return window;
     final share = window >= 1312
@@ -130,7 +115,7 @@ class CarbonDialog extends StatelessWidget {
     return window * share;
   }
 
-  /// Carbon's greatest height for [size] in a window of [window].
+  /// The greatest height of a dialog of [size] in [window].
   static double heightFor(CarbonModalSize size, Size window) {
     if (window.width < 672) return window.height;
     if (window.width < 1056) return window.height * 0.9;
@@ -519,10 +504,11 @@ class _RenderButtonSet extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// Lays [builder]'s dialog over the page on the app's root navigator: the
-/// page dims, the dialog settles onto it, and Escape or a tap on the dim
-/// (unless [barrierDismissible] is false) closes it. [isAlert] marks it an
-/// alert for a screen reader.
+/// Shows the dialog that [builder] returns, usually a [CarbonDialog]. Returns
+/// what it is closed with, by `Navigator.pop`.
+///
+/// Escape, or a press beside it, closes it unless [barrierDismissible] is
+/// false. Set [isAlert] for a warning, so that a screen reader reads it as one.
 ///
 /// ```dart
 /// showCarbonDialog<bool>(context: context, builder: (context) => const CarbonDialog(title: Text('Remove this book?')))
@@ -626,14 +612,9 @@ class _AtTheFoot extends StatelessWidget {
   );
 }
 
-/// A sheet: a plane sliding up from the foot, a 32 by 4 grip at its top
-/// (pressed, or Down on it, closes it), a [title], a close key, its
-/// [child] scrolling, and [footer] keys sharing its foot. Its top corners
-/// take the theme's large step (square in Carbon's own), its foot square on
-/// the screen's edge.
-///
-/// [showCarbonBottomSheet] shows one round its content; a page that keeps a
-/// sheet standing builds one itself.
+/// A panel that comes up from the bottom of the screen. Usually show one with
+/// [showCarbonBottomSheet]; use it by itself for a sheet that stays on the
+/// page.
 ///
 /// ```dart
 /// CarbonSheet(title: const Text('Sort by'), onClose: close, child: choices)
@@ -641,7 +622,7 @@ class _AtTheFoot extends StatelessWidget {
 ///
 /// {@category Overlays}
 class CarbonSheet extends StatelessWidget {
-  /// A sheet.
+  /// A sheet with [child].
   const CarbonSheet({
     super.key,
     required this.child,
@@ -651,38 +632,27 @@ class CarbonSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What the sheet holds.
+  /// The content; it scrolls when it is too high.
   final Widget child;
 
-  /// Its name, on one line (a [Text] takes the title style).
+  /// The title, usually a [Text], on one line.
   final Widget? title;
 
-  /// Called by its close key; shows one when given.
+  /// Called by the close button; null for a sheet without one.
   final VoidCallback? onClose;
 
-  /// Keys at its foot, sharing the row.
+  /// The buttons at the bottom, side by side.
   final List<Widget> footer;
 
-  /// Overrides, over [CarbonThemeData.sheetStyle] (then
-  /// [CarbonThemeData.dialogStyle]): its fill ([RawStyle.backgroundColor]), its line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners] over its own, the top two
-  /// large and the foot square), [RawStyle.shadows], the space round what it
-  /// holds ([RawStyle.padding]), the title's words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its size ([RawStyle.minimumSize],
-  /// [RawStyle.maximumSize], [RawStyle.fixedSize]; [maxWidth] wide and nine
-  /// tenths of the screen high at most of its own) and what stands under
-  /// and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]); the theme's [RawStyle.motion] is the
-  /// spring it slides up on. `overlay`, `iconColor` and `iconSize` don't
-  /// apply: the plane is not a key and holds no glyph of its own.
+  /// Its style, over [CarbonThemeData.sheetStyle] and
+  /// [CarbonThemeData.dialogStyle]. `foregroundColor` and `textStyle` are the
+  /// title's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `iconSize` and `overlayColor`. Also uses
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// The widest a sheet stands.
+  /// The greatest width of a sheet.
   static const double maxWidth = 560;
 
   @override
@@ -933,18 +903,19 @@ Future<T?> _showSheet<T>({
   );
 }
 
-/// The width from which a window is a desk: there a scaffold's places stand in
-/// a side column.
+/// The width from which a window is a desktop's, where a [CarbonScaffold] shows
+/// its sidebar.
 ///
 /// {@category Overlays}
 const double carbonDeskWidth = 1024;
 
-/// A [CarbonSheet] round [builder]'s content, named [title], with a close
-/// key and [footer] keys, sliding up from the screen's foot on the app's
-/// root navigator: the page dims; a tap on the dim (unless
-/// [barrierDismissible] is false), Escape or a drag down closes it. In a window
-/// [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the
-/// foot there too.
+/// Shows a sheet at the bottom of the screen with what [builder] returns, a
+/// [title] and [footer] buttons. Returns what it is closed with, by
+/// `Navigator.pop`.
+///
+/// Escape, dragging it down or a press beside it closes it; the press doesn't
+/// when [barrierDismissible] is false. In a window at least [dialogFrom] wide
+/// it is a dialog in the middle; null keeps it at the bottom.
 ///
 /// ```dart
 /// showCarbonBottomSheet(context: context, title: const Text('Sort by'), builder: (context) => choices)
@@ -974,16 +945,14 @@ Future<T?> showCarbonBottomSheet<T>({
   );
 }
 
-/// Which edge of the window a side sheet slides in from.
+/// The side of the window that a side sheet comes from.
 ///
 /// {@category Overlays}
 typedef CarbonSheetEdge = RawSheetEdge;
 
-/// Slides a tall plane in from the window's [edge] (its end by
-/// default), a rule down its inner edge, its [title]
-/// and a close key at its top, [builder]'s content under them and
-/// [footer] keys at its foot. A tap beside it, a drag toward its edge,
-/// Escape and Android's back close it.
+/// Shows a panel as high as the window at its [edge], with a [title], a close
+/// button and [footer] buttons, such as for filters or details. Returns what it
+/// is closed with, by `Navigator.pop`.
 ///
 /// ```dart
 /// showCarbonSideSheet<void>(context: context, title: const Text('Filters'), builder: (context) => filters)
@@ -1157,12 +1126,12 @@ class _SidePanel extends StatelessWidget {
   }
 }
 
-/// One choice of [showCarbonActionSheet].
+/// One of the actions in [showCarbonActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class CarbonSheetAction<T> {
-  /// A choice named [label] that gives [value].
+  /// An action labelled [label] that returns [value].
   const CarbonSheetAction({
     required this.label,
     required this.value,
@@ -1171,39 +1140,33 @@ class CarbonSheetAction<T> {
     this.enabled = true,
   });
 
-  /// Its text.
+  /// Its label.
   final String label;
 
-  /// What choosing it gives back.
+  /// What [showCarbonActionSheet] returns when it is chosen.
   final T value;
 
-  /// Its glyph, before the text (an [Icon] is redrawn with square caps).
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: its key in the danger text colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// Shows an action sheet: a sheet from the screen's foot with its [title]
-///, its [message], a key for each action and Cancel under a
-/// rule. Gives back the chosen action's value, or null. [style]
-/// overrides, over [CarbonThemeData.actionSheetStyle], what
-/// [CarbonSheet.style] reads, and the title's words ([RawStyle.foregroundColor],
-/// [RawStyle.textStyle]).
+/// Shows a few actions to choose from at the bottom of the screen, with a
+/// "Cancel" button. Returns the value of the chosen action, or null.
+///
+/// In a window at least [dialogFrom] wide it is a dialog in the middle. [style]
+/// is over [CarbonThemeData.actionSheetStyle], as [CarbonSheet.style].
 ///
 /// ```dart
 /// showCarbonActionSheet<String>(context: context, title: const Text('Middlemarch'), actions: const [CarbonSheetAction(label: 'Move to shelf', value: 'move')])
 /// ```
 ///
 /// {@category Overlays}
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `shadows`, `backgroundBuilder` and
-/// `foregroundBuilder`.
 Future<T?> showCarbonActionSheet<T>({
   required BuildContext context,
   required List<CarbonSheetAction<T>> actions,
@@ -1303,8 +1266,8 @@ class _ActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// Shows [showCarbonToast]'s toasts over [child]: install it once, under
-/// [CarbonTheme] (`CarbonHost` does).
+/// The place where [showCarbonToast] shows its toasts, above [child].
+/// [CarbonApp] has one already.
 ///
 /// ```dart
 /// CarbonToaster(child: app)
@@ -1312,30 +1275,17 @@ class _ActionSheet<T> extends StatelessWidget {
 ///
 /// {@category Overlays}
 class CarbonToaster extends StatelessWidget {
-  /// A toaster over [child].
+  /// A place for toasts above [child].
   const CarbonToaster({super.key, required this.child, this.style});
 
-  /// The app.
+  /// Your app.
   final Widget child;
 
-  /// Overrides, over [CarbonThemeData.toastStyle], for each note: its
-  /// fill ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its close glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the space inside ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize];
-  /// Carbon's 288, 352 at `max`), the spring it comes and goes on
-  /// ([RawStyle.motion]) and what stands under and over it
-  /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
-  /// `overlay` doesn't apply: the note is not a key (its keys tint on
-  /// their own).
+  /// The style of a toast, over [CarbonThemeData.toastStyle]. Only the width of
+  /// its sizes counts.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding`, `minimumSize` and `overlayColor`. Also uses
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -1566,10 +1516,12 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows a toast at the foot of the screen: [message] (and a [title]),
-/// with an [actionLabel] key calling [onAction]. It leaves after
-/// [duration]; null keeps it until it is closed. A toast with an action
-/// stays at least 10 s, long enough to reach its key.
+/// Shows a short message at the bottom of the screen that goes away by itself
+/// after [duration]; null keeps it until it is closed.
+///
+/// [actionLabel] adds a button that calls [onAction], such as "Undo"; the toast
+/// then stays for at least 10 seconds. It is dark in light mode and light in
+/// dark mode, unless [lowContrast] gives it a light tint of its [tone].
 ///
 /// ```dart
 /// showCarbonToast(context, 'Added to your shelf', actionLabel: 'Undo', onAction: undo)
@@ -1599,5 +1551,5 @@ RawToastController showCarbonToast(
   ),
 );
 
-/// The least a toast with an action stays.
+/// How long a toast with a button stays at least.
 const Duration _withAction = Duration(seconds: 10);

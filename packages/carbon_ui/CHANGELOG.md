@@ -2,8 +2,19 @@
 
 ### Added
 
-- `RawStatGroup` round `CarbonStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `CarbonStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
+- The skill `carbon-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
+  package's.
+
+### Fixed
+
+- A press on the chevron of a `CarbonCombobox` opens its list. It did nothing.
+- What stands in a `CarbonTextField` takes the field's height. A `CarbonIconButton`, or the cross of a
+  `CarbonSearchField`, made a field of 40 one of 48. So are a `CarbonDateTimePicker` and a
+  `CarbonTagInput` in a line of 40.
+- The gap round a picked point in a line or area chart, and between the slices of a pie chart, shows the card or the
+  colour the chart stands on, where it had the page's colour.
 
 ## 5.9.1
 

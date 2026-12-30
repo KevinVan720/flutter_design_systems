@@ -6,12 +6,11 @@ import '../../format.dart';
 import '../../theme.dart';
 import '../../parts/words.dart';
 
-/// A currency an amount is in: its [symbol] on the page, and its names
-/// for a screen reader, so "€62.50" is read whole as "62 euros 50 cents".
+/// A currency for [CivicAmount]: its [symbol], and its names for a screen
+/// reader.
 @immutable
 class CivicCurrency {
-  /// A currency shown as [symbol] and read as [one] or [many], its
-  /// hundredth as [minorOne] or [minorMany].
+  /// A currency with [symbol].
   const CivicCurrency({
     required this.symbol,
     required this.one,
@@ -29,7 +28,7 @@ class CivicCurrency {
     minorMany: 'cents',
   );
 
-  /// The pound sterling.
+  /// The pound.
   static const pound = CivicCurrency(
     symbol: '£',
     one: 'pound',
@@ -47,26 +46,26 @@ class CivicCurrency {
     minorMany: 'cents',
   );
 
-  /// Its sign on the page: "€".
+  /// The symbol, such as "€".
   final String symbol;
 
-  /// One of it, read: "euro".
+  /// The name for one, such as "euro".
   final String one;
 
-  /// More than one, read: "euros".
+  /// The name for several, such as "euros".
   final String many;
 
-  /// One hundredth of it, read: "cent".
+  /// The name for one hundredth, such as "cent".
   final String minorOne;
 
-  /// More than one hundredth, read: "cents".
+  /// The name for several hundredths, such as "cents".
   final String minorMany;
 
-  /// [minorUnits] as a screen reader should hear it, its counts in the
-  /// reader's digits: "62 euros 50 cents", "minus 5 euros". In another
-  /// language the [euro], [pound] and [dollar] are read as the page shows
-  /// them ("€62,50"), which a screen reader says in its own language; a
-  /// currency the app names reads in its names, with a minus sign before.
+  /// The amount as a screen reader says it, such as "62 euros 50 cents";
+  /// [minorUnits] is in cents.
+  ///
+  /// In other languages than English, [euro], [pound] and [dollar] give the
+  /// amount with its symbol.
   String read(BuildContext context, int minorUnits) {
     if (!civicEnglish(context) &&
         (this == euro || this == pound || this == dollar)) {
@@ -99,21 +98,14 @@ class CivicCurrency {
   int get hashCode => Object.hash(symbol, one, many, minorOne, minorMany);
 }
 
-/// An amount of money, written: [minorUnits] in [currency], in
-/// tabular figures so amounts in a column line up ("€62.50", "−€5"), read
-/// whole by a screen reader ("62 euros 50 cents"). Its figures are the
-/// reader's digits and separators (Arabic's "€٦٢٫٥٠"), kept in their order
-/// inside right-to-left words.
-///
-/// Its style is the text's around it; [CivicStyle]'s foreground and
-/// textStyle over that (its `style:`, then [CivicThemeData.amountStyle]),
-/// then [textStyle].
+/// An amount of money, such as "€62.50". A screen reader says "62 euros 50
+/// cents".
 ///
 /// ```dart
 /// CivicAmount(6250)
 /// ```
 class CivicAmount extends StatelessWidget {
-  /// [minorUnits] (cents) in [currency].
+  /// An amount of [minorUnits], in cents.
   const CivicAmount(
     this.minorUnits, {
     super.key,
@@ -123,25 +115,24 @@ class CivicAmount extends StatelessWidget {
     this.style,
   });
 
-  /// The amount in hundredths: 6250 is €62.50.
+  /// The amount in cents: 6250 for "€62.50".
   final int minorUnits;
 
-  /// Its currency.
+  /// The currency.
   final CivicCurrency currency;
 
-  /// Whether a whole amount still shows its cents: "€60.00".
+  /// Whether a whole amount shows its cents, as "€60.00".
   final bool cents;
 
-  /// The figures' style, over the text's around it and [style]'s.
+  /// The text style, over that of [style].
   final TextStyle? textStyle;
 
-  /// Overrides for this amount's look.
+  /// Its style, over [CivicThemeData.amountStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foreground` and `textStyle`.
   final CivicStyle? style;
 
-  /// [minorUnits] as the page shows it, in the reader's digits and
-  /// separators ([localizations]): "€62.50", "−€5".
+  /// The amount as text, such as "€62.50".
   static String show(
     int minorUnits, {
     required RawWidgetsLocalizations localizations,

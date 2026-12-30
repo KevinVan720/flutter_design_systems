@@ -7,13 +7,15 @@ import '../parts/words.dart';
 import '../component_themes.dart' show RetroDesktopStyle;
 import '../parts/face.dart' show retroDesktopPartStyled;
 
-/// A window with nothing in it yet: an optional drawing, a title in the system typeface and a line.
+/// What is shown in a window that has nothing in it yet.
+///
+/// [RetroDesktopEmptyState] is the same with a button.
 ///
 /// ```dart
 /// RetroDesktopEmpty(title: Text('Nothing here yet'), body: Text('Notes you file here show up in this window.'))
 /// ```
 class RetroDesktopEmpty extends StatelessWidget {
-  /// Creates a [RetroDesktopEmpty].
+  /// A view that says [title].
   const RetroDesktopEmpty({
     super.key,
     this.style,
@@ -22,20 +24,19 @@ class RetroDesktopEmpty extends StatelessWidget {
     this.art,
   });
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// The main content shown beneath the heading.
+  /// The text below the title.
   final Widget body;
 
-  /// A drawing of what's missing: a `RetroDesktopSystemMark` will do.
+  /// A picture above the title.
   final Widget? art;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

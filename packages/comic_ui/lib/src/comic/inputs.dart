@@ -15,10 +15,12 @@ import 'controls.dart';
 import 'parts/cap_label.dart';
 import 'parts/day_color.dart';
 import 'parts/field_icon.dart';
+import 'parts/in_field.dart';
 import 'parts/lamp_line.dart';
 import 'parts/list_open.dart';
 import 'parts/lettering.dart' show comicCalendarScaleMost, comicDisplayFor;
 import 'parts/named_ranges.dart';
+import 'parts/option_row.dart';
 import 'parts/pop.dart';
 import 'parts/track.dart';
 import 'editing.dart';
@@ -88,10 +90,11 @@ Widget _fieldFrame(
           ),
           child: ConstrainedBox(
             constraints: BoxConstraints(
-              minHeight: math.max(comicTargetOf(context), t.density.height(48)),
+              minHeight: ComicTrack.fieldHeight(context),
             ),
             child: Padding(
-              // Its words on the field's keyline, the rim counted in.
+              // Its words on the field's keyline, the rim counted in. Above and below them the editor reaches over the rim:
+              // its target is all that is drawn, as a text field's.
               padding: () {
                 final inset =
                     (padding ??
@@ -99,7 +102,13 @@ Widget _fieldFrame(
                               horizontal:
                                   comicFieldTextStartAt(t) - rim.strokeInset,
                             ))
-                        .add(shape.copyWith(side: rim).dimensions);
+                        .add(
+                          shape
+                              .copyWith(side: rim)
+                              .dimensions
+                              .resolve(Directionality.of(context))
+                              .copyWith(top: 0, bottom: 0),
+                        );
                 return bleed
                     ? inset
                           .resolve(Directionality.of(context))
@@ -121,6 +130,12 @@ Widget _fieldFrame(
     ),
   );
 }
+
+/// How high [_fieldFrame] draws a field of one line in [look].
+double _frameHeight(BuildContext context, RawStyleOf look) => math.max(
+  comicTargetOf(context),
+  comicSideOf(look, ComicTrack.fieldHeight(context), vertical: true),
+);
 
 /// Tells [builder] whether a pointer rests on what it builds; the parts inside keep their own cursors and pointers.
 class _Pointed extends StatefulWidget {
@@ -214,24 +229,25 @@ class ComicBareEditor extends StatelessWidget {
     this.inputFormatters,
     this.autofocus = false,
     this.textStyle,
+    this.height,
   });
 
   /// The editor's focus.
   final FocusNode focusNode;
 
-  /// The editor's text.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// The prompt.
   final String? hint;
 
-  /// Its spoken name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader hears after the name.
   final String? semanticHint;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Told each edit.
@@ -256,6 +272,10 @@ class ComicBareEditor extends StatelessWidget {
   /// The text's style over the look's field words, such as the text style a field's style gives.
   final TextStyle? textStyle;
 
+  /// How high it is, its words in the middle: as high as the frame round it, so that all of the frame is its target.
+  /// Null: the least target.
+  final double? height;
+
   @override
   Widget build(BuildContext context) {
     final t = ComicTheme.of(context), c = t.colors;
@@ -263,8 +283,13 @@ class ComicBareEditor extends StatelessWidget {
     final words =
         MediaQuery.textScalerOf(context).scale(style.fontSize ?? 16) *
         (style.height ?? 1.3);
-    final reach = math.max(0.0, (comicTargetOf(context) - words) / 2);
+    final reach = math.max(
+      0.0,
+      ((height ?? comicTargetOf(context)) - words) / 2,
+    );
     return Semantics(
+      // A node of its own, as high as the editor, with a name or without.
+      container: true,
       label: semanticLabel ?? hint,
       hint: semanticHint ?? (semanticLabel == null ? null : hint),
       // A tag input's editor reads whether its list shows.
@@ -332,6 +357,7 @@ class ComicBareEditor extends StatelessWidget {
       ..add(StringProperty('hint', hint, defaultValue: null))
       ..add(StringProperty('semanticLabel', semanticLabel, defaultValue: null))
       ..add(StringProperty('semanticHint', semanticHint, defaultValue: null))
+      ..add(DoubleProperty('height', height, defaultValue: null))
       ..add(
         FlagProperty(
           'enabled',
@@ -432,30 +458,28 @@ class ComicPasswordField extends StatefulWidget {
 
   /// This password field's style, over [ComicComponentThemes.textFieldStyle]: handed to its [ComicTextField], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
 
-  /// The caller-owned text.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its name, above the frame.
   final String? labelText;
 
-  /// The placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the help's place.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Told each edit.
@@ -644,30 +668,28 @@ class ComicInputGroup extends StatefulWidget {
 
   /// This input group's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (its text beside the entry); its size properties size the entry's frame, not its label.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
 
-  /// The caller-owned text.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its name, above the frame.
   final String? labelText;
 
-  /// The placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the help's place.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Told each edit.
@@ -777,6 +799,10 @@ class _ComicInputGroupState extends State<ComicInputGroup>
       widget.style,
       t.components.textFieldStyle,
     ], const {});
+    // As high as the frame inside its rim at most, a button with its target too.
+    final inside =
+        ComicTrack.fieldHeight(context) -
+        2 * comicBorderSide(t, look, c.darkModeLine).width;
     Widget addOn(Widget part) => comicIconSized(
       look,
       DefaultTextStyle.merge(
@@ -787,7 +813,10 @@ class _ComicInputGroupState extends State<ComicInputGroup>
           ),
           look,
         ),
-        child: part,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: inside),
+          child: ComicInField(most: inside - 8, child: part),
+        ),
       ),
     );
     return _fieldColumn(
@@ -832,6 +861,7 @@ class _ComicInputGroupState extends State<ComicInputGroup>
                   onSubmitted: widget.onSubmitted,
                   keyboardType: widget.keyboardType,
                   inputFormatters: widget.inputFormatters,
+                  height: _frameHeight(context, look),
                 ),
               ),
               for (final part in widget.trailing) ...[
@@ -880,9 +910,7 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
 
   /// This multi select's style, over [ComicComponentThemes.textFieldStyle]: its field's fill, border and words, as a text field reads them; textStyle sets the typed and the chosen words, iconSize each chosen value's cross; its size properties set its width, and a height is the frame's least, its chosen running onto more lines under it.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `foreground`. Also uses `iconSize`.
   final ComicStyle? style;
 
   /// The chosen values, in order.
@@ -914,13 +942,13 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
   /// The placeholder in the typing row while it is empty, under the chosen tags too, until [maxTags] are chosen.
   final String? hintText;
 
-  /// The help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the help's place.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The most tags it takes; null for no limit.
@@ -1033,9 +1061,12 @@ class _ComicMultiSelectState<T extends Object>
           widget.style,
           t.components.textFieldStyle,
         ], states);
-        final tagInset =
-            comicBorderSide(t, style, t.colors.darkModeLine).strokeInset +
-            ComicSpace.close;
+        final rim = comicBorderSide(
+          t,
+          style,
+          t.colors.darkModeLine,
+        ).strokeInset;
+        final tagInset = rim + ComicSpace.close;
         final tagShape = comicInsetShape(
           comicPartShape(t, style, RawCorner.small),
           tagInset,
@@ -1061,6 +1092,7 @@ class _ComicMultiSelectState<T extends Object>
           isOptionEnabled: widget.isOptionEnabled,
           // Keyboard and pointer share one active option.
           highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           focusNode: focus,
           semanticLabel: widget.labelText,
           deleteLabel: words.delete,
@@ -1068,11 +1100,8 @@ class _ComicMultiSelectState<T extends Object>
           surfaceBuilder: (_, list) =>
               comicListOnLiftedField(context, ComicRaisedFrame(child: list)),
           // Its options' words start on the field's words.
-          optionBuilder: (context, option, states) => ComicMenuRowBox(
-            states: states,
-            label: Text(_words(option)),
-            start: comicFieldListTextStart(t),
-          ),
+          optionBuilder: (context, option, states) =>
+              comicFieldOption(context, Text(_words(option)), states),
           tagBuilder: (context, value, tag) => _ComicTag(
             shape: tagShape,
             label: _words(value),
@@ -1107,44 +1136,54 @@ class _ComicMultiSelectState<T extends Object>
                 // browser the restarted input takes no typing.
                 onEditingComplete: field.submit,
                 textStyle: style.textStyle,
+                // Under tags the row is its target, and the rim at its foot.
+                height: widget.values.isEmpty
+                    ? _frameHeight(context, style)
+                    : comicTargetOf(context) + rim,
               ),
             ),
           ),
           layoutBuilder: (context, tags, field) => comicWidthSized(
             style,
             // Its chosen run onto more lines under the asked height: an app's height is the frame's least, never a cap.
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: comicSideOf(style, 0, vertical: true),
-              ),
-              child: _fieldFrame(
-                context,
-                states,
-                style: widget.style,
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (tags.isNotEmpty)
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          tagInset,
-                          ComicSpace.close,
-                          tagInset,
-                          0,
-                        ),
-                        // The chosen stand close apart face to face, run under run too, their targets reaching into
-                        // the room between (ui_core's RawChipGroup): in a Wrap each target's slack stood between.
-                        child: RawChipGroup(
-                          spacing: ComicSpace.close,
-                          runSpacing: ComicSpace.close,
-                          children: tags,
-                        ),
-                      ),
-                    field,
-                  ],
+            // A press beside them is the field's, as the whole face answers a pointer.
+            RawInputGroup(
+              focusNode: focus,
+              builder: (context, _, frame) => frame,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: comicSideOf(style, 0, vertical: true),
                 ),
-                bleed: true,
+                child: _fieldFrame(
+                  context,
+                  states,
+                  style: widget.style,
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    mainAxisAlignment: MainAxisAlignment.center,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (tags.isNotEmpty)
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            tagInset,
+                            tagInset,
+                            tagInset,
+                            0,
+                          ),
+                          // The chosen stand close apart face to face, run under run too, their targets reaching into
+                          // the room between (ui_core's RawChipGroup): in a Wrap each target's slack stood between.
+                          child: RawChipGroup(
+                            spacing: ComicSpace.close,
+                            runSpacing: ComicSpace.close,
+                            children: tags,
+                          ),
+                        ),
+                      field,
+                    ],
+                  ),
+                  bleed: true,
+                ),
               ),
             ),
           ),
@@ -1295,8 +1334,7 @@ class ComicRangeSlider extends StatelessWidget {
 
   /// This range slider's style, over [ComicComponentThemes.sliderStyle]: fill (the run between the thumbs), side or edge (the borders), text style (its text); its size properties set its length, its height staying its text's and track's.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground` and `padding`.
   final ComicStyle? style;
 
   /// Its name, above the rail.
@@ -1575,8 +1613,7 @@ class ComicCalendar extends StatelessWidget {
   ///
   /// `padding` doesn't apply: the month's grid stands edge to edge in its space, its days on the target's pitch.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill` and `edge`.
   final ComicStyle? style;
 
   /// The calendar's month, focus and choice.
@@ -1984,14 +2021,13 @@ class ComicDateRangePicker extends StatefulWidget {
   ///
   /// `padding` doesn't apply: its months stand edge to edge, as the calendar's do.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill` and `edge`.
   final ComicStyle? style;
 
-  /// The earliest day it takes.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it takes.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The span.
@@ -2257,10 +2293,6 @@ class ComicWheelPicker<T> extends StatefulWidget {
   }) : assert(visible > 0 && visible % 2 == 1);
 
   /// This wheel picker's style, over [ComicComponentThemes.timePickerStyle]: fill (the wheel), side or edge (its border), text style and foreground (the rows at rest).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// What it picks, for a screen reader.
@@ -2284,7 +2316,7 @@ class ComicWheelPicker<T> extends StatefulWidget {
   /// How many rows show (odd: one in the band, the rest around it).
   final int visible;
 
-  /// The caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro comic.autofocus}
@@ -2538,16 +2570,16 @@ class ComicInputOtp extends StatefulWidget {
   /// Told the keyboard's done.
   final ValueChanged<String>? onSubmitted;
 
-  /// What is wrong, under the boxes.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The input's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it asks for focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard's action key.
@@ -2575,8 +2607,7 @@ class ComicInputOtp extends StatefulWidget {
   ///
   /// Its size properties size the row of boxes, each box as tall as asked; the label and the error line stand outside it.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground` and `padding`.
   final ComicStyle? style;
 
   @override

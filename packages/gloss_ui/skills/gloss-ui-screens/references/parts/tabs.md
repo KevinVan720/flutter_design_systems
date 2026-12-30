@@ -14,7 +14,7 @@ Tabs switch between the sections of one page.
 
 `GlossTabBar(…)`
 
-- `double? maxTextScale = 1.5`: Largest text scale in this bar.
+- `double? maxTextScale = 1.5`: The largest text scale for the tabs; null sets no limit.
 - `required List<Widget> tabs`: Section names in reading order.
 - `required int selectedIndex`: Index of the visible section.
 - `required ValueChanged<int> onTap`: Receives the chosen index.

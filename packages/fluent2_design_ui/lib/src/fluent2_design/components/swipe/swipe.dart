@@ -8,17 +8,14 @@ import '../../styled.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// One act a swiped row reveals, as a mail app's rows set them: its
-/// [label] under its [icon] on a full-height pane of its [tone]'s solid
-/// (archive in success's green, delete in danger's red, flag in warning's
-/// orange, read in the brand, a quiet act in the informative grey).
+/// A button behind a row in [Fluent2SwipeActions].
 ///
 /// ```dart
 /// Fluent2SwipeAction(label: 'Archive', icon: Fluent2Icon(Fluent2Icons.archive), tone: Fluent2Tone.success, onPressed: archive)
 /// ```
 @immutable
 class Fluent2SwipeAction {
-  /// A swipe action labelled [label].
+  /// A button with [icon] and [label].
   const Fluent2SwipeAction({
     this.labelWidget,
     required this.label,
@@ -27,43 +24,31 @@ class Fluent2SwipeAction {
     this.tone = Fluent2Tone.informative,
   });
 
-  /// The word, and what a screen reader calls the act.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The act's glyph.
+  /// The icon.
   final Widget icon;
 
-  /// Called when the act is pressed or swiped through.
+  /// Called when the button is pressed, or by a full swipe.
   final VoidCallback onPressed;
 
-  /// The act's colour.
+  /// The colour, such as [Fluent2Tone.danger] for deleting.
   final Fluent2Tone tone;
 }
 
-/// A row with acts revealed by a swipe, as a phone's mail app lays a
-/// message's: dragging the row sideways uncovers full-height panes 80
-/// wide in the tones' solids, the first nearest the edge. Let go past 40%
-/// of their width, as Fluent opens a row, and the row settles open; short
-/// of it, it settles shut. A press on a pane does its act and shuts the
-/// row. With [fullSwipe] a drag past 60% of the width does the edge's
-/// first act (a mail app's archive
-/// or delete), its pane widening as it arms. The arrows open a side from the
-/// keyboard and focus its first pane; Escape shuts it. Each act is also a
-/// custom action on the row, so a screen reader or a pointer that cannot
-/// swipe reaches it. [initiallyOpen] stands an edge open on the first
-/// frame: the trailing one, the leading one when there is no trailing act.
-/// The behaviour is ui_core's RawSwipeActions; Fluent 2 paints
-/// the panes.
+/// A row that the user swipes sideways to show buttons behind it, as in a mail
+/// app. With a keyboard the arrow keys show them, and a screen reader offers
+/// them as actions.
 ///
 /// ```dart
 /// Fluent2SwipeActions(leading: [Fluent2SwipeAction(label: 'Archive', icon: Fluent2Icon(Fluent2Icons.archive), tone: Fluent2Tone.success, onPressed: archive)], trailing: [Fluent2SwipeAction(label: 'Delete', icon: Fluent2Icon(Fluent2Icons.delete), tone: Fluent2Tone.danger, onPressed: delete)], child: row)
 /// ```
 class Fluent2SwipeActions extends StatelessWidget {
-  /// Swipe actions on [child].
+  /// Buttons behind [child].
   const Fluent2SwipeActions({
     required this.child,
     this.leading = const [],
@@ -74,24 +59,23 @@ class Fluent2SwipeActions extends StatelessWidget {
     super.key,
   });
 
-  /// The row: opaque, so the panes show only in the gap it leaves.
+  /// The row. It needs a background, or the buttons show through.
   final Widget child;
 
-  /// The acts a drag toward the end shows, the first nearest the edge.
+  /// The buttons at the start, the one at the edge first.
   final List<Fluent2SwipeAction> leading;
 
-  /// The acts a drag toward the start shows, the first nearest the edge.
+  /// The buttons at the end, the one at the edge first.
   final List<Fluent2SwipeAction> trailing;
 
-  /// Whether a drag past 60% of the row does its edge's first act.
+  /// Whether a long swipe, over 60% of the row, calls the button at the edge
+  /// right away.
   final bool fullSwipe;
 
-  /// Whether an edge stands open on the first frame (the trailing one, the
-  /// leading one when there is no trailing act): a preview, or a one-time
-  /// hint that the row swipes.
+  /// Whether the buttons show at first, to hint that the row can be swiped.
   final bool initiallyOpen;
 
-  /// One pane's width.
+  /// The width of a button.
   static const double paneWidth = 80;
 
   static List<RawSwipeAction> _kit(List<Fluent2SwipeAction> acts) => [
@@ -104,14 +88,8 @@ class Fluent2SwipeActions extends StatelessWidget {
       ),
   ];
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.swipeActions]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.swipeActions], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

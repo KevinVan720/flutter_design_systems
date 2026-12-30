@@ -18,7 +18,7 @@ A status view says what happened to a part of the page and what people can do ab
 - `Widget? title`: Heading that names the failure.
 - `Widget? message`: Explains the interruption.
 - `VoidCallback? onRetry`: Handles the retry action.
-- `Widget? action`: A button beside it.
+- `Widget? action`: A button below the text.
 
 ## Its pieces
 

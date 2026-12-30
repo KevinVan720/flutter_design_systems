@@ -21,12 +21,12 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `bool rounded = false`: Expressive's rounded field shape.
 - `bool tonal = false`: Expressive's tonal field colours.
 - `String? labelText`: Visible name of the selection field.
-- `String? hintText`: Shown in the field while nothing is chosen.
+- `String? hintText`: Shown while nothing is chosen.
 - `Widget? leading`: A leading icon in the field.
-- `String? helperText`: A line under the field.
-- `String? errorText`: An error line under the field, in the error colours.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool enabled = true`: Whether the select can be used (a null `onChanged` disables it too).
-- `FocusNode? focusNode`: The field's focus.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `ExpressiveMenuController? controller`: Opens and closes the menu from the app.
 - `double? menuMaxHeight`: The tallest the menu grows before it scrolls; the window bounds it otherwise.
 - `String? semanticLabel`: What the select is called to assistive technology (`labelText` when null).
@@ -45,7 +45,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? labelWidget`: The menu's row in place of `label`'s text (Material's `DropdownMenuEntry.labelWidget`); a `Text` is drawn in the menu's lettering, any other widget as given.
 - `Widget? icon`: A leading glyph in the menu.
 - `Widget? supportingText`: A second line under the label in the menu.
-- `bool enabled = true`: Whether the option can be chosen.
+- `bool enabled = true`: Whether it can be chosen.
 
 `ExpressiveTextFieldKind`: `filled`, `outlined`
 

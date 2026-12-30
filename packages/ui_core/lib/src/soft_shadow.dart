@@ -1,7 +1,5 @@
-/// Soft shadows of rounded boxes that cost no blur: [paintSoftShadow] round a
-/// box, [paintInnerShadow] inside one, [paintSoftBorder] along its edge, and
-/// [RawBoxDecoration] and [RawShapeDecoration], a [BoxDecoration] and a
-/// [ShapeDecoration] that draw their own so.
+/// Shadows that are fast to draw, also in a browser: [paintSoftShadow], [paintInnerShadow], [paintSoftBorder],
+/// [RawBoxDecoration] and [RawShapeDecoration].
 library;
 
 import 'dart:math' as math;
@@ -13,30 +11,13 @@ import 'package:flutter/painting.dart';
 
 import 'shapes.dart' show RawCornerBorder;
 
-/// Paints the shadow [box] casts, moved by [offset] and larger by [spread] on
-/// each side, as [Canvas.drawRRect] does with a [MaskFilter.blur] of [sigma].
+/// Paints a soft shadow of [box], much faster in a browser than [Canvas.drawRRect] with a [MaskFilter.blur] of [sigma].
 ///
-/// It costs a frame no pass of its own. On the web the engine blurs the shadow
-/// of a pill, a key or any small box in several passes, and does so again in
-/// every frame the shadow is in, also while the page only scrolls. Here the
-/// shadow is worked out at the corners of a fine net as it is painted, and the
-/// net is drawn like any other shape.
+/// The shadow is moved by [offset] and is larger than the box by [spread]. With [outside], nothing is painted inside
+/// the box, such as for glass; [pixelRatio] is then the `MediaQueryData.devicePixelRatio`.
 ///
-/// It lies under the whole box, as a shadow drawn with a blur does. With
-/// [outside] nothing is drawn within [box], for a box that lets show what is
-/// behind it, a pane of glass say: no layer is needed to take the shadow out from
-/// under it. Its inner edge is then one pixel of the screen wide, as the box's own
-/// is: [pixelRatio] is how many of them a logical pixel has
-/// (`MediaQuery.devicePixelRatioOf`), 3 where it isn't said, as on most phones.
-///
-/// Corners other than round are the [shape]'s: its outline on [box]'s rectangle
-/// counts then and not [box]'s own, laid out for [textDirection]. With a [shader]
-/// the colours are its own, as strong as [color] is opaque.
-///
-/// What it works out is kept, and drawn again wherever a box of the same form comes
-/// to lie, so that a page that scrolls costs next to nothing. A [shader] lies on
-/// [canvas] as it is: there it is kept only for a [box] whose top left corner is the
-/// canvas's own, so move the canvas to it first.
+/// For another shape than round corners, give a [shape]. A [shader] gives the shadow its colours instead of [color].
+/// With a shader, move the canvas to the box and start the box at (0, 0), or the shadow is worked out again each time.
 ///
 /// ```dart
 /// paintSoftShadow(
@@ -62,7 +43,7 @@ void paintSoftShadow(
   TextDirection? textDirection,
   Shader? shader,
 }) {
-  if (color.a <= 0) return;
+  if (color.a <= 0 || _isGone(box.outerRect, spread)) return;
   if (shape != null) {
     final round = RawCornerBorder.maybeRRect(
       shape,
@@ -137,6 +118,153 @@ void paintSoftShadow(
   })?.draw(canvas, box.outerRect.topLeft, color, shader);
 }
 
+/// Paints one [BoxShadow] of a theme or a style with [paintSoftShadow].
+///
+/// [cast] is the box after it has grown by the shadow's [BoxShadow.spreadRadius]:
+/// [RawCornerBorder.outsetRRect] keeps square corners square, [RRect.inflate] rounds
+/// them. A [shape] is laid out on [cast]'s rectangle for [textDirection].
+///
+/// A shadow with a [BoxShadow.blurStyle] other than [BlurStyle.normal] is still drawn
+/// with a blur.
+///
+/// ```dart
+/// final box = RRect.fromRectAndRadius(
+///   Offset.zero & size,
+///   const Radius.circular(8),
+/// );
+/// const shadow = BoxShadow(
+///   color: Color(0x33000000),
+///   blurRadius: 8,
+///   spreadRadius: 1,
+///   offset: Offset(0, 2),
+/// );
+/// paintBoxShadow(
+///   canvas,
+///   RawCornerBorder.outsetRRect(box, shadow.spreadRadius),
+///   shadow,
+/// );
+/// ```
+///
+/// {@category Shapes & painting}
+void paintBoxShadow(
+  Canvas canvas,
+  RRect cast,
+  BoxShadow shadow, {
+  ShapeBorder? shape,
+  TextDirection? textDirection,
+}) {
+  if (shadow.color.a <= 0 || _isGone(cast.outerRect, 0)) return;
+  final paint = shadow.toPaint();
+  // Without a mask it has no softness, or a test turned shadows off.
+  if (shadow.blurStyle == BlurStyle.normal &&
+      shadow.blurRadius > 0 &&
+      paint.maskFilter != null) {
+    paintSoftShadow(
+      canvas,
+      cast,
+      color: shadow.color,
+      sigma: shadow.blurSigma,
+      offset: shadow.offset,
+      shape: shape,
+      textDirection: textDirection,
+    );
+  } else if (shape == null) {
+    canvas.drawRRect(cast.shift(shadow.offset), paint);
+  } else {
+    final box = cast.outerRect.shift(shadow.offset);
+    shape.preferPaintInterior
+        ? shape.paintInterior(canvas, box, paint, textDirection: textDirection)
+        : canvas.drawPath(
+            shape.getOuterPath(box, textDirection: textDirection),
+            paint,
+          );
+  }
+}
+
+// Whether nothing is left of [box] after it has grown by [spread], as in a row that
+// comes in from no height with a shadow smaller than itself.
+bool _isGone(Rect box, double spread) =>
+    box.width < 0 || box.height < 0 || box.inflate(spread).isEmpty;
+
+/// Whether [paintShape] uses its faster way, which is only for browsers.
+@visibleForTesting
+bool debugShapesAsNets = kIsWeb;
+
+/// Paints [shape] in [rect], faster in a browser than [Canvas.drawPath].
+///
+/// Use it for shapes that aren't plain rounded rectangles and that a scrolling page has many of.
+///
+/// ```dart
+/// paintShape(
+///   canvas,
+///   const ContinuousRectangleBorder(
+///     borderRadius: BorderRadius.all(Radius.circular(24)),
+///   ),
+///   Offset.zero & size,
+///   Paint()..color = const Color(0xFFF4EFE6),
+/// );
+/// ```
+///
+/// {@category Shapes & painting}
+void paintShape(
+  Canvas canvas,
+  ShapeBorder shape,
+  Rect rect,
+  Paint paint, {
+  TextDirection? textDirection,
+}) {
+  final round = RawCornerBorder.maybeRRect(
+    shape,
+    rect,
+    textDirection: textDirection,
+  );
+  if (round != null) return canvas.drawRRect(round, paint);
+  final line = paint.style == PaintingStyle.stroke ? paint.strokeWidth : null;
+  if (_asNet(canvas, rect, shape, textDirection, (
+    band: null,
+    line: line,
+  ), paint)) {
+    return;
+  }
+  canvas.drawPath(
+    shape.getOuterPath(rect, textDirection: textDirection),
+    paint,
+  );
+}
+
+// Draws [shape] on [rect] as a net, or a line along it, or the [band] of it that it
+// leaves when it moves by as much. False where the canvas has to go along the outline.
+bool _asNet(
+  Canvas canvas,
+  Rect rect,
+  ShapeBorder shape,
+  TextDirection? textDirection,
+  ({Offset? band, double? line}) what,
+  Paint paint,
+) {
+  if (!debugShapesAsNets ||
+      what.line == 0 ||
+      !paint.isAntiAlias ||
+      paint.maskFilter != null ||
+      paint.imageFilter != null) {
+    return false;
+  }
+  final still = Offset.zero & _size(rect);
+  final half =
+      0.5 /
+      (PlatformDispatcher.instance.views.firstOrNull?.devicePixelRatio ?? 3);
+  final net = _Net.of((
+    _Kind.whole,
+    shape,
+    still,
+    textDirection,
+    what,
+    half,
+  ), () => _Outline.of(shape, still, textDirection)?.net(what, half));
+  net?.drawIn(canvas, rect.topLeft, paint);
+  return net != null;
+}
+
 void _paintShaped(
   Canvas canvas,
   ShapeBorder shape,
@@ -199,8 +327,8 @@ Paint _fill(Color color, Shader? shader) => Paint()
   ..shader = shader;
 
 // What a net is of: the shadow under a box, the one round it alone, the shade inside
-// one, a line along its edge.
-enum _Kind { under, round, inside, along }
+// one, a line along its edge, a shape itself or its line.
+enum _Kind { under, round, inside, along, whole }
 
 // A net of points, each with its share of the shadow, for a box whose top left corner
 // is the canvas's own.
@@ -241,11 +369,15 @@ class _Net {
   // [at]. The points hold their share and the paint the colour's strength: a faint
   // colour's own strength at each point would be one of a few steps, which show on a
   // dark ground, for a point holds no more than 256.
-  void draw(Canvas canvas, Offset at, Color color, Shader? shader) {
+  void draw(Canvas canvas, Offset at, Color color, Shader? shader) =>
+      drawIn(canvas, at, _fill(color, shader));
+
+  // The same with all that [paint] says.
+  void drawIn(Canvas canvas, Offset at, Paint paint) {
+    final shader = paint.shader;
     // Skia takes a colour from the points, unless it comes from a shader, and Impeller
     // takes the paint's.
-    final rgb = shader == null ? color.toARGB32() & 0xFFFFFF : 0;
-    final paint = _fill(color, shader);
+    final rgb = shader == null ? paint.color.toARGB32() & 0xFFFFFF : 0;
     // A shader lies on the canvas as it is: the points go to their places on it.
     if (shader != null && at != Offset.zero) {
       final places = Float32List(_places.length);
@@ -320,17 +452,12 @@ double _whole(double value) => (value * 1024).round() / 1024;
         rect.inflate(by),
       );
 
-/// Paints the shade that falls into [box] from its edges: [color] everywhere
-/// but on [box] moved by [offset] and smaller by [spread] on each side, its
-/// edge as soft as a [MaskFilter.blur] of [sigma] makes it.
+/// Paints a soft shadow inside [box], such as for something pressed in, without the cost of a blur.
 ///
-/// Clip [canvas] to [box] first: the shade fills the box's corners, too. A [shape]
-/// is laid out on [box]'s rectangle for [textDirection], and a [shader] colours it,
-/// as in [paintSoftShadow]; clip to the shape's outline.
+/// The shadow falls from the edges, moved by [offset], and is wider by [spread]. It also covers the corners outside the
+/// shape: set [clip] to true, or clip the canvas yourself.
 ///
-/// It costs a frame no pass of its own. Taken out of a layer, or drawn as one
-/// blurred outline with a hole, a shade like this costs several, again in every
-/// frame it is in.
+/// [shape], [textDirection] and [shader] are as in [paintSoftShadow].
 ///
 /// ```dart
 /// final well = RRect.fromRectAndRadius(
@@ -361,9 +488,43 @@ void paintInnerShadow(
   ShapeBorder? shape,
   TextDirection? textDirection,
   Shader? shader,
+  bool clip = false,
 }) {
   if (color.a <= 0 || box.isEmpty) return;
   final area = box.outerRect;
+  if (clip) {
+    final round = shape == null
+        ? box
+        : RawCornerBorder.maybeRRect(shape, area, textDirection: textDirection);
+    if (round == null &&
+        sigma <= 0 &&
+        spread == 0 &&
+        _asNet(canvas, area, shape!, textDirection, (
+          band: offset,
+          line: null,
+        ), _fill(color, shader))) {
+      return;
+    }
+    canvas.save();
+    if (round != null) {
+      canvas.clipRRect(round);
+    } else {
+      canvas.clipPath(shape!.getOuterPath(area, textDirection: textDirection));
+    }
+    paintInnerShadow(
+      canvas,
+      box,
+      color: color,
+      sigma: sigma,
+      offset: offset,
+      spread: spread,
+      shape: shape,
+      textDirection: textDirection,
+      shader: shader,
+    );
+    canvas.restore();
+    return;
+  }
   // What the light falls through; a shape may lie well inside the box.
   var hole = box.scaleRadii();
   if (shape != null) {
@@ -441,13 +602,10 @@ void paintInnerShadow(
   )?.draw(canvas, area.topLeft, color, shader);
 }
 
-/// Paints a line [width] wide along the edge of [box], half of it on either side,
-/// as [Canvas.drawRRect] does with a [PaintingStyle.stroke] and a
-/// [MaskFilter.blur] of [sigma]: a glow along a rim, or, on a canvas clipped to
-/// [box], a rim that rolls away.
+/// Paints a soft line of [width] along the edge of [box], such as for a glow, without the cost of a blur.
 ///
-/// It costs a frame no pass of its own, as [paintSoftShadow] doesn't, and takes a
-/// [shape] and a [shader] as that does.
+/// Half of the line is inside the box and half outside. [shape], [textDirection] and [shader] are as in
+/// [paintSoftShadow].
 ///
 /// ```dart
 /// paintSoftBorder(
@@ -543,11 +701,11 @@ void paintSoftBorder(
   })?.draw(canvas, box.outerRect.topLeft, color, shader);
 }
 
-/// A [BoxDecoration] whose [boxShadow] is drawn by [paintSoftShadow]: the same
-/// look, and no blur in every frame it is in.
+/// A [BoxDecoration] whose shadows are faster to draw in a browser. It looks the same.
 ///
-/// Worth it round what is small or fully round, a pill, a chip, a strip of light,
-/// and round what a page has many of. One card's shadow costs little either way.
+/// Use it for every box with a soft shadow in an app that also runs in a browser. The
+/// first shadow of a visit that is drawn with a blur can stop the page for a second,
+/// and a small or completely round box is blurred again in every frame.
 ///
 /// ```dart
 /// const DecoratedBox(
@@ -563,7 +721,7 @@ void paintSoftBorder(
 /// {@category Shapes & painting}
 @immutable
 class RawBoxDecoration extends BoxDecoration {
-  /// A box decoration with these parts, each as in [BoxDecoration].
+  /// The same as [BoxDecoration.new].
   const RawBoxDecoration({
     super.color,
     super.image,
@@ -631,9 +789,7 @@ class RawBoxDecoration extends BoxDecoration {
       _BoxPainter(this, onChanged);
 }
 
-/// A [ShapeDecoration] whose [shadows] are drawn by [paintSoftShadow], as
-/// [RawBoxDecoration] does it for a box: for a shape of any outline, a notched or a
-/// stepped one say, whose shadow the engine always blurs the long way.
+/// A [ShapeDecoration] whose shadows are faster to draw in a browser. It looks the same.
 ///
 /// ```dart
 /// const DecoratedBox(
@@ -651,7 +807,7 @@ class RawBoxDecoration extends BoxDecoration {
 /// {@category Shapes & painting}
 @immutable
 class RawShapeDecoration extends ShapeDecoration {
-  /// A shape decoration with these parts, each as in [ShapeDecoration].
+  /// The same as [ShapeDecoration.new].
   const RawShapeDecoration({
     super.color,
     super.image,
@@ -712,37 +868,14 @@ class _ShapePainter extends BoxPainter {
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final rect = offset & configuration.size!;
     for (final shadow in decoration.shadows ?? const <BoxShadow>[]) {
-      final bounds = rect.inflate(shadow.spreadRadius);
-      final paint = shadow.toPaint();
-      // Without a mask it has no softness, or a test turned shadows off.
-      if (shadow.blurStyle == BlurStyle.normal &&
-          shadow.blurRadius > 0 &&
-          paint.maskFilter != null) {
-        paintSoftShadow(
-          canvas,
-          RRect.fromRectXY(bounds, 0, 0),
-          shape: decoration.shape,
-          textDirection: configuration.textDirection,
-          color: shadow.color,
-          sigma: shadow.blurSigma,
-          offset: shadow.offset,
-        );
-      } else if (decoration.shape.preferPaintInterior) {
-        decoration.shape.paintInterior(
-          canvas,
-          bounds.shift(shadow.offset),
-          paint,
-          textDirection: configuration.textDirection,
-        );
-      } else {
-        canvas.drawPath(
-          decoration.shape.getOuterPath(
-            bounds.shift(shadow.offset),
-            textDirection: configuration.textDirection,
-          ),
-          paint,
-        );
-      }
+      if (_isGone(rect, shadow.spreadRadius)) continue;
+      paintBoxShadow(
+        canvas,
+        RRect.fromRectXY(rect.inflate(shadow.spreadRadius), 0, 0),
+        shadow,
+        shape: decoration.shape,
+        textDirection: configuration.textDirection,
+      );
     }
     _shape.paint(canvas, offset, configuration);
   }
@@ -773,6 +906,7 @@ class _BoxPainter extends BoxPainter {
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final rect = offset & configuration.size!;
     for (final shadow in decoration.boxShadow ?? const <BoxShadow>[]) {
+      if (_isGone(rect, shadow.spreadRadius)) continue;
       final bounds = rect.inflate(shadow.spreadRadius);
       final box = decoration.shape == BoxShape.circle
           ? RRect.fromRectAndRadius(
@@ -786,19 +920,7 @@ class _BoxPainter extends BoxPainter {
                 .resolve(configuration.textDirection)
                 .toRRect(bounds)
                 .scaleRadii();
-      final paint = shadow.toPaint();
-      // Without a mask it has no softness, or a test turned shadows off.
-      if (shadow.blurStyle == BlurStyle.normal && paint.maskFilter != null) {
-        paintSoftShadow(
-          canvas,
-          box,
-          color: shadow.color,
-          sigma: shadow.blurSigma,
-          offset: shadow.offset,
-        );
-      } else {
-        canvas.drawRRect(box.shift(shadow.offset), paint);
-      }
+      paintBoxShadow(canvas, box, shadow);
     }
     _box.paint(canvas, offset, configuration);
   }
@@ -894,8 +1016,17 @@ _Net? _net(
       }
       final a = point(row, column), b = point(row, next);
       final c = point(row + 1, column), d = point(row + 1, next);
-      // Each cell is halved along the corner it lies in, not across it.
-      if ((xs[column] + xs[next] > 2 * middle.dx) == low) {
+      // A cell in a corner is halved along it, not across it. Elsewhere it is all
+      // one, and halved the way that Skia draws on a processor without fault: a
+      // side that runs down to the left ends up to a 64th of a pixel off there,
+      // and beyond the next cell's a pixel would be painted twice.
+      final at = row * columns;
+      final bend =
+          shade[at + column] +
+          shade[at + columns + next] -
+          shade[at + next] -
+          shade[at + columns + column];
+      if (bend.abs() > 2 && (xs[column] + xs[next] > 2 * middle.dx) == low) {
         net.addAll([a, b, c, b, d, c]);
       } else {
         net.addAll([a, b, d, a, d, c]);
@@ -1070,6 +1201,12 @@ Float32List _knots(
     close(in2, far + reach);
   }
   if (all.last < end) all.add(end);
+  // None on the middle of a pixel, where a page on whole pixels has one of a screen
+  // with one, two or three of them to a logical one: see where cells are halved.
+  for (var i = 1; i < all.length - 1; i++) {
+    final twelfths = all[i] * 12, whole = twelfths.roundToDouble();
+    if ((twelfths - whole).abs() < .25) all[i] = (whole + .25) / 12;
+  }
   return Float32List.fromList(all);
 }
 
@@ -1155,8 +1292,51 @@ class _Box implements _Form {
   }
 }
 
-// Any other outline, as the points it runs through, a thirtieth of a pixel off at
-// the most.
+// A net of rails that run side by side, point by point.
+class _Strip {
+  _Strip(this._rails);
+
+  final int _rails;
+  final List<double> _places = [];
+  final List<int> _shares = [];
+
+  void add(List<(Offset, double)> points) {
+    for (final (at, share) in points) {
+      _places
+        ..add(at.dx)
+        ..add(at.dy);
+      _shares.add((share * 255).round());
+    }
+  }
+
+  // The net between the rails, or, [filled], of all that the first one runs round too.
+  _Net? net({bool filled = false}) {
+    if (_shares.length > 0xFFFF) return null;
+    final cells = <int>[];
+    for (var a = 0; a < _shares.length - _rails; a += _rails) {
+      final b = a + _rails;
+      for (var rail = 0; rail < _rails - 1; rail++) {
+        if (_shares[a + rail] + _shares[a + rail + 1] == 0 &&
+            _shares[b + rail] + _shares[b + rail + 1] == 0) {
+          continue;
+        }
+        cells.addAll([
+          ...[a + rail, a + rail + 1, b + rail],
+          ...[a + rail + 1, b + rail + 1, b + rail],
+        ]);
+      }
+      if (filled && a > 0) cells.addAll([0, a, b]);
+    }
+    return _Net._(
+      Float32List.fromList(_places),
+      Uint8List.fromList(_shares),
+      Uint16List.fromList(cells),
+    );
+  }
+}
+
+// Any other outline, as the points it runs through, a hundredth of a pixel off or two
+// at the most.
 class _Outline implements _Form {
   _Outline._(
     this._sides,
@@ -1177,7 +1357,7 @@ class _Outline implements _Form {
       found = _read(
         shape.getOuterPath(Offset.zero & on.size, textDirection: direction),
       );
-      if (_known.length >= 64) _known.remove(_known.keys.first);
+      if (_known.length >= 256) _known.remove(_known.keys.first);
     }
     _known[key] = found;
     if (found == null) return null;
@@ -1209,9 +1389,146 @@ class _Outline implements _Form {
   @override
   Offset get far => _out;
 
+  // Where its sides start, one after the other; none for more than one outline. A
+  // corner that a side of a hundredth of a pixel cuts off is one corner.
+  late final List<Offset> _starts = () {
+    final starts = <Offset>[];
+    for (var i = 0; i < _sides.length; i += 4) {
+      final from = Offset(_sides[i], _sides[i + 1]);
+      final to = Offset(_sides[i + 2], _sides[i + 3]);
+      final next = (i + 4) % _sides.length;
+      if ((to - Offset(_sides[next], _sides[next + 1])).distance > 1e-6) {
+        return const <Offset>[];
+      }
+      if ((to - from).distance > 0.03) starts.add(from);
+    }
+    return starts;
+  }();
+
+  int get _count => _starts.length;
+
+  // Where a side starts, counted round and round.
+  Offset _start(int i) => _starts[i % _count];
+
+  // Straight out of a side, as far as one, where the outline goes [way] round.
+  Offset _away(int i, double way) {
+    final side = _start(i + 1) - _start(i);
+    return Offset(side.dy, -side.dx) * (way / side.distance);
+  }
+
+  // Which way round it goes: 1 or -1, and null for more than one outline, for one
+  // with a dent, and for one so sharp that a corner's edge would stand out far.
+  double? get _way {
+    double? way;
+    for (var i = 0; i < _count; i++) {
+      final a = _away(i, 1), b = _away(i + 1, 1);
+      final turn = a.dx * b.dy - a.dy * b.dx;
+      if (turn.abs() < 1e-3) continue;
+      if (turn.sign != (way ??= turn.sign)) return null;
+      if (a.dx * b.dx + a.dy * b.dy < -0.9) return null;
+    }
+    return way;
+  }
+
+  // The net of all it holds, of a line along it, or of the band of it that it leaves
+  // when it moves, its edge a pixel of twice [half] soft. Null for one without a [_way].
+  _Net? net(({Offset? band, double? line}) what, double half) {
+    final way = _way;
+    if (way == null) return null;
+    if (what.band case final by?) return _band(by, way, half);
+    final line = what.line;
+    final rings = line == null
+        ? [(-half, 1.0), (half, 0.0)]
+        : [
+            (-line / 2 - half, 0.0),
+            (-(line / 2 - half).abs(), math.min(1.0, line / 2 / half)),
+            ((line / 2 - half).abs(), math.min(1.0, line / 2 / half)),
+            (line / 2 + half, 0.0),
+          ];
+    final strip = _Strip(rings.length);
+    for (var i = 0; i <= _count; i++) {
+      final a = _away(i + _count - 1, way), b = _away(i, way);
+      // As far as both sides beside the point move out by one.
+      final away = (a + b) / (1 + a.dx * b.dx + a.dy * b.dy);
+      strip.add([
+        for (final (by, share) in rings) (_at + _start(i) + away * by, share),
+      ]);
+    }
+    return strip.net(filled: line == null);
+  }
+
+  // From each point of a convex outline inwards as far as to where the outline lies
+  // once it is moved [by] a little.
+  _Net? _band(Offset by, double way, double half) {
+    if (by.distance * 4 > rect.shortestSide) return null;
+    double dot(Offset a, Offset b) => a.dx * b.dx + a.dy * b.dy;
+    final outs = [for (var i = 0; i < _count; i++) _away(i, way)];
+    double deep(Offset from, Offset out) {
+      var deep = 0.0;
+      for (final (i, side) in outs.indexed) {
+        final nearer = dot(side, out);
+        if (nearer > 0) {
+          deep = math.max(deep, dot(side, from - _start(i) - by) / nearer);
+        }
+      }
+      return deep;
+    }
+
+    final strip = _Strip(4);
+    void rails(Offset at, Offset out, double wide, Offset across) {
+      final within = out * ((wide / 2 - half).abs() - wide / 2);
+      final share = math.min(1.0, wide / 2 / half);
+      strip.add([
+        (_at + at + out * half, 0),
+        (_at + at + within, share),
+        (_at + at + across - within, share),
+        (_at + at + across - out * half, 0),
+      ]);
+    }
+
+    void level(Offset at, Offset out) {
+      final wide = deep(at, out);
+      rails(at, out, wide, out * -wide);
+    }
+
+    // Whether it goes round where side [i] starts, and has no corner there.
+    bool round(int i) =>
+        dot(outs[(i + _count - 1) % _count], outs[i % _count]) > 0.98;
+
+    for (var i = 0; i <= _count; i++) {
+      final at = _start(i);
+      final a = outs[(i + _count - 1) % _count], b = outs[i % _count];
+      if (round(i)) {
+        level(at, (a + b) / (a + b).distance);
+      } else {
+        // At a corner the bands of both sides meet in the line from it to where it
+        // goes.
+        final one = math.max(0.0, -dot(by, a));
+        final other = math.max(0.0, -dot(by, b));
+        // One that ends there at once would end in steps.
+        if (by.dx != 0 && by.dy != 0 && (one < 1e-3) != (other < 1e-3)) {
+          return null;
+        }
+        rails(at, a, one, by);
+        rails(at, b, other, by);
+      }
+      // Along a straight side that starts or ends round the band comes to its width,
+      // or runs out, as far from there as the outline moves.
+      final side = _start(i + 1) - at, long = side.distance, near = by.distance;
+      if (i == _count || long < 2.5 * near) continue;
+      for (final far in [
+        if (round(i)) ...[near / 4, near / 2, near],
+        if (round(i + 1)) ...[long - near, long - near / 2, long - near / 4],
+      ]) {
+        level(at + side * (far / long), b);
+      }
+    }
+    return strip.net();
+  }
+
   static _Outline? _read(Path path) {
     // The engine measures a curve to half a pixel, so it is given a large one.
-    const large = 16.0;
+    const large = 64.0;
     final sides = <double>[];
     final corners = <Offset>[];
     for (final line
@@ -1225,19 +1542,23 @@ class _Outline implements _Form {
             )
             .computeMetrics()) {
       final points = <Offset>[];
+      // What was left out since the last but one.
+      final between = <Offset>[];
       Offset at(double along) =>
           (line.getTangentForOffset(along)?.position ?? Offset.zero) / large;
       void go(double from, Offset a, double to, Offset b) {
         final length = (to - from) / large, straight = (b - a).distance;
         if (length < 0.1 ||
             straight > length / 2 &&
-                3 * straight * (length - straight) < 8 * 0.03 * 0.03) {
+                3 * straight * (length - straight) < 8 * 0.01 * 0.01) {
           // One straight side is one side.
+          between.add(points.last);
           if (points.length > 1 &&
-              _inLine(points[points.length - 2], points.last, b)) {
+              between.every((p) => _inLine(points[points.length - 2], p, b))) {
             points.last = b;
           } else {
             points.add(b);
+            between.clear();
           }
           return;
         }

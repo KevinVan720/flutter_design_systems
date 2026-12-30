@@ -16,7 +16,7 @@ A floating action button stays within reach while the page scrolls.
 - `required Widget icon`: Symbol on the floating action.
 - `required VoidCallback? onPressed`: Creates a note and updates the count.
 - `Widget? label`: Text beside the plus.
-- `String? semanticLabel`: What a screen reader says; null says `label`.
+- `String? semanticLabel`: The name for a screen reader; when null `label`, or else "Create" in the app's language.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

@@ -14,14 +14,14 @@ A command palette finds a command by its name and runs it.
 `MinimalCommand(…)`
 
 - `required List<MinimalCommandItem> actions`: Searchable action names and callbacks.
-- `ValueChanged<MinimalCommandItem>? onSelected`: The chosen action.
+- `ValueChanged<MinimalCommandItem>? onSelected`: Called with the chosen command.
 - `String? hintText`: Prompt in the search field.
-- `String initialQuery = ''`: The search the palette opens with.
-- `bool autofocus = true`: Focus the search field at once, so typing filters and the arrow keys move the highlight.
-- `FocusNode? focusNode`: The search field's focus, when the app moves it.
-- `Widget? emptyTitle`: The empty state's title when nothing matches.
+- `String initialQuery = ''`: The text in the search field at first.
+- `bool autofocus = true`: Whether the search field takes the focus when it first appears.
+- `FocusNode? focusNode`: The focus node of the search field; null creates one.
+- `Widget? emptyTitle`: Shown when nothing is found; `MinimalLocalizations.noMatchingCommands` when null.
 
-`MinimalCommand.show(context, …)` gives `Future<MinimalCommandItem?>`: Present the palette in a card over the whole app, a third of the way down, on a dimmed page.
+`MinimalCommand.show(context, …)` gives `Future<MinimalCommandItem?>`: Opens the palette over the app.
 
 - `BuildContext context`
 - `required List<MinimalCommandItem> actions`: Searchable action names and callbacks.
@@ -34,13 +34,13 @@ A command palette finds a command by its name and runs it.
 
 `MinimalCommandItem(label, …)`
 
-- `String label`: What the command says, and what a query matches first.
-- `Widget? icon`: A glyph before the label.
-- `String? group`: The heading the action is listed under; actions keep the order their groups first appear in.
-- `String? detail`: A quiet second word after the label (`HAB-4`, `Morning`).
-- `String? shortcut`: The action's shortcut as a chord of space-separated keys (`'⌘ K'`, `'G T'`), printed as caps by `MinimalKbd.chord` — the same shape a `MinimalMenuItem` and a `MinimalSearchField` take.
-- `List<String> keywords = const <String>[]`: More words a search matches the action by.
-- `VoidCallback? onSelected`: What choosing the action does; null lists it disabled.
+- `String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `String? group`: The heading it is listed under.
+- `String? detail`: A second text after the label, such as an id.
+- `String? shortcut`: The keys of its shortcut with spaces between them, such as `'⌘ K'`.
+- `List<String> keywords = const <String>[]`: More words the search finds it by.
+- `VoidCallback? onSelected`: Called when it is chosen; null disables it.
 
 Used with it: [`MinimalButton`](button.md).
 

@@ -17,10 +17,10 @@ A split button joins an action with a menu of its variants.
 - `required VoidCallback? onPressed`: The main action; null turns the main part off (the menu stays).
 - `required List<RawSplitAction> actions`: The menu's actions.
 - `String? menuLabel`: The menu part's name to a screen reader.
-- `String? semanticLabel`: The main action's name to a screen reader; null: `label`'s text.
-- `SketchStyle? menuStyle`: Overrides for the menu it opens, over `SketchThemeData.menuStyle`, as `SketchMenu.style` reads them.
+- `String? semanticLabel`: The name of the first button for a screen reader; null uses the text of `label`.
+- `SketchStyle? menuStyle`: The style of the menu, as `SketchMenu.style`; it overrides `SketchThemeData.menuStyle`.
 
-`SketchSplitButton.primary(…)`: The screen's main action, filled with the colour.
+`SketchSplitButton.primary(…)`: A button filled with the accent colour and a menu, for the main action of a screen.
 
 ## Choose how to save
 

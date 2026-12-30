@@ -1,5 +1,4 @@
-/// A short list of actions raised from the bottom of the screen, in Ledger's
-/// hand.
+/// A short list of actions in a sheet.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,11 +15,10 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// One action of a [LedgerActionSheet]: its [label], the [value] it answers
-/// with, an icon, and whether it cannot be taken back.
+/// An action of a [LedgerActionSheet].
 @immutable
 class LedgerSheetAction<T> {
-  /// An action labelled [label] answering [value].
+  /// An action called [label] with the result [value].
   const LedgerSheetAction(
     this.label, {
     required this.value,
@@ -28,32 +26,28 @@ class LedgerSheetAction<T> {
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// Its label.
   final String label;
 
-  /// What choosing it answers.
+  /// The result when it is chosen.
   final T value;
 
-  /// A glyph before its text.
+  /// Its icon.
   final Widget? icon;
 
-  /// Whether it cannot be taken back: set in the vermilion.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 }
 
-/// The actions of an action sheet (what to do with a receipt: Replace the
-/// photo, Download, Delete), drawn in place: [message] in the secondary text colour
-/// over them, then each action a line 52 tall under a hairline, its glyph and
-/// its text in the medium, the vermilion for one that cannot be taken
-/// back, the darker paper under a pointer or a press. [onSelected] gets the
-/// action's value. [LedgerActionSheet.show] raises them on a sheet with Cancel at
-/// its foot.
+/// A short list of actions, drawn in place.
+///
+/// [LedgerActionSheet.show] shows one over the page, with a Cancel button.
 ///
 /// ```dart
 /// LedgerActionSheet<String>(actions: const [LedgerSheetAction('Download', value: 'download')], onSelected: (v) {})
 /// ```
 class LedgerActionSheet<T> extends StatelessWidget {
-  /// The [actions], each answering [onSelected].
+  /// A list of [actions].
   const LedgerActionSheet({
     required this.actions,
     required this.onSelected,
@@ -62,20 +56,18 @@ class LedgerActionSheet<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The actions, in order; the one that cannot be taken back last.
+  /// The actions. Put one that deletes something last.
   final List<LedgerSheetAction<T>> actions;
 
-  /// Called with the action chosen.
+  /// Called with the value of the action that is pressed.
   final ValueChanged<T> onSelected;
 
-  /// The text over the actions.
+  /// The text above the actions.
   final Widget? message;
 
-  /// Its look, over `components.menu`.
+  /// Its style, over [LedgerComponentThemes.menu].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `backgroundColor`, `overlayColor`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -173,9 +165,8 @@ class LedgerActionSheet<T> extends StatelessWidget {
 
   static const double _line = 52;
 
-  /// Raises [actions] on a sheet titled [title] (on a phone off the bottom edge,
-  /// at desktop width as a dialog) with Cancel at its foot. Completes with the
-  /// value of the action chosen; null when it is cancelled or dismissed.
+  /// Shows [actions] in a sheet with [title]. The result is the value of the chosen one, or null when the sheet is
+  /// dismissed.
   ///
   /// ```dart
   /// final act = await LedgerActionSheet.show<String>(context, title: 'Receipt', actions: const [LedgerSheetAction('Delete', value: 'delete', isDestructiveAction: true)]);

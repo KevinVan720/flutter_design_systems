@@ -1,7 +1,4 @@
-/// What a Ledger field shows while you edit in it, in place of Material's
-/// and Cupertino's: the menu over a selection (its words on the menu's paper, a pointer's
-/// row underlined), the selection handles (a dot of the accent ink on a
-/// hairline stem) and the lens.
+/// What a text field shows while text is selected: the menu, the handles and the magnifier.
 library;
 
 import 'dart:math' as math;
@@ -17,34 +14,28 @@ import 'parts/option_paper.dart';
 import 'theme.dart';
 import 'parts/end_glyph.dart';
 
-/// The menu over a selection in a Ledger field: Cut, Copy, Paste, Select
-/// All and what else the platform offers, as a Ledger menu's words on its paper: a pointer's row underlined,
-/// the keyboard's double ruled. On a phone it
-/// stands as one row over the selection (under it where there is no room
-/// above); on a desktop it is a column at the pointer. ui_core's
-/// [RawTextSelectionMenu] places it and words its entries in the platform's
-/// words.
+/// The menu for selected text, with Cut, Copy, Paste and what else the platform offers.
+///
+/// A Ledger field has it already; use it for a field of your own.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: LedgerTextContextMenu.editable)
 /// ```
 class LedgerTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const LedgerTextContextMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is: the menu stands above it, or below where there
-  /// is no room above.
+  /// Where the selected text is; the menu is above it, or below it if there is no room.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The commands of the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection: a field's
-  /// `contextMenuBuilder`.
+  /// The menu for a field's `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -105,7 +96,7 @@ class LedgerTextContextMenu extends StatelessWidget {
             ),
           );
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: t.surface,
         borderRadius: ledgerStep(t, RawCorner.medium),
         boxShadow: t.menuShadow,
@@ -159,18 +150,15 @@ class LedgerTextContextMenu extends StatelessWidget {
   }
 }
 
-/// A Ledger field's selection handles: a round dot of the accent ink on a hairline stem, as a pen
-/// marks a figure in a ledger. On Android
-/// it hangs under each end of the selection (and under the caret); on iOS
-/// its stem runs the line's height with the dot at its outer end, as iOS
-/// draws its own, and a tap on it does nothing. A desktop has none: a
-/// pointer selects.
+/// The handles at the ends of selected text, on Android and iOS.
+///
+/// A Ledger field has them already; use them for a field of your own.
 ///
 /// ```dart
 /// RawTextField(selectionControls: LedgerTextSelectionControls.of(defaultTargetPlatform))
 /// ```
 abstract final class LedgerTextSelectionControls {
-  /// The handles for [platform].
+  /// The handles for [platform]; a desktop has none.
   static TextSelectionControls of(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.android || TargetPlatform.fuchsia => _hanging,
@@ -308,16 +296,15 @@ class _UntappedHandles extends RawTextSelectionControls {
   }
 }
 
-/// A Ledger field's lens on Android and iOS: the page under the finger on a card of the menu's paper, a strong
-/// hairline round it and the menu's shadow outside it, placed and
-/// moved as the platform's own (ui_core's [RawTextMagnifier]). None on a
-/// desktop.
+/// The magnifier over the text while a finger moves in it, on Android and iOS.
+///
+/// A Ledger field has it already; use it for a field of your own.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: LedgerTextMagnifier.configuration)
 /// ```
 abstract final class LedgerTextMagnifier {
-  /// The lens for a field's `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`; a desktop has none.
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {

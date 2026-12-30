@@ -1,6 +1,4 @@
-/// The command palette, as a fuzzy finder draws one: `>` and what is typed,
-/// a count of what matches, then the commands that match, the letters that
-/// matched lit and the highlighted one under the cursor.
+/// A list of commands to search and run.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -26,10 +24,7 @@ import 'editing.dart';
 import 'pane.dart';
 import 'route_theme.dart';
 
-/// Where [query] matched [text], as [rawMatchScore] ranks it: the
-/// prefix, the word or the run of letters it found, or each letter in
-/// order. Ranges are start inclusive, end exclusive; empty when nothing
-/// matched.
+/// The characters of [text] that match [query], as ranges from a start to an end that isn't included; empty if none do.
 ///
 /// ```dart
 /// termMatchRanges('deploy to staging', 'dts'); // [(0, 1), (7, 8), (10, 11)]
@@ -54,11 +49,9 @@ List<(int, int)> termMatchRanges(String text, String query) {
   return i == q.length ? ranges : const [];
 }
 
-/// A command palette standing on a page: `>` and a field, then [commands]
-/// ranked as the query is typed, grouped under their [RawCommand.group],
-/// each with its matched letters lit and its [RawCommand.shortcut] at
-/// the end. Up and Down move the highlight (the pointer moves it too),
-/// Return runs it. Open one over the screen with [showTermCommandPalette].
+/// A field with a list of commands, which gets shorter while one types.
+///
+/// [showTermCommandPalette] opens one over the page.
 ///
 /// ```dart
 /// TermCommandPalette(
@@ -68,11 +61,8 @@ List<(int, int)> termMatchRanges(String text, String query) {
 ///   ],
 /// )
 /// ```
-///
-/// The behaviour (ranking, keys, focus, what a screen reader hears) is
-/// ui_core's `RawCommandPalette`.
 class TermCommandPalette extends StatefulWidget {
-  /// A palette of [commands].
+  /// A list of [commands].
   const TermCommandPalette({
     super.key,
     required this.commands,
@@ -88,54 +78,39 @@ class TermCommandPalette extends StatefulWidget {
     this.style,
   }) : assert(maxLines > 0);
 
-  /// Overrides for the rows, over the theme's [TermComponentThemes.menu]:
-  /// `fill` (the cursor on the highlighted row) and `foreground` (the text). The
-  /// frame is a [TermPane]'s, styled by [TermComponentThemes.pane].
+  /// Its style, over [TermComponentThemes.menu]. It is that of the rows; the frame takes [TermComponentThemes.pane].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
-  /// The commands, in the order they list with no query.
+  /// The commands, in the order they have before anything is typed.
   final List<RawCommand> commands;
 
-  /// Takes a chosen command; null runs its own [RawCommand.onPressed].
+  /// Called with the command that is chosen; null calls its own [RawCommand.onPressed].
   final ValueChanged<RawCommand>? onSelected;
 
-  /// The dim text while nothing is typed.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.commandHint]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// Shown while nothing is typed; null takes [TermLocalizations.commandHint].
   final String? hintText;
 
-  /// What it says when nothing matches.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.noCommandLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// Shown when nothing is found; null takes [TermLocalizations.noCommandLabel].
   final String? emptyText;
 
-  /// Cut into the frame's top line.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.commandsLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// The title in the frame; null takes [TermLocalizations.commandsLabel].
   final String? title;
 
-  /// The most lines of results before they scroll.
+  /// The most lines it shows before the list scrolls.
   final int maxLines;
 
-  /// The query's text: the caller's to dispose; null: the palette's own.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// The field's focus: the caller's to dispose; null: the palette's own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the field takes focus once built: true over a screen, false
-  /// standing on a page.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether it stands over the screen: filled and shaded, as
-  /// [showTermCommandPalette] shows it.
+  /// Whether it has the background and the shadow of something over the page.
   final bool raised;
 
   @override
@@ -538,11 +513,9 @@ class _Item extends StatelessWidget {
   }
 }
 
-/// Opens a [TermCommandPalette] of [commands] over the screen, the screen
-/// behind dimmed, at most [cols] cells wide, a quarter of the way down. It
-/// comes up in place in a very short fade; a chosen command runs once the
-/// palette has closed and focus is back where it was. Escape or a tap
-/// outside closes it. Pair it with `RawCommandShortcut` for `^K`.
+/// Opens a [TermCommandPalette] over the page. The command that is chosen runs after it has closed.
+///
+/// It is at most [cols] cells wide. To open it with a shortcut, use a `RawCommandShortcut`.
 ///
 /// ```dart
 /// RawCommandShortcut(

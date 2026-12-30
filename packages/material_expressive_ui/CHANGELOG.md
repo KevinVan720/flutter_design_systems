@@ -2,13 +2,23 @@
 
 ### Added
 
-- `RawStatGroup` round `ExpressiveStat`s that stand beside each other draws their figures in one size. Each shrank to
-  its own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `ExpressiveStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
+  own tile, so the longer number was the smaller one.
+- The skill `material-expressive-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that
+  looks like the package's.
 
 ### Fixed
 
 - The README says where an app's own fallback fonts go: into the typefaces given to `ExpressiveTextTheme`. It named a
   property that does not exist.
+- The content of an `ExpressiveScaffold` may get short while the page still runs from a fling, under a large bar that
+  stays. In a debug build that was the error "Build scheduled during frame."
+- An `ExpressiveMultiSelect` is as high as an `ExpressiveTextField` with one line of chips: 56, or 48 with compact
+  density. It was 8 px higher.
+- At 200 % text size an `ExpressiveInputGroup` and an `ExpressiveMultiSelect` grow as an `ExpressiveTextField` does, to
+  80. They stayed 56.
+- The gap round a picked point or cell in an area chart, a scatter chart and a heatmap shows the card or the colour
+  the chart stands on, where it had the page's colour.
 
 ## 5.6.3
 

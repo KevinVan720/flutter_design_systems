@@ -19,7 +19,7 @@ A tag is a word or two that says what state or kind an item is.
 - `String? deleteLabel`: What a screen reader calls the cross.
 - `bool enabled = true`: Whether it can be used: at half its strength when not, and its cross takes no press.
 - `Color? color`: The colour of its tint; the page's accent (`GlassScope.accentOf`) when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

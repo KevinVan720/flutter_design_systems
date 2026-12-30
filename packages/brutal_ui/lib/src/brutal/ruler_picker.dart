@@ -1,5 +1,4 @@
-/// Brutal's ruler picker: [BrutalRulerPicker], a value set by sliding a scale
-/// under a fixed mark, its figure written over it.
+/// [BrutalRulerPicker], a value set on a ruler.
 library;
 
 import 'dart:math' as math;
@@ -16,22 +15,14 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 
-/// A value set by sliding a scale under a fixed mark, such as a weight or a
-/// height: a ruled field holds the scale, its ticks and numbers in the text
-/// colour, under a block in the signal colour that marks the value, and the
-/// value is written over it in the headline's figures. Neo-brutalism has no
-/// ruler of its own; this one is its field, its ink and its signal.
+/// A value that the user sets by moving a ruler below a fixed mark, such as a
+/// weight. The value is shown above it.
 ///
-/// A drag slides the scale and a fling carries it on, settling on a step.
-/// The arrow keys move it a [step] (mirrored right to left), Page Up and
-/// Page Down by [majorEvery] steps, Home and End to the ends; a screen
-/// reader hears a slider with [semanticLabel] and the value in [format]'s
-/// words. The keyboard's focus rings the field as it rings a text field;
-/// inside a field in error its rule, the block and the value take the
-/// danger colour.
+/// A fling goes on and stops at a step. The arrow keys change the value by
+/// [step], Page Up and Page Down by [majorEvery] steps, and Home and End go to
+/// the ends. A screen reader reads the value as [format] writes it.
 ///
-/// It fills the width it is given and is as tall as its value, the scale
-/// and the scale's numbers at the reader's text size.
+/// The ruler fills its width and grows with the user's text size.
 ///
 /// ```dart
 /// BrutalRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', format: (v, l) => '${l.formatDecimal(v)} kg', onChanged: (v) => setState(() => kg = v))
@@ -39,7 +30,7 @@ export 'package:ui_core/ui_core.dart' show RawRulerDetails, RawRulerTickDetails;
 ///
 /// {@category Inputs}
 class BrutalRulerPicker extends StatelessWidget {
-  /// A ruler picker at [value].
+  /// A ruler that shows [value].
   const BrutalRulerPicker({
     super.key,
     required this.value,
@@ -56,41 +47,41 @@ class BrutalRulerPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value, between [min] and [max].
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each new value; null turns the ruler off.
+  /// Called with each new value; null disables the ruler.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The least value.
   final double min;
 
-  /// The scale's highest value.
+  /// The greatest value.
   final double max;
 
-  /// The scale's step: a tick each, and what a drag settles on.
+  /// The value of a tick, and the step of dragging and the arrow keys.
   final double step;
 
-  /// How many steps between two numbered ticks.
+  /// How many steps there are from one number to the next.
   final int majorEvery;
 
-  /// The value in words, written over the scale, under its numbered ticks
-  /// and read to a screen reader; null writes the figure alone.
+  /// Writes the value above the ruler, the numbers on it, and the value for a
+  /// screen reader; null writes the number alone.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called when the user starts to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the user has finished changing the value.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The ruler's focus node; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

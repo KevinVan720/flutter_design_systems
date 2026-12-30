@@ -21,10 +21,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `CarbonSwipeAction(…)`
 
-- `required String label`: Its text.
-- `required VoidCallback onPressed`: What it does.
-- `Widget? icon`: Its glyph, over the text.
-- `bool isDestructiveAction = false`: Whether it destroys something: on the danger text colour.
+- `required String label`: The label.
+- `required VoidCallback onPressed`: Called when pressed.
+- `Widget? icon`: An icon above the label.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 
 Used with it: [`CarbonButton`](button.md), [`CarbonListTile`](list-row.md).
 

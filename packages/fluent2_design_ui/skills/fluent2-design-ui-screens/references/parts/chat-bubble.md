@@ -16,7 +16,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - `required RawChatSide side`: Whose message: incoming at the start, outgoing (yours) at the end; mirrored right to left.
 - `required String text`: The words.
-- `Widget? child`: What the message holds, in `text`'s place (a photo); `text` still names it for a screen reader.
+- `Widget? child`: Shown instead of `text`, such as a photo; `text` still names it for a screen reader.
 - `RawChatRunPosition position = RawChatRunPosition.single`: Where it stands in a run from one sender, from RawChatMessage.runPositionsOf: a run's messages sit close together.
 - `String? sender`: Who sent an incoming message, over the first of a run.
 - `DateTime? time`: When it was sent, under the last of a run, in the reader's clock.
@@ -29,9 +29,9 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 `Fluent2ContextMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The rows, in order; `RawMenuEntry.divider` rules between groups.
-- `required Widget child`: What the menu is for.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `required List<RawMenuEntry> entries`: The entries, in order; `RawMenuEntry.divider` is a line between them.
+- `required Widget child`: The widget that the menu is for.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`Fluent2Button`](button.md), [`Fluent2IconButton`](icon-button.md).
 

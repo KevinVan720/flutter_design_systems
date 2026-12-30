@@ -14,13 +14,12 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 import 'entries.dart' show StreamlineFieldButton;
+import 'in_field.dart';
 import 'menus.dart' show ListKey;
 
-/// The space between fields set one under another in a form.
-///
-/// A field's label sits close over its own window, and this keeps the field
-/// above twice as far from it, by the painted letters: each label reads with
-/// the field it names.
+/// The space between the fields of a form. It is about twice the space between
+/// a label and its own field, so that each label clearly belongs to the field
+/// below it.
 ///
 /// ```dart
 /// Column(
@@ -36,25 +35,25 @@ import 'menus.dart' show ListKey;
 /// {@category Inputs}
 const double streamlineFieldSpacing = 14;
 
-/// The room after a key at a window's end, the same in every field: an
-/// [error]'s jewel stands clear of it.
+/// The space after a button at the end of a field, with space for the mark of
+/// an [error].
 double windowKeyEnd({required bool error}) =>
     error ? Metal.windowJewelRoom + 6 : 8;
 
-/// [windowKeyEnd] after a [StreamlineFieldButton], whose key stands 3 within
-/// the edge of what a finger reaches.
+/// [windowKeyEnd] after a [StreamlineFieldButton], which is drawn 3 smaller on
+/// each side than its tap target.
 double fieldKeyEnd({required bool error}) => windowKeyEnd(error: error) - 3;
 
-/// Says to the line typed in whether the list under it is [open]: a screen
-/// reader hears it there, as it hears a select's on its button.
+/// Tells the text of a field whether the list below it is [open], for a screen
+/// reader.
 class FieldList extends InheritedWidget {
-  /// Round a combobox's line.
+  /// Stands round the text of a combobox.
   const FieldList({super.key, required this.open, required super.child});
 
   /// Whether the list shows.
   final bool open;
 
-  /// [line], saying whether its list shows when it has one.
+  /// [line] with whether its list shows, when it has one.
   static Widget say(BuildContext context, Widget line) {
     final list = context.dependOnInheritedWidgetOfExactType<FieldList>();
     return list == null ? line : Semantics(expanded: list.open, child: line);
@@ -64,15 +63,12 @@ class FieldList extends InheritedWidget {
   bool updateShouldNotify(FieldList old) => old.open != open;
 }
 
-/// A field's frame: its label engraved above, the window, and its help or
-/// error below.
+/// A field with its label above it and its help or error text below.
 ///
-/// The frame is ui_core's [RawInputDecorator]: the control in the window is
-/// named by [label] and carries [errorText] or [helperText] as its hint
-/// (invalid while in error), as a screen reader and the web read it; the
-/// frame draws the words.
+/// It uses ui_core's [RawInputDecorator]: a screen reader reads [label] as the
+/// name of the control in it, and [errorText] or [helperText] as its hint.
 class FieldFrame extends StatelessWidget {
-  /// A frame of [window] under [label], over [errorText] or [helperText].
+  /// Puts [window] under [label] and over [errorText] or [helperText].
   const FieldFrame({
     super.key,
     required this.label,
@@ -86,39 +82,37 @@ class FieldFrame extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The words above the window, engraved in capitals where the language
-  /// has them.
+  /// The label above it, in capitals.
   final String? label;
 
-  /// The window round the field's own content.
+  /// The box of the field with its content.
   final Widget window;
 
   /// The message below, when there is no [errorText].
   final String? helperText;
 
-  /// The error below, in the error ink with its mark; the window lights its
-  /// red jewel.
+  /// The error text below, shown instead of [helperText]. The field shows an
+  /// error too.
   final String? errorText;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus: a tap on the label requests it.
+  /// The control's focus node. A press on the label gives it the focus.
   final FocusNode? focusNode;
 
-  /// The pointer over the label, the control's own: a text cursor over a
-  /// text field's.
+  /// The mouse cursor over the label.
   final MouseCursor labelCursor;
 
-  /// Whether [window] is a group of controls with names of their own (a
-  /// fieldset): its legend names the group, and the group keeps its width.
+  /// Whether [window] holds several controls with names of their own. [label]
+  /// is then the name of the group.
   final bool group;
 
-  /// What a screen reader calls the control; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// The label, engraved: ui_core's own (a screen reader skips it, a tap on
-  /// it focuses the control), or the same in capitals.
+  /// The label. A screen reader skips it, since the control has the same name,
+  /// and a press on it gives the control the focus.
   Widget? _label(BuildContext context, Widget? given) {
     final words = label;
     if (given == null || words == null) return null;
@@ -207,13 +201,13 @@ class FieldFrame extends StatelessWidget {
   }
 }
 
-/// A control that is not a text field under a label, set as a text field's
-/// is: [label] engraved above it, and [errorText] or [helperText] below. For
-/// a segmented control, a group of chips, a picker or a control of your own.
+/// Puts a [label] above a control that isn't a text field, and an [errorText]
+/// or [helperText] below it, as a text field has them: for a segmented control,
+/// chips, a picker or a control of your own.
 ///
-/// A screen reader hears [label] as the control's name. When the [child] is
-/// a [group] of controls with names of their own, such as chips, [label]
-/// names the group instead and each keeps its own name.
+/// A screen reader reads [label] as the control's name. When [child] is a
+/// [group] of controls with names of their own, [label] is the name of the
+/// group.
 ///
 /// ```dart
 /// StreamlineField(
@@ -229,7 +223,7 @@ class FieldFrame extends StatelessWidget {
 /// )
 /// ```
 ///
-/// {@category Text and value input}
+/// {@category Inputs}
 class StreamlineField extends StatelessWidget {
   /// [child] under [label].
   const StreamlineField({
@@ -242,8 +236,7 @@ class StreamlineField extends StatelessWidget {
     this.group = false,
   });
 
-  /// The words above the control, engraved in capitals where the language
-  /// has them.
+  /// The label above the control, in capitals.
   final String label;
 
   /// The control.
@@ -252,13 +245,14 @@ class StreamlineField extends StatelessWidget {
   /// A message below, when there is no [errorText].
   final String? helperText;
 
-  /// An error below, in the error ink with its mark.
+  /// The error text below, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether the control takes input: the label and message dim with it.
+  /// Whether the control can be used. When false, the label and the text below
+  /// are fainter.
   final bool enabled;
 
-  /// Whether [child] is a group of controls with names of their own.
+  /// Whether [child] holds several controls with names of their own.
   final bool group;
 
   @override
@@ -273,11 +267,8 @@ class StreamlineField extends StatelessWidget {
   );
 }
 
-/// A Streamline text field: a window of glass over a printed dial, set in a
-/// chrome bezel on the page or in a seat on a card. Focus lights the dial
-/// from below with the warm lamp; an error lights a red jewel at the
-/// window's end and prints the message in the error ink. Its label is
-/// engraved above it.
+/// A field for text, with its [label] above it. A light from below shows the
+/// focus. An error lights a red mark at its end and shows [errorText].
 ///
 /// ```dart
 /// StreamlineTextField(
@@ -289,7 +280,7 @@ class StreamlineField extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineTextField extends StatelessWidget {
-  /// A field editing [controller]'s text.
+  /// A field that edits the text of [controller].
   const StreamlineTextField({
     super.key,
     this.controller,
@@ -321,93 +312,93 @@ class StreamlineTextField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The words above the window.
+  /// The label above it.
   final String? label;
 
   /// Printed on the dial while the field is empty.
   final String? hintText;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether its text is hidden, for passwords.
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard to show.
+  /// The keyboard to show; null suits the number of lines.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The action button of the keyboard.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// How the keyboard sets capitals.
   final TextCapitalization textCapitalization;
 
-  /// Called as the text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the action key is pressed, before [onSubmitted]; given, the
-  /// field keeps the focus.
+  /// Called when the action button of the keyboard is pressed, before
+  /// [onSubmitted]. When given, the field keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// Called when the action key is pressed.
+  /// Called when the action button of the keyboard is pressed, or Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// The most lines it shows; null grows without end.
+  /// The most lines it shows; null sets no limit.
   final int? maxLines;
 
-  /// The fewest lines it shows.
+  /// The least lines it shows.
   final int? minLines;
 
   /// The most characters it takes.
   final int? maxLength;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small key beside it takes it.
-  /// Null: none.
+  /// How the text could go on: the whole text, with what is typed at its
+  /// beginning. While the cursor is at the end, the rest stands after it,
+  /// fainter. Tab takes it all, Alt (Ctrl on Windows) with the arrow key one
+  /// word, and Escape hides it. On a phone a small button beside it takes it.
+  /// Null suggests nothing.
   final String? suggestion;
 
-  /// Formatters run on every change.
+  /// Formatters that change or limit what is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// What an autofill service may put in it.
+  /// What the platform may fill in, as an address.
   final Iterable<String> autofillHints;
 
-  /// A widget before the text, such as an icon.
+  /// A widget before the text, as an icon.
   final Widget? leading;
 
-  /// A widget after the text, such as an icon button.
+  /// A widget after the text, as a [StreamlineFieldButton].
   final Widget? trailing;
 
-  /// What a screen reader calls it; [label] when null, [hintText] when that is
-  /// null too.
+  /// The name for a screen reader. Null uses [label] or, without one,
+  /// [hintText].
   final String? semanticLabel;
 
-  /// The menu shown for a selection.
+  /// Builds the menu for selected text.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  /// Its style over [StreamlineThemeData.textFieldStyle]: `backgroundColor`
-  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light
+  /// Its style, over [StreamlineThemeData.textFieldStyle]. Uses
+  /// `backgroundColor` for the field, `foregroundColor`, `textStyle`,
+  /// `borderRadius`, `minimumSize` for the height, and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -470,14 +461,17 @@ class StreamlineTextField extends StatelessWidget {
           final seated = streamlineSeated(context, StreamlineTextField);
           final rtl = Directionality.of(context) == TextDirection.rtl;
           final error = field.states.contains(WidgetState.error);
-          // As high as a field of one line.
-          final height = heightOf(context, look, fieldHeight);
           final shown = field.style ?? style;
           // A line is laid out on whole pixels.
           final line =
               (MediaQuery.textScalerOf(context).scale(shown.fontSize ?? 16) *
                       (shown.height ?? 1.35))
                   .roundToDouble();
+          // As high as a field of one line.
+          final height = math.max(
+            heightOf(context, look, fieldHeight),
+            line + 2 * airOf(theme),
+          );
           // Over several lines, what stands at the start and the error jewel are on
           // the first, and the key at the end is on the last: each has the middle of
           // a field of one line.
@@ -569,11 +563,14 @@ class StreamlineTextField extends StatelessWidget {
                     if (trailing case final trailing?) ...[
                       const Gap(8),
                       beside(
-                        AppContent.orWords(
-                          trailing,
-                          key:
-                              trailing is StreamlineFieldButton ||
-                              trailing is ListKey,
+                        StreamlineInField(
+                          most: height - 16,
+                          child: AppContent.orWords(
+                            trailing,
+                            key:
+                                trailing is StreamlineFieldButton ||
+                                trailing is ListKey,
+                          ),
                         ),
                       ),
                     ],

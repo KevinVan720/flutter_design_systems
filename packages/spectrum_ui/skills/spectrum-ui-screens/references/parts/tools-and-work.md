@@ -6,20 +6,20 @@ A tool: words, an icon or both in a square box.
 
 `SpectrumActionButton(…)`
 
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `required Widget child`: The words; null for one that holds an icon alone.
-- `VoidCallback? onLongPress`: Called on a long press; a small triangle in the corner says that there is more.
-- `Widget? icon`: An icon before them.
-- `bool? quiet`: Whether it shows its box only while it is used; its group's when null, and false outside one.
-- `SpectrumSize? size`: How large it is; its group's when null, and medium outside one.
-- `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground; its group's when null.
-- `bool pending = false`: Whether its work goes on.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? semanticLabel`: What a screen reader says in place of the words.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget child`: The label; null for a button with only an icon.
+- `VoidCallback? onLongPress`: Called on a long press.
+- `Widget? icon`: An icon before the label.
+- `bool? quiet`: Whether it has a background only on hover; when null, as in its group, or false without one.
+- `SpectrumSize? size`: The size; when null, that of its group, or medium without one.
+- `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background; when null, as in its group.
+- `bool pending = false`: Whether its action is running.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`SpectrumActionButton.icon(…)`: A tool that holds one icon. Without `child`.
+`SpectrumActionButton.icon(…)`: A button with only an icon. Without `child`.
 
 ## `SpectrumToggleButton`
 
@@ -28,19 +28,19 @@ A tool that is on or off.
 `SpectrumToggleButton(…)`
 
 - `required bool isSelected`: Whether it is on.
-- `required ValueChanged<bool>? onChanged`: Called with what it becomes; null turns it off for good.
-- `required Widget child`: The words; null for one that holds an icon alone.
-- `Widget? icon`: An icon before them.
-- `bool? quiet`: Whether it shows its box only while it is on or used; its group's when null.
-- `bool? emphasized`: Whether it is in the accent while it is on; its group's when null.
-- `SpectrumSize? size`: How large it is; its group's when null, and medium outside one.
-- `SpectrumStaticColor? staticColor`: Its colour on a picture or a coloured ground; its group's when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? semanticLabel`: What a screen reader says in place of the words.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `required ValueChanged<bool>? onChanged`: Called with the new value; null disables it.
+- `required Widget child`: The label; null for a button with only an icon.
+- `Widget? icon`: An icon before the label.
+- `bool? quiet`: Whether it has a background only on hover or while it is on; when null, as in its group.
+- `bool? emphasized`: Whether it has the accent colour while it is on, instead of black; when null, as in its group.
+- `SpectrumSize? size`: The size; when null, that of its group, or medium without one.
+- `SpectrumStaticColor? staticColor`: White or black, for a button on a picture or a coloured background; when null, as in its group.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; the label when null.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`SpectrumToggleButton.icon(…)`: One that holds an icon alone. Without `child`.
+`SpectrumToggleButton.icon(…)`: A button with only an icon. Without `child`.
 
 ## `SpectrumActionBar`
 
@@ -48,13 +48,13 @@ What can be done with the rows that are chosen, over the foot of a list or a tab
 
 `SpectrumActionBar(…)`
 
-- `required int count`: How many rows are chosen; the bar is gone at 0.
-- `required String Function(int) label`: Says how many there are.
-- `required VoidCallback onClear`: Lets the rows go.
-- `List<Widget> actions = const []`: Quiet buttons at its end; a `SpectrumActionButton` each.
-- `bool emphasized = false`: Whether it is dark on a light page, and light on a dark one: for a bar that should not be missed.
-- `String? clearLabel`: What a screen reader calls the cross; the localized "Close" when null.
-- `required Widget child`: The table or the list it lies over.
+- `required int count`: How many rows are selected; 0 hides the bar.
+- `required String Function(int) label`: Writes the text with the number.
+- `required VoidCallback onClear`: Called to select nothing.
+- `List<Widget> actions = const []`: The actions, each a `SpectrumActionButton`.
+- `bool emphasized = false`: Whether it is dark in light mode and light in dark mode, to stand out.
+- `String? clearLabel`: The name of the close button for a screen reader; "Close" in the app's language when null.
+- `required Widget child`: The table or the list.
 
 ## `SpectrumStatusLight`
 
@@ -62,10 +62,10 @@ A coloured dot before a word, for how something stands.
 
 `SpectrumStatusLight(…)`
 
-- `required Widget child`: The word.
-- `SpectrumTone tone = SpectrumTone.neutral`: What the dot says; a neutral one has grey words.
-- `SpectrumHue? hue`: A colour that says nothing but which kind it is, in place of `tone`.
-- `SpectrumSize size = SpectrumSize.m`: How large it is.
+- `required Widget child`: The text.
+- `SpectrumTone tone = SpectrumTone.neutral`: The status, which sets the colour of the dot.
+- `SpectrumHue? hue`: A colour for a category, instead of `tone`.
+- `SpectrumSize size = SpectrumSize.m`: The size.
 
 ## `SpectrumTagGroup`
 
@@ -74,12 +74,12 @@ Several tags that belong together.
 `SpectrumTagGroup(…)`
 
 - `required List<Widget> children`: The tags.
-- `String? labelText`: Their name.
-- `String? helperText`: A line of help under them.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `Widget? action`: What stands after the last tag: a quiet button that clears them all.
-- `String? emptyText`: Words in their place while there are none.
-- `SpectrumSize? size`: How large the words round them are; the form's size when null, and medium outside one.
+- `String? labelText`: The label.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `Widget? action`: Something after the last tag, such as a button that removes all.
+- `String? emptyText`: Shown while there are no tags.
+- `SpectrumSize? size`: The size of the label and the texts; when null, that of its form, or medium without one.
 
 ## `SpectrumSelectBoxes`
 
@@ -87,13 +87,13 @@ Large boxes with a picture, to choose one of a few things.
 
 `SpectrumSelectBoxes<T>(…)`
 
-- `required List<SpectrumSelectBox<T>> boxes`: The boxes, in order.
-- `required T? value`: The one chosen.
-- `required ValueChanged<T>? onChanged`: Called with the choice made; null turns them off.
-- `Axis direction = Axis.vertical`: The picture over the name, or before it with the description under the name.
-- `String? semanticLabel`: What a screen reader calls them.
+- `required List<SpectrumSelectBox<T>> boxes`: The options, in order.
+- `required T? value`: The selected value; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the new value; null disables all of them.
+- `Axis direction = Axis.vertical`: Whether the picture is above the label or before it.
+- `String? semanticLabel`: The name for a screen reader.
 
-`SpectrumSelectBoxes<T>.multiple(…)`: The boxes `boxes`, of which several can be chosen. Also takes `required Set<T> selected`, `required ValueChanged<Set<T>>? onSelectionChanged`. Without `value`, `onChanged`.
+`SpectrumSelectBoxes<T>.multiple(…)`: Boxes of which several can be selected. Also takes `required Set<T> selected`, `required ValueChanged<Set<T>>? onSelectionChanged`. Without `value`, `onChanged`.
 
 ## `SpectrumContextualHelp`
 
@@ -101,12 +101,12 @@ A small sign beside a name, with a few words about it.
 
 `SpectrumContextualHelp(…)`
 
-- `required Widget title`: The title.
-- `required Widget message`: The words under it.
-- `Widget? footer`: What stands under them: a `SpectrumLink` that leads on.
-- `bool isInfo = false`: Whether the sign is an i, for something to know, and not a question mark.
-- `SpectrumSize size = SpectrumSize.xs`: How large the sign's button is.
-- `String? semanticLabel`: What a screen reader calls the button; "Help" in your words.
+- `required Widget title`: The title of the explanation.
+- `required Widget message`: The explanation.
+- `Widget? footer`: Something below the explanation, such as a `SpectrumLink`.
+- `bool isInfo = false`: Whether the icon is an "i" instead of a question mark.
+- `SpectrumSize size = SpectrumSize.xs`: The size of the button.
+- `String? semanticLabel`: The name of the button for a screen reader; "Show more" in the app's language when null.
 
 ## Its pieces
 
@@ -114,11 +114,11 @@ A small sign beside a name, with a few words about it.
 
 `SpectrumSelectBox<T>(…)`
 
-- `required T value`: What it chooses.
-- `required String label`: Its name.
-- `String? description`: A line under the name; it shows where the boxes lie on their side.
-- `Widget? illustration`: A picture, a `SpectrumIllustration`; 48 wide.
-- `bool enabled = true`: Whether it can be chosen.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `String? description`: A second text, shown only when the boxes are horizontal.
+- `Widget? illustration`: A picture, usually a `SpectrumIllustration`.
+- `bool enabled = true`: Whether it can be selected.
 
 `SpectrumSize`: `xs`, `s`, `m`, `l`, `xl`
 

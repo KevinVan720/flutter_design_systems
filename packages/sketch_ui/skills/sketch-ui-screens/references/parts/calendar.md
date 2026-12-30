@@ -20,7 +20,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: every day between the bounds.
 - `bool autofocus = false`: Whether it takes focus when it first appears.
 
-`SketchCalendar.range(…)`: A calendar choosing a span: a first press its start, a second its end. Also takes `required ValueChanged<SketchDateRange>? onRangeChanged`, `SketchDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`SketchCalendar.range(…)`: A calendar to choose the first and the last day of a range in. Also takes `required ValueChanged<SketchDateRange>? onRangeChanged`, `SketchDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

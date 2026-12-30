@@ -2,8 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The text style a field's words start from before Gloss's own: the body size
-/// and spacing Flutter's text fields have, in Gloss's text face and colour.
+/// The text style of a field before Gloss's own: Flutter's size and spacing in
+/// Gloss's typeface and colour.
 TextStyle glossFieldBaseStyle(GlossThemeData theme) => TextStyle(
   inherit: false,
   fontSize: 16,

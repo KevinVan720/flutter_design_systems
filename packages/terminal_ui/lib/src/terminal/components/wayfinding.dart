@@ -1,6 +1,4 @@
-/// Where you are and how to move on: a path, pages, page dots, a run of
-/// steps, a menubar, a rail of numbered destinations, and the shell that
-/// picks the bar, the rail or the side pane by the screen's width.
+/// Paths, page numbers, steps, menu bars, rails and the frame of an app.
 library;
 
 import 'dart:math' as math;
@@ -26,14 +24,11 @@ import 'navigation.dart';
 import 'page_ground.dart';
 import 'pane.dart';
 
-/// One step of a [TermBreadcrumb]: its text, and where pressing it goes
-/// (null for the last, where you are).
+/// A step of a [TermBreadcrumb]: its label, and what is called when it is
+/// pressed, which is null for the last one.
 typedef TermCrumb = ({String label, VoidCallback? onPressed});
 
-/// Where you are, as a path: `~ / atlas-api / runs / #1482`, a cell either
-/// side of each `/`, each step back a link, the last one bold, where you
-/// are. It reads left to right in any
-/// app, as a path does.
+/// The path to a page, whose steps lead back.
 ///
 /// ```dart
 /// TermBreadcrumb(crumbs: [
@@ -43,16 +38,16 @@ typedef TermCrumb = ({String label, VoidCallback? onPressed});
 /// ])
 /// ```
 class TermBreadcrumb extends StatelessWidget {
-  /// A path through [crumbs].
+  /// A path of [crumbs].
   const TermBreadcrumb({super.key, required this.crumbs, this.style});
 
-  /// The steps, from the root.
+  /// The steps, the first page first.
   final List<TermCrumb> crumbs;
 
-  /// Overrides, over the theme's [TermComponentThemes.breadcrumb]:
-  /// `foreground` (the steps back) and `edge` (the `/` between them).
+  /// Its style, over [TermComponentThemes.breadcrumb]. `sideColor` is the
+  /// colour of the "/" between the steps.
   ///
-  /// Reads only `foreground`, `edge`, `textStyle`, `mouseCursor` and
+  /// Uses only `foregroundColor`, `sideColor`, `textStyle`, `mouseCursor` and
   /// `tapTargetSize`.
   final TermStyle? style;
 
@@ -169,16 +164,13 @@ class TermBreadcrumb extends StatelessWidget {
   }
 }
 
-/// Pages, as a pager prints them: `‹  1 … 4 [5] 6 … 21  ›`, the page you
-/// are on in inverse video, a gap for the pages between; where the line is
-/// short, `‹ 5/21 ›`. A screen reader hears each page's number and which is
-/// current.
+/// Page numbers under a long list.
 ///
 /// ```dart
 /// TermPagination(page: 5, pageCount: 21, onChanged: (p) => setState(() => page = p))
 /// ```
 class TermPagination extends StatelessWidget {
-  /// Pages 1 to [pageCount], on [page].
+  /// The numbers from 1 to [pageCount].
   const TermPagination({
     super.key,
     required this.page,
@@ -188,21 +180,19 @@ class TermPagination extends StatelessWidget {
   }) : assert(pageCount >= 1),
        assert(page >= 1 && page <= pageCount);
 
-  /// The page you are on, from 1.
+  /// The open page, from 1.
   final int page;
 
-  /// How many pages.
+  /// How many pages there are.
   final int pageCount;
 
-  /// Called with the page chosen; null disables it.
+  /// Called with the page that is chosen; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// Overrides, over the theme's [TermComponentThemes.pagination]: `fill`
-  /// (the current page) and `foreground` (the numbers).
+  /// Its style, over [TermComponentThemes.pagination]. `backgroundColor` is
+  /// that of the open page.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `sideColor`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   List<int?> _shown() {
@@ -360,14 +350,13 @@ class TermPagination extends StatelessWidget {
   }
 }
 
-/// Where you are in a short run of pages: `○ ○ ● ○ ○`, a cell each, the
-/// current one solid in the accent. With [onChanged] each dot is a target.
+/// Dots that show which of a few pages is open, such as in an introduction.
 ///
 /// ```dart
 /// TermPageDots(count: 5, index: 2)
 /// ```
 class TermPageDots extends StatelessWidget {
-  /// [count] dots, [index] current.
+  /// A dot for each of [count] pages.
   const TermPageDots({
     super.key,
     required this.count,
@@ -376,20 +365,22 @@ class TermPageDots extends StatelessWidget {
     this.style,
   });
 
-  /// How many pages.
+  /// How many pages there are.
   final int count;
 
-  /// The current page, from 0.
+  /// The open page, from 0.
   final int index;
 
-  /// Called with a dot pressed; null: the dots only show.
+  /// Called with the page whose dot is pressed; null makes the dots only a
+  /// mark.
   final ValueChanged<int>? onChanged;
 
-  /// Overrides, over the theme's [TermComponentThemes.pagination]: `fill`
-  /// (the current dot) and `foreground` (the others).
+  /// Its style, over [TermComponentThemes.pagination]. `backgroundColor` is
+  /// that of the open page's dot, `foregroundColor` that of the others.
   ///
-  /// Reads only `fill`, `foreground`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor` and `tapTargetSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle`, `mouseCursor` and
+  /// `tapTargetSize`.
   final TermStyle? style;
 
   @override
@@ -483,24 +474,23 @@ class TermPageDots extends StatelessWidget {
   }
 }
 
-/// How a step of [TermSteps] stands.
+/// How far a step of [TermSteps] is.
 enum TermStepState {
-  /// Not reached: `○`, dim.
+  /// It hasn't begun.
   upcoming,
 
-  /// Where you are: `●` in the accent.
+  /// It is the current one.
   current,
 
-  /// Done: `✓` in green.
+  /// It is done.
   done,
 
-  /// Failed: `✗` in red.
+  /// It failed.
   failed,
 }
 
-/// A run of steps, as a wizard or a pipeline shows them:
-/// `✓ source ── ✓ build ── ● test ── ○ deploy`, each with its mark so it
-/// reads without colour; on a narrow screen, one under another.
+/// The steps of a longer task, such as an order. Where there isn't room for a
+/// row, they are below each other.
 ///
 /// ```dart
 /// TermSteps(steps: const [
@@ -510,18 +500,17 @@ enum TermStepState {
 /// ])
 /// ```
 class TermSteps extends StatelessWidget {
-  /// The [steps], in order.
+  /// A row of [steps].
   const TermSteps({super.key, required this.steps, this.style});
 
-  /// Each step's text and state.
+  /// The label of each step and how far it is.
   final List<({String label, TermStepState state})> steps;
 
-  /// Overrides, over the theme's [TermComponentThemes.steps]: `fill` (the
-  /// current step's mark), `foreground` (the text) and `edge` (the rule
-  /// between steps).
+  /// Its style, over [TermComponentThemes.steps]. `backgroundColor` is that of
+  /// the current step's mark, `sideColor` that of the lines between the steps.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners`, `padding` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -708,17 +697,10 @@ Widget _menuPlate(
   ),
 );
 
-/// A menu over [child] that opens where it is asked for: at the pointer on
-/// a right click or a long press, at the focused widget on Shift+F10 or the
-/// Menu key, and from a screen reader's "Show menu". Its rows are a
-/// [TermMenuBar] menu's: [menuChildren] are commands, submenus (`›`),
-/// checks and rules, each command's key dim at the end.
+/// A menu that opens on [child] by a right click or a long press.
 ///
-/// The behaviour is ui_core's `RawContextMenu`: the arrows walk the
-/// rows and into submenus, a letter goes to the next row it starts, Return
-/// picks, Escape closes; one is open at a time, and on the web the
-/// browser's own menu stays shut over [child]. Terminal paints the rows and
-/// the raised pane.
+/// It also opens with Shift+F10. In a browser it takes the place of the
+/// browser's own menu.
 ///
 /// ```dart
 /// TermContextMenu(
@@ -730,7 +712,7 @@ Widget _menuPlate(
 /// )
 /// ```
 class TermContextMenu extends StatelessWidget {
-  /// A menu of [menuChildren] over [child].
+  /// A menu for [child].
   const TermContextMenu({
     super.key,
     required this.menuChildren,
@@ -741,32 +723,27 @@ class TermContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The menu's rows.
+  /// The entries.
   final List<RawMenuEntry> menuChildren;
 
-  /// The region it opens over.
+  /// What it opens on.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name of the menu for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader calls the region the menu opens over, for a
-  /// [child] of several parts each heard inside it; null: the words of the
-  /// parts in it. Not used with [mergeSemantics].
+  /// The name of [child] for a screen reader, if it has several texts; null
+  /// reads them. It isn't used with [mergeSemantics].
   final String? regionLabel;
 
-  /// Whether [child] and the menu's "Show menu" are heard as one node, the
-  /// child's words and actions with the menu's: for a child that is one
-  /// thing (a message, a file's tile). False by default.
+  /// Whether a screen reader reads [child] as one thing, with the menu as its
+  /// action. Set it for a message or a file.
   final bool mergeSemantics;
 
-  /// Overrides, over the theme's [TermComponentThemes.contextMenu] and then
-  /// [TermComponentThemes.menu]: the rows' `fill` (the highlighted row) and
-  /// `foreground`, and the raised pane's outline, line and shadows.
+  /// Its style, over [TermComponentThemes.contextMenu] and
+  /// [TermComponentThemes.menu].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `mouseCursor`.
+  /// `backgroundColor` is that of the highlighted row.
   final TermStyle? style;
 
   @override
@@ -814,10 +791,7 @@ class TermContextMenu extends StatelessWidget {
   }
 }
 
-/// A menubar, as a full-screen terminal program draws one: the menus'
-/// names along the top line, the open one in inverse video, each menu a
-/// raised pane revealed in place under its name; the arrows move along and
-/// into them, Escape closes.
+/// The menus of a desktop app in a row at the top, such as File and Edit.
 ///
 /// ```dart
 /// TermMenuBar(menus: [
@@ -827,20 +801,16 @@ class TermContextMenu extends StatelessWidget {
 /// ])
 /// ```
 class TermMenuBar extends StatelessWidget {
-  /// A menubar of [menus].
+  /// A bar with [menus].
   const TermMenuBar({super.key, required this.menus, this.style});
 
-  /// The menus, each with its items as children.
+  /// The menus, each with its entries as children.
   final List<RawMenuEntry> menus;
 
-  /// Overrides for the menus' names, over the theme's
-  /// [TermComponentThemes.menuBar]: `fill` (an open or lit name) and
-  /// `foreground` (the names). The menus' rows read
+  /// Its style, over [TermComponentThemes.menuBar]. The menus take
   /// [TermComponentThemes.menu].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `sideColor` and `alignment`. Also uses `tapTargetSize`.
   final TermStyle? style;
 
   @override
@@ -938,9 +908,9 @@ class TermMenuBar extends StatelessWidget {
   }
 }
 
-/// A rail of destinations down the screen's edge, for a tablet: each a
-/// glyph over its number, the current one in inverse video, a rule beside
-/// the rail.
+/// The app's pages in a narrow bar at the side, for a tablet.
+///
+/// A [TermScaffold] shows it by itself.
 ///
 /// ```dart
 /// TermNavigationRail(
@@ -950,7 +920,7 @@ class TermMenuBar extends StatelessWidget {
 /// )
 /// ```
 class TermNavigationRail extends StatelessWidget {
-  /// A rail over [destinations].
+  /// A bar with [destinations].
   const TermNavigationRail({
     super.key,
     required this.destinations,
@@ -959,22 +929,19 @@ class TermNavigationRail extends StatelessWidget {
     this.style,
   });
 
-  /// Where it goes.
+  /// The pages.
   final List<TermNavigationDestination> destinations;
 
-  /// The current one.
+  /// The open page.
   final int selectedIndex;
 
-  /// Called with the destination pressed.
+  /// Called with the page that is pressed.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Overrides, over the theme's [TermComponentThemes.sideBar]: `fill` (the
-  /// current item), `foreground` (the glyphs) and `edge` (the rule beside
-  /// the rail).
+  /// Its style, over [TermComponentThemes.sideBar]. `backgroundColor` is that
+  /// of the open page, `sideColor` that of the line beside the bar.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize` and `mouseCursor`.
+  /// Doesn't use `padding` and `alignment`. Also uses `iconSize`.
   final TermStyle? style;
 
   @override
@@ -1148,28 +1115,12 @@ class _RailColumn extends StatelessWidget {
   );
 }
 
-/// An app's shell that fits its screen: the [topBar] over the [body] and
-/// the [statusLine] under it; the destinations as a [TermNavigationBar] at
-/// a phone's foot, a [TermNavigationRail] beside a tablet's body, a
-/// [TermSideBar] pane at a desk. It goes by its own width (under 600, to
-/// 1100, past it), so a shell in a pane of a wider screen fits the pane.
+/// The frame of an app: a top bar, the content, a status line, and a navigation
+/// bar that fits the width.
 ///
-/// The behaviour is ui_core's `RawAdaptiveShell`: the destinations are
-/// one tab stop, on the current one, the arrows moving along them (Left
-/// and Right in the window list, Up and Down in the rail and the side
-/// pane), Enter or Space going there; F6 moves the keys between the
-/// destinations and the body; a screen reader hears each destination as a
-/// tab and its place ("Tab 2 of 4"), the side pane as the navigation menu.
-/// Toasts keep clear of the window list and the status line.
-///
-/// [TermScaffold.branches] gives each destination its own stack of screens:
-/// a screen pushed on a place keeps the rail or the side pane beside it, a
-/// phone's window list stepping away, and back pops it. [TermScaffold]
-/// frames the app's own [body] instead (an `IndexedStack`, or a router's
-/// branches). Mount the app in a [TermHost] above either.
-///
-/// While a phone's keyboard is up the page ends at its top. The bar stays
-/// where it is, under the keyboard.
+/// It has a [TermNavigationBar] below 600 wide, a [TermNavigationRail] up to
+/// 1100 and a [TermSideBar] above that. Its own width counts, not that of the
+/// window.
 ///
 /// ```dart
 /// TermScaffold(
@@ -1181,7 +1132,7 @@ class _RailColumn extends StatelessWidget {
 /// )
 /// ```
 class TermScaffold extends StatelessWidget {
-  /// A shell round [body].
+  /// A frame around [body].
   const TermScaffold({
     super.key,
     required Widget this.body,
@@ -1196,14 +1147,10 @@ class TermScaffold extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// A shell whose [destinations] each keep their own stack of screens,
-  /// starting on its [branches] screen: a screen pushed with
-  /// `Navigator.of(context).push` stands over its place, the rail or the
-  /// side pane still beside it while a phone's window list steps away
-  /// ([hideBarOnPush]), and back (Escape, the system's back) pops it.
-  /// Choosing the place again goes back to its first screen; another place
-  /// keeps its own. A screen pushed on the app's root navigator covers the
-  /// whole shell, as a full-screen form does.
+  /// A frame whose [destinations] each keep their own pages.
+  ///
+  /// A page pushed with `Navigator.of(context).push` opens beside the
+  /// navigation bar. To cover the whole app, push it on the root navigator.
   ///
   /// ```dart
   /// TermScaffold.branches(
@@ -1228,41 +1175,40 @@ class TermScaffold extends StatelessWidget {
     this.title,
   }) : body = null;
 
-  /// The screen's content; null with [branches].
+  /// The content; null with [branches].
   final Widget? body;
 
-  /// Each place's first screen; null with [body].
+  /// Builds the first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside (a
-  /// notification opening a run); null: the shell's own.
+  /// The keys of the destinations' navigators, to open a page from elsewhere,
+  /// such as from a notification; null creates them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place at its first screen: to the first place,
-  /// then out of the app.
+  /// Where "back" leads from the first page of a destination: to the first
+  /// destination, and then out of the app.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether a phone's window list (and the status line over it) steps away
-  /// while a screen is pushed over a place ([TermScaffold.branches]); the
-  /// rail and the side pane stay.
+  /// Whether the bar at the bottom of a phone is hidden while another page is
+  /// open, with [TermScaffold.branches].
   final bool hideBarOnPush;
 
-  /// Over the body.
+  /// What is above the content, usually a [TermTopBar].
   final Widget? topBar;
 
-  /// Under the body: a [TermStatusLine].
+  /// What is below the content, usually a [TermStatusLine].
   final Widget? statusLine;
 
-  /// Where the app goes; none: no navigation.
+  /// The app's pages; without any there is no navigation bar.
   final List<TermNavigationDestination> destinations;
 
-  /// The current destination.
+  /// The open page.
   final int selectedIndex;
 
-  /// Called with a destination chosen.
+  /// Called with the page that is chosen.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The side pane's title at a desk.
+  /// The title of the side bar on a wide window.
   final Widget? title;
 
   @override

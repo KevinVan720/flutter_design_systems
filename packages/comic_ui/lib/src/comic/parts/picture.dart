@@ -1,8 +1,8 @@
 // A picture from an ImageProvider, with a stand-in until it loads.
 import 'package:flutter/widgets.dart';
 
-/// [image] drawn to [fit], with [placeholder] in its place until its first frame, and for good if it fails to load.
-/// The picture is decoration: the part that shows it gives it its label.
+/// [image], with [placeholder] while it loads and when it can't be loaded. A
+/// screen reader skips it.
 Widget comicPicture(
   ImageProvider image, {
   required Widget placeholder,

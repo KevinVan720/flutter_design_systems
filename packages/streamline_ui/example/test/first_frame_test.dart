@@ -11,7 +11,10 @@ void main() {
     final calls = _Calls();
     await tester.pumpWidget(
       StreamlineApp(
-        home: InkPaint(size: const Size(180, 40), painter: _Recess(calls)),
+        home: StreamlinePaint(
+          size: const Size(180, 40),
+          painter: _Recess(calls),
+        ),
       ),
     );
     await tester.pump();

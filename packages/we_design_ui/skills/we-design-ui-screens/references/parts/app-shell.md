@@ -23,7 +23,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `bool showNavigation = true`: Whether the bar shows on a phone; it goes where a page is open over the place.
 - `RawNavigationModeForWidth modeForWidth = modeFor`: Which navigation a width gets.
 
-`WeScaffold.branches(…)`: The `destinations` round a navigator for each of them, which begins on its page of `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `WeBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`WeScaffold.branches(…)`: A frame in which each destination has a `Navigator` of its own. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `WeBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 Used with it: [`WeAvatar`](avatar.md), [`WeDestination`](page.md), [`WeIcon`](page.md).
 

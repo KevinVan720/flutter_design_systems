@@ -1,9 +1,8 @@
 # polariscope_ui
 
-Flutter controls moulded in clear plastic and seen between polarisers. Stress shows as interference colour: each
-piece holds the bands it was moulded with, and a touch bends them and grows new orders that relax as it lifts. Dark
-mode is the dark field, light mode the light field. Labels stay solid on annealed plastic under any load and read over
-every band.
+A design system for Flutter made of clear plastic with bands of rainbow colour in it, which bend and grow when it is
+pressed. The colours are those of plastic between two polarising filters, and labels stay plain on the clear middle. It
+suits an app to play with, such as music, a puzzle or an exhibition.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/desktop_light.webp" width="71.9%" alt="Polariscope on a 1024 × 768 desktop in light mode: a board of tasks, those in work on clear plastic with bands of pale rainbow colour.">
@@ -14,9 +13,26 @@ every band.
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/phone_dark.webp" width="26%" alt="Polariscope on a 402 × 874 phone in dark mode: the running timer on a plate that glows in bands of colour on black.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope) · [API
-reference](https://pub.dev/documentation/polariscope_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope) · [API reference](https://pub.dev/documentation/polariscope_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=polariscope&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/polariscope_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
@@ -24,11 +40,7 @@ reference](https://pub.dev/documentation/polariscope_ui/latest/)
 flutter pub add polariscope_ui
 ```
 
-The material's shader, its typefaces (Archivo, and Azeret Mono for code) and its icons come with the package.
-
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Polariscope:
-`dart run skills@ get --skill polariscope-ui-screens` puts it in your app. In an app with no folder of your agent yet,
-add `--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill polariscope-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -36,188 +48,42 @@ add `--agent claude`, `cursor`, `codex` or another the command lists.
 import 'package:polariscope_ui/polariscope_ui.dart';
 
 void main() => runApp(
-  PolariscopeApp(
-    title: 'Hello',
-    theme: PolariscopeThemeData.light(),
-    darkTheme: PolariscopeThemeData.dark(),
-    home: Builder(
-      builder: (context) => Center(
-        child: PolariscopeButton.primary(
-          onPressed: () => showPolariscopeToast(context, const Text('Saved')),
-          child: const Text('Save'),
-        ),
-      ),
+  const PolariscopeApp(
+    home: Column(
+      children: [
+        PolariscopeAppBar(title: Text('Books')),
+        PolariscopeListTile(title: Text('Middlemarch')),
+      ],
     ),
   ),
 );
 ```
 
-The pictures are Stint's Today screen in the example, `example/lib/stint/today.dart`.
+`PolariscopeApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `PolariscopeHost` in the `builder:`.
 
-## The material
+## Components
 
-Every part is one draw of one fragment program: the plastic's stress field, read through a Michel-Lévy table of
-interference colours. Each piece holds the stress it was moulded with: bands that run in from where the melt came in
-and crowd toward its edges, its middle left clear for the words. A mouse resting on the plastic loads it softly where
-it is; a press raises that same load, so the bands already there bend, crowd and part round it and new orders grow out
-of them; a drag carries it, and a release eases it back; a popup opens unloaded. A keyboard focus calms the bands under
-a tint plate into its colour; an error cuts a notch into the part's starting edge, where the stress gathers. A primary
-action and a selection are printed in ink on the plastic, inside a clear margin: the ink carries the bands in its own
-shades and keeps to its words' side of the light, and a destructive action's red ink filters them, so it shows bands
-of deeper red and stays red under a press. Corners inside corners share their centres: the ink in its part, a
-selected row in its card, a segment in its track.
-
-A piece (a card, a dialog, a sheet, a menu, a bar) is one cast sheet: the keys, fields and chips inside it show its
-bands at their place, running on across their outlines, through their own dye if they have one, and a press on one
-bends the piece's bands round it. A `PolariscopeMergeScope` round a part, or round a whole subtree, makes the parts in
-it pieces of their own (`PolariscopeMerge.separate`), and the theme chooses for every part of a kind:
-
-```dart
-PolariscopeThemeData.light().copyWith(
-  merges: const PolariscopeMerges(
-    byKind: {PolariscopeCard: PolariscopeMerge.separate},
-  ),
-)
-```
-
-On the web the first frame waits, up to three seconds, until the program is compiled and drawn once, so a first touch
-never stalls on a compile.
-
-`PolariscopeEffects` sets how much colour the plastic shows: `vivid`, `standard` (the default), `quiet` and `plain`,
-or your own `orders`, `press`, `silhouette` and `bands`. `PolariscopeBands` tunes the bands at rest: their `strength`,
-how much of a piece they `cover`, their `width`, how many `colors` they run through, how far they `shift` as the
-pointer moves or the page scrolls, and how fast they `drift` by themselves (Vivid's wander; the others are still). A
-card takes its own:
-
-```dart
-PolariscopeThemeData.light(
-  effects: PolariscopeEffects.standard.copyWith(
-    bands: const PolariscopeBands(strength: 0.4, cover: 0.4),
-  ),
-)
-
-PolariscopeCard(bands: PolariscopeBands.rich, child: hero)
-```
-
-Text stays solid in every one, and Reduce Motion lands every load at once and keeps the bands still.
-
-`example/lib/presets/polariscope_presets.dart` builds four presets from these settings, as code to copy: Vivid, Quiet,
-Plain and Amber (an amber dye and calm bands).
-
-## One part, one kind, the whole app
-
-Every part takes a `PolariscopeStyle`: the ink its face is printed in or the plate it is, its words, corners, padding,
-least size, and its own light. The nearest one wins, field by field: the part's own `style`, then its kind's on the
-theme (`cardStyle`, `textFieldStyle`, `chipStyle`, …), then Polariscope's drawing. Each part's `style` lists what it
-follows.
-
-```dart
-// This button.
-PolariscopeButton(
-  style: PolariscopeBands.rich.asStyle(),
-  onPressed: start,
-  child: const Text('Start'),
-)
-
-// Every plain button.
-PolariscopeThemeData.dark().copyWith(
-  buttonStyle: PolariscopeBands.none.asStyle(),
-)
-
-// Every card, with square corners.
-PolariscopeThemeData.dark().copyWith(
-  cardStyle: const PolariscopeStyle(
-    borderRadius: WidgetStatePropertyAll(BorderRadius.all(Radius.circular(4))),
-  ),
-)
-```
-
-What you put in a part (a card's content, a dialog's buttons, a row's switch) keeps the app's own theme; plain words take
-the part's ink.
-
-`PolariscopeBands.asStyle()` sets the bands a part shows at rest, `PolariscopeEffects.asStyle()` all of its light, the
-press included. On an ink of your own the words are black or white, whichever reads, and so they are on a plate or a field
-of your own that the theme's words don't read on; give a `foregroundColor` to choose them yourself.
-
-`density` makes the controls lower and narrower (`PolariscopeDensity.compact` takes 8 from a height), and `motion` sets
-how fast the plastic answers:
-
-```dart
-PolariscopeThemeData.dark().copyWith(
-  density: PolariscopeDensity.compact,
-  motion: const PolariscopeMotion(release: Duration(milliseconds: 500)),
-)
-```
-
-## An accent dye
-
-The plastic is clear by default. A dye moulds the parts that carry meaning in tinted resin: the ink of primary actions
-and selections, a switch that is on, a chosen radio, a link's underline, the focus glow and a chart's first series. All
-light through dyed resin passes the dye, so a press on it shows fringes in the dye's own colours. Plates, plain keys and
-danger's red stay as they are, and the words on the dyed ink read in dark and light mode.
-
-```dart
-PolariscopeApp(
-  theme: PolariscopeThemeData.light(dye: PolariscopeDye.amber),
-  darkTheme: PolariscopeThemeData.dark(dye: PolariscopeDye.amber),
-  home: const Home(),
-)
-```
-
-`PolariscopeDye.amber` and `PolariscopeDye.blue` are ready; `PolariscopeDye(color)` dyes with any colour.
-
-## Your own palette
-
-Polariscope ships one palette in light and dark mode. Build your own from a few colours; the rest follow:
-
-```dart
-PolariscopeApp(
-  theme: PolariscopeThemeData.from(
-    brightness: Brightness.light,
-    key: const Color(0xFF1F4E79),
-  ),
-  darkTheme: PolariscopeThemeData.from(
-    brightness: Brightness.dark,
-    key: const Color(0xFF9CC3E6),
-  ),
-  home: const Home(),
-)
-```
-
-## Tap targets
-
-A finger's tap reaches 32 by 32 at the least, the height of Polariscope's small button and its chips, and a pointer's 24
-by 24 (`PolariscopeTheme.tapTargets`). A control drawn smaller (a field's key, a page dot, a link) takes a tap over that
-much round its face; the rest keep their drawn size and spacing. For a platform's guideline put ui_core's
-`RawTapTargetScope` round the app, and Polariscope keeps it:
-
-```dart
-RawTapTargetScope(
-  targets: RawTapTargets.material, // 48 for a finger; RawTapTargets.cupertino is 44
-  child: PolariscopeApp(theme: PolariscopeThemeData.light(), home: const Today()),
-)
-```
-
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| App and navigation | app, scaffold, app bar, navigation bar, navigation rail, tab bar, breadcrumb, pagination, page dots, menu bar, toolbar, split view, page route |
-| Actions | button, icon button, floating action button, button group, split button, toggle group, segmented control, link, chip, keyboard key, slide to confirm, hold to confirm |
-| Text and value input | text field, password field, search field, number field, one-time code field, tag input, combobox, select, slider, range slider, rating, colour picker, file upload, mentions |
-| Choices | checkbox, checkbox group, radio group, switch |
-| Dates and times | calendar, date field, date picker, date range picker, date and time picker, time field, dial picker, wheel picker, ruler picker |
-| Lists and data | list tile, list group, section header, reorderable list, swipe actions, table, data table, tree, timeline, description list, accordion, disclosure, animated rows, followed list, code block, sound bars, board |
-| Containers | card, media, carousel, scroll area, divider, avatar, avatar group, badge, tag, stat, thumbnail |
-| Overlays | dialog, sheet, side sheet, action sheet, menu, context menu, popover, hover card, tooltip, command palette, tour, text selection menu, image viewer |
-| Feedback | toast, banner, progress bar, step progress, spinner, skeleton, meter, gauge, refresh indicator, status view, chat bubble, work mark, swap, counter, arriving text |
-| Charts | line, area, bar, scatter and donut charts, heatmap, sparkline |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Platforms and requirements
+## Documentation
 
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0.
+- [Polariscope's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/polariscope/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/polariscope_ui/latest/)
+
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 ## Licence
 
-BSD 3-Clause. The typefaces (SIL Open Font License 1.1) carry their own licences; see
-[THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+BSD 3-Clause. The typefaces, Archivo and Azeret Mono, come with the package under the SIL Open Font License 1.1.
+See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

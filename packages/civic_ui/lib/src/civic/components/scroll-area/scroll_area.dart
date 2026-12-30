@@ -7,21 +7,10 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A region that scrolls inside the page (terms, a long list of
-/// addresses), with a scrollbar a reader can always see and grab: a wide
-/// square thumb in the text colour on a pale track along its end edge, shown whenever
-/// there is more to scroll, never fading away. A pointer over the thumb
-/// darkens it and a drag deepens it further; a drag along the track moves
-/// the region.
+/// A part of a page that scrolls, with a scroll bar that is always visible.
 ///
-/// With [focusable] (for a region with nothing focusable in it) the region
-/// is a tab stop the arrow keys and Page Up and Page Down scroll, standing
-/// in the yellow ring while the keyboard is on it. Its content then stands
-/// 8 in from the region's edge, so the focus never touches the text. ui_core's
-/// [RawScrollArea], Civic's painting.
-///
-/// Reads [CivicStyle]'s fill (the thumb, by state) and edge (the track):
-/// its `style:`, then [CivicThemeData.scrollAreaStyle].
+/// Set [focusable] when nothing in it takes the focus, so that the keyboard can
+/// scroll it.
 ///
 /// ```dart
 /// CivicScrollArea(
@@ -34,7 +23,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicScrollArea extends StatelessWidget {
-  /// [child], a scroll view on [controller], with Civic's scrollbar.
+  /// A scroll bar for [child].
   const CivicScrollArea({
     super.key,
     required this.controller,
@@ -45,33 +34,26 @@ class CivicScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// The scroll view's controller ([child] uses the same one).
+  /// The controller of the scroll view in [child].
   final ScrollController controller;
 
-  /// The scroll view.
+  /// The scroll view, with [controller].
   final Widget child;
 
-  /// The way it scrolls.
+  /// The direction in which it scrolls.
   final Axis axis;
 
-  /// Whether the region is a tab stop the keys scroll (on for a region
-  /// with nothing focusable in it).
+  /// Whether it takes the focus, to scroll it with the keyboard.
   final bool focusable;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for this region's look.
+  /// The style of the scroll bar, over [CivicThemeData.scrollAreaStyle]: `fill`
+  /// is the bar and `edge` the track.
   ///
-  /// `side` doesn't apply: the ring and the edge round a focused area are the
-  /// focus's, the same on every part.
-  ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the area takes
-  /// the space its parent gives, and its thumb's least length is Civic's
-  /// control height.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Uses only `fill`, `edge`, `padding`, `shape`, `borderRadius` and
+  /// `corners`.
   final CivicStyle? style;
 
   @override

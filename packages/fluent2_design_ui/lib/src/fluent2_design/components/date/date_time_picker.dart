@@ -1,5 +1,4 @@
-/// Fluent's date-time picker: [Fluent2DateTimePicker], a day and a time
-/// typed in one input, or picked from its calendar's popover.
+/// A field for a day and a time.
 library;
 
 import 'dart:math' as math;
@@ -19,24 +18,10 @@ import 'date_picker.dart';
 
 export 'package:ui_core/ui_core.dart' show RawTimeOfDay;
 
-/// A day and a time in one field, as a meeting's start: Fluent's input
-/// holding the day's and the time's figures, each typed in its place, and
-/// its calendar button at the end. The button opens the date picker's
-/// popover (a sheet under a finger on a phone) holding the month, the time
-/// in an input of its own, and Cancel and OK: a day picked and a time typed
-/// stay a draft until OK (or Enter in the time) commits them together, and
-/// Escape or Cancel drops them.
-///
-/// Typed in the field, the value is sent once both the day and the time are
-/// whole: never the day alone. A focused figure is marked in Fluent's
-/// selection colour, and the input takes its brand underline. In a
-/// [Fluent2FormField] the field's label names it and the field's error
-/// gives it the danger stroke ([invalid], or any ui_core field decorator in
-/// error, does the same). Right to
-/// left the button stands at the left; at large text sizes the time moves
-/// under the day.
+/// A field for a day and a time, such as the start of a meeting. The user types
+/// them or picks them in a popover, or in a sheet on a phone.
 class Fluent2DateTimePicker extends StatefulWidget {
-  /// A date-time picker at [value].
+  /// A field with [value].
   const Fluent2DateTimePicker({
     super.key,
     required this.value,
@@ -52,39 +37,41 @@ class Fluent2DateTimePicker extends StatefulWidget {
     this.style,
   });
 
-  /// The day and the time; null while none is chosen.
+  /// The day and the time; null while there is none.
   final DateTime? value;
 
-  /// Called with the day at the time once both are whole; null turns the
-  /// field off.
+  /// Called with the new value once both the day and the time are complete;
+  /// null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The earliest day it takes.
+  /// The first day that can be picked.
   final DateTime firstDate;
 
-  /// The latest day it takes.
+  /// The last day that can be picked.
   final DateTime lastDate;
 
-  /// The day the calendar marks as today; null: the clock's.
+  /// The day marked as today; the current day when null.
   final DateTime? today;
 
-  /// The time the popover offers with a day while [value] is null; null
-  /// leaves it empty, so OK waits for one.
+  /// The time that the popover starts with while [value] is null; empty when
+  /// null.
   final RawTimeOfDay? initialTime;
 
-  /// Whether the time is written on a 24-hour clock; null: the platform's.
+  /// Whether the time has 24 hours; as the device is set when null.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls the field; null: its form field's label.
+  /// The name for a screen reader; when null, the label of the form field
+  /// around it.
   final String? semanticLabel;
 
-  /// The input's appearance, as [Fluent2TextField]'s.
+  /// How its box is drawn.
   final Fluent2InputAppearance appearance;
 
-  /// Whether the value is wrong, drawn as the input's error.
+  /// Whether it has a red border for an error. A form field with an error sets
+  /// it too.
   final bool invalid;
 
-  /// The input's style over the theme's text field style.
+  /// Its style, over [Fluent2ThemeData.textFieldTheme].
   final Fluent2Style? style;
 
   @override
@@ -375,7 +362,7 @@ Widget _frame(
             child: parts,
           ),
         ),
-        ?end,
+        if (end != null) fluent2InField(context, end, m.height),
       ],
     ),
   );
@@ -400,32 +387,39 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
   // Each figure a pointer's least target (a finger's under a finger), its
   // mark tight round its figures.
   final least = Fluent2Layout.minTapTargetOf(context);
-  return ConstrainedBox(
-    constraints: BoxConstraints(minWidth: least.width, minHeight: least.height),
-    child: Center(
-      widthFactor: 1,
-      heightFactor: 1,
-      child: DecoratedBox(
-        decoration: BoxDecoration(
-          color: focused
-              ? c.brandBackground2Pressed.withValues(alpha: 0.6)
-              : c.brandBackground2Pressed.withValues(alpha: 0),
-          borderRadius: BorderRadius.circular(t.radiusSmall),
-        ),
-        child: Padding(
-          padding: const EdgeInsets.symmetric(horizontal: _segmentRoom),
-          child: Text(
-            segment.text,
-            style: _figures(t).c(
-              !enabled
-                  ? c.neutralForegroundDisabled
-                  : segment.isPlaceholder
-                  ? c.neutralForeground4
-                  : c.neutralForeground1,
+  return fluent2InField(
+    context,
+    ConstrainedBox(
+      constraints: BoxConstraints(
+        minWidth: least.width,
+        minHeight: least.height,
+      ),
+      child: Center(
+        widthFactor: 1,
+        heightFactor: 1,
+        child: DecoratedBox(
+          decoration: BoxDecoration(
+            color: focused
+                ? c.brandBackground2Pressed.withValues(alpha: 0.6)
+                : c.brandBackground2Pressed.withValues(alpha: 0),
+            borderRadius: BorderRadius.circular(t.radiusSmall),
+          ),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: _segmentRoom),
+            child: Text(
+              segment.text,
+              style: _figures(t).c(
+                !enabled
+                    ? c.neutralForegroundDisabled
+                    : segment.isPlaceholder
+                    ? c.neutralForeground4
+                    : c.neutralForeground1,
+              ),
             ),
           ),
         ),
       ),
     ),
+    32,
   );
 }

@@ -1120,9 +1120,7 @@ class ClayLineChart extends StatelessWidget {
   /// This chart's own style, over [ClayThemeData.lineChartStyle]: `fill`
   /// the first series, `foreground` the axes' words.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -1279,9 +1277,7 @@ class ClayBarChart extends StatelessWidget {
   /// This chart's own style, over [ClayThemeData.barChartStyle]: `fill` the
   /// first series, `foreground` the axes' words.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -1661,9 +1657,7 @@ class ClayPieChart extends StatelessWidget {
   /// This chart's own style, over [ClayThemeData.pieChartStyle]: `fill`
   /// the first slice.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `padding` and `iconSize`.
   final ClayStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its
@@ -1922,8 +1916,7 @@ class ClaySparkline extends StatelessWidget {
   /// This sparkline's own style, over [ClayThemeData.sparklineStyle]:
   /// `fill` the line.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `textStyle`, `depth`, `iconSize` and `shadows`.
   final ClayStyle? style;
 
   /// What a touch or a click does: on a card that opens on a tap,

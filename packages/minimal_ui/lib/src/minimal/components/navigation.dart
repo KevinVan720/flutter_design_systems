@@ -1,4 +1,4 @@
-/// Navigation for wide windows: a rail of glyphs, and a sidebar of rows.
+/// Navigation for tablets and desktops: a rail and a sidebar.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,7 +17,7 @@ import 'nav_bar.dart';
 import 'pressable.dart';
 import 'nav_item.dart';
 
-/// The arrow keys walk a column of destinations.
+/// Lets the Up and Down keys move between the pages in [child].
 Widget _walk(BuildContext context, Widget child) => Shortcuts(
   shortcuts: const <ShortcutActivator, Intent>{
     SingleActivator(LogicalKeyboardKey.arrowDown): NextFocusIntent(),
@@ -32,9 +32,7 @@ Widget _walk(BuildContext context, Widget child) => Shortcuts(
   ),
 );
 
-/// A column at a window's start edge: its ground runs to the screen's edges, and
-/// what it holds keeps clear of the notch, the status bar and the home bar. The
-/// room at the start edge comes on top of its width.
+/// A column at the side of the window, whose content stays clear of the notch.
 class _SideColumn extends StatelessWidget {
   const _SideColumn({
     required this.constraints,
@@ -72,25 +70,14 @@ class _SideColumn extends StatelessWidget {
   }
 }
 
-/// The app's top-level places as a narrow rail at a window's start edge —
-/// a tablet, a desktop window too narrow for a sidebar: each destination
-/// a glyph over its label in a 56 px cell, a hairline down its end. The
-/// current one is said in type alone: its glyph and label in the full text colour,
-/// the label at medium weight, the rest in the muted text colour; nothing behind it.
-/// The same [MinimalNavItem]s the phone's [MinimalNavigationBar] takes, so
-/// a shell swaps one for the other as the window widens.
-///
-/// [leading] stands above the destinations (the create action, the app's
-/// mark), [trailing] at the foot (the account). They keep clear of a phone's
-/// notch and home bar; inside a [SafeArea] nothing is added. The arrow keys walk the
-/// destinations; each takes its whole cell as its target, and its press
-/// overlay and focus ring are the cell's shape.
+/// The pages of an app as a narrow column of icons with labels, for a tablet or a small window. It takes the same
+/// [MinimalNavItem]s as the [MinimalNavigationBar] of a phone.
 ///
 /// ```dart
 /// MinimalNavigationRail(destinations: const [MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'), MinimalNavItem(Icon(LucideIcons.folder), 'Projects')], selectedIndex: tab, onDestinationSelected: setTab)
 /// ```
 class MinimalNavigationRail extends StatelessWidget {
-  /// A rail of [destinations].
+  /// A rail with [destinations].
   const MinimalNavigationRail({
     super.key,
     required this.destinations,
@@ -101,36 +88,32 @@ class MinimalNavigationRail extends StatelessWidget {
     this.style,
   });
 
-  /// The destinations, top to bottom.
+  /// The pages.
   final List<MinimalNavItem> destinations;
 
-  /// The current destination.
+  /// The index of the current page.
   final int selectedIndex;
 
-  /// Reports the destination pressed.
+  /// Called with the index of the page that is pressed.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Above the destinations: the create action, the app's mark.
+  /// Something above the pages, such as a button that creates something.
   final Widget? leading;
 
-  /// At the rail's foot: the account, settings.
+  /// Something at the bottom, such as the account.
   final Widget? trailing;
 
-  /// The rail's style, over `components.navigationRail`: `fill` is its background
-  /// (the card unless given), `side` (or `edge`) the rule down its end, `depth` and
-  /// `shadows` lift it, `padding` is its space, and `minimumSize`,
-  /// `maximumSize` and `fixedSize` hold its width. `shape`,
-  /// `borderRadius` and `corners` outline each cell (the small corner unless given) (the pressed overlay and
-  /// the focus ring). For each place's state (`selected`), `foreground`
-  /// colours it, `iconColor` and `iconSize` set its glyph and `textStyle`
-  /// merges over its label. The current place says itself in colour; a `fill`
-  /// of its own for `selected` sets it on a plate.
+  /// Its style, over [MinimalComponentThemes.navigationRail]; [WidgetState.selected] is the current page. `shape`,
+  /// `foregroundColor`, `textStyle`, `iconSize` and a `backgroundColor` for the current page are for each page, the
+  /// rest for the rail.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// The rail's width at the default text size.
+  /// Its width at normal text size.
   static const double width = 72;
 
-  /// The minimum size of a destination cell.
+  /// The least width and height of a page in it.
   static const double cell = 56;
 
   @override
@@ -149,7 +132,7 @@ class MinimalNavigationRail extends StatelessWidget {
       constraints: so.boxConstraints(
         BoxConstraints.tightFor(width: cellWidth + width - cell),
       ),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.card,
         border: rtl ? Border(left: rule) : Border(right: rule),
         boxShadow: so.lift(t, null),
@@ -262,37 +245,26 @@ class _RailCell extends StatelessWidget {
   );
 }
 
-/// A titled run of a [MinimalNavigationDrawer]'s destinations ("Workspace",
-/// "Your teams"); a null [title] prints none.
+/// A group of pages in a [MinimalNavigationDrawer].
 @immutable
 class MinimalNavigationSection {
-  /// A titled group of [destinations] in a drawer.
+  /// A group of [destinations] titled [title].
   const MinimalNavigationSection({this.title, required this.destinations});
 
-  /// What the group is; null for an untitled group.
+  /// The title; null for none.
   final Widget? title;
 
-  /// Its destinations, top to bottom.
+  /// The pages.
   final List<MinimalNavItem> destinations;
 }
 
-/// The app's places as a sidebar for a wide window, the way a desk tool
-/// lays them out: [header] on top (the workspace, a search), then
-/// [sections] of 32 px rows — a 16 px glyph and the label — inset from the
-/// sidebar's edges; [footer] at the foot. They keep clear of a phone's notch and
-/// home bar; inside a [SafeArea] nothing is added. A hairline runs down its end. The
-/// current row is said in type alone: its glyph and label in the full text colour,
-/// the label at medium weight, the rest in the muted text colour; nothing behind it.
-///
-/// [selectedIndex] counts the destinations of every section in order. The
-/// arrow keys walk the rows; each row's pressed overlay and focus ring take the
-/// row's own shape.
+/// The pages of an app as a sidebar in groups, for a wide window.
 ///
 /// ```dart
 /// MinimalNavigationDrawer(sections: const [MinimalNavigationSection(destinations: [MinimalNavItem(Icon(LucideIcons.inbox), 'Inbox'), MinimalNavItem(Icon(LucideIcons.listTodo), 'My issues')])], selectedIndex: page, onDestinationSelected: setPage)
 /// ```
 class MinimalNavigationDrawer extends StatelessWidget {
-  /// A drawer of [sections].
+  /// A sidebar with [sections].
   const MinimalNavigationDrawer({
     super.key,
     required this.sections,
@@ -304,33 +276,29 @@ class MinimalNavigationDrawer extends StatelessWidget {
     this.style,
   });
 
-  /// The groups, top to bottom.
+  /// The groups of pages.
   final List<MinimalNavigationSection> sections;
 
-  /// The current destination, counted across every section.
+  /// The index of the current page, counted through all groups.
   final int selectedIndex;
 
-  /// Reports the destination pressed, counted across every section.
+  /// Called with the index of the page that is pressed, counted through all groups.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// What stands over the sections: a workspace, a wordmark.
+  /// Something above the pages, such as the name of the workspace or a search field.
   final Widget? header;
 
-  /// What stands under them: an account, settings.
+  /// Something at the bottom, such as the account.
   final Widget? footer;
 
   /// Its width.
   final double width;
 
-  /// The sidebar's style, over `components.navigationDrawer`: `fill` is its background
-  /// (the card unless given), `side` (or `edge`) the rule down its end, `depth` and
-  /// `shadows` lift it, `padding` is its space, and `minimumSize`,
-  /// `maximumSize` and `fixedSize` hold its [width]. `shape`,
-  /// `borderRadius` and `corners` outline each row (the small corner unless given) (the pressed overlay and
-  /// the focus ring). For each place's state (`selected`), `foreground`
-  /// colours it, `iconColor` and `iconSize` set its glyph and `textStyle`
-  /// merges over its label. The current place says itself in colour; a `fill`
-  /// of its own for `selected` sets it on a plate.
+  /// Its style, over [MinimalComponentThemes.navigationDrawer]; [WidgetState.selected] is the current page. `shape`,
+  /// `foregroundColor`, `textStyle`, `iconSize` and a `backgroundColor` for the current page are for each page, the
+  /// rest for the sidebar.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -383,7 +351,7 @@ class MinimalNavigationDrawer extends StatelessWidget {
     }
     return _SideColumn(
       constraints: so.boxConstraints(BoxConstraints.tightFor(width: width)),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.card,
         border: rtl ? Border(left: rule) : Border(right: rule),
         boxShadow: so.lift(t, null),

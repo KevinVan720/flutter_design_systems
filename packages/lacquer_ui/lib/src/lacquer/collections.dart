@@ -174,7 +174,8 @@ class LacquerDataTable<R> extends StatelessWidget {
   /// Whether rows can be chosen.
   final bool selectable;
 
-  /// A row opened (Enter, or a double tap).
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
   /// What is inside a row; null for a row with nothing inside. A chevron at the
@@ -194,9 +195,7 @@ class LacquerDataTable<R> extends StatelessWidget {
   /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `iconColor`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `fill` and `iconSize`. Also uses `iconColor`.
   final LacquerStyle? style;
 
   static const double _box = 48;
@@ -707,7 +706,7 @@ class LacquerScrollArea extends StatelessWidget {
   /// Which way it scrolls.
   final Axis axis;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides: `fill` the brass thumb at its states (hovered, pressed), `edge`
@@ -717,8 +716,7 @@ class LacquerScrollArea extends StatelessWidget {
   /// concentric; `side` its border; `padding` the space inside it; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `textStyle` and `iconSize`. Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -867,8 +865,7 @@ class LacquerSplitView extends StatelessWidget {
   /// concentric; `side` its border; `padding` the space inside it; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `textStyle` and `iconSize`. Also uses `edge`.
   final LacquerStyle? style;
 
   static const double _reach = 16;
@@ -1034,7 +1031,7 @@ class LacquerCarousel extends StatelessWidget {
   /// The frame's shape.
   final double aspectRatio;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Drives the carousel from outside, as a [PageController] drives a
@@ -1063,8 +1060,7 @@ class LacquerCarousel extends StatelessWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1206,9 +1202,7 @@ class LacquerReorderableList<T extends Object> extends StatelessWidget {
   /// its shadow (1 the design, 0 none); and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override
@@ -1399,8 +1393,8 @@ class LacquerSwipeRow extends StatelessWidget {
   ///
   /// Also `padding` the space inside it; and `iconSize` its glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `side`, `minimumSize`, `maximumSize` and `fixedSize`. Also
+  /// uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -1539,8 +1533,8 @@ class LacquerPullToRefresh extends StatelessWidget {
   /// concentric; `side` its border; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
+  /// Doesn't use `foreground`, `padding` and `textStyle`. Also uses `iconColor`
+  /// and `edge`.
   final LacquerStyle? style;
 
   @override
@@ -1670,7 +1664,7 @@ class LacquerTree<T extends Object> extends StatelessWidget {
   /// A node opened (Enter, or a tap on a leaf).
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.treeStyle], at each row's states
@@ -1681,8 +1675,8 @@ class LacquerTree<T extends Object> extends StatelessWidget {
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Uses only `foreground`, `iconColor`, `edge`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override

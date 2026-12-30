@@ -13,12 +13,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'glide_row.dart';
 
-/// One choice of an [AntSegmented]: words, an icon, or both.
+/// An option of an [AntSegmented], with a label, an icon or both.
 ///
 /// {@category Inputs}
 @immutable
 class AntSegment<T> {
-  /// The choice [value], called [label].
+  /// An option with [label] that stands for [value].
   const AntSegment({
     required this.value,
     required this.label,
@@ -27,24 +27,25 @@ class AntSegment<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words; what a screen reader says where only the [icon] shows.
+  /// The label. When only the [icon] is shown, it is the name for a screen
+  /// reader.
   final String label;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the words show beside the [icon].
+  /// Whether the label is shown beside the [icon].
   final bool showLabel;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A few ways to see the same thing beside each other on a grey track; a white
-/// piece lies under the one in use and slides to the next.
+/// A few options side by side, of which one is selected, such as a day, a week
+/// or a month.
 ///
 /// ```dart
 /// AntSegmented<Span>(
@@ -59,7 +60,7 @@ class AntSegment<T> {
 ///
 /// {@category Inputs}
 class AntSegmented<T> extends StatelessWidget {
-  /// The [segments], at [value].
+  /// A control with [segments].
   const AntSegmented({
     super.key,
     required this.segments,
@@ -71,26 +72,29 @@ class AntSegmented<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<AntSegment<T>> segments;
 
-  /// The one in use.
+  /// The selected value; null for none.
   final T value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// How large it is on a computer.
+  /// The size on a desktop.
   final AntSize size;
 
   /// Whether they share the whole width.
   final bool block;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.segmentedStyle]: the track, the words and the
-  /// icons; in [WidgetState.selected] the piece.
+  /// Its style, over [AntThemeData.segmentedStyle]. For [WidgetState.selected],
+  /// the background, the `side`, the corners and the shadows are those of the
+  /// selected option, else of the whole control.
+  ///
+  /// Doesn't use `sideColor`, `padding` and `minimumSize`.
   final AntStyle? style;
 
   @override
@@ -178,8 +182,7 @@ class AntSegmented<T> extends StatelessWidget {
   }
 }
 
-/// The corner of the piece under a segment: one step less than its track's.
-/// Not exported.
+/// The radius of the selected option.
 double antThumbRadius(AntPart part) => part.isMobile
     ? part.corners.xs
     : switch (part.size) {

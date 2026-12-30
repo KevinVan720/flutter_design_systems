@@ -172,6 +172,7 @@ const _flows = <String, String>{
   'ComicHighlight':
       'paints the wash and ring to the part it wraps, at that part\'s size',
   'ComicMenuRowBox': 'a row the width it is given; a lit row\'s rule paints down its start, at the row\'s height',
+  'ComicOptionRow': 'a row the width it is given, its words in the middle; the keys\' print paints inside its outline',
   'ComicRating':
       'a row of stars, each in its own target, standing at the start',
   'ComicTier': 'its panels share a row the width it is given',

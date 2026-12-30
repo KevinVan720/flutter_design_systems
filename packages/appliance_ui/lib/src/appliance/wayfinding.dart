@@ -1,8 +1,6 @@
-/// Appliance's wayfinding: [ApplianceBreadcrumb] (the way back, printed),
-/// [AppliancePagination] (numbered keys), [ApplianceStepProgress] (lamps on
-/// a seam), [AppliancePageDots] (a row of lamps), [ApplianceMenuBar] (menus
-/// in a moulded strip) and [ApplianceCommandPalette] (a search over every
-/// command, on a plate).
+/// Components that show where the user is: [ApplianceBreadcrumb],
+/// [AppliancePagination], [ApplianceStepProgress] and [AppliancePageDots]; and
+/// [ApplianceMenuBar] and [ApplianceCommandPalette].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -30,8 +28,7 @@ export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 // A menu's or a command's shortcut words, as the platform writes them.
 export 'package:ui_core/ui_core.dart' show rawShortcutKeys, rawShortcutLabel;
 
-/// A chevron to the end side (the start side when [back]), mirrored for
-/// right-to-left text.
+/// An arrow to the end, or to the start with [back].
 class _Chevron extends StatelessWidget {
   const _Chevron({required this.color, this.back = false});
 
@@ -49,30 +46,27 @@ class _Chevron extends StatelessWidget {
   }
 }
 
-/// One step of a breadcrumb trail.
+/// A page of an [ApplianceBreadcrumb].
 @immutable
 class ApplianceCrumb {
-  /// A step reading [label]; [onPressed] goes back to it.
+  /// A page with [label], which [onPressed] opens.
   const ApplianceCrumb(this.label, {this.onPressed});
 
-  /// Its text: a [Text] in the trail's print (said to a screen reader), or
-  /// any widget as given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// Goes back to it; null for the page you are on.
+  /// Called when it is pressed; null for the current page.
   final VoidCallback? onPressed;
 }
 
-/// A breadcrumb trail: the pages above this one, printed small and muted
-/// with chevrons between, each going back there; the page you are on last,
-/// in the print. A press darkens a step; the bezel rings it for the
-/// keyboard.
+/// The pages above the current one, each of which can be opened, with the
+/// current page as the last.
 ///
 /// ```dart
 /// ApplianceBreadcrumb(crumbs: [ApplianceCrumb(const Text('Shop'), onPressed: () {}), ApplianceCrumb(const Text('Kitchen'), onPressed: () {}), const ApplianceCrumb(Text('Kettles'))])
 /// ```
 class ApplianceBreadcrumb extends StatelessWidget {
-  /// A trail of [crumbs], the last the page you are on.
+  /// A breadcrumb with [crumbs].
   const ApplianceBreadcrumb({
     super.key,
     required this.crumbs,
@@ -80,19 +74,16 @@ class ApplianceBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The steps, the first the top.
+  /// The pages, from the top one to the current one.
   final List<ApplianceCrumb> crumbs;
 
-  /// The trail's name for a screen reader; null says
-  /// [ApplianceLocalizations.breadcrumbLabel] ("Breadcrumb").
+  /// The name for a screen reader; null uses
+  /// [ApplianceLocalizations.breadcrumbLabel], "Breadcrumb".
   final String? semanticLabel;
 
-  /// The steps' style, over [ApplianceThemeData.linkStyle].
+  /// The style of the labels, over [ApplianceThemeData.linkStyle].
   ///
-  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
-  /// apply: a crumb is printed words, with no surface to shape or raise.
-  ///
-  /// Reads only `foreground`, `padding`, `textStyle` and `tapTargetSize`.
+  /// Uses only `foregroundColor`, `padding`, `textStyle` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -223,7 +214,7 @@ class ApplianceBreadcrumb extends StatelessWidget {
   }
 }
 
-/// A small square key: a page's number, a step back or on.
+/// A small square button with a number or an arrow.
 class _PageKey extends StatelessWidget {
   const _PageKey({
     required this.layers,
@@ -311,14 +302,14 @@ class _PageKey extends StatelessWidget {
   }
 }
 
-/// Pagination: a key back, the pages' numbered keys (the current one down,
-/// its lamp lit; a long run folded round it) and a key on.
+/// Buttons for the pages of a list, and for the previous and the next one. With
+/// many pages it shows only those near the current one, the first and the last.
 ///
 /// ```dart
 /// AppliancePagination(page: 2, pageCount: 9, onChanged: (page) {})
 /// ```
 class AppliancePagination extends StatelessWidget {
-  /// Keys for [pageCount] pages, [page] (from 1) current.
+  /// Buttons for [pageCount] pages, of which [page] is the current one.
   const AppliancePagination({
     super.key,
     required this.page,
@@ -331,19 +322,17 @@ class AppliancePagination extends StatelessWidget {
   /// The current page, from 1.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// Called with the page chosen; null shows the pages only, every key
-  /// off.
+  /// Called with the page the user chose; null disables all buttons.
   final ValueChanged<int>? onChanged;
 
-  /// The keys' name for a screen reader; null says
-  /// [ApplianceLocalizations.paginationLabel] ("Pages").
+  /// The name for a screen reader; null uses
+  /// [ApplianceLocalizations.paginationLabel], "Pages".
   final String? semanticLabel;
 
-  /// The pages shown: every one when there are few, else the ends and the
-  /// current page's neighbours, nulls for the folds.
+  /// The pages that show, with null where some are left out.
   List<int?> get _shown {
     if (pageCount <= 7) return [for (var p = 1; p <= pageCount; p++) p];
     final from = (page - 1).clamp(2, pageCount - 3);
@@ -357,12 +346,11 @@ class AppliancePagination extends StatelessWidget {
     ];
   }
 
-  /// Its style, over [ApplianceThemeData.paginationStyle], then
-  /// [ApplianceThemeData.buttonStyle]: textStyle (the figures).
+  /// Its style, over [ApplianceThemeData.paginationStyle]. Below them the
+  /// buttons use [ApplianceThemeData.navigationStyle], and the numbers the text
+  /// style of [ApplianceThemeData.buttonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -487,15 +475,14 @@ class AppliancePagination extends StatelessWidget {
   }
 }
 
-/// Step progress: a lamp for each step on one seam across the panel. The
-/// steps done are highlighted, the current one lit in a ring with its text in the
-/// print, the steps to come out.
+/// The steps of a longer task, as an order: a light for each on a line, on for
+/// those that are done, in a ring for the current one and off for the others.
 ///
 /// ```dart
 /// ApplianceStepProgress(steps: const [Text('Basket'), Text('Delivery'), Text('Payment'), Text('Done')], current: 1)
 /// ```
 class ApplianceStepProgress extends StatelessWidget {
-  /// Progress through [steps], [current] (from 0) under way.
+  /// The [steps], of which [current] is the current one.
   const ApplianceStepProgress({
     super.key,
     required this.steps,
@@ -503,24 +490,20 @@ class ApplianceStepProgress extends StatelessWidget {
     this.style,
   }) : assert(current >= 0);
 
-  /// The steps' names: [Text]s in the progress's print (said to a screen
-  /// reader, and measured to choose a row or a column), or any widgets as
-  /// given.
+  /// The names of the steps, in order: [Text]s or any widgets.
   final List<Widget> steps;
 
-  /// The step under way, from 0.
+  /// The index of the current step.
   final int current;
 
   static const double _lamp = 12;
   static const double _ring = 22;
 
-  /// Its style, over [ApplianceThemeData.progressStyle]: foreground (the highlighted seam).
+  /// Its style, over [ApplianceThemeData.progressStyle]; `foregroundColor` is
+  /// for the line.
   ///
-  /// `padding`, `depth` and `shadows` don't apply: its rings are printed on the
-  /// panel, the steps sharing its width.
-  ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `backgroundColor`, `sideColor`, `padding`, `depth` and
+  /// `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -682,15 +665,14 @@ class ApplianceStepProgress extends StatelessWidget {
   }
 }
 
-/// Page dots: a lamp for each page in a ring printed round it, the one shown
-/// lit. With [onChanged]
-/// each lamp is a target that turns to its page.
+/// A small light for each page of a carousel or an introduction, on for the
+/// current one. With [onChanged] each can be pressed.
 ///
 /// ```dart
 /// AppliancePageDots(count: 4, index: 1)
 /// ```
 class AppliancePageDots extends StatelessWidget {
-  /// Lamps for [count] pages, [index] (from 0) lit.
+  /// Lights for [count] pages, of which the one at [index] is on.
   const AppliancePageDots({
     super.key,
     required this.count,
@@ -699,22 +681,19 @@ class AppliancePageDots extends StatelessWidget {
     this.style,
   }) : assert(count > 0 && index >= 0 && index < count);
 
-  /// How many pages.
+  /// The number of pages.
   final int count;
 
-  /// The page shown, from 0.
+  /// The index of the current page.
   final int index;
 
-  /// Turns to a page; null: the lamps only show.
+  /// Called with the index of the page the user pressed; null only shows the
+  /// lights.
   final ValueChanged<int>? onChanged;
 
-  /// Its style, over [ApplianceThemeData.progressStyle]: foreground (the lamps).
+  /// Its style, over [ApplianceThemeData.progressStyle].
   ///
-  /// `side`, `shape`, `borderRadius` and `corners` don't apply: each dot is a
-  /// lamp in a ring printed round it, its light blooming round it while
-  /// focused.
-  ///
-  /// Reads only `foreground`, `padding` and `tapTargetSize`.
+  /// Uses only `foregroundColor`, `padding` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -862,16 +841,15 @@ class _RingPainter extends CustomPainter {
       old.form != form || old.color != color;
 }
 
-/// A menubar: the menus' names on flat keys in a moulded strip; each opens
-/// a plate of rows, a row's shortcut in small key caps at its end and a
-/// check's lamp lit when it is on. The arrows walk the bar and the menus;
-/// Escape closes them.
+/// A menu bar, as at the top of a desktop app: each name opens a menu, whose
+/// rows can have shortcuts, checks and submenus. The arrow keys move in the bar
+/// and the menus, and Escape closes them.
 ///
 /// ```dart
 /// ApplianceMenuBar(menus: [RawMenuEntry(label: 'List', children: [RawMenuEntry(label: 'Print', shortcut: 'Ctrl+P', onPressed: () {})])])
 /// ```
 class ApplianceMenuBar extends StatelessWidget {
-  /// A menubar of [menus], each with its [RawMenuEntry.children].
+  /// A menu bar with [menus], whose rows are their [RawMenuEntry.children].
   const ApplianceMenuBar({
     super.key,
     required this.menus,
@@ -879,17 +857,16 @@ class ApplianceMenuBar extends StatelessWidget {
     this.style,
   });
 
-  /// The top menus.
+  /// The menus, in order.
   final List<RawMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.menuStyle]: fill (the bar), the rows.
+  /// Its style, over [ApplianceThemeData.menuStyle]; `backgroundColor` is for
+  /// the bar.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1002,16 +979,16 @@ class ApplianceMenuBar extends StatelessWidget {
   }
 }
 
-/// A command palette's body: a search well over the commands, grouped
-/// under their headings, the highlighted one lit. Up and Down move the
-/// highlight; Enter runs it. Inline on a page it waits to be reached;
-/// [showApplianceCommandPalette] opens it on a plate over the page.
+/// A search field over a list of [commands] in groups. The up and down arrow
+/// keys move in the list and Enter runs a command.
+///
+/// This one stands in a page; [showApplianceCommandPalette] opens one over it.
 ///
 /// ```dart
 /// ApplianceCommandPalette(commands: [RawCommand(label: 'New list', group: 'Lists', onPressed: () {})])
 /// ```
 class ApplianceCommandPalette extends StatelessWidget {
-  /// A palette over [commands].
+  /// A palette with [commands].
   const ApplianceCommandPalette({
     super.key,
     required this.commands,
@@ -1026,28 +1003,24 @@ class ApplianceCommandPalette extends StatelessWidget {
   /// The commands.
   final List<RawCommand> commands;
 
-  /// Takes the command chosen; null runs its own [RawCommand.onPressed].
+  /// Called with the chosen command; null calls its own [RawCommand.onPressed].
   final ValueChanged<RawCommand>? onSelected;
 
-  /// What the well says while empty; null reads the reader's word
-  /// ("Search").
+  /// Shown while the field is empty; null says "Search" in the user's language.
   final String? hintText;
 
-  /// What the list says when nothing matches; null reads the reader's words
-  /// ("No results").
+  /// The text when nothing fits; null says "No results" in the user's language.
   final String? emptyLabel;
 
-  /// Whether the well takes the focus when shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The list's greatest height before it scrolls.
+  /// The largest height of the list, from which on it scrolls.
   final double maxHeight;
 
-  /// Its style, over [ApplianceThemeData.menuStyle]: the rows.
+  /// The style of the rows, over [ApplianceThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1106,9 +1079,8 @@ class ApplianceCommandPalette extends StatelessWidget {
   }
 }
 
-/// The palette's search well: a lens, then the text. Enter runs the
-/// highlighted command from onEditingComplete, so the well keeps its focus
-/// (and its typing, on the web) when the palette stays open.
+/// The search field of the palette. It keeps the focus after Enter, so that the
+/// user can go on typing.
 class _PaletteWell extends StatelessWidget {
   const _PaletteWell({required this.field, required this.hint});
 
@@ -1187,10 +1159,9 @@ Widget _paletteLayout(BuildContext context, Widget field, Widget results) =>
       child: results,
     );
 
-/// Opens a command palette on a plate over the page, the page dimmed
-/// behind it; Escape or a press outside closes it. A command chosen runs
-/// after it closed. [hint] is what the well says while empty; null reads
-/// the reader's word ("Search").
+/// Opens an [ApplianceCommandPalette] over the page. Escape or a press outside
+/// closes it, and a chosen command runs after it has closed. [hint] shows while
+/// the field is empty; null says "Search" in the user's language.
 ///
 /// ```dart
 /// showApplianceCommandPalette(context: context, commands: [RawCommand(label: 'New list', onPressed: () {})])

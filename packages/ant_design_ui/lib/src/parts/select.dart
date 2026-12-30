@@ -15,12 +15,12 @@ import 'field.dart';
 import 'opening.dart';
 import 'picker.dart';
 
-/// One choice of an [AntSelect].
+/// An option of an [AntSelect].
 ///
 /// {@category Inputs}
 @immutable
 class AntSelectOption<T> {
-  /// The choice [value], shown as [label].
+  /// An option with [label] that stands for [value].
   const AntSelectOption({
     required this.value,
     required this.label,
@@ -29,24 +29,25 @@ class AntSelectOption<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// A line under them in the list.
+  /// A second line below the label in the list.
   final String? description;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A field that shows one of several choices and opens a list of them; on a
-/// phone a row that brings up a wheel.
+/// A field that opens a list of options and shows the selected one.
+///
+/// On a phone, a wheel opens at the bottom of the screen instead.
 ///
 /// ```dart
 /// AntSelect<Role>(
@@ -62,7 +63,7 @@ class AntSelectOption<T> {
 ///
 /// {@category Inputs}
 class AntSelect<T extends Object> extends StatelessWidget {
-  /// The choices [options], at [value].
+  /// A select with [options].
   const AntSelect({
     super.key,
     required this.options,
@@ -84,58 +85,57 @@ class AntSelect<T extends Object> extends StatelessWidget {
     this.popupStyle,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<AntSelectOption<T>> options;
 
-  /// The one chosen; null for none yet.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// What stands in it while nothing is chosen.
+  /// Shown while nothing is selected.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether a choice has to be made.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// What stands before the choice: an icon, a word.
+  /// What is before the selected option, such as an icon.
   final Widget? prefix;
 
-  /// How large it is; its form's size when null, and the middle one outside
-  /// one.
+  /// The size; when null, that of its form, or [AntSize.middle] without one.
   final AntSize? size;
 
-  /// How its box looks; as its form says when null.
+  /// How the field looks; when null, as in its form.
   final AntFieldVariant? variant;
 
-  /// Whether the list is as wide as the field; as wide as its longest row
-  /// otherwise.
+  /// Whether the list is as wide as the field; when false, it is as wide as its
+  /// longest option.
   final bool popupMatchesWidth;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.selectStyle]: the box, its line, the words, the
-  /// arrow, the corner, the padding and the least size.
+  /// The style of the field, over [AntThemeData.selectStyle].
   final AntStyle? style;
 
-  /// The list's look over [AntThemeData.dropdownStyle].
+  /// The style of the list, over [AntThemeData.dropdownStyle].
   final AntStyle? popupStyle;
 
   AntSelectOption<T>? _of(T? value) {

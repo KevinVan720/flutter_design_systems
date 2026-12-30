@@ -10,19 +10,17 @@ import '../theme/static_color.dart';
 import '../theme/theme.dart';
 import 'face.dart';
 
-/// How Spectrum's states change: 150 ms, slow at both ends.
+/// The curve of a change, such as on hover: slow at both ends.
 const Curve spectrumEase = Cubic(0.45, 0, 0.4, 1);
 
-/// How a piece comes to rest.
+/// The curve of something that appears: slow at the end.
 const Curve spectrumEaseOut = Cubic(0, 0, 0.4, 1);
 
-/// How a piece leaves.
+/// The curve of something that disappears: slow at the start.
 const Curve spectrumEaseIn = Cubic(0.5, 0, 1, 1);
 
-/// One piece of Spectrum: a flat rounded box behind [child], which passes from
-/// one [face] to the next in 150 ms.
-///
-/// Every part stands on one or more.
+/// A rounded box behind [child], for a component of your own. When its [face]
+/// changes, it fades to the new one.
 ///
 /// ```dart
 /// SpectrumSurface(
@@ -36,7 +34,7 @@ const Curve spectrumEaseIn = Cubic(0.5, 0, 1, 1);
 ///
 /// {@category Surfaces}
 class SpectrumSurface extends StatefulWidget {
-  /// A piece with [face].
+  /// A box with [face].
   const SpectrumSurface({
     super.key,
     required this.face,
@@ -45,18 +43,17 @@ class SpectrumSurface extends StatefulWidget {
     this.child,
   });
 
-  /// How it looks.
+  /// The background, the border, the corners and the shadow.
   final SpectrumFace face;
 
-  /// Whether it passes from one face to the next; a row changes at once, so
-  /// that it keeps up with a pointer going down a list.
+  /// Whether a new [face] fades in, instead of appearing at once.
   final bool fades;
 
-  /// How far the box is drawn past [child], off the screen: a sheet's edge
-  /// without its corners.
+  /// How far the box is drawn past [child], such as over the edge of the
+  /// screen.
   final EdgeInsets overhang;
 
-  /// What stands on it.
+  /// The content.
   final Widget? child;
 
   @override
@@ -69,18 +66,17 @@ class SpectrumSurface extends StatefulWidget {
   }
 }
 
-/// The colour of the ring of keyboard focus round the pieces in [child], in
-/// place of the theme's: on a ground of a colour of its own the ring of a part
-/// is white or black, as the part is. Not exported.
+/// The colour of the focus rings in [child], instead of the theme's. Use it on
+/// a coloured background.
 class SpectrumRing extends InheritedWidget {
-  /// Gives [child] a ring of [color].
+  /// Makes the focus rings in [child] have [color].
   const SpectrumRing({super.key, required this.color, required super.child});
 
-  /// [child] with a ring of [own] where that is given.
+  /// [child] with focus rings in [own]; [child] itself when that is null.
   static Widget of(SpectrumStaticColor? own, Widget child) =>
       own == null ? child : SpectrumRing(color: own[1000], child: child);
 
-  /// The ring's colour.
+  /// The colour of the focus rings.
   final Color color;
 
   static Color? _of(BuildContext context) =>
@@ -219,7 +215,7 @@ class _Piece extends SingleChildRenderObjectWidget {
       box._set(this);
 }
 
-/// Paints a [SpectrumSurface].
+/// The render object of a [SpectrumSurface].
 ///
 /// {@category Surfaces}
 class RenderSpectrumSurface extends RenderProxyBox {
@@ -247,7 +243,7 @@ class RenderSpectrumSurface extends RenderProxyBox {
 
   double get _t => spectrumEase.transform(_piece.clock?.value ?? 1);
 
-  /// The face as it is drawn now.
+  /// How it is drawn now, also during a change.
   SpectrumFace get face => SpectrumFace.lerp(_piece.from, _piece.to, _t);
 
   @override

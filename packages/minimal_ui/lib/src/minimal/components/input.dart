@@ -1,5 +1,4 @@
-/// The text field: label, hint, error, leading icon, secure, multiline and
-/// bare registers.
+/// The text field.
 library;
 
 import 'dart:math' as math;
@@ -24,49 +23,19 @@ import '../localizations.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 import '../helpers/message_reveal.dart';
+import 'icon_button.dart';
 import 'pressable.dart';
 
-/// Minimal's text field: a 32 px box (the control height a md button
-/// shares) on a 1 px rule at the control radius, a 12 px label above it, a
-/// helper or an error under it. Focus draws a single 2 px accent edge over
-/// the rule; a field in error keeps the danger tone, focused or not, so a
-/// failed save that moves focus to the field still shows what is wrong.
-/// [required] puts a quiet asterisk after the label and says "required". `mono: true` sets the value in Geist Mono
-/// with tabular figures, for a number, an id, a time; a [suffix] prints its
-/// unit at the end. Read-only and disabled fields sink onto the quiet
-/// [MinimalThemeData.sunken] fill; a disabled one dims to the theme's [MinimalThemeData.disabledOpacity].
+/// A text field with a label above and a help or error text below.
 ///
-/// The clear glyph keeps the minimum tap target where the label and the message
-/// leave space around the box; a box with neither keeps its own 32.
-///
-/// The whole box is the field's tap target — a tap on its padding focuses
-/// the field — and its value is one screen-reader node that stands for the
-/// band taps land in (the minimum tap target), however small the box paints. A [trailing]
-/// control (a show/hide toggle) stands at the box's end as a node and a
-/// focus stop of its own, after the value.
-///
-/// [style] dresses one box, `components.textField` every one, resolved
-/// with [WidgetState.focused], [WidgetState.error] and
-/// [WidgetState.disabled]: fill, edge or side, shape (else `shapes.small`),
-/// padding and minimumSize. `density` moves its height and side inset;
-/// `t.borderWidth` is its rule; focused, the accent covers it and half a pixel
-/// more, with no ring outside the box.
-///
-/// A caller that prints and announces the field's name and failure itself
-/// (a form kit with its own announcement rules) passes no [labelText] and no
-/// [errorText]: [invalid] then paints the error register, the danger rule and
-/// ring, with no message of the field's own, and [fieldBuilder] wraps the
-/// input in what it says, inside the field's own node.
-///
-/// Above `maxLines: 1` it is a notes box that grows to that height; with
-/// `bare: true` it is the boxless page-as-field a create form's title or an
-/// editor wants, in [textStyle] (bodyLarge unless stated).
+/// With more than one line in [maxLines] it is a notes field; with [bare] it is
+/// only text, as for the title of a document.
 ///
 /// ```dart
 /// MinimalTextField(labelText: 'Name', hintText: 'Stretch before bed', controller: name)
 /// ```
 class MinimalTextField extends StatefulWidget {
-  /// A boxed text field.
+  /// A field with [labelText] above it.
   const MinimalTextField({
     super.key,
     this.labelText,
@@ -135,156 +104,141 @@ class MinimalTextField extends StatefulWidget {
          'control register',
        );
 
-  /// What it holds, over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, drawn in [labelText]'s place in the label's
-  /// type; a screen reader hears [labelText], else the widget's words.
+  /// Custom label content. A screen reader reads [labelText], or else the text
+  /// in it.
   final Widget? label;
 
-  /// Whether it must be filled: a quiet asterisk after [labelText], and
-  /// "required" said with its name, as [MinimalFormField.required].
+  /// Whether it has to be filled in: it shows an asterisk after the label. Your
+  /// app checks the text.
   final bool required;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint as a widget, shown while the field is empty in the hint's
-  /// type; a screen reader hears [hintText], else the widget's words.
+  /// Custom hint content. A screen reader reads [hintText], or else the text in
+  /// it.
   final Widget? hint;
 
-  /// The message under the field; also turns its rule to the destructive colour.
+  /// The error text under it; the border turns red.
   final String? errorText;
 
-  /// The error as a widget, drawn in [errorText]'s place and announced as
-  /// it appears ([errorText], else the widget's words); it turns the rule to
-  /// the destructive colour as [errorText] does.
+  /// Custom error content; the border turns red. A screen reader reads
+  /// [errorText], or else the text in it.
   final Widget? error;
 
-  /// A glyph at the field's start, in the tertiary colour.
+  /// An icon at the start.
   final Widget? icon;
 
-  /// The text; null keeps its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Whether it hides what is typed.
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
-  /// Above 1 the field becomes a notes box that grows to this many lines
-  /// and scrolls past them.
+  /// The most lines it grows to; then it scrolls.
   final int maxLines;
 
-  /// Where the field rests; unstated it is [maxLines], so a notes box
-  /// stands at its full height.
+  /// The fewest lines it shows; [maxLines] when null.
   final int? minLines;
 
-  /// Reports each edit.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// The page-as-field register: no box, no rule, no label.
+  /// Whether it is only text, without a border, a label, an icon or an error.
   final bool bare;
 
-  /// The bare register's type step; [MinimalThemeData.bodyLarge] unstated.
+  /// The text style of a [bare] field; [MinimalThemeData.bodyLarge] when null.
   final TextStyle? textStyle;
 
-  /// Its focus; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro minimal.readOnly}
   final bool readOnly;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard it asks for.
+  /// The keyboard to show.
   final TextInputType? keyboardType;
 
   /// {@macro minimal.textInputAction}
   final TextInputAction? textInputAction;
 
-  /// Reports the text when the keyboard's action is pressed.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// What the platform may fill it with: an email, a password.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// Which letters the keyboard capitalises.
+  /// How text is capitalised while typing.
   final TextCapitalization textCapitalization;
 
-  /// Whether the keyboard corrects spelling.
+  /// Whether the keyboard corrects spelling; never for an [obscureText] field.
   final bool autocorrect;
 
-  /// Whether the keyboard offers and learns suggestions; unstated, off for
-  /// an [obscureText] field and on otherwise. A password field whose show/hide
-  /// toggle reveals it passes `false`, so revealing the password never
-  /// hands it to the keyboard.
+  /// Whether the keyboard suggests words and learns them. When null, unless the
+  /// text is [obscureText]. Set it to false for a password that can be shown.
   final bool? enableSuggestions;
 
-  /// A quiet line under the field; the [errorText] replaces it.
+  /// The help text under it.
   final String? helperText;
 
-  /// The help as a widget, drawn in [helperText]'s place; a screen reader
-  /// hears [helperText], else the widget's words.
+  /// Custom helper content. A screen reader reads [helperText], or else the
+  /// text in it.
   final Widget? helper;
 
-  /// Show a clear glyph at the end while the field holds text.
+  /// Whether it has a clear button while it holds text.
   final bool clearable;
 
-  /// Reports when it gains or loses focus.
+  /// Called when it gains or loses the focus.
   final ValueChanged<bool>? onFocusChange;
 
-  /// Set the value (and hint) in Geist Mono with tabular figures.
+  /// Whether the text is in Geist Mono, for a number, an id or a time.
   final bool mono;
 
-  /// A unit at the field's end (`Text('pages')`, `Text('min')`): words, so in
-  /// the body typeface, quiet, beside a mono value.
+  /// Something at the end, such as a unit.
   final Widget? suffix;
 
-  /// What the field lets through as it is typed: digits only for a code,
-  /// a length cap.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Runs when the keyboard's action finishes editing, before
-  /// [onSubmitted]; unstated, the field's own default (Next moves focus on,
-  /// Done unfocuses). A form that moves Next past its own controls says
-  /// where here. A field that keeps the focus after Enter (one that adds
-  /// another) takes Enter here and leaves [onSubmitted] unset: Flutter
-  /// restarts the text input of a field told of a submit that still holds
-  /// the focus, and in a browser it then takes no typing.
+  /// Called when the keyboard's action button is pressed, before [onSubmitted].
+  /// When null, Next moves the focus on and Done removes it.
+  ///
+  /// To keep the focus after Enter, as for adding several things, use this one
+  /// and leave [onSubmitted] null. In a browser the field takes no more text
+  /// otherwise.
   final VoidCallback? onEditingComplete;
 
-  /// A control at the box's end, after the value (and the clear glyph): a
-  /// show/hide toggle, typically a small ghost [MinimalIconButton]. Its own
-  /// screen-reader node and focus stop, reached after the value.
+  /// A control at the end, such as a small [MinimalIconButton] that shows the
+  /// password.
   final Widget? trailing;
 
-  /// Paint the error register — the danger rule and ring — without a
-  /// message of the field's own, for a caller that prints the failure
-  /// itself. An [errorText] implies it, and so does a [MinimalFormField]'s
-  /// error round the field.
+  /// Whether the border is red without an error text, for an app that shows the
+  /// error elsewhere.
   final bool invalid;
 
-  /// Wraps the text input inside the field's one screen-reader node: for a
-  /// caller that names and describes the field itself (a `Semantics` with
-  /// its label and hint, an announcer), so what it says lands on the
-  /// field's own node rather than on a node around the whole box.
+  /// Wraps the text input, to give a screen reader your own name or hint for it
+  /// with a [Semantics].
   final Widget Function(Widget field)? fieldBuilder;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// How the text could go on: the whole text, from its first letter. What it
+  /// adds stands faintly after the caret while that is at the end. Tab takes
+  /// all of it, Alt (Ctrl on Windows) with the arrow key one word, and Escape
+  /// hides it; a phone shows a button.
   final String? suggestion;
 
-  /// The box's style, over `components.textField`. The bare register has
-  /// no box and reads none.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.textField]. A [bare] field uses
+  /// none.
+  ///
+  /// Doesn't use `foregroundColor`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -596,13 +550,22 @@ class _MinimalTextFieldState extends State<MinimalTextField>
           : 0.0;
       // Beside several lines it has the middle of a field of one line.
       Widget beside(Widget child) => multiline && !padded
-          ? ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: height - 2 * t.borderWidth,
-              ),
-              child: Center(widthFactor: 1, heightFactor: 1, child: child),
+          ? SizedBox(
+              height: height - 2 * t.borderWidth,
+              child: Center(widthFactor: 1, child: child),
             )
-          : child;
+          : ConstrainedBox(
+              constraints: BoxConstraints(
+                maxHeight: height - 2 * t.borderWidth,
+              ),
+              child: child,
+            );
+      // A button is a square inside the rim, whatever its size elsewhere.
+      final square = BoxConstraints(
+        maxWidth: trailing is MinimalIconButton
+            ? height - 2 * t.borderWidth
+            : double.infinity,
+      );
       final inset = t.density.padding(
         EdgeInsets.only(
           left: MinimalFieldMetrics.inset,
@@ -723,7 +686,7 @@ class _MinimalTextFieldState extends State<MinimalTextField>
                   height: height - 2 * t.borderWidth,
                   MinimalTapAlignment(
                     alignment: AlignmentDirectional.centerEnd,
-                    child: trailing,
+                    child: ConstrainedBox(constraints: square, child: trailing),
                   ),
                 ),
               ),

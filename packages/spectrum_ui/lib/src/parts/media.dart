@@ -6,8 +6,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A picture or a film in a rounded frame, with words under it, and what
-/// stands in its place while there is none.
+/// A picture or a video with round corners and a caption. While there is none,
+/// it shows an icon.
 ///
 /// ```dart
 /// SpectrumMedia(
@@ -20,7 +20,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class SpectrumMedia extends StatelessWidget {
-  /// A frame round [child].
+  /// A frame for [child].
   const SpectrumMedia({
     super.key,
     this.child,
@@ -34,20 +34,23 @@ class SpectrumMedia extends StatelessWidget {
   /// The picture; null while there is none.
   final Widget? child;
 
-  /// Its width over its height; the picture's own when null.
+  /// The width divided by the height; when null, that of the picture.
   final double? aspectRatio;
 
-  /// Words under it.
+  /// A text under the picture.
   final Widget? caption;
 
-  /// What stands in the frame while there is no picture.
+  /// The icon while there is no picture.
   final SpectrumIconData placeholderIcon;
 
-  /// What the picture shows, for a screen reader.
+  /// A description of the picture for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.mediaStyle]: the frame's grey, the corner, the icon in an empty frame and
-  /// the words under it.
+  /// Its style, over [SpectrumThemeData.mediaStyle]. `foregroundColor` and
+  /// `textStyle` are for the [caption].
+  ///
+  /// Uses only these, `backgroundColor`, `borderRadius`, `iconColor` and
+  /// `iconSize`.
   final SpectrumStyle? style;
 
   @override

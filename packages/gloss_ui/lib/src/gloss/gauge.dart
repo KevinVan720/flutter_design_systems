@@ -1,4 +1,4 @@
-/// Gloss's gauge: [GlossGauge], a reading as gel in a groove.
+/// The gauge.
 library;
 
 import 'dart:math' as math;
@@ -16,27 +16,15 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawGaugeDetails, RawMeterZone;
 
-/// A reading on an arc: a groove pressed into the porcelain from the lower
-/// left round the top to the lower right, and in it a capsule of jade gel
-/// from the scale's least value to the reading, lit from inside, the lens's
-/// band of light along its crown. The reading stands in the middle in large
-/// figures of one width, [label] under it, the scale's ends under the arc.
-///
-/// With [low] or [high] (an HTML meter's marks) the gel takes the zone's
-/// colour: jade where the reading is in the [optimum]'s zone, amber a step
-/// from it, ruby two steps from it, as [GlossMeter] turns ruby past its
-/// high mark.
-///
-/// Display only: no focus. A screen reader hears one node, [semanticLabel]
-/// (else [label]) and the reading as [valueFormat] writes it ("72 km/h"),
-/// else as a percentage of the scale. Right to left the arc runs the other
-/// way, as a progress bar fills.
+/// A value on an arc, with its [label] and the ends of the scale. With [low] or
+/// [high] the colour says whether it is good: green in the zone of the
+/// [optimum], amber one zone away, red two away.
 ///
 /// ```dart
 /// GlossGauge(value: 72, max: 120, high: 100, label: 'Speed', valueFormat: RawChartValueFormat(suffix: ' km/h'))
 /// ```
 class GlossGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge at [value], from [min] to [max].
   const GlossGauge({
     super.key,
     required this.value,
@@ -52,7 +40,7 @@ class GlossGauge extends StatelessWidget {
     this.size = 168,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value, kept between [min] and [max].
   final double value;
 
   /// The scale's least value.
@@ -61,28 +49,28 @@ class GlossGauge extends StatelessWidget {
   /// The scale's greatest value.
   final double max;
 
-  /// Where the low zone ends; null: none.
+  /// Where the low zone ends; null for none.
   final double? low;
 
-  /// Where the high zone starts; null: none.
+  /// Where the high zone starts; null for none.
   final double? high;
 
-  /// The best value, which sets which zone is good; null: the middle.
+  /// The best value, which says which zone is good; the middle when null.
   final double? optimum;
 
-  /// What it reads, under the reading ("Speed").
+  /// What it measures ("Speed").
   final String? label;
 
-  /// How the reading and the scale's ends are written.
+  /// How the value and the ends of the scale are written.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears in place of the reading.
+  /// The value for a screen reader, in place of the number.
   final String? semanticValue;
 
-  /// Its width; it stands a little shorter, the arc open at its foot.
+  /// Its width.
   final double size;
 
   @override

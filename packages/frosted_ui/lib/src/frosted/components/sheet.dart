@@ -53,10 +53,6 @@ class FrostedSheetHead extends StatelessWidget {
   final List<Widget> actions;
 
   /// This head's own style: a plate under the head, its edge or side, shape, padding and least size, and the title's and glyphs' colour and style ([FrostedStyled]), each per state.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -192,9 +188,7 @@ class FrostedSheetShell extends StatelessWidget {
 
   /// This sheet's own style, over `FrostedThemeData.components.sheet`: the card's fill, its edge and its shape, each per state.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `iconColor`.
   final FrostedStyle? style;
 
   @override
@@ -285,8 +279,8 @@ class FrostedSheetCard extends StatelessWidget {
 
   /// This card's own style, over `FrostedThemeData.components.sheet`: its fill, its edge and its shape, each per state.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `padding`, `textStyle` and
+  /// `iconSize`.
   final FrostedStyle? style;
 
   @override
@@ -484,9 +478,7 @@ class FrostedSheet extends StatelessWidget {
 
   /// This sheet's own style, over `FrostedThemeData.components.sheet`: the panel's fill and its edge, each per state.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `iconColor`.
   final FrostedStyle? style;
 
   @override
@@ -878,9 +870,7 @@ class FrostedBottomSheet extends StatelessWidget {
 
   /// This sheet's own style, over `FrostedThemeData.components.sheet`: the card's fill, its edge and its shape, each per state.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `iconColor`.
   final FrostedStyle? style;
 
   @override

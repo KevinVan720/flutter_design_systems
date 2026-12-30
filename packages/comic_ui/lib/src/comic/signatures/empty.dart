@@ -9,13 +9,14 @@ import '../theme.dart';
 import '../parts/content.dart';
 import '../knobs.dart' show ComicSpace;
 
-/// A section with nothing in it yet: a drawing of your own if you like, a lettered title, a line, a way forward.
+/// A page or a section with nothing in it yet, with an optional button to add
+/// something.
 ///
 /// ```dart
 /// ComicEmptyState(title: Text('All caught up'), body: Text('No new messages.'))
 /// ```
 class ComicEmptyState extends StatelessWidget {
-  /// Creates a [ComicEmptyState].
+  /// An empty page with [title].
   const ComicEmptyState({
     super.key,
     this.style,
@@ -25,22 +26,22 @@ class ComicEmptyState extends StatelessWidget {
     this.action,
   });
 
-  /// This empty state's style, over [ComicComponentThemes.emptyStateStyle]: padding, foreground and textStyle (the title and the body).
+  /// Its style, over [ComicComponentThemes.emptyStateStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
-  /// The primary heading.
+  /// What is missing, such as "No plans yet".
   final Widget title;
 
-  /// The main content of the page or section.
+  /// More text under the title, such as how something gets here.
   final Widget? body;
 
-  /// An `Icon` or a `ComicThought`, for what is missing.
+  /// Something above the title, such as an icon or a `ComicThought`.
   final Widget? art;
 
-  /// The optional action beside this content.
+  /// A button below, as to add the first item.
   final Widget? action;
 
   @override

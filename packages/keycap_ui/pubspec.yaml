@@ -1,6 +1,7 @@
 name: keycap_ui
 description: >-
-  Flutter widgets that look and press like the keys of a mechanical keyboard, in light and dark mode, with ready-made colour sets or your own colours.
+  A design system for Flutter that looks like a mechanical keyboard: keys that go down when pressed, in a case with
+  recesses for lists and fields.
 version: 5.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/keycap/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/keycap/
@@ -15,9 +16,9 @@ topics:
 screenshots:
   - description: "Keycap on a 1024 × 768 desktop in light mode: the week's hours as stacks of keycaps, today's in blue, beside the entries of each day."
     path: screenshots/desktop_light.webp
-  - description: "Keycap on a 402 × 874 phone in light mode: the running timer in a well, a wide Stop key lit in blue, and questions from agents."
+  - description: "Keycap on a 402 × 874 phone in light mode: the running timer in a recess, a wide Stop key lit in blue, and questions from agents."
     path: screenshots/phone_light.webp
-  - description: "Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a well, and a key for each answer."
+  - description: "Keycap on a 1024 × 768 desktop in dark mode: questions from agents on raised plates, the running timer in a recess, and a key for each answer."
     path: screenshots/desktop_dark.webp
   - description: "Keycap on a 402 × 874 phone in dark mode: projects on raised plates with bars for their hours, under two keys for Projects and Team."
     path: screenshots/phone_dark.webp

@@ -10,7 +10,6 @@ void main() {
     await tester.pumpWidget(const NothingApp(home: Text('Today')));
     final ahead = tester.widget<RawDrawAhead>(find.byType(RawDrawAhead));
     expect(ahead.pieces, nothingDrawnAhead);
-    expect(ahead.windowPieces, nothingDrawnAheadOnWindow);
   });
 
   for (final theme in [NothingThemeData.light(), NothingThemeData.dark()]) {
@@ -24,7 +23,6 @@ void main() {
             child: RawDrawAhead(
               enabled: true,
               pieces: nothingDrawnAhead,
-              windowPieces: nothingDrawnAheadOnWindow,
               child: const SizedBox.expand(),
             ),
           ),

@@ -19,10 +19,10 @@ A slider sets a value by moving a handle along a track.
 - `double min = 0`: The least value.
 - `double max = 1`: Highest volume the thumb can reach.
 - `int? divisions`: Number of equal intervals on the track.
-- `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
+- `ValueChanged<double>? onChangeEnd`: Called when the user lets go.
 - `String? semanticLabel`: Names the volume control.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value ((v) => '${v.round()} km').
-- `MouseCursor? mouseCursor`: The cursor over the track and the thumb; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `MouseCursor? mouseCursor`: The mouse cursor, which can depend on the state as a `WidgetStateMouseCursor`; null uses a pointing hand on the track, an open hand on the knob and a closed one while it is dragged.
 
 ## Set the volume
 

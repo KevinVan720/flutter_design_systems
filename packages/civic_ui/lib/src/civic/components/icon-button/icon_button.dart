@@ -12,23 +12,9 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../tooltip/tooltip.dart';
 
-/// A glyph that acts, on a squared typeface only the press and the focus show:
-/// a press sinks it into the page's band, a keyboard focus floods it yellow
-/// over the text colour bar. Its [semanticLabel] is required: a glyph alone says
-/// nothing to someone who cannot see it.
+/// A button that shows only an icon.
 ///
-/// Reads [CivicStyle]'s fill, foreground, minimumSize (never under 48
-/// points a side), iconSize and corners (or shape), by state: its `style:`, then
-/// [CivicThemeData.iconButtonStyle]. With no foreground, the glyph takes
-/// the surrounding [IconTheme]'s colour.
-///
-/// With a [tooltip] a pointer resting on it, the keyboard reaching it and a
-/// long press show those words beside it ([CivicTooltip]).
-///
-/// A glyph that is on or off (Reminders, Saved) takes [isSelected]: on, it
-/// stands solid in the action colour with the glyph in its text colour, as a chosen
-/// [CivicChip] does, and a screen reader hears it as a toggle. What it holds
-/// (a count drawn over it) is its [semanticValue], read after its name.
+/// For something that is on or off, set [isSelected].
 ///
 /// ```dart
 /// CivicIconButton(
@@ -39,7 +25,7 @@ import '../tooltip/tooltip.dart';
 /// )
 /// ```
 class CivicIconButton extends StatelessWidget {
-  /// A glyph that acts.
+  /// A button with [icon].
   const CivicIconButton({
     super.key,
     required this.icon,
@@ -54,20 +40,18 @@ class CivicIconButton extends StatelessWidget {
     this.semanticValue,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What it does, in words a screen reader says.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Overrides for this button's look.
+  /// Its style, over [CivicThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `depth` and `tapTargetSize`.
   final CivicStyle? style;
 
   /// {@macro civic.focusNode}
@@ -79,17 +63,13 @@ class CivicIconButton extends StatelessWidget {
   /// {@macro civic.statesController}
   final WidgetStatesController? statesController;
 
-  /// Words shown beside it on a pointer's rest, the keyboard's focus and a
-  /// long press; null shows none. A screen reader hears [semanticLabel],
-  /// and this too where it says more.
+  /// A text beside it while it is hovered, has the focus or is held; null shows none.
   final String? tooltip;
 
-  /// Whether it is on, for a glyph that turns something on and off; null
-  /// for one that acts once.
+  /// Whether it is on; null for a button that isn't switched on and off.
   final bool? isSelected;
 
-  /// What it holds, read after [semanticLabel] ("3 new" for a count drawn
-  /// over it); null reads nothing more.
+  /// A value that a screen reader says after the name, such as "3 new" for a counter.
   final String? semanticValue;
 
   @override

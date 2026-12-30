@@ -18,9 +18,9 @@ A checkbox answers one question with yes or no.
 - `bool tristate = false`: Whether a press passes through mixed.
 - `bool isError = false`: Whether it is in error: its edge, or its key, turns the danger colour.
 - `String? semanticLabel`: What it checks, for a screen reader.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 - `Widget? label`: Its words beside the box; the row is then the target, and the words its name.
 
 Used with it: [`PixelGapY`](page.md).

@@ -9,11 +9,8 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// A part with its own size keeps it, whatever its parent asks. A stretching Column or Row hands tight constraints, which a
-/// SizedBox can't refuse: a paint that reads its declared size and a `Center` that reads the real width come apart. Here the
-/// part stands at [alignment] in the space (the start edge unless it is centred by design: left in LTR, mirrored in RTL) and,
-/// if the space is smaller than the part, scales down whole. Give one side, or none, for a part whose other side follows its
-/// content.
+/// Gives [child] a size of its own, even in a parent that would stretch it. In
+/// a smaller space it is scaled down. An infinite [width] fills the space.
 Widget comicOwnSize({
   double? width,
   double? height,
@@ -21,6 +18,7 @@ Widget comicOwnSize({
   required Widget child,
 }) {
   final box = SizedBox(width: width, height: height, child: child);
+  if (width == double.infinity) return box;
   return width != null && height != null
       ? FittedBox(fit: BoxFit.scaleDown, alignment: alignment, child: box)
       : Align(
@@ -31,9 +29,7 @@ Widget comicOwnSize({
         );
 }
 
-/// A part that fills the width it is given, up to [maxWidth], and past that stands in the middle of the space. With an
-/// [aspect] it keeps it whatever it is handed: a stretching Row asks for a height as well, and a bare AspectRatio gives in
-/// and distorts the art. A Row with no width to give gets [loneWidth], so the part stands small and leaves the row its text.
+/// Fills the width up to [maxWidth] and is in the middle of a wider space.
 ///
 /// ```dart
 /// ComicFill(maxWidth: 400, child: Text('A page-width figure'))
@@ -48,13 +44,13 @@ class ComicFill extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// The maximum width in logical pixels.
+  /// The most width, in logical pixels.
   final double maxWidth;
 
-  /// The width divided by the height of the picture.
+  /// The width divided by the height; null when the height follows the content.
   final double? aspect;
 
-  /// The fallback width when the parent supplies no finite width.
+  /// The width in a parent that gives no limit, such as a [Row].
   final double loneWidth;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -171,7 +167,8 @@ class _RenderComicFill extends RenderAligningShiftedBox {
       _down(width, child!.getMaxIntrinsicHeight);
 }
 
-/// Marks a child of a `ComicColumn` as taking a share of the slack (CSS `flex: 1`).
+/// Marks a child of a [ComicColumn] that takes the space left over, as
+/// [Expanded] does in a [Column].
 ///
 /// ```dart
 /// ComicColumn(children: const [Text('Heading'), ComicGrow(child: Text('Body'))])
@@ -192,16 +189,17 @@ class ComicGrow extends ParentDataWidget<ComicColumnParentData> {
   Type get debugTypicalAncestorWidgetClass => ComicColumn;
 }
 
-/// What a [ComicColumn] keeps on each child: its offset and whether it grows ([ComicGrow]).
+/// What a [ComicColumn] stores for each child.
 class ComicColumnParentData extends ContainerBoxParentData<RenderBox> {
-  /// Whether the child shares the column's spare height.
+  /// Whether the child takes the space left over.
   bool grow = false;
 }
 
-/// A column that is safe everywhere. Children stretch to its width. Under a bounded height (a card in a `ComicRow` on a
-/// desktop) the `ComicGrow` children share the requested height, floored at their own height. A single growing body under
-/// a loose height ceiling can keep its natural size or expand up to that ceiling; under a scroll view children take
-/// their own height. Use it in place of Column + Expanded inside any card.
+/// A column whose children are as wide as it is, and in which a [ComicGrow]
+/// takes the space left over.
+///
+/// Unlike a [Column] with [Expanded], it also works where the height has no
+/// limit, such as in a scroll view.
 ///
 /// ```dart
 /// ComicColumn(gap: 12, children: const [Text('Heading'), Text('Body')])
@@ -217,17 +215,17 @@ class ComicColumn extends MultiChildRenderObjectWidget {
     this.spineColor,
   });
 
-  /// Space between children.
+  /// The space between the children.
   final double gap;
 
-  /// Empty children add no gap when true. Growers still reserve their share.
+  /// Whether a child without height has no space after it.
   final bool skipEmpty;
 
-  /// If set, a 1 px rule runs from the centre of the first child to the centre of the last, at this x from the start
-  /// edge: the shaft through a list of medallions.
+  /// Draws a line down the column at this distance from its start; null for
+  /// none.
   final double? spineX;
 
-  /// The colour used by the page spine.
+  /// The colour of the line.
   final Color? spineColor;
 
   @override
@@ -266,7 +264,7 @@ class ComicColumn extends MultiChildRenderObjectWidget {
   }
 }
 
-/// Lays out and paints the [ComicColumn] widget.
+/// The render object of a [ComicColumn].
 class _RenderComicColumn extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, ComicColumnParentData>,
@@ -514,8 +512,8 @@ class _RenderComicColumn extends RenderBox
   }
 }
 
-/// Children side by side, widths in proportion to `flex`, all as tall as the tallest. Each child is measured first and
-/// then given the row's height, so a card can hold anything, and `ComicGrow` lists inside take up the slack.
+/// A row whose children share the width by [flex] and are all as high as the
+/// highest.
 ///
 /// ```dart
 /// ComicEqualRow(flex: const [1, 1], children: const [Text('One'), Text('Two')])
@@ -531,16 +529,16 @@ class ComicEqualRow extends MultiChildRenderObjectWidget {
     super.children,
   });
 
-  /// Relative shares assigned to children.
+  /// The share of each child.
   final List<int> flex;
 
-  /// Space between adjacent children in logical pixels.
+  /// The space between the children, in logical pixels.
   final double gap;
 
-  /// When set, `flex` counts columns of a grid of that many columns, so a span also takes the gutters it crosses.
+  /// The number of columns that [flex] counts in, when the row is on a grid.
   final int? columns;
 
-  /// How far each child but the first reaches back under its neighbour: a slanted gutter's overlap.
+  /// How far each child overlaps the one before it.
   final double pull;
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderComicEqualRow(
@@ -573,7 +571,7 @@ class ComicEqualRow extends MultiChildRenderObjectWidget {
 
 class _EqualRowData extends ContainerBoxParentData<RenderBox> {}
 
-/// Lays out and paints the [ComicEqualRow] widget.
+/// The render object of a [ComicEqualRow].
 class _RenderComicEqualRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _EqualRowData>,
@@ -728,21 +726,22 @@ class _RenderComicEqualRow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A row on the 12-column grid: `ComicRow(spans: [7, 5], children: [a, b])`. From 1024 wide the panels sit side by side and
-/// share a height, with 16 gutters. Below that they stack with 10 between. `ComicTier` is the same thing with the comic
-/// page's other reflows; use this when every panel holds words.
+/// A row on a grid of 12 columns. On a desktop the [children] are beside each
+/// other and as high as the highest; below that they are below each other.
+///
+/// For panels with pictures, use a `ComicTier`.
 ///
 /// ```dart
 /// ComicRow(spans: const [6, 6], children: const [Text('Left'), Text('Right')])
 /// ```
 class ComicRow extends StatelessWidget {
-  /// Creates a [ComicRow].
+  /// A row in which each of [children] has the width of its [spans].
   const ComicRow({super.key, required this.spans, required this.children});
 
-  /// Column shares used by the expanded layout.
+  /// How many of the 12 columns each child has.
   final List<int> spans;
 
-  /// Child widgets in their display order.
+  /// The children.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
@@ -759,28 +758,26 @@ class ComicRow extends StatelessWidget {
   }
 }
 
-/// Vertical alignment of a fitted row's children.
+/// How a [ComicFitRow] aligns its children vertically.
 enum ComicFitAlign {
-  /// Aligns the child centers.
+  /// In the middle.
   center,
 
-  /// Aligns text baselines.
+  /// On the baseline of the text.
   baseline,
 
-  /// Aligns the child bottoms.
+  /// At the bottom.
   bottom,
 }
 
-/// A row that can't overflow, and works inside a plain `Row`. One child, `fill`, takes what is left; the others keep
-/// their natural width, measured last to first, each leaving at least `fillMin` (or `fillShare` of the row, or the
-/// fill's longest word, up to half the row) for it.
-/// `shrink` makes the row only as wide as its content, for a mark and a label.
+/// A row that never overflows: the child [fill] takes the width that the others
+/// leave.
 ///
 /// ```dart
 /// ComicFitRow(fill: 1, children: const [Icon(ComicGlyphs.house), Text('A label')])
 /// ```
 class ComicFitRow extends MultiChildRenderObjectWidget {
-  /// Creates a [ComicFitRow].
+  /// A row of children, of which the one at [fill] takes the width left over.
   const ComicFitRow({
     super.key,
     required this.fill,
@@ -792,22 +789,22 @@ class ComicFitRow extends MultiChildRenderObjectWidget {
     super.children,
   });
 
-  /// The index of the child that takes the remaining width.
+  /// The index of the child that takes the width left over.
   final int fill;
 
-  /// Space between adjacent children in logical pixels.
+  /// The space between the children, in logical pixels.
   final double gap;
 
-  /// The minimum share reserved for the filling child.
+  /// The least width of that child, in logical pixels.
   final double fillMin;
 
-  /// The share of width reserved for the filling child.
+  /// The least width of that child, as a share of the row from 0 to 1.
   final double fillShare;
 
-  /// How the row aligns its children vertically.
+  /// How the children are aligned vertically.
   final ComicFitAlign align;
 
-  /// Sizes the row to its children when space permits.
+  /// Whether the row is only as wide as its children.
   final bool shrink;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -848,7 +845,7 @@ class ComicFitRow extends MultiChildRenderObjectWidget {
 
 class _FitRowData extends ContainerBoxParentData<RenderBox> {}
 
-/// Lays out and paints the [ComicFitRow] widget.
+/// The render object of a [ComicFitRow].
 class _RenderComicFitRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _FitRowData>,
@@ -995,8 +992,10 @@ class _RenderComicFitRow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// Columns as wide as their content wants, pushed apart. If they don't all fit, each starts at its longest word and
-/// shares what is left, up to what it wants: the one that fits stays on one line, the long ones wrap.
+/// A row whose children are as wide as their content, with the space left over
+/// between them.
+///
+/// When they don't all fit, the longest ones wrap.
 ///
 /// ```dart
 /// ComicAutoRow(children: const [Text('One'), Text('Two')])
@@ -1005,7 +1004,7 @@ class ComicAutoRow extends MultiChildRenderObjectWidget {
   /// Creates a [ComicAutoRow].
   const ComicAutoRow({super.key, this.gap = 14, super.children});
 
-  /// Space between adjacent children in logical pixels.
+  /// The least space between the children, in logical pixels.
   final double gap;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -1027,7 +1026,7 @@ class ComicAutoRow extends MultiChildRenderObjectWidget {
 
 class _AutoRowData extends ContainerBoxParentData<RenderBox> {}
 
-/// Lays out and paints the [ComicAutoRow] widget.
+/// The render object of a [ComicAutoRow].
 class _RenderComicAutoRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _AutoRowData>,
@@ -1123,7 +1122,8 @@ class _RenderComicAutoRow extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A fixed number of equal columns at every width (chips, date chips, stats), each row sharing its height.
+/// A grid with the same number of equal [columns] at every width. All in a row
+/// are as high as the highest.
 ///
 /// ```dart
 /// ComicGridOf(columns: 2, children: const [Text('One'), Text('Two')])
@@ -1138,16 +1138,16 @@ class ComicGridOf extends StatelessWidget {
     this.runGap,
   });
 
-  /// The number or specification of columns in the layout.
+  /// The number of columns.
   final int columns;
 
-  /// Space between adjacent children in logical pixels.
+  /// The space between the columns, in logical pixels.
   final double gap;
 
-  /// Space between wrapped rows in logical pixels.
+  /// The space between the rows, in logical pixels; [gap] when null.
   final double? runGap;
 
-  /// Child widgets in their display order.
+  /// The children.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
@@ -1178,8 +1178,8 @@ class ComicGridOf extends StatelessWidget {
   }
 }
 
-/// Start and end on one baseline, pushed apart; if they don't fit on a line, end drops under start. CSS flex-wrap with
-/// baseline alignment, which Wrap can't do.
+/// Two widgets at the ends of a line. Without space for both, the second goes
+/// below the first.
 ///
 /// ```dart
 /// ComicSplit(start: const Text('Heading'), end: const Text('Detail'))
@@ -1195,13 +1195,13 @@ class ComicSplit extends MultiChildRenderObjectWidget {
     this.bottoms = false,
   }) : super(children: [start, end]);
 
-  /// Space between adjacent children in logical pixels.
+  /// The least space between them, in logical pixels.
   final double gap;
 
-  /// Space between wrapped rows in logical pixels.
+  /// The space between them when they are below each other, in logical pixels.
   final double runGap;
 
-  /// Line up the bottoms of the two instead of their baselines.
+  /// Whether their bottoms are aligned instead of the baselines of their text.
   final bool bottoms;
   @override
   RenderObject createRenderObject(BuildContext context) =>
@@ -1235,7 +1235,7 @@ class ComicSplit extends MultiChildRenderObjectWidget {
 
 class _SplitData extends ContainerBoxParentData<RenderBox> {}
 
-/// Lays out and paints the [ComicSplit] widget.
+/// The render object of a [ComicSplit].
 class _RenderComicSplit extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SplitData>,
@@ -1309,8 +1309,8 @@ class _RenderComicSplit extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// Text with balanced lines, as CSS's `text-wrap: balance` sets them: the narrowest width that keeps the same number of
-/// lines, so no line ends alone. The balanced box stands where [textAlign] says: in the middle by default, at the start for a start-aligned paragraph.
+/// Text whose lines are about as long as each other, such as a heading in the
+/// middle.
 ///
 /// ```dart
 /// ComicBalancedText('A balanced headline', style: ComicTheme.of(context).type.title)
@@ -1324,13 +1324,13 @@ class ComicBalancedText extends StatelessWidget {
     this.textAlign = TextAlign.center,
   });
 
-  /// The text rendered by this object.
+  /// The text.
   final String text;
 
-  /// The visual treatment supplied by the caller.
+  /// The text style.
   final TextStyle style;
 
-  /// How text aligns within its line box.
+  /// How the text is aligned.
   final TextAlign textAlign;
   @override
   Widget build(BuildContext context) {
@@ -1395,8 +1395,10 @@ class ComicBalancedText extends StatelessWidget {
   }
 }
 
-/// The width of the widest word of [text] in [style] at [textScaler] (pass the context's, `MediaQuery.textScalerOf`):
-/// below it, Flutter breaks a word in two.
+/// The width of the widest word of [text]. In less space, Flutter breaks the
+/// word.
+///
+/// For [textScaler], pass `MediaQuery.textScalerOf(context)`.
 double comicWidestWord(
   String text,
   TextStyle style, {
@@ -1417,15 +1419,14 @@ double comicWidestWord(
   return widest;
 }
 
-/// An object beside its text: a portrait, a mark, a small chart or picture. The object keeps its size up to
-/// [maxObject] of the width; the text takes the rest. If the text would get under [minTextWidth], it goes under the
-/// object instead, so a column never crushes to a letter a line. Never write this as a `Row` with an `Expanded`.
+/// A picture or another thing beside its text. When less than [minTextWidth] is
+/// left for the text, it goes below.
 ///
 /// ```dart
 /// ComicBeside(object: ComicPerson(initials: 'AB'), child: ComicKvRow(Text('Issue'), Text('12'), isFirst: true))
 /// ```
 class ComicBeside extends MultiChildRenderObjectWidget {
-  /// Creates a [ComicBeside].
+  /// [object] beside [child].
   ComicBeside({
     super.key,
     required Widget object,
@@ -1436,16 +1437,16 @@ class ComicBeside extends MultiChildRenderObjectWidget {
     this.objectAtEnd = false,
   }) : super(children: [object, child]);
 
-  /// Space between adjacent children in logical pixels.
+  /// The space between them, in logical pixels.
   final double gap;
 
-  /// The minimum width kept for the text before the object moves above it.
+  /// The least width of the text beside the thing, in logical pixels.
   final double minTextWidth;
 
-  /// The maximum width reserved for the object beside its text.
+  /// The most width of the thing, as a share of the whole from 0 to 1.
   final double maxObject;
 
-  /// The object after the text, not before them.
+  /// Whether the thing is after the text.
   final bool objectAtEnd;
   @override
   RenderObject createRenderObject(BuildContext context) => _RenderComicBeside(
@@ -1486,7 +1487,7 @@ class ComicBeside extends MultiChildRenderObjectWidget {
 
 class _BesideData extends ContainerBoxParentData<RenderBox> {}
 
-/// Lays out and paints the [ComicBeside] widget.
+/// The render object of a [ComicBeside].
 class _RenderComicBeside extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _BesideData>,

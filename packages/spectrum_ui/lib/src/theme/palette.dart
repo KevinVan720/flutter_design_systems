@@ -7,8 +7,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// The eighteen hues beside grey. Any of them can be an app's accent, and any
-/// can mark a category.
+/// The 18 hues beside grey, for the accent of a theme or to mark categories.
 ///
 /// ```dart
 /// SpectrumThemeData.light(accent: SpectrumHue.indigo)
@@ -16,7 +15,7 @@ import 'package:flutter/painting.dart';
 ///
 /// {@category Theme}
 enum SpectrumHue {
-  /// Blue, the accent when a theme names none.
+  /// Blue, the default accent.
   blue(fill: (900, 800), mark: (800, 900)),
 
   /// Brown.
@@ -72,15 +71,15 @@ enum SpectrumHue {
 
   const SpectrumHue({required this.fill, required this.mark});
 
-  /// The step that fills a piece, in light and in dark.
+  /// The step for a fill, in light and in dark mode.
   final (int, int) fill;
 
-  /// The step that draws a dot or a small mark, in light and in dark.
+  /// The step for a dot or a small icon, in light and in dark mode.
   final (int, int) mark;
 }
 
-/// One colour from pale to deep in steps of 100. In the dark look the steps run
-/// the other way, so that a step has the same part in both.
+/// One colour in steps of 100, from pale to dark. In dark mode it goes from
+/// dark to pale, so that a step has the same use in both.
 ///
 /// ```dart
 /// final edge = SpectrumTheme.of(context).colors.accent[800];
@@ -89,15 +88,14 @@ enum SpectrumHue {
 /// {@category Theme}
 @immutable
 class SpectrumRamp {
-  /// The sixteen steps of a hue, 100 to 1600.
+  /// The 16 steps of a hue, from 100 to 1600.
   const SpectrumRamp(this._colors) : _isGray = false;
 
-  /// The thirteen steps of grey: 25, 50, 75, then 100 to 1000.
+  /// The 13 steps of grey: 25, 50, 75, then 100 to 1000.
   const SpectrumRamp.gray(this._colors) : _isGray = true;
 
-  /// A ramp round an app's own [color], which stands where the light look
-  /// ([dark] false) or the dark one fills a button. The steps round it are as
-  /// light as those of Spectrum's hues.
+  /// Steps around your own [color], which becomes the fill of a main button in
+  /// light mode, or in dark mode with [dark].
   factory SpectrumRamp.from(Color color, {bool dark = false}) {
     final model = (dark ? SpectrumPalette.dark : SpectrumPalette.light)
         .hues[SpectrumHue.blue]!;
@@ -138,13 +136,11 @@ class SpectrumRamp {
   /// The colour at [step].
   Color operator [](int step) => _colors[_index(step, gray: _isGray)];
 
-  /// The next step after [step], as a control takes it under a pointer.
+  /// The colour one step after [step], such as for hover.
   Color after(int step) =>
       _colors[math.min(_index(step, gray: _isGray) + 1, _colors.length - 1)];
 
-  /// This ramp for someone who asks for more contrast, in the [dark] look or in
-  /// the light one: what fills a piece and what writes words stand further from
-  /// what is on them and round them.
+  /// These steps with more contrast, for a user who asked the device for it.
   SpectrumRamp strong({required bool dark}) => _isGray
       ? this
       : SpectrumRamp([
@@ -226,15 +222,15 @@ Color _fromLab(double lightness, double a, double b) {
   }
 }
 
-/// Spectrum's grey and its eighteen hues, each in steps.
+/// The steps of grey and of all hues.
 ///
 /// {@category Theme}
 @immutable
 class SpectrumPalette {
-  /// Every ramp given.
+  /// A palette with every colour given.
   const SpectrumPalette({required this.gray, required this.hues});
 
-  /// The light look's colours.
+  /// The palette for light mode.
   static const SpectrumPalette light = SpectrumPalette(
     gray: SpectrumRamp.gray([
       Color(0xFFFFFFFF),
@@ -579,7 +575,7 @@ class SpectrumPalette {
     },
   );
 
-  /// The dark look's colours.
+  /// The palette for dark mode.
   static const SpectrumPalette dark = SpectrumPalette(
     gray: SpectrumRamp.gray([
       Color(0xFF111111),
@@ -924,16 +920,16 @@ class SpectrumPalette {
     },
   );
 
-  /// Grey, from the page to the words on it.
+  /// The steps of grey.
   final SpectrumRamp gray;
 
-  /// Every hue's steps.
+  /// The steps of every hue.
   final Map<SpectrumHue, SpectrumRamp> hues;
 
   /// The steps of [hue].
   SpectrumRamp operator [](SpectrumHue hue) => hues[hue]!;
 
-  /// These colours for someone who asks for more contrast.
+  /// This palette with more contrast, for a user who asked the device for it.
   SpectrumPalette strong({required bool dark}) => SpectrumPalette(
     gray: gray,
     hues: {

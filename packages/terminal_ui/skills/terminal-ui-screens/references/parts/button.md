@@ -18,10 +18,10 @@ A button runs an action on the current screen.
 - `VoidCallback? onPressed`: Runs the action. Pass null to disable it.
 - `SingleActivator? shortcut`: Prints the keyboard hint beside the label.
 - `bool isDestructiveAction = false`: Uses the destructive colour.
-- `FocusNode? focusNode`: Its focus; one given is the caller's to dispose, and null makes and disposes its own.
-- `bool autofocus = false`: Whether it takes focus when first shown.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`TermButton.filled(…)`: The screen's primary button: the cells between its brackets filled in the accent (or, destructive, the danger colour).
+`TermButton.filled(…)`: A filled button, for the main action of a page.
 
 ## Save a draft
 

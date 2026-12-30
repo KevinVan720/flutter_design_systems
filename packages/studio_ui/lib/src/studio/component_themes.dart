@@ -1,4 +1,4 @@
-/// Every part's theme in one place: [StudioComponentThemes], which [StudioThemeData.components] carries and lerps.
+/// The styles of all components of a kind: [StudioComponentThemes], for [StudioThemeData.components].
 library;
 
 import 'dart:math' as math;
@@ -10,17 +10,18 @@ import 'package:ui_core/ui_core.dart';
 import 'surface.dart' show StudioDepth, StudioDecoration, StudioStyleFace;
 import 'theme.dart';
 
-/// Every part's style, as `ThemeData` holds Material's component themes: what [StudioThemeData.components] carries.
-/// A part reads its own `style:` first, then its slot here, then the theme-wide settings (the signature options, the
-/// shape scheme, the density, the typeface), then Studio's own default. A null slot, or one that resolves to null for
-/// the part's states, falls through.
+/// The styles of all components of a kind, for [StudioThemeData.components], as Material's component themes in
+/// `ThemeData`.
+///
+/// A component uses its own `style` first, then the one here, then the theme and Studio's defaults. That goes for each
+/// property by itself, so null leaves it to the next.
 ///
 /// ```dart
 /// StudioComponentThemes(button: StudioStyle(backgroundColor: WidgetStatePropertyAll(Color(0xFF3A3F45))))
 /// ```
 @immutable
 class StudioComponentThemes with Diagnosticable {
-  /// All empty: Studio's own throughout.
+  /// Styles for the components given; the others keep Studio's defaults.
   const StudioComponentThemes({
     this.button,
     this.litButton,
@@ -119,22 +120,22 @@ class StudioComponentThemes with Diagnosticable {
     this.screen,
   });
 
-  /// The style of [StudioButton]: a plain key.
+  /// The style of [StudioButton].
   final StudioStyle? button;
 
-  /// The style of [StudioButton.lit]: a lit key.
+  /// The style of [StudioButton.lit].
   final StudioStyle? litButton;
 
-  /// The style of [StudioButton.text]: a capless key.
+  /// The style of [StudioButton.text].
   final StudioStyle? textButton;
 
-  /// The style of a key with `isDestructiveAction`.
+  /// The style of a button with `isDestructiveAction`.
   final StudioStyle? destructiveButton;
 
   /// The style of [StudioIconButton].
   final StudioStyle? iconButton;
 
-  /// The style of [StudioTextField] and the fields built on its glass.
+  /// The style of [StudioTextField] and the fields made from it.
   final StudioStyle? textField;
 
   /// The style of [StudioSelect].
@@ -260,37 +261,37 @@ class StudioComponentThemes with Diagnosticable {
   /// The style of [StudioSkeleton].
   final StudioStyle? skeleton;
 
-  /// `StudioAnimatedRows`'s.
+  /// The style of `StudioAnimatedRows`.
   final StudioStyle? animatedRows;
 
-  /// `StudioArrivingText`'s.
+  /// The style of `StudioArrivingText`.
   final StudioStyle? arrivingText;
 
-  /// `StudioCodeBlock`'s.
+  /// The style of `StudioCodeBlock`.
   final StudioStyle? codeBlock;
 
-  /// `StudioCounter`'s.
+  /// The style of `StudioCounter`.
   final StudioStyle? counter;
 
-  /// `StudioFollowEnd`'s.
+  /// The style of `StudioFollowEnd`.
   final StudioStyle? followEnd;
 
-  /// `StudioSoundBars`'s.
+  /// The style of `StudioSoundBars`.
   final StudioStyle? soundBars;
 
-  /// `StudioSwap`'s.
+  /// The style of `StudioSwap`.
   final StudioStyle? swap;
 
-  /// `StudioWorkMark`'s.
+  /// The style of `StudioWorkMark`.
   final StudioStyle? workMark;
 
   /// The style of [StudioSlideToConfirm] and [StudioHoldToConfirm].
   final StudioStyle? confirm;
 
-  /// The style of [StudioMentions]' list, over [menuRow] for its lines.
+  /// The style of the list of [StudioMentions]; its rows also use [menuRow].
   final StudioStyle? mentions;
 
-  /// The style of the image viewer: its background and the words on its lower plate.
+  /// The style of the image viewer: its background and the text below the image.
   final StudioStyle? imageViewer;
 
   /// The style of [StudioBoard]'s cards.
@@ -401,10 +402,10 @@ class StudioComponentThemes with Diagnosticable {
   /// The style of [StudioMenuRow] and [StudioMenuList].
   final StudioStyle? menuRow;
 
-  /// The style of [StudioScreen] and [StudioScaffold]: the chassis behind a page.
+  /// The style of [StudioScreen] and [StudioScaffold], for the background of a page.
   final StudioStyle? screen;
 
-  /// A copy with the given slots replaced.
+  /// A copy with the given values replaced.
   StudioComponentThemes copyWith({
     StudioStyle? button,
     StudioStyle? litButton,
@@ -599,7 +600,7 @@ class StudioComponentThemes with Diagnosticable {
     screen: screen ?? this.screen,
   );
 
-  /// [other]'s slots over these: a slot [other] sets replaces this one's whole, as `ButtonStyle.merge` keeps a slot.
+  /// These styles with those of [other] over them. A style that [other] has replaces the whole one here.
   StudioComponentThemes merge(StudioComponentThemes? other) {
     if (other == null) return this;
     return StudioComponentThemes(
@@ -701,7 +702,7 @@ class StudioComponentThemes with Diagnosticable {
     );
   }
 
-  /// Each slot between [a] and [b] at [t].
+  /// The styles between [a] and [b] at [t].
   static StudioComponentThemes lerp(
     StudioComponentThemes a,
     StudioComponentThemes b,
@@ -1020,18 +1021,12 @@ class StudioComponentThemes with Diagnosticable {
   }
 }
 
-/// Puts [style] over [component] on [child], for a part Studio draws whole (a lamp ring, a chart, a timeline): the
-/// `foreground` and `textStyle` reach its text, `iconColor` (else `foreground`) and `iconSize` its glyphs,
-/// `alignment` places it, `padding` and the sizes (`minimumSize`, `maximumSize`, `fixedSize`) make its box, a
-/// `fill` or `shadows` (with `side`, or `edge` at 1, round `shape`, else `borderRadius`, else `corners` in the
-/// theme's scale) is laid behind it, the
-/// builders draw under and round it, and `mouseCursor` stands over it. With neither layer, [child] is returned as it
-/// is.
+/// Puts a component's [style], and the theme's [component], round [child]. For a component that draws itself whole, as
+/// a chart.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `shadows`,
-/// `backgroundBuilder` and `foregroundBuilder`.
+/// `foregroundColor`, `textStyle`, `iconColor` and `iconSize` go to the text and icons, `alignment`, `padding` and the
+/// sizes make its box, and `backgroundColor`, `shadows` or a `side` are drawn behind it in its shape. `mouseCursor` and
+/// both builders are used too. Without a style, [child] is returned as it is.
 ///
 /// ```dart
 /// studioPartStyled(context, style: style, component: StudioTheme.of(context).components.timeline, child: timeline)
@@ -1096,7 +1091,7 @@ Widget studioPartStyled(
                   : studioCornerRadii(theme, corners, theme.radiusSmall)),
         );
     out = DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         color: fill,
         shadows: shadows,
         shape: side == null ? shape : shape.copyWith(side: side),
@@ -1114,9 +1109,8 @@ Widget studioPartStyled(
   return out;
 }
 
-/// The least tap target a part takes when its style asks for [asked] (`tapTargetSize`): the minimum for what reaches
-/// the controls ([RawTapTargets.sizeOn]) raised to [asked] on either side, never lowered under it. Null when nothing
-/// is asked, so the part keeps the minimum.
+/// The smallest size to press that a component has with [asked] as its `tapTargetSize`: at least the platform's, and
+/// larger where [asked] is. Null when [asked] is.
 ///
 /// ```dart
 /// studioMinTapTargetSize(context, const Size(48, 48))
@@ -1130,8 +1124,7 @@ Size? studioMinTapTargetSize(BuildContext context, Size? asked) {
   );
 }
 
-/// [corners] drawn in [theme]'s corner scale ([StudioThemeData.shapeScheme]), start and end as the part reads them; a
-/// corner [corners] leaves null stands at [own].
+/// [corners] in the scale of [StudioThemeData.shapeScheme]. A corner that is null there gets [own].
 ///
 /// ```dart
 /// studioCornerRadii(StudioTheme.of(context), const RawCorners.all(RawCorner.large), 6)

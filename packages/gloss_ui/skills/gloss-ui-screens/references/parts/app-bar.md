@@ -14,13 +14,13 @@ An app bar names the current page and holds its main actions.
 
 `GlossTopBar(…)`
 
-- `double? maxTextScale = 1.5`: Largest text scale in this bar.
+- `double? maxTextScale = 1.5`: The largest text scale in the bar; null sets no limit.
 - `required Widget title`: Identifies the current screen.
-- `VoidCallback? onBack`: Called by the back bead; none shows when null.
-- `Widget? leading`: The bead at the bar's start in place of the back bead, usually `autoLeading`'s.
+- `VoidCallback? onBack`: Called by the back button; null leaves it out.
+- `Widget? leading`: What stands in place of the back button, usually `autoLeading`.
 - `List<Widget> actions = const []`: Widgets at the action end of the bar.
-- `bool large = false`: Whether the title stands large under the bar (a place's first page); on a sidebar's width it stays in the strip.
-- `Widget? bottom`: Something under the title, on the bar: a search field, tabs.
+- `bool large = false`: Whether the title stands under the bar in a larger style, for an app's main pages.
+- `Widget? bottom`: Something under the title: a search field or tabs.
 
 Used with it: [`GlossButton`](button.md).
 

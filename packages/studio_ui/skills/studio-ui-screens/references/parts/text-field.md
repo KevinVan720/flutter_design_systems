@@ -13,34 +13,34 @@ A text field takes an answer of a few words on one line.
 
 `StudioTextField(…)`
 
-- `TextEditingController? controller`: The text; yours to dispose.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: Visible name of the editable field.
-- `String? hintText`: What shows in it while it is empty: a format or an example.
-- `String? helperText`: A note under it.
-- `String? errorText`: What is wrong, under it in place of the helper.
-- `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
-- `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
-- `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
-- `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
-- `Widget? prefixIcon`: A glyph at its start (a search field's lens).
-- `Widget? suffix`: Something at its end: a unit, a key that clears it.
+- `String? hintText`: Shown while it is empty, as an example of what to type.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `Widget? prefixIcon`: An icon at the start.
+- `Widget? suffix`: A widget at the end, as a unit or a button to clear the text.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
-- `VoidCallback? onEditingComplete`: Called when editing completes.
-- `bool enabled = true`: Whether it takes text.
-- `bool readOnly = false`: Whether its text can be read and selected but not changed.
+- `VoidCallback? onEditingComplete`: Called when editing is complete, before the focus moves on.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether its text can be selected and copied but not changed.
 - `bool autofocus = false`
-- `bool obscureText = false`: Whether its text is hidden (a password).
-- `TextInputType? keyboardType`: The keyboard it asks for.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.sentences`: How the keyboard capitalises.
-- `List<TextInputFormatter>? inputFormatters`: What it lets through.
-- `Iterable<String>? autofillHints`: What autofill may put in it.
-- `int? maxLines = 1`: Its most lines; null grows with its text.
-- `int? minLines`: Its fewest lines.
+- `bool obscureText = false`: Whether the text is hidden, as for a password.
+- `TextInputType? keyboardType`: The keyboard it opens on a phone.
+- `TextInputAction? textInputAction`: What the Enter key of a phone's keyboard does.
+- `TextCapitalization textCapitalization = TextCapitalization.sentences`: Which letters a phone's keyboard makes capitals.
+- `List<TextInputFormatter>? inputFormatters`: What can be typed.
+- `Iterable<String>? autofillHints`: What autofill can put in.
+- `int? maxLines = 1`: The most lines it grows to; null sets no limit.
+- `int? minLines`: The least number of lines it is high.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `String? semanticLabel`: What a screen reader calls it, when not its `labelText`.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 
 Used with it: [`StudioButton`](button.md).
 

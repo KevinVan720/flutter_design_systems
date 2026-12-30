@@ -8,34 +8,34 @@ The app itself: theme, dark theme, page motion, messages. AntApp.router takes a 
 
 - `GlobalKey<NavigatorState>? navigatorKey`: As `WidgetsApp.navigatorKey`.
 - `Widget? home`: The first page.
-- `Map<String, Widget Function(BuildContext)> routes = const {}`: The pages by name.
+- `Map<String, Widget Function(BuildContext)> routes = const {}`: The pages by their name.
 - `String? initialRoute`: The name of the first page.
 - `RouteFactory? onGenerateRoute`: As `WidgetsApp.onGenerateRoute`.
 - `InitialRouteListFactory? onGenerateInitialRoutes`: As `WidgetsApp.onGenerateInitialRoutes`.
 - `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
 - `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
-- `TransitionBuilder? builder`: Builds what stands round every page, inside the theme.
-- `String title = ''`: The app's name, for the system.
-- `GenerateAppTitle? onGenerateTitle`: The app's name in the reader's language, in place of `title`.
-- `Color? color`: The app's colour for the system; the light page's when null.
+- `TransitionBuilder? builder`: Builds something around every page, inside the theme.
+- `String title = ''`: The name of the app, for the system.
+- `GenerateAppTitle? onGenerateTitle`: The name of the app in its language, instead of `title`.
+- `Color? color`: The app's colour for the system; white when null.
 - `AntThemeData? theme`: The light theme; `AntThemeData.light` when null.
 - `AntThemeData? darkTheme`: The dark theme; `AntThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
-- `Locale? locale`: The language; the system's when null.
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
+- `Brightness? brightness`: Light or dark; when null, as on the device.
+- `Locale? locale`: The language; the device's when null.
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
 - `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
-- `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages the app has.
+- `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages of the app.
 - `bool showPerformanceOverlay = false`: As `WidgetsApp.showPerformanceOverlay`.
 - `bool showSemanticsDebugger = false`: As `WidgetsApp.showSemanticsDebugger`.
 - `bool debugShowCheckedModeBanner = true`: As `WidgetsApp.debugShowCheckedModeBanner`.
 - `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
 - `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
 - `String? restorationScopeId`: As `WidgetsApp.restorationScopeId`.
-- `ScrollBehavior scrollBehavior = const AntScrollBehavior()`: How the app's scroll views scroll.
+- `ScrollBehavior scrollBehavior = const AntScrollBehavior()`: How the scroll views in the app scroll.
 
-`AntApp.router(…)`: An app whose pages a router chooses: `routerConfig`, or a `routerDelegate` with what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`AntApp.router(…)`: An app whose pages come from a router: give `routerConfig`, or `routerDelegate` and what it needs. Also takes `RouterConfig<Object>? routerConfig`, `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `AntHost`
 
@@ -46,8 +46,8 @@ Round every page of an app that stands on another app widget.
 - `required Widget child`: The app's pages.
 - `AntThemeData? theme`: The light theme; `AntThemeData.light` when null.
 - `AntThemeData? darkTheme`: The dark theme; `AntThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
-- `ScrollBehavior scrollBehavior = const AntScrollBehavior()`: How the scroll views in it scroll.
+- `Brightness? brightness`: Light or dark; when null, as on the device.
+- `ScrollBehavior scrollBehavior = const AntScrollBehavior()`: How the scroll views in the app scroll.
 
 ## `AntPageRoute`
 
@@ -68,10 +68,10 @@ A page in a router's list of pages.
 
 `AntPage<T>(…)`
 
-- `required Widget child`: The screen the page shows.
-- `bool maintainState = true`: Whether the route keeps its screen's state while another covers it (`ModalRoute.maintainState`).
-- `bool fullscreenDialog = false`: Whether the page is a full-screen dialog: it takes no swipe back, and the page under it does not move as it comes in (`PageRoute.fullscreenDialog`).
-- `bool allowSnapshotting = true`: Whether the route may be drawn from a snapshot while it transitions (`ModalRoute.allowSnapshotting`).
+- `required Widget child`: The content.
+- `bool maintainState = true`: Whether the page keeps its state while another one covers it.
+- `bool fullscreenDialog = false`: Whether it is a full-screen dialog: it has no swipe back, and the page below doesn't move when it opens.
+- `bool allowSnapshotting = true`: Whether it may be drawn from a snapshot during a transition (`ModalRoute.allowSnapshotting`).
 - `bool canPop = true`: When false, blocks the associated route from being popped.
 - `PopInvokedWithResultCallback<T> onPopInvoked = _defaultPopInvokedHandler`: Called after a pop on the associated route was handled.
 - `String? name`: The name of the route (e.g., "/settings").
@@ -83,14 +83,14 @@ The app's places in an AntSider, or along the top.
 
 `AntMenu<T>(…)`
 
-- `required List<AntMenuItem<T>> items`: The places, in order.
-- `required T? value`: The one that shows; null for none.
-- `required ValueChanged<T>? onChanged`: Called with the place chosen; null turns the menu off.
-- `AntMenuMode mode = AntMenuMode.inline`: How it lies.
-- `bool collapsed = false`: Whether only its icons show, in a column 80 wide.
-- `bool? dark`: Whether it has white words on `AntColors.sider`; when null, it is as the `AntSider` round it, on the same ground, and light where there is none.
-- `Set<T>? initiallyOpen`: The names whose places show at first; those over `value` when null.
-- `String? semanticLabel`: What a screen reader calls it.
+- `required List<AntMenuItem<T>> items`: The items, in order.
+- `required T? value`: The value of the selected item; null for none.
+- `required ValueChanged<T>? onChanged`: Called with the value of the pressed item; null disables the items.
+- `AntMenuMode mode = AntMenuMode.inline`: Whether it is at the side or at the top.
+- `bool collapsed = false`: Whether only the icons are shown, in a column 80 wide.
+- `bool? dark`: Whether it has white text on a dark background.
+- `Set<T>? initiallyOpen`: The values of the submenus that are open at first; when null, those with `value` in them.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## `AntNavBarAction`
 
@@ -99,16 +99,16 @@ An icon to press in an AntNavBar.
 `AntNavBarAction(…)`
 
 - `required Widget icon`: The icon.
-- `Widget? label`: Words beside it.
-- `required String semanticLabel`: What a screen reader calls it.
-- `required VoidCallback? onPressed`: Called on a press; null turns it off.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `Widget? label`: A text beside the icon.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## `showAntConfirm`
 
 Asks before something is done that can't be undone; gives true, false or null.
 
-`showAntConfirm(…)` gives `Future<bool?>`: Asks something that has to be answered before anything else: true once its main button is pressed, false for Cancel, null where the reader went back.
+`showAntConfirm(…)` gives `Future<bool?>`: Opens a question that must be answered.
 
 - `required BuildContext context`
 - `required Widget title`
@@ -125,12 +125,12 @@ What can be done with the rows that are chosen, at the foot of a table.
 
 `AntActionBar(…)`
 
-- `required int count`: How many rows are chosen; the bar is gone at 0.
-- `required String Function(int) label`: Says how many there are.
-- `required VoidCallback onClear`: Lets the rows go.
-- `List<Widget> actions = const []`: Buttons at its end.
-- `String? clearLabel`: What a screen reader calls the cross; the localized "Close" when null.
-- `required Widget child`: The table or the list it lies over.
+- `required int count`: How many rows are selected; 0 hides the bar.
+- `required String Function(int) label`: Writes the text with the number.
+- `required VoidCallback onClear`: Called to select nothing.
+- `List<Widget> actions = const []`: Buttons at the end.
+- `String? clearLabel`: The name of the close button for a screen reader; "Close" in the app's language when null.
+- `required Widget child`: The table or the list.
 
 ## Its pieces
 
@@ -138,14 +138,14 @@ What can be done with the rows that are chosen, at the foot of a table.
 
 `AntMenuItem<T>(…)`
 
-- `required T? value`: What it stands for.
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
-- `Widget? extra`: What stands at the row's end, usually how many things are there.
-- `bool danger = false`: Whether it destroys something.
-- `bool enabled = true`: Whether it can be chosen.
-- `List<AntMenuItem<T>>? children`: The places under it.
+- `required T? value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `Widget? extra`: What is at the end of the row, usually a number.
+- `bool danger = false`: Whether the item is destructive, such as deleting.
+- `bool enabled = true`: Whether it can be selected.
+- `List<AntMenuItem<T>>? children`: The items in the submenu or the group.
 
-`AntMenuItem<T>.group(…)`: A quiet name over the `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
+`AntMenuItem<T>.group(…)`: A title above `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
 
 `AntMenuMode`: `inline`, `horizontal`

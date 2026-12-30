@@ -24,16 +24,16 @@ A combobox is a field that suggests matching items from a list as people type.
 - `Widget? label`: The label as a widget, in place of `labelText`'s text.
 - `Widget? helper`: Help as a widget, in place of `helperText`'s.
 - `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
-- `String? hintText`: What the well says while empty.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
-- `String? semanticLabel`: The field's name for a screen reader, when `labelText` is not shown.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `Widget? empty`: What the list says when nothing fits; Keycap's "No results" when null.
 - `bool requireSelection = false`: Whether leaving the field puts back the chosen option's text.
-- `bool enabled = true`: Whether the field takes text.
+- `bool enabled = true`: Whether it can be used.
 - `TextEditingController? controller`: The text's controller; one you give is yours to dispose.
-- `FocusNode? focusNode`: The field's focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Find a city
 

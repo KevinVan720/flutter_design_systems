@@ -22,12 +22,12 @@ import 'field.dart';
 import 'latch.dart';
 import 'rim_scroll.dart';
 
-/// The plate a menu or a select's list stands on: enamel in a chrome rim.
-/// It drops a little from its anchor as it opens.
+/// The surface of a menu or a select's list. It slides down a little as it
+/// opens.
 ///
 /// {@category Overlays}
 class StreamlineMenuSurface extends StatelessWidget {
-  /// A plate holding [child], opening with [animation].
+  /// A surface with [child], opened by [animation].
   const StreamlineMenuSurface({
     super.key,
     required this.child,
@@ -47,15 +47,14 @@ class StreamlineMenuSurface extends StatelessWidget {
   /// The rows.
   final Widget child;
 
-  /// The opening, from the popover.
+  /// The animation of the popover that opens it.
   final Animation<double>? animation;
 
   final double? _rowExtent;
 
-  /// Its style over [StreamlineThemeData.menuStyle]: `backgroundColor` (its
-  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.menuStyle]. Uses `backgroundColor`
+  /// for the surface, `foregroundColor`, `textStyle`, `borderRadius` and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -68,7 +67,7 @@ class StreamlineMenuSurface extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final m = Metal.of(context);
-    Widget plate = InkPaint(
+    Widget plate = StreamlinePaint(
       painter: _PlatePainter(m, m.theme.shapes.menu),
       child: StreamlineSeat(
         child: ConstrainedBox(
@@ -114,15 +113,13 @@ class _PlatePainter extends CustomPainter {
   bool shouldRepaint(_PlatePainter old) => old.m != m || old.radius != radius;
 }
 
-/// A row of a menu or a select's list: a flush enamel plate. The
-/// highlighted row, the one a click or Enter would take, is lit from
-/// behind by the lamp, more faintly than keyboard focus lights a key; one
-/// row is highlighted at a time, by the pointer or the keys. A press sinks
-/// it; the chosen option carries a check in the accent.
+/// A row of a menu or a select's list. A light behind it marks the one that a
+/// click or Enter takes, one at a time for the pointer and the keys. The
+/// [chosen] one has a check mark.
 ///
 /// {@category Overlays}
 class StreamlineMenuItem extends StatelessWidget {
-  /// A row showing [label] in [states].
+  /// A row with [label] in [states].
   const StreamlineMenuItem({
     super.key,
     required this.label,
@@ -136,31 +133,32 @@ class StreamlineMenuItem extends StatelessWidget {
     this.submenu = false,
   });
 
-  /// Its words.
+  /// Its text.
   final String label;
 
-  /// Its words as a widget, in place of [label]; the row grows with it.
+  /// A widget in place of [label]. The row grows with it.
   final Widget? labelWidget;
 
-  /// Its states, from its control.
+  /// Its states, from the control it is in.
   final Set<WidgetState> states;
 
-  /// Whether it is the row a click or Enter would take.
+  /// Whether it is the row that a click or Enter takes.
   final bool highlighted;
 
   /// Whether it is the chosen option.
   final bool chosen;
 
-  /// An icon before the words.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// A keyboard shortcut after the words.
+  /// A keyboard shortcut after the text.
   final String? shortcut;
 
-  /// Whether the action destroys something: its words in the error ink.
+  /// Whether the action destroys something; the text is then in the error
+  /// colour.
   final bool destructive;
 
-  /// Whether it opens a submenu: an engraved chevron at its end.
+  /// Whether it opens a submenu, shown by an arrow at its end.
   final bool submenu;
 
   @override
@@ -241,12 +239,12 @@ class StreamlineMenuItem extends StatelessWidget {
   }
 }
 
-/// One choice of a [StreamlineSelect].
+/// One option of a [StreamlineSelect].
 ///
 /// {@category Inputs}
 @immutable
 class StreamlineSelectItem<T> {
-  /// A choice of [value], named [label].
+  /// The option [value], labelled [label].
   const StreamlineSelectItem({
     required this.value,
     required this.label,
@@ -256,16 +254,14 @@ class StreamlineSelectItem<T> {
   /// The value it stands for.
   final T value;
 
-  /// Its name.
+  /// Its label.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: a field's window showing the chosen option, opening a list of
-/// options on an enamel plate under it. In the list, the highlighted row is
-/// lit from behind, one at a time for the pointer and the keys.
+/// A field that opens a list of options below it and shows the chosen one.
 ///
 /// ```dart
 /// StreamlineSelect<Fare>(
@@ -281,7 +277,7 @@ class StreamlineSelectItem<T> {
 ///
 /// {@category Inputs}
 class StreamlineSelect<T extends Object> extends StatelessWidget {
-  /// A select of [items], [value] chosen.
+  /// A select with [items], of which [value] is chosen.
   const StreamlineSelect({
     super.key,
     required this.items,
@@ -299,36 +295,36 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
   /// The options, in order.
   final List<StreamlineSelectItem<T>> items;
 
-  /// The chosen value, or null for none.
+  /// The chosen value; null when none is.
   final T? value;
 
-  /// Called with the chosen value; null turns it off.
+  /// Called with the value the user chose; null disables the select.
   final ValueChanged<T>? onChanged;
 
-  /// The words above the window.
+  /// The label above it.
   final String? label;
 
-  /// Shown in the window while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   String _label(T v) => items.firstWhere((i) => i.value == v).label;
 
-  /// Its style over [StreamlineThemeData.selectStyle]: `backgroundColor` (its
-  /// dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light
+  /// Its style, over [StreamlineThemeData.selectStyle]. Uses `backgroundColor`
+  /// for the field, `foregroundColor`, `textStyle`, `borderRadius`,
+  /// `minimumSize` for the height, and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
-  /// The list's style over [StreamlineThemeData.menuStyle].
+  /// The style of its list, over [StreamlineThemeData.menuStyle].
   final StreamlineStyle? menuStyle;
 
   @override
@@ -403,12 +399,12 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// One entry of a [StreamlineMenu]: an action, or a divider.
+/// One entry of a [StreamlineMenu]: an action, or a line between groups.
 ///
 /// {@category Overlays}
 @immutable
 class StreamlineMenuEntry {
-  /// An action named [label].
+  /// An action with [label].
   const StreamlineMenuEntry({
     required this.label,
     this.labelWidget,
@@ -432,34 +428,35 @@ class StreamlineMenuEntry {
       children = null,
       divider = true;
 
-  /// Its words.
+  /// Its text.
   final String label;
 
-  /// Its words as a widget, such as a [StreamlineSwap] that changes while the
-  /// menu is open; a screen reader hears [label].
+  /// A widget in place of [label], as a [StreamlineSwap] that changes while the
+  /// menu is open. A screen reader still reads [label].
   final Widget? labelWidget;
 
-  /// Called when chosen; null turns it off.
+  /// Called when chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before the words.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// Whether it is the choice in force: a check at its end, and a screen
-  /// reader says so. Null where the entry is no choice.
+  /// Whether it is the option in use, shown by a check mark and told by a
+  /// screen reader. Null for an entry that is no option.
   final bool? checked;
 
-  /// A keyboard shortcut shown after the words.
+  /// A keyboard shortcut after the text.
   final String? shortcut;
 
-  /// Whether the action destroys something.
+  /// Whether the action destroys something; the text is then in the error
+  /// colour.
   final bool isDestructiveAction;
 
-  /// A submenu's entries, for a [StreamlineMenuBar] or a
-  /// [StreamlineContextMenu]; a [StreamlineMenu] opens none.
+  /// The entries of a submenu, in a [StreamlineMenuBar] or a
+  /// [StreamlineContextMenu]. A [StreamlineMenu] has none.
   final List<StreamlineMenuEntry>? children;
 
-  /// Whether it is a divider.
+  /// Whether it is a line between groups.
   final bool divider;
 
   RawMenuEntry _entry() => divider
@@ -476,10 +473,8 @@ class StreamlineMenuEntry {
         );
 }
 
-/// A menu opened from an anchor: [builder] builds the anchor, usually a
-/// button that calls the anchor's `toggle`. Its rows are flush plates on an
-/// enamel plate; the highlighted row is lit from behind, one at a time for
-/// the pointer and the arrow keys.
+/// A menu of actions that a button opens. [builder] builds the button, which
+/// calls `anchor.toggle`.
 ///
 /// ```dart
 /// StreamlineMenu(
@@ -498,7 +493,7 @@ class StreamlineMenuEntry {
 ///
 /// {@category Overlays}
 class StreamlineMenu extends StatelessWidget {
-  /// A menu of [entries] opened from what [builder] builds.
+  /// A menu of [entries], opened by what [builder] builds.
   const StreamlineMenu({
     super.key,
     required this.entries,
@@ -511,17 +506,17 @@ class StreamlineMenu extends StatelessWidget {
   /// The entries, in order.
   final List<StreamlineMenuEntry> entries;
 
-  /// Builds the anchor.
+  /// Builds the button that opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// The edge of what opens it that it lines up with: its start, or its end
-  /// where it stands at the end of a row or a page.
+  /// The edge of the button that the menu lines up with. Use the end for a
+  /// button at the end of a row or a page.
   final RawPopoverAlign align;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.menuStyle]: as
+  /// Its style, over [StreamlineThemeData.menuStyle]. Uses the same as
   /// [StreamlineMenuSurface.style].
   final StreamlineStyle? style;
 
@@ -622,9 +617,8 @@ class StreamlineMenu extends StatelessWidget {
   }
 }
 
-/// A menu row's highlight: the row holding the focus. A mouse pointer
-/// coming over a row moves the focus to it, so the pointer and the arrow
-/// keys share the one highlighted row.
+/// Tells a row of a menu whether it has the focus. A mouse over a row gives it
+/// the focus, so the pointer and the arrow keys share one highlighted row.
 class _Highlit extends StatefulWidget {
   const _Highlit({required this.builder});
 
@@ -678,7 +672,7 @@ class _Rule extends StatelessWidget {
     return SizedBox(
       height: 2,
       width: double.infinity,
-      child: InkPaint(painter: _RulePainter(m)),
+      child: StreamlinePaint(painter: _RulePainter(m)),
     );
   }
 }
@@ -756,10 +750,8 @@ Widget _menuRule(BuildContext context) => const Padding(
   child: _Rule(),
 );
 
-/// A desktop window's menus: their names on a flush enamel strip in a
-/// chrome frame. A name sinks while its menu is open and the lamp behind
-/// it lights under the pointer or the keyboard; arrows move along the bar
-/// and into the menus, which open submenus of their own.
+/// The menus of a desktop window, side by side. The arrow keys move along the
+/// bar and into the menus, which can have submenus.
 ///
 /// ```dart
 /// StreamlineMenuBar(
@@ -789,11 +781,11 @@ class StreamlineMenuBar extends StatelessWidget {
   /// The menus, in order.
   final List<StreamlineMenuEntry> menus;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.menuBarStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.menuBarStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -812,7 +804,7 @@ class StreamlineMenuBar extends StatelessWidget {
     return RawMenuBar(
       semanticLabel: semanticLabel,
       menus: [for (final e in menus) e._entry()],
-      barBuilder: (context, items) => InkPaint(
+      barBuilder: (context, items) => StreamlinePaint(
         painter: _PlatePainter(m, theme.shapes.row + 4),
         child: StreamlineSeat(
           child: Padding(
@@ -883,9 +875,8 @@ class StreamlineMenuBar extends StatelessWidget {
   }
 }
 
-/// A menu for [child] opened by a right click or a long press, where the
-/// pointer is: the same enamel plate as a [StreamlineMenu], and its entries
-/// may open submenus.
+/// A menu for [child], opened at the pointer by a right click or a long press.
+/// Its entries can have submenus.
 ///
 /// ```dart
 /// StreamlineContextMenu(
@@ -899,7 +890,7 @@ class StreamlineMenuBar extends StatelessWidget {
 ///
 /// {@category Menus}
 class StreamlineContextMenu extends StatelessWidget {
-  /// A context menu of [entries] for [child].
+  /// A menu of [entries] for [child].
   const StreamlineContextMenu({
     super.key,
     required this.entries,
@@ -908,16 +899,16 @@ class StreamlineContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The menu's entries.
+  /// The entries, in order.
   final List<StreamlineMenuEntry> entries;
 
   /// What the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.menuStyle]: as
+  /// Its style, over [StreamlineThemeData.menuStyle]. Uses the same as
   /// [StreamlineMenuSurface.style].
   final StreamlineStyle? style;
 
@@ -939,22 +930,21 @@ class StreamlineContextMenu extends StatelessWidget {
   }
 }
 
-/// The catalin key a select's chevron is printed on, seated in its window
-/// as a field's keys are: a press anywhere on the window drives it in, and
-/// it is held while what it opens is open. In a [PartHover] over the window,
-/// a mouse anywhere on it lights the key.
+/// The button with an arrow at the end of a select. It goes down with a press
+/// anywhere on the field and stays down while the list is open. In a
+/// [PartHover] round the field, a mouse anywhere on it lights the button.
 class DropKey extends StatelessWidget {
-  /// A key as [v] says, with [glyph] on it.
+  /// A button with [glyph], drawn as [v] says.
   const DropKey({
     super.key,
     required this.v,
     this.glyph = StreamlineIcons.chevronDown,
   });
 
-  /// How far it is in, and whether it works.
+  /// How far it is pressed, and whether it is enabled.
   final PV v;
 
-  /// What is printed on it.
+  /// The icon on it.
   final StreamlineIconData glyph;
 
   @override
@@ -988,17 +978,17 @@ class DropKey extends StatelessWidget {
   }
 }
 
-/// A combobox's [DropKey], at the end of the line it is typed in: a press
-/// opens its list, or shuts it, and the caret stays in the line. The arrow
-/// keys open the list from the line, so Tab passes the key.
+/// A [DropKey] at the end of a combobox. A press opens or closes its list and
+/// leaves the cursor in the text. Tab skips it, as the arrow keys open the list
+/// from the text.
 class ListKey extends StatelessWidget {
-  /// The key that opens [field]'s list.
+  /// The button that opens the list of [field].
   const ListKey({super.key, required this.field, required this.enabled});
 
-  /// The combobox's line.
+  /// The combobox's text field.
   final RawComboboxField field;
 
-  /// Whether it takes a press.
+  /// Whether it can be used.
   final bool enabled;
 
   void _press(BuildContext context) {
@@ -1033,9 +1023,8 @@ class ListKey extends StatelessWidget {
   );
 }
 
-/// A select's window: the chosen words (or the hint) behind the glass, and
-/// the chevron on a seated catalin key at its end that a press anywhere on
-/// the window drives in, held while the list is open.
+/// The field of a select, with the chosen option or the hint, and a [DropKey]
+/// at its end.
 class _SelectWindow extends StatelessWidget {
   const _SelectWindow({
     required this.kind,
@@ -1128,10 +1117,9 @@ class _SelectWindow extends StatelessWidget {
 // A multi-select's row: a latch key and its label.
 const double _latchRowHeight = 48;
 
-/// A select of several: the window shows the chosen ones' words; its list
-/// is a menu plate of rows, each with a push-latch that latches in while
-/// its item is chosen. A row's press (or Space and Enter) flips it and the
-/// list stays open; Escape or a press outside shuts it.
+/// A select for several options at once. The field shows the chosen ones, and
+/// each row of the list has a checkbox. The list stays open until Escape or a
+/// press outside closes it.
 ///
 /// ```dart
 /// StreamlineMultiSelect<String>(
@@ -1147,7 +1135,7 @@ const double _latchRowHeight = 48;
 ///
 /// {@category Inputs}
 class StreamlineMultiSelect<T extends Object> extends StatelessWidget {
-  /// A select of [items], [values] the chosen ones.
+  /// A select with [items], of which [values] are chosen.
   const StreamlineMultiSelect({
     super.key,
     required this.items,
@@ -1162,35 +1150,35 @@ class StreamlineMultiSelect<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The items, in order.
+  /// The options, in order.
   final List<StreamlineSelectItem<T>> items;
 
-  /// The chosen items' values.
+  /// The chosen values.
   final Set<T> values;
 
-  /// Called with the values chosen after a row flips; null turns it off.
+  /// Called with the new set of values; null disables the select.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The engraved label above it.
+  /// The label above it.
   final String? label;
 
   /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, below it in the error ink, with the red jewel lit.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [StreamlineThemeData.selectStyle]: as
+  /// Its style, over [StreamlineThemeData.selectStyle]. Uses the same as
   /// [StreamlineSelect.style].
   final StreamlineStyle? style;
 
-  /// The list's style over [StreamlineThemeData.menuStyle].
+  /// The style of its list, over [StreamlineThemeData.menuStyle].
   final StreamlineStyle? menuStyle;
 
   @override
@@ -1284,8 +1272,7 @@ class StreamlineMultiSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A row of a [StreamlineMultiSelect]: a push-latch and its words on a
-/// flush plate, lit from behind while highlighted.
+/// A row of a [StreamlineMultiSelect], with a checkbox and a label.
 class _LatchRow extends StatelessWidget {
   const _LatchRow({
     required this.label,
@@ -1362,11 +1349,10 @@ class _LatchRow extends StatelessWidget {
   );
 }
 
-/// Opens a select's list as a mouse goes down on its window, as a desktop's
-/// pop-up button does, so the list answers the press itself; the press's
-/// release then does nothing. A finger opens it as it lifts, since the same
-/// touch may be the start of a scroll. Keys and a screen reader press it as
-/// a button: [toggle].
+/// Opens a select's list when a mouse button goes down on it, as on a desktop,
+/// and ignores the release after it. A finger opens it when it lifts, as the
+/// touch may be the beginning of a scroll. Keys and a screen reader use
+/// [toggle].
 class _OpensOnPress extends StatefulWidget {
   const _OpensOnPress({
     required this.isOpen,

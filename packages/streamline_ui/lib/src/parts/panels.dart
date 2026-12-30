@@ -14,8 +14,8 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'lists.dart';
 
-/// Marks the disclosures inside a [StreamlineAccordion]: they share its
-/// panel instead of each standing in one of their own.
+/// Tells a [StreamlineDisclosure] that it is in a [StreamlineAccordion], whose
+/// card it shares.
 class _InAccordion extends InheritedWidget {
   const _InAccordion({required super.child});
 
@@ -26,7 +26,7 @@ class _InAccordion extends InheritedWidget {
   bool updateShouldNotify(_InAccordion oldWidget) => false;
 }
 
-/// An enamel panel in a chrome frame, its parts seated.
+/// A card with a chrome edge.
 class _Panel extends StatelessWidget {
   const _Panel({required this.child});
 
@@ -35,7 +35,7 @@ class _Panel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _PanelPainter(m, m.theme.shapes.card),
       child: StreamlineSeat(
         child: Padding(
@@ -60,11 +60,8 @@ class _PanelPainter extends CustomPainter {
   bool shouldRepaint(_PanelPainter old) => old.m != m || old.radius != radius;
 }
 
-/// A section that opens and shuts: a hinged enamel lid with its title
-/// printed on it and an engraved chevron that turns as it opens. The lid
-/// is a flush plate: it travels a little when pressed, and the pointer and
-/// keyboard focus light the lamp behind it. On its own it stands in a
-/// panel; in a [StreamlineAccordion] it shares the accordion's.
+/// A section that opens and closes with a press on its title. It stands on its
+/// own card, or on that of the [StreamlineAccordion] it is in.
 ///
 /// ```dart
 /// StreamlineDisclosure(
@@ -75,7 +72,7 @@ class _PanelPainter extends CustomPainter {
 ///
 /// {@category Containers}
 class StreamlineDisclosure extends StatelessWidget {
-  /// A section titled [title], holding [child].
+  /// A section with [title] and [child].
   const StreamlineDisclosure({
     super.key,
     required this.title,
@@ -91,41 +88,40 @@ class StreamlineDisclosure extends StatelessWidget {
     this.style,
   });
 
-  /// The lid's title.
+  /// The title, which is always shown.
   final Widget title;
 
-  /// What it shows open.
+  /// The content shown while it is open.
   final Widget child;
 
   /// An icon before the title.
   final Widget? leading;
 
-  /// A short note before the chevron: a count, a total.
+  /// A short note before the arrow, as a count or a total.
   final Widget? trailing;
 
-  /// Its key in a [StreamlineAccordion].
+  /// What stands for it in a [StreamlineAccordion].
   final Object? value;
 
-  /// Whether it is open, for a section whose owner keeps that; it keeps
-  /// its own when null.
+  /// Whether it is open; null keeps this inside.
   final bool? expanded;
 
-  /// Whether it starts open, when it keeps its own state.
+  /// Whether it is open at first, when [expanded] is null.
   final bool initiallyExpanded;
 
-  /// Called as it opens or shuts.
+  /// Called when it opens or closes.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Whether it can be opened and shut.
+  /// Whether it can be opened and closed.
   final bool enabled;
 
-  /// Whether what it holds stays built while it is shut.
+  /// Whether [child] stays built while it is closed.
   final bool maintainState;
 
-  /// Its style over [StreamlineThemeData.disclosureStyle]: `backgroundColor`
-  /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, `padding`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.disclosureStyle]. Uses
+  /// `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius`,
+  /// `padding` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -281,10 +277,9 @@ class _DisclosureBody extends StatelessWidget {
   }
 }
 
-/// Sections that open and shut, sharing one enamel panel in a chrome frame
-/// with engraved grooves between their lids. With [multiple] off, opening
-/// one shuts the one that was open. Arrows move between the lids; Home and
-/// End go to the first and last.
+/// Sections that open and close, on one card. Only one is open at a time unless
+/// [multiple] is true. The arrow keys move between the titles; Home and End go
+/// to the first and the last.
 ///
 /// ```dart
 /// StreamlineAccordion<String>(
@@ -321,26 +316,24 @@ class StreamlineAccordion<T> extends StatelessWidget {
   /// The sections.
   final List<Widget> children;
 
-  /// The open sections' values, for an accordion whose owner keeps them; it
-  /// keeps its own when null.
+  /// The values of the open sections; null keeps them inside.
   final Set<T>? expanded;
 
-  /// The sections open at the start, when it keeps its own.
+  /// The values of the sections open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Called with the open sections' values.
+  /// Called with the values of the open sections.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once.
+  /// Whether several sections can be open at once.
   final bool multiple;
 
-  /// Whether the last open section may be shut.
+  /// Whether the last open section can be closed.
   final bool collapsible;
 
-  /// Its style over [StreamlineThemeData.accordionStyle]: `backgroundColor`
-  /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.accordionStyle]. Uses
+  /// `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -386,9 +379,9 @@ class StreamlineAccordion<T> extends StatelessWidget {
   }
 }
 
-/// Two panes side by side (or one over the other) on a chrome rail, with a
-/// catalin grip on the rail that drags the split. Arrow keys move the grip
-/// while it has focus.
+/// Two panes side by side, or one above the other, with a handle between them
+/// to change their sizes. The arrow keys move the handle while it has the
+/// focus.
 ///
 /// ```dart
 /// StreamlineSplitView(
@@ -401,7 +394,7 @@ class StreamlineAccordion<T> extends StatelessWidget {
 ///
 /// {@category Containers}
 class StreamlineSplitView extends StatelessWidget {
-  /// [first] and [second] split along [axis].
+  /// [first] and [second], divided along [axis].
   const StreamlineSplitView({
     super.key,
     required this.first,
@@ -416,36 +409,37 @@ class StreamlineSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The start (or top) pane.
+  /// The pane at the start, or at the top.
   final Widget first;
 
-  /// The end (or bottom) pane.
+  /// The pane at the end, or at the bottom.
   final Widget second;
 
-  /// Side by side ([Axis.horizontal]) or one over the other.
+  /// Whether they are side by side ([Axis.horizontal]) or one above the other.
   final Axis axis;
 
-  /// The first pane's share, for a split whose owner keeps it; it keeps its
-  /// own when null.
+  /// The part of the space the first pane has, from 0 to 1; null keeps it
+  /// inside.
   final double? fraction;
 
-  /// The first pane's share at the start, when it keeps its own.
+  /// How much of the space the first pane has at first, when [fraction] is
+  /// null.
   final double initialFraction;
 
-  /// Called as the grip moves.
+  /// Called with the new part as the handle moves.
   final ValueChanged<double>? onChanged;
 
-  /// The first pane's least extent.
+  /// The least width of the first pane, or its least height.
   final double minFirst;
 
-  /// The second pane's least extent.
+  /// The least width of the second pane, or its least height.
   final double minSecond;
 
-  /// What a screen reader calls the grip.
+  /// The name of the handle for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.splitViewStyle]: its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.splitViewStyle]. Uses only its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -491,7 +485,7 @@ class StreamlineSplitView extends StatelessWidget {
         children: [
           // The rail the panes hang on.
           Positioned.fill(
-            child: InkPaint(painter: _RailPainter(m, across: across)),
+            child: StreamlinePaint(painter: _RailPainter(m, across: across)),
           ),
           // The grip: a small catalin key on the rail.
           Center(
@@ -527,7 +521,7 @@ class StreamlineSplitView extends StatelessWidget {
   }
 }
 
-/// A chrome rail down (or across) the middle of the divider.
+/// Draws the chrome bar between the panes.
 class _RailPainter extends CustomPainter {
   _RailPainter(this.m, {required this.across});
 
@@ -554,10 +548,9 @@ class _RailPainter extends CustomPainter {
   bool shouldRepaint(_RailPainter old) => old.m != m || old.across != across;
 }
 
-/// A scrolling area with its own scroll bar: a catalin thumb running in a
-/// dark slot along its end edge, shown while the area scrolls or the
-/// pointer is over it. With focus, arrow keys, Page Up and Page Down, Home
-/// and End scroll it.
+/// A scrolling area with a scroll bar in Streamline's style, which shows while
+/// the area scrolls or the pointer is over it. With the focus, it scrolls with
+/// the arrow keys, Page Up, Page Down, Home and End.
 ///
 /// ```dart
 /// StreamlineScrollArea(
@@ -568,7 +561,7 @@ class _RailPainter extends CustomPainter {
 ///
 /// {@category Containers}
 class StreamlineScrollArea extends StatefulWidget {
-  /// A scroll area round [child], which scrolls with [controller].
+  /// A scroll bar for [child], which scrolls with [controller].
   const StreamlineScrollArea({
     super.key,
     required this.controller,
@@ -580,26 +573,26 @@ class StreamlineScrollArea extends StatefulWidget {
     this.style,
   });
 
-  /// The scroll controller [child] scrolls with.
+  /// The scroll controller of [child].
   final ScrollController controller;
 
-  /// What scrolls.
+  /// The scrolling widget.
   final Widget child;
 
-  /// The way it scrolls.
+  /// The direction it scrolls in.
   final Axis axis;
 
-  /// Whether the bar shows at rest.
+  /// Whether the scroll bar always shows.
   final bool alwaysShown;
 
-  /// Whether the area takes focus for the keys.
+  /// Whether it can take the focus, to scroll with the keys.
   final bool focusable;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.scrollAreaStyle]: its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.scrollAreaStyle]. Uses only its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -654,7 +647,7 @@ class _ScrollAreaState extends State<StreamlineScrollArea> {
       semanticLabel: widget.semanticLabel,
       step: 48,
       trackBuilder: (context, thumb) => thumb.visible
-          ? InkPaint(
+          ? StreamlinePaint(
               painter: _SlotPainter(
                 m,
                 streamlineSeated(context, StreamlineScrollArea),
@@ -696,10 +689,8 @@ class _SlotPainter extends CustomPainter {
   bool shouldRepaint(_SlotPainter old) => old.m != m || old.seated != seated;
 }
 
-/// A picture behind glass: framed in a chrome bezel, or ([porthole]) in a
-/// round one. The glass catches the room's light along its top and shades
-/// the picture's edge where it meets the bezel. With no [child] it shows an
-/// engraved placeholder.
+/// A picture behind glass in a chrome edge, which is round with [porthole].
+/// Without a [child] it shows an icon in its place.
 ///
 /// ```dart
 /// StreamlineMedia(
@@ -712,7 +703,7 @@ class _SlotPainter extends CustomPainter {
 ///
 /// {@category Containers}
 class StreamlineMedia extends StatelessWidget {
-  /// A picture of [child] behind glass.
+  /// A picture with [child] behind the glass.
   const StreamlineMedia({
     super.key,
     this.child,
@@ -721,32 +712,38 @@ class StreamlineMedia extends StatelessWidget {
     this.caption,
     this.placeholderIcon = StreamlineIcons.grid,
     this.semanticLabel,
+    this.clipBehavior = Clip.antiAlias,
     this.style,
   });
 
   /// The picture, usually an [Image] with [BoxFit.cover].
   final Widget? child;
 
-  /// Its width over its height; it takes its parent's size when null. A
-  /// porthole is round: its ratio is 1.
+  /// The width divided by the height; null fills the space it is given. With
+  /// [porthole] it is always 1.
   final double? aspectRatio;
 
-  /// Whether the bezel is round.
+  /// Whether it is round.
   final bool porthole;
 
-  /// A line printed below it.
+  /// A line of text below it.
   final String? caption;
 
-  /// The engraved icon shown with no [child].
+  /// The icon shown without a [child].
   final StreamlineIconData placeholderIcon;
 
-  /// What a screen reader says the picture shows.
+  /// What the picture shows, for a screen reader.
   final String? semanticLabel;
+
+  /// How the picture is cut at the round corners. Use [Clip.none] for a [child]
+  /// that is round by itself, as it is faster on the web.
+  final Clip clipBehavior;
 
   static const double _rim = 6;
 
-  /// Its style over [StreamlineThemeData.mediaStyle]: `borderRadius`, and its
-  /// own light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.mediaStyle]. Uses `borderRadius` and
+  /// its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -774,9 +771,13 @@ class StreamlineMedia extends StatelessWidget {
           ),
         );
     shown = inner == null
-        ? ClipOval(child: shown)
-        : ClipRRect(borderRadius: BorderRadius.circular(inner), child: shown);
-    Widget frame = InkPaint(
+        ? ClipOval(clipBehavior: clipBehavior, child: shown)
+        : ClipRRect(
+            borderRadius: BorderRadius.circular(inner),
+            clipBehavior: clipBehavior,
+            child: shown,
+          );
+    Widget frame = StreamlinePaint(
       painter: _BezelPainter(m, radius),
       foregroundPainter: _GlassPainter(m, radius),
       child: Padding(padding: EdgeInsets.all(rim), child: shown),
@@ -836,8 +837,8 @@ class _BezelPainter extends CustomPainter {
   bool shouldRepaint(_BezelPainter old) => old.m != m || old.radius != radius;
 }
 
-/// The glass over the picture: the room's light along its top, and the
-/// bezel's shade round its edge.
+/// Draws the glass over the picture: a reflection along its top and a shadow
+/// round its edge.
 class _GlassPainter extends CustomPainter {
   _GlassPainter(this.m, this.radius);
 

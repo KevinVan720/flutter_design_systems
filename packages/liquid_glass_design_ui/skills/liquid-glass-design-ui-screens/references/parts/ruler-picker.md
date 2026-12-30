@@ -25,7 +25,7 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `double? origin`: A value marked with a dot beside the scale, as Photos marks no turn at all.
 - `Axis axis = Axis.horizontal`: Which way the scale runs.
 - `Color? color`: The colour of the lit mark; the page's accent when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls it.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader hears for a value.
 - `FocusNode? focusNode`

@@ -1,17 +1,17 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// Streamline's palette: vitreous enamel, cast catalin, the lamps behind them
-/// and the inks printed on them.
+/// Streamline's colours: enamel surfaces, glossy plastic, the lamps behind them
+/// and the text on them.
 ///
-/// In light mode the enamel is cream, the catalin cherry and custard; in dark
-/// mode the enamel is navy, the catalin orange and brass. Chrome is not a
-/// colour here: it reflects the room ([highlight] is the lamp it reflects).
+/// In light mode the enamel is cream and the plastic red and yellow; in dark
+/// mode the enamel is navy and the plastic orange and brass. Chrome takes its
+/// light and dark from what it reflects; [chrome] gives it a hue.
 ///
 /// {@category Theme}
 @immutable
 class StreamlineColors with Diagnosticable {
-  /// A palette with every role given.
+  /// A palette with every colour given.
   const StreamlineColors({
     required this.brightness,
     required this.page,
@@ -40,7 +40,7 @@ class StreamlineColors with Diagnosticable {
     this.chrome,
   });
 
-  /// Cream enamel, cherry and custard catalin, a warm lamp.
+  /// Cream enamel, red and yellow plastic, a warm lamp.
   const StreamlineColors.light()
     : brightness = Brightness.light,
       page = const Color(0xFFEAE0C8),
@@ -68,7 +68,7 @@ class StreamlineColors with Diagnosticable {
       red = const Color(0xFFE8361C),
       chrome = null;
 
-  /// Dark mode: navy enamel, orange and brass catalin, pale gold lamps.
+  /// Navy enamel, orange and brass plastic, a pale gold lamp.
   const StreamlineColors.dark()
     : brightness = Brightness.dark,
       page = const Color(0xFF19203A),
@@ -108,9 +108,9 @@ class StreamlineColors with Diagnosticable {
   )
   const StreamlineColors.night() : this.dark();
 
-  /// A palette from a few colours, the rest Streamline's own for
-  /// [brightness]. The ink on [accent] is the darker or the lighter of
-  /// [ink] and [page], whichever reads better on it.
+  /// A palette from a few colours, the rest Streamline's own for [brightness].
+  /// Text on your own [accent] takes [ink] or [page], whichever reads better on
+  /// it.
   factory StreamlineColors.from({
     required Brightness brightness,
     Color? accent,
@@ -141,107 +141,102 @@ class StreamlineColors with Diagnosticable {
   /// Light or dark.
   final Brightness brightness;
 
-  /// The page: enamel on pressed steel.
+  /// The page.
   final Color page;
 
-  /// Cards, panels, bars and sheets.
+  /// The surface of cards, panels, bars and sheets.
   final Color enamel;
 
-  /// The dark gap a part is set in, and the floor of slots and wells.
+  /// The dark gap round a component in a recess.
   final Color well;
 
-  /// Dark glass and slots cut in the enamel.
+  /// Slots cut into a surface, as a slider's track, and dark glass.
   final Color slot;
 
-  /// The dial a field's words are printed on, behind its glass.
+  /// The background of a field's text.
   final Color dial;
 
-  /// Text.
+  /// The text.
   final Color ink;
 
   /// Secondary text.
   final Color inkSoft;
 
-  /// Legends engraved in chrome.
+  /// Text and icons on chrome.
   final Color engraved;
 
-  /// The one colour for on and chosen: cherry in light mode, orange in dark
-  /// mode.
+  /// What is on or chosen and the main button: red in light mode, orange in
+  /// dark mode.
   final Color accent;
 
-  /// Text and glyphs on [accent].
+  /// Text and icons on [accent].
   final Color onAccent;
 
-  /// Custard catalin: ordinary keys and knobs.
+  /// Ordinary buttons and knobs.
   final Color neutral;
 
-  /// Text and glyphs on [neutral].
+  /// Text and icons on [neutral].
   final Color onNeutral;
 
-  /// The stop key of a destructive action: black bakelite.
+  /// A button that destroys something.
   final Color stop;
 
-  /// The stop key's legend.
+  /// The label on [stop].
   final Color stopLegend;
 
-  /// Error text and the error jewel.
+  /// Error text and the mark of an error.
   final Color error;
 
-  /// The lamp behind a part that has the keyboard focus.
+  /// The warm light round what has the keyboard focus.
   final Color lamp;
 
-  /// The lamp's core, at the edge where its light is strongest: in light mode a
-  /// deep amber, so that the lamp stands at 3:1 from the cream, chrome and
-  /// catalin it lies on even in greyscale; in dark mode the lamp itself,
-  /// bright on the dark.
+  /// The strongest part of the focus light, at the edge of the component. In
+  /// light mode it is a dark amber, so that the focus can be seen on cream and
+  /// chrome; in dark mode it is as bright as [lamp].
   final Color lampCore;
 
-  /// A legend lit from behind (the switch's I).
+  /// A label lit from behind, as the I on a switch that is on.
   final Color lit;
 
-  /// The lamp as chrome and gloss reflect it.
+  /// What chrome and gloss reflect of the lamp.
   final Color highlight;
 
-  /// The room going dark behind a dialog or sheet.
+  /// What darkens the page behind a dialog or sheet.
   final Color scrim;
 
-  /// Teal enamel, for ornament and chart series.
+  /// A teal for ornament and charts.
   final Color teal;
 
-  /// Cream enamel, for ornament and chart series.
+  /// A cream for ornament and charts.
   final Color cream;
 
-  /// Signal red, for ornament and chart series.
+  /// A red for ornament and charts.
   final Color red;
 
-  /// The metal of bezels, trims and chrome keys: its hue and its depth of
-  /// colour, over chrome's own light and dark. Copper, brass, or a grey for
-  /// steel without a tint. Null for Streamline's: silver in light mode, blue
-  /// steel in dark mode.
+  /// The hue of the chrome, as copper or brass; the light and dark in it stay.
+  /// Null is silver in light mode and a blue steel in dark mode.
   final Color? chrome;
 
-  /// Whether this is the light palette's brightness.
+  /// Whether this is a light palette.
   bool get isLight => brightness == Brightness.light;
 
   /// The old name of [isLight].
   @Deprecated('Use isLight. This was deprecated after streamline_ui 5.1.2.')
   bool get isDay => isLight;
 
-  /// The accent lit from behind through glass, as the switch's I is: a
-  /// slider's or meter's fill, a chart's chosen series in a [slot]. The
-  /// accent itself where it reads at [litFillContrast] on the slot;
-  /// otherwise the accent at full colour, brightened with its hue kept
-  /// until it does. Cherry in light mode lights to F54449.
+  /// The [accent] as it shines through glass: a slider's or meter's fill, or
+  /// the chosen series of a chart in a [slot]. It is the accent itself where
+  /// that stands out from the slot by [litFillContrast], else a brighter one of
+  /// the same hue.
   Color get litAccent => _litAccent[this] ??= _lightUp(accent, slot);
 
-  /// How far [litAccent] stands from the empty [slot]: 3.4:1, so a fill
-  /// reads as lit, and apart from the slot in greyscale, with room for its
-  /// shading.
+  /// The least contrast between [litAccent] and [slot], so that a fill can be
+  /// told from an empty slot without its colour.
   static const double litFillContrast = 3.4;
 
   static final Expando<Color> _litAccent = Expando<Color>();
 
-  /// A copy with the given roles replaced.
+  /// A copy with the given colours replaced.
   StreamlineColors copyWith({
     Brightness? brightness,
     Color? page,
@@ -296,7 +291,7 @@ class StreamlineColors with Diagnosticable {
     chrome: chrome ?? this.chrome,
   );
 
-  /// Between [a] and [b]; the brightness switches half way.
+  /// Between [a] and [b]; [brightness] changes half way.
   static StreamlineColors lerp(
     StreamlineColors a,
     StreamlineColors b,

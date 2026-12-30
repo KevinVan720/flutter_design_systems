@@ -15,7 +15,7 @@ An avatar stands for a person, with a photo or initials.
 
 - `required String name`: Names the person and supplies the fallback initials where supported.
 - `ImageProvider<Object>? image`: Their picture.
-- `Widget? child`: Custom avatar content over the pearl.
+- `Widget? child`: Your own content in place of the initials.
 - `double size = 40`: Its width and height.
 
 Used with it: [`GlossButton`](button.md).

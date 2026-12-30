@@ -201,8 +201,8 @@ final _others = <String, Widget Function()>{
 };
 
 /// How far a part stands out of its box by design: the light on a raised dial's
-/// rim.
-const _reach = <String, double>{'dial': 13, 'span dial': 13};
+/// rim, half opaque 13.0 px out (128.2 of 255 there, worked out exactly).
+const _reach = <String, double>{'dial': 13.5, 'span dial': 13.5};
 
 /// [child] in the app, at [scale] times the text.
 Widget _host(

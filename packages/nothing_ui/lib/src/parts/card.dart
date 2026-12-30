@@ -8,9 +8,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'ground.dart';
 
-/// A section of a page on a card.
-///
-/// With [onTap] the whole card is pressed: it shrinks a little under a finger.
+/// A section of a page, on a card. With [onTap] all of it can be pressed.
 ///
 /// ```dart
 /// NothingCard(
@@ -21,7 +19,7 @@ import 'ground.dart';
 ///
 /// {@category Containers}
 class NothingCard extends StatelessWidget {
-  /// A card round [child].
+  /// A card around [child].
   const NothingCard({
     super.key,
     required this.child,
@@ -32,23 +30,23 @@ class NothingCard extends StatelessWidget {
     this.style,
   });
 
-  /// What stands on it.
+  /// What is on it.
   final Widget child;
 
-  /// Called on a press on the card; null for one that is not pressed.
+  /// Called when it is pressed; null: it can't be pressed.
   final VoidCallback? onTap;
 
-  /// What a screen reader says in place of what is on it.
+  /// The name for a screen reader, in place of what is on it.
   final String? semanticLabel;
 
-  /// Its focus when it is pressed; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states when it is pressed, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.cardStyle]: the card, its edge, the
-  /// corner, the padding and the cursor.
+  /// Its style, over [NothingThemeData.cardStyle]: the background, the outline,
+  /// the corners, the space inside and the mouse cursor.
   final NothingStyle? style;
 
   @override

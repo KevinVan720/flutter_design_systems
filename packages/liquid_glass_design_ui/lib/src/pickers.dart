@@ -305,10 +305,10 @@ class GlassCalendar extends StatefulWidget {
   /// Called with the day a tap or a key chooses; null: the calendar can't be used, and shows it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The earliest day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// Today, its number in the accent colour on a faint disc of it; null: the device's today.
@@ -327,7 +327,7 @@ class GlassCalendar extends StatefulWidget {
   /// Whether the time is shown in 24 hours; null: as the platform shows it.
   final bool? alwaysUse24HourFormat;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -1757,10 +1757,10 @@ class GlassPicker extends StatelessWidget {
   /// Whether the last item is followed by the first again.
   final bool looping;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -1861,10 +1861,10 @@ class GlassDateWheel extends StatelessWidget {
   /// Whether the hours go to 23 without AM and PM; null: as the device's settings or else the language say.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   final bool _monthsOnly;
@@ -2217,10 +2217,10 @@ class GlassDatePicker extends StatefulWidget {
   /// Called with the day or time chosen, the other part of [value] kept; null: it can't be used.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The earliest day the calendar offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day the calendar offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// A day ([GlassDatePickerMode.date]), a time, or a day and a time.
@@ -2245,7 +2245,7 @@ class GlassDatePicker extends StatefulWidget {
   /// What is wrong with the day or the time, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
   final String? errorText;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -3533,7 +3533,7 @@ class GlassColorPicker extends StatefulWidget {
   /// Its words.
   final GlassColorPickerWords words;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -4132,10 +4132,10 @@ class GlassColorWell extends StatefulWidget {
   /// The picker's words.
   final GlassColorPickerWords words;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

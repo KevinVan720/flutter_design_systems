@@ -1,6 +1,5 @@
-/// A toggle group, headless: one choice of several (a segmented control) or
-/// any number (a toolbar's bold, italic, underline), one tab stop for the
-/// group, arrows between its items.
+/// A segmented button: a row of options of which the user selects one or
+/// several.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,11 +9,9 @@ import 'package:flutter/widgets.dart';
 import 'form_field.dart' show RawInputDecorator;
 import 'pressable.dart';
 import 'roving_focus.dart';
-import 'roving_focus_intent.dart' show RawRovingFocusIntent;
 
-/// Builds an item's visible box for its [states] (selected, focused while
-/// the keyboard is on it, hovered, pressed, disabled, and error while a
-/// field round the group is in error: [RawInputDecorator.isErrorOf]).
+/// Builds an option for its [states]: selected, focused (by the keyboard),
+/// hovered, pressed, disabled or error.
 ///
 /// {@category Controls}
 typedef RawSegmentBuilder<T> = Widget Function(
@@ -23,20 +20,12 @@ typedef RawSegmentBuilder<T> = Widget Function(
   Set<WidgetState> states,
 );
 
-/// A row (or column) of toggles over [options].
+/// A row or column of [options] of which the user selects one, or several with
+/// [multiSelectionEnabled].
 ///
-/// With [multiSelectionEnabled] false it is one choice and answers as
-/// Flutter's [RadioGroup] does: a screen reader hears a radio group of
-/// radios, all four arrows move and choose (mirrored right to left), and a
-/// press on the chosen item keeps it unless [emptySelectionAllowed]. With
-/// [multiSelectionEnabled] true each item
-/// toggles on its own: the arrows along [direction] move without pressing.
-///
-/// Tab reaches the group once, at its chosen item (its first chosen one
-/// when several are, else its first enabled one); the arrows wrap and pass
-/// over items turned off; Home and End go to its ends (and choose, with
-/// one choice); Space and Enter press. Each arrow, Home and End is a
-/// [RawRovingFocusIntent], which an [Actions] round the group overrides.
+/// Draw each option in [itemBuilder]. Tab reaches the row once, and the arrow
+/// keys move between the options. When only one can be selected, the arrow keys
+/// also select it.
 ///
 /// ```dart
 /// RawSegmentedButton<String>(
@@ -50,7 +39,7 @@ typedef RawSegmentBuilder<T> = Widget Function(
 /// {@category Recipes}
 /// {@category Controls}
 class RawSegmentedButton<T> extends StatefulWidget {
-  /// A group of [options], [selected] chosen.
+  /// A row of [options], with those in [selected] selected.
   const RawSegmentedButton({
     super.key,
     required this.options,
@@ -68,55 +57,48 @@ class RawSegmentedButton<T> extends StatefulWidget {
     this.mouseCursor,
   });
 
-  /// The items, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// The chosen options, which the group shows as selected.
+  /// The selected options.
   final Set<T> selected;
 
-  /// A press's new choice.
+  /// Called with the new selection.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// The cursor over an item; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over what presses, the one under it over what does not.
+  /// The mouse cursor over an option; a [WidgetStateMouseCursor] can differ by
+  /// state. Null uses the click cursor over options that can be selected.
   final MouseCursor? mouseCursor;
 
-  /// Paints an item.
+  /// Builds an option.
   final RawSegmentBuilder<T> itemBuilder;
 
-  /// Whether any number may be chosen.
+  /// Whether several options can be selected.
   final bool multiSelectionEnabled;
 
-  /// Whether a one-choice group may be left with none.
+  /// Whether pressing the selected option again leaves none selected. With
+  /// [multiSelectionEnabled] that is always possible.
   final bool emptySelectionAllowed;
 
-  /// Whether an item can be pressed; null: all can.
+  /// Whether an option can be selected; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// What a screen reader calls an item; null: the text the item shows.
+  /// The name of an option for a screen reader; null uses the text in it.
   final String Function(T value)? labelOf;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Which way the items run (and which arrows move along them), as
-  /// `SegmentedButton.direction`.
+  /// The direction of the options.
   final Axis direction;
 
-  /// Lays out the items; null puts them in a row or column at their own
-  /// size.
+  /// Lays out the options; null puts them in a row or column at their own size.
   ///
-  /// Each item is laid out under the constraints the layout gives it: a
-  /// [Row]'s loose ones (its visible box's own width; across the row, up to
-  /// the row's height), an [Expanded]'s tight width (that width), a
-  /// stretched cross axis's tight height. It never stands smaller than
-  /// [minimumSize], and its visible box is given loose constraints up to the
-  /// item's size and centred in it. So a visible box drawn edge to edge
-  /// across an even share of the row (a segment's fill) sizes itself to what
-  /// it is offered, as a [SizedBox.expand] does, and the layout hands out the
-  /// shares:
+  /// What [itemBuilder] builds is centred in the space of its option. For
+  /// options that share the width, put each in an [Expanded] and let what you
+  /// build fill its space, such as with [SizedBox.expand]:
   ///
   /// ```dart
   /// RawSegmentedButton<String>(
@@ -134,7 +116,7 @@ class RawSegmentedButton<T> extends StatefulWidget {
   final Widget Function(BuildContext context, List<Widget> items)?
   layoutBuilder;
 
-  /// The smallest an item's target may be.
+  /// The smallest size of an option's tap target.
   final Size minimumSize;
 
   @override

@@ -26,10 +26,10 @@ import 'parts/content.dart';
 import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
 
-/// One action in a [ComicButtonGroup].
+/// A button of a [ComicButtonGroup].
 @immutable
 class ComicButtonGroupItem {
-  /// Creates a [ComicButtonGroupItem].
+  /// A button [label] that calls [onPressed]; null disables it.
   const ComicButtonGroupItem(
     this.label, {
     this.labelWidget,
@@ -39,40 +39,37 @@ class ComicButtonGroupItem {
     this.selected,
   });
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// The label as a widget, shown in place of [label]. A screen reader still
+  /// reads [label].
   final Widget? labelWidget;
 
-  /// Its text, and its name for a screen reader.
+  /// The label.
   final String label;
 
-  /// An optional glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Called when pressed; null disables this one.
+  /// Called when pressed; null disables this button.
   final VoidCallback? onPressed;
 
-  /// Shows the glyph alone (give it an [icon]).
+  /// Whether only the [icon] shows.
   final bool iconOnly;
 
-  /// Whether the action stays on (bold, italic): on (true) it takes the
-  /// toggle group's chosen fill and a screen reader hears it selected; off
-  /// (false) it stands plain. Null: a plain action.
+  /// Whether the button stays down: true or false for one that toggles, null
+  /// for a plain button.
   final bool? selected;
 }
 
-/// Related actions joined in one trough, the segmented control's: each its own press, its tint and ring concentric
-/// with the trough. Each takes its own width. An action can stay on ([ComicButtonGroupItem.selected]), as a toolbar's
-/// bold does; for one choice of several, a [ComicToggleGroup].
+/// Related buttons in one group, such as the tools of an editor.
 ///
-/// It is a toolbar: one Tab stop, Tab entering on the action last used, else the first, and the next Tab leaving.
-/// Left and Right move between the actions, round the ends, mirrored right to left; Home and End go to the first and
-/// the last; actions that are off are passed over. A screen reader hears one toolbar named by [semanticLabel].
+/// The group is one Tab stop. The arrow keys, Home and End move between its
+/// buttons. For one choice of several use a [ComicToggleGroup].
 ///
 /// ```dart
 /// ComicButtonGroup(semanticLabel: 'Text', items: [ComicButtonGroupItem('Copy', onPressed: copy), ComicButtonGroupItem('Paste', onPressed: paste)])
 /// ```
 class ComicButtonGroup extends StatelessWidget {
-  /// Creates a [ComicButtonGroup].
+  /// A group of [items].
   const ComicButtonGroup({
     super.key,
     this.style,
@@ -80,17 +77,15 @@ class ComicButtonGroup extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This button group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its border), and for each item its surface.
+  /// Its style, over [ComicComponentThemes.segmentedButtonStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foregroundColor` and `padding`. Also uses `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The actions, in reading order.
+  /// The buttons.
   final List<ComicButtonGroupItem> items;
 
-  /// What the group is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -206,15 +201,14 @@ Widget _words(
   );
 }
 
-/// A group of toggle buttons with a shared selection track.
-/// Set [multiSelectionEnabled] to allow several selections. Arrow keys move focus within
-/// the group. Space and Enter toggle the focused button.
+/// Buttons that stay on, in one group. One can be on, or several with
+/// [multiSelectionEnabled].
 ///
 /// ```dart
 /// ComicToggleGroup<String>(semanticLabel: 'Style', values: const ['Bold', 'Italic'], selected: on, multiSelectionEnabled: true, labelOf: (v) => v, onSelectionChanged: (next) => setState(() => on = next))
 /// ```
 class ComicToggleGroup<T> extends StatelessWidget {
-  /// Creates a [ComicToggleGroup].
+  /// A group with a button for each of [values].
   const ComicToggleGroup({
     this.labelBuilder,
     super.key,
@@ -231,43 +225,43 @@ class ComicToggleGroup<T> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This toggle group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its border), and for each item its surface.
+  /// Its style, over [ComicComponentThemes.segmentedButtonStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foregroundColor` and `padding`.
   final ComicStyle? style;
 
-  /// Draws a button's words as a widget in place of [labelOf]'s string, which stays what a screen reader reads.
+  /// Builds a label as a widget, in place of the text of [labelOf]. A screen
+  /// reader still reads that text.
   final Widget Function(BuildContext context, T value)? labelBuilder;
 
-  /// Every value, in reading order.
+  /// All values, in order.
   final List<T> values;
 
   /// The values that are on.
   final Set<T> selected;
 
-  /// Called with the next set; null disables the group.
+  /// Called with all the values that are on after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// A value's words, and its name for a screen reader.
+  /// The label of a value.
   final String Function(T value) labelOf;
 
-  /// A value's glyph, if it has one.
+  /// The icon of a value; null for none.
   final Widget? Function(T value)? iconOf;
 
-  /// Shows each glyph alone (give every value an icon).
+  /// Whether only the icons show.
   final bool iconOnly;
 
-  /// Any number can be on; otherwise one at a time.
+  /// Whether several can be on; false allows one.
   final bool multiSelectionEnabled;
 
-  /// The last one can be turned off.
+  /// Whether all of them can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether a value can be pressed; null: all.
+  /// Whether a value can be chosen; null for all.
   final bool Function(T value)? isEnabled;
 
-  /// What the group is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -391,10 +385,10 @@ class ComicToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// One more action behind a [ComicSplitButton]'s arrow.
+/// An action in the menu of a [ComicSplitButton].
 @immutable
 class ComicSplitAction {
-  /// Creates a [ComicSplitAction].
+  /// An entry with [label].
   const ComicSplitAction(
     this.label, {
     required this.onPressed,
@@ -402,28 +396,27 @@ class ComicSplitAction {
     this.leading,
   });
 
-  /// Its text: what a screen reader and type-ahead read, and what the menu shows unless [labelWidget] is given.
+  /// The label.
   final String label;
 
-  /// What the menu shows in place of [label]'s words; null: [label].
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// A glyph before the text; null: none.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// Called when chosen; null disables it.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 }
 
-/// A primary action and a menu button in one frame.
-/// The label runs the primary action. The arrow opens [actions] and regains
-/// focus when the menu closes.
+/// A button for the main action, joined to a narrow one that opens a menu with
+/// more [actions].
 ///
 /// ```dart
 /// ComicSplitButton(Text('Save'), onPressed: save, actions: [ComicSplitAction('Save as copy', onPressed: copy)])
 /// ```
 class ComicSplitButton extends StatelessWidget {
-  /// Creates a [ComicSplitButton].
+  /// A split button with [label].
   const ComicSplitButton(
     this.label, {
     super.key,
@@ -433,23 +426,20 @@ class ComicSplitButton extends StatelessWidget {
     this.menuLabel,
   });
 
-  /// This split button's style, over [ComicComponentThemes.splitButtonStyle]: as a filled button reads it, over the filled button style.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [ComicComponentThemes.splitButtonStyle], then
+  /// [ComicComponentThemes.filledButtonStyle].
   final ComicStyle? style;
 
-  /// The main action's words.
+  /// The label.
   final Widget label;
 
-  /// The main action; null disables that half.
+  /// Called when the button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
-  /// What the arrow offers. With none to take, the arrow is disabled.
+  /// The actions in the menu.
   final List<ComicSplitAction> actions;
 
-  /// The arrow's name for a screen reader; null takes `RawWidgetsLocalizations.splitButtonMenuLabel`.
+  /// The menu button's name for a screen reader.
   final String? menuLabel;
 
   @override
@@ -585,7 +575,8 @@ class ComicSplitButton extends StatelessWidget {
   }
 }
 
-/// The menu's raised part around ui_core's rows, fading in on [presence] and scrolling past [maxSize].
+/// The surface of a menu around [items]. It scrolls when they are higher than
+/// [maxSize].
 Widget comicRaisedSurface(
   BuildContext context,
   Animation<double> presence,
@@ -621,40 +612,35 @@ Widget comicRaisedSurface(
   ),
 );
 
-/// A key on the keyboard, or a run of them, as a small cap standing on its own edge: Ctrl, K, Enter. Words beside it
-/// say what it does; a screen reader hears the keys joined by "plus". [ComicKbd.shortcut] takes its keys from a
-/// shortcut, as the platform orders them and the reader's language names them.
+/// One key or several, such as Ctrl and K, beside a menu entry or in a help
+/// text.
 ///
 /// ```dart
 /// ComicKbd(const ['Ctrl', 'K'])
 /// ```
 class ComicKbd extends StatelessWidget {
-  /// Creates a [ComicKbd] for [keys], pressed together.
+  /// The [keys] that are pressed together.
   const ComicKbd(this.keys, {super.key, this.style}) : shortcut = null;
 
-  /// This part's style, over [ComicComponentThemes.tagStyle]: fill (the key), side or edge (its border), text style and foreground (its text).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [ComicComponentThemes.tagStyle].
   final ComicStyle? style;
 
-  /// Creates a [ComicKbd] for the keys of [shortcut]: ui_core's `rawShortcutKeys`, spelled in words on every
-  /// platform (Ctrl, Shift, Command, Enter), as Comic's surfaces draw none of Apple's ⌃ ⌥ ⇧ ⌘ ↵.
+  /// The keys of [shortcut], in the platform's order and with their names in
+  /// the app's language.
   const ComicKbd.shortcut(
     MenuSerializableShortcut this.shortcut, {
     super.key,
     this.style,
   }) : keys = const [];
 
-  /// The keys, in the order they're held; empty for [ComicKbd.shortcut], whose keys come from [shortcut].
+  /// The keys, in order; empty for [ComicKbd.shortcut].
   final List<String> keys;
 
-  /// The shortcut the keys come from, for [ComicKbd.shortcut]; null for [keys] as given.
+  /// The shortcut of [ComicKbd.shortcut]; null when there are [keys].
   final MenuSerializableShortcut? shortcut;
 
-  /// [shortcut] as a menu row writes it ("Ctrl+N" here, "Command+N" on a Mac), for a menu entry's or a command's
-  /// `shortcut`: ui_core's `rawShortcutLabel`, in the text [ComicKbd.shortcut] uses.
+  /// The keys of [shortcut] as a text, such as "Ctrl+N", for a menu entry or a
+  /// command.
   ///
   /// ```dart
   /// RawMenuEntry(label: 'New', shortcut: ComicKbd.labelOf(context, const SingleActivator(LogicalKeyboardKey.keyN, control: true)))

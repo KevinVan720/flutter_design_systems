@@ -3,17 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Stands [child] where [alignment] puts it as it opens, and keeps its top
-/// there while its height changes: a command palette whose list gets shorter
-/// as the reader types, its field staying where it was.
+/// Aligns [child] as an [Align] does, but keeps its top in place when its
+/// height changes, such as for a list that gets shorter while the user types.
 ///
-/// An [Align] moves the whole child to suit each new height. This one places
-/// it by the height it opened with. It takes a new place only as the room
-/// changes (the window, the on-screen keyboard), and a child that grows takes
-/// the room under its top and no more.
-///
-/// It fills the room it is given, which must have a limit, as a route's page
-/// does:
+/// It needs a limited width and height.
 ///
 /// ```dart
 /// RawAboveKeyboard(
@@ -25,14 +18,14 @@ import 'package:flutter/widgets.dart';
 ///
 /// {@category Overlays & routes}
 class RawSteadyAlign extends SingleChildRenderObjectWidget {
-  /// Places [child] by [alignment] and keeps its top there.
+  /// Aligns [child] by its first height.
   const RawSteadyAlign({
     super.key,
     this.alignment = Alignment.center,
     super.child,
   });
 
-  /// Where the child stands in the room, at the height it opens with.
+  /// Where the child is, with the height it has at first.
   final AlignmentGeometry alignment;
 
   @override

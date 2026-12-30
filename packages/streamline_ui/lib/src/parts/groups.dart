@@ -28,8 +28,8 @@ const double _post = 3;
 double _rimOf(BuildContext context, Type kind) =>
     streamlineSeated(context, kind) ? _rim : Metal.of(context).rim(_rim);
 
-/// The shape of key [i] of [n] across a shared face of height [h] in a [rim]:
-/// round at the face's ends, nearly square where a chrome post stands.
+/// The shape of button [i] of [n] in a group of height [h] with an edge of
+/// [rim]: round at the ends of the group, nearly square between two buttons.
 RRect _keyShape(Metal m, Rect r, int i, int n, double h, double rim, bool rtl) {
   final shapes = m.theme.shapes;
   final round =
@@ -48,7 +48,7 @@ RRect _keyShape(Metal m, Rect r, int i, int n, double h, double rim, bool rtl) {
   );
 }
 
-/// One bezel round [child]'s row of keys, with chrome showing between
+/// The chrome edge round [child], a row of buttons, which also shows between
 /// them.
 class _SharedBezel extends StatelessWidget {
   const _SharedBezel({required this.kind, required this.child});
@@ -60,7 +60,7 @@ class _SharedBezel extends StatelessWidget {
   final Widget child;
 
   @override
-  Widget build(BuildContext context) => InkPaint(
+  Widget build(BuildContext context) => StreamlinePaint(
     painter: _SharedBezelPainter(
       Metal.of(context),
       streamlineSeated(context, kind),
@@ -95,7 +95,7 @@ class _SharedBezelPainter extends CustomPainter {
       old.m != m || old.seated != seated;
 }
 
-/// A catalin key in a slot of a shared face.
+/// One button in a shared edge.
 class _SlotKey extends StatelessWidget {
   const _SlotKey({
     required this.kind,
@@ -145,7 +145,7 @@ class _SlotKey extends StatelessWidget {
 const double _side = 14;
 const double _tightSide = 12;
 
-/// A key's legend: an icon, words, or both, centred.
+/// The content of a button: an icon, a label or both.
 Widget _legend(
   BuildContext context, {
   required String label,
@@ -206,32 +206,30 @@ Widget _legend(
   );
 }
 
-/// One key of a [StreamlineButtonGroup].
+/// One button of a [StreamlineButtonGroup].
 ///
 /// {@category Actions}
 @immutable
 class StreamlineButtonGroupItem {
-  /// A key named [label] that runs [onPressed].
+  /// A button with [label] that calls [onPressed].
   const StreamlineButtonGroupItem({
     required this.label,
     required this.onPressed,
     this.icon,
   });
 
-  /// Its legend; with icons only, what a screen reader says.
+  /// The label, or, when only icons show, the name for a screen reader.
   final String label;
 
-  /// What it does; null turns this key off.
+  /// Called when pressed; null disables this button.
   final VoidCallback? onPressed;
 
-  /// An icon before the legend, or in its place.
+  /// An icon before the label, or in its place.
   final Widget? icon;
 }
 
-/// Related actions as catalin keys sharing one chrome bezel, its chrome
-/// standing between them: a pair of zoom keys, a set of alignments. Each
-/// key travels into its own slot when pressed; keyboard focus lights the
-/// chrome round the focused key.
+/// Related buttons side by side in one chrome edge, as zoom in and zoom out. A
+/// light round the focused one shows the keyboard focus.
 ///
 /// ```dart
 /// StreamlineButtonGroup(
@@ -244,7 +242,7 @@ class StreamlineButtonGroupItem {
 ///
 /// {@category Actions}
 class StreamlineButtonGroup extends StatelessWidget {
-  /// A row of [items] in one bezel.
+  /// A group of [items].
   const StreamlineButtonGroup({
     super.key,
     required this.items,
@@ -254,23 +252,23 @@ class StreamlineButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The keys, in reading order.
+  /// The buttons, in the reading direction.
   final List<StreamlineButtonGroupItem> items;
 
-  /// Whether the keys show only their icons.
+  /// Whether the buttons show only their icons.
   final bool iconsOnly;
 
-  /// Whether the group fills its width; otherwise each key is as wide as
-  /// the widest legend.
+  /// Whether it fills the available width. When false, every button is as wide
+  /// as the longest label needs.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.buttonGroupStyle]: `backgroundColor`
-  /// (the catalin of its keys), `foregroundColor` and `textStyle` (its words),
-  /// `minimumSize`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.buttonGroupStyle]. Uses
+  /// `backgroundColor`, `foregroundColor`, `textStyle`, `minimumSize` for the
+  /// height, and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -374,13 +372,13 @@ class StreamlineButtonGroup extends StatelessWidget {
   }
 }
 
-/// One action in a [StreamlineSplitButton]'s menu.
+/// One action in the menu of a [StreamlineSplitButton].
 ///
 /// {@category Actions}
 typedef StreamlineSplitAction = RawSplitAction;
 
-/// A key and a narrow chevron key in one chrome bezel: the key runs the
-/// usual action, the chevron opens a menu of the others.
+/// A button with a second, narrow one beside it: the first does the usual
+/// action, the second opens a menu with the others.
 ///
 /// ```dart
 /// StreamlineSplitButton.primary(
@@ -394,7 +392,7 @@ typedef StreamlineSplitAction = RawSplitAction;
 ///
 /// {@category Actions}
 class StreamlineSplitButton extends StatelessWidget {
-  /// A custard key with a menu of [actions].
+  /// A button with a menu of [actions].
   const StreamlineSplitButton({
     super.key,
     required this.label,
@@ -405,8 +403,8 @@ class StreamlineSplitButton extends StatelessWidget {
     this.style,
   }) : _primary = false;
 
-  /// A key in the accent, the screen's leading action, with a menu of
-  /// [actions].
+  /// A button in the accent colour, for the main action of a screen, with a
+  /// menu of [actions].
   const StreamlineSplitButton.primary({
     super.key,
     required this.label,
@@ -419,27 +417,27 @@ class StreamlineSplitButton extends StatelessWidget {
 
   final bool _primary;
 
-  /// The main key's legend.
+  /// The label of the first button.
   final String label;
 
-  /// The main key's action; null turns it off.
+  /// Called when the first button is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The actions in the menu.
   final List<StreamlineSplitAction> actions;
 
-  /// An icon before the legend.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader calls the chevron key.
+  /// The name of the menu's button for a screen reader.
   final String? menuLabel;
 
   static const double _toggle = 46;
 
-  /// Its style over [StreamlineThemeData.splitButtonStyle]: `backgroundColor`
-  /// (the catalin of its keys), `foregroundColor` and `textStyle` (its words),
-  /// `minimumSize`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.splitButtonStyle]. Uses
+  /// `backgroundColor`, `foregroundColor`, `textStyle`, `minimumSize` for the
+  /// height, and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -571,10 +569,8 @@ class StreamlineSplitButton extends StatelessWidget {
   }
 }
 
-/// A link: words printed in the accent with a printed underline, as in a
-/// timetable's small print. A mouse brings the lamp's reflection, under the
-/// pointer; pressing deepens the ink in light mode and lights it in dark mode;
-/// keyboard focus lights the lamp behind the words.
+/// A link: underlined text in the accent colour. A light behind it shows the
+/// keyboard focus.
 ///
 /// ```dart
 /// StreamlineLink(
@@ -585,7 +581,7 @@ class StreamlineSplitButton extends StatelessWidget {
 ///
 /// {@category Actions}
 class StreamlineLink extends StatelessWidget {
-  /// A link showing [child].
+  /// A link with [child].
   const StreamlineLink({
     super.key,
     required this.onPressed,
@@ -596,23 +592,23 @@ class StreamlineLink extends StatelessWidget {
     this.style,
   });
 
-  /// What it opens; null turns it off.
+  /// Called when pressed; null disables the link.
   final VoidCallback? onPressed;
 
-  /// The words, usually a [Text].
+  /// The text, usually a [Text].
   final Widget child;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says, when not the words.
+  /// The name for a screen reader, in place of the text.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.linkStyle]: `foregroundColor` and
-  /// `textStyle` (its words), `mouseCursor`, and its own light
+  /// Its style, over [StreamlineThemeData.linkStyle]. Uses `foregroundColor`,
+  /// `textStyle`, `mouseCursor` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -661,7 +657,7 @@ class StreamlineLink extends StatelessWidget {
                       ? 0.6 * v.on + (0.45 - 0.2 * v.on) * v.press
                       : 0.1 * v.on + 0.25 * v.press,
                 )!;
-          return InkPaint(
+          return StreamlinePaint(
             foregroundPainter: _InkReflectionPainter(m, v.touch),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 2),
@@ -722,8 +718,8 @@ void _reflection(Canvas c, Metal m, Size s, Touch? t, double strength) {
   );
 }
 
-/// The same reflection in a link's printed ink, so faint that the words under
-/// the pointer stay at 4.5:1.
+/// Draws the lamp's reflection on the text of a link, so faint that the text
+/// stays easy to read.
 class _InkReflectionPainter extends CustomPainter {
   _InkReflectionPainter(this.m, this.touch) : super(repaint: touch);
 
@@ -780,8 +776,8 @@ void _lampBehind(Canvas c, Metal m, Size s, double focus) {
     );
 }
 
-/// A set of check boxes under one legend: push-latches in a column (or a
-/// row that wraps), with an optional box that checks them all.
+/// Several checkboxes under one label, in a column or in a row that wraps.
+/// [selectAllLabel] adds one that checks them all.
 ///
 /// ```dart
 /// StreamlineCheckboxGroup<Meal>(
@@ -795,7 +791,7 @@ void _lampBehind(Canvas c, Metal m, Size s, double focus) {
 ///
 /// {@category Inputs}
 class StreamlineCheckboxGroup<T> extends StatelessWidget {
-  /// Boxes for [options], [value]'s checked.
+  /// Checkboxes for [options], of which [value] are checked.
   const StreamlineCheckboxGroup({
     super.key,
     required this.options,
@@ -811,40 +807,41 @@ class StreamlineCheckboxGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// A choice's name.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The checked choices.
+  /// The checked options.
   final Set<T> value;
 
-  /// Called with the new set; null turns the group off.
+  /// Called with the new set; null disables the group.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether a choice can be changed; all can when null.
+  /// Whether an option can be changed; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// The group's name, above it.
+  /// The label above the group.
   final String? legendText;
 
-  /// A hint below the group.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the group, in place of the hint.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Names a box above the others that checks or clears them all.
+  /// The label of a checkbox above the others that checks or clears them all;
+  /// null shows none.
   final String? selectAllLabel;
 
-  /// A column, or a row that wraps.
+  /// Whether it is a column, or a row that wraps.
   final Axis direction;
 
-  /// Its style over [StreamlineThemeData.checkboxGroupStyle]: `foregroundColor`
-  /// and `textStyle` (its words), `backgroundColor` (the glass of their jewels
-  /// when on), and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.checkboxGroupStyle]. Uses
+  /// `backgroundColor` for the lights of checked ones, `foregroundColor`,
+  /// `textStyle` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -916,8 +913,8 @@ class StreamlineCheckboxGroup<T> extends StatelessWidget {
   }
 }
 
-/// A set of [StreamlineRadio] keys with a legend: choosing one pops the
-/// others out. Tab reaches the chosen key, the arrows move the choice.
+/// Several [StreamlineRadio]s under one label, of which one can be chosen. Tab
+/// goes to the chosen one, and the arrow keys choose another.
 ///
 /// ```dart
 /// StreamlineRadioGroup<Fare>(
@@ -931,7 +928,7 @@ class StreamlineCheckboxGroup<T> extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineRadioGroup<T> extends StatelessWidget {
-  /// A group of keys for [options], [groupValue] the chosen one.
+  /// Radio buttons for [options], of which [groupValue] is chosen.
   const StreamlineRadioGroup({
     super.key,
     required this.options,
@@ -947,40 +944,40 @@ class StreamlineRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// A choice's words.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The chosen one; null for none yet.
+  /// The chosen option; null when none is.
   final T? groupValue;
 
-  /// Called with the choice made; null turns the group off.
+  /// Called with the option the user chose; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// Whether a choice can be made; null: all can.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// The engraved legend above it.
+  /// The label above the group.
   final String? legendText;
 
-  /// Help below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, below it in the error ink.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Down the page, or along a line that wraps.
+  /// Whether it is a column, or a row that wraps.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [legendText].
+  /// The name for a screen reader, when it has no [legendText].
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.radioGroupStyle]: `foregroundColor`
-  /// and `textStyle` (its words), `backgroundColor` (the glass of their jewels
-  /// when on), and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.radioGroupStyle]. Uses
+  /// `backgroundColor` for the light of the chosen one, `foregroundColor`,
+  /// `textStyle` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

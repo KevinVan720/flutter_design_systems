@@ -14,12 +14,12 @@ import 'field.dart';
 import 'input.dart';
 import 'modal.dart';
 
-/// One thing an [AntCommandPalette] can do.
+/// A command in an [AntCommandPalette].
 ///
 /// {@category Overlays}
 @immutable
 class AntCommand {
-  /// A command named [label].
+  /// A command with [label].
   const AntCommand({
     required this.label,
     required this.onPressed,
@@ -29,22 +29,23 @@ class AntCommand {
     this.shortcut,
   });
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// Does it; null turns it off.
+  /// Called when the command is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// A sign before the name.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The heading it stands under.
+  /// The heading above it. Commands with the same one are a group.
   final String? group;
 
-  /// Other words it is found by.
+  /// Other words that find it.
   final List<String> keywords;
 
-  /// The keys that do the same, to read beside it.
+  /// The keyboard shortcut to show beside it on a desktop. It is only a text:
+  /// handle the keys yourself.
   final String? shortcut;
 
   RawCommand get _raw => RawCommand(
@@ -58,13 +59,13 @@ class AntCommand {
   );
 }
 
-/// All that an app can do, found by typing.
+/// A list of commands that the user searches by typing.
 ///
-/// [showAntCommandPalette] shows one over the page.
+/// [showAntCommandPalette] opens one over the page.
 ///
 /// {@category Overlays}
 class AntCommandPalette extends StatelessWidget {
-  /// A list of [commands] under a field.
+  /// A palette with [commands].
   const AntCommandPalette({
     super.key,
     required this.commands,
@@ -73,17 +74,18 @@ class AntCommandPalette extends StatelessWidget {
     this.style,
   });
 
-  /// What can be done.
+  /// The commands, in order.
   final List<AntCommand> commands;
 
-  /// What stands in the empty field.
+  /// Shown while the field is empty; "Search" in the app's language when null.
   final String? hintText;
 
-  /// Called with the one chosen, in place of its own press.
+  /// Called with the chosen command, instead of its [AntCommand.onPressed].
   final ValueChanged<AntCommand>? onSelected;
 
-  /// Its look over [AntThemeData.modalStyle]: the panel, its corner and its
-  /// words.
+  /// Its style, over [AntThemeData.modalStyle].
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius` and `shadows`.
   final AntStyle? style;
 
   @override
@@ -215,7 +217,8 @@ class AntCommandPalette extends StatelessWidget {
   }
 }
 
-/// Shows an [AntCommandPalette] of [commands] and does the one chosen.
+/// Opens an [AntCommandPalette] over the page. The chosen command runs after it
+/// has closed.
 ///
 /// ```dart
 /// showAntCommandPalette(

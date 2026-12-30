@@ -1,5 +1,4 @@
-/// Every action of the app found by typing, in Ledger's hand, over ui_core's
-/// [RawCommandPalette].
+/// A palette that finds the app's commands.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,18 +18,13 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// One action a palette offers: ui_core's [RawCommand] (its label, what it
-/// runs, its group, its shortcut's keys).
+/// A command of a [LedgerCommandPalette]: Ledger's name for ui_core's
+/// [RawCommand].
 typedef LedgerCommand = RawCommand;
 
-/// Every action of the app found by typing (New entry, Export October, Go to
-/// Budgets): a field on its rule with the search glyph, and under it the
-/// actions matching what is typed on the select's raised paper, gathered under
-/// their groups' small capitals, each 48 a line with its shortcut's keys at
-/// its end. Up and down walk the list, Enter runs the line, Escape closes
-/// it; with nothing matching the paper says so, and a screen reader hears
-/// how many match. Open it over a page with [LedgerCommandPalette.show], or
-/// stand it on a page (a desk's side search).
+/// A field that finds the commands of an app as one types.
+///
+/// [LedgerCommandPalette.show] opens one over the page.
 ///
 /// ```dart
 /// LedgerCommandPalette(commands: const [LedgerCommand(label: 'New entry', group: 'Entries', shortcut: 'N')])
@@ -46,25 +40,20 @@ class LedgerCommandPalette extends StatelessWidget {
     super.key,
   });
 
-  /// The actions it offers.
+  /// The commands.
   final List<LedgerCommand> commands;
 
-  /// Takes the chosen action; null runs its own.
+  /// Called with the chosen command, in place of its own action; null runs
+  /// that.
   final ValueChanged<LedgerCommand>? onSelected;
 
-  /// The field's text while it is empty.
-  /// Null says `LedgerLocalizations.commandHint` ("Type an action or a place" in English).
+  /// Shown while it is empty; null takes [LedgerLocalizations.commandHint].
   final String? hintText;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.menu`: the search line's space, height, rule,
-  /// text and glyph, the group heads' text, and (in [show]) the paper's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over [LedgerComponentThemes.menu].
   final LedgerStyle? style;
 
   @override
@@ -88,8 +77,7 @@ class LedgerCommandPalette extends StatelessWidget {
   @override
   Widget build(BuildContext context) => toDesign();
 
-  /// The palette as ui_core's [RawCommandPalette], drawn in Ledger's hand
-  /// (what [LedgerCommandPalette.show] opens).
+  /// The same palette as a [RawCommandPalette].
   RawCommandPalette toDesign() => RawCommandPalette(
     focusedByKeysOnly: true,
     commands: commands,
@@ -231,8 +219,7 @@ class LedgerCommandPalette extends StatelessWidget {
   static const double _paper = 6 * 48 + 8;
   static const double _glyph = 18;
 
-  /// Opens a [LedgerCommandPalette] of [commands] over the page on its raised
-  /// paper, 560 wide at most; an action runs once the palette has closed.
+  /// Opens a palette of [commands] over the page.
   static Future<void> show(
     BuildContext context, {
     required List<LedgerCommand> commands,
@@ -265,7 +252,7 @@ class LedgerCommandPalette extends StatelessWidget {
   }
 }
 
-/// The opened palette's widest.
+/// The greatest width of the palette.
 const double _paletteMeasure = 560;
 
 // What Material's text field laid under a style it was given (its theme's

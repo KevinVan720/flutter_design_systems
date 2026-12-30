@@ -23,11 +23,11 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `MinimalSwipeAction(label, …)`
 
-- `String label`: The word under the glyph, and what a screen reader offers as the row's custom action.
-- `required VoidCallback onPressed`: Runs it; the row closes after.
-- `Widget? icon`: A glyph over the label.
-- `bool destructive = false`: The destructive register: the destructive colour, whatever `tone` says.
-- `MinimalTone? tone`: The text's colour; null takes the full text colour (the destructive colour for `destructive`).
+- `String label`: The label.
+- `required VoidCallback onPressed`: Called when pressed; the row then closes.
+- `Widget? icon`: An icon above the label.
+- `bool destructive = false`: Whether it deletes something: it is red, whatever `tone` says.
+- `MinimalTone? tone`: What it means, which gives it its colour; null, and `MinimalTone.primary`, is the text colour.
 
 Used with it: [`MinimalButton`](button.md), [`MinimalListTile`](list-row.md).
 

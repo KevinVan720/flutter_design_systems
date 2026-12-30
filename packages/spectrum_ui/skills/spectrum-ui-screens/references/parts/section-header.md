@@ -14,8 +14,8 @@ A section header names the part of the page below it.
 
 `SpectrumSectionHeader(…)`
 
-- `required Widget title`: The section's name.
-- `Widget? trailing`: What stands at its end.
+- `required Widget title`: The title.
+- `Widget? trailing`: Something at the end, or below the title when there is no space.
 
 Used with it: [`SpectrumButton`](button.md).
 

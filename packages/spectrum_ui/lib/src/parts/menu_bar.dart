@@ -10,11 +10,10 @@ import 'common.dart';
 import 'menu.dart';
 import 'opening.dart';
 
-/// The menus of a desktop app in a row: File, Edit, View. The one that is open
-/// has a face.
+/// The menu bar of a desktop app, such as File, Edit and View.
 ///
-/// Each entry holds its own menu in `RawMenuEntry.children`; a menu can open
-/// another. The arrow keys go from one to the next.
+/// The rows of a menu are the `children` of its entry, and can have `children`
+/// themselves for a submenu.
 ///
 /// ```dart
 /// SpectrumMenuBar(
@@ -28,7 +27,7 @@ import 'opening.dart';
 ///
 /// {@category Navigation}
 class SpectrumMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A menu bar with [menus].
   const SpectrumMenuBar({
     super.key,
     required this.menus,
@@ -36,14 +35,16 @@ class SpectrumMenuBar extends StatelessWidget {
     this.style,
   });
 
-  /// The menus, each an entry with entries of its own.
+  /// The menus, in order.
   final List<SpectrumMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.menuStyle]: the menus' faces and
-  /// words, the corner and the padding.
+  /// The style of the menus, over [SpectrumThemeData.menuStyle]. The bar uses
+  /// only its `foregroundColor` and `textStyle`.
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -131,11 +132,10 @@ class SpectrumMenuBar extends StatelessWidget {
   }
 }
 
-/// A menu for [child]: a right click opens it where the pointer is, a long
-/// press under the finger, and the keyboard's menu key beside what has the
-/// focus.
+/// A menu for [child] that opens with a right click, a long press or the menu
+/// key.
 ///
-/// Nobody sees that it is there, so put what it holds somewhere else too.
+/// Not everybody finds it, so put its actions in another place too.
 ///
 /// ```dart
 /// SpectrumContextMenu(
@@ -153,7 +153,7 @@ class SpectrumMenuBar extends StatelessWidget {
 ///
 /// {@category Overlays}
 class SpectrumContextMenu extends StatelessWidget {
-  /// A menu of [entries] for [child].
+  /// A menu with [entries] for [child].
   const SpectrumContextMenu({
     super.key,
     required this.entries,
@@ -162,17 +162,18 @@ class SpectrumContextMenu extends StatelessWidget {
     required this.child,
   });
 
-  /// The menu's rows.
+  /// The rows, in order.
   final List<SpectrumMenuEntry> entries;
 
-  /// The menu's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.menuStyle]: the face, the rows' words and
-  /// icons, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.menuStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
-  /// What it is for.
+  /// The widget that the menu is for.
   final Widget child;
 
   @override

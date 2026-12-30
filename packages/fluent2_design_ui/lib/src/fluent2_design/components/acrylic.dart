@@ -6,21 +6,14 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// Fluent's acrylic under [child], in the theme's recipe
-/// ([Fluent2ThemeData.acrylic]), clipped to [radius]: what floats over the
-/// page (the tab bar, a pinned top bar, the nav pane over content, a menu),
-/// the page behind blurred, a luminosity layer and a tint over it, and a
-/// fine noise. One `BackdropFilter` under its fills, cheap enough for a bar
-/// over a long list; [solid] stands its opaque fallback in for the blur (on
-/// a media background, under a test, where a page says nothing should blur), as
-/// every acrylic does under a theme with
-/// [Fluent2ThemeData.solidAcrylic].
+/// Blurs what is behind [child], with the theme's [Fluent2ThemeData.acrylic].
+/// It is solid instead with [solid] or [Fluent2ThemeData.solidAcrylic].
 ///
 /// ```dart
 /// Fluent2Acrylic(child: Row(children: commands))
 /// ```
 class Fluent2Acrylic extends StatelessWidget {
-  /// Acrylic under [child].
+  /// Acrylic behind [child].
   const Fluent2Acrylic({
     required this.child,
     this.radius = BorderRadius.zero,
@@ -28,13 +21,13 @@ class Fluent2Acrylic extends StatelessWidget {
     super.key,
   });
 
-  /// What stands on the acrylic.
+  /// The content.
   final Widget child;
 
-  /// The corners the acrylic is clipped to.
+  /// The corners it is clipped to.
   final BorderRadiusGeometry radius;
 
-  /// Draw the acrylic's opaque fallback, blurring nothing.
+  /// Uses the solid fallback colour instead of a blur.
   final bool solid;
 
   @override
@@ -79,9 +72,7 @@ class Fluent2Acrylic extends StatelessWidget {
   }
 }
 
-/// The acrylic's fills and its noise: one colour over the blur, then a
-/// fixed field of single-pixel grains tiled 64 square, the same on every
-/// frame.
+/// Paints the colour and the noise over the blur.
 class _AcrylicPainter extends CustomPainter {
   _AcrylicPainter({required this.fill, required this.noise});
 

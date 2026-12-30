@@ -38,10 +38,9 @@ double _lineOf(BuildContext context, TextStyle style) {
   return h;
 }
 
-/// A wheel: columns of words that turn in a field of light, the chosen row
-/// under a lit band. A drag or a fling turns a column; Up and Down step the
-/// one the keys hold, its band's emitter beam lit. Rows past the band dim
-/// in their ink, never in a layer's opacity.
+/// Columns of values that turn like wheels, with the chosen one in the middle.
+///
+/// Drag a column to turn it, or use the up and down arrow keys.
 ///
 /// ```dart
 /// HologramWheelPicker(columns: [HologramWheelColumn(itemCount: 24, itemLabel: (i) => '$i', semanticLabel: 'Hour')], selection: const [9], onChanged: (s) => setState(() => at = s))
@@ -49,7 +48,7 @@ double _lineOf(BuildContext context, TextStyle style) {
 ///
 /// {@category Parts}
 class HologramWheelPicker extends StatelessWidget {
-  /// A wheel at [selection].
+  /// Wheels with [selection] chosen.
   const HologramWheelPicker({
     super.key,
     required this.columns,
@@ -60,25 +59,25 @@ class HologramWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Its columns, for the current [selection].
+  /// The columns, for the current [selection].
   final List<HologramWheelColumn> columns;
 
-  /// The chosen row of each column.
+  /// The index of the chosen row in each column.
   final List<int> selection;
 
-  /// Called with the new rows; null turns it off.
+  /// Called with the new indices; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows show.
+  /// The number of rows to show.
   final int visibleItemCount;
 
-  /// Overrides, over [HologramThemeData.wheelPickerStyle], for each state:
-  /// the field's and the band's light (`sideColor`), the chosen row's
-  /// words (`foregroundColor`, `textStyle`) and the corners
-  /// (`borderRadius`).
+  /// Its style, over [HologramThemeData.wheelPickerStyle].
+  ///
+  /// Uses `sideColor` for the surface and the band in the middle,
+  /// `foregroundColor` and `textStyle` for the rows, and `borderRadius`.
   final RawStyle? style;
 
   @override
@@ -183,12 +182,11 @@ class HologramWheelPicker extends StatelessWidget {
   }
 }
 
-/// A colour picker: a field of the hue's shades (across its saturation, up
-/// its brightness), a hue strip under it (and an alpha strip over a checker
-/// with [showAlpha]), the colour's swatch and its hex code. The colours are
-/// true colours, not light; the thumbs are rings of light, each a slider to
-/// the keys and a screen reader, the emitter beam lit under the one the
-/// keys hold.
+/// A colour picker: an area for saturation and brightness, a slider for the
+/// hue, and the colour with its hex code.
+///
+/// With [showAlpha] there is a slider for the opacity too. The arrow keys move
+/// the handles.
 ///
 /// ```dart
 /// HologramColorPicker(value: ink, onChanged: (c) => setState(() => ink = c))
@@ -196,7 +194,7 @@ class HologramWheelPicker extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramColorPicker extends StatefulWidget {
-  /// A picker at [value].
+  /// A picker for the colour [value].
   const HologramColorPicker({
     super.key,
     required this.value,
@@ -211,12 +209,13 @@ class HologramColorPicker extends StatefulWidget {
   /// Called with the new colour.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it offers the colour's alpha.
+  /// Whether the opacity can be changed too.
   final bool showAlpha;
 
-  /// Overrides, over [HologramThemeData.colorPickerStyle]: the rings' light
-  /// (`sideColor`), the hex code (`foregroundColor`, `textStyle`) and the
-  /// corners (`borderRadius`).
+  /// Its style, over [HologramThemeData.colorPickerStyle].
+  ///
+  /// Uses `sideColor` for the handles, `foregroundColor` and `textStyle` for
+  /// the hex code, and `borderRadius`.
   final RawStyle? style;
 
   @override
@@ -518,11 +517,11 @@ class _HeldState extends State<_Held> {
   );
 }
 
-/// A ruler: a value picked on a scale of ticks of light that scrolls under
-/// a fixed beam, the value written over it. A tick a step, a longer one
-/// every [majorEvery] steps, numbered where there is room. A drag or a
-/// fling moves it; the keys work it as a slider, the field's emitter beam
-/// lit while they hold it.
+/// A ruler that moves below a fixed line to choose a value, which is shown
+/// above it.
+///
+/// Drag the ruler, or use the arrow keys as with a slider. Every [majorEvery]
+/// steps there is a longer line, with a number where there is room.
 ///
 /// ```dart
 /// HologramRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', onChanged: (v) => setState(() => kg = v))
@@ -530,7 +529,7 @@ class _HeldState extends State<_Held> {
 ///
 /// {@category Parts}
 class HologramRulerPicker extends StatelessWidget {
-  /// A ruler at [value].
+  /// A ruler with this [value].
   const HologramRulerPicker({
     super.key,
     required this.value,
@@ -546,28 +545,28 @@ class HologramRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The picked value.
+  /// The value.
   final double value;
 
-  /// Called with the value as it moves; null turns it off.
+  /// Called with the value while it moves; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The step between ticks.
+  /// The distance between two lines.
   final double step;
 
-  /// How many steps between long ticks.
+  /// The number of steps between two long lines.
   final int majorEvery;
 
-  /// How a value is written; null: the locale's decimal.
+  /// The text for a value; null uses the number format of the user's language.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called when a drag starts.
@@ -576,10 +575,11 @@ class HologramRulerPicker extends StatelessWidget {
   /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Overrides, over [HologramThemeData.rulerPickerStyle], for each state:
-  /// the field's and the beam's light (`sideColor`), the ticks
-  /// (`iconColor`), the value (`foregroundColor`, `textStyle`) and the
-  /// corners (`borderRadius`).
+  /// Its style, over [HologramThemeData.rulerPickerStyle].
+  ///
+  /// Uses `sideColor` for the surface and the fixed line, `iconColor` for the
+  /// lines of the ruler, `foregroundColor` and `textStyle` for the value, and
+  /// `borderRadius`.
   final RawStyle? style;
 
   @override
@@ -774,11 +774,10 @@ class HologramRulerPicker extends StatelessWidget {
   }
 }
 
-/// A dial: a value picked round an arc, as a thermostat or a volume knob. A
-/// round knob of light in the middle, a notch on it pointing at the value
-/// and the value written in it; an arc of light round it lit up to the
-/// value. A press or a drag points it; the keys work it as a slider, the
-/// knob's emitter beam lit while they hold it.
+/// A round dial to turn, such as for a temperature or a volume, with the value
+/// in the middle.
+///
+/// Tap or drag to turn it, or use the arrow keys as with a slider.
 ///
 /// ```dart
 /// HologramDialPicker(value: heat, min: 10, max: 30, step: 0.5, semanticLabel: 'Temperature', onChanged: (v) => setState(() => heat = v))
@@ -786,7 +785,7 @@ class HologramRulerPicker extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramDialPicker extends StatelessWidget {
-  /// A dial at [value].
+  /// A dial with this [value].
   const HologramDialPicker({
     super.key,
     required this.value,
@@ -803,31 +802,31 @@ class HologramDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The picked value.
+  /// The value.
   final double value;
 
-  /// Called with the value as it moves; null turns it off.
+  /// Called with the value while it moves; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The step it settles on.
+  /// The distance between two values.
   final double step;
 
-  /// How many ticks the arc carries.
+  /// The number of lines round the dial.
   final int tickCount;
 
-  /// Its width and height at 100% text; it grows with the text.
+  /// The width and height with a normal text size. It grows with the text.
   final double size;
 
-  /// How a value is written; null: the locale's decimal.
+  /// The text for a value; null uses the number format of the user's language.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called when a drag starts.
@@ -836,9 +835,10 @@ class HologramDialPicker extends StatelessWidget {
   /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Overrides, over [HologramThemeData.dialPickerStyle], for each state:
-  /// the arc's and the knob's light (`sideColor`) and the value
-  /// (`foregroundColor`, `textStyle`).
+  /// Its style, over [HologramThemeData.dialPickerStyle].
+  ///
+  /// Uses `sideColor` for the arc and the dial, and `foregroundColor` and
+  /// `textStyle` for the value.
   final RawStyle? style;
 
   @override

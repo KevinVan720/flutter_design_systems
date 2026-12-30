@@ -17,10 +17,10 @@ Chips are small labels that each turn a filter on or off.
 - `Widget label`: Condition applied by the chip.
 - `bool? selected`: Whether the saved-items filter is active.
 - `ValueChanged<bool>? onSelected`: Updates the filter when the reader activates the chip.
-- `VoidCallback? onDeleted`: Removes it; null: no remove key.
-- `String? deleteLabel`: The remove key's name for a screen reader; null says the reader's word (`RawWidgetsLocalizations.tagInputDeleteLabel`, "Remove") and `label`.
-- `Widget? icon`: A glyph before the text.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `VoidCallback? onDeleted`: Called by the button to remove it; null shows no button.
+- `String? deleteLabel`: The name of the button that removes it, for a screen reader; null says "Remove" in the user's language, with `label`.
+- `Widget? icon`: An icon before the label.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

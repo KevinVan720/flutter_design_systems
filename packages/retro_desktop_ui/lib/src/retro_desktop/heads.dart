@@ -10,13 +10,13 @@ import 'tokens.dart';
 import 'parts/words.dart';
 import 'parts/face.dart' show retroDesktopPartStyled;
 
-/// Text that sets `*words*` in italic, and keeps all else as given: a sentence with one title in it.
+/// A text that shows what is between two asterisks in italics.
 ///
 /// ```dart
 /// RetroDesktopText('Read *The Lamp Room*, ch. 3 to 4', style: t.textTheme.row)
 /// ```
 class RetroDesktopText extends StatelessWidget {
-  /// Creates a [RetroDesktopText].
+  /// A text that says [text].
   const RetroDesktopText(
     this.text, {
     super.key,
@@ -26,19 +26,19 @@ class RetroDesktopText extends StatelessWidget {
     this.overflow,
   }) : assert(maxLines == null || maxLines > 0);
 
-  /// The text displayed by this part.
+  /// The text.
   final String text;
 
-  /// {@macro retro_desktop.style}
+  /// The style of the text.
   final TextStyle style;
 
-  /// How text is aligned within its available width.
+  /// How it is aligned.
   final TextAlign? textAlign;
 
-  /// The maximum number of text lines to display.
+  /// The greatest number of lines; null for no limit.
   final int? maxLines;
 
-  /// How text beyond the available lines is handled.
+  /// What happens to text that doesn't fit.
   final TextOverflow? overflow;
   @override
   Widget build(BuildContext context) {
@@ -85,16 +85,16 @@ class RetroDesktopText extends StatelessWidget {
   }
 }
 
-/// A small line over a head: who it is for, what it is, when.
+/// A small line above a title, such as a date.
 ///
 /// ```dart
 /// RetroDesktopEyebrow('Good morning · 09:20')
 /// ```
 class RetroDesktopEyebrow extends StatelessWidget {
-  /// Creates a [RetroDesktopEyebrow].
+  /// A line that says [text].
   const RetroDesktopEyebrow(this.text, {super.key});
 
-  /// The text displayed by this part.
+  /// The text.
   final String text;
   @override
   Widget build(BuildContext context) {
@@ -112,16 +112,16 @@ class RetroDesktopEyebrow extends StatelessWidget {
   }
 }
 
-/// A page's sentence in the system typeface, 30 lp to 34: what the active window is saying. One to a window.
+/// A large title inside a window, one in each window at most.
 ///
 /// ```dart
 /// RetroDesktopHeadline('4 left today')
 /// ```
 class RetroDesktopHeadline extends StatelessWidget {
-  /// Creates a [RetroDesktopHeadline].
+  /// A title that says [text].
   const RetroDesktopHeadline(this.text, {super.key});
 
-  /// The text displayed by this part.
+  /// The text.
   final String text;
   @override
   Widget build(BuildContext context) =>
@@ -134,13 +134,13 @@ class RetroDesktopHeadline extends StatelessWidget {
   }
 }
 
-/// A small head in the system typeface, with its line: inside a window, over what belongs to it.
+/// A title inside a window, with an optional line below it.
 ///
 /// ```dart
 /// RetroDesktopSectionHeader(Text('Storage and sync'), subtitle: Text('All changes saved'), trailing: RetroDesktopButton(Text('Manage'), size: RetroDesktopButtonSize.small))
 /// ```
 class RetroDesktopSectionHeader extends StatelessWidget {
-  /// Creates a [RetroDesktopSectionHeader].
+  /// A title that says [title].
   const RetroDesktopSectionHeader(
     this.title, {
     super.key,
@@ -150,23 +150,22 @@ class RetroDesktopSectionHeader extends StatelessWidget {
     this.leading,
   });
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// Supporting text shown with the main content.
+  /// The text below the title.
   final Widget? subtitle;
 
-  /// Optional content after the main content in reading order.
+  /// What is at the end, such as a button.
   final Widget? trailing;
 
-  /// A drawing before the text, about 40 square: a `RetroDesktopDeskArt`.
+  /// What is before the title, about 40 wide and high, such as a `RetroDesktopDeskArt`.
   final Widget? leading;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -229,14 +228,13 @@ class RetroDesktopSectionHeader extends StatelessWidget {
   }
 }
 
-/// A small head over what follows inside a window: a triangle if [isExpanded] says it can fold, a small note at its
-/// end.
+/// A small title inside a window, with an optional note at its end.
 ///
 /// ```dart
 /// RetroDesktopPartHead(Text('Next 12 hours'), subtitle: Text('sky, °C, rain %'), isExpanded: true)
 /// ```
 class RetroDesktopPartHead extends StatelessWidget {
-  /// Creates a [RetroDesktopPartHead].
+  /// A title that says [title].
   const RetroDesktopPartHead(
     this.title, {
     super.key,
@@ -245,20 +243,19 @@ class RetroDesktopPartHead extends StatelessWidget {
     this.isExpanded,
   });
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// Supporting text shown with the main content.
+  /// The note at the end.
   final Widget? subtitle;
 
-  /// Whether the part under the head is open: a triangle pointing down, or right when false; null draws none.
+  /// Whether the triangle before it shows that what follows is open; null shows no triangle.
   final bool? isExpanded;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -342,16 +339,16 @@ class RetroDesktopPartHead extends StatelessWidget {
   }
 }
 
-/// A small label over a value or a field.
+/// A small label above a value or a field.
 ///
 /// ```dart
 /// RetroDesktopLabel('Notebook')
 /// ```
 class RetroDesktopLabel extends StatelessWidget {
-  /// Creates a [RetroDesktopLabel].
+  /// A label that says [text].
   const RetroDesktopLabel(this.text, {super.key});
 
-  /// The text displayed by this part.
+  /// The text.
   final String text;
   @override
   Widget build(BuildContext context) =>
@@ -364,22 +361,24 @@ class RetroDesktopLabel extends StatelessWidget {
   }
 }
 
-/// Whose it is: two letters on a small chip in the text colour, at the menu bar's end or a row's start.
+/// The initials of a person on a small label, such as at the end of the menu bar.
+///
+/// For a round picture of a person, use a [RetroDesktopAvatar].
 ///
 /// ```dart
 /// RetroDesktopMonogram('AC')
 /// ```
 class RetroDesktopMonogram extends StatelessWidget {
-  /// Creates a [RetroDesktopMonogram].
+  /// A label that says [initials].
   const RetroDesktopMonogram(this.initials, {super.key, this.style});
 
-  /// The letters displayed when an image is unavailable.
+  /// The initials.
   final String initials;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+  /// `minimumSize` and `textStyle`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {

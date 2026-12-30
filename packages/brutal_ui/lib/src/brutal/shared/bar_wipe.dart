@@ -1,5 +1,5 @@
-/// A heavy bar that runs across a piece and leaves another behind it: how
-/// Brutal changes one thing for another in place.
+/// A thick bar that moves across a component and leaves the next content behind
+/// it.
 library;
 
 import 'dart:math' as math;
@@ -8,10 +8,9 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// [child] as far as the bar has come, from where reading starts. What the bar
-/// brings stands behind it, what it runs over still stands ahead of it.
+/// Shows as much of [child] as the bar has passed, from the start of the line.
 class BrutalBarWipe extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child], as far as [presence] says.
   const BrutalBarWipe({
     super.key,
     required this.presence,
@@ -22,22 +21,22 @@ class BrutalBarWipe extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much is shown, 0 to 1.
   final Animation<double> presence;
 
-  /// Whether the bar brings it, else it runs over it.
+  /// Whether the bar brings [child]; else it covers it.
   final bool isAhead;
 
-  /// How far a newer piece has come over this one, 0 to 1.
+  /// How far a newer one has covered this one, 0 to 1.
   final ValueGetter<double>? covered;
 
-  /// The room the bar runs across; null: the child's own.
+  /// The size of the area the bar crosses; null uses that of [child].
   final ValueGetter<Size>? room;
 
-  /// Where the child stands in that room.
+  /// The position of [child] in that area.
   final AlignmentGeometry alignment;
 
-  /// What comes or goes.
+  /// What appears or goes.
   final Widget child;
 
   @override

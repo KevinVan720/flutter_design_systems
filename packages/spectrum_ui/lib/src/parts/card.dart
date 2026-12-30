@@ -12,34 +12,34 @@ import '../theme/theme.dart';
 import 'choices.dart';
 import 'common.dart';
 
-/// How a [SpectrumCard] stands on the page.
+/// The background of a [SpectrumCard].
 ///
 /// {@category Containers}
 enum SpectrumCardVariant {
-  /// White, over the page.
+  /// The colour of what is above the page, with a shadow.
   primary,
 
-  /// A shade nearer to the page.
+  /// A colour closer to that of the page, with a shadow.
   secondary,
 
-  /// Only an edge.
+  /// Only a border.
   tertiary,
 
-  /// No box: the picture has the corners, the words stand on the page.
+  /// No background: the picture has the corners and the text is on the page.
   quiet,
 }
 
-/// How much room a [SpectrumCard] leaves round its words.
+/// The space around the text of a [SpectrumCard].
 ///
 /// {@category Containers}
 enum SpectrumCardDensity {
-  /// Little.
+  /// Little space.
   compact([6, 8, 12, 16, 20]),
 
-  /// The usual.
+  /// The default space.
   regular([8, 12, 16, 20, 24]),
 
-  /// Much.
+  /// Much space.
   spacious([12, 16, 20, 24, 28]);
 
   const SpectrumCardDensity(this._room);
@@ -47,12 +47,12 @@ enum SpectrumCardDensity {
   final List<double> _room;
 }
 
-/// Something to open or to choose: a picture, a title, a line about it, and
-/// what can be done with it.
+/// A card for something to open or to select, with a picture, a title, a
+/// description and actions.
 ///
-/// It is as wide as its [size] says unless what holds it gives it a width, as
-/// a grid does. With an [onPressed] the whole card is one button; with an
-/// [onSelectedChanged] it can be chosen, with a box on its corner.
+/// With [onPressed] the whole card is a button; with [onSelectedChanged] it has
+/// a checkbox on its corner. Its [size] sets the width, unless its parent does,
+/// such as a grid.
 ///
 /// ```dart
 /// SpectrumCard(
@@ -65,7 +65,7 @@ enum SpectrumCardDensity {
 ///
 /// {@category Containers}
 class SpectrumCard extends StatelessWidget {
-  /// A card about [title].
+  /// A card with [title].
   const SpectrumCard({
     super.key,
     this.preview,
@@ -87,57 +87,60 @@ class SpectrumCard extends StatelessWidget {
     this.style,
   });
 
-  /// A picture over its whole width.
+  /// A picture at the top, as wide as the card.
   final Widget? preview;
 
-  /// The shape of the [preview]; its own height when null.
+  /// The width of [preview] divided by its height; when null, the picture has
+  /// its own height.
   final double? previewAspectRatio;
 
-  /// Its name.
+  /// The title.
   final Widget? title;
 
-  /// A line or two about it.
+  /// A short text below the title.
   final Widget? description;
 
-  /// A button at the end of the title's line, usually a menu.
+  /// A button after the title, usually for a menu.
   final Widget? menu;
 
-  /// What stands at its foot: when it was made, a button.
+  /// Something at the bottom, such as a date or a button.
   final Widget? footer;
 
-  /// Anything else, under the words.
+  /// Other content, below the description.
   final Widget? child;
 
-  /// How large it is.
+  /// The size, which sets the width and the text styles.
   final SpectrumSize size;
 
-  /// How much room it leaves round its words.
+  /// The space around the text.
   final SpectrumCardDensity density;
 
-  /// How it stands on the page.
+  /// The background.
   final SpectrumCardVariant variant;
 
-  /// Called on a press; null for a card that is not pressed.
+  /// Called when pressed; null when the card can't be opened.
   final VoidCallback? onPressed;
 
-  /// Whether it is chosen.
+  /// Whether it is selected.
   final bool isSelected;
 
-  /// Called with whether it is chosen, as its box is pressed, or the card
-  /// itself where it has no [onPressed].
+  /// Called with the new value when its checkbox is pressed, or the card when
+  /// it has no [onPressed].
   final ValueChanged<bool>? onSelectedChanged;
 
-  /// What a screen reader says in place of its words.
+  /// The name for a screen reader; the texts of the card when null.
   final String? semanticLabel;
 
-  /// Its focus where it is pressed; its own when null.
+  /// The focus node of a card that can be pressed; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states where it is pressed, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.cardStyle]: the box, its edge, the
-  /// words, the corner and the padding.
+  /// Its style, over [SpectrumThemeData.cardStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`. `foregroundColor`
+  /// and `textStyle` change only the title.
   final SpectrumStyle? style;
 
   bool get _isQuiet => variant == SpectrumCardVariant.quiet;

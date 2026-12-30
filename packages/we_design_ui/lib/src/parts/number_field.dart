@@ -9,8 +9,10 @@ import '../theme/theme.dart';
 import 'field.dart';
 import 'well.dart';
 
-/// A field for a number, with a button for one less and one for one more. The
-/// arrow keys change it too, and Page Up and Page Down by more.
+/// A text field for a number, with buttons for less and more.
+///
+/// The up and down arrow keys change it by [step], Page Up and Page Down by
+/// [pageStep].
 ///
 /// ```dart
 /// WeNumberField(
@@ -24,7 +26,7 @@ import 'well.dart';
 ///
 /// {@category Inputs}
 class WeNumberField extends StatelessWidget {
-  /// A field that holds [value].
+  /// A field with [value].
   const WeNumberField({
     super.key,
     required this.value,
@@ -48,62 +50,62 @@ class WeNumberField extends StatelessWidget {
     this.style,
   });
 
-  /// The number; null while the field is empty.
+  /// The number; null when the field is empty.
   final double? value;
 
-  /// Called with the number as it changes; null turns the field off.
+  /// Called with the new number; null disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it can be.
+  /// The lowest value.
   final double? min;
 
-  /// The most it can be.
+  /// The highest value.
   final double? max;
 
-  /// What a button and an arrow key add or take.
+  /// How much a button and an arrow key change it.
   final double step;
 
-  /// What Page Up and Page Down add or take; ten steps when null.
+  /// How much Page Up and Page Down change it; ten times [step] when null.
   final double? pageStep;
 
-  /// How many digits stand after the point; as many as [step] has when null.
+  /// The number of digits after the decimal point; those of [step] when null.
   final int? fractionDigits;
 
-  /// What it counts, after the number: km, hours.
+  /// The unit after the number, such as "km".
   final String? suffixText;
 
-  /// Its text; its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its name, before what is in it.
+  /// The label.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
   /// What a screen reader says for a number, such as "3 copies".
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its look over [WeThemeData.textFieldStyle]: the ground,
-  /// its edge, the words, the corner and the padding.
+  /// Its style, over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
   @override

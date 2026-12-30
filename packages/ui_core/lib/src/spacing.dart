@@ -3,13 +3,10 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The step a design system's spacing stands on: every padding, gap and spacing
-/// token a multiple of [grid].
+/// The grid for the spacing of a design system: each padding and gap is a
+/// multiple of [grid].
 ///
-/// Most systems keep a 4 pt grid ([fallback]). A design system that keeps a
-/// finer one (iOS's and the classic Mac's 2 pt values: 6, 10, 14, 22) declares
-/// it with a [RawSpacingScope] round the app, in its theme, beside its
-/// `RawTapTargetScope`.
+/// The default is 4. For another grid, put a [RawSpacingScope] round the app.
 ///
 /// ```dart
 /// RawSpacingScope(spacing: const RawSpacing(grid: 2), child: app)
@@ -18,29 +15,27 @@ import 'package:flutter/widgets.dart';
 /// {@category Layout}
 @immutable
 class RawSpacing with Diagnosticable {
-  /// A design system's spacing on a [grid] of so many logical pixels.
+  /// Spacing in multiples of [grid] pixels.
   const RawSpacing({this.grid = 4})
     : assert(grid > 0, 'a spacing grid is positive');
 
-  /// The spacing when no design system declares its own: a 4 pt grid.
+  /// A grid of 4, used without a [RawSpacingScope].
   static const RawSpacing fallback = RawSpacing();
 
-  /// The step every spacing token is a multiple of.
+  /// The smallest step.
   final double grid;
 
-  /// The spacing in effect at [context]: the nearest [RawSpacingScope]'s,
-  /// else [fallback].
+  /// The spacing of the nearest [RawSpacingScope], or else [fallback].
   static RawSpacing of(BuildContext context) => maybeOf(context) ?? fallback;
 
-  /// The nearest [RawSpacingScope]'s spacing, or null when there is none.
+  /// The spacing of the nearest [RawSpacingScope]; null when there is none.
   static RawSpacing? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RawSpacingScope>()?.spacing;
 
-  /// This with the given fields changed.
+  /// A copy with the given fields replaced.
   RawSpacing copyWith({double? grid}) => RawSpacing(grid: grid ?? this.grid);
 
-  /// Between [a] and [b], for a theme that lerps. A grid a curve would take
-  /// to 0 or under (past either end) stays at the finer of the two.
+  /// Between [a] and [b], for a theme that animates.
   static RawSpacing lerp(RawSpacing a, RawSpacing b, double t) {
     if (identical(a, b)) return a;
     final grid = a.grid + (b.grid - a.grid) * t;
@@ -60,8 +55,7 @@ class RawSpacing with Diagnosticable {
   }
 }
 
-/// Declares the [spacing] a design system's parts stand on for the subtree, as
-/// a theme does; [RawSpacing.of] reads it.
+/// Sets the [RawSpacing] for the widgets below it.
 ///
 /// ```dart
 /// RawSpacingScope(
@@ -72,14 +66,14 @@ class RawSpacing with Diagnosticable {
 ///
 /// {@category Layout}
 class RawSpacingScope extends InheritedTheme {
-  /// Declares [spacing] for [child].
+  /// Sets [spacing] for [child].
   const RawSpacingScope({
     super.key,
     required this.spacing,
     required super.child,
   });
 
-  /// The spacing under it.
+  /// The spacing.
   final RawSpacing spacing;
 
   @override

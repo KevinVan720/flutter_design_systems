@@ -18,11 +18,7 @@ import 'well.dart';
 /// {@category Inputs}
 typedef WeTimeOfDay = RawTimeOfDay;
 
-/// A field a date is typed in, a day, a month and a year in the reader's own
-/// order.
-///
-/// Digits fill it from part to part; the arrow keys change the part they are
-/// on. Its button opens a calendar.
+/// A field to type a date in, with a button that opens a calendar.
 ///
 /// ```dart
 /// WeDateField(
@@ -34,7 +30,7 @@ typedef WeTimeOfDay = RawTimeOfDay;
 ///
 /// {@category Inputs}
 class WeDateField extends StatelessWidget {
-  /// A field for the day [value].
+  /// A field for [value].
   const WeDateField({
     super.key,
     required this.value,
@@ -49,35 +45,36 @@ class WeDateField extends StatelessWidget {
     this.style,
   });
 
-  /// The day; null while the field is not filled.
+  /// The date; null while it isn't complete.
   final DateTime? value;
 
-  /// Called with the day once it is whole, or null when a part is taken away;
-  /// null turns the field off.
+  /// Called with the date when it is complete, and with null when a part of it
+  /// is deleted; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it takes.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The last day it takes.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// Its name, before what is in it.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.textFieldStyle].
+  /// Its style, over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
   @override
@@ -135,8 +132,7 @@ class WeDateField extends StatelessWidget {
   }
 }
 
-/// A field a time is typed in: the hours, the minutes and, with
-/// [showSeconds], the seconds. Its button opens wheels to turn.
+/// A field to type a time in, with a button that opens wheels to choose one.
 ///
 /// ```dart
 /// WeTimeField(
@@ -148,7 +144,7 @@ class WeDateField extends StatelessWidget {
 ///
 /// {@category Inputs}
 class WeTimeField extends StatelessWidget {
-  /// A field for the time [value].
+  /// A field for [value].
   const WeTimeField({
     super.key,
     required this.value,
@@ -163,35 +159,36 @@ class WeTimeField extends StatelessWidget {
     this.style,
   });
 
-  /// The time; null while the field is not filled.
+  /// The time; null while it isn't complete.
   final WeTimeOfDay? value;
 
-  /// Called with the time once it is whole, or null when a part is taken away;
-  /// null turns the field off.
+  /// Called with the time when it is complete, and with null when a part of it
+  /// is deleted; null disables it.
   final ValueChanged<WeTimeOfDay?>? onChanged;
 
-  /// Whether it has seconds.
+  /// Whether it has seconds too.
   final bool showSeconds;
 
-  /// Whether the hours go to 24; as the device has it when null.
+  /// Whether it uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its name, before what is in it.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.textFieldStyle].
+  /// Its style, over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
   @override
@@ -258,7 +255,7 @@ class WeTimeField extends StatelessWidget {
   }
 }
 
-/// The box round the parts of a date or a time. Not exported.
+/// The box of a field for a date or a time.
 Widget weSegmentWell(
   BuildContext context,
   List<WeStyle?> layers,
@@ -314,7 +311,7 @@ TextStyle _segmentText(WePart part, Color ink) => part.text(
   part.ink(ink),
 );
 
-/// What stands between the parts of a date. Not exported.
+/// The text between two numbers of a date, such as a slash.
 Widget weDateLiteral(
   BuildContext context,
   List<WeStyle?> layers,
@@ -328,7 +325,7 @@ Widget weDateLiteral(
   );
 }
 
-/// One part of a date or a time: the day, the hour. Not exported.
+/// A number of a date or a time, such as the day.
 Widget weDateSegment(
   BuildContext context,
   List<WeStyle?> layers,

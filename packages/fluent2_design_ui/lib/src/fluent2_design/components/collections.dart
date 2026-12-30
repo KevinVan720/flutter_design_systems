@@ -21,29 +21,24 @@ import 'icon/icon.dart';
 import '../parts/words.dart';
 import '../parts/subtle.dart';
 
-/// A scroll thumb's space inside its track: Fluent's ScrollBar thumb stands
-/// 3 in from the track's sides, finer than the 4-pt grid.
+/// The space around the scroll bar.
 const double _thumbInset = 3;
 
-/// The scroll area's bar: the strip it is drawn and pressed in.
+/// The width of the area for the scroll bar.
 const double _barThickness = 12;
 
-/// A reorder grip's dots and the space between them: Fluent's six-dot
-/// ReOrderDotsVertical glyph, 3 by 3 and 3 apart.
+/// The size of the dots on a row's handle.
 const double _gripDot = 3;
 
-/// A sortable data grid with optional row selection and pagination.
-///
-/// Cells wrap long values. The grid scrolls horizontally when the column
-/// headings exceed its available width. With [detailBuilder] a row has
-/// something inside: a chevron at its start, or the right and left arrow keys,
-/// open it under the row.
+/// A table that can be sorted, with pages and rows that can be selected. It
+/// scrolls sideways when the columns don't fit. For a table without this, use
+/// [Fluent2Table].
 ///
 /// ```dart
 /// Fluent2DataGrid<Map<String, String>>(semanticLabel: 'Files', controller: files, cell: (row, column) => row[column.id] ?? '')
 /// ```
 class Fluent2DataGrid<R> extends StatelessWidget {
-  /// A table over [controller].
+  /// A table with the rows of [controller].
   const Fluent2DataGrid({
     this.style,
     super.key,
@@ -55,34 +50,28 @@ class Fluent2DataGrid<R> extends StatelessWidget {
     this.detailBuilder,
   });
 
-  /// The rows, columns, sort, page and selection.
+  /// The rows, columns, order, page and selection. Dispose it yourself.
   final RawDataTableController<R> controller;
 
-  /// Returns the displayed value for a cell.
+  /// Returns the text of a cell.
   final String Function(R row, RawDataColumn<R> column) cell;
 
-  /// The grid's accessibility label.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether rows can be ticked.
+  /// Whether rows can be selected, with a checkbox at the start.
   final bool selectable;
 
-  /// Called when the user opens a row with a pointer or Enter.
+  /// Called when the user opens a row: with Enter, or with a press when
+  /// [selectable] is false.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the grid's whole width. Sorting and turning the page keep what is open.
+  /// Builds what a row shows below it when the user opens it; null for a row
+  /// without more. A null builder shows no arrows.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.dataGrid]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.dataGrid], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -473,15 +462,13 @@ class _RowChevronState extends State<_RowChevron> {
   }
 }
 
-/// A scrolling region with Fluent's thin bar: 6 wide while it rests, in the
-/// accessible stroke, fading when idle. It takes the keyboard when reached and
-/// wears the focus ring round the region.
+/// A scrolling area with a thin scroll bar, which hides while it isn't used.
 ///
 /// ```dart
 /// Fluent2ScrollArea(controller: scroll, child: ListView(controller: scroll, children: rows))
 /// ```
 class Fluent2ScrollArea extends StatelessWidget {
-  /// A region round [child], which scrolls on [controller].
+  /// A scrolling area around [child].
   const Fluent2ScrollArea({
     this.focusNode,
     this.autofocus = false,
@@ -493,21 +480,20 @@ class Fluent2ScrollArea extends StatelessWidget {
     this.thumbVisibility = false,
   });
 
-  /// The scroll position, also given to [child].
+  /// The scroll controller. Give it to [child] too, and dispose it yourself.
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// The way it scrolls.
+  /// The direction in which it scrolls.
   final Axis axis;
 
-  /// The region's name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the bar always shows. A bar that always shows stands in a
-  /// gutter of its own beside [child], so no tap meant for the content lands
-  /// on it; one that fades lies over the content's edge.
+  /// Whether the bar is always shown. It then has its own space beside [child],
+  /// instead of being over it.
   final bool thumbVisibility;
 
   /// {@macro fluent2.focusNode}
@@ -599,15 +585,13 @@ class Fluent2ScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes with a hairline between them that drags, or with the keyboard on
-/// its grip takes the arrows, to share the space: Fluent's subtle grip, the
-/// line in the brand while it is held.
+/// Two areas with a line between them that the user drags to resize them.
 ///
 /// ```dart
 /// Fluent2Resizable(first: list, second: detail, minFirst: 240, minSecond: 320)
 /// ```
 class Fluent2Resizable extends StatelessWidget {
-  /// Two panes sharing the space.
+  /// Two areas that share the space.
   const Fluent2Resizable({
     this.focusNode,
     this.autofocus = false,
@@ -621,25 +605,25 @@ class Fluent2Resizable extends StatelessWidget {
     this.onChanged,
   });
 
-  /// The pane at the start, or the top.
+  /// The area at the start or the top.
   final Widget first;
 
-  /// The pane at the end, or the bottom.
+  /// The area at the end or the bottom.
   final Widget second;
 
-  /// Side by side, or one over the other.
+  /// Whether they are side by side or one below the other.
   final Axis axis;
 
-  /// The first pane's share at the start.
+  /// The part of the space that [first] has at the beginning, from 0 to 1.
   final double initialFraction;
 
-  /// The least the first pane may take.
+  /// The least width or height of [first].
   final double minFirst;
 
-  /// The least the second pane may take.
+  /// The least width or height of [second].
   final double minSecond;
 
-  /// Told the first pane's share as it moves.
+  /// Called with the new part of [first], from 0 to 1, while it changes.
   final ValueChanged<double>? onChanged;
 
   /// {@macro fluent2.focusNode}
@@ -739,10 +723,8 @@ class Fluent2Resizable extends StatelessWidget {
   }
 }
 
-/// Slides one at a time, Fluent's Carousel: the viewport with its corners 4,
-/// and under it a chevron each way either side of the page dots, with play and
-/// pause when it [autoplay]s. A slide turns by drag, by the chevrons or by the
-/// arrows while it holds focus.
+/// Shows one slide at a time. The user drags, or uses the arrows and dots
+/// below.
 ///
 /// ```dart
 /// Fluent2CarouselView(semanticLabel: 'Highlights', children: slides)
@@ -767,25 +749,22 @@ class Fluent2CarouselView extends StatelessWidget {
   /// The slides.
   final List<Widget> children;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The first slide shown.
+  /// The index of the first slide shown.
   final int initialItem;
 
-  /// Whether it runs past its ends.
+  /// Whether the first slide follows the last.
   final bool looping;
 
-  /// How long each slide stays, when it turns by itself.
+  /// The time until the next slide comes by itself, with a button to pause;
+  /// null doesn't move by itself.
   final Duration? autoplay;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page, so leave [initialItem] at 0 with one. The caller
-  /// disposes it, as a [PageController]. ui_core's [RawCarouselController]
-  /// shows a carousel with a pager of an app's own.
+  /// Shows another slide from your code, and tells which one is shown. Dispose
+  /// it yourself. With a controller, leave [initialItem] at 0; the controller
+  /// has its own.
   ///
   /// ```dart
   /// Fluent2CarouselView(
@@ -795,10 +774,10 @@ class Fluent2CarouselView extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Told the slide it settles on.
+  /// Called with the index of the new slide.
   final ValueChanged<int>? onChanged;
 
-  /// The viewport's width over its height.
+  /// The width of a slide divided by its height.
   final double aspect;
 
   /// {@macro fluent2.focusNode}
@@ -807,14 +786,8 @@ class Fluent2CarouselView extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.carousel]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.carousel], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -949,9 +922,7 @@ class Fluent2CarouselView extends StatelessWidget {
   }
 }
 
-/// A list whose rows drag by their grip, or move with the keyboard from it:
-/// a dot grip at each row's end, a hairline between rows, and the row being
-/// carried lifted in `shadow16`.
+/// A list whose rows the user moves by a handle at the end of each.
 ///
 /// ```dart
 /// Fluent2ReorderableListView<String>(items: tasks, onReorder: move, labelOf: (t) => t, itemBuilder: (context, t) => Text(t))
@@ -967,19 +938,20 @@ class Fluent2ReorderableListView<T extends Object> extends StatelessWidget {
     this.shrinkWrap = false,
   });
 
-  /// The rows, in order.
+  /// The items, in order.
   final List<T> items;
 
-  /// Told a row's move, from and to.
+  /// Called when a row was moved: take the item out at `from` and insert it at
+  /// `to` in your list.
   final void Function(int from, int to) onReorder;
 
-  /// A row's name, for its handle and the announcement.
+  /// Returns the name of a row, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// A row's content.
+  /// Builds the content of a row.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Whether the list takes only the height its rows need.
+  /// Whether the list is only as tall as its rows.
   final bool shrinkWrap;
 
   @override
@@ -992,7 +964,7 @@ class Fluent2ReorderableListView<T extends Object> extends StatelessWidget {
       labelOf: labelOf,
       shrinkWrap: shrinkWrap,
       proxyDecorator: (child, index, animation) => DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: c.neutralBackground1,
           borderRadius: BorderRadius.circular(t.radiusMedium),
           border: t.shadows.shadow16.isEmpty
@@ -1102,27 +1074,24 @@ class _Grip extends StatelessWidget {
   }
 }
 
-/// A list that refreshes when pulled from its top, as Windows' refresh
-/// container does: the pull opens a band of the page's background over the list's
-/// top edge (a hairline at its foot), and Fluent's spinner in it fills with
-/// the pull, then turns until [onRefresh] completes. Nothing floats over the
-/// rows: no disc, no shadow.
+/// Reloads a list when the user pulls it down from the top.
 ///
 /// ```dart
 /// Fluent2RefreshIndicator(onRefresh: reload, child: ListView(children: rows))
 /// ```
 class Fluent2RefreshIndicator extends StatelessWidget {
-  /// A pull to refresh round [child].
+  /// Pull to refresh for [child].
   const Fluent2RefreshIndicator({
     super.key,
     required this.onRefresh,
     required this.child,
   });
 
-  /// The refresh; the spinner turns until it completes.
+  /// Called when the user has pulled far enough. The spinner turns until the
+  /// future completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The list.
   final Widget child;
 
   @override
@@ -1169,14 +1138,14 @@ class Fluent2RefreshIndicator extends StatelessWidget {
   }
 }
 
-/// One event of a [Fluent2Timeline].
+/// An event of a [Fluent2Timeline].
 ///
 /// ```dart
 /// Fluent2TimelineEntry(title: 'Approved', time: Text('2:30 PM'), body: Text('By Sam'))
 /// ```
 @immutable
 class Fluent2TimelineEntry {
-  /// An event called [title].
+  /// An event with [title].
   const Fluent2TimelineEntry({
     this.titleWidget,
     required this.title,
@@ -1190,54 +1159,39 @@ class Fluent2TimelineEntry {
   /// What happened.
   final String title;
 
-  /// [title] as a widget of the app's own, drawn in its place; [title]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [title].
   final Widget? titleWidget;
 
-  /// When, already in words.
+  /// When it happened.
   final Widget? time;
 
-  /// More about it.
+  /// More about it, below the title.
   final Widget? body;
 
-  /// Its glyph; null wears its tone's.
+  /// The icon; when null, the one for [tone].
   final Widget? icon;
 
-  /// What it says it was; null is neutral.
+  /// The kind of event, for the colour and the icon; grey when null.
   final Fluent2Tone? tone;
 
-  /// A mark of your own in the disc's place, such as a
-  /// [Fluent2StatusGlyph.work]; [icon] and [tone] then show nothing.
+  /// Shown instead of the round icon, such as a [Fluent2StatusGlyph.work].
   final Widget? mark;
 }
 
-/// An activity feed, as Fluent's apps list what happened (a Teams activity, a
-/// file's version history): each event a row led by its glyph (filled when it
-/// has a tone, as a status glyph is) on a
-/// 32 disc of its tone's tint (the neutral tint when it has none), the title
-/// in body1 strong with its time in caption1 at the end, its text in body1
-/// under it. No rail joins the rows; their order says the sequence. An entry
-/// with no glyph wears its tone's: a check for success, the warning and error
-/// glyphs, the info glyph, else the history glyph.
+/// Events one below the other, such as the history of a file.
 ///
 /// ```dart
 /// Fluent2Timeline(entries: const [Fluent2TimelineEntry(title: 'Created', time: Text('Monday'))])
 /// ```
 class Fluent2Timeline extends StatelessWidget {
-  /// A timeline of [entries], first at the top.
+  /// A list of [entries].
   const Fluent2Timeline({this.style, super.key, required this.entries});
 
   /// The events, in order.
   final List<Fluent2TimelineEntry> entries;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.listGroup], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

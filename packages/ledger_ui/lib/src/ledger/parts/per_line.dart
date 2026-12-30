@@ -1,9 +1,5 @@
-/// How many of [count] choices stand on a line that holds at most [most], so
-/// that no line is left with one choice alone while another holds more:
-/// every choice on one line when they fit; else the most per line that
-/// leaves the last line full or at least two; else one per line. Three
-/// choices two to a line on a phone stand one per line; from 600 they share
-/// one line.
+/// How many of [count] options go on a line of at most [most], so that no line
+/// has only one.
 int ledgerPerLine(int count, int most) {
   if (count <= most) return count < 1 ? 1 : count;
   for (var n = most; n >= 2; n--) {

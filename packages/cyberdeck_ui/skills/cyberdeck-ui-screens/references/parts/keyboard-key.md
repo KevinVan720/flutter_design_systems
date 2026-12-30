@@ -8,7 +8,7 @@ A keyboard key label shows which key runs a command.
 
 `CyberdeckKbd(…)`
 
-- `required List<String> keys`: Key legends (e.g.
+- `required List<String> keys`: The names of the keys, such as `['Ctrl', 'K']`.
 
 Used with it: [`CyberdeckButton`](button.md).
 

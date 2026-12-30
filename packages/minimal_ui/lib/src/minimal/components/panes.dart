@@ -1,6 +1,4 @@
-/// A region that scrolls with a quiet scrollbar of its own, and two panes
-/// with a divider that resizes them, painted on ui_core's scroll area and
-/// split view.
+/// An area that scrolls by itself, and two panes with a divider to drag.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,26 +13,14 @@ import '../helpers/styled.dart';
 import '../localizations.dart';
 import '../theme.dart';
 
-/// A region of a page that scrolls on its own: a long list in a side
-/// panel, release notes in a card, a wide table sideways. Its scrollbar is
-/// Minimal's: a 6 px bar in the tertiary colour inside a 12 px track at the
-/// end edge (or the bottom), the content kept 16 px off that edge so it
-/// never runs up to the thumb, shown while it scrolls and while a pointer
-/// rests on it, then faded; a dragged thumb darkens. The thumb drags, a
-/// press on the gutter pages toward it, and the region is a tab stop the
-/// arrows, Page Up and Down, Home and End scroll, a focus ring round it
-/// while the keyboard is there.
-///
-/// [child] is the content; the area scrolls it on [controller] (its own
-/// unstated). The behaviour is ui_core's ([RawScrollArea]); Minimal
-/// paints it. [shape] outlines the ring (and clips the content), else
-/// `shapes.small`.
+/// An area of a page that scrolls by itself, such as a long list in a card. It
+/// has a scroll bar, and the arrow keys scroll it.
 ///
 /// ```dart
 /// MinimalScrollArea(height: 240, child: Column(children: notes))
 /// ```
 class MinimalScrollArea extends StatefulWidget {
-  /// A scroll area around [child].
+  /// An area that scrolls [child].
   const MinimalScrollArea({
     super.key,
     required this.child,
@@ -53,34 +39,35 @@ class MinimalScrollArea extends StatefulWidget {
   /// The content.
   final Widget child;
 
-  /// The area's keyboard stop (the arrow and page keys scroll it).
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The scroll position, when the caller holds it.
+  /// The scroll controller; null creates one.
   final ScrollController? controller;
 
-  /// Which way it scrolls.
+  /// The direction it scrolls in.
   final Axis axis;
 
-  /// Its height, for a vertical area in a page that scrolls itself.
+  /// Its height, which it needs on a page that scrolls the same way.
   final double? height;
 
-  /// Its width, for a sideways area in a row.
+  /// Its width, which it needs in a row when it scrolls sideways.
   final double? width;
 
-  /// Show the scrollbar whenever there is anything to scroll.
+  /// Whether the scroll bar always shows. Otherwise it shows during scrolling
+  /// and under the mouse.
   final bool alwaysShown;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The outline of its focus ring and clip; `shapes.small` unstated.
+  /// The shape it is cut to; the theme's small one when null.
   final OutlinedBorder? shape;
 
-  /// Space round the content, inside the scrolling.
+  /// The space around [child], which scrolls with it.
   final EdgeInsetsGeometry padding;
 
   @override
@@ -199,27 +186,20 @@ class _MinimalScrollAreaState extends State<MinimalScrollArea> {
   }
 }
 
-/// How far a scroll area's content stands off the edge its bar is on: the
-/// 12 px track, and 4 more of space between the thumb and the text.
+/// The room for the scroll bar beside the content.
 const double _barGutter = 16;
 
-/// Two panes and a divider that resizes them: a list beside its detail, an
-/// editor over its output. The divider is a hairline (the focus colour at
-/// `t.focusWidth` while the keyboard is on it, the firm hairline while it
-/// is dragged); with [handle], a small grip stands on its middle. Its
-/// target is 12 px across, over both panes' edges.
+/// Two panes with a divider that can be dragged, such as a list beside its
+/// details. For three panes, put one in another.
 ///
-/// A drag moves it, the arrows step it (and a screen reader hears a slider
-/// of the first pane's share), Enter collapses the first pane and brings it
-/// back; the panes keep [minFirst] and [minSecond]. Nest one in another for
-/// three panes. The behaviour is ui_core's ([RawSplitView]); Minimal
-/// paints it.
+/// The arrow keys move the divider too, and Enter closes the first pane or
+/// opens it again.
 ///
 /// ```dart
 /// MinimalResizable(first: list, second: detail, initialFraction: 0.35, minFirst: 220, minSecond: 320)
 /// ```
 class MinimalResizable extends StatelessWidget {
-  /// A split of [first] and [second].
+  /// [first] and [second] with a divider between them.
   const MinimalResizable({
     super.key,
     required this.first,
@@ -237,52 +217,49 @@ class MinimalResizable extends StatelessWidget {
     this.style,
   });
 
-  /// The divider's keyboard stop (the arrows move it).
+  /// The divider's focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the divider takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The first pane (the start side, or the top).
+  /// The first pane, at the start or at the top.
   final Widget first;
 
   /// The second pane.
   final Widget second;
 
-  /// Side by side ([Axis.horizontal]) or stacked.
+  /// Whether the panes stand side by side or below each other.
   final Axis axis;
 
-  /// The first pane's share, when the app holds it.
+  /// The first pane's share of the size, from 0 to 1; null keeps it inside,
+  /// starting with [initialFraction].
   final double? fraction;
 
-  /// Where a split that holds its own share starts.
+  /// The first pane's share at first, when [fraction] is null.
   final double initialFraction;
 
-  /// A drag's, a key's or a screen reader's new share.
+  /// Called with the first pane's new share.
   final ValueChanged<double>? onChanged;
 
-  /// The first pane's least size.
+  /// The least size of the first pane.
   final double minFirst;
 
-  /// The second pane's least size.
+  /// The least size of the second pane.
   final double minSecond;
 
-  /// Whether a grip stands on the divider's middle.
+  /// Whether the divider has a grip.
   final bool handle;
 
-  /// What a screen reader calls the divider; Resize unstated.
+  /// The divider's name for a screen reader; [MinimalLocalizations.resize] when
+  /// null.
   final String? semanticLabel;
 
-  /// The divider's style, over `components.resizable`, for its state
-  /// (`focused` while the keyboard is on it, `pressed` while it is dragged,
-  /// `hovered`): `side` (or `edge`) its line's colour and weight, and, with
-  /// [handle], `fill` the grip's surface, `shape`, `borderRadius` and
-  /// `corners` its outline, `shadows` and `depth` a lift, `minimumSize`,
-  /// `maximumSize` and `fixedSize` its size (as it stands across a
-  /// side-by-side split; turned for a stacked one), and `iconColor` and
-  /// `iconSize` its glyph. The divider is a line with no space, words or overlay,
-  /// and its 12 px target is ui_core's: `padding`, `foreground`,
-  /// `textStyle`, `overlay` and `tapTargetSize` do not apply.
+  /// The divider's style, over [MinimalComponentThemes.resizable]. `side` is
+  /// its line; the rest is for the grip of [handle].
+  ///
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle`, `overlayColor` and
+  /// `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -396,12 +373,11 @@ class MinimalResizable extends StatelessWidget {
   }
 }
 
-/// Paints [child] moved to the nearest device pixel, so a hairline placed at
-/// a fraction of a pixel draws as one sharp line rather than two faint ones.
+/// Moves [child] to a whole pixel, so that a thin line is sharp.
 class _Snap extends SingleChildRenderObjectWidget {
   const _Snap({required this.ratio, super.child});
 
-  /// Device pixels per logical pixel.
+  /// How many pixels of the screen one of Flutter's has.
   final double ratio;
 
   @override
@@ -431,6 +407,5 @@ class _RenderSnap extends RenderProxyBox {
       super.paint(context, Offset(_snap(offset.dx), _snap(offset.dy)));
 }
 
-/// The space round a scroll thumb inside its track: a 3 px rule-and-a-half
-/// that keeps the 6 px thumb clear of the pane's edge and its hairline.
+/// The gap around the thumb of a scroll bar.
 const double _thumbInset = 3;

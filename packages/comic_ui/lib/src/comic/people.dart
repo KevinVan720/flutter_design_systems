@@ -47,10 +47,10 @@ class _RingPainter extends CustomPainter {
       o.color != color || o.width != width || o.dashed != dashed;
 }
 
-/// A person in a ring: their picture ([image]) if you have one, a portrait widget if you supply one, or else their initials. Any
-/// name goes in [semanticLabel], for a screen reader. [isCurrentUser] is the viewer, marked in the act colour. [out] is someone who isn't coming: a dashed ghost.
-/// It keeps its size at its column's start, grown with the reader's text as the name beside it is ([sizeIn]).
-/// Use `ComicPerson.seeded('Sam Doe')` to derive the initials from a name.
+/// A person as a round picture, or their initials.
+///
+/// Give [semanticLabel] their name. [ComicPerson.seeded] makes the initials
+/// from it.
 ///
 /// ```dart
 /// ComicPerson(initials: 'AB', size: 36)
@@ -70,13 +70,13 @@ class ComicPerson extends StatelessWidget {
     this.fillIndex = 0,
   });
 
-  /// This person's style, over [ComicComponentThemes.avatarStyle]: fill (the head), side or edge (the ring), text style and foreground (the initials).
+  /// Its style, over [ComicComponentThemes.avatarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding` and
-  /// `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `padding` and `textStyle`.
   final ComicStyle? style;
 
-  /// Uses the first letters of the name as a monogram.
+  /// The initials of [name], which is also the name for a screen reader.
   factory ComicPerson.seeded(
     String name, {
     Key? key,
@@ -98,34 +98,33 @@ class ComicPerson extends StatelessWidget {
     semanticLabel: name,
   );
 
-  /// Letters shown when no portrait is supplied.
+  /// The initials, without a picture.
   final String? initials;
 
-  /// The person's picture, such as an `AssetImage` or a `NetworkImage`; their initials show until it loads, and if it
-  /// never does.
+  /// The picture. The initials show until it has loaded.
   final ImageProvider? image;
 
-  /// The person's name, for a screen reader; the ring draws only their picture or initials.
+  /// The person's name for a screen reader.
   final String? semanticLabel;
 
-  /// An optional caller-supplied portrait widget.
+  /// A drawing of the person, when there is no [image].
   final Widget? portrait;
 
-  /// Marks content that belongs to the current viewer.
+  /// Whether it is the current user.
   final bool isCurrentUser;
 
-  /// Marks a person as unavailable with a dashed ring.
+  /// Whether the person isn't there, such as somebody who declined. It is
+  /// paler, with a broken ring.
   final bool out;
 
-  /// Its size at the reader's usual text size, in logical pixels; [sizeIn] is the size it draws.
+  /// The width and height, before the user's text size.
   final double size;
 
-  /// The size it draws in [context]: [size] grown with the reader's text, as the name beside it grows, to twice at
-  /// most.
+  /// The width and height with the user's text size, at most twice [size].
   double sizeIn(BuildContext context) =>
       MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 2).scale(size);
 
-  /// With initials: which of three fills (lamp, shade's tint, you).
+  /// Which of three backgrounds the initials have, from 0.
   final int fillIndex;
   @override
   Widget build(BuildContext context) {
@@ -245,14 +244,13 @@ class ComicPerson extends StatelessWidget {
   }
 }
 
-/// A row of people, tightly. Past [max] it counts the rest as a small "+3". An empty list draws nothing. [overlap] is the
-/// group's stack. It stays on one line, at its column's start.
+/// Several people in a row, with a number for those who don't fit.
 ///
 /// ```dart
 /// ComicPeople(const [ComicPerson(initials: 'AB', size: 28), ComicPerson(initials: 'CD', size: 28)])
 /// ```
 class ComicPeople extends StatelessWidget {
-  /// Creates a [ComicPeople].
+  /// A row with [people].
   const ComicPeople(
     this.people, {
     super.key,
@@ -261,20 +259,18 @@ class ComicPeople extends StatelessWidget {
     this.overlap = false,
   }) : assert(max > 0, 'a row of people shows at least one');
 
-  /// This people's style, over [ComicComponentThemes.avatarStyle]: text style and foreground (the count of the rest).
+  /// Its style, over [ComicComponentThemes.avatarStyle].
   ///
-  /// `padding` doesn't apply: its surfaces overlap in a row, with no space of the row's own.
-  ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`.
   final ComicStyle? style;
 
-  /// People displayed beside this content.
+  /// The people.
   final List<ComicPerson> people;
 
-  /// The greatest number of people shown before a remaining-count label.
+  /// The most people to show.
   final int max;
 
-  /// Overlaps neighboring portraits.
+  /// Whether they overlap.
   final bool overlap;
   @override
   Widget build(BuildContext context) {
@@ -338,9 +334,9 @@ class ComicPeople extends StatelessWidget {
   }
 }
 
-/// One of a lineup: a name, a portrait widget or a picture, and whether it's you.
+/// A person in a [ComicLineup].
 class ComicCast {
-  /// Creates a [ComicCast].
+  /// A person called [name].
   const ComicCast(
     this.name, {
     this.portrait,
@@ -348,16 +344,16 @@ class ComicCast {
     this.isCurrentUser = false,
   });
 
-  /// The displayed name of this record or person.
+  /// The name.
   final String name;
 
-  /// An optional caller-supplied portrait widget.
+  /// A drawing of the person.
   final Widget? portrait;
 
-  /// Their picture, such as an `AssetImage` or a `NetworkImage`, in place of [portrait].
+  /// A picture of the person, in place of [portrait].
   final ImageProvider? image;
 
-  /// Marks content that belongs to the current viewer.
+  /// Whether it is the current user.
   final bool isCurrentUser;
 }
 
@@ -382,25 +378,21 @@ class _Figure extends StatelessWidget {
   }
 }
 
-/// A cast standing in a line, shoulder to shoulder, each over a name plate. On a phone their shoulders overlap a little, as a
-/// cover's do. An empty list draws nothing. Names scale down to their plate rather than wrap.
+/// People side by side, each with their name below, as on the cover of a comic.
 ///
 /// ```dart
 /// ComicLineup(const [ComicCast('Sam', isCurrentUser: true), ComicCast('Alex')])
 /// ```
 class ComicLineup extends StatelessWidget {
-  /// Creates a [ComicLineup].
+  /// A row with [cast].
   const ComicLineup(this.cast, {super.key, this.style});
 
-  /// This part's style, over [ComicComponentThemes.cardStyle]: fill (each place but the reader's), side or edge (the rules), text style and foreground (the names).
+  /// Its style, over [ComicComponentThemes.cardStyle].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: its people stand in a strip between rules, with no outline.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// The people shown in the lineup, in order.
+  /// The people, in order.
   final List<ComicCast> cast;
   @override
   Widget build(BuildContext context) {

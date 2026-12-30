@@ -652,3 +652,22 @@ HyperStyle? hyperBoxlessStyle(HyperStyle? style) => style?.copyWith(
   side: const WidgetStatePropertyAll(null),
   shadows: const WidgetStatePropertyAll(null),
 );
+
+/// How high a line of [words] is at the reader's text size.
+double hyperLineHeight(BuildContext context, TextStyle words) {
+  final painter = TextPainter(
+    text: TextSpan(text: '0', style: words),
+    textDirection: TextDirection.ltr,
+    textScaler: MediaQuery.textScalerOf(context),
+  )..layout();
+  final height = painter.height;
+  painter.dispose();
+  return height;
+}
+
+/// How high a field of one line is: 54, and more where the reader's letters are
+/// larger.
+double hyperFieldHeight(BuildContext context, HyperPart part) => math.max(
+  part.height(54),
+  hyperLineHeight(context, part.theme.textTheme.body) + 30,
+);

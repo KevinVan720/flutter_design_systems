@@ -5,8 +5,8 @@ import '../surface.dart' show GlossSurfaceDecoration;
 import '../theme.dart';
 import 'corners.dart';
 
-/// Applies the layout and decoration of a part with a single outer body.
-/// A part keeps its own layout when the app leaves the slots empty.
+/// Applies a style's layout and background to a component made of one box;
+/// without them it keeps its own.
 Widget glossPartBody(
   BuildContext context,
   RawStyleOf style,
@@ -154,8 +154,8 @@ Widget glossPartBody(
   return child;
 }
 
-/// The corners and the cut [styles] give a part's own face, one of the scale's
-/// medium step: its rim, light and shade then follow the outline it is clipped to.
+/// The corners and the outline [styles] give a component's surface, so that its
+/// border and shadow follow them.
 GlossSurfaceDecoration glossCutLike(
   BuildContext context,
   GlossSurfaceDecoration face,

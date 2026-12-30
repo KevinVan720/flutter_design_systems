@@ -1,5 +1,4 @@
-/// A form that checks its fields together, and a text field that takes part
-/// in it, on ui_core's form.
+/// [StudioForm], which checks its fields together, and [StudioTextFormField].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,39 +8,33 @@ import 'package:ui_core/ui_core.dart';
 
 import 'text_field.dart';
 
-/// The fields of a form, checked together: a submit that finds a wrong field
-/// shows every error, moves focus to the first one (scrolling it into view)
-/// and tells a screen reader how many need attention; after that, the errors
-/// follow the edits. Fields take part through Flutter's `FormField`: a
-/// [StudioTextFormField] for text, and ui_core's `RawFormField` round any
-/// other control (given the control's focus node, its `errorText` passed to
-/// the control). [StudioForm.submit] runs the check from a key.
+/// A form that checks its fields together. When [submit] finds errors, it shows
+/// them all and moves the focus to the first field with one; from then on the
+/// errors change as the user types.
 ///
-/// Lay the fields in one column, 16 apart, each the column's width:
-/// `Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing:
-/// StudioSpacing.regular, children: fields)`.
-///
-/// The behaviour is ui_core's (`RawForm`); it paints nothing.
+/// Its fields are [StudioTextFormField]s, and any other control in a
+/// `RawFormField`. Put them in a column with a `spacing` of
+/// [StudioSpacing.regular].
 ///
 /// ```dart
 /// StudioForm(onSubmit: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: StudioSpacing.regular, children: [StudioTextFormField(labelText: 'Title', validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null)]))
 /// ```
 class StudioForm extends StatelessWidget {
-  /// A form round [child].
+  /// A form with [child].
   const StudioForm({super.key, required this.child, this.onSubmit});
 
-  /// The fields, laid out as the screen likes.
+  /// The fields and what stands round them.
   final Widget child;
 
-  /// Called by [submit] when every field is fine, after each field's
+  /// Called by [submit] when no field has an error, after each field's
   /// `onSaved`.
   final VoidCallback? onSubmit;
 
-  /// Checks the form round [context]: true, and [onSubmit] called, when
-  /// every field is fine.
+  /// Checks the form above [context]. When no field has an error, it calls
+  /// [onSubmit] and returns true.
   static bool submit(BuildContext context) => RawForm.of(context).submit();
 
-  /// Puts the form round [context] back to its first values.
+  /// Puts the fields of the form above [context] back to their first values.
   static void reset(BuildContext context) => RawForm.of(context).reset();
 
   @override
@@ -55,25 +48,14 @@ class StudioForm extends StatelessWidget {
   }
 }
 
-/// A [StudioTextField] that takes part in a [StudioForm], as Flutter's
-/// `TextFormField` wraps its `TextField`: [validator] checks the text when
-/// the form submits (and, after a failed submit, as the text is edited), its
-/// message shows as the field's error (the red edge and the message under
-/// it, read as the field's error), and [onSaved] gets the text when every
-/// field is fine. A failed submit moves focus to the first field that is
-/// wrong; [StudioForm.reset] puts the text back to its first value.
-///
-/// The text is [controller]'s when given, else the field keeps its own,
-/// starting at [initialValue]. With a controller, the field's initial value
-/// is the controller's text when it was last built; reset() restores it. To
-/// empty a form, call reset() and then clear the controllers. The rest is
-/// the text field's own.
+/// A [StudioTextField] in a [StudioForm]. [validator] checks its text and
+/// returns the error to show, or null.
 ///
 /// ```dart
 /// StudioTextFormField(labelText: 'Title', validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null, onSaved: (value) => title = value!)
 /// ```
 class StudioTextFormField extends StatefulWidget {
-  /// A text field that a [StudioForm] checks.
+  /// A text field for a [StudioForm].
   const StudioTextFormField({
     super.key,
     this.controller,
@@ -107,85 +89,86 @@ class StudioTextFormField extends StatefulWidget {
          'the text comes from initialValue or from controller, not both',
        );
 
-  /// The text; null keeps its own, starting at [initialValue].
+  /// The text; null creates a controller with [initialValue].
+  /// [StudioForm.reset] puts back the text it had when the field was last
+  /// built.
   final TextEditingController? controller;
 
-  /// The first text of a field with no [controller].
+  /// The text at first, without a [controller].
   final String? initialValue;
 
-  /// Its focus, which a failed submit moves here when this field is the
-  /// first that is wrong; null keeps its own.
+  /// The focus node; null creates one. The form moves the focus here when this
+  /// is the first field with an error.
   final FocusNode? focusNode;
 
-  /// Says what is wrong with the text, or null when it is fine.
+  /// Returns the error for a text, or null when there is none.
   final FormFieldValidator<String>? validator;
 
-  /// Gets the text when the form submits and every field is fine.
+  /// Called with the text when the form is submitted and no field has an error.
   final FormFieldSetter<String>? onSaved;
 
-  /// Reports each edit.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Reports the text when the keyboard's action is pressed.
+  /// Called when the text is submitted.
   final ValueChanged<String>? onFieldSubmitted;
 
-  /// When the field checks itself before a submit does; after a failed
-  /// submit the form checks every field as it is edited whatever this says.
+  /// When the field checks its text before the form is submitted. After that
+  /// found an error, all fields check as the user types.
   final AutovalidateMode autovalidateMode;
 
-  /// What it holds, printed above the window.
+  /// The label above it.
   final String? labelText;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A quiet line under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// A glyph at the window's start.
+  /// An icon at the start.
   final Widget? prefixIcon;
 
-  /// Whether it takes text; off, it dims.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be selected and copied but not changed.
+  /// Whether its text can be selected and copied but not changed.
   final bool readOnly;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether it hides what is typed.
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
-  /// The keyboard it asks for.
+  /// The keyboard it opens on a phone.
   final TextInputType? keyboardType;
 
-  /// The action the keyboard's enter key names.
+  /// What the Enter key of a phone's keyboard does.
   final TextInputAction? textInputAction;
 
-  /// Which letters the keyboard capitalises.
+  /// Which letters a phone's keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// What the field lets through as it is typed.
+  /// What can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// What an autofill service may offer it.
+  /// What autofill can put in.
   final Iterable<String>? autofillHints;
 
-  /// The most lines it grows to.
+  /// The most lines it grows to; null sets no limit.
   final int? maxLines;
 
-  /// The fewest lines it stands.
+  /// The least number of lines it is high.
   final int? minLines;
 
   @override

@@ -14,40 +14,40 @@ import '../theme.dart';
 import 'paint.dart';
 import 'spring.dart';
 
-/// A mark's shape.
+/// The shape of a chart's points.
 enum CivicMarkShape {
-  /// A round.
+  /// A circle.
   circle,
 
   /// A square.
   square,
 
-  /// A triangle, point up.
+  /// A triangle.
   triangle,
 
   /// A diamond.
   diamond,
 }
 
-/// A fill's hatch, over its colour in the background's.
+/// The stripes over a chart's bars and slices.
 enum CivicHatch {
-  /// Solid.
+  /// None.
   none,
 
-  /// Stripes rising to the end.
+  /// Diagonal.
   diagonal,
 
-  /// Stripes across.
+  /// Horizontal.
   horizontal,
 
-  /// Stripes both ways.
+  /// Diagonal and horizontal.
   cross,
 }
 
-/// How one series looks, so it is told apart by more than its colour.
+/// How a series of a chart is drawn, so that it isn't told apart only by its colour.
 @immutable
 class CivicSeriesLook {
-  /// A series' look.
+  /// How a series is drawn.
   const CivicSeriesLook({
     required this.color,
     required this.dash,
@@ -55,9 +55,7 @@ class CivicSeriesLook {
     required this.hatch,
   });
 
-  /// The [index]th series' look in [t]: the action colour, solid, round;
-  /// the text colour, dashed, square; the success colour, dotted, triangle; the
-  /// error colour, long dashes, diamond; then round again.
+  /// How the series [index] is drawn in [t]. After four they repeat.
   factory CivicSeriesLook.of(CivicThemeData t, int index) =>
       switch (index % 4) {
         0 => CivicSeriesLook(
@@ -86,20 +84,20 @@ class CivicSeriesLook {
         ),
       };
 
-  /// The line's and the fill's colour.
+  /// The colour.
   final Color color;
 
-  /// The line's dash, on and off; null, solid.
+  /// The lengths of the dashes and gaps of a line; null for a solid one.
   final List<double>? dash;
 
-  /// The shape its points are marked with.
+  /// The shape of its points.
   final CivicMarkShape mark;
 
-  /// The hatch over its fills (a bar, a slice).
+  /// The stripes over its bars or slices.
   final CivicHatch hatch;
 }
 
-/// Strokes [path] with [paint], in [dash] (on, off, …) or solid.
+/// Draws [path] with [dash], or solid when null.
 void civicStrokeDashed(
   Canvas canvas,
   Path path,
@@ -127,110 +125,207 @@ void civicStrokeDashed(
   }
 }
 
-/// Draws a [shape] mark [radius] about [centre], in [fill] on a ring of
-/// [ring] (the background, so a mark stands clear of the line under it).
+/// The outline of a point of [shape].
+Path civicMarkPath(CivicMarkShape shape, Offset centre, double radius) =>
+    switch (shape) {
+      CivicMarkShape.circle =>
+        Path()..addOval(Rect.fromCircle(center: centre, radius: radius)),
+      CivicMarkShape.square =>
+        Path()..addRect(Rect.fromCircle(center: centre, radius: radius * 0.9)),
+      CivicMarkShape.triangle =>
+        Path()
+          ..moveTo(centre.dx, centre.dy - radius * 1.15)
+          ..lineTo(centre.dx + radius * 1.1, centre.dy + radius * 0.8)
+          ..lineTo(centre.dx - radius * 1.1, centre.dy + radius * 0.8)
+          ..close(),
+      CivicMarkShape.diamond =>
+        Path()
+          ..moveTo(centre.dx, centre.dy - radius * 1.2)
+          ..lineTo(centre.dx + radius * 1.2, centre.dy)
+          ..lineTo(centre.dx, centre.dy + radius * 1.2)
+          ..lineTo(centre.dx - radius * 1.2, centre.dy)
+          ..close(),
+    };
+
+/// Draws a point of [shape] in [fill], with a ring in [ring] when given.
 void civicMark(
   Canvas canvas,
   Offset centre,
   double radius,
   CivicMarkShape shape,
-  Color fill,
-  Color ring,
-) {
-  Path outline(double r) => switch (shape) {
-    CivicMarkShape.circle =>
-      Path()..addOval(Rect.fromCircle(center: centre, radius: r)),
-    CivicMarkShape.square =>
-      Path()..addRect(Rect.fromCircle(center: centre, radius: r * 0.9)),
-    CivicMarkShape.triangle =>
-      Path()
-        ..moveTo(centre.dx, centre.dy - r * 1.15)
-        ..lineTo(centre.dx + r * 1.1, centre.dy + r * 0.8)
-        ..lineTo(centre.dx - r * 1.1, centre.dy + r * 0.8)
-        ..close(),
-    CivicMarkShape.diamond =>
-      Path()
-        ..moveTo(centre.dx, centre.dy - r * 1.2)
-        ..lineTo(centre.dx + r * 1.2, centre.dy)
-        ..lineTo(centre.dx, centre.dy + r * 1.2)
-        ..lineTo(centre.dx - r * 1.2, centre.dy)
-        ..close(),
-  };
-  canvas
-    ..drawPath(outline(radius + 2), Paint()..color = ring)
-    ..drawPath(outline(radius), Paint()..color = fill);
+  Color fill, [
+  Color? ring,
+]) {
+  if (ring != null) {
+    canvas.drawPath(
+      civicMarkPath(shape, centre, radius + 2),
+      Paint()..color = ring,
+    );
+  }
+  canvas.drawPath(civicMarkPath(shape, centre, radius), Paint()..color = fill);
 }
 
-/// Fills [area] in [color] with [hatch]'s stripes in [background] over it.
+/// A point at its place in a chart.
+@immutable
+class CivicPlacedMark {
+  /// A point of [shape] at [centre].
+  const CivicPlacedMark(
+    this.centre,
+    this.radius,
+    this.shape,
+    this.color, {
+    this.gap = 2,
+  });
+
+  /// The middle.
+  final Offset centre;
+
+  /// The size, from the middle.
+  final double radius;
+
+  /// The shape.
+  final CivicMarkShape shape;
+
+  /// The colour.
+  final Color color;
+
+  /// The empty space around it.
+  final double gap;
+
+  /// The area that is kept empty for it.
+  Path get room => civicMarkPath(shape, centre, math.max(0, radius + gap));
+
+  /// Draws it, without the areas of the points in [over].
+  void paint(Canvas canvas, [Iterable<CivicPlacedMark> over = const []]) {
+    var path = civicMarkPath(shape, centre, radius);
+    for (final other in over) {
+      final near = 1.4 * (radius + other.radius + other.gap);
+      if ((other.centre - centre).distanceSquared > near * near) continue;
+      path = Path.combine(PathOperation.difference, path, other.room);
+    }
+    canvas.drawPath(path, Paint()..color = color);
+  }
+}
+
+/// Fills [area] with [color] and stripes in [background]; see-through stripes when null.
 void civicFillHatched(
   Canvas canvas,
   Path area,
   Color color,
-  CivicHatch hatch,
-  Color background,
-) {
-  canvas.drawPath(area, Paint()..color = color);
+  CivicHatch hatch, [
+  Color? background,
+]) {
+  final fill = Paint()..color = color;
+  if (background != null || hatch == CivicHatch.none) {
+    canvas.drawPath(area, fill);
+  }
   if (hatch == CivicHatch.none) return;
   final box = area.getBounds();
-  final stripe = Paint()
-    ..color = background
-    ..strokeWidth = 2;
+  // One stripe every 7 px, 2 px wide: the hatch's pitch, a painter's measure.
+  const pitch = 7.0, stripe = 2.0;
+  final level = hatch != CivicHatch.diagonal;
+  final slanted = hatch != CivicHatch.horizontal;
+  final levels = [
+    if (level)
+      for (var y = box.top + pitch / 2; y < box.bottom; y += pitch) y,
+  ];
   canvas
     ..save()
     ..clipPath(area);
-  // One stripe every 7 px: the hatch's pitch, a painter's measure.
-  const pitch = 7.0;
-  if (hatch == CivicHatch.diagonal || hatch == CivicHatch.cross) {
-    for (var x = box.left - box.height; x < box.right; x += pitch) {
+  // The slanted lines run from foot to top and on past both, a pitch apart.
+  void slants(double from, Paint paint) {
+    for (var x = from; x < box.right + pitch; x += pitch) {
       canvas.drawLine(
-        Offset(x, box.bottom),
-        Offset(x + box.height, box.top),
-        stripe,
+        Offset(x - pitch, box.bottom + pitch),
+        Offset(x + box.height + pitch, box.top - pitch),
+        paint,
       );
     }
   }
-  if (hatch == CivicHatch.horizontal || hatch == CivicHatch.cross) {
-    for (var y = box.top + pitch / 2; y < box.bottom; y += pitch) {
-      canvas.drawLine(Offset(box.left, y), Offset(box.right, y), stripe);
+
+  final first = box.left - box.height;
+  if (background != null) {
+    final line = Paint()
+      ..color = background
+      ..strokeWidth = stripe;
+    if (slanted) slants(first, line);
+    for (final y in levels) {
+      canvas.drawLine(Offset(box.left, y), Offset(box.right, y), line);
+    }
+  } else {
+    // What stands between the stripes.
+    if (level) {
+      final between = Path();
+      var from = box.top;
+      for (final y in [...levels, box.bottom + stripe]) {
+        if (y - stripe / 2 > from) {
+          between.addRect(
+            Rect.fromLTRB(
+              box.left,
+              from,
+              box.right,
+              math.min(y - stripe / 2, box.bottom),
+            ),
+          );
+        }
+        from = y + stripe / 2;
+      }
+      canvas.clipPath(between);
+    }
+    if (slanted) {
+      final apart = pitch * math.sqrt1_2;
+      slants(
+        first - pitch / 2,
+        Paint()
+          ..color = color
+          ..strokeWidth = apart - stripe,
+      );
+    } else {
+      canvas.drawRect(box, fill);
     }
   }
   canvas.restore();
 }
 
-/// A sample of a series' look for its legend: a stretch of its line with
-/// its mark ([line]), or a block of its fill.
+/// A sample of a series for the legend.
 class CivicSeriesSample extends StatelessWidget {
   /// A sample of [look].
   const CivicSeriesSample({super.key, required this.look, this.line = true});
 
-  /// The look.
+  /// How the series is drawn.
   final CivicSeriesLook look;
 
-  /// Whether it is a line's sample rather than a fill's.
+  /// Whether it shows a line, or else a filled block.
   final bool line;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.civicTheme;
     final scale = MediaQuery.textScalerOf(context).scale(1).clamp(1.0, 2.0);
     return CustomPaint(
       size: Size(32 * scale, 16 * scale),
-      painter: _Sample(look, line, t.background),
+      painter: _Sample(look, line),
     );
   }
 }
 
 class _Sample extends CustomPainter {
-  _Sample(this.look, this.line, this.ground);
+  _Sample(this.look, this.line);
 
   final CivicSeriesLook look;
   final bool line;
-  final Color ground;
 
   @override
   void paint(Canvas canvas, Size size) {
     final mid = size.height / 2;
     if (line) {
+      final mark = CivicPlacedMark(
+        Offset(size.width / 2, mid),
+        4,
+        look.mark,
+        look.color,
+      );
+      canvas.save();
+      clipOut(canvas, Offset.zero & size, [mark.room]);
       civicStrokeDashed(
         canvas,
         Path()
@@ -242,39 +337,31 @@ class _Sample extends CustomPainter {
           ..style = PaintingStyle.stroke,
         look.dash,
       );
-      civicMark(
-        canvas,
-        Offset(size.width / 2, mid),
-        4,
-        look.mark,
-        look.color,
-        ground,
-      );
+      canvas.restore();
+      mark.paint(canvas);
     } else {
       civicFillHatched(
         canvas,
         Path()..addRect(Offset.zero & size),
         look.color,
         look.hatch,
-        ground,
       );
     }
   }
 
   @override
-  bool shouldRepaint(_Sample old) =>
-      old.look != look || old.line != line || old.ground != ground;
+  bool shouldRepaint(_Sample old) => old.look != look || old.line != line;
 }
 
-/// The series' names, each after its sample, wrapping as the space needs.
+/// The names of the series with their samples.
 class CivicChartLegend extends StatelessWidget {
-  /// A legend of [entries]: each a name and its look.
+  /// A legend with [entries].
   const CivicChartLegend({super.key, required this.entries, this.lines = true});
 
-  /// The names, in order, with their looks.
+  /// The names and how their series are drawn, in order.
   final List<(String, CivicSeriesLook)> entries;
 
-  /// Whether the samples are lines (a line chart) or fills (bars, slices).
+  /// Whether the samples are lines, or else filled blocks.
   final bool lines;
 
   @override
@@ -308,16 +395,9 @@ class CivicChartLegend extends StatelessWidget {
   }
 }
 
-/// A chart's data as Civic's table: its names in bold over a text-coloured rule,
-/// each row on a hairline, numbers at the end. A missing value says
-/// [missing]. Where the columns need more space than there is, each row
-/// stands as a block instead (its name, then each column's name and its
-/// value), so no cell is cut and nothing scrolls.
-///
-/// A screen reader hears [label], then the table's cells (or, in blocks,
-/// each row's name and each name with its value).
+/// The values of a chart as a table. In a narrow space each row becomes a block.
 class CivicChartTableView extends StatelessWidget {
-  /// A table of [rows] under [headers].
+  /// A table with [headers] and [rows].
   const CivicChartTableView({
     super.key,
     required this.label,
@@ -326,17 +406,16 @@ class CivicChartTableView extends StatelessWidget {
     required this.missing,
   });
 
-  /// The table's name, said first.
+  /// The name for a screen reader.
   final String label;
 
-  /// The columns' names: the first over the rows' names (empty for none).
+  /// The headings of the columns.
   final List<String> headers;
 
-  /// Each row's cells, in the order of [headers]; null where a value is
-  /// missing.
+  /// The cells of each row; null for a missing value.
   final List<List<String?>> rows;
 
-  /// What a missing value says.
+  /// The text for a missing value.
   final String missing;
 
   @override
@@ -496,12 +575,9 @@ class CivicChartTableView extends StatelessWidget {
   }
 }
 
-/// A chart's frame: its [title] (a heading's weight) over its [summary],
-/// its [legend], the [chart], then its data as a table folded under "Show
-/// data table" in plain sight, which a screen reader's "Show data table"
-/// opens too (the `showTable` that [chart] is handed).
+/// A chart with its title, summary, legend and, below, its values as a table that can be opened.
 class CivicChartFrame extends StatefulWidget {
-  /// A frame round [chart].
+  /// A frame for [chart].
   const CivicChartFrame({
     super.key,
     required this.title,
@@ -513,26 +589,25 @@ class CivicChartFrame extends StatefulWidget {
     this.height = 0,
   });
 
-  /// The chart's name.
+  /// The title.
   final Widget title;
 
-  /// What it shows, in a sentence.
+  /// A sentence about what the chart shows.
   final Widget? summary;
 
-  /// Its legend.
+  /// The legend.
   final Widget? legend;
 
-  /// The chart, given the call that opens its table.
+  /// Builds the chart, with a function that opens the table.
   final Widget Function(VoidCallback showTable) chart;
 
   /// The table.
   final Widget table;
 
-  /// The fold's words; null: "Show data table" in the reader's language.
+  /// The label for opening the table; "Show data table" in the app's language when null.
   final String? tableLabel;
 
-  /// The plot's height, which gives way in a short box; 0, the default, for
-  /// a chart that keeps its size (a pie).
+  /// The height of the chart; 0 when it has its own.
   final double height;
 
   @override
@@ -596,17 +671,16 @@ class _CivicChartFrameState extends State<CivicChartFrame> {
   }
 }
 
-/// The well's focus round a chart: a text-coloured edge and the yellow ring outside
-/// it, coming up on the focus spring.
+/// The focus ring around a chart.
 class CivicChartFocus extends StatelessWidget {
-  /// [child] with its focus while [focused].
+  /// [child] with a focus ring when [focused].
   const CivicChartFocus({
     super.key,
     required this.focused,
     required this.child,
   });
 
-  /// Whether the keys are on the chart.
+  /// Whether the ring is shown.
   final bool focused;
 
   /// The chart.
@@ -644,8 +718,7 @@ class CivicChartFocus extends StatelessWidget {
   }
 }
 
-/// The keys' focus on a chart's mark: [shape] edged in ink (2 px, inside)
-/// with the yellow ring (3 px) outside it, as every focused Civic part.
+/// Draws the focus ring around a point, a bar or a slice.
 void civicChartFocusRing(Canvas canvas, CivicThemeData t, Path shape) {
   canvas
     ..drawPath(
@@ -666,7 +739,7 @@ void civicChartFocusRing(Canvas canvas, CivicThemeData t, Path shape) {
     );
 }
 
-/// Lays out [words] in [style] at [scaler] for painting.
+/// A painter for [words] in [style], ready to draw.
 TextPainter civicChartTextPainter(
   String words,
   TextStyle style,
@@ -679,12 +752,7 @@ TextPainter civicChartTextPainter(
   maxLines: 1,
 )..layout();
 
-/// Paints the readout for a picked point: a card on the page's white with
-/// a soft shadow, [lines] in it (the first in bold), standing over
-/// [anchor] (the highest of the picked points; clear of a finger for a
-/// [touch]) where there is space, else beside it, [reach] out from its
-/// middle (a group of bars' half width), on the side the text reads toward
-/// first, so it never covers what is picked; kept inside [bounds].
+/// Draws the box with the values of the picked point, near [anchor] and inside [bounds].
 void civicPaintReadout(
   Canvas canvas, {
   required CivicThemeData t,
@@ -748,7 +816,7 @@ void civicPaintReadout(
     var x = rtl ? left + width - pad : left + pad;
     if (look != null) {
       final c = Offset(rtl ? x - sample / 2 : x + sample / 2, y + p.height / 2);
-      civicMark(canvas, c, sample / 3, look.mark, look.color, t.background);
+      civicMark(canvas, c, sample / 3, look.mark, look.color);
       x += rtl ? -(sample + CivicSpacing.s8) : sample + CivicSpacing.s8;
     }
     p.paint(canvas, Offset(rtl ? x - p.width : x, y));

@@ -17,15 +17,15 @@ A combobox is a field that suggests matching items from a list as people type.
 - `required Iterable<T> options`: What it suggests as you type.
 - `ValueChanged<T>? onSelected`: Called with the option taken.
 - `T? value`: The option chosen, checked in the list.
-- `String Function(T) displayStringForOption = _words`: An option's words.
+- `String Function(T) displayStringForOption = _words`: The text of an option.
 - `String? labelText`: The words over the well.
-- `String? hintText`: The words in an empty well.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool requireSelection = false`: Whether only an option may stand in the well.
-- `bool enabled = true`: Whether it takes input.
-- `FocusNode? focusNode`: The well's focus node.
-- `PixelStyle? menuStyle`: Overrides, over `PixelThemeData.menuStyle`, for the suggestions' window and rows, as `PixelMenuWindow.style` and `PixelMenuRow.style` read them.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `PixelStyle? menuStyle`: The style of the list of options, over `PixelThemeData.menuStyle`.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

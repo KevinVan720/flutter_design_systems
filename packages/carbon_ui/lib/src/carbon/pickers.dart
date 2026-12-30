@@ -1,6 +1,5 @@
-/// Carbon's pickers: a month calendar, a date field and a range field that
-/// open it, a time field, a wheel, a colour picker and a rating. Days and
-/// times are written as the app's locale writes them.
+/// Pickers for a day, a range of days, a time, a colour and a rating. Days and
+/// times show in the format of the app's language.
 library;
 
 import 'dart:math' as math;
@@ -24,7 +23,7 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
-/// A span of days, both ends counted.
+/// A range of days that includes both ends.
 ///
 /// ```dart
 /// CarbonDateRange(start: DateTime(2026, 12, 20), end: DateTime(2027, 1, 3))
@@ -33,7 +32,7 @@ export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 /// {@category Forms}
 @immutable
 class CarbonDateRange {
-  /// The days from [start] to [end], each at midnight.
+  /// The days from [start] to [end]; the time of day is dropped.
   CarbonDateRange({required DateTime start, required DateTime end})
     : assert(!end.isBefore(start), 'end is not before start'),
       start = DateTime(start.year, start.month, start.day),
@@ -45,7 +44,7 @@ class CarbonDateRange {
   /// The last day.
   final DateTime end;
 
-  /// How many days it spans, both ends counted.
+  /// How many days it has, both ends included.
   int get days => end.difference(start).inDays + 1;
 
   @override
@@ -61,17 +60,15 @@ class CarbonDateRange {
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A time of day (hour 0 to 23, minute); the reader's clock writes it with
-/// `RawWidgetsLocalizations.of(context).formatTimeOfDay(time)`.
+/// A time of day. `RawWidgetsLocalizations.of(context).formatTimeOfDay(time)`
+/// writes it in the format of the app's language.
 ///
 /// {@category Forms}
 typedef CarbonTime = RawTimeOfDay;
 
-/// A month calendar on paper: the month and two keys that turn
-/// it, the weekdays, the days as figures. The chosen day is coloured in a
-/// drawn circle; today's figure is in the text colour, ringed; a range
-/// runs as a pale tint between its two coloured ends. The arrows walk the
-/// days (the focus rule under the one the keys are on); Enter chooses.
+/// A calendar to choose a day, or with [CarbonCalendar.range] a range of days.
+/// For a field that opens one use a [CarbonDatePicker] or a
+/// [CarbonDateRangePicker].
 ///
 /// ```dart
 /// CarbonCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: setDay)
@@ -79,7 +76,7 @@ typedef CarbonTime = RawTimeOfDay;
 ///
 /// {@category Forms}
 class CarbonCalendar extends StatefulWidget {
-  /// A calendar choosing one day.
+  /// A calendar to choose a day.
   const CarbonCalendar({
     super.key,
     required this.firstDate,
@@ -96,7 +93,7 @@ class CarbonCalendar extends StatefulWidget {
        namedRanges = const [],
        _range = false;
 
-  /// A calendar choosing a span: a first press its start, a second its end.
+  /// A calendar to choose a range: first its start, then its end.
   const CarbonCalendar.range({
     super.key,
     required this.firstDate,
@@ -113,54 +110,43 @@ class CarbonCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The chosen day.
+  /// The chosen day; null when there is none.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns it off.
+  /// Called with the day that is chosen; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The chosen span.
+  /// The chosen range; null when there is none.
   final CarbonDateRange? selectedRange;
 
-  /// Called with the span once both ends are chosen; null turns it off.
+  /// Called with the range once both ends are chosen; null disables it.
   final ValueChanged<CarbonDateRange>? onRangeChanged;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen, such as only weekdays; null allows them all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
   /// How many months show side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CarbonThemeData.calendarStyle], for each day's state
-  /// (selected for a chosen day or a span's end, hovered, pressed, focused,
-  /// disabled): its fill ([RawStyle.backgroundColor]; the text colour on a chosen day of its
-  /// own), its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]), its
-  /// line ([RawStyle.side], else [RawStyle.sideColor]), its outline (a circle
-  /// unless [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]
-  /// give another), [RawStyle.shadows], its overlay ([RawStyle.overlayColor]) and
-  /// its size; the month keys' glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]) and the space round it all ([RawStyle.padding]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Its style, over [CarbonThemeData.calendarStyle]. `iconColor` and
+  /// `iconSize` are for the arrows that change the month, `padding` is around
+  /// everything, the rest is for a day: a chosen one has
+  /// [WidgetState.selected].
   final CarbonStyle? style;
 
   final bool _range;
@@ -523,15 +509,9 @@ Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
   ),
 );
 
-/// A date field: a field showing the chosen day as the app's locale
-/// writes it ("Nov 23, 2026" in English), a calendar glyph at its end.
-/// Pressed, it opens a [CarbonCalendar] on a floating plane under it;
-/// choosing a day closes it and calls [onChanged]. With [clearable] a day
-/// can be taken back: while one is chosen a Clear key stands under the
-/// calendar, at its end, and pressing it closes the calendar and calls
-/// [onChanged] with null.
+/// A field that opens a [CarbonCalendar] to choose a day.
 ///
-/// Write a day elsewhere in the app as the field does, with
+/// To write a day elsewhere as the field does, use
 /// `RawWidgetsLocalizations.of(context).formatMediumDate(day)`.
 ///
 /// ```dart
@@ -540,7 +520,7 @@ Widget _calendarPanel(RawPopoverInfo info, Widget calendar) => Builder(
 ///
 /// {@category Forms}
 class CarbonDatePicker extends StatelessWidget {
-  /// A date field at [value].
+  /// A field at [value].
   const CarbonDatePicker({
     super.key,
     required this.value,
@@ -565,64 +545,59 @@ class CarbonDatePicker extends StatelessWidget {
   /// The chosen day; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the day chosen, or null when it is cleared ([clearable]);
-  /// null turns the field off.
+  /// Called with the day that is chosen, or with null when it is cleared; null
+  /// disables the field.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// Whether a Clear key stands under the calendar while a day is chosen,
-  /// calling [onChanged] with null. False for a day the field must hold.
+  /// Whether there is a "Clear" button below the calendar.
   final bool clearable;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
-  /// Words shown while no day is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Shown while it is empty, in place of [hintText].
+  /// Shown while nothing is chosen, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen, such as only weekdays; null allows them all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Overrides for the field, over [CarbonThemeData.datePickerStyle] (then
-  /// [CarbonThemeData.textFieldStyle]), as [CarbonSelect.style] reads them.
+  /// The style of the field, over [CarbonThemeData.datePickerStyle] and
+  /// [CarbonThemeData.textFieldStyle], as [CarbonSelect.style].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `mouseCursor`, `motion`, `backgroundBuilder`,
+  /// `foregroundBuilder` and `tapTargetSize`.
   final CarbonStyle? style;
 
-  /// Overrides for the calendar it opens, over
-  /// [CarbonThemeData.calendarStyle], as [CarbonCalendar.style] reads them;
-  /// the sheet it stands on takes [CarbonThemeData.popoverStyle].
+  /// The style of the calendar, over [CarbonThemeData.calendarStyle], as
+  /// [CarbonCalendar.style]. The panel around it has
+  /// [CarbonThemeData.popoverStyle].
   final CarbonStyle? calendarStyle;
 
   @override
@@ -703,12 +678,7 @@ class CarbonDatePicker extends StatelessWidget {
   }
 }
 
-/// A date-range field: its two ends as the app's locale writes them; it
-/// opens a range calendar (two months side by side where there is space),
-/// and a first day and a last close it and give the span to [onChanged].
-/// With [clearable] a span can be taken back: while one is chosen a Clear
-/// key stands under the calendar, at its end, and pressing it closes the
-/// calendar and calls [onChanged] with null.
+/// A field that opens a [CarbonCalendar] to choose a range of days.
 ///
 /// ```dart
 /// CarbonDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: setAway)
@@ -716,7 +686,7 @@ class CarbonDatePicker extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonDateRangePicker extends StatelessWidget {
-  /// A date-range field at [value].
+  /// A field at [value].
   const CarbonDateRangePicker({
     super.key,
     required this.value,
@@ -738,69 +708,62 @@ class CarbonDateRangePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The chosen span; null shows [hintText].
+  /// The chosen range; null shows [hintText].
   final CarbonDateRange? value;
 
-  /// Called with the span chosen, or null when it is cleared ([clearable]);
-  /// null turns the field off.
+  /// Called with the range that is chosen, or with null when it is cleared;
+  /// null disables the field.
   final ValueChanged<CarbonDateRange?>? onChanged;
 
-  /// Whether a Clear key stands under the calendar while a span is chosen,
-  /// calling [onChanged] with null.
+  /// Whether there is a "Clear" button below the calendar.
   final bool clearable;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
-  /// Words shown while no span is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Shown while it is empty, in place of [hintText].
+  /// Shown while nothing is chosen, in place of [hintText].
   final Widget? hint;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
 
-  /// Overrides for the field, over [CarbonThemeData.datePickerStyle] (then
-  /// [CarbonThemeData.textFieldStyle]), as [CarbonSelect.style] reads them.
+  /// The style of the field, over [CarbonThemeData.datePickerStyle] and
+  /// [CarbonThemeData.textFieldStyle], as [CarbonSelect.style].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `mouseCursor`, `motion`, `backgroundBuilder`,
+  /// `foregroundBuilder` and `tapTargetSize`.
   final CarbonStyle? style;
 
-  /// Overrides for the calendar it opens, over
-  /// [CarbonThemeData.calendarStyle], as [CarbonCalendar.style] reads them;
-  /// the sheet it stands on takes [CarbonThemeData.popoverStyle].
+  /// The style of the calendar, over [CarbonThemeData.calendarStyle], as
+  /// [CarbonCalendar.style]. The panel around it has
+  /// [CarbonThemeData.popoverStyle].
   final CarbonStyle? calendarStyle;
 
   @override
@@ -896,10 +859,8 @@ class CarbonDateRangePicker extends StatelessWidget {
   }
 }
 
-/// A time typed in a field: the hour, the minute (and the half of the
-/// day where the locale's clock has one) as segments, written as the
-/// reader's clock writes them. The segment the keys are on is washed in
-/// the text colour; Up and Down step it; typing fills it and moves on.
+/// A field to type a time, in the format of the app's language. The Up and Down
+/// keys change the hour or the minute.
 ///
 /// ```dart
 /// CarbonTimeField(labelText: 'Remind me at', value: const CarbonTime(hour: 20, minute: 30), onChanged: setTime)
@@ -907,7 +868,7 @@ class CarbonDateRangePicker extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonTimeField extends StatelessWidget {
-  /// A time field at [value].
+  /// A field at [value].
   const CarbonTimeField({
     super.key,
     required this.value,
@@ -923,48 +884,40 @@ class CarbonTimeField extends StatelessWidget {
     this.style,
   });
 
-  /// The time; null is empty.
+  /// The time; null while the field is empty.
   final CarbonTime? value;
 
-  /// Called with the new time; null turns it off.
+  /// Called with the new time; null disables it.
   final ValueChanged<CarbonTime?>? onChanged;
 
-  /// The text over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it shows 24 hours instead of AM and PM; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.timeFieldStyle] (then
-  /// [CarbonThemeData.textFieldStyle]), for its state: the box's fill,
-  /// overlay, line, outline, shadows, space and size, as
-  /// [CarbonTextField.style] reads them; the figures ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the overlay on the segment the keys are on
-  /// ([RawStyle.overlayColor], focused); the clock glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]).
+  /// Its style, over [CarbonThemeData.timeFieldStyle] and
+  /// [CarbonThemeData.textFieldStyle], as [CarbonTextField.style].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
@@ -1072,9 +1025,8 @@ class CarbonTimeField extends StatelessWidget {
 /// {@category Forms}
 typedef CarbonWheelColumn = RawPickerColumn;
 
-/// A wheel: columns of words that turn under a fixed band, the chosen row
-/// between two lines in the text colour. A drag or a fling turns a column;
-/// Up and Down step the one the keys are on.
+/// Columns of values that turn, such as hours and minutes. The value in the
+/// middle of each is the chosen one.
 ///
 /// ```dart
 /// CarbonWheelPicker(columns: [CarbonWheelColumn(itemCount: 24, itemLabel: (i) => '$i', semanticLabel: 'Hour')], selection: const [9], onChanged: setSelection)
@@ -1082,7 +1034,7 @@ typedef CarbonWheelColumn = RawPickerColumn;
 ///
 /// {@category Forms}
 class CarbonWheelPicker extends StatelessWidget {
-  /// A wheel at [selection].
+  /// A picker with [columns] at [selection].
   const CarbonWheelPicker({
     super.key,
     required this.columns,
@@ -1093,32 +1045,27 @@ class CarbonWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Its columns, for the current [selection].
+  /// The columns.
   final List<CarbonWheelColumn> columns;
 
-  /// The chosen row of each column.
+  /// The index of the chosen value in each column.
   final List<int> selection;
 
-  /// Called with the new rows; null turns it off.
+  /// Called with the new indexes; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows show.
+  /// How many values of a column show at once.
   final int visibleItemCount;
 
-  /// Overrides, over [CarbonThemeData.wheelPickerStyle]: the chosen row's
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]; the others take
-  /// the style in the muted text colour), each row's least height
-  /// ([RawStyle.minimumSize], 40 of its own), the band's lines
-  /// ([RawStyle.side], else [RawStyle.sideColor], for a column's state:
-  /// focused), the spring a column settles on ([RawStyle.motion]) and the
-  /// wheel's size. `fill`, `shape`, `borderRadius`, `corners`, `depth`,
-  /// `shadows` and `padding` don't apply: a wheel is words under a band.
+  /// Its style, over [CarbonThemeData.wheelPickerStyle]. `foregroundColor` is
+  /// the chosen value's, `side` and `sideColor` are the lines above and below
+  /// it, and the height of `minimumSize` is a value's.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `motion`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
   final CarbonStyle? style;
 
   @override
@@ -1224,10 +1171,7 @@ class _BandPainter extends CustomPainter {
       old.color != color || old.width != width;
 }
 
-/// A colour picker: a field of the hue's shades (across its saturation, up
-/// its brightness) framed by a hairline, a hue strip under it (and an alpha
-/// strip with [showAlpha]), the colour's swatch and its hex code. Each part
-/// is a slider to the keys and a screen reader.
+/// A picker for any colour, with its hex code.
 ///
 /// ```dart
 /// CarbonColorPicker(value: color, onChanged: setColor)
@@ -1247,25 +1191,17 @@ class CarbonColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// Called with the new colour.
+  /// Called with the new colour, also while dragging.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it offers the colour's alpha.
+  /// Whether the opacity can be chosen too.
   final bool showAlpha;
 
-  /// Overrides, over [CarbonThemeData.colorPickerStyle]: the rule
-  /// round the field, the strips and the swatch ([RawStyle.side], else
-  /// [RawStyle.sideColor]), the swatch's outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]) and
-  /// [RawStyle.shadows], the overlay on a thumb for its state
-  /// ([RawStyle.overlayColor]), the hex code ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the space round it all ([RawStyle.padding]) and
-  /// its size (360 wide at most of its own). `fill` doesn't apply: the
-  /// swatch is the colour.
+  /// Its style, over [CarbonThemeData.colorPickerStyle]. `side` and `sideColor`
+  /// are the lines around the colours, `shape` and `shadows` are for the
+  /// sample, and `foregroundColor` and `textStyle` are the hex code's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `shadows`.
+  /// Doesn't use `backgroundColor`, `iconColor` and `iconSize`.
   final CarbonStyle? style;
 
   @override
@@ -1455,10 +1391,7 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
   }
 }
 
-/// A rating: [itemCount] stars drawn as outlines, filled in the text colour up to
-/// [value] (halves with [allowHalf]). A press or the arrows set it; under a
-/// pointer it previews; after a key the star at the value carries a 2 px
-/// line in `focus` under it. With [onChanged] null it only shows the value.
+/// Stars to give a rating, or to show one.
 ///
 /// ```dart
 /// CarbonRating(value: stars, onChanged: setStars, semanticLabel: 'Your rating')
@@ -1466,7 +1399,7 @@ class _CarbonColorPickerState extends State<CarbonColorPicker> {
 ///
 /// {@category Forms}
 class CarbonRating extends StatelessWidget {
-  /// A rating at [value].
+  /// A rating of [value].
   const CarbonRating({
     super.key,
     required this.value,
@@ -1478,35 +1411,29 @@ class CarbonRating extends StatelessWidget {
     this.style,
   });
 
-  /// The rating, 0 to [itemCount].
+  /// The rating, from 0 to [itemCount].
   final double value;
 
-  /// Called with the new rating; null shows it read-only.
+  /// Called with the new rating; null only shows it.
   final ValueChanged<double>? onChanged;
 
-  /// How many stars.
+  /// How many stars there are.
   final int itemCount;
 
-  /// Whether it takes halves.
+  /// Whether half stars can be given.
   final bool allowHalf;
 
-  /// A star's side; null: the style's [RawStyle.iconSize], else 24.
+  /// The width and height of a star; null uses the style's `iconSize`, or 24.
   final double? size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.ratingStyle], for each star's state
-  /// (selected while it is filled, hovered, focused, disabled): the text colour it
-  /// fills with ([RawStyle.iconColor]; a preview in a lighter one), its
-  /// side ([RawStyle.iconSize], 24 of its own; [RawStyle.fixedSize], at
-  /// least [RawStyle.minimumSize], at most [RawStyle.maximumSize]) and its
-  /// rule ([RawStyle.side], else
-  /// [RawStyle.sideColor]). `fill`, `overlay`, `shape`, `borderRadius`,
-  /// `corners`, `shadows`, `padding`, `foreground` and `textStyle` don't
-  /// apply: a star is a rule, filled.
+  /// The style of a star, over [CarbonThemeData.ratingStyle]. `iconColor` fills
+  /// it, `side` and `sideColor` are its outline. A filled one has
+  /// [WidgetState.selected].
   ///
-  /// Reads only `iconColor`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// Uses only `iconColor`, `sideColor`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `iconSize`.
   final CarbonStyle? style;
 

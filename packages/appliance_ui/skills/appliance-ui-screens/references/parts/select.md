@@ -18,23 +18,23 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required T? value`: Currently committed paper size.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
-- `String? semanticLabel`: The select's name for a screen reader when `labelText` is not shown.
-- `String? hintText`: What the key says while nothing is chosen.
-- `String? helperText`: Help under the key.
-- `String? errorText`: What is wrong, under the key beside a red lamp.
-- `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
-- `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
-- `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
-- `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `String? hintText`: Shown when no option is chosen.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`; with one the select has an error.
 - `FocusNode? focusNode`
 
 ## Its pieces
 
 `ApplianceSelectItem<T>(…)`
 
-- `required T value`: What choosing it sets.
-- `required Widget label`: What it says: a `Text` in a menu row's print and, when chosen, on the key (its text also said to a screen reader and typed ahead to), or any widget as given.
-- `Widget? leading`: A glyph before `label`, in the row's text colour at 18: in the open list and, when it is chosen, on the key.
+- `required T value`: The value it stands for.
+- `required Widget label`: The label: a `Text` or any widget.
+- `Widget? leading`: An icon before the label, in the list and on the button.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

@@ -17,7 +17,7 @@ An icon button is a button with a symbol in place of words.
 - `required String semanticLabel`: Accessible name for the icon-only action.
 - `VoidCallback? onPressed`: Adds one day to the current loan period.
 - `double size = 40`: The visual size in logical pixels.
-- `FocusNode? focusNode`: Caller-owned focus.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool isSelected = false`: Whether the action is toggled on, and said as selected.
 - `int? badge`: An optional count or indicator beside the destination.
 - `String? badgeLabel`: The spoken description of the destination badge.

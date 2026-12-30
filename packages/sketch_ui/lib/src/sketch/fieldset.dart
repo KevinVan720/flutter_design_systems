@@ -1,4 +1,4 @@
-/// A fieldset and a checkbox group in Sketch's hand.
+/// Sketch's fieldset and checkbox group.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,17 +10,9 @@ import 'parts/field_box.dart' show SketchOwnFocus;
 import 'text_field.dart';
 import 'theme.dart';
 
-/// Controls that answer one question together, as a [SketchField] stands
-/// round one: the legend ([labelText]) over them in the hand, the
-/// [children] down a column (or along a line, [direction]), and under them
-/// the [helperText], or in its place the [errorText] after the pencil's
-/// warning mark in the danger colour. Each control shows its own focus, so
-/// the legend draws no zigzag.
-///
-/// A screen reader hears the legend as the group's name, the error and help
-/// as its hint, and the group invalid while [errorText] is set; each control
-/// keeps its own node, and the error marks every control inside as wrong.
-/// Built on ui_core's RawInputDecorator.
+/// A group of controls for one question, with a label above and a help or error
+/// text below. A screen reader reads the label as the name of the group. With
+/// an [errorText], all controls inside show the error.
 ///
 /// ```dart
 /// SketchFieldset(labelText: 'Reminders', children: [SketchCheckbox(label: Text('By email'), value: mail, onChanged: setMail)])
@@ -28,7 +20,7 @@ import 'theme.dart';
 ///
 /// {@category Forms}
 class SketchFieldset extends StatelessWidget {
-  /// A fieldset round [children].
+  /// A group of [children].
   const SketchFieldset({
     super.key,
     required this.children,
@@ -43,23 +35,23 @@ class SketchFieldset extends StatelessWidget {
   /// The controls.
   final List<Widget> children;
 
-  /// The legend: what the controls answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A note under the controls.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, in the note's place, or null.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether an answer is required: a mark after the legend, "required"
-  /// spoken.
+  /// Whether an answer is needed. It shows a mark after the label, and a screen
+  /// reader says it.
   final bool required;
 
-  /// Whether the controls take input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the controls are in a column or in a row that wraps.
   final Axis direction;
 
   @override
@@ -99,19 +91,9 @@ class SketchFieldset extends StatelessWidget {
   }
 }
 
-/// Checkboxes that answer one question, any number of them checked, in a
-/// [SketchFieldset]: a [SketchCheckbox] with its words per option, the
-/// legend ([labelText]) over them and the note or error under them. With
-/// [selectAllLabel], a parent box heads the set, the options indented under
-/// it: ticked while every option is, empty while none is, and marked with
-/// the pencil's dash between; a press ticks every option that takes one, or
-/// clears them once all are ticked.
-///
-/// The options ticked are [value], the page's, or the group's own from
-/// [initialValue]; [onChanged] hears each change in the options' order, and
-/// a null [onChanged] turns every box off ([isEnabled] turns off one). Each
-/// box is a tab stop and Space ticks it. Built on ui_core's
-/// RawCheckboxGroup.
+/// Checkboxes for one question, of which any number can be checked.
+/// [selectAllLabel] adds a checkbox above them for all options, which shows a
+/// dash when only some are checked.
 ///
 /// ```dart
 /// SketchCheckboxGroup<String>(labelText: 'Bring', options: const ['Pencils', 'Paper'], labelOf: (o) => o, value: bring, onChanged: setBring)
@@ -119,7 +101,7 @@ class SketchFieldset extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox per option in [options], in a fieldset.
+  /// Checkboxes for [options].
   const SketchCheckboxGroup({
     super.key,
     required this.options,
@@ -140,42 +122,42 @@ class SketchCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// The words beside an option's box.
+  /// The label of an option.
   final String Function(T option) labelOf;
 
-  /// The options ticked, the page's; null keeps them here, from
-  /// [initialValue].
+  /// The checked options. If null, the group keeps them itself.
   final Set<T>? value;
 
-  /// The options ticked at first while [value] is null.
+  /// The options checked at first, if [value] is null.
   final Set<T> initialValue;
 
-  /// Told the options ticked, in the options' order; null turns every box
-  /// off.
+  /// Called with the checked options, in their order; null disables all.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the boxes answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A note under the boxes.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, or null: every box is drawn wrong.
+  /// The error text under it. All checkboxes show the error too.
   final String? errorText;
 
-  /// Whether an answer is required.
+  /// Whether an answer is needed. It shows a mark after the label, and a screen
+  /// reader says it.
   final bool required;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be used; null allows all.
   final bool Function(T option)? isEnabled;
 
-  /// The words of a parent box over the options ("Select all"); null: none.
+  /// The label of a checkbox for all options, such as "Select all"; null shows
+  /// none.
   final String? selectAllLabel;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the options are in a column or in a row that wraps.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
   @override

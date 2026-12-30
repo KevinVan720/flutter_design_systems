@@ -54,7 +54,7 @@ class LacquerCheckbox extends StatelessWidget {
   /// Whether null (mixed) is a value.
   final bool tristate;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -68,8 +68,8 @@ class LacquerCheckbox extends StatelessWidget {
   /// Also `shape` or `corners` its outline, the lines inside it concentric;
   /// `side` its border; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
+  /// `iconColor` and `edge`.
   final LacquerStyle? style;
 
   /// Whether its value is wrong, as Material's `Checkbox.isError`: its bezel
@@ -137,8 +137,8 @@ class LacquerCheckIndicator extends StatelessWidget {
   /// Also `shape` or `corners` its outline, the lines inside it concentric;
   /// `side` its border; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
+  /// `iconColor` and `edge`.
   final LacquerStyle? style;
 
   @override
@@ -389,7 +389,7 @@ class LacquerRadio<T> extends StatelessWidget {
   /// Called with [value] when chosen; null turns it off.
   final ValueChanged<T>? onChanged;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -403,8 +403,8 @@ class LacquerRadio<T> extends StatelessWidget {
   /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
+  /// `edge`.
   final LacquerStyle? style;
 
   /// Whether the choice is wrong, as [LacquerCheckbox.isError]: its bezel
@@ -467,8 +467,8 @@ class LacquerRadioIndicator extends StatelessWidget {
   /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
+  /// `edge`.
   final LacquerStyle? style;
 
   @override
@@ -696,7 +696,7 @@ class LacquerRadioGroup<T> extends StatelessWidget {
   /// A column of choices, or a row that wraps.
   final Axis direction;
 
-  /// The group's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for each radio, over [LacquerThemeData.radioStyle] and then
@@ -708,8 +708,7 @@ class LacquerRadioGroup<T> extends StatelessWidget {
   /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `padding` and `iconSize`. Also uses `edge`.
   final LacquerStyle? style;
 
   /// What is wrong, under the choices after the seal glyph, as a
@@ -835,7 +834,7 @@ class LacquerSwitch extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onChanged;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -849,8 +848,8 @@ class LacquerSwitch extends StatelessWidget {
   /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `fill`, `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -895,8 +894,8 @@ class LacquerSwitchIndicator extends StatelessWidget {
   /// concentric; `side` its border; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `fill`, `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -1202,9 +1201,7 @@ class LacquerSwitchListTile extends StatelessWidget {
   /// concentric; `side` its border; `padding` the space inside it; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `fill` and `iconSize`. Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -1283,9 +1280,7 @@ class LacquerCheckboxListTile extends StatelessWidget {
   /// `side` its border; `padding` the space inside it; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `iconSize`. Also uses `iconColor` and `edge`.
   final LacquerStyle? style;
 
   @override
@@ -1409,7 +1404,7 @@ class LacquerChip extends StatelessWidget {
   /// Called with the next value; null turns it off.
   final ValueChanged<bool>? onSelected;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A glyph before the text.
@@ -1423,9 +1418,7 @@ class LacquerChip extends StatelessWidget {
   /// Also `iconSize` its glyphs; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `fill`.
   final LacquerStyle? style;
 
   @override
@@ -1675,9 +1668,7 @@ class LacquerTag extends StatelessWidget {
   /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -1930,7 +1921,7 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
   /// Called with a new choice; null turns it off.
   final ValueChanged<T>? onChanged;
 
-  /// The group's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the segments share the whole width.
@@ -1945,9 +1936,7 @@ class LacquerSegmentedButton<T> extends StatelessWidget {
   /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -2404,7 +2393,7 @@ class LacquerTabBar<T> extends StatefulWidget {
   /// Called with the tab chosen.
   final ValueChanged<T>? onChanged;
 
-  /// The bar's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.tabStyle], by each tab's states
@@ -2416,9 +2405,7 @@ class LacquerTabBar<T> extends StatefulWidget {
   /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -2819,8 +2806,8 @@ class LacquerPaletteSwatch extends StatelessWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `fill`, `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   /// The swatch's size: 40 by 16.

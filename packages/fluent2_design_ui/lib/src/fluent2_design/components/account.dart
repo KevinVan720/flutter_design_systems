@@ -12,23 +12,15 @@ import 'button/button.dart';
 import '../styled.dart';
 import 'icon/icon.dart';
 
-/// Who the app belongs to, as its chrome shows them: their [name] and
-/// [initials] (or [image]) in the avatar, the quiet [meta] line under the
-/// name at the nav pane's foot, the [unread] count the bell wears, and
-/// where the avatar ([onProfile]) and the bell ([onNotifications]) lead.
-/// The app mounts one [Fluent2AccountScope] above its router; the top bars
-/// and the nav pane read it, so no page passes the person around.
-/// [profileLocation] is the profile page's path: the pane's foot is
-/// current there (a `:name` segment stands for any one, so
-/// '/:root/profile' is the profile pushed on any root).
-/// [notificationsLocation] is the bell's page.
+/// The person who is signed in, shown in the app's bars: an avatar with [name],
+/// and a bell for notifications. Give it to a [Fluent2AccountScope].
 ///
 /// ```dart
 /// Fluent2Account(name: 'Ines Duarte', initials: 'ID', meta: 'ines@northwind.example', unread: 3, onProfile: (context) => Navigator.of(context).pushNamed('/profile'))
 /// ```
 @immutable
 class Fluent2Account {
-  /// An account called [name].
+  /// An account with [name].
   const Fluent2Account({
     required this.name,
     required this.initials,
@@ -41,38 +33,39 @@ class Fluent2Account {
     this.notificationsLocation,
   });
 
-  /// The person's name.
+  /// The name of the person.
   final String name;
 
-  /// One or two letters, the avatar's surface.
+  /// One or two letters, shown when there is no [image].
   final String initials;
 
-  /// The quiet line under the name (their address, their role).
+  /// A second text under the name, such as an email address.
   final String? meta;
 
-  /// Their picture; null draws the initials.
+  /// A picture; the initials when null.
   final ImageProvider? image;
 
-  /// How many notifications are unread: the bell wears the count while
-  /// more than none.
+  /// How many notifications are unread, shown on the bell.
   final int unread;
 
-  /// Opens the profile; run with the tapped control's context.
+  /// Called when the avatar is pressed.
   final void Function(BuildContext context)? onProfile;
 
-  /// Opens the notifications.
+  /// Called when the bell is pressed; null shows no bell in the bars.
   final void Function(BuildContext context)? onNotifications;
 
-  /// The profile page's path ('/home/profile', or '/:root/profile').
+  /// The path of the profile page, for [showsProfile]. A name after a colon
+  /// stands for anything, as in "/:root/profile".
   final String? profileLocation;
 
-  /// The notifications page's path, read as [profileLocation] is.
+  /// The path of the notifications page, for [showsNotifications]. Written like
+  /// [profileLocation].
   final String? notificationsLocation;
 
-  /// Whether the page at [path] is the profile, or a page under it.
+  /// Whether [path] is the profile page or a page below it.
   bool showsProfile(String path) => _shows(profileLocation, path);
 
-  /// Whether the page at [path] is the notifications, or a page under it.
+  /// Whether [path] is the notifications page or a page below it.
   bool showsNotifications(String path) => _shows(notificationsLocation, path);
 
   static bool _shows(String? at, String path) {
@@ -94,25 +87,24 @@ class Fluent2Account {
   }
 }
 
-/// Publishes the app's [Fluent2Account] to its chrome: mount one above the
-/// router (around the host's child).
+/// Gives the [Fluent2Account] to the bars of the app. Put it above the
+/// navigator.
 ///
 /// ```dart
 /// Fluent2AccountScope(account: account, child: child)
 /// ```
 class Fluent2AccountScope extends InheritedWidget {
-  /// Puts [account] in scope for [child].
+  /// Gives [account] to [child].
   const Fluent2AccountScope({
     required this.account,
     required super.child,
     super.key,
   });
 
-  /// The account the chrome shows.
+  /// The account.
   final Fluent2Account account;
 
-  /// The account in force at [context]; null when the app publishes none,
-  /// and the bars then draw no bell or avatar.
+  /// The account above [context]; null when there is none.
   static Fluent2Account? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<Fluent2AccountScope>()
       ?.account;
@@ -128,9 +120,7 @@ class Fluent2AccountScope extends InheritedWidget {
   }
 }
 
-/// Fluent 2's CounterBadge as the bell wears it: the count (99+ past 99)
-/// in caption2Strong on the danger fill, a pill 16 tall. Plumbing of the
-/// bars; the count badge a page places is `Fluent2Badge`.
+/// The number on the bell.
 class _BellCount extends StatelessWidget {
   const _BellCount(this.count);
 
@@ -160,23 +150,16 @@ class _BellCount extends StatelessWidget {
   }
 }
 
-/// The bell that opens [account]'s notifications, its count at its top
-/// end corner. Plumbing of the bars.
+/// The bell of the app's bars, with the number of unread notifications.
 class Fluent2Bell extends StatelessWidget {
-  /// The notifications bell of [account].
+  /// The bell for [account].
   const Fluent2Bell({required this.account, this.style, super.key});
 
-  /// The account whose unread count the bell shows.
+  /// The account with the unread notifications.
   final Fluent2Account account;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.iconButton].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.iconButton].
   final Fluent2Style? style;
 
   @override

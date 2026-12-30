@@ -5,13 +5,13 @@ import 'package:flutter/painting.dart';
 
 import 'lights.dart';
 
-/// Light that rises from one side of a piece: a bright line on its edge and
-/// the colours above it.
+/// Light at one edge of a surface, with colours above it, as of a button that
+/// is on.
 ///
 /// {@category Light}
 @immutable
 class AuroraFlare with Diagnosticable {
-  /// A flare across [width] of the piece, [height] high.
+  /// Light at an edge, as wide as [width] of the surface and [height] high.
   const AuroraFlare({
     this.strength = 1,
     this.width = 0.62,
@@ -26,7 +26,7 @@ class AuroraFlare with Diagnosticable {
     this.followsPointer = false,
   }) : followsEnd = false;
 
-  /// The colours of a value drawn along its bar: they follow its end.
+  /// Light that follows the end of a bar, as in a progress bar.
   const AuroraFlare.behindEnd({this.strength = 1})
     : width = 1,
       height = null,
@@ -40,47 +40,43 @@ class AuroraFlare with Diagnosticable {
       followsPointer = false,
       followsEnd = true;
 
-  /// How strong it is, 0 to 1.
+  /// How strong it is, from 0 to 1.
   final double strength;
 
-  /// How much of the piece's width it takes, 0 to 1.
+  /// How much of the surface's width it takes, from 0 to 1.
   final double width;
 
-  /// How high the colours rise, in logical pixels; null: 0.62 of the piece's
-  /// height, 64 at most.
+  /// How high it is; null is 0.62 of the surface's height, up to 64.
   final double? height;
 
-  /// Where its middle stands across the piece.
+  /// Where its middle is across the surface.
   final AlignmentGeometry at;
 
-  /// Whether it hangs from the upper edge (under a menu's button, at the top
-  /// of a column) rather than rising from the lower one.
+  /// Whether it is at the top edge, and not at the bottom one.
   final bool fromTop;
 
-  /// How high the uneven hem of a curtain hangs over the edge, in logical
-  /// pixels: the colours rise from it. 0 for no curtain.
+  /// How high above the edge the colours of a curtain start; 0 for no curtain.
   final double curtain;
 
-  /// How much of its height moves while the piece runs.
+  /// How much of its height moves while the surface is running.
   final double fold;
 
-  /// Which of the eight colours it begins with.
+  /// Which of the eight colours it starts with.
   final int shift;
 
-  /// How white its line is in the middle, 0 to 1.
+  /// How white its line is in the middle, from 0 to 1.
   final double white;
 
-  /// The most it takes of a wide piece, in logical pixels.
+  /// Its greatest width; null for no limit.
   final double? maxWidth;
 
-  /// Whether it grows under a pointer and moves toward it, as the main
-  /// button's does.
+  /// Whether it grows under the mouse and moves toward it.
   final bool followsPointer;
 
   /// Whether its colours follow the end of a bar.
   final bool followsEnd;
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   AuroraFlare copyWith({
     double? strength,
     double? width,
@@ -152,13 +148,13 @@ class AuroraFlare with Diagnosticable {
   }
 }
 
-/// How one piece looks at one moment: a rounded box in a neutral grey, its
-/// hairline, and what of its light shows.
+/// How an [AuroraSurface] looks: its background, its outline, its corners and
+/// its light.
 ///
 /// {@category Light}
 @immutable
 class AuroraFace with Diagnosticable {
-  /// A face filled with [fill].
+  /// A surface with the background [fill].
   const AuroraFace({
     required this.fill,
     this.hairline = 0.055,
@@ -176,56 +172,52 @@ class AuroraFace with Diagnosticable {
     this.shadows,
   });
 
-  /// The grey. Its opacity is drawn too.
+  /// The background colour.
   final Color fill;
 
-  /// Whether its light lies on what is behind the piece, with no [fill] under
-  /// it: words with a line of light, as a link's.
+  /// Whether the light is drawn without the background, as for a link.
   final bool bare;
 
-  /// How much the 1 px line on its edge stands out from [fill]: lighter in
-  /// the dark look, darker in the light one.
+  /// How much the outline differs from [fill]: it is lighter in dark mode and
+  /// darker in light mode.
   final double hairline;
 
-  /// The corner radius; half the shorter side at most.
+  /// The radius of the corners, at most half of the shorter side.
   final double radius;
 
-  /// The whole piece's opacity.
+  /// The opacity of the whole surface.
   final double opacity;
 
-  /// The light it is lit with, or null when it is grey.
+  /// The light at one edge; null for none.
   final AuroraFlare? flare;
 
-  /// How far the edge opens under a pointer and a press: 1 as a button does,
-  /// 0 not at all.
+  /// How much of the edge is lit while it is hovered or pressed: 1 as for a
+  /// button, 0 for nothing.
   final double reach;
 
-  /// How far the whole edge is open, whatever happens: 0 for a piece at rest.
+  /// How much of the whole edge is always lit, from 0 to 1.
   final double open;
 
-  /// The white line of keyboard focus, 0 to 1.
+  /// How strong the line of the keyboard focus is, from 0 to 1.
   final double line;
 
-  /// How far it stands over the page (a menu, a dialog, a toast), in logical
-  /// pixels: the blur of its shadow.
+  /// How large its shadow is, for a surface above the page, such as a menu.
   final double lift;
 
-  /// Its colours, in place of the theme's.
+  /// Its colours; null takes the theme's.
   final AuroraLights? lights;
 
-  /// The colour of the 1 px line while the piece is not lit, where a colour
-  /// says something (what is wrong); null draws the [hairline].
+  /// The colour of the outline while it isn't lit, such as red for an error;
+  /// null draws the [hairline].
   final Color? edge;
 
-  /// The line a style puts round the box, in place of the [hairline]. Its light
-  /// lies over it, and an [edge] colours it.
+  /// A border in place of the [hairline]; an [edge] sets its colour.
   final BorderSide? rim;
 
-  /// The shadows a style gives, in place of the one its [lift] has. Round a box
-  /// that lets its ground through they show round it alone.
+  /// The shadows, in place of the one from [lift].
   final List<BoxShadow>? shadows;
 
-  /// This with the values given changed.
+  /// A copy with the given values replaced.
   AuroraFace copyWith({
     Color? fill,
     double? hairline,
@@ -258,7 +250,7 @@ class AuroraFace with Diagnosticable {
     shadows: shadows ?? this.shadows,
   );
 
-  /// This without its flare.
+  /// A copy without its [flare].
   AuroraFace unlit() => AuroraFace(
     fill: fill,
     hairline: hairline,
@@ -275,7 +267,7 @@ class AuroraFace with Diagnosticable {
     shadows: shadows,
   );
 
-  /// Between [a] and [b]; the flare changes at the middle.
+  /// Between [a] and [b] at [t]. The [flare] changes at the middle.
   static AuroraFace lerp(AuroraFace a, AuroraFace b, double t) => AuroraFace(
     fill: Color.lerp(a.fill, b.fill, t)!,
     hairline: lerpDouble(a.hairline, b.hairline, t)!,

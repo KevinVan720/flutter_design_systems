@@ -24,9 +24,9 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `bool split = false`: Whether a short line stands before `trailing`: the row opens something and what stands at its end is pressed by itself.
 - `bool selected = false`: Whether this is the chosen row.
 - `bool enabled = true`: Whether the row can be used.
-- `String? semanticLabel`: What a screen reader says in place of its words.
-- `FocusNode? focusNode`: Its focus when it is pressed; its own when null.
-- `WidgetStatesController? statesController`: Its states when it is pressed, to read or to set.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Read a message
 

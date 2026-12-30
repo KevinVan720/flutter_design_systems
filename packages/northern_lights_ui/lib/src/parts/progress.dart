@@ -11,14 +11,11 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'slider.dart';
 
-/// How far some work has come: a thin bar, lit toward its end.
-///
-/// With a null [value] a lit piece runs along it; under Reduce Motion it
-/// stands still.
+/// A progress bar. Without a [value] it shows only that something is going on.
 ///
 /// {@category Feedback}
 class AuroraProgressBar extends StatefulWidget {
-  /// A bar at [value], 0 to 1.
+  /// A bar with [value], from 0 to 1.
   const AuroraProgressBar({
     super.key,
     required this.value,
@@ -26,15 +23,15 @@ class AuroraProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How far it has come, 0 to 1; null when nobody knows.
+  /// How much is done, from 0 to 1; null if it isn't known.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AuroraThemeData.progressStyle]: the light, the value's bar
-  /// ([AuroraStyle.backgroundColor]) and the least size, whose height is the
-  /// bar's.
+  /// Its style, over [AuroraThemeData.progressStyle]: the light, the bar
+  /// ([AuroraStyle.backgroundColor]), and the height of the bar as the smallest
+  /// size.
   final AuroraStyle? style;
 
   @override
@@ -164,12 +161,11 @@ class _AuroraProgressBarState extends State<AuroraProgressBar>
   }
 }
 
-/// Work whose end nobody knows: a small ring with light running round it, or
-/// a white line without light.
+/// A ring that shows that something is loading.
 ///
 /// {@category Feedback}
 class AuroraSpinner extends StatelessWidget {
-  /// A ring [size] across.
+  /// A ring [size] wide.
   const AuroraSpinner({
     super.key,
     this.size = 20,
@@ -177,13 +173,13 @@ class AuroraSpinner extends StatelessWidget {
     this.style,
   });
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// What a screen reader says; the localized "Loading" when null.
+  /// The name for a screen reader; null is "Loading" in the app's language.
   final String? semanticLabel;
 
-  /// Its look over [AuroraThemeData.progressStyle]: the light.
+  /// Its style, over [AuroraThemeData.progressStyle]. Uses only the light.
   final AuroraStyle? style;
 
   @override

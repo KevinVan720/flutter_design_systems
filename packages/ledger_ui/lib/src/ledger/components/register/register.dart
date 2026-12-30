@@ -16,20 +16,18 @@ import '../../parts/corners.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-/// Which of the desktop's columns a [LedgerRegister] keeps: all of them,
-/// no account's (one account holds every row), no category's (a
-/// category's own register), or neither.
+/// The columns of a [LedgerRegister] on a desktop.
 enum LedgerRegisterColumns {
-  /// Every column.
+  /// All.
   full,
 
-  /// No account column: one account holds every row.
+  /// Without the account.
   oneAccount,
 
-  /// No category column: a category's own register.
+  /// Without the category.
   noCategory,
 
-  /// Neither the account nor the category column.
+  /// Without the account and the category.
   noCategoryOneAccount,
 }
 
@@ -41,12 +39,7 @@ typedef _Widths = ({
   double amount,
 });
 
-/// [w] in a [room] narrower than its columns: `.tx`'s fixed columns need
-/// 760 with the day and time, which Ledger's 1024 to 1180 board lacks
-/// (its grid spills to the right). Here the category and account columns
-/// give way first, then the time's, never below [_cellMin], so the
-/// merchant keeps [_nameMin] and the amount stands whole; a space wide
-/// enough keeps [w] as it is.
+/// [w], made narrower where there isn't room for it.
 _Widths _fit(_Widths w, double room) {
   final cells = [w.category, w.account].whereType<double>();
   final gaps = _cellGap * (3 + cells.length);
@@ -94,7 +87,7 @@ class _RegisterScope extends InheritedWidget {
   static _RegisterScope? of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_RegisterScope>();
 
-  /// The desktop's columns, as `.tx` and its variants grid them.
+  /// The widths of the columns.
   _Widths get widths {
     final cat =
         columns == LedgerRegisterColumns.full ||
@@ -126,20 +119,15 @@ class _RegisterScope extends InheritedWidget {
       old.dense != dense;
 }
 
-/// The register: the transactions as a statement, its day
-/// groups 20 apart (28 on the desktop), a month rule where it runs back
-/// into an earlier month. On the desktop its rows stand in columns (time,
-/// mark, merchant, category, account, amount, as [columns] keeps them)
-/// under the column [heads] (their text, the mark's column left blank);
-/// [searchResults] narrows the columns to the search's main column; [showDay]
-/// widens the first for rows that carry their day (Home's recent
-/// activity, with no day groups).
+/// A list of payments: rows on a phone, columns from 1024 wide.
+///
+/// Put the rows of each day into a [LedgerDayGroup], or set [showDay].
 ///
 /// ```dart
 /// LedgerRegister(heads: const ['Time', 'Merchant', 'Category', 'Account', 'Amount'], children: [for (final d in days) LedgerDayGroup(Text(d.label), net: d.net, rows: d.rows)])
 /// ```
 class LedgerRegister extends StatelessWidget {
-  /// A register of [children].
+  /// A list of [children].
   const LedgerRegister({
     required this.children,
     this.columns = LedgerRegisterColumns.full,
@@ -150,36 +138,28 @@ class LedgerRegister extends StatelessWidget {
     super.key,
   });
 
-  /// Its day groups and month rules, or its rows ([showDay]).
+  /// The days, or the rows if [showDay] is true.
   final List<Widget> children;
 
-  /// Which of the desktop's columns stand.
+  /// The columns on a desktop.
   final LedgerRegisterColumns columns;
 
-  /// The desktop's column heads, in order.
+  /// The headings of the columns on a desktop; null shows none.
   final List<String>? heads;
 
-  /// Whether it lists search results: the columns narrow to the search's main
-  /// column.
+  /// Whether it shows what a search found; its columns are narrower then.
   final bool searchResults;
 
-  /// Whether each row carries its day, the first column widened (no day
-  /// groups).
+  /// Whether each row says its day, for a list without [LedgerDayGroup]s.
   final bool showDay;
 
-  /// The least space its desktop columns stand in with the payee whole (a
-  /// name and its tag, 200): under it, in a column beside another (Home's
-  /// recent activity, a 1024 window's page), the register takes its phone
-  /// form, as a receipt does, rather than cut every payee short.
+  /// The width from which there are columns.
   static const double _deskFrom = 720;
 
-  /// Its look, over `components.row`.
+  /// Its style, over [LedgerComponentThemes.row].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: the register is rows
-  /// between rules, with no surface to round.
-  ///
-  /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `backgroundColor`, `foregroundColor`, `overlayColor`,
+  /// `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -328,16 +308,13 @@ class _ColumnHeads extends StatelessWidget {
   static const double _gap = 16;
 }
 
-/// A day of the register: its head (the day in the capitals,
-/// its date [note] for Today and Yesterday, its [net] at the end: what was
-/// spent and received, moves between the owner's accounts left out) over
-/// its [rows], denser than a page's rows (36 marks, 10 above and below).
+/// The payments of one day in a [LedgerRegister].
 ///
 /// ```dart
 /// LedgerDayGroup(Text('Today'), note: Text('Wed, Oct 28'), net: -9.65, rows: [LedgerTransactionRow(title: Text('Blue Fern Café'), category: Text('Dining out'), when: Text('8:12 AM'), account: Text('Checking'), amount: -9.65)])
 /// ```
 class LedgerDayGroup extends StatelessWidget {
-  /// A day worded [label], its [net] over its [rows].
+  /// The day [label] with its [rows].
   const LedgerDayGroup(
     this.label, {
     required this.net,
@@ -347,23 +324,22 @@ class LedgerDayGroup extends StatelessWidget {
     super.key,
   });
 
-  /// The day, in the capitals (Today).
+  /// The day, such as "Today"; it is shown in capitals.
   final Widget label;
 
-  /// The day's date, for Today and Yesterday.
+  /// The date of the day, for "Today" and "Yesterday".
   final Widget? note;
 
-  /// What the day spent and received, moves left out.
+  /// What the day adds up to. Leave out what was moved between one's own
+  /// accounts.
   final num net;
 
-  /// The day's transactions.
+  /// The payments, usually [LedgerTransactionRow]s.
   final List<Widget> rows;
 
-  /// Its look, over `components.head`.
+  /// Its style, over [LedgerComponentThemes.head].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -436,7 +412,7 @@ class LedgerDayGroup extends StatelessWidget {
             top: wide ? _headTopWide : _headTop,
             bottom: wide ? _headFootWide : _headFoot,
           ),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
@@ -539,18 +515,13 @@ class LedgerDayGroup extends StatelessWidget {
   static const double _netLine = 20;
 }
 
-/// One transaction in the register: its mark (the merchant's
-/// monogram, green on its overlay for money in, a dashed [glyph] for a move
-/// between the owner's accounts), its [title] (a [pending] one tagged),
-/// under it its [category] and [when], its signed amount at the end; on
-/// the desktop in the register's columns, its [account] among them. One
-/// link to its record; read as one line.
+/// A payment in a row of a [LedgerRegister].
 ///
 /// ```dart
 /// LedgerTransactionRow(title: Text('Blue Fern Café'), category: Text('Dining out'), when: Text('8:12 AM'), account: Text('Wren Card'), amount: -6.75, pending: true, onTap: () {})
 /// ```
 class LedgerTransactionRow extends StatelessWidget {
-  /// A transaction: [title], [category], [when], [account] and [amount].
+  /// A payment of [amount] with [title].
   const LedgerTransactionRow({
     required this.title,
     required this.category,
@@ -568,36 +539,35 @@ class LedgerTransactionRow extends StatelessWidget {
     super.key,
   });
 
-  /// The merchant or the payer.
+  /// The shop or the person.
   final Widget title;
 
-  /// The transaction's category.
+  /// The category.
   final Widget category;
 
-  /// When it happened.
+  /// When it was.
   final Widget when;
 
-  /// The account it was on, in its column on the desktop.
+  /// The account; it is only shown on a desktop.
   final Widget account;
 
-  /// The amount, signed.
+  /// The amount, negative for money that was spent.
   final num amount;
 
-  /// The monogram's letters, when not the title's own.
+  /// The letters at its start; null takes those of the [title].
   final String? initials;
 
-  /// A move's glyph (a transfer's arrows, a card's payment): drawn dashed,
-  /// its amount quiet.
+  /// An icon in place of the letters, for money moved between one's own
+  /// accounts.
   final Widget? glyph;
 
-  /// Whether it has not settled yet, tagged.
+  /// Whether it isn't booked yet: it has a tag.
   final bool pending;
 
-  /// The pending tag's text.
-  /// Null says `LedgerLocalizations.pending` ("Pending" in English).
+  /// The text of that tag; null takes [LedgerLocalizations.pending].
   final Widget? pendingLabel;
 
-  /// Opens the transaction's record.
+  /// Called when pressed.
   final VoidCallback? onTap;
 
   /// {@macro ledger.focusNode}
@@ -606,11 +576,9 @@ class LedgerTransactionRow extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.row`.
+  /// Its style, over [LedgerComponentThemes.row].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `sideColor` and `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -821,7 +789,7 @@ class LedgerTransactionRow extends StatelessWidget {
                 so.shadows == null &&
                 !ledgerGivesCorners(so)
             ? null
-            : BoxDecoration(
+            : RawBoxDecoration(
                 color: so.backgroundColor,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)

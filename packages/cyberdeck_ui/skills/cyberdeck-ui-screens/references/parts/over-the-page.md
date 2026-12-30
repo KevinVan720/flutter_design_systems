@@ -2,9 +2,9 @@
 
 ## `showCyberdeckDialog`
 
-Shows a dialog and gives back its answer.
+Opens a dialog and returns what it was closed with.
 
-`showCyberdeckDialog<T>(…)` gives `Future<T?>`: Shows `builder`'s dialog over a veil, cut in over 140 ms (a fade under Reduce Motion).
+`showCyberdeckDialog<T>(…)` gives `Future<T?>`: Shows a `CyberdeckDialog`.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`

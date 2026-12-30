@@ -15,16 +15,16 @@ A search field narrows a list to what matches the words typed into it.
 `LedgerSearchField(…)`
 
 - `String? hintText`: Prompt on the search entry.
-- `String? semanticLabel`: What a screen reader says; null says the `hintText`.
+- `String? semanticLabel`: The name for a screen reader; null reads the `hintText`.
 - `VoidCallback? onTap`: Opens the editor and puts focus in it.
-- `TextEditingController? controller`: The text typed; the field makes its own when none is given, and never disposes one it was given.
-- `ValueChanged<String>? onChanged`: Called with the text as they are typed.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard submits them.
-- `VoidCallback? onCleared`: Called when the round clear empties it.
-- `String? clearLabel`: What a screen reader says the round clear is; null is the shared text's Clear (`RawWidgetsLocalizations.clearButtonTooltip`).
+- `TextEditingController? controller`: The text controller; null creates one.
+- `ValueChanged<String>? onChanged`: Called with the new text.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's search button is pressed.
+- `VoidCallback? onCleared`: Called when the text is cleared; null shows no button for it.
+- `String? clearLabel`: The name of the clear button; null says "Clear" in the app's language.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `Key? clearKey`: A key for the round clear (a test's or a walk's target).
+- `Key? clearKey`: The key of the clear button.
 
 Used with it: [`LedgerTextField`](form-field.md).
 

@@ -18,13 +18,13 @@ A number field takes a number, typed or changed in steps.
 - `required ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
 - `int min = 0`: Smallest quantity allowed.
 - `int max = 99`: Largest quantity allowed.
-- `int step = 1`: How much a key steps.
+- `int step = 1`: How much a button changes it.
 - `String? semanticLabel`: Identifies the quantity being adjusted.
-- `String Function(int)? format`: How the count reads (`'$value min'`); the figure in the reader's digits when null.
-- `String? decreaseLabel`: The take-away key's name; when null, the localized `StudioLocalizations.stepperDecreaseLabel` ("Fewer").
-- `String? increaseLabel`: The add key's name; when null, the localized `StudioLocalizations.stepperIncreaseLabel` ("More").
-- `String? errorText`: What is wrong, under the stepper beside a lit lamp, as under a text field; the readout's rim lights in the danger colour and the count is heard as invalid.
-- `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the stepper invalid.
+- `String Function(int)? format`: Writes the number; null writes it in the user's language.
+- `String? decreaseLabel`: The name of the button for less, for a screen reader; null uses `StudioLocalizations.stepperDecreaseLabel`, "Fewer".
+- `String? increaseLabel`: The name of the button for more, for a screen reader; null uses `StudioLocalizations.stepperIncreaseLabel`, "More".
+- `String? errorText`: The error text under it.
+- `Widget? error`: A widget in place of `errorText`.
 
 ## Choose a quantity
 

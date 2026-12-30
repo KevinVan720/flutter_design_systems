@@ -154,12 +154,6 @@ class ExpressiveFloatingToolbar extends StatefulWidget {
   final ExpressiveToolbarKind kind;
 
   /// Stateful visual overrides; null properties fall through to the theme.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Actions before [children], shown only while [expanded] (no FAB).
@@ -186,7 +180,7 @@ class ExpressiveFloatingToolbar extends StatefulWidget {
   /// (`ContainerCollapsedElevation[WithFab]`).
   final ExpressiveElevationLevel? collapsedElevation;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The custom accessibility action that expands a collapsed toolbar
@@ -978,20 +972,16 @@ class ExpressiveToolbarFab extends StatelessWidget {
 
   /// Stateful visual overrides; null properties fall through to the theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// A tooltip message, announced as the FAB's hint.
   final String? tooltip;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -1094,12 +1084,6 @@ class ExpressiveDockedToolbar extends StatelessWidget {
   final ExpressiveToolbarKind kind;
 
   /// Stateful visual overrides; null properties fall through to the theme.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// How the actions are spaced.
@@ -1113,7 +1097,7 @@ class ExpressiveDockedToolbar extends StatelessWidget {
   /// (`BottomAppBarDefaults.windowInsets`).
   final bool safeArea;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

@@ -1,4 +1,4 @@
-/// The bevel's step round a square box, drawn without an outline.
+/// Paints the light and dark edges of a square box.
 library;
 
 import 'dart:math' as math;
@@ -7,21 +7,14 @@ import 'package:flutter/widgets.dart';
 
 import '../shapes.dart';
 
-/// Whether [shape] is a box with square corners, as every part's is unless an
-/// app cuts them.
+/// Whether [shape] has square corners.
 bool retroDesktopIsBox(OutlinedBorder shape) =>
     shape is RetroDesktopBorder &&
     shape.cut == 0 &&
     (shape.cuts == BorderRadius.zero ||
         shape.cuts == BorderRadiusDirectional.zero);
 
-/// One step of a bevel, as `retroDesktopBevelStep` draws it, round a square
-/// box: the band between [outer] and [inner], [light] along its top and the
-/// side the light stands on (the right one when [litFromRight]), [shade] along
-/// the other two.
-///
-/// The band is four boxes. Clipped as one outline with a hole, the web's
-/// engine draws a picture of it first, again in every frame of a scroll.
+/// Paints one light and one dark edge between [outer] and [inner].
 void retroDesktopBoxStep(
   Canvas canvas,
   Rect outer,

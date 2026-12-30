@@ -7,31 +7,30 @@ import 'package:ui_core/ui_core.dart';
 
 export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 
-/// How one part looks, as Material's `ButtonStyle` is: every slot resolves for the part's states
-/// ([WidgetState.disabled], [WidgetState.hovered], [WidgetState.focused], [WidgetState.pressed],
-/// [WidgetState.selected], [WidgetState.error]).
+/// How a component looks, like Material's `ButtonStyle`. Every property can depend on the component's states, such as
+/// [WidgetState.hovered] or [WidgetState.disabled].
 ///
-/// A part reads each slot from its own `style:` first, then from its component theme on `Fluent2ThemeData`, then
-/// from Fluent's own (moved by the theme's `density`). A slot
-/// that is null, or resolves to null for the states at hand, falls through to the next.
+/// A component takes each property from its own `style` first, then from its theme in `Fluent2ThemeData`, then from
+/// Fluent's defaults. A property that is null, or resolves to null for the current states, falls through to the next.
 ///
-/// | slot | what it sets |
+/// | property | what it sets |
 /// |---|---|
-/// | [fill] | the surface or plate |
-/// | [foreground] | the text and icons on it |
-/// | [edge] | the border's colour, at Fluent's width |
-/// | [overlay] | the overlay on the surface while hovered, focused or pressed |
-/// | [side] | the whole border, colour and width; it wins over [edge] |
-/// | [shape] | the outline: a Flutter border on the corner scale, or any [OutlinedBorder] |
-/// | [padding] | the space between the border and what stands inside |
-/// | [minimumSize] | the least the surface stands; the tap target stays the base: Fluent's 24 under a finger and a pointer unless an app raises it |
-/// | [textStyle] | the text's style, merged over Fluent's (its colour comes from [foreground]) |
+/// | [backgroundColor] | the background colour |
+/// | [foregroundColor] | the colour of text and icons |
+/// | [sideColor] | the border's colour, at Fluent's width |
+/// | [overlayColor] | a colour over the background while hovered, focused or pressed |
+/// | [side] | the whole border, colour and width; it wins over [sideColor] |
+/// | [shape] | the outline, from the corner scale or any [OutlinedBorder] |
+/// | [padding] | the space between the border and the content |
+/// | [minimumSize] | the least size of the surface; the tap target can be larger |
+/// | [textStyle] | the text's style, merged over Fluent's; its colour comes from [foregroundColor] |
 /// | [iconSize] | an icon's size |
 ///
-/// Each part's doc says which slots it reads. Its shape animates when a state changes it, as a Material 3 button's
-/// does. It is ui_core's [RawStyle], so every look's parts take the same
-/// style, read the same way: build one as `Fluent2Style(...)` or
-/// `RawStyle(...)`.
+/// A component uses `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`. Where it uses
+/// others, its `style` says so.
+///
+/// This is ui_core's [RawStyle], which all our design systems share.
 ///
 /// ```dart
 /// Fluent2Button(
@@ -49,12 +48,10 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 /// ```
 typedef Fluent2Style = RawStyle;
 
-/// Every component theme in one, as `ThemeData` holds Material's: what
-/// `Fluent2ThemeData` carries and lerps. Each is empty by default: the part
-/// draws Fluent's own.
+/// The styles of all components, as `ThemeData` holds Material's. Each is empty by default, which means Fluent's own.
 @immutable
 class Fluent2ComponentThemes with Diagnosticable {
-  /// All empty: Fluent's own throughout.
+  /// All empty unless given.
   const Fluent2ComponentThemes({
     this.primaryButton = const Fluent2Style(),
     this.secondaryButton = const Fluent2Style(),
@@ -129,205 +126,206 @@ class Fluent2ComponentThemes with Diagnosticable {
     this.imageViewer = const Fluent2Style(),
   });
 
-  /// A primary button's: the brand fill, the one act of a surface.
+  /// The style of a primary button.
   final Fluent2Style primaryButton;
 
-  /// A secondary button's, the default appearance: the neutral fill in its stroke.
+  /// The style of a secondary button, the default kind.
   final Fluent2Style secondaryButton;
 
-  /// An outline button's: the stroke on the background.
+  /// The style of an outline button.
   final Fluent2Style outlineButton;
 
-  /// A subtle button's: no fill until hovered.
+  /// The style of a subtle button.
   final Fluent2Style subtleButton;
 
-  /// A transparent button's: no fill in any state, brand words while hovered.
+  /// The style of a transparent button.
   final Fluent2Style transparentButton;
 
-  /// An icon button's, read before its appearance's button theme.
+  /// The style of an icon button, used before the one of its appearance.
   final Fluent2Style iconButton;
 
-  /// A check box's.
+  /// The style of a check box.
   final Fluent2Style checkbox;
 
-  /// A radio's.
+  /// The style of a radio button.
   final Fluent2Style radio;
 
-  /// A switch's.
+  /// The style of a switch.
   final Fluent2Style switchTheme;
 
-  /// A field's frame: the text field, text area, search field, select, combobox, number field and the date picker's field.
+  /// The style of a field: text field, text area, search field, select, combobox, number field and the date picker's
+  /// field.
   final Fluent2Style textField;
 
-  /// A tag's and an interaction tag's.
+  /// The style of a tag.
   final Fluent2Style tag;
 
-  /// A slider's.
+  /// The style of a slider.
   final Fluent2Style slider;
 
-  /// The segmented strip's.
+  /// The style of a segmented control.
   final Fluent2Style segmentedButton;
 
-  /// A tab bar's tabs.
+  /// The style of the tabs in a tab list.
   final Fluent2Style tabList;
 
-  /// A card's.
+  /// The style of a card.
   final Fluent2Style card;
 
-  /// A list row's.
+  /// The style of a list row.
   final Fluent2Style listItem;
 
-  /// A dialog's.
+  /// The style of a dialog.
   final Fluent2Style dialog;
 
-  /// A bottom sheet's.
+  /// The style of a bottom sheet.
   final Fluent2Style bottomSheet;
 
-  /// A menu's and a popover's surface.
+  /// The style of a menu.
   final Fluent2Style menu;
 
-  /// A toast's.
+  /// The style of a toast.
   final Fluent2Style toast;
 
-  /// A tooltip's.
+  /// The style of a tooltip.
   final Fluent2Style tooltip;
 
-  /// A badge's.
+  /// The style of a badge.
   final Fluent2Style badge;
 
-  /// An avatar's.
+  /// The style of an avatar.
   final Fluent2Style avatar;
 
-  /// A phone tab bar's.
+  /// The style of a tab bar on a phone.
   final Fluent2Style navigationBar;
 
-  /// The nav pane's and its items'.
+  /// The style of the navigation pane and its items.
   final Fluent2Style navigationDrawer;
 
-  /// A navigation rail's.
+  /// The style of a navigation rail.
   final Fluent2Style navigationRail;
 
-  /// A top bar's and its back button's.
+  /// The style of a top bar and its back button.
   final Fluent2Style appBar;
 
-  /// A message bar's.
+  /// The style of a message bar.
   final Fluent2Style messageBar;
 
-  /// A data grid's.
+  /// The style of a data grid.
   final Fluent2Style dataGrid;
 
-  /// A table's and a description list's.
+  /// The style of a table and a description list.
   final Fluent2Style table;
 
-  /// A progress bar's, a segment bar's and a step progress'.
+  /// The style of a progress bar, a segmented bar and step progress.
   final Fluent2Style progressBar;
 
-  /// A spinner's.
+  /// The style of a spinner.
   final Fluent2Style spinner;
 
-  /// A breadcrumb's.
+  /// The style of a breadcrumb.
   final Fluent2Style breadcrumb;
 
-  /// A pagination's and page dots'.
+  /// The style of pagination and page dots.
   final Fluent2Style pagination;
 
-  /// A list group's, a list section's, a section header's and a timeline's.
+  /// The style of a list group, a list section, a section header and a timeline.
   final Fluent2Style listGroup;
 
-  /// An accordion's.
+  /// The style of an accordion.
   final Fluent2Style accordion;
 
-  /// A popover's and a flyout's.
+  /// The style of a popover and a flyout.
   final Fluent2Style popover;
 
-  /// A teaching popover's.
+  /// The style of a teaching popover.
   final Fluent2Style teachingPopover;
 
-  /// A toolbar's, its groups' and a bottom action bar's.
+  /// The style of a toolbar, its groups and a bottom action bar.
   final Fluent2Style toolbar;
 
-  /// A calendar's, a week strip's and a date block's.
+  /// The style of a calendar, a week strip and a date block.
   final Fluent2Style calendar;
 
-  /// The pickers': time, date range, wheel, colour and file upload.
+  /// The style of the time, date range, wheel, colour and file pickers.
   final Fluent2Style pickers;
 
-  /// A tree's.
+  /// The style of a tree.
   final Fluent2Style tree;
 
-  /// A persona's and an avatar group's.
+  /// The style of a persona and an avatar group.
   final Fluent2Style persona;
 
-  /// A presence badge's.
+  /// The style of a presence badge.
   final Fluent2Style presenceBadge;
 
-  /// A skeleton's.
+  /// The style of a skeleton.
   final Fluent2Style skeleton;
 
-  /// A rating's.
+  /// The style of a rating.
   final Fluent2Style rating;
 
-  /// An image's, a grid tile's and a media grid's.
+  /// The style of an image, a grid tile and a media grid.
   final Fluent2Style image;
 
-  /// A label's and an info label's.
+  /// The style of a label and an info label.
   final Fluent2Style label;
 
-  /// A divider's.
+  /// The style of a divider.
   final Fluent2Style divider;
 
-  /// A carousel's.
+  /// The style of a carousel.
   final Fluent2Style carousel;
 
-  /// A swipe row's.
+  /// The style of a row with swipe actions.
   final Fluent2Style swipeActions;
 
-  /// A floating action button's.
+  /// The style of a floating action button.
   final Fluent2Style fab;
 
-  /// An action sheet's.
+  /// The style of an action sheet.
   final Fluent2Style actionSheet;
 
-  /// A status view's: empty, error and loading.
+  /// The style of an empty, error or loading state.
   final Fluent2Style statusView;
 
-  /// The charts': sparkline, bar, line, area and pie.
+  /// The style of the charts.
   final Fluent2Style charts;
 
-  /// A key's (Kbd).
+  /// The style of a keyboard key.
   final Fluent2Style kbd;
 
-  /// A stat's and a meta line's.
+  /// The style of a stat and a meta line.
   final Fluent2Style stat;
 
-  /// An icon tile's.
+  /// The style of an icon tile.
   final Fluent2Style iconTile;
 
-  /// A form field's and a form section's.
+  /// The style of a form field and a form section.
   final Fluent2Style formField;
 
-  /// A page header's, a detail header's and a hero's.
+  /// The style of a page header, a detail header and a hero.
   final Fluent2Style header;
 
-  /// A sign-in button's and stack's.
+  /// The style of a sign-in button and a stack of them.
   final Fluent2Style signIn;
 
-  /// A swap's: its motion.
+  /// The style of a swap, for its motion.
   final Fluent2Style swap;
 
-  /// Rows that come and go: their motion.
+  /// The style of animated rows, for their motion.
   final Fluent2Style animatedRows;
 
-  /// Arriving text's: its motion.
+  /// The style of arriving text, for its motion.
   final Fluent2Style arrivingText;
 
-  /// A followed list's button: its motion.
+  /// The style of the button that returns to the end of a list, for its motion.
   final Fluent2Style followEnd;
 
-  /// A code block's: the panel and the code.
+  /// The style of a code block.
   final Fluent2Style codeBlock;
 
-  /// Sound bars': what was heard and the rest.
+  /// The style of sound bars.
   final Fluent2Style soundBars;
 
   /// The style of [Fluent2SlideToConfirm] and [Fluent2HoldToConfirm].
@@ -565,10 +563,10 @@ class Fluent2ComponentThemes with Diagnosticable {
         imageViewer: s[70],
       );
 
-  /// True when every theme is empty.
+  /// Whether every style is empty.
   bool get isEmpty => _all.every((s) => s.isEmpty);
 
-  /// This with the named themes changed.
+  /// A copy with the given styles replaced.
   Fluent2ComponentThemes copyWith({
     Fluent2Style? primaryButton,
     Fluent2Style? secondaryButton,
@@ -715,15 +713,14 @@ class Fluent2ComponentThemes with Diagnosticable {
     imageViewer: imageViewer ?? this.imageViewer,
   );
 
-  /// This with each of [other]'s themes merged over this one's
-  /// ([RawStyle.merge]): [other]'s slots win where it sets them.
+  /// These styles with [other]'s merged over them ([RawStyle.merge]); where both set a property, [other]'s wins.
   Fluent2ComponentThemes merge(Fluent2ComponentThemes? other) {
     if (other == null) return this;
     final x = _all, y = other._all;
     return _of([for (var i = 0; i < x.length; i++) x[i].merge(y[i])]);
   }
 
-  /// Between [a] and [b], theme by theme.
+  /// Between [a] and [b], style by style.
   static Fluent2ComponentThemes lerp(
     Fluent2ComponentThemes a,
     Fluent2ComponentThemes b,
@@ -761,7 +758,7 @@ class Fluent2ComponentThemes with Diagnosticable {
   }
 }
 
-/// The states a painted part is in, for its style.
+/// The set of states for resolving a style.
 ///
 /// ```dart
 /// final states = fluent2States(enabled: onPressed != null, hovered: hovered);

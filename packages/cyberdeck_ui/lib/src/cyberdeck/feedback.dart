@@ -1,5 +1,5 @@
-/// Cyberdeck's feedback parts: [CyberdeckBanner], [CyberdeckEmptyState],
-/// [CyberdeckSpinner], [CyberdeckSkeleton], and [CyberdeckStatusView].
+/// Messages and loading: [CyberdeckBanner], [CyberdeckEmptyState],
+/// [CyberdeckSpinner], [CyberdeckSkeleton] and [CyberdeckStatusView].
 library;
 
 import 'dart:math' as math;
@@ -14,30 +14,28 @@ import 'label.dart';
 import 'lists.dart' show CyberdeckTagTone;
 import 'theme.dart';
 
-/// The kind of state a [CyberdeckStatusView] presents.
+/// What a [CyberdeckStatusView] says.
 enum CyberdeckStatusKind {
-  /// Work in progress, showing a [CyberdeckSpinner].
+  /// Something is loading.
   loading,
 
-  /// Something failed, in the danger text colour with an optional retry action.
+  /// Something has failed.
   error,
 
-  /// Action succeeded, in the success text colour.
+  /// Something is done.
   success,
 
-  /// Nothing to display yet, in neutral text colours.
+  /// There is nothing to show yet.
   empty,
 }
 
-/// An inline alert banner: a cut panel with a solid tone bar at its reading
-/// start, an icon, [title]/[message], an optional [action], and an optional
-/// dismiss button. Reads [CyberdeckThemeData.cardStyle].
+/// A message in the page, with an optional button and a button that closes it.
 ///
 /// ```dart
 /// const CyberdeckBanner(title: Text('Offline'), message: Text('Showing cached books.'), tone: CyberdeckTagTone.warning)
 /// ```
 class CyberdeckBanner extends StatelessWidget {
-  /// A banner showing [message] and optional [title].
+  /// A banner with [message].
   const CyberdeckBanner({
     super.key,
     required this.message,
@@ -48,28 +46,23 @@ class CyberdeckBanner extends StatelessWidget {
     this.style,
   });
 
-  /// Short heading above [message]: a [Text] is set in the label's
-  /// capitals; any other widget is laid out as given.
+  /// A short title above the message. A [Text] is written in capitals.
   final Widget? title;
 
-  /// Body text explaining the status.
+  /// The message.
   final Widget message;
 
-  /// Semantic status tone.
+  /// What it means; it decides the colour.
   final CyberdeckTagTone tone;
 
-  /// Optional inline action control.
+  /// A button in the message.
   final Widget? action;
 
-  /// Called when the close button is pressed; null omits the button.
+  /// Called when the close button is pressed; null shows none.
   final VoidCallback? onDismiss;
 
-  /// Overrides, over [CyberdeckThemeData.bannerStyle] and
-  /// [CyberdeckThemeData.cardStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Its style, over [CyberdeckThemeData.bannerStyle] and
+  /// [CyberdeckThemeData.cardStyle]. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   Color _toneInk(CyberdeckColors c) => switch (tone) {
@@ -222,14 +215,13 @@ class CyberdeckBanner extends StatelessWidget {
   }
 }
 
-/// An empty state panel drawn as a dashed chamfered schematic frame with a
-/// glyph, condensed [title], supporting [message], and optional [action].
+/// What a page or a list shows while it has nothing, with an optional button.
 ///
 /// ```dart
 /// const CyberdeckEmptyState(title: Text('No books match'), message: Text('Clear the filter to see your shelf.'))
 /// ```
 class CyberdeckEmptyState extends StatelessWidget {
-  /// An empty state reading [title].
+  /// An empty state with [title].
   const CyberdeckEmptyState({
     super.key,
     required this.title,
@@ -239,26 +231,20 @@ class CyberdeckEmptyState extends StatelessWidget {
     this.style,
   });
 
-  /// Short heading: a [Text] is set in the heading's capitals; any other
-  /// widget is laid out as given.
+  /// What is missing. A [Text] is written in capitals.
   final Widget title;
 
-  /// Supporting explanation.
+  /// What somebody can do about it.
   final Widget? message;
 
-  /// The schematic icon above the title: any widget, sized and coloured by
-  /// the state's `IconTheme`.
+  /// The icon above the title.
   final Widget? icon;
 
-  /// Optional call-to-action button.
+  /// A button, such as "Add".
   final Widget? action;
 
-  /// Overrides, over [CyberdeckThemeData.emptyStateStyle] and
-  /// [CyberdeckThemeData.cardStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Its style, over [CyberdeckThemeData.emptyStateStyle] and
+  /// [CyberdeckThemeData.cardStyle]. Also uses `iconColor` and `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -358,15 +344,14 @@ class CyberdeckEmptyState extends StatelessWidget {
   }
 }
 
-/// A stepped 8-segment octagonal telemetry spinner. Stops rotating under
-/// Reduce Motion while remaining readable. Reads
-/// [CyberdeckThemeData.progressStyle].
+/// A spinner, for something that is loading. It stands still when the system
+/// asks for reduced motion.
 ///
 /// ```dart
 /// const CyberdeckSpinner()
 /// ```
 class CyberdeckSpinner extends StatefulWidget {
-  /// A spinner of diameter [size].
+  /// A spinner with the width [size].
   const CyberdeckSpinner({
     super.key,
     this.size = 28,
@@ -375,21 +360,21 @@ class CyberdeckSpinner extends StatefulWidget {
     this.style,
   }) : assert(size > 0);
 
-  /// Outer square side in logical pixels.
+  /// Its width.
   final double size;
 
-  /// Segment text colour; defaults to [CyberdeckColors.fill] in dark or
+  /// Its colour; null takes [CyberdeckColors.fill] in dark mode and
   /// [CyberdeckColors.fillEdge] in light mode.
   final Color? color;
 
-  /// Screen-reader label; defaults to localized loading text.
+  /// The name for a screen reader; null says that it is loading, in the app's
+  /// language.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.spinnerStyle] and
-  /// [CyberdeckThemeData.progressStyle]: `side`'s width is the stroke's.
-  ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Its style, over [CyberdeckThemeData.spinnerStyle] and
+  /// [CyberdeckThemeData.progressStyle]. The width of `side` is how thick it
+  /// is. Uses only `foregroundColor`, `sideColor`, `side`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -522,14 +507,13 @@ class _OctagonSpinnerPainter extends CustomPainter {
       old.trackColor != trackColor;
 }
 
-/// A chamfered loading placeholder block with a subtle linear pulse that
-/// holds still under Reduce Motion.
+/// A grey block in the place of something that is still loading.
 ///
 /// ```dart
 /// const CyberdeckSkeleton(width: 180, height: 18)
 /// ```
 class CyberdeckSkeleton extends StatefulWidget {
-  /// A skeleton block sized [width] by [height].
+  /// A block of [width] by [height].
   const CyberdeckSkeleton({
     super.key,
     this.width,
@@ -537,18 +521,15 @@ class CyberdeckSkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Block width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// Its width; null fills the space, or is 160 in a [Row].
   final double? width;
 
-  /// Block height in logical pixels.
+  /// Its height.
   final double height;
 
-  /// Overrides, over [CyberdeckThemeData.skeletonStyle] and
-  /// [CyberdeckThemeData.cardStyle].
-  ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [CyberdeckThemeData.skeletonStyle] and
+  /// [CyberdeckThemeData.cardStyle]. Doesn't use `foregroundColor`,
+  /// `sideColor`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -634,13 +615,13 @@ class _CyberdeckSkeletonState extends State<CyberdeckSkeleton>
   }
 }
 
-/// A framed status card for loading, error, success, or empty states.
+/// A card that says that something is loading, has failed, is done or is empty.
 ///
 /// ```dart
 /// const CyberdeckStatusView(kind: CyberdeckStatusKind.success, title: Text('Sync complete'), message: Text('All 6 books are up to date.'))
 /// ```
 class CyberdeckStatusView extends StatelessWidget {
-  /// A status view of [kind] titled [title].
+  /// A card for [kind] with [title].
   const CyberdeckStatusView({
     super.key,
     required this.kind,
@@ -650,25 +631,20 @@ class CyberdeckStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// Status variant controlling icon/spinner and accent text colour.
+  /// What it says; it decides the icon and the colour.
   final CyberdeckStatusKind kind;
 
-  /// Headline summarizing the state: a [Text] is set in the heading's
-  /// capitals; any other widget is laid out as given.
+  /// The title. A [Text] is written in capitals.
   final Widget title;
 
-  /// Optional detail line.
+  /// More text below the title.
   final Widget? message;
 
-  /// Optional recovery or next-step action.
+  /// A button, such as "Try again".
   final Widget? action;
 
-  /// Overrides, over [CyberdeckThemeData.statusViewStyle] and
-  /// [CyberdeckThemeData.cardStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Its style, over [CyberdeckThemeData.statusViewStyle] and
+  /// [CyberdeckThemeData.cardStyle]. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override

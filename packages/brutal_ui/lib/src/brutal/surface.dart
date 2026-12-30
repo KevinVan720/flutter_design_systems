@@ -1,9 +1,8 @@
-/// Brutal's material: a surface in one rule (square unless a theme or a style
-/// gives a shape), a hard shadow under what you can press, the press that
-/// slides the surface into it, and the focus mark. Every Brutal part is drawn
-/// with [BrutalSurface]; a part that changes with its states draws
-/// [AnimatedBrutalSurface], which moves from one [BrutalSurfaceDecoration] to the next on
-/// a spring.
+/// How Brutalism draws a surface: with a border, a hard shadow, a press that
+/// moves it into its shadow, and the mark of the keyboard focus.
+///
+/// All components use [BrutalSurface], or [AnimatedBrutalSurface] when they
+/// change with their state.
 library;
 
 import 'dart:math' as math;
@@ -17,8 +16,8 @@ import 'theme.dart';
 import 'shared/keyed_row.dart';
 import 'shared/outside.dart';
 
-/// A part's own hard shadow, on any part's style: its offset, colour and
-/// fill in place of the theme's [BrutalThemeData.shadow] for that part.
+/// A hard shadow for one component, in its style, instead of
+/// [BrutalThemeData.shadow].
 ///
 /// ```dart
 /// BrutalStyle(slots: {brutalShadowSlot: WidgetStatePropertyAll(BrutalShadow(offset: Offset(8, 8), fill: BrutalShadowFill.hatched))})
@@ -28,11 +27,10 @@ const brutalShadowSlot = RawStyleSlot<BrutalShadow>(
   lerp: BrutalShadow.lerp,
 );
 
-/// How a surface looks at one moment: what [BrutalSurface] paints and what
-/// [AnimatedBrutalSurface] moves between.
+/// How a [BrutalSurface] looks.
 @immutable
 class BrutalSurfaceDecoration with Diagnosticable {
-  /// A surface of [fill] in a rule of [border].
+  /// A surface in the colour [fill] with a border in the colour [border].
   const BrutalSurfaceDecoration({
     required this.fill,
     required this.border,
@@ -54,71 +52,66 @@ class BrutalSurfaceDecoration with Diagnosticable {
   }) : assert(travel >= 0 && travel <= 1),
        assert(borderWidth == null || borderWidth >= 0);
 
-  /// The surface's fill.
+  /// The colour of the surface.
   final Color fill;
 
-  /// The rule round the surface. Transparent for a part with no rule.
+  /// The colour of the border; transparent for none.
   final Color border;
 
-  /// The text and icons on the surface.
+  /// The colour of text and icons.
   final Color foreground;
 
-  /// The hard shadow's colour; transparent for a flat surface.
+  /// The colour of the hard shadow; transparent for none.
   final Color shadow;
 
-  /// How far the surface has slid into its shadow: 0 at rest, 1 pressed home
-  /// (the shadow gone under it).
+  /// How far the surface has moved into its shadow: 0 not at all, 1 so far that
+  /// the shadow is covered.
   final double travel;
 
-  /// The colour of the block along the lower edge while focused.
+  /// The colour of the keyboard focus; transparent for none.
   final Color focus;
 
-  /// The rule's width: null for the theme's
-  /// ([BrutalThemeData.borderWidth]), 0 for a cell that shares its
-  /// neighbours' rules.
+  /// The width of the border; null uses [BrutalThemeData.borderWidth]. A cell
+  /// that shares its borders has 0.
   final double? borderWidth;
 
-  /// The surface's outline: null for the theme's ([BrutalThemeData.shape],
-  /// square by default). The rule, the shadow and the focus mark follow it.
+  /// The shape; null uses [BrutalThemeData.shape]. The border, the shadow and
+  /// the keyboard focus follow it.
   final OutlinedBorder? shape;
 
-  /// Corner steps for the surface, drawn in [BrutalThemeData.cornerScale] when
-  /// no [shape] is given: a part's style `corners`.
+  /// The corners, with the radii of [BrutalThemeData.cornerScale]. [shape]
+  /// comes before them.
   final RawCorners? corners;
 
-  /// The glyphs' colour on the typeface: null for [foreground].
+  /// The colour of icons; null uses [foreground].
   final Color? iconColor;
 
-  /// Ordinary shadows in place of the hard shadow: a part's style `shadows`,
-  /// cast from the surface's outline. Null for the hard shadow; empty for none.
+  /// Ordinary shadows instead of the hard one; null keeps the hard one, and an
+  /// empty list has none.
   final List<BoxShadow>? shadows;
 
-  /// How far the surface stands above its hard shadow, as a factor of the
-  /// theme's offset: a part's style `depth`. Null for 1, the look's own; 0
-  /// lays it flat.
+  /// How far the hard shadow is from the surface, as a part of the theme's
+  /// distance; null is 1, and 0 has no shadow.
   final double? depth;
 
-  /// How an [AnimatedBrutalSurface] moves to this surface: a part's style
-  /// `motion`. Null for the surface's own.
+  /// How an [AnimatedBrutalSurface] changes to this one; null uses the
+  /// surface's own animation.
   final RawMotion? motion;
 
-  /// Drawn on the surface under what stands on it, at [states]: a part's style
-  /// `backgroundBuilder`.
+  /// Builds something behind the content for the [states].
   final RawStyleWidgetBuilder? backgroundBuilder;
 
-  /// Drawn round what stands on the surface, at [states]: a part's style
-  /// `foregroundBuilder`.
+  /// Builds something around the content for the [states].
   final RawStyleWidgetBuilder? foregroundBuilder;
 
-  /// The part's states, handed to [backgroundBuilder] and
-  /// [foregroundBuilder].
+  /// The states for [backgroundBuilder] and [foregroundBuilder].
   final Set<WidgetState> states;
 
-  /// The part's own hard shadow ([brutalShadowSlot]): null for the theme's
-  /// [BrutalThemeData.shadow]. [shadow] stays the colour it is drawn in.
+  /// The component's own hard shadow ([brutalShadowSlot]); null uses
+  /// [BrutalThemeData.shadow]. Its colour is [shadow].
   final BrutalShadow? cast;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   BrutalSurfaceDecoration copyWith({
     Color? fill,
     Color? border,
@@ -157,7 +150,7 @@ class BrutalSurfaceDecoration with Diagnosticable {
     cast: cast ?? this.cast,
   );
 
-  /// Between [a] and [b] at [t].
+  /// A surface between [a] and [b].
   static BrutalSurfaceDecoration lerp(
     BrutalSurfaceDecoration a,
     BrutalSurfaceDecoration b,
@@ -267,27 +260,18 @@ class BrutalSurfaceDecoration with Diagnosticable {
   }
 }
 
-/// Paints [decoration] round [child]: the hard shadow ([BrutalThemeData.shadow],
-/// down and toward the end side by default), the surface moved by its press
-/// ([BrutalSurfaceDecoration.travel], as [BrutalThemeData.press] says), and the rule of
-/// [BrutalThemeData.borderWidth] unless the surface supplies its own width. The
-/// outline is the surface's [BrutalSurfaceDecoration.shape], else the theme's
-/// [BrutalThemeData.shape] for a surface that stands alone (one with a rule or
-/// a shadow), else square. Keyboard focus draws [BrutalThemeData.focusStyle]:
-/// by default a bar along the lower edge of the shadow on a raised surface and
-/// the lower inside edge on a flat surface.
+/// A surface as all components have it, for your own components too: a colour,
+/// a border, a hard shadow and the mark of the keyboard focus.
 ///
-/// The surface occupies the size of its surface. Leave space for its hard
-/// shadow where an ancestor clips its children.
-///
-/// It is the primitive every Brutal part is drawn with, public so an app's
-/// own part can wear the look.
+/// [decoration] says how it looks, and what it leaves out comes from the theme.
+/// A surface has the size of its content; where something above cuts off what
+/// sticks out, leave space for the shadow.
 ///
 /// ```dart
 /// BrutalSurface(decoration: BrutalSurfaceDecoration(fill: colors.surface, border: colors.foreground, foreground: colors.foreground, shadow: colors.foreground), child: const Padding(padding: EdgeInsets.all(16), child: Text('Raw')))
 /// ```
 class BrutalSurface extends StatelessWidget {
-  /// [child] on [decoration].
+  /// A surface with [child].
   const BrutalSurface({
     super.key,
     required this.decoration,
@@ -298,14 +282,12 @@ class BrutalSurface extends StatelessWidget {
   /// How it looks.
   final BrutalSurfaceDecoration decoration;
 
-  /// What stands on the surface, inside its rule.
+  /// The content, inside the border.
   final Widget? child;
 
-  /// Whether [child] is cut to the surface's outline when the surface has a shape
-  /// (the theme's [BrutalThemeData.shape], or its own): [Clip.none] leaves
-  /// it as it stands; any other cuts it, with the rule drawn over it, so the
-  /// cells of a group (a chosen segment, a held key, a highlighted row) take the
-  /// group's corners. A square surface cuts nothing.
+  /// Whether [child] is cut to the shape of the surface. [Clip.none] doesn't
+  /// cut it; every other value does, so that the cells of a group take its
+  /// corners. A square surface cuts nothing.
   final Clip clipBehavior;
 
   @override
@@ -681,11 +663,11 @@ class _SurfacePainter extends CustomPainter {
       old.layer != layer;
 }
 
-/// Fills [rect] with [shadow]'s pattern ([BrutalShadowFill.hatched],
-/// [BrutalShadowFill.striped] or [BrutalShadowFill.dotted]) in [color]: what
-/// a patterned hard shadow is drawn with, public so an app's own part can
-/// cast one. Clip the canvas to the shadow's outline first; a solid or an
-/// outline fill paints nothing here.
+/// Fills [rect] with the pattern of [shadow] in [color], for a shadow of your
+/// own that is hatched, striped or dotted.
+///
+/// Clip the canvas to the shape of the shadow first. For a solid or an outlined
+/// shadow it draws nothing.
 void brutalPaintPattern(
   Canvas canvas,
   Rect rect,
@@ -737,19 +719,17 @@ void brutalPaintPattern(
   }
 }
 
-/// [BrutalSurface] that moves to each new [decoration] on its motion, from wherever
-/// it is: a press, a release, a focus, a change of fill. The surface's own
-/// [BrutalSurfaceDecoration.motion] (a part's style `motion`) wins, then [motion], then
-/// the theme's [BrutalMotion.press]. A new surface mid-way turns from where the
-/// surface stands, with no jump back. Under Reduce Motion the change is a
-/// short fade, as `RawMotionPolicy` says; under `RawMotionMode.off` it lands
-/// at once.
+/// A [BrutalSurface] that changes gradually to each new [decoration], as for a
+/// press or the keyboard focus.
+///
+/// The animation is that of the [decoration], else [motion], else
+/// [BrutalMotion.press]. With Reduce Motion the change is a short fade.
 ///
 /// ```dart
 /// AnimatedBrutalSurface(decoration: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Buy'))
 /// ```
 class AnimatedBrutalSurface extends StatefulWidget {
-  /// [child] on a surface that moves to [decoration].
+  /// A surface with [child] that changes to [decoration].
   const AnimatedBrutalSurface({
     super.key,
     required this.decoration,
@@ -760,26 +740,26 @@ class AnimatedBrutalSurface extends StatefulWidget {
     this.clipBehavior = Clip.none,
   }) : assert(child == null || builder == null, 'child or builder, not both');
 
-  /// The surface to arrive at.
+  /// How it looks.
   final BrutalSurfaceDecoration decoration;
 
-  /// How it moves: null for the theme's [BrutalMotion.press].
+  /// The animation; null uses [BrutalMotion.press].
   final RawMotion? motion;
 
-  /// What stands on the surface.
+  /// The content.
   final Widget? child;
 
-  /// Builds what stands on the surface, in place of [child], with the
-  /// foreground of the moment: where the surface turns from paper to ink it
-  /// changes on the way, when both colours can be read, not before.
+  /// Builds the content instead of [child], with the text colour at that
+  /// moment, so that the text can always be read while the surface changes its
+  /// colour.
   final Widget Function(BuildContext context, Color foreground)? builder;
 
-  /// The fill behind the words where something under the surface draws it, on
-  /// the same motion; null: the [decoration]'s own.
+  /// The colour behind the content when something below the surface draws it;
+  /// null uses that of [decoration].
   final Color? ground;
 
-  /// Whether [child] is cut to the surface's outline
-  /// ([BrutalSurface.clipBehavior]).
+  /// Whether [child] is cut to the shape of the surface, as
+  /// [BrutalSurface.clipBehavior].
   final Clip clipBehavior;
 
   @override
@@ -878,9 +858,9 @@ void _paintFocusBar(
   canvas.restore();
 }
 
-/// Marks keyboard focus along the inside lower edge of a shared cell.
+/// Draws the keyboard focus as a bar inside a cell, along its lower edge.
 class BrutalInsetFocusPainter extends CustomPainter {
-  /// Creates a solid focus bar in [color].
+  /// A bar in this [color].
   BrutalInsetFocusPainter(this.color);
 
   /// The colour of the bar.
@@ -900,13 +880,10 @@ class BrutalInsetFocusPainter extends CustomPainter {
   bool shouldRepaint(BrutalInsetFocusPainter old) => old.color != color;
 }
 
-/// A part's style layers ([RawStyleOf]) put on a [BrutalSurfaceDecoration]: the
-/// style's `fill`, its `foreground`, its `edge` (or its `side`'s colour)
-/// for the rule ([on]), and its `side`'s width, `shape` (or `borderRadius`,
-/// or `corners`) for the surface's outline, with its `iconColor`, `shadows`,
-/// `depth`, `motion`, `backgroundBuilder` and `foregroundBuilder` ([form]).
+/// Puts the styles of a component on a [BrutalSurfaceDecoration]: the colours
+/// with [on], the border, shape, shadows and the rest with [form].
 extension BrutalStyleFace on RawStyleOf {
-  /// [decoration] in these layers' colours and outline.
+  /// The [decoration] with the colours and the shape of these styles.
   BrutalSurfaceDecoration on(BrutalSurfaceDecoration decoration) {
     final fill = backgroundColor;
     final foreground = foregroundColor;
@@ -919,13 +896,12 @@ extension BrutalStyleFace on RawStyleOf {
     );
   }
 
-  /// [decoration] as a cell of a group framed in these same layers (a
-  /// segment, a stepper's key, a menu's row). The frame's outline cuts the group, so
-  /// the cell's fill takes the frame's corners from that cut, or, inside a
-  /// [BrutalNest], the frame's corners less the nest's inset (family rule
-  /// 8); it takes none of these layers' `shape`, `borderRadius` or
-  /// `corners`. Only a shape the app sets on the cell's [own] style gives it
-  /// one of its own.
+  /// The [decoration] for a cell of a group with these styles, such as a
+  /// segment or a row of a menu.
+  ///
+  /// A cell has no corners of its own, unless its [own] style gives it some. It
+  /// is cut to the corners of the group, or inside a [BrutalNest] it has
+  /// smaller ones.
   BrutalSurfaceDecoration formCell(
     BuildContext context,
     BrutalSurfaceDecoration decoration, {
@@ -946,13 +922,11 @@ extension BrutalStyleFace on RawStyleOf {
     return shape == null ? cell : cell.copyWith(shape: shape);
   }
 
-  /// [decoration] with these layers' outline: the `side`'s width as the rule's
-  /// (`BorderSide.none` draws none), and the `shape` (or the `corners`).
-  /// A surface that shares its rules with its neighbours (width 0) keeps them
+  /// The [decoration] with the width of the border and the shape of these
+  /// styles, but not their colours. A cell that shares its borders keeps them
   /// shared.
   ///
-  /// With [outline] false it takes none of the `shape`, `borderRadius` or
-  /// `corners`: a cell whose group draws them ([formCell]).
+  /// With [outline] false the shape and the corners stay as they are.
   BrutalSurfaceDecoration form(
     BrutalSurfaceDecoration decoration, {
     bool outline = true,
@@ -1012,12 +986,12 @@ extension BrutalStyleFace on RawStyleOf {
     );
   }
 
-  /// [base] with these layers' `textStyle` over it.
+  /// [base] with the `textStyle` of these styles.
   TextStyle text(TextStyle base) => base.merge(textStyle);
 
-  /// A part's [base] size as these layers set it, as Material's buttons do:
-  /// `fixedSize` (a side it leaves infinite keeps [base]'s), held within
-  /// `minimumSize` and `maximumSize`. [base] itself when none is set.
+  /// The size of a component with these styles, as in a Material button:
+  /// `fixedSize`, else [base], at least `minimumSize` and at most
+  /// `maximumSize`.
   Size sizeOf(Size base) {
     final min = minimumSize;
     final max = maximumSize;
@@ -1036,9 +1010,9 @@ extension BrutalStyleFace on RawStyleOf {
     );
   }
 
-  /// A square part's [base] side as these layers set it: the shorter finite
-  /// side of `fixedSize` (`Size.fromHeight(28)` gives 28), held within the
-  /// longer side of `minimumSize` and the shorter of `maximumSize`.
+  /// The side of a square component with these styles: the shorter side of
+  /// `fixedSize`, else [base], at least the longer side of `minimumSize` and at
+  /// most the shorter one of `maximumSize`.
   double squareOf(double base) {
     final min = minimumSize;
     final max = maximumSize;
@@ -1055,11 +1029,9 @@ extension BrutalStyleFace on RawStyleOf {
     return (asked.isFinite ? asked : base).clamp(lo, hi);
   }
 
-  /// A part's [base] constraints as these layers set them, as Material's
-  /// buttons do: `minimumSize` and `maximumSize` replace the least and
-  /// the most, and `fixedSize` fixes each side it gives as finite, held
-  /// within the style's own `minimumSize` and `maximumSize` (the part's
-  /// own least gives way to it). [base] itself when none is set.
+  /// The constraints of a component with these styles, as in a Material button.
+  /// `minimumSize` and `maximumSize` replace those of [base], and `fixedSize`
+  /// sets the size between them.
   BoxConstraints boxOf(BoxConstraints base) {
     final min = minimumSize;
     final max = maximumSize;
@@ -1089,16 +1061,15 @@ extension BrutalStyleFace on RawStyleOf {
     return box;
   }
 
-  /// The constraints these layers' sizes give a part that has no size of
-  /// its own (a badge, a plate round its content); null when none is set.
+  /// The constraints for a component that has only the size of its content;
+  /// null when these styles have none.
   BoxConstraints? get sizeConstraints =>
       minimumSize == null && maximumSize == null && fixedSize == null
       ? null
       : boxOf(const BoxConstraints());
 
-  /// The outline these layers give a part in [theme]: their `shape`, else
-  /// their `borderRadius`, else their `corners` in the theme's scale;
-  /// null when they give none.
+  /// The shape in these styles: `shape`, else `borderRadius`, else `corners`
+  /// with the radii of [theme]; null when there is none.
   OutlinedBorder? outlineIn(BrutalThemeData theme) {
     final shape = this.shape;
     if (shape is OutlinedBorder) return shape;
@@ -1108,17 +1079,15 @@ extension BrutalStyleFace on RawStyleOf {
     return corners == null ? null : theme.cornerScale.borderOf(corners);
   }
 
-  /// [child] held to these layers' sizes ([sizeConstraints]); [child]
-  /// itself when none is set.
+  /// [child] with the sizes of these styles ([sizeConstraints]).
   Widget constrain(Widget child) => switch (sizeConstraints) {
     null => child,
     final box => ConstrainedBox(constraints: box, child: child),
   };
 }
 
-/// [child] in its tap target: the base for what reaches it (40 for a
-/// finger, 24 for a pointer), raised to [layered]'s `tapTargetSize` where
-/// that is larger. A style never takes it under the base.
+/// [child] with its tap target: the smallest one of the theme, or the
+/// `tapTargetSize` of [layered] where that is larger.
 Widget brutalTapTarget(
   BuildContext context,
   RawStyleOf? layered, {
@@ -1140,9 +1109,8 @@ Widget brutalTapTarget(
   );
 }
 
-/// How tall a control [height] tall stands at the reader's text size: every
-/// control grows by the body line, so a field, a select and a button side by
-/// side stay one height and large text stays clear of their rules.
+/// The height of a control at the user's text size. All controls grow by the
+/// same amount, so that a field and a button in one row stay the same height.
 double brutalGrownHeight(BuildContext context, double height) =>
     RawControlBox.grownHeight(
       context,
@@ -1150,8 +1118,8 @@ double brutalGrownHeight(BuildContext context, double height) =>
       BrutalTheme.of(context).textTheme.body,
     );
 
-/// The cursor a part's style layers ask for, state by state: null when no
-/// layer sets one, so the part keeps its own (a hand over what presses).
+/// The mouse cursor from the styles of a component for each state; null when
+/// none has one.
 MouseCursor? brutalCursor(List<RawStyle?> layers) {
   if (layers.every((s) => s?.mouseCursor == null)) return null;
   return WidgetStateMouseCursor.resolveWith(
@@ -1163,18 +1131,15 @@ MouseCursor? brutalCursor(List<RawStyle?> layers) {
   );
 }
 
-/// A part's box from its style: at least [minimum] (the part's own minimum,
-/// or the style's `minimumSize`), at most the style's `maximumSize`, and
-/// its `fixedSize` on each axis that size gives, held within the style's
-/// own `minimumSize` and `maximumSize`, as `ButtonStyle` sizes a button.
+/// The constraints of a component with the styles in [layered]: at least
+/// [minimum] or their `minimumSize`, at most their `maximumSize`, and with
+/// their `fixedSize`.
 BoxConstraints brutalBox(RawStyleOf layered, Size minimum) => layered.boxOf(
   BoxConstraints(minWidth: minimum.width, minHeight: minimum.height),
 );
 
-/// The frame round a group (a list group, a table, a segmented row): a rule
-/// of [width] in [color] round [fill], square as the look's own, or in
-/// [shape] (a part's style's outline), else the theme's
-/// [BrutalThemeData.shape], when it has one.
+/// The border around a group, such as a table: [width] wide in [color], filled
+/// with [fill], in the [shape] given, else that of the [theme], else square.
 Decoration brutalFrame(
   BrutalThemeData theme,
   Color color,
@@ -1199,10 +1164,8 @@ Decoration brutalFrame(
   );
 }
 
-/// Clips [child] to a group's frame: a square, or [shape] (a part's style's
-/// outline), else the theme's [BrutalThemeData.shape], when it has one, laid
-/// out in the ambient reading direction (a shape's start corners stand at
-/// the right, right to left).
+/// Cuts [child] to the shape of a group: [shape], else that of the [theme],
+/// else square.
 Widget brutalClip(
   BrutalThemeData theme, {
   OutlinedBorder? shape,
@@ -1221,10 +1184,8 @@ Widget brutalClip(
   );
 }
 
-/// The outline of a fill nested [inset] inside a frame of [outer]'s outline
-/// (family rule 8): its corners concentric with the frame's, each the
-/// frame's radius less the inset and never below 0
-/// ([RawCornerBorder.inset]), with no side of its own; null for no outline.
+/// The shape of something that is [inset] inside a frame with the shape
+/// [outer]: its corners are smaller by as much. Null when [outer] is null.
 OutlinedBorder? brutalNestedOutline(
   OutlinedBorder? outer,
   EdgeInsetsGeometry inset,
@@ -1234,11 +1195,10 @@ OutlinedBorder? brutalNestedOutline(
         side: BorderSide.none,
       );
 
-/// The outline and inset of a frame whose cells stand [inset] inside it (a
-/// palette's rows inside its space): a cell's fill takes the frame's corners
-/// less the inset ([BrutalStyleFace.formCell]).
+/// Tells the cells inside a frame how far inside it they are, so that their
+/// corners fit those of the frame ([BrutalStyleFace.formCell]).
 class BrutalNest extends InheritedWidget {
-  /// Cells in [child] stand [inset] inside a frame of [outer]'s outline.
+  /// A frame of the shape [outer] with cells [inset] inside it.
   const BrutalNest({
     super.key,
     required this.outer,
@@ -1246,13 +1206,13 @@ class BrutalNest extends InheritedWidget {
     required super.child,
   });
 
-  /// The frame's outline; null for a square frame.
+  /// The shape of the frame; null when it is square.
   final OutlinedBorder? outer;
 
-  /// How far inside the frame's outer edge the cells stand.
+  /// The distance from the edge of the frame to the cells.
   final EdgeInsetsGeometry inset;
 
-  /// The nearest nest round [context], if any.
+  /// The nearest one above [context], or null.
   static BrutalNest? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<BrutalNest>();
 

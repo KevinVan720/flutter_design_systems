@@ -11,23 +11,15 @@ import '../../parts/pointer_wash.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A value along a ruled track: the dark rule up to the knob, the dot leader
-/// beyond it, the knob a ring of the text colour holding the raised paper, flat on
-/// the rule (no shadow: only a slip of paper rises). Over it the [label] in
-/// the small capitals and the value in the mono, its [unit] after it. Tap the track or drag the knob; the arrow keys step it (one
-/// division, or a tenth of the range), Home and End jump to the ends, and a
-/// screen reader steps it by its increase and decrease. [divisions] snaps the
-/// value and ticks the track like a ruler. [format] prints a value's figure
-/// (`20`, `70%`), for the line and for a screen reader alike; without it a
-/// range of 0 to 1 prints as a percent and any other as the value, rounded
-/// to a whole number (a tenth on a span under 10). A null [onChanged] dims it.
-/// The touch strip stands on the minimum tap target.
+/// A slider for one value.
+///
+/// For a range, use a [LedgerRangeSlider].
 ///
 /// ```dart
 /// LedgerSlider(label: Text('Monthly budget'), value: budget, min: 100, max: 2000, divisions: 19, format: (v) => '\$${v.round()}', onChanged: (v) => setState(() => budget = v))
 /// ```
 class LedgerSlider extends StatefulWidget {
-  /// A slider at [value] between [min] and [max].
+  /// A slider from [min] to [max].
   const LedgerSlider({
     required this.label,
     required this.value,
@@ -47,36 +39,35 @@ class LedgerSlider extends StatefulWidget {
   }) : assert(max > min, 'a slider has a range'),
        assert(divisions == null || divisions > 0, 'divisions are at least one');
 
-  /// What it sets: printed over the track unless [showLabel] is false, and
-  /// always spoken.
+  /// Its label, and its name for a screen reader.
   final Widget label;
 
-  /// Whether [label] is printed (a slider beside its own text says it
-  /// only to a screen reader).
+  /// Whether [label] is shown. A screen reader reads it either way.
   final bool showLabel;
 
-  /// The value chosen.
+  /// The value.
   final double value;
 
-  /// Called as the value moves; null dims the slider.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// Called with the value when a drag or a key press settles.
+  /// Called with the value when a drag or a key press is over.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The lowest value.
+  /// The least value.
   final double min;
 
-  /// The highest value.
+  /// The greatest value.
   final double max;
 
-  /// How many steps the range is cut into; null is continuous.
+  /// How many steps there are; null for any value.
   final int? divisions;
 
-  /// How a value's figure prints, in the line and to a screen reader.
+  /// Writes the value. Null writes a percentage from 0 to 1, and otherwise the
+  /// number, rounded.
   final String Function(double value)? format;
 
-  /// The word after the figure ("pages"), spoken with every value.
+  /// The unit after the value, such as "pages".
   final String? unit;
 
   /// {@macro ledger.focusNode}
@@ -85,10 +76,11 @@ class LedgerSlider extends StatefulWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.slider`.
+  /// Its style, over [LedgerComponentThemes.slider].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -132,11 +124,8 @@ class LedgerSlider extends StatefulWidget {
     );
   }
 
-  /// The cursor over the track and the knob; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// knob, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor; null is a pointing hand on the line, and a grabbing one
+  /// on the thumb.
   final MouseCursor? mouseCursor;
 
   @override
@@ -148,7 +137,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
   FocusNode get _focus =>
       widget.focusNode ?? (_ownFocus ??= FocusNode(debugLabel: 'LedgerSlider'));
 
-  /// The value while a finger holds the knob.
+  /// The value during a drag.
   double? _held;
   bool _keyboard = false;
 
@@ -213,7 +202,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
     widget.onChangeEnd?.call(v);
   }
 
-  /// A key press or a screen reader's step: it moves and settles at once.
+  /// Moves the value by a key press or by a screen reader.
   void _nudge(double steps, {bool tenths = false}) {
     if (!_live) return;
     final each = tenths || widget.divisions == null
@@ -237,7 +226,7 @@ class _LedgerSliderState extends State<LedgerSlider> {
     return widget.min + f * _range;
   }
 
-  /// A value's figure, as a screen reader hears it and the line prints it.
+  /// A value as it is shown and read.
   String _figure(double v) {
     final format = widget.format;
     if (format != null) return format(v);
@@ -448,16 +437,14 @@ class _LedgerSliderState extends State<LedgerSlider> {
     );
   }
 
-  /// What one step of the screen reader's increase moves.
+  /// How far a screen reader moves the value.
   double _stepOf() =>
       widget.divisions == null ? _range / 10 : _range / widget.divisions!;
 
   static const double _off = .45;
 }
 
-/// The track, its dot leader, the ticks of a stepped one and the knob, in
-/// one pass: the dark rule 2 thick, the
-/// leader's dots 5 apart as the leader tiles them, the knob 22 across.
+/// Paints the slider.
 class _Track extends CustomPainter {
   _Track({
     required this.fraction,
@@ -470,7 +457,7 @@ class _Track extends CustomPainter {
     required this.focus,
   });
 
-  /// How far along the range the knob stands.
+  /// Where the thumb is, from 0 to 1.
   final double fraction;
   final bool rtl;
   final int? divisions;
@@ -479,10 +466,10 @@ class _Track extends CustomPainter {
   final Color tick;
   final Color paper;
 
-  /// The double rule under the knob while the keyboard holds focus.
+  /// The colour of the lines below the thumb while it has the focus.
   final Color? focus;
 
-  /// The knob's radius.
+  /// The radius of the thumb.
   static const double knob = 11;
 
   @override

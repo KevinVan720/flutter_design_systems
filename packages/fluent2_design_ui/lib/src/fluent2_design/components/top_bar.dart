@@ -22,18 +22,15 @@ import '../styled.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
 
-/// The way back off a pushed page, or the close of a sheet or a cover, as
-/// the route's bar draws it: on a phone the subtle icon button with the
-/// back arrow (the dismiss glyph to close), saying "Back to [label]"; at
-/// desktop width the crumb over the title: the chevron and [label] in
-/// body1, a link in the second text colour. [label] names where back goes;
-/// unset, the bar's `backLabel` names it.
+/// The back button of a page, or with [close] its close button. On the desktop
+/// it is a small link with [label] above the title. [Fluent2AppBar] adds one by
+/// itself.
 ///
 /// ```dart
 /// Fluent2Back(label: Text('Files'), onPressed: () => Navigator.of(context).maybePop())
 /// ```
 class Fluent2Back extends StatelessWidget {
-  /// The way back, calling [onPressed].
+  /// A back button that calls [onPressed].
   const Fluent2Back({
     required this.onPressed,
     this.label,
@@ -44,13 +41,14 @@ class Fluent2Back extends StatelessWidget {
     super.key,
   });
 
-  /// Called when it is pressed: pop the route, or close the sheet.
+  /// Called when pressed; it should close the page. Null disables it.
   final VoidCallback? onPressed;
 
-  /// Where back goes.
+  /// The name of the page it goes back to, shown on the desktop; when null, the
+  /// bar's [Fluent2AppBar.backLabel].
   final Widget? label;
 
-  /// Draws the close rather than the way back.
+  /// Whether it is a close button.
   final bool close;
 
   /// {@macro fluent2.focusNode}
@@ -59,14 +57,8 @@ class Fluent2Back extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.appBar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.appBar], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -164,7 +156,7 @@ class Fluent2Back extends StatelessWidget {
   }
 }
 
-/// Publishes the bar's `backLabel` to a [Fluent2Back] inside it.
+/// Hands the bar's `backLabel` to the [Fluent2Back] inside it.
 class _BackLabel extends InheritedWidget {
   const _BackLabel({required this.label, required super.child});
 
@@ -177,26 +169,16 @@ class _BackLabel extends InheritedWidget {
   bool updateShouldNotify(_BackLabel oldWidget) => label != oldWidget.label;
 }
 
-/// The head of a page, in the register its route earns
-/// (`RawRoutePresentation.of`):
+/// The bar at the top of a page, usually given to [Fluent2Scaffold.topBar].
+/// What it shows depends on the page:
 ///
-/// - a tab's root: on a phone, the account's avatar at the start (it opens
-///   the profile), the page's [title] in subtitle1 with its [caption] over
-///   it in caption1, the page's [actions] and the bell at the end, 56
-///   tall; on the desktop the caption over the title set in title2, the
-///   actions and the account's bell and avatar at the end;
-/// - a pushed page: on a phone the back arrow, then the [title] in
-///   subtitle1 and the actions; on the desktop the crumb naming where back
-///   goes ([backLabel]) over the title in title2;
-/// - a sheet's card: its head, the [title] in subtitle1 and the close at
-///   its end.
+/// - on the first page of a destination: [caption], [title], [actions], and the
+///   avatar and notifications from [Fluent2AccountScope];
+/// - on a pushed page: a back button, [title] and [actions];
+/// - on a sheet: [title], [actions] and a close button.
 ///
-/// On a phone the bar is pinned over the page on the acrylic with a hairline
-/// under it, and the page scrolls under it; on the desktop it stands in
-/// the page and scrolls away with it. Leave [leading] unset: the route's
-/// own exit appears ([autoLeading]); a page never authors its own back or
-/// close. The bell and avatar come from the app's [Fluent2AccountScope].
-/// Commands are [Fluent2IconButton]s (subtle), at most three.
+/// On a phone, icon buttons move into a More menu when the title needs the
+/// room.
 ///
 /// ```dart
 /// Fluent2AppBar(title: Text('Files'), caption: Text('Northwind'), actions: [Fluent2IconButton(Fluent2Icon(Fluent2Icons.search), semanticLabel: 'Search', onPressed: search)])
@@ -206,7 +188,7 @@ class _BackLabel extends InheritedWidget {
 /// Fluent2AppBar(title: Text('Q3 plan.docx'), backLabel: 'Files')
 /// ```
 class Fluent2AppBar extends StatelessWidget {
-  /// A page's top bar titled [title].
+  /// A top bar with [title].
   const Fluent2AppBar({
     this.style,
     super.key,
@@ -219,37 +201,35 @@ class Fluent2AppBar extends StatelessWidget {
     this.avatarKey,
   });
 
-  /// The page's name (a tab's), or what the page is (a pushed page's).
+  /// The title.
   final Widget? title;
 
-  /// The quiet line over a root's title (the workspace, the month).
+  /// A small line above the title, only on the first page of a destination.
   final Widget? caption;
 
-  /// Replaces the route's own exit; leave null.
+  /// Replaces the back or close button, which appears by itself. Not used on
+  /// the first page of a destination.
   final Widget? leading;
 
-  /// Where back goes, as the crumb and the back button name it.
+  /// The name of the page that back goes to, for the back button.
   final String? backLabel;
 
-  /// The page's own commands, at the bar's end before the account's (at
-  /// most three).
+  /// Buttons at the end, at most three, usually [Fluent2IconButton]s.
   final List<Widget> actions;
 
-  /// The walkthrough keys set on the account's bell and avatar.
+  /// The key of the notifications button, for tests and tours.
   final Key? bellKey;
 
-  /// The account avatar's key, for tests and tours.
+  /// The key of the account's avatar, for tests and tours.
   final Key? avatarKey;
 
-  /// The explicit "no bar" for a page whose route would otherwise derive
-  /// one (`Fluent2Scaffold(topBar: Fluent2AppBar.none)`).
+  /// No bar at all: `Fluent2Scaffold(topBar: Fluent2AppBar.none)`.
   static const Widget none = SizedBox.shrink(
     key: ValueKey<String>('fluent2:top-bar:none'),
   );
 
-  /// The route's exit when it can pop: the way back on a pushed page, the
-  /// close on a sheet or a cover (the way back on a sheet that closes back,
-  /// [Fluent2SheetPage.back]); nothing on a root.
+  /// The back or close button for the current route; null on the first page of
+  /// a destination.
   static Widget? autoLeading(BuildContext context, {Key? key, String? label}) {
     final register = RawRoutePresentation.of(context);
     if (register == RawRoutePresentation.root) return null;
@@ -264,14 +244,8 @@ class Fluent2AppBar extends StatelessWidget {
     );
   }
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.appBar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.appBar], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -483,10 +457,8 @@ class Fluent2AppBar extends StatelessWidget {
   }
 }
 
-/// [bar]'s actions on a phone: as given while the page's name
-/// stands whole on one line at the reader's size beside them; else two
-/// or more glyph commands fold into one More menu first, so the name
-/// keeps its line before it runs on or shrinks.
+/// The bar's actions on a phone: as given while the title fits beside them, or
+/// else the icon buttons in one More menu.
 List<Widget> _folded(
   Fluent2AppBar bar,
   BuildContext context,
@@ -517,8 +489,7 @@ List<Widget> _folded(
   ];
 }
 
-/// The commands a phone's top bar folded: one More button opening them as
-/// a menu, each with its glyph and words.
+/// The More button with the icon buttons that didn't fit.
 class _MoreCommands extends StatelessWidget {
   const _MoreCommands(this.glyphs);
 
@@ -546,10 +517,7 @@ class _MoreCommands extends StatelessWidget {
   );
 }
 
-/// The space [part] keeps round what it shows at a bar's end: a glyph-only
-/// button's round its glyph (half its typeface less its glyph), a pressable
-/// avatar's round its surface where a finger reaches it (its target, the base);
-/// none round words or any other part.
+/// The empty space inside [part] at a bar's end, between its edge and its icon.
 double _roomOf(BuildContext context, Widget? part) {
   final shown = part is KeyedSubtree ? part.child : part;
   final touch = Fluent2Layout.padded(context);

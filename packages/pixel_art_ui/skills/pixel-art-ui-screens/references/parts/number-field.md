@@ -19,17 +19,17 @@ A number field takes a number, typed or changed in steps.
 - `double? min`: The least it may be.
 - `double? max`: The most it may be.
 - `double step = 1`: What the minus and plus keys move it by.
-- `double? pageStep`: What Page Up and Page Down move by; null, ten steps.
-- `int? fractionDigits`: The decimals a typed number keeps; null, as many as `step` has.
-- `TextEditingController? controller`: The words the well edits; null, its own.
-- `FocusNode? focusNode`: The well's focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
-- `String? labelText`: The words over the well.
-- `String? hintText`: The words in an empty well.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
+- `double? pageStep`: How much Page Up and Page Down change it; ten times `step` when null.
+- `int? fractionDigits`: How many decimals a typed number keeps; as many as `step` has when null.
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? labelText`: The label.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `String? semanticLabel`: Its name, for a screen reader, when there is no labelText.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says a value ("3 copies"); null, the figure.
+- `String Function(double)? semanticFormatterCallback`: Writes the number for a screen reader, such as "3 copies"; null reads only the number.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

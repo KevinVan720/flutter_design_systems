@@ -1,17 +1,16 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Says whether the line of focus stands round something typed in: where the
-/// reader came by a key, as with Tab. A press shows the caret alone, also as
-/// they type on. Not exported.
+/// Says whether the focus ring is shown around a field that is typed in: only
+/// when the focus came with a key, such as Tab.
 class WeFocusLine extends StatefulWidget {
-  /// Builds with [builder], for something that has the focus when [focused].
+  /// Calls [builder] for a field that has the focus when [focused].
   const WeFocusLine({super.key, required this.focused, required this.builder});
 
   /// Whether it has the focus.
   final bool focused;
 
-  /// Builds it, with or without the line.
+  /// Builds the field, with or without the ring.
   final Widget Function(BuildContext context, bool line) builder;
 
   @override

@@ -18,7 +18,7 @@ An app bar names the current page and holds its main actions.
 - `Widget? leading`: A key before the title; null shows Back when the route can pop.
 - `List<Widget> actions = const []`: Keys at the end of the bar.
 - `bool automaticallyImplyLeading = true`: Whether a Back key shows when the route can pop.
-- `double titleSpacing = 20`: The space before the title when nothing stands at the start: a page's own margin, so its name lines up with the page under it.
+- `double titleSpacing = 20`: The space before the title when nothing is before it.
 
 Used with it: [`PolariscopeButton`](button.md).
 

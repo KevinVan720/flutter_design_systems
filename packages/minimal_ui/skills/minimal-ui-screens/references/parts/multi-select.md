@@ -17,14 +17,14 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: Labels already on the draft.
 - `ValueChanged<List<T>>? onChanged`: Receives the updated collection after an addition or removal.
 - `Iterable<T> options = const []`: Labels available to attach.
-- `String Function(T) displayStringForOption = _text`: A value's words.
-- `T? Function(String)? onCreate`: Makes a value of free text, or null to refuse it; null takes only suggestions.
+- `String Function(T) displayStringForOption = _text`: The text of a value.
+- `T? Function(String)? onCreate`: Makes a value from text that isn't an option; return null to refuse it.
 - `int? maxTags`: The most tags it takes; null for no limit.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: What the empty field shows.
-- `String? helperText`: A quiet line under the box; the `errorText` replaces it.
-- `String? errorText`: The message under the box.
-- `MinimalStyle? listStyle`: The list's panel style, over `components.menu`.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `MinimalStyle? listStyle`: The style of its list, over `MinimalComponentThemes.menu`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

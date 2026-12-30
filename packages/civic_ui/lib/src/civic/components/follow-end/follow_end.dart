@@ -9,19 +9,17 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../icon-button/icon_button.dart';
 
-/// A list that stays at its newest row while rows come in: a chat, a log, a
-/// live feed. Once its reader scrolls away or selects text it stays where it
-/// is, and a button at its foot leads back, with a count of what is new.
+/// A list that stays at its end while rows are added, such as a chat or a log.
+/// When the user scrolls away, it stays there and shows a button back to the
+/// end.
 ///
-/// It wraps a scroll view on [controller] whose newest row is its last. A
-/// screen reader hears the button's name and the count. Under Reduce Motion
-/// the list is at its new end at once.
+/// The newest row must be the last.
 ///
 /// ```dart
 /// CivicFollowEnd(controller: scroll, child: ListView(controller: scroll, children: messages))
 /// ```
 class CivicFollowEnd extends StatelessWidget {
-  /// Keeps [child], scrolled by [controller], at its end.
+  /// Keeps [child] at its end.
   const CivicFollowEnd({
     super.key,
     required this.controller,
@@ -35,42 +33,37 @@ class CivicFollowEnd extends StatelessWidget {
     this.style,
   });
 
-  /// The scroll view's own controller.
+  /// The controller of the scroll view in [child].
   final ScrollController controller;
 
-  /// Any vertical scroll view on [controller], its newest row last.
+  /// A vertical scroll view with [controller].
   final Widget child;
 
-  /// The key of the row that following doesn't push out of the view, the last
-  /// question of a chat: a long answer is then read from its start. The next
-  /// question's key follows anew. Null: the list always follows its end, as a
-  /// log or a feed does.
+  /// The key of a row that must stay visible while rows are added, such as the
+  /// last question in a chat. When null, the list always goes to its end.
   final GlobalKey? keepInView;
 
-  /// Where the button stands over the list; its distance to the edges stays the
-  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
-  /// rows with buttons of their own.
+  /// Where the button is over the list.
   final AlignmentGeometry alignment;
 
-  /// How many rows came since the reader let go of the end
-  /// ([onFollowingChanged]); 0 shows no count.
+  /// How many rows are new since the user scrolled away, shown on the button; 0
+  /// shows none. Count them from [onFollowingChanged].
   final int newCount;
 
-  /// Told when the list lets go of its end, and when it follows again.
+  /// Called with whether the list stays at its end, when that changes.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// What a screen reader calls the button; null:
-  /// `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
+  /// The name of the button for a screen reader; "Go to the newest" in the
+  /// app's language when null.
   final String? semanticLabel;
 
-  /// The words on the button for a count of new rows; null:
-  /// `RawWidgetsLocalizations.newCountLabel`.
+  /// The label of the button with new rows, such as "3 new"; in the app's
+  /// language when null.
   final String Function(int count)? newLabel;
 
-  /// This part's style, over [CivicThemeData.followEndStyle].
+  /// Its style, over [CivicThemeData.followEndStyle].
   ///
-  /// Reads only `motion` and `padding`: the button's distance to the edges, for
-  /// a page whose column stands further in than this part's own.
+  /// Uses only `motion` and `padding`, the space around the button.
   final CivicStyle? style;
 
   @override

@@ -316,9 +316,8 @@ class LacquerDialog extends StatelessWidget {
   /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground` and `iconSize`. Also uses `edge`, `depth` and
+  /// `shadows`.
   final LacquerStyle? style;
 
   /// The widest a dialog stands.
@@ -574,9 +573,8 @@ class LacquerSheet extends StatelessWidget {
   /// Also `depth` its shadow (1 the design, 0 none); and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground` and `iconSize`. Also uses `edge`, `depth` and
+  /// `shadows`.
   final LacquerStyle? style;
 
   /// The widest a sheet stands.
@@ -894,7 +892,7 @@ class _SidePanel extends StatelessWidget {
     return Semantics(
       explicitChildNodes: true,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: layered.backgroundColor ?? c.raised,
           border: details.side == AxisDirection.left
               ? Border(right: inner)
@@ -1190,9 +1188,7 @@ class LacquerToaster extends StatelessWidget {
   /// Also `padding` the space inside it; `depth` its shadow (1 the design, 0
   /// none); and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`. Also uses `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override

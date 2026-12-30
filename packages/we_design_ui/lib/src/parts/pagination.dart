@@ -12,10 +12,10 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The pages of a long list, with an arrow at each end: the open one is on grey.
+/// Buttons for the pages of a long list.
 ///
-/// Where the row has no room it leaves out pages, the ones far from the open
-/// one first.
+/// When there is no space for all, it leaves out some between the first, the
+/// current and the last one.
 ///
 /// ```dart
 /// WePagination(
@@ -27,7 +27,7 @@ import 'common.dart';
 ///
 /// {@category Navigation}
 class WePagination extends StatelessWidget {
-  /// [pageCount] pages with [page] open.
+  /// Buttons for [pageCount] pages.
   const WePagination({
     super.key,
     required this.page,
@@ -37,20 +37,21 @@ class WePagination extends StatelessWidget {
     this.style,
   });
 
-  /// The open page; the first is 0.
+  /// The current page; the first is 0.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// Called with the page to open; null turns the row off.
+  /// Called with the page to open; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.paginationStyle]: the ground of the
-  /// open page and the figures.
+  /// Its style, over [WeThemeData.paginationStyle].
+  ///
+  /// Doesn't use `iconSize`, `padding` and `minimumSize`.
   final WeStyle? style;
 
   static const double _gap = 4;
@@ -208,7 +209,7 @@ List<RawPageItem> _openOnly(int page, int count) => [
   if (count > 0) RawPageItem.page(page),
 ];
 
-/// Which of a few pages is open, as a row of dots: the open one is dark.
+/// Dots that show which of a few pages is open.
 ///
 /// ```dart
 /// WePageDots(
@@ -220,7 +221,7 @@ List<RawPageItem> _openOnly(int page, int count) => [
 ///
 /// {@category Navigation}
 class WePageDots extends StatelessWidget {
-  /// [pageCount] dots with that of [page] dark.
+  /// A dot for each of [pageCount] pages.
   const WePageDots({
     super.key,
     required this.pageCount,
@@ -230,20 +231,24 @@ class WePageDots extends StatelessWidget {
     this.style,
   });
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// The open page; the first is 0.
+  /// The current page; the first is 0.
   final int page;
 
-  /// Called with the page of a dot that is pressed; null: they only show.
+  /// Called with the page of the pressed dot; when null, the dots only show the
+  /// page.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader says for a dot, given its page and how many there
-  /// are.
+  /// The name of a dot for a screen reader; such as "Page 2 of 5" in the app's
+  /// language when null.
   final String Function(int index, int count)? pageLabel;
 
-  /// Its look over [WeThemeData.pageDotsStyle]: the dots.
+  /// Its style, over [WeThemeData.pageDotsStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `borderRadius` and
+  /// `mouseCursor`.
   final WeStyle? style;
 
   static const double _size = 8;

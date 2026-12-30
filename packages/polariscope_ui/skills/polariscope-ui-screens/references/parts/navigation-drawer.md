@@ -18,7 +18,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required ValueChanged<int>? onDestinationSelected`: Receives the chosen place's index.
 - `bool extended = false`: True: the rail as a sidebar, with labels beside the glyphs.
 - `Widget? header`: Above the places: the app's name.
-- `Widget? action`: Between the header and the places: the page's main action.
+- `Widget? action`: Something between `header` and the destinations, such as a button for the app's main action.
 - `Widget? footer`: At the foot of the sidebar.
 
 Used with it: [`PolariscopeDestination`](page.md), [`PolariscopeIcon`](plastic.md).

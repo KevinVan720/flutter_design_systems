@@ -22,8 +22,8 @@ An area chart is a line chart with the space below the line filled.
 - `double height = 220`: Its height.
 - `String? semanticSummary`: What it shows, in a sentence, for a screen reader.
 - `ValueChanged<CarbonChartPointRef?>? onActivePointChanged`: Called as a point is picked (null when none is).
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 
 Used with it: [`CarbonButton`](button.md).
 

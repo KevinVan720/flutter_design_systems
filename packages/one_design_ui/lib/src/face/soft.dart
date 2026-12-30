@@ -17,13 +17,15 @@ void _draw(Canvas canvas, ui.Vertices points) =>
 
 /// Fills [box] with [rows] from its top to its foot: at which share of its height
 /// each colour lies.
-void onePaintRows(Canvas canvas, Rect box, List<(double, Color)> rows) {
-  final points = _grid(box, 2, [for (final (at, _) in rows) at], (_, row) {
-    return rows[row].$2;
-  });
-  _draw(canvas, points);
-  points.dispose();
-}
+void onePaintRows(Canvas canvas, Rect box, List<(double, Color)> rows) =>
+    _drawKept(canvas, box, Object.hashAll(rows), (size) {
+      return _grid(Offset.zero & size, 2, [for (final (at, _) in rows) at], (
+        _,
+        row,
+      ) {
+        return rows[row].$2;
+      });
+    });
 
 /// Fills [box] with [colorAt], which is asked at the corners of a fine net.
 void onePaintNet(
@@ -103,16 +105,31 @@ typedef OneShade = ({double dark, double down, double soft});
 void onePaintShades(Canvas canvas, OneOutline outline, List<OneShade> shades) {
   final box = outline.rect;
   if (box.isEmpty) return;
-  final key = Object.hash(
-    box.width,
-    box.height,
-    outline.radius,
-    outline.smooth,
-    outline.corners,
-    Object.hashAll(shades),
+  _drawKept(
+    canvas,
+    box,
+    Object.hash(
+      outline.radius,
+      outline.smooth,
+      outline.corners,
+      Object.hashAll(shades),
+    ),
+    (_) => _round(outline, shades),
   );
-  var points = _known.remove(key);
-  points ??= _round(outline, shades);
+}
+
+// Draws at [box] the points [make] gives for its size. They are kept for the next
+// picture: what only moves has the same ones.
+void _drawKept(
+  Canvas canvas,
+  Rect box,
+  int kind,
+  ui.Vertices Function(Size size) make,
+) {
+  // A box that lies elsewhere can differ in the last digits of its size.
+  int same(double side) => (side * 1024).round();
+  final key = Object.hash(same(box.width), same(box.height), kind);
+  final points = _known.remove(key) ?? make(box.size);
   if (_known.length > 120) _known.remove(_known.keys.first)?.dispose();
   _known[key] = points;
   canvas

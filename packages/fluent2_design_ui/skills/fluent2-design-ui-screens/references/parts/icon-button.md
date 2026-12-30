@@ -17,12 +17,12 @@ An icon button is a button with a symbol in place of words.
 - `required String semanticLabel`: Accessible name for the icon-only action.
 - `required VoidCallback? onPressed`: Adds one day to the current loan period.
 - `Fluent2ButtonAppearance appearance = Fluent2ButtonAppearance.subtle`
-- `Fluent2ButtonSize size = Fluent2ButtonSize.medium`: Fluent's `size`: how large it is drawn.
-- `Fluent2ButtonShape? shape`: Fluent's corners; null leaves them to `style`, the theme and its shape scale, then `Fluent2ButtonShape.rounded`.
-- `bool? selected`: Set for a toggled command: on or off.
-- `Widget? filled`: The glyph worn while `selected`; null wears `icon`'s filled twin.
-- `Color? color`: The glyph's colour, overriding the typeface's (a bar on a photograph).
-- `Widget? badge`: What rides the button's top end corner (a counter badge).
+- `Fluent2ButtonSize size = Fluent2ButtonSize.medium`: The size.
+- `Fluent2ButtonShape? shape`: The corners; when null, those of `style` or the theme, or else `Fluent2ButtonShape.rounded`.
+- `bool? selected`: Whether a toggle button is on; null when it isn't one.
+- `Widget? filled`: The icon while `selected`; when null, `icon` is drawn filled.
+- `Color? color`: The icon's colour, over the style's and the theme's.
+- `Widget? badge`: Shown at the top end corner, such as a counter badge.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

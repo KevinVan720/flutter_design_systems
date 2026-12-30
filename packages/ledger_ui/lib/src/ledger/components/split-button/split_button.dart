@@ -1,5 +1,4 @@
-/// A split button in Ledger's hand: a main action and the menu of the others
-/// beside it, over ui_core's [RawSplitButton].
+/// A button with a menu beside it.
 library;
 
 import 'dart:math' as math;
@@ -24,31 +23,17 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// One of a [LedgerSplitButton]'s other actions: its [RawSplitAction.label]
-/// and what it runs (null disables it).
+/// An action in the menu of a [LedgerSplitButton]: Ledger's name for ui_core's
+/// [RawSplitAction].
 typedef LedgerSplitAction = RawSplitAction;
 
-/// A main action with the menu of its siblings beside it (Export, and as CSV
-/// or as PDF): the two halves in one ring, parted by a rule, the
-/// chevron's half opening a slip of paper under it with each action on its
-/// own line. [filled] sets it as the page's one green action. A press stamps
-/// a half (its fill takes the impression), the keyboard's focus rules the
-/// double rule under the half it holds, Down opens the menu and the arrows
-/// walk it; the chevron turns while it is open. The menu marks one action at
-/// a time, as the select's list does, under its text: the pointer's
-/// underline or the keyboard's double rule, whichever moved last (the
-/// pointer moving the keys' place with it). Opened by a click it marks
-/// none until the pointer or the keys move; opened by the keys, its first.
-/// Beside the desktop's side bar it keeps to the space between the bar and
-/// its end, its text wrapping. Each half stands at least the minimum tap target,
-/// so the whole of it answers a tap. [onPressed] null disables the main
-/// half; an action with no `onPressed` stands in pencil.
+/// A button for one action, with a menu of similar ones beside it.
 ///
 /// ```dart
 /// LedgerSplitButton(Text('Export'), onPressed: () {}, actions: [LedgerSplitAction(label: 'As CSV', onPressed: () {}), LedgerSplitAction(label: 'As PDF', onPressed: () {})])
 /// ```
 class LedgerSplitButton extends StatelessWidget {
-  /// The action [label]led, with [actions] in its menu.
+  /// A button called [label], with [actions] in its menu.
   const LedgerSplitButton(
     this.label, {
     required this.onPressed,
@@ -59,28 +44,26 @@ class LedgerSplitButton extends StatelessWidget {
     super.key,
   });
 
-  /// The main action's text.
+  /// Its label.
   final Widget label;
 
-  /// The main action; null disables it.
+  /// Called when the button is pressed; null disables it, but not its menu.
   final VoidCallback? onPressed;
 
-  /// The menu's actions, in order.
+  /// The actions in the menu.
   final List<LedgerSplitAction> actions;
 
-  /// Whether it is the page's green action.
+  /// Whether it is green, as [LedgerButton.filled] is.
   final bool filled;
 
-  /// What a screen reader calls the chevron; null: the shared text's "More
-  /// options".
+  /// The name of the menu button for a screen reader; null says "More options"
+  /// in the app's language.
   final String? menuLabel;
 
-  /// Its look, over `components.button`.
+  /// Its style, over [LedgerComponentThemes.button]. If [filled] is true, it is
+  /// over [LedgerComponentThemes.filledButton] instead.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -143,7 +126,7 @@ class LedgerSplitButton extends StatelessWidget {
       menuLabel: menuLabel,
       minimumSize: Size(floor.width, height),
       layoutBuilder: (context, main, toggle) => DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           borderRadius: outer,
           border: Border.fromBorderSide(ring),
           boxShadow: so.lift(
@@ -300,7 +283,7 @@ class LedgerSplitButton extends StatelessWidget {
             ),
             child: ledgerOnPaper(
               menu.paper(
-                BoxDecoration(
+                RawBoxDecoration(
                   color: t.surface,
                   borderRadius: corners,
                   border: Border.all(color: t.border),
@@ -354,10 +337,7 @@ class LedgerSplitButton extends StatelessWidget {
   static const double _menuPad = LedgerSpacing.s4;
   static const double _menuWidth = 200;
 
-  /// The space from the button's end back to where ui_core keeps the slip
-  /// (its margin past the side bar and the window's padding), beside a side
-  /// bar and under or over the button; null elsewhere, or with less space
-  /// than a menu's text needs (the slip then keeps its width and moves).
+  /// The width there is for the menu beside a side bar.
   static double? _endRoom(BuildContext context, RawPopoverInfo info) {
     if (!LedgerSideInset.besideOf(context) || !info.side.isVertical) {
       return null;

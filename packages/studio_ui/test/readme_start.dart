@@ -5,9 +5,9 @@ import 'package:studio_ui/studio_ui.dart';
 void main() => runApp(
   const StudioApp(
     home: StudioScreen(
-      topBar: StudioAppBar(title: Text('Episodes')),
+      topBar: StudioAppBar(title: Text('Books')),
       body: StudioListGroup(
-        children: [StudioListTile(title: Text('Room tone'))],
+        children: [StudioListTile(title: Text('Middlemarch'))],
       ),
     ),
   ),

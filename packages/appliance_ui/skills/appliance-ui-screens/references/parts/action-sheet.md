@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showApplianceActionSheet(…)` gives `Future<void>`: Raises an `ApplianceActionSheet` of `actions` from the screen's foot, or in the middle of a window `dialogFrom` wide; a choice closes it and then runs.
+`showApplianceActionSheet(…)` gives `Future<void>`: Shows an `ApplianceActionSheet` with `actions` from the bottom of the screen, or in the middle of a window at least `dialogFrom` wide.
 
 - `required BuildContext context`
 - `required List<ApplianceSheetAction> actions`: Lists the choices in reading order.
@@ -25,9 +25,9 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `ApplianceSheetAction(label, …)`
 
-- `Widget label`: Its text: a `Text` in a menu row's print (said to a screen reader), or any widget as given.
-- `required VoidCallback onPressed`: Runs it (`showApplianceActionSheet` closes the sheet first).
-- `bool isDestructiveAction = false`: Whether it destroys something: printed in the danger colour.
+- `Widget label`: The label: a `Text` or any widget.
+- `required VoidCallback onPressed`: Called when it is pressed; `showApplianceActionSheet` closes the sheet first.
+- `bool isDestructiveAction = false`: Whether the action destroys something; it is then in the danger colour.
 
 Used with it: [`ApplianceButton`](button.md).
 

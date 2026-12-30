@@ -7,14 +7,11 @@ import 'package:ui_core/ui_core.dart';
 import 'cut.dart';
 import 'theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([CyberdeckSoundBars.recording]). A signal of thin ticks round a
-/// middle line, lit as far as it is heard, with a needle where the player
-/// stands; while it records, the newest tick stands in the marking colour. It
-/// plays and records nothing itself: give it the [levels] and where the player
-/// stands, and put the play button and the time beside it. A press, a drag, the
-/// arrow keys (a second) and the page keys (five) move through it when [onSeek]
-/// is given; a screen reader hears the time and the length.
+/// Sound as bars: a voice message, or with [CyberdeckSoundBars.recording] one
+/// that is being recorded.
+///
+/// It plays and records nothing itself: give it the [levels] and the
+/// [position]. With [onSeek] it can be dragged, and the arrow keys move in it.
 ///
 /// ```dart
 /// CyberdeckSoundBars(
@@ -24,7 +21,7 @@ import 'theme.dart';
 /// )
 /// ```
 class CyberdeckSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The sound of [levels], played as far as [position].
   const CyberdeckSoundBars({
     super.key,
     required this.levels,
@@ -35,8 +32,8 @@ class CyberdeckSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A sound that is being recorded, which has the loudness [level] now. A new
+  /// bar appears ten times a second.
   const CyberdeckSoundBars.recording(
     double this.level, {
     super.key,
@@ -47,30 +44,29 @@ class CyberdeckSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is along its length, from 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// How far it has been played.
   final Duration position;
 
-  /// The whole length.
+  /// How long it is.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the place somebody chose; null: it can't be moved.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud it is now, while it is being recorded.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null says that it is a voice message or a
+  /// recording, in the app's language.
   final String? semanticLabel;
 
-  /// This part's style, over [CyberdeckThemeData.soundBarsStyle]: `foreground`
-  /// what is heard, `fill` what is still to come, `iconColor` the needle and
-  /// the newest tick of a recording.
-  ///
-  /// Reads only `fill`, `foreground` and `iconColor`.
+  /// Its style, over [CyberdeckThemeData.soundBarsStyle]: `foregroundColor` is
+  /// for what was played, `backgroundColor` for the rest, and `iconColor` for
+  /// the current place and the newest bar. Uses only `backgroundColor`,
+  /// `foregroundColor` and `iconColor`.
   final CyberdeckStyle? style;
 
   @override

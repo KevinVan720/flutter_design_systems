@@ -47,8 +47,7 @@ class _Faded extends StatelessWidget {
   );
 }
 
-/// A number set by drawing a ruler under a line, for a value that is felt more
-/// than typed: a weight, a height.
+/// A ruler that is dragged to choose a number, such as a weight or a height.
 ///
 /// ```dart
 /// NothingRulerPicker(
@@ -63,7 +62,7 @@ class _Faded extends StatelessWidget {
 ///
 /// {@category Inputs}
 class NothingRulerPicker extends StatelessWidget {
-  /// A ruler from [min] to [max] with [value] under the line.
+  /// A ruler from [min] to [max] with [value] in the middle.
   const NothingRulerPicker({
     super.key,
     required this.value,
@@ -81,45 +80,45 @@ class NothingRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number under the line.
+  /// The number.
   final double value;
 
-  /// Called with each number the line passes; null turns it off.
+  /// Called with the new number while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest number.
   final double min;
 
-  /// The greatest number.
+  /// The highest number.
   final double max;
 
-  /// The number from one mark to the next.
+  /// The distance between two marks.
   final double step;
 
-  /// Every how many marks one is long and has its number.
+  /// After how many marks there is a long one with its number.
   final int majorEvery;
 
-  /// The words of a number, such as "62.5 kg".
+  /// Writes a number, such as "62.5 kg".
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.pickerStyle]: the hand, the face, the
-  /// figures and the corner.
+  /// Its style, over [NothingThemeData.pickerStyle]: the hand
+  /// ([RawStyle.iconColor]), the background, the numbers and the corners.
   final NothingStyle? style;
 
   @override
@@ -257,7 +256,7 @@ class NothingRulerPicker extends StatelessWidget {
   }
 }
 
-/// A number set by turning the hand of a dial.
+/// A dial that is turned to choose a number.
 ///
 /// ```dart
 /// NothingDialPicker(
@@ -273,7 +272,7 @@ class NothingRulerPicker extends StatelessWidget {
 ///
 /// {@category Inputs}
 class NothingDialPicker extends StatelessWidget {
-  /// A knob from [min] to [max] turned to [value].
+  /// A dial from [min] to [max], turned to [value].
   const NothingDialPicker({
     super.key,
     required this.value,
@@ -292,48 +291,48 @@ class NothingDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number it is turned to.
+  /// The number.
   final double value;
 
-  /// Called with each number it is turned to; null turns it off.
+  /// Called with the new number while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest number.
   final double min;
 
-  /// The greatest number.
+  /// The highest number.
   final double max;
 
-  /// The number from one stop to the next.
+  /// The distance between two values.
   final double step;
 
-  /// How many numbers stand round it; a dial under 150 across has none.
+  /// How many numbers are around it. A dial smaller than 150 has none.
   final int tickCount;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// The words of a number, such as "21.5°".
+  /// Writes a number, such as "21.5°".
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.pickerStyle]: the hand
-  /// ([RawStyle.iconColor]), the face and the figures.
+  /// Its style, over [NothingThemeData.pickerStyle]: the hand
+  /// ([RawStyle.iconColor]), the background and the numbers.
   final NothingStyle? style;
 
   @override
@@ -490,12 +489,14 @@ class _DialPainter extends CustomPainter {
       old.knob != knob;
 }
 
-/// One wheel of a [NothingWheelPicker]: how many rows it has and their words.
+/// A wheel of a [NothingWheelPicker]: how many rows it has and the text of
+/// each.
 ///
 /// {@category Inputs}
 typedef NothingWheelColumn = RawPickerColumn;
 
-/// Wheels to turn to a choice, side by side: hours and minutes, a height.
+/// Wheels beside each other that are turned to choose a value, such as hours
+/// and minutes.
 ///
 /// ```dart
 /// NothingWheelPicker(
@@ -511,7 +512,7 @@ typedef NothingWheelColumn = RawPickerColumn;
 ///
 /// {@category Inputs}
 class NothingWheelPicker extends StatelessWidget {
-  /// [columns] turned to [selection].
+  /// The wheels [columns], turned to [selection].
   const NothingWheelPicker({
     super.key,
     required this.columns,
@@ -526,23 +527,23 @@ class NothingWheelPicker extends StatelessWidget {
   /// The wheels.
   final List<NothingWheelColumn> columns;
 
-  /// The row each wheel is turned to.
+  /// The number of the chosen row of each wheel.
   final List<int> selection;
 
-  /// Called with the rows as a wheel comes to rest; null turns them off.
+  /// Called with the chosen rows when a wheel stops; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows a wheel shows.
+  /// How many rows of a wheel are visible.
   final int visibleItemCount;
 
-  /// Whether the first wheel takes the focus when it opens.
+  /// Whether the first wheel takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.pickerStyle]: the face of the row chosen
-  /// and the words.
+  /// Its style, over [NothingThemeData.pickerStyle]: the background of the
+  /// chosen row and the text.
   final NothingStyle? style;
 
   @override

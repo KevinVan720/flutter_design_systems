@@ -8,13 +8,12 @@ import 'component_themes.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([StudioSoundBars.recording]). The signal runs along a strip of
-/// glass, lit as far as the playhead; while it records, the newest bar is red.
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// The sound of a voice message as bars, to play it and move through it, or one
+/// that is being recorded ([StudioSoundBars.recording]).
+///
+/// It doesn't play or record: give it the [levels] and the [position], and put
+/// the button to play and the time beside it. With [onSeek] a press, a drag,
+/// the arrow keys (one second) and the page keys (five) move through it.
 ///
 /// ```dart
 /// StudioSoundBars(
@@ -24,7 +23,7 @@ import 'theme.dart';
 /// )
 /// ```
 class StudioSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A sound with [levels], played up to [position].
   const StudioSoundBars({
     super.key,
     required this.levels,
@@ -35,8 +34,8 @@ class StudioSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A sound that is being recorded, at [level] now, from 0 to 1. Ten times a
+  /// second a new bar comes in at the end, in the danger colour.
   const StudioSoundBars.recording(
     double this.level, {
     super.key,
@@ -47,31 +46,31 @@ class StudioSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud it is over its length, from 0 to 1, in as many steps as you have.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// How far it has been played.
   final Duration position;
 
   /// The whole length.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the position to play from; null doesn't let the user move
+  /// through it.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud it is now, from 0 to 1, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null says "Voice message" or "Recording" in
+  /// the user's language.
   final String? semanticLabel;
 
-  /// This part's style, over [StudioComponentThemes.soundBars]: `fill` and the
-  /// corners the glass, `foreground` what is heard and the playhead, `edge`
-  /// what is still to come, `iconColor` the newest bar of a recording.
+  /// Its style, over [StudioComponentThemes.soundBars].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows` and `iconColor`.
+  /// Uses only `backgroundColor` for the glass, `foregroundColor` for what was
+  /// played, `sideColor` for the rest, `iconColor` for the newest bar of a
+  /// recording, `shape`, `borderRadius`, `corners`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -157,7 +156,7 @@ class _SignalPainter extends CustomPainter {
   final Color heard;
   final Color ahead;
 
-  /// The newest bar of a recording; null: it is played.
+  /// The colour of the newest bar while recording; null when it is played.
   final Color? newest;
   final bool glows;
   final bool rtl;

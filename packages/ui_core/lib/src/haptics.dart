@@ -1,7 +1,4 @@
-/// Haptics, as one table: the moments ui_core's behaviours mark with a
-/// haptic (a wheel's detent, a slider's tick, a long press that opened
-/// something, a drag passing the point where letting go acts), each one
-/// callback an app or a design system swaps or silences.
+/// The vibrations that controls play.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,20 +7,12 @@ import 'package:flutter/widgets.dart';
 
 import 'platform.dart';
 
-/// The haptics ui_core's behaviours play: one callback per moment; a null
-/// callback plays nothing.
+/// The vibrations that ui_core's controls play, one callback for each moment. A
+/// null callback plays nothing.
 ///
-/// The default plays the platform's own: [HapticFeedback.selectionClick]
-/// for a step, the platform's long-press feedback (Android's vibration, as
-/// `Feedback.forLongPress` plays it; iOS's medium impact) and
-/// [HapticFeedback.lightImpact] for a threshold. Platforms with no haptics
-/// (desktop, the web) ignore them.
-///
-/// A behaviour reads the table where it plays, with [of]; a
-/// [RawHapticsScope] above it swaps the table for its subtree:
-/// [RawHaptics.silent] for none, or a table of the design system's or the
-/// app's own. Under flutter_test no haptic plays (the platform message has
-/// no receiver); a test that checks one gives a table that records.
+/// By default they are the platform's own; there are none on a desktop or the
+/// web. Change them for a part of the app with a [RawHapticsScope], or use
+/// [RawHaptics.silent] for none.
 ///
 /// ```dart
 /// RawHaptics.of(context).selectionChanged?.call();
@@ -32,38 +21,33 @@ import 'platform.dart';
 /// {@category Motion & haptics}
 @immutable
 class RawHaptics {
-  /// A table of the given callbacks; each defaults to the platform's own.
+  /// The given callbacks; those you leave out play the platform's own.
   const RawHaptics({
     this.selectionChanged = HapticFeedback.selectionClick,
     this.longPress = _longPress,
     this.thresholdCrossed = HapticFeedback.lightImpact,
   });
 
-  /// A table that plays nothing.
+  /// Plays nothing.
   const RawHaptics.silent()
     : selectionChanged = null,
       longPress = null,
       thresholdCrossed = null;
 
-  /// A step from one value to the next: a wheel's row crossing its centre,
-  /// a slider's thumb crossing a division, a rating's step while dragged.
-  /// Null plays nothing.
+  /// A step from one value to the next: in a wheel picker, on a slider with
+  /// divisions, or while dragging a rating. Null plays nothing.
   final VoidCallback? selectionChanged;
 
-  /// A long press that opened something (a context menu) or lifted it
-  /// (a row to reorder). Null plays nothing.
+  /// A long press that opened a menu or picked up a row. Null plays nothing.
   final VoidCallback? longPress;
 
-  /// A drag passing the point where letting go acts (a swipe row's action,
-  /// a sheet's dismiss). Null plays nothing.
+  /// A drag that has gone far enough to act when it is let go, such as a swipe
+  /// action or closing a sheet. Null plays nothing.
   final VoidCallback? thresholdCrossed;
 
-  /// The table in force at [context]: the nearest [RawHapticsScope]'s,
-  /// else the platform's own (`const RawHaptics()`).
-  ///
-  /// The default long press plays the haptic of the platform
-  /// [RawPlatformScope.of] gives at [context], as Material's
-  /// `Feedback.forLongPress` follows `ThemeData.platform`.
+  /// The vibrations at [context]: the nearest [RawHapticsScope]'s, or the
+  /// platform's own. The default for a long press follows
+  /// [RawPlatformScope.of].
   static RawHaptics of(BuildContext context) {
     final haptics =
         context
@@ -112,8 +96,7 @@ void _mediumImpact() => HapticFeedback.mediumImpact();
 
 void _noLongPress() {}
 
-/// Puts [haptics] in force for [child]: the table every ui_core behaviour
-/// below reads with [RawHaptics.of].
+/// Sets the [haptics] of the controls below it.
 ///
 /// ```dart
 /// const RawHapticsScope(haptics: RawHaptics.silent(), child: Text('Quiet'))
@@ -121,14 +104,14 @@ void _noLongPress() {}
 ///
 /// {@category Motion & haptics}
 class RawHapticsScope extends InheritedWidget {
-  /// Puts [haptics] in force for [child].
+  /// Sets [haptics] for [child].
   const RawHapticsScope({
     super.key,
     required this.haptics,
     required super.child,
   });
 
-  /// The table for the subtree.
+  /// The vibrations below this widget.
   final RawHaptics haptics;
 
   @override

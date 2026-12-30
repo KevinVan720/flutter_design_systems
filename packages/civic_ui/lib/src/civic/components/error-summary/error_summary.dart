@@ -15,49 +15,33 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
-/// One problem in a [CivicErrorSummary]: the field's error, word for word,
-/// and what takes the reader to the field.
+/// An error in a [CivicErrorSummary].
 @immutable
 class CivicErrorSummaryItem {
-  /// A problem saying [text]; [onPressed] focuses its field.
+  /// An error with [text].
   const CivicErrorSummaryItem({
     required this.text,
     required this.onPressed,
     this.url,
   });
 
-  /// The error, as the field says it.
+  /// The error, in the same words as at the field.
   final String text;
 
-  /// Takes the reader to the field: request its focus node's focus.
+  /// Called when pressed. Move the focus to the field here.
   final VoidCallback onPressed;
 
-  /// The field's place on the page, as a fragment (`Uri(fragment:
-  /// 'full-name')`, a public service's `#full-name`): with one, the entry
-  /// is read as a link to the field ([CivicLink.url]); without one, as a
-  /// button. Either way a press runs [onPressed], which takes the focus to
-  /// the field; the browser does not follow the fragment.
+  /// An address for the error, such as `Uri(fragment: 'full-name')`, which
+  /// makes it a link for a screen reader. A press still calls [onPressed] only.
   final Uri? url;
 }
 
-/// What a page that was sent with problems shows first, at its top: a box
-/// in the error colour titled [title] (There is a problem), listing every
-/// problem as a link to its field. It takes the focus as it appears, so the
-/// keyboard and a screen reader start from it, and a screen reader hears
-/// the title and the count at once.
+/// A box at the top of a form with all its errors, each a link to its field.
 ///
-/// Each field shows its own error too, in the same words, on the error
-/// rule.
+/// It takes the focus when it appears. To take it again each time the form is
+/// sent, give [submission] a new value.
 ///
-/// Every send that fails takes the focus back to the summary and brings it
-/// into view, as a public service's does, even when its problems are the
-/// same as last time: give [submission] a new value for each send (a count
-/// of sends, say).
-///
-/// Reads [CivicStyle]'s fill, edge (the error edge), padding and textStyle
-/// (the title): its `style:`, then [CivicThemeData.errorSummaryStyle]. The
-/// focus ring is the look's: yellow, outside the error edge, while the
-/// keyboard is in use.
+/// Show each error at its field too.
 ///
 /// ```dart
 /// Column(
@@ -78,7 +62,7 @@ class CivicErrorSummaryItem {
 /// )
 /// ```
 class CivicErrorSummary extends StatefulWidget {
-  /// A summary of a page's problems.
+  /// A summary of [errors].
   const CivicErrorSummary({
     super.key,
     required this.title,
@@ -89,34 +73,26 @@ class CivicErrorSummary extends StatefulWidget {
     this.style,
   });
 
-  /// The title: There is a problem, in the reader's language; most often a
-  /// [Text].
+  /// The title, such as "There is a problem".
   final Widget title;
 
-  /// The problems, in the order the fields stand.
+  /// The errors, in the order of the fields.
   final List<CivicErrorSummaryItem> errors;
 
-  /// Whether it takes the focus as it appears, and again on each send
-  /// that fails.
+  /// Whether it takes the focus when it appears and when [submission] or the
+  /// errors change.
   final bool autofocus;
 
-  /// The send this summary answers, such as a count of sends: a new value
-  /// takes the focus back to the summary and brings it into view, even when
-  /// the problems are the same. A rebuild with the same value (the reader
-  /// typing) leaves the focus where it is. Without one, only a change of the
-  /// problems' words takes the focus back.
+  /// A value that is new each time the form is sent, such as a counter. When it
+  /// changes, the summary takes the focus again, even with the same errors.
   final Object? submission;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for this summary's look.
+  /// Its style, over [CivicThemeData.errorSummaryStyle].
   ///
-  /// `depth` doesn't apply: the box has no solid edge to stand on.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `shadows`.
+  /// Doesn't use `foreground` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -191,14 +167,8 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
     }
   }
 
-  /// Brings the summary into view with what stands over it. Where the whole
-  /// of it shows from the page's start, the page goes back to its start, so
-  /// the page's heading over it shows whole and the summary stands where the
-  /// page sets it (a page that opens with it keeps its back link), even when
-  /// the summary was already in view: a page scrolled a little left its
-  /// heading cut by the app's bar. Else, when the summary is above the view
-  /// (the page was sent from its foot), it stands [CivicSpacing.s16] under
-  /// the view's top edge, never flush under the bar.
+  /// Scrolls the page so that the summary is visible, to the top of the page
+  /// when it fits there.
   void _reveal() {
     final box = context.findRenderObject();
     final scrollable = Scrollable.maybeOf(context);
@@ -320,12 +290,12 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
             so,
             DecoratedBox(
               decoration: switch (outline) {
-                final shape? => ShapeDecoration(
+                final shape? => RawShapeDecoration(
                   color: so.backgroundColor ?? t.background,
                   shape: shape,
                   shadows: so.shadows,
                 ),
-                null => BoxDecoration(
+                null => RawBoxDecoration(
                   color: so.backgroundColor ?? t.background,
                   border: Border.all(color: edge, width: frame),
                   boxShadow: so.shadows,
@@ -382,9 +352,7 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
   }
 }
 
-/// A link that keeps [room] round its text whatever its height: a one-line
-/// link's tap target already leaves it, a link that wraps fills its target,
-/// so it takes the space outside it.
+/// A link with the same space around it, whether it has one line or more.
 class _EvenRoom extends SingleChildRenderObjectWidget {
   const _EvenRoom({
     required this.room,
@@ -394,7 +362,7 @@ class _EvenRoom extends SingleChildRenderObjectWidget {
 
   final double room;
 
-  /// The height of the link's words at a width.
+  /// The height of the text at a width.
   final double Function(double width) words;
 
   @override
@@ -489,9 +457,7 @@ class _RenderEvenRoom extends RenderProxyBox {
       );
 }
 
-/// The focus on the summary: the yellow ring stands outside its error edge,
-/// a 2 pt gap of the page between them, so in dark mode the light error edge
-/// and the yellow never run together into one band.
+/// The focus ring around the summary.
 class _Ring extends CustomPainter {
   _Ring({
     required this.focus,

@@ -10,19 +10,9 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A setting that takes effect at once: its [labelText] and [helperText]
-/// at the start, the switch at the end, the whole row the target. The
-/// switch is a squared track inside the text colour edge with a square knob: off,
-/// the text colour knob at the start carries a cross; on, the track fills with the
-/// action colour and the knob, at the end, carries a tick, so the state
-/// reads without the colour.
+/// A switch for a setting that changes at once, with a label.
 ///
-/// Use a [CivicCheckbox] for an answer a page sends later: a switch acts
-/// now.
-///
-/// Reads [CivicStyle]'s fill (the track on) and foreground: its `style:`,
-/// then [CivicThemeData.switchStyle]. Its size, its text colour edge and the focus
-/// ring are the look's.
+/// For an answer in a form, use a [CivicCheckbox].
 ///
 /// ```dart
 /// CivicSwitch(
@@ -48,14 +38,13 @@ class CivicSwitch extends StatelessWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the new value on a press; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The setting's name; null stands the switch alone (name it with a
-  /// `Semantics` label).
+  /// The label; without one, name the switch with a `Semantics` widget.
   final String? labelText;
 
-  /// What it does, under the name.
+  /// The help text under the label.
   final String? helperText;
 
   /// {@macro civic.focusNode}
@@ -64,14 +53,12 @@ class CivicSwitch extends StatelessWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for this switch's look.
+  /// Its style, over [CivicThemeData.switchStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `edge`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
-  /// The track's size.
+  /// The size of the switch, without its label.
   static const Size trackSize = Size(60, 36);
 
   @override

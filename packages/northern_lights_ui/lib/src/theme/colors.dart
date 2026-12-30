@@ -3,12 +3,8 @@ import 'dart:ui' show Brightness, Color;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart' show ColorProperty;
 
-/// Northern Lights' greys, inks and its one warning colour.
-///
-/// The greys are neutral, without a tint: a coloured grey takes the life out
-/// of the light that stands on it. In the dark look the page is the darkest and each
-/// step up is a little lighter; in the light one the page is a pale grey and pieces are
-/// white, so that colours lie on them as pigment.
+/// The colours of Northern Lights without its light: greys, and red, green and
+/// yellow for messages.
 ///
 /// ```dart
 /// AuroraThemeData.dark().copyWith(
@@ -19,7 +15,7 @@ import 'package:flutter/painting.dart' show ColorProperty;
 /// {@category Theme}
 @immutable
 class AuroraColors with Diagnosticable {
-  /// Every colour given.
+  /// All colours.
   const AuroraColors({
     required this.brightness,
     required this.ground,
@@ -49,7 +45,7 @@ class AuroraColors with Diagnosticable {
     required this.scrim,
   });
 
-  /// The greys of the dark look.
+  /// The colours of dark mode.
   static const AuroraColors dark = AuroraColors(
     brightness: Brightness.dark,
     ground: Color(0xFF111111),
@@ -79,7 +75,7 @@ class AuroraColors with Diagnosticable {
     scrim: Color(0x8C000000),
   );
 
-  /// The greys of the light look.
+  /// The colours of light mode.
   static const AuroraColors light = AuroraColors(
     brightness: Brightness.light,
     ground: Color(0xFFF3F3F2),
@@ -109,92 +105,89 @@ class AuroraColors with Diagnosticable {
     scrim: Color(0x47000000),
   );
 
-  /// Light or dark.
+  /// Whether they are for light or dark mode.
   final Brightness brightness;
 
-  /// The page.
+  /// The background of a page.
   final Color ground;
 
   /// A card or a section on the page.
   final Color panel;
 
-  /// A piece on a panel: a composer, a row under the pointer.
+  /// A surface on a card, such as a row under the mouse.
   final Color piece;
 
-  /// A button, a chosen segment, an avatar.
+  /// A button, a chosen segment or an avatar.
   final Color raised;
 
-  /// A button under a pointer or a press.
+  /// A button that is hovered or pressed.
   final Color raisedOver;
 
-  /// What stands over the page: a menu, a dialog, a toast.
+  /// What is above the page, such as a menu, a dialog or a toast.
   final Color float;
 
-  /// What takes something in: a field, an empty box.
+  /// A field or an empty checkbox.
   final Color well;
 
-  /// What a row of choices stands in, under the chosen one.
+  /// What is behind a group of options.
   final Color tray;
 
-  /// The face of what is lit from below: the main button, a checked box, a
-  /// switch that is on. Dark in the dark look, so that the colours show.
+  /// What has light at its edge, such as a main button, a chosen checkbox or a
+  /// switch that is on.
   final Color lit;
 
-  /// What is chosen, where there is no light: a face a step brighter than
-  /// its neighbours in the dark look, a step darker in the light one.
+  /// What is chosen, in an app without light.
   final Color chosen;
 
-  /// [chosen] under a pointer or a press.
+  /// [chosen] when it is hovered or pressed.
   final Color chosenOver;
 
-  /// A switch that is off, the empty part of a slider or a progress bar.
+  /// A switch that is off, and what is empty of a slider or a progress bar.
   final Color track;
 
-  /// The full part of a slider or a progress bar under its colours.
+  /// What is filled of a slider or a progress bar.
   final Color value;
 
-  /// A column of a chart.
+  /// A bar of a chart.
   final Color bar;
 
   /// The knob of a switch that is off.
   final Color knob;
 
-  /// Words.
+  /// Text.
   final Color ink;
 
-  /// Second lines, labels, what is not chosen.
+  /// Text that is less important, such as a second line or a label.
   final Color inkMuted;
 
-  /// Hints.
+  /// A hint in an empty field.
   final Color inkFaint;
 
-  /// The words of a part that is off.
+  /// Text of something that is disabled.
   final Color inkOff;
 
-  /// Words on a face filled with [ink].
+  /// Text on a background of [ink].
   final Color onInk;
 
-  /// The words that say what is wrong, and those of an action that destroys
-  /// something.
+  /// An error, and an action that deletes something.
   final Color danger;
 
-  /// What went well: an icon, a tag or a state in words.
+  /// Something that went well.
   final Color success;
 
-  /// What needs a look before it goes wrong.
+  /// Something to be careful about.
   final Color warning;
 
   /// A line between rows.
   final Color rule;
 
-  /// What dims the page under a dialog.
+  /// What dims the page behind a dialog.
   final Color scrim;
 
-  /// Whether these are the greys of the dark look.
+  /// Whether they are for dark mode.
   bool get isDark => brightness == Brightness.dark;
 
-  /// These colours for someone who asks their system for more contrast: second
-  /// lines, hints, lines and what is wrong come close to the [ink].
+  /// These colours for the system setting for more contrast.
   AuroraColors get strong {
     Color toInk(double share) => Color.lerp(ground, ink, share)!;
     return copyWith(
@@ -212,7 +205,7 @@ class AuroraColors with Diagnosticable {
     );
   }
 
-  /// A copy with the colours given changed.
+  /// A copy with the given values replaced.
   AuroraColors copyWith({
     Brightness? brightness,
     Color? ground,
@@ -297,7 +290,7 @@ class AuroraColors with Diagnosticable {
     scrim,
   ];
 
-  /// Between [a] and [b].
+  /// Between [a] and [b] at [t].
   static AuroraColors lerp(AuroraColors a, AuroraColors b, double t) {
     if (identical(a, b) || a == b) return a;
     Color l(Color x, Color y) => Color.lerp(x, y, t)!;
@@ -352,23 +345,23 @@ class AuroraColors with Diagnosticable {
   }
 }
 
-/// What a banner, a badge or a tag says about its words.
+/// What a banner, a badge or a tag means. It decides the colour.
 ///
 /// {@category Theme}
 enum AuroraTone {
-  /// Nothing more: the greys and the ink.
+  /// No special meaning.
   neutral,
 
-  /// It went well.
+  /// Something went well.
   success,
 
-  /// It needs a look.
+  /// Something to be careful about.
   warning,
 
-  /// It is wrong, or destroys something.
+  /// Something is wrong, or deletes something.
   danger;
 
-  /// Its colour among [colors]; the ink for [neutral].
+  /// Its colour in [colors], which for [neutral] is that of text.
   Color of(AuroraColors colors) => switch (this) {
     neutral => colors.ink,
     success => colors.success,

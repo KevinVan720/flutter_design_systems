@@ -1,6 +1,5 @@
-/// Carbon's display parts: a timeline, avatars, a badge, a framed image,
-/// a status view (empty, wrong, offline, done, loading), a description
-/// list, a skeleton, a meter, a banner and a spinner.
+/// Components that show something: a spinner, a timeline, avatars, a badge, a picture, a status view, a description
+/// list, a placeholder, a meter and a banner.
 library;
 
 import 'dart:math' as math;
@@ -20,10 +19,7 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// A spinner: an arc running round a faint track while something loads;
-/// with [value] the arc stands at that share instead. A screen
-/// reader hears the app's "Loading" (and the share). With the platform's
-/// animations off it stands still.
+/// A spinner that shows that something is loading, or with a [value] how much is done.
 ///
 /// ```dart
 /// const CarbonSpinner()
@@ -31,7 +27,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 ///
 /// {@category Feedback}
 class CarbonSpinner extends StatefulWidget {
-  /// A spinner; [value] 0 to 1 draws a share, null turns.
+  /// A spinner that turns, or that shows [value].
   const CarbonSpinner({
     super.key,
     this.value,
@@ -41,26 +37,22 @@ class CarbonSpinner extends StatefulWidget {
     this.style,
   });
 
-  /// The share done, 0 to 1; null while it is not known.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// Its side; null: the style's size, else 28.
+  /// Its width and height; null uses the style's size, or 88.
   final double? size;
 
-  /// Its text colour; null: [RawStyle.foregroundColor], else the theme's accent.
+  /// Its colour; null uses the style's `foregroundColor`, or the accent colour.
   final Color? color;
 
-  /// What a screen reader hears; null: the app's "Loading".
+  /// The name for a screen reader; "Loading" when null.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.spinnerStyle]: its text colour
-  /// ([RawStyle.foregroundColor]), its track ([RawStyle.side], else
-  /// [RawStyle.sideColor]; the side's width the pen's) and its side (its size).
-  /// `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: a spinner is a ring and no surface.
+  /// Its style, over [CarbonThemeData.spinnerStyle]. `side` and `sideColor` are the ring behind the moving line, the
+  /// width of `side` is that of both.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final CarbonStyle? style;
 
   @override
@@ -197,12 +189,12 @@ class _SpinPainter extends CustomPainter {
       old.stroke != stroke;
 }
 
-/// One entry of a [CarbonTimeline].
+/// An event in a [CarbonTimeline].
 ///
 /// {@category Lists and data}
 @immutable
 class CarbonTimelineEntry {
-  /// An entry titled [title].
+  /// An event titled [title].
   const CarbonTimelineEntry({
     required this.title,
     this.time,
@@ -214,23 +206,20 @@ class CarbonTimelineEntry {
   /// What happened.
   final String title;
 
-  /// When, as the app writes it.
+  /// When it happened, as a text.
   final String? time;
 
-  /// More words under it.
+  /// A second text below the title.
   final String? body;
 
-  /// Whether it has happened: a filled square; to come, a hollow one.
+  /// Whether it has happened: its square is filled.
   final bool done;
 
-  /// A mark of your own on the line in the square's place, such as a
-  /// `CarbonWorkMark`; null: the square, by [done].
+  /// Something in place of the square, such as a `CarbonWorkMark`.
   final Widget? mark;
 }
 
-/// A timeline: entries down a hairline, a filled square by each one that
-/// has happened and a hollow square by each one to come; the time over the
-/// title in the muted text colour.
+/// Events below each other along a line, with their times.
 ///
 /// ```dart
 /// CarbonTimeline(entries: const [CarbonTimelineEntry(title: 'Started Middlemarch', time: 'Nov 2, 2026')])
@@ -238,21 +227,16 @@ class CarbonTimelineEntry {
 ///
 /// {@category Lists and data}
 class CarbonTimeline extends StatelessWidget {
-  /// A timeline of [entries], oldest first.
+  /// A timeline of [entries].
   const CarbonTimeline({super.key, required this.entries, this.style});
 
-  /// Its entries.
+  /// The events, oldest first.
   final List<CarbonTimelineEntry> entries;
 
-  /// Overrides, over [CarbonThemeData.timelineStyle]: the coloured dots
-  /// ([RawStyle.backgroundColor]), the line and the rings of what is to come
-  /// ([RawStyle.side], else [RawStyle.sideColor]; the side's width the pen's),
-  /// each title's words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the
-  /// space round it and its size. `shape`, `borderRadius`, `corners`,
-  /// `depth` and `shadows` don't apply: a timeline has no surface.
+  /// Its style, over [CarbonThemeData.timelineStyle]. `backgroundColor` is the filled squares, `side` and `sideColor`
+  /// are the line and the open squares, `foregroundColor` and `textStyle` the titles.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `iconColor`, `shape`, `borderRadius`, `corners`, `iconSize`, `shadows` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -383,12 +367,11 @@ class _TimelinePainter extends CustomPainter {
 
   final bool done;
 
-  /// Whether the app's own mark stands here, and at the next entry: the line
-  /// leaves it room.
+  /// Whether this event has its own [CarbonTimelineEntry.mark], and the next one. The line leaves room for it.
   final bool hasMark;
   final bool nextHasMark;
 
-  /// How far down the dot or the mark stands: the first line's middle.
+  /// How far down the square is: in the middle of the first line.
   final double middle;
   final bool first;
   final bool last;
@@ -462,8 +445,7 @@ String _initials(String name, Locale? locale) {
   return upperCaseFor(first, locale) + upperCaseFor(last, locale);
 }
 
-/// An avatar: a person's picture in a square, or their initials on the
-/// tonal plane when there is none. A screen reader hears the name.
+/// A person's picture, or their initials when there is none.
 ///
 /// ```dart
 /// const CarbonAvatar(name: 'Mary Ann Evans')
@@ -471,7 +453,7 @@ String _initials(String name, Locale? locale) {
 ///
 /// {@category Lists and data}
 class CarbonAvatar extends StatelessWidget {
-  /// [name]'s avatar.
+  /// The avatar of [name].
   const CarbonAvatar({
     super.key,
     required this.name,
@@ -480,26 +462,18 @@ class CarbonAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Whose it is.
+  /// The person's name, which a screen reader reads.
   final String name;
 
-  /// Their picture; null shows their initials.
+  /// The picture; null shows the initials.
   final ImageProvider? image;
 
-  /// Its side; null: the style's size, else 32.
+  /// Its width and height; null uses the style's size, or 32.
   final double? size;
 
-  /// Overrides, over [CarbonThemeData.avatarStyle]: its plane
-  /// ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline (square unless [RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners] give another; the picture is cut to it),
-  /// [RawStyle.shadows], the initials' words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the space round the picture ([RawStyle.padding])
-  /// and its size.
+  /// Its style, over [CarbonThemeData.avatarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -559,8 +533,7 @@ class CarbonAvatar extends StatelessWidget {
   }
 }
 
-/// Avatars side by side in a row, 2 px apart; past [max] the rest are counted
-/// in a last square ("+3"). A screen reader hears the names.
+/// Avatars side by side. After [max] it shows how many more there are, such as "+3".
 ///
 /// ```dart
 /// const CarbonAvatarGroup(avatars: [CarbonAvatar(name: 'Ada'), CarbonAvatar(name: 'Grace')])
@@ -580,20 +553,15 @@ class CarbonAvatarGroup extends StatelessWidget {
   /// The avatars.
   final List<CarbonAvatar> avatars;
 
-  /// How many show before the rest are counted.
+  /// How many avatars show.
   final int max;
 
-  /// Each one's side; null: the style's size, else 36.
+  /// The width and height of each; null uses the style's size, or 32.
   final double? size;
 
-  /// Overrides, over [CarbonThemeData.avatarStyle], for each avatar (one's
-  /// own style wins) and the count at the end: their fill, line, outline,
-  /// shadows, words, space and size, as [CarbonAvatar.style] reads them; the
-  /// count's space round its figure ([RawStyle.padding]).
+  /// The style of the number at the end, and of each avatar without its own, over [CarbonThemeData.avatarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -691,9 +659,7 @@ class CarbonAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A badge: a count on a small square of Red 60 at the top end of [child] (a glyph, an
-/// avatar); past [maxCount] it reads "99+"; at 0 it hides. In the dark themes it keeps Red 60
-/// where Carbon's badge indicator takes `support-error` (Red 50), so its figure reads 5.0:1.
+/// A number at the corner of [child], such as an icon or an avatar. It is hidden at 0.
 ///
 /// ```dart
 /// CarbonBadge(count: 3, semanticLabel: '3 new notes', child: CarbonIcon(CarbonIcons.notification))
@@ -701,7 +667,7 @@ class CarbonAvatarGroup extends StatelessWidget {
 ///
 /// {@category Feedback}
 class CarbonBadge extends StatelessWidget {
-  /// A badge of [count].
+  /// A badge that shows [count].
   const CarbonBadge({
     super.key,
     required this.count,
@@ -711,28 +677,21 @@ class CarbonBadge extends StatelessWidget {
     this.style,
   });
 
-  /// The count.
+  /// The number.
   final int count;
 
-  /// What it marks; null: the badge alone.
+  /// What it stands on; null shows only the number.
   final Widget? child;
 
-  /// The most it writes before "+".
+  /// The highest number it shows; above it there is a plus, such as "99+".
   final int maxCount;
 
-  /// What a screen reader hears; null: the figure.
+  /// The name for a screen reader, such as "3 new notes"; null reads the number.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.badgeStyle]: its plane
-  /// ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline (square unless [RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners] give another), [RawStyle.shadows], the figure's
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the space round it
-  /// and its size (at least 20 by 20 of its own).
+  /// Its style, over [CarbonThemeData.badgeStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -802,8 +761,7 @@ class CarbonBadge extends StatelessWidget {
   }
 }
 
-/// A picture on the next plane up at [aspectRatio], said to a screen reader
-/// by [semanticLabel].
+/// A picture in a frame of a fixed shape. While [image] is null or can't be loaded, it shows an icon.
 ///
 /// ```dart
 /// CarbonMedia(image: const AssetImage('cover.png'), semanticLabel: 'The cover of Middlemarch')
@@ -811,7 +769,7 @@ class CarbonBadge extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class CarbonMedia extends StatelessWidget {
-  /// [image], framed; a drawn picture glyph while [image] is null.
+  /// A frame with [image].
   const CarbonMedia({
     super.key,
     required this.image,
@@ -821,30 +779,22 @@ class CarbonMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; null (not chosen or not loaded yet) shows a picture
-  /// glyph in the frame, named [semanticLabel] all the same.
+  /// The picture; null while there is none.
   final ImageProvider? image;
 
-  /// What it shows, for a screen reader.
+  /// What the picture shows, for a screen reader.
   final String semanticLabel;
 
-  /// Its width over its height.
+  /// Its width divided by its height.
   final double aspectRatio;
 
   /// How the picture fills the frame.
   final BoxFit fit;
 
-  /// Overrides, over [CarbonThemeData.mediaStyle]: its fill
-  /// ([RawStyle.backgroundColor]), its frame's line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners]; the picture is cut to it, its corners less the
-  /// space between), [RawStyle.shadows], the space round the picture
-  /// ([RawStyle.padding]), the glyph shown with no picture
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
+  /// The style of the frame, over [CarbonThemeData.mediaStyle]. `padding` is the space between the frame and the
+  /// picture; `iconColor` and `iconSize` are for the icon in place of it.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `shadows`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -921,30 +871,30 @@ class CarbonMedia extends StatelessWidget {
   }
 }
 
-/// What a [CarbonStatusView] says.
+/// What a [CarbonStatusView] is about.
 ///
 /// {@category Lists and data}
 enum CarbonStatus {
-  /// Nothing here yet.
+  /// There is nothing here yet.
   empty,
 
   /// Something went wrong.
   error,
 
-  /// No connection.
+  /// There is no connection.
   offline,
 
-  /// It worked.
+  /// Something went well.
   success,
 
-  /// Still coming.
+  /// Something is loading.
   loading,
 }
 
-/// A status view: a glyph drawn in a circle (a spinner while
-/// loading), a title, a line of words and the actions under
-/// them, centred where something would be. Wrong and offline are said as
-/// they arrive.
+/// A message in place of the content: nothing there yet, an error, no connection, a success or loading. It has an icon,
+/// a title and room for buttons.
+///
+/// A screen reader reads an error and a lost connection right away.
 ///
 /// ```dart
 /// CarbonStatusView(status: CarbonStatus.empty, title: const Text('No books yet'), message: const Text('Add the first to start a shelf.'), actions: [addBook])
@@ -952,7 +902,7 @@ enum CarbonStatus {
 ///
 /// {@category Feedback}
 class CarbonStatusView extends StatelessWidget {
-  /// A status view titled [title].
+  /// A message titled [title].
   const CarbonStatusView({
     super.key,
     required this.status,
@@ -963,32 +913,25 @@ class CarbonStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// What it is about.
   final CarbonStatus status;
 
-  /// Its title (a [Text] takes the title style).
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// More words under it.
+  /// A longer text below the title.
   final Widget? message;
 
-  /// Its glyph; null: the status's own (an [Icon] is redrawn with square caps).
+  /// The icon; null uses the one of [status]. While loading there is a spinner instead.
   final Widget? icon;
 
-  /// Buttons under it.
+  /// The buttons below the text.
   final List<Widget> actions;
 
-  /// Overrides, over [CarbonThemeData.statusViewStyle]: the circle round
-  /// its glyph (its fill [RawStyle.backgroundColor], its line [RawStyle.side] or
-  /// [RawStyle.sideColor], its outline [RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners], [RawStyle.shadows] and its size), the glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the title's words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the space round it
-  /// all ([RawStyle.padding]).
+  /// Its style, over [CarbonThemeData.statusViewStyle]. `foregroundColor` and `textStyle` are the title's, `padding` is
+  /// around everything, the rest is for the circle with the icon.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -1109,24 +1052,23 @@ class CarbonStatusView extends StatelessWidget {
   }
 }
 
-/// One term of a [CarbonDescriptionList].
+/// A term and its description in a [CarbonDescriptionList].
 ///
 /// {@category Lists and data}
 @immutable
 class CarbonDescription {
-  /// [term] and what it is.
+  /// [term] with its [description].
   const CarbonDescription(this.term, this.description);
 
-  /// The term.
+  /// The term, such as "Author".
   final String term;
 
   /// What it is.
   final String description;
 }
 
-/// A description list: each term in the muted text colour and its value in
-/// the text colour, side by side where there is space and stacked where there is
-/// not, a light rule between entries.
+/// Terms with their descriptions, such as the details of an order. They stand side by side from a width of 420, and
+/// below each other when there is less room.
 ///
 /// ```dart
 /// CarbonDescriptionList(entries: const [CarbonDescription('Author', 'George Eliot')])
@@ -1137,18 +1079,14 @@ class CarbonDescriptionList extends StatelessWidget {
   /// A list of [entries].
   const CarbonDescriptionList({super.key, required this.entries, this.style});
 
-  /// The entries.
+  /// The terms with their descriptions.
   final List<CarbonDescription> entries;
 
-  /// Overrides, over [CarbonThemeData.descriptionListStyle]: each value's
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the lines between
-  /// entries ([RawStyle.side], else [RawStyle.sideColor]), each entry's space
-  /// ([RawStyle.padding]) and its size. `fill`, `shape`, `borderRadius`,
-  /// `corners`, `depth` and `shadows` don't apply: a list of terms has no
-  /// surface.
+  /// Its style, over [CarbonThemeData.descriptionListStyle]. `foregroundColor` and `textStyle` are the descriptions',
+  /// `side` and `sideColor` the lines, `padding` is around each entry.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CarbonStyle? style;
 
   @override
@@ -1222,11 +1160,7 @@ class CarbonDescriptionList extends StatelessWidget {
   }
 }
 
-/// Carbon's skeleton: a `skeleton-background` block where words or a
-/// picture will be, with Carbon's `skeleton-element` sweeping across it
-/// every 3 s; with the platform's animations off the element stands over
-/// the whole block, as Carbon's. A screen reader skips it unless it has a
-/// [semanticLabel].
+/// A placeholder in the shape of what is loading, such as a line of text or a picture.
 ///
 /// ```dart
 /// const CarbonSkeleton(width: 160)
@@ -1234,7 +1168,7 @@ class CarbonDescriptionList extends StatelessWidget {
 ///
 /// {@category Feedback}
 class CarbonSkeleton extends StatefulWidget {
-  /// A block [width] by [height]; null width fills the row.
+  /// A placeholder of [width] by [height].
   const CarbonSkeleton({
     super.key,
     this.width,
@@ -1244,26 +1178,22 @@ class CarbonSkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Its width; null: the style's, else it fills the width it is given (160 in
-  /// a [Row], which gives none).
+  /// Its width; null uses the style's, or fills the width. Where the width has no limit, as in a [Row], it is 160.
   final double? width;
 
-  /// Its height; null: the style's, else 16.
+  /// Its height; null uses the style's, or 16.
   final double? height;
 
-  /// Whether it is a circle (an avatar's place).
+  /// Whether it is a circle, such as for an avatar; [height] is its size.
   final bool round;
 
-  /// What a screen reader hears; null: it is skipped.
+  /// The name for a screen reader; null hides it from one.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.skeletonStyle]: the block's plane
-  /// ([RawStyle.backgroundColor]), the element that sweeps it ([RawStyle.foregroundColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]) and its size.
+  /// Its style, over [CarbonThemeData.skeletonStyle]. `foregroundColor` is what moves over it.
   ///
-  /// Reads only `fill`, `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`
+  /// and `fixedSize`.
   final CarbonStyle? style;
 
   @override
@@ -1425,9 +1355,10 @@ class _SkeletonPainter extends CustomPainter {
       old.round != round;
 }
 
-/// A meter: a measure (not a task's progress) as an 8 px track on the
-/// tonal plane filled up to [value]; at or past [high] the fill turns to
-/// the warning's, and a warning glyph by the figure says so too. Its [label] and figure stand over it.
+/// A bar that shows how much of something is used, such as storage. From [high] on it turns yellow, with a warning
+/// icon.
+///
+/// For the progress of a task use a [CarbonProgressBar].
 ///
 /// ```dart
 /// const CarbonMeter(value: 0.62, label: Text('Shelf space'))
@@ -1435,7 +1366,7 @@ class _SkeletonPainter extends CustomPainter {
 ///
 /// {@category Feedback}
 class CarbonMeter extends StatelessWidget {
-  /// A meter at [value] of [max].
+  /// A bar at [value] of [max].
   const CarbonMeter({
     super.key,
     required this.value,
@@ -1453,10 +1384,9 @@ class CarbonMeter extends StatelessWidget {
        legend = false,
        onActivePartChanged = null;
 
-  /// A meter of several [parts], one after the other on the track, and under it
-  /// each one's name and value: Carbon Charts' proportional meter.
+  /// A bar divided into [parts], with the name and the value of each below it.
   ///
-  /// The pointer, a tap or the arrow keys pick a part; the others fade.
+  /// Pressing a part, moving the mouse over it or the arrow keys pick it.
   ///
   /// ```dart
   /// CarbonMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
@@ -1477,58 +1407,48 @@ class CarbonMeter extends StatelessWidget {
        max = 1,
        high = null;
 
-  /// The parts, in order ([CarbonMeter.parts]); null: it measures one thing.
+  /// The parts of [CarbonMeter.parts]; null for a bar with one value.
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole; null is the sum of the [parts], and so is less than that.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The name of what is left of [total], such as "Free", which can then be picked too; null for none.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes a value with its unit, such as "84 GB"; null writes only the number.
   final String Function(double value)? formatValue;
 
-  /// Whether each part's name and value stand under the track.
+  /// Whether the names and values are listed below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the part that is picked, with the number of [parts] for what is left, or with null when
+  /// none is.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The measure.
+  /// How much is used.
   final double value;
 
-  /// What it measures (a [Text] takes the body hand).
+  /// The label above it, usually a [Text].
   final Widget label;
 
-  /// The most it measures.
+  /// The most it can be.
   final double max;
 
-  /// From here the measure is high; null: never.
+  /// The value from which it is high; null for never.
   final double? high;
 
-  /// The measure in words; null: a percentage in the app's words, or of [parts]
-  /// nothing.
+  /// The text at the end of the label; null shows a percentage, and nothing for [CarbonMeter.parts].
   final Widget? valueText;
 
-  /// What a screen reader hears it named; null: [label]'s words.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.meterStyle]: the measure's text colour below
-  /// [high] ([RawStyle.foregroundColor]), the track it fills (its plane
-  /// [RawStyle.backgroundColor], its line [RawStyle.side] or [RawStyle.sideColor], its
-  /// outline [RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners], [RawStyle.shadows], its height and the space
-  /// round the text colour, [RawStyle.padding]), the label's words
-  /// ([RawStyle.textStyle]) and the warning glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]).
+  /// Its style, over [CarbonThemeData.meterStyle]. `foregroundColor` is the filled length of the bar, `textStyle` the
+  /// label's, `iconColor` and `iconSize` are for the warning; the rest is for the bar, whose height comes from the
+  /// size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -1852,17 +1772,10 @@ class _PartsMeter extends StatelessWidget {
   }
 }
 
-/// Carbon's inline notification (`InlineNotification`): a status across
-/// the page, at least 48 high and as wide as it may be up to Carbon's
-/// breakpoint widths (288, 608 from `md`, 736 from `lg`, 832 at `max`).
-/// High contrast by default (`background-inverse`, `text-inverse`), or
-/// [lowContrast] (`notification-background-*`, `text-primary`, a 1 px frame
-/// at 40 %); a 3 px rule down its start and the 20 status icon in the
-/// tone's `support` colour, the title in `heading-compact-01` with the
-/// [message] beside it in `body-compact-01`, [actions] at its end (under
-/// the text below Carbon's `md`, as Carbon's) and, with
-/// [onClose], Carbon's 48 close key. With [live] a screen reader says it as
-/// it arrives.
+/// A message on the page about its state, such as a warning; Carbon's inline notification. For a short message that
+/// goes away by itself use a toast.
+///
+/// It gets no wider than 288 to 832, by the width of the window.
 ///
 /// ```dart
 /// const CarbonBanner(title: Text('Sync is paused'), message: Text('Changes stay on this device.'), tone: CarbonTone.warning)
@@ -1884,40 +1797,33 @@ class CarbonBanner extends StatelessWidget {
     this.style,
   });
 
-  /// What it says first, in `heading-compact-01` (a [Text] takes it).
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// Carbon's subtitle, beside the title in `body-compact-01`.
+  /// The text after the title.
   final Widget? message;
 
-  /// Its kind: info, success, warning or danger (Carbon's error);
-  /// neutral is Carbon's `info-square`.
+  /// What it means, which gives it its colour and its icon.
   final CarbonTone tone;
 
-  /// Its glyph; null: Carbon's status icon for [tone].
+  /// The icon; null uses the one of [tone].
   final Widget? icon;
 
-  /// Keys at its end (Carbon's actionable notification).
+  /// Buttons at its end, or below the text in a narrow window.
   final List<Widget> actions;
 
-  /// Carbon's `lowContrast`.
+  /// Whether it has a light tint of its [tone]. Otherwise it is dark in light mode and light in dark mode.
   final bool lowContrast;
 
-  /// Called by the close key; null: no close key (`hideCloseButton`).
+  /// Called by the close button; null for a banner without one.
   final VoidCallback? onClose;
 
-  /// Whether a screen reader says it as it arrives.
+  /// Whether a screen reader reads it as soon as it appears.
   final bool live;
 
-  /// Overrides, over [CarbonThemeData.bannerStyle]: its plane
-  /// ([RawStyle.backgroundColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows], its
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
+  /// Its style, over [CarbonThemeData.bannerStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `overlayColor`.
   final CarbonStyle? style;
 
   @override

@@ -15,17 +15,17 @@ A pie or donut chart shows how a whole is divided.
 
 - `required Widget label`: Names the budget and plan.
 - `required List<LedgerShare> shares`: Names each category and its share of the total.
-- `String Function(double)? format`: How an amount prints; null: the plain number in the reader's digits ("1,150").
-- `Widget? totalLabel`: The word under the whole, in the small capitals; null: Total in English, and in another language none (the whole stands alone; pass the app's word, 'الإجمالي', 'Gesamt').
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String Function(double)? format`: Writes a value, such as an amount; null writes only the number.
+- `Widget? totalLabel`: The text below the sum in the middle; null says "Total" in English, and nothing in another language.
+- `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
+- `String? labelHeader`: The heading of the first column of that table, such as "Category"; null shows none.
 
 ## Its pieces
 
 `LedgerShare(label, value)`
 
-- `String label`: Its text.
-- `double value`: Its amount.
+- `String label`: Its name.
+- `double value`: Its value.
 
 Used with it: [`LedgerButton`](button.md).
 

@@ -1,9 +1,8 @@
-/// Two tests a design system runs on what stands between two words of one line: the arrow
-/// between the steps of a breadcrumb, and the colon of a time or the strokes of a date.
+/// Tests for what stands between two texts on one line: the arrows of a breadcrumb, the colon in a time and the
+/// separators in a date. Each must be in the middle of its gap.
 ///
-/// Each stands in the middle of its gap, after a short word as after a long one. A step or
-/// a figure that takes a tap target's width round it pushes its own neighbours away; put
-/// `RawTapTargets.inLine` round the line instead.
+/// A step or a number that is as wide as a tap target pushes its neighbours away. Put `RawTapTargets.inLine` round the
+/// line instead.
 ///
 /// ```dart
 /// testCrumbGaps(
@@ -38,32 +37,26 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart'
     show RawDateField, RawTapTargets, RawTimeField;
 
-/// A breadcrumb whose steps are [words], each a link but the last.
+/// Builds a breadcrumb with the steps [words]. Each is a link, but not the last.
 typedef BreadcrumbOf = Widget Function(List<String> words);
 
-/// A text field with the text of [words] in it, and no label.
+/// Builds a text field with the text of [words] and without a label.
 typedef TextFieldOf = Widget Function(TextEditingController words);
 
-/// A field with the time [hour]:[minute] in it.
+/// Builds a field with the time [hour]:[minute].
 typedef TimeFieldOf = Widget Function(int hour, int minute);
 
-/// A field with the date [day] in it.
+/// Builds a field with the date [day].
 typedef DateFieldOf = Widget Function(DateTime day);
 
-/// Tests that what stands between two steps of [breadcrumb] is in the middle, [within] that
-/// many pixels, and as far from a step of one letter as from one of ten; with a finger and
-/// with a pointer, left to right and right to left, at 200 % text size too (and twice
-/// [within], as an arrow that is a letter has more room on one side).
+/// Tests that the arrows of a [breadcrumb] are in the middle of their gaps, to [within] pixels, and that all gaps are
+/// the same.
 ///
-/// The steps stand on one line, the last one as the links before it, and an arrow is in the
-/// middle of their capitals, [within] as many. A slash that is text stands as the font has it.
+/// The steps must be on one line, with the arrows in the middle of their capital letters, and a tap beside a short step
+/// must reach it.
 ///
-/// A short step is as easy to press as any other: a tap beside its word reaches it, as far as
-/// the least width of a tap target is, or half way to the next step. A screen reader outlines
-/// as much.
-///
-/// [loadFonts] loads the design system's own fonts first
-/// (`loadFontManifest(package: …)`).
+/// It tests with a finger and a mouse, in both reading directions, and with text of 200 %, where twice [within] is
+/// allowed. [loadFonts] loads the design system's fonts.
 void testCrumbGaps({
   required Widget Function(Widget child) app,
   required BreadcrumbOf breadcrumb,
@@ -185,19 +178,13 @@ void testCrumbGaps({
   }
 }
 
-/// Tests that the colon of each of [times], and each stroke of each of [dates], is as close to the
-/// figures before it as to those after it, [within] that many pixels, and no further from either
-/// than one figure is wide; with one figure and with two, with a finger and with a pointer.
-/// None of them is a 1 at an edge: in figures of one width it has more room on its left.
+/// Tests that the colon in each of [times] and the separators in each of [dates] are in the middle of their gaps, to
+/// [within] pixels.
 ///
-/// With a [textField], each field is as high as that one, and its first figure starts where
-/// the words of that one do.
+/// Build [times] with ui_core's `RawTimeField` and [dates] with its `RawDateField`. If a field must be opened first, do
+/// so in [open]. [loadFonts] loads the design system's fonts.
 ///
-/// [times] are built on ui_core's `RawTimeField` and [dates] on its `RawDateField`. [open] opens
-/// what holds one, where a press has to do so first.
-///
-/// [loadFonts] loads the design system's own fonts first
-/// (`loadFontManifest(package: …)`).
+/// With a [textField], each field must also have its height, and start at the same place as its text.
 void testTypedGaps({
   required Widget Function(Widget child) app,
   Map<String, TimeFieldOf> times = const {},

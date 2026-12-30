@@ -16,16 +16,11 @@ import 'select.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Shows a list in a text field when the user types a sign such as "@" or "/",
+/// to insert a name or something else.
 ///
-/// Typing one of the [triggers]' signs unrolls a menu's window at that line.
-/// Typing on narrows it; the arrow keys and Enter, Tab or a press choose, Escape
-/// closes it for this word. What is chosen is one piece of the text, on a block
-/// of its colour: one Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the text field in [child] a [RawMentionsController]; its `mentions` has
+/// what was inserted. One Backspace deletes an inserted name.
 ///
 /// ```dart
 /// PixelMentions(
@@ -42,7 +37,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Forms}
 class PixelMentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Lists for the text field in [child].
   const PixelMentions({
     super.key,
     required this.triggers,
@@ -51,23 +46,19 @@ class PixelMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs that open a list, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
-  /// The colour a piece is written in; null: a link's.
+  /// The colour of an inserted name; that of a link when null.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Overrides, over [PixelThemeData.mentionsStyle] and
-  /// [PixelThemeData.menuStyle], for the list: its window
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its frame
-  /// (`sideColor`), the words (`foregroundColor`) and the lit row's face
-  /// (`overlayColor`).
+  /// Its style, over [PixelThemeData.mentionsStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `overlayColor`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `overlayColor`,
   /// `sideColor` and `slots`.
   final PixelStyle? style;
 
-  /// Holds the field.
+  /// The widget with the text field.
   final Widget child;
 
   // The list's width at the reader's normal text size.

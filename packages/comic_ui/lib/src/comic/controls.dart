@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
 
 import 'glyphs.dart';
+import 'parts/in_field.dart';
 import 'parts/track.dart';
 import 'component_themes.dart';
 import 'styled.dart';
@@ -46,7 +47,7 @@ Color _faceInk(BuildContext context, ComicColors c, Color? fill) => !c.dark
     ? c.darkModeLine
     : c.text;
 
-// Marks retain a four-pixel reading gutter within the caller's outline.
+// Marks retain a four-pixel reading gutter within the caller's outline, two in a field.
 // Their hit target grows with the face.
 double _markExtent(
   double base,
@@ -55,9 +56,9 @@ double _markExtent(
   BorderSide rim,
   TextDirection direction, {
   bool vertical = false,
+  double clearance = 4,
 }) {
   final dimensions = shape?.dimensions.resolve(direction) ?? EdgeInsets.zero;
-  const clearance = 4.0;
   final body = shape is CircleBorder || shape is StadiumBorder
       ? (glyph + 2 * clearance) * math.sqrt2
       : glyph + 2 * clearance + 2 * comicCornerInset(shape, direction);
@@ -168,20 +169,17 @@ class ComicButton extends StatelessWidget {
   /// Whether the button fills the width it is given.
   final bool expand;
 
-  /// The caller's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the button asks for the focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@template comic.style}
   /// Per-state appearance above the component theme.
   /// {@endtemplate}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize` and
-  /// `tapTargetSize`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// A [ComicStyle] from plain values, each the same in every state: one button's own [fill], [foreground] (its text
@@ -345,10 +343,10 @@ class _Filled extends StatelessWidget {
   /// Overrides the busy indicator, for hosts that delay progress.
   final bool? showBusy;
 
-  /// Caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the button asks for the focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   final ComicButtonSize size;
@@ -497,10 +495,10 @@ class _Outlined extends StatelessWidget {
   /// Overrides the busy indicator, for hosts that delay progress.
   final bool? showBusy;
 
-  /// Caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the button asks for the focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   final ComicButtonSize size;
@@ -698,7 +696,7 @@ class ComicIconButton extends StatelessWidget {
   /// The visual size in logical pixels.
   final double size;
 
-  /// Caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether the action is toggled on, and said as selected.
@@ -717,9 +715,7 @@ class ComicIconButton extends StatelessWidget {
   ///
   /// `padding` doesn't apply: the icon stands on the middle of its square, which `fixedSize` or `minimumSize` sizes.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.autofocus}
@@ -763,24 +759,30 @@ class ComicIconButton extends StatelessWidget {
           final rim = off && look.side == null && look.sideColor == null
               ? given.copyWith(color: comicDisabledInk(c))
               : given;
+          final side = ComicInField.heightOf(context, t.density.height(size));
+          final (glyph, clearance) = ComicInField.isRound(context)
+              ? (look.iconSize ?? 18.0, 2.0)
+              : (look.iconSize ?? 20.0, 4.0);
           return AnimatedComicShape(
             shape: comicPartShape(t, look, RawCorner.small),
             builder: (context, shape) => comicOwnSize(
               width: _markExtent(
-                comicSideOf(look, t.density.height(size), vertical: false),
-                look.iconSize ?? 20,
+                comicSideOf(look, side, vertical: false),
+                glyph,
                 shape,
                 rim,
                 Directionality.of(context),
                 vertical: false,
+                clearance: clearance,
               ),
               height: _markExtent(
-                comicSideOf(look, t.density.height(size), vertical: true),
-                look.iconSize ?? 20,
+                comicSideOf(look, side, vertical: true),
+                glyph,
                 shape,
                 rim,
                 Directionality.of(context),
                 vertical: true,
+                clearance: clearance,
               ),
               // An inked face stands on its print and sinks onto it (law 4); a disabled one has none, nor has a
               // bare glyph styled without a rim (a field's reveal, a chip's close).
@@ -811,7 +813,7 @@ class ComicIconButton extends StatelessWidget {
                           padding: shape?.dimensions ?? EdgeInsets.zero,
                           child: ComicGlyphBox(
                             icon,
-                            size: look.iconSize ?? 20,
+                            size: glyph,
                             color:
                                 look.iconColor ??
                                 look.foregroundColor ??
@@ -994,13 +996,13 @@ class ComicTextField extends StatelessWidget {
          'minLines is at least one and no more than maxLines',
        );
 
-  /// The caller-owned editing controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// Initial text when no editing controller is supplied.
   final String? initialValue;
 
-  /// Placeholder text shown when the field is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// How the text could go on, whole, from its first letter: while the caret is
@@ -1051,7 +1053,7 @@ class ComicTextField extends StatelessWidget {
   /// The label stays above the frame, even while focused.
   final String? labelText;
 
-  /// Supporting text under the field; an error takes its place.
+  /// The help text under it.
   final String? helperText;
 
   /// The error message and invalid semantics, when present.
@@ -1060,10 +1062,10 @@ class ComicTextField extends StatelessWidget {
   /// Whether input and selection are available.
   final bool enabled;
 
-  /// An optional focus node owned by the caller.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the field requests initial focus.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The action shown on the keyboard.
@@ -1102,9 +1104,7 @@ class ComicTextField extends StatelessWidget {
 
   /// Per-state field frame, text and metrics.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
 
   /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as `TextFormField`'s validator does: the text
@@ -1439,7 +1439,10 @@ class ComicTextField extends StatelessWidget {
                               Expanded(child: input),
                               if (trailing != null) ...[
                                 const SizedBox(width: ComicSpace.close),
-                                trailing,
+                                ComicInField(
+                                  most: tall - 2 * rim.width - 8,
+                                  child: trailing,
+                                ),
                               ],
                             ],
                           ),
@@ -1823,9 +1826,7 @@ class ComicSendButton extends StatelessWidget {
 
   /// Per-state appearance above the icon theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `fixedSize` and
-  /// `iconSize`.
+  /// Doesn't use `padding`, `maximumSize` and `textStyle`. Also uses `iconColor`, `overlay` and `iconSize`.
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}
@@ -1902,15 +1903,13 @@ class ComicSelectField extends StatelessWidget {
 
   /// Per-state field appearance.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The current value represented by the control or record.
   final String value;
 
-  /// Secondary explanatory text.
+  /// The help text under it.
   final String? helperText;
 
   /// The field's name, shown above its box in the field-label style (as [ComicTextField]'s) and spoken as the
@@ -2144,7 +2143,7 @@ class ComicChip extends StatelessWidget {
   /// The caller's focus node for the chip's press, if any.
   final FocusNode? focusNode;
 
-  /// Whether the chip asks for the focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether this choice is selected.
@@ -2152,9 +2151,7 @@ class ComicChip extends StatelessWidget {
 
   /// Per-state style, above the component theme and the look.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2541,9 +2538,7 @@ class ComicCheckbox extends StatelessWidget {
   ///
   /// `padding` doesn't apply: the box is a mark, with no space inside it.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}
@@ -2751,7 +2746,7 @@ class ComicChoiceBox extends StatelessWidget {
   /// What a screen reader calls the box, in place of the text its [child] draws.
   final String? semanticLabel;
 
-  /// Optional caller-owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Additional keys handled by a grouped choice.
@@ -2759,9 +2754,7 @@ class ComicChoiceBox extends StatelessWidget {
 
   /// Per-state style, above the component theme and the look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
   // The room inside the box: [textStart] on either side when set, the vertical room as computed.
   EdgeInsets _inset(EdgeInsets room) => textStart == null
@@ -2957,9 +2950,7 @@ class ComicChoices extends StatelessWidget {
 
   /// Per-state appearance forwarded to the public control.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   @override
@@ -3199,7 +3190,7 @@ class ComicNumberField extends StatelessWidget {
   /// The word under the number, when the row around it hasn't said.
   final String? unit;
 
-  /// Secondary explanatory text.
+  /// The help text under it.
   final String? helperText;
 
   /// Overrides the localized decrease label.
@@ -3210,9 +3201,7 @@ class ComicNumberField extends StatelessWidget {
 
   /// Appearance above the stepper component theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   VoidCallback? _step(int by) {
@@ -3261,7 +3250,7 @@ class ComicNumberField extends StatelessWidget {
       sink: false,
       onPressed: more ? _step(step) : _step(-step),
       // The trough is the surface, so a cell's slot in it is its whole target wide (the trough has no room beside it
-      // for a target to stand out into), the cell's mark centred in it.
+      // for a target to stand out into) and as high as the trough inside its rim, the cell's mark centred in it.
       builder: (context, states) => SizedBox(
         width: math.max(side, comicTargetOf(context)),
         height: side,
@@ -3292,6 +3281,10 @@ class ComicNumberField extends StatelessWidget {
         .letter(28, lineHeight: 1.3)
         .merge(look.textStyle)
         .copyWith(color: ink);
+    Widget slot(bool more) => ConstrainedBox(
+      constraints: BoxConstraints(maxHeight: side),
+      child: end(more),
+    );
     // Its keys hold the count: in a field in error each says it is invalid, as the field's node does.
     final Widget track = ComicValueError(
       error: comicFieldInError(context),
@@ -3302,9 +3295,13 @@ class ComicNumberField extends StatelessWidget {
         equal: false,
         grow: const {1},
         cells: [
-          end(false),
+          slot(false),
           ConstrainedBox(
-            constraints: const BoxConstraints(minWidth: 64, maxWidth: 140),
+            constraints: BoxConstraints(
+              minWidth: 64,
+              maxWidth: 140,
+              maxHeight: ComicTrack.fieldHeight(context),
+            ),
             child: Padding(
               padding:
                   look.padding(Directionality.of(context)) ??
@@ -3350,7 +3347,7 @@ class ComicNumberField extends StatelessWidget {
               ),
             ),
           ),
-          end(true),
+          slot(true),
         ],
       ),
     );
@@ -3492,9 +3489,7 @@ class ComicSwitch extends StatelessWidget {
 
   /// Per-state track and lever appearance.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The current value represented by the control or record.
@@ -3651,7 +3646,7 @@ class _Action extends StatelessWidget {
   final bool? showBusy;
   final FocusNode? focusNode;
 
-  /// Whether the button asks for the focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
   final ComicButtonSize size;
   @override

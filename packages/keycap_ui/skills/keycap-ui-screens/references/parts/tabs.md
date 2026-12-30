@@ -18,7 +18,7 @@ Tabs switch between the sections of one page.
 - `required T value`: The current tab's value.
 - `required ValueChanged<T>? onChanged`: Called with the tab chosen.
 - `bool? tray`: Whether the tabs lie in one tray, the current one a key and the others plain words; the theme's tabTray when null.
-- `String? semanticLabel`: The bar's name, for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

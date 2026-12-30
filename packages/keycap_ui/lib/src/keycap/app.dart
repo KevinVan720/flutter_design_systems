@@ -193,7 +193,7 @@ class KeycapApp extends StatefulWidget {
   /// own brand gives both: [KeycapThemeData.from] with each brightness.
   final KeycapThemeData? darkTheme;
 
-  /// Pins the appearance; null follows the platform's.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How tight the controls stand, as [KeycapHost.density].
@@ -589,7 +589,7 @@ class KeycapHost extends StatelessWidget {
   /// The theme in dark mode; Keycap's own ([KeycapThemeData.dark]) when null.
   final KeycapThemeData? darkTheme;
 
-  /// Light or dark mode, whatever the platform says; by the platform when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How tight the keys stand in the themes the host builds; by the platform

@@ -27,9 +27,9 @@ An avatar group shows several people in little room.
 
 `Fluent2AvatarPerson(name, …)`
 
-- `String name`: The person's name: spoken, and the initials' source.
-- `ImageProvider<Object>? image`: The person's picture; null draws the initials.
-- `String? initials`: The letters shown; null takes them from `name`.
+- `String name`: The person's name, for the initials and for a screen reader.
+- `ImageProvider<Object>? image`: The person's picture; the initials when null.
+- `String? initials`: The letters to show; taken from `name` when null.
 
 Used with it: [`Fluent2Button`](button.md).
 

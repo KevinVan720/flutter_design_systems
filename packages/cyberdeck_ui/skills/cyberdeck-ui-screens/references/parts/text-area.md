@@ -17,13 +17,13 @@ A text area takes an answer of several lines.
 - `FocusNode? focusNode`: The field's focus node.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The hint shown while the field is empty.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
+- `String? suggestion`: The whole text it suggests, starting with what was typed.
 - `String? helperText`: Help under the field.
 - `String? errorText`: What is wrong, under the field.
-- `Widget? label`: The text over the field, any widget, in place of `labelText`: a `Text` is set in the label's capitals.
-- `Widget? hint`: The text in an empty field, any widget, in place of `hintText`.
-- `Widget? helper`: Help under the field, any widget, in place of `helperText`.
-- `Widget? error`: What is wrong under the field, any widget, in place of `errorText`; it marks the field wrong as `errorText` does.
+- `Widget? label`: A widget above it, in place of `labelText`.
+- `Widget? hint`: A widget that is shown while it is empty, in place of `hintText`.
+- `Widget? helper`: A widget under it for help, in place of `helperText`.
+- `Widget? error`: A widget under it for an error, in place of `errorText`.
 - `String? semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
 - `Widget? leading`: An icon at the field's start (a search field's).
 - `Widget? trailing`: An icon or a short word at the field's end.
@@ -44,7 +44,7 @@ A text area takes an answer of several lines.
 - `bool autofocus = false`: Whether the field takes focus when it first appears.
 - `int? maxLines = 1`: The most lines the field grows to; null for no limit.
 - `int? minLines`: The fewest lines it shows.
-- `WidgetStatesController? statesController`: States to hold on (a hover, a focus), as a state sheet does; the field's own focus and hover still show.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Write a note
 

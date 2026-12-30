@@ -1,15 +1,14 @@
 import 'package:flutter/widgets.dart';
 
-/// How long the swap under it waits before its pieces leave and come,
-/// where several change one after the other. Its size doesn't wait.
+/// How long an animated swap waits before it starts.
 class SwapWait extends InheritedWidget {
-  /// Makes the swap in [child] wait for [duration].
+  /// Makes a swap in [child] wait for [duration].
   const SwapWait({super.key, required this.duration, required super.child});
 
-  /// The time from the change to the first movement.
+  /// The time until it starts.
   final Duration duration;
 
-  /// The wait at [context]; zero where there is none.
+  /// The time at [context], or zero.
   static Duration of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<SwapWait>()?.duration ??
       Duration.zero;

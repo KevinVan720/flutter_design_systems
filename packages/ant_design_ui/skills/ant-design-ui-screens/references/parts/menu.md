@@ -23,17 +23,17 @@ A menu is a list of commands or choices that opens from a button.
 
 `AntDropdownItem(…)`
 
-- `required String label`: The item's name: what the item builder paints when `labelWidget` is null, and what type-ahead matches.
-- `String? description`: A line under the label that says more.
+- `required String label`: The item's text, also its name for a screen reader and for typed letters.
+- `String? description`: A second line below the label.
 - `Widget? icon`
 - `String? extra`
-- `bool? checked`: Its check, for an item that toggles; null: none.
-- `List<RawMenuEntry>? children`: Its submenu's items; null: it is a command.
+- `bool? checked`: Whether it has a check mark, for an item that is switched on and off; null for an item that isn't.
+- `List<RawMenuEntry>? children`: The items of its submenu; null for a command.
 - `bool danger = false`
-- `VoidCallback? onPressed`: Runs it, after its menus closed.
-- `bool closesMenu = true`: Whether the list closes as the action is chosen.
+- `VoidCallback? onPressed`: Called when it is selected, after the menu has started to close.
+- `bool closesMenu = true`: Whether the menu closes when the action is chosen.
 
-`AntDropdownItem.header(…)`: The name of the actions under it. Without `description`, `icon`, `extra`, `checked`, `children`, `danger`, `onPressed`, `closesMenu`.
+`AntDropdownItem.header(…)`: A title above some actions. Without `description`, `icon`, `extra`, `checked`, `children`, `danger`, `onPressed`, `closesMenu`.
 
 `AntDropdownItem.divider(…)`: A line between two groups of actions. Without `label`, `description`, `icon`, `extra`, `checked`, `children`, `danger`, `onPressed`, `closesMenu`.
 

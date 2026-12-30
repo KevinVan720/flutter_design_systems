@@ -18,18 +18,11 @@ export 'package:ui_core/ui_core.dart'
 // The least width of a button that is held.
 const double _holdWidth = 184;
 
-/// Slide to confirm: a green block on a grey track, for a step that should never
-/// happen by accident, like paying. It follows the finger or the mouse and
-/// covers the track behind it until the track is full, and there it confirms.
-/// Let go before, it runs back.
+/// A slider that confirms an action when it is moved to the end, such as a
+/// payment.
 ///
-/// [onConfirm] may return a Future: a ring turns at the block's end while it works,
-/// then there is a tick, or it runs back when it fails. Done stays done; to
-/// start again, give it a new key.
-///
-/// Without sliding: press the block, then the one that comes at the end. With the
-/// keyboard, the arrow keys and End move it and Enter confirms at the end. In a
-/// right-to-left page it runs to the left.
+/// [onConfirm] can return a `Future`: the slider then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// WeSlideToConfirm(
@@ -41,7 +34,7 @@ const double _holdWidth = 184;
 ///
 /// {@category Actions}
 class WeSlideToConfirm extends StatelessWidget {
-  /// A track that says [label] and calls [onConfirm] at its end.
+  /// A slider with [label].
   const WeSlideToConfirm({
     super.key,
     required this.label,
@@ -56,38 +49,40 @@ class WeSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the track: what sliding does.
+  /// The label, which says what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs, it
-  /// can't be slid again.
+  /// Called at the end; null disables it. It can't be used again while the
+  /// `Future` runs.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The sign on the block; null: an arrow.
+  /// The icon on the handle; an arrow when null.
   final Widget? icon;
 
-  /// Whether it destroys something: it is red.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; when null, Flutter reports
+  /// it.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.confirmStyle]: the block
-  /// ([WeStyle.backgroundColor]), what stands on it
-  /// ([WeStyle.iconColor]), the words on the track, the corner and the
-  /// height.
+  /// Its style, over [WeThemeData.confirmStyle]. `backgroundColor` and
+  /// `iconColor` are for the handle, and the height is that of `minimumSize`.
+  ///
+  /// Doesn't use `iconSize`, `padding` and `mouseCursor`.
   final WeStyle? style;
 
   @override
@@ -308,16 +303,11 @@ Color _onFill(WePart part, {required bool danger}) =>
             : const Color(0xFFFFFFFF),
     };
 
-/// Hold to confirm: a grey button that fills with green from its start while it is
-/// held, for a step that should never happen by accident, like deleting. Once it
-/// is full it confirms. Let go before, it goes back and says to keep holding.
+/// A button that confirms an action when it is held down for a moment, such as
+/// deleting.
 ///
-/// [onConfirm] may return a Future: a ring turns beside the words while it works,
-/// then there is a tick, or it says that it failed. Done stays done; to start
-/// again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// [onConfirm] can return a `Future`: the button then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// WeHoldToConfirm(
@@ -329,7 +319,7 @@ Color _onFill(WePart part, {required bool danger}) =>
 ///
 /// {@category Actions}
 class WeHoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button with [label].
   const WeHoldToConfirm({
     super.key,
     required this.label,
@@ -345,41 +335,43 @@ class WeHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// The label, which says what holding does.
   final String label;
 
-  /// Called at the end of [duration]; null turns it off. While the Future it
-  /// returns runs, it can't be held again.
+  /// Called when it was held long enough; null disables it. It can't be used
+  /// again while the `Future` runs.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it must be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// An icon before the words.
+  /// An icon before the label; null for none.
   final Widget? icon;
 
-  /// Whether it destroys something: it is red.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; when null, Flutter reports
+  /// it.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.confirmStyle]: what it fills with
-  /// ([WeStyle.backgroundColor]) and what stands on that
-  /// ([WeStyle.iconColor]), an edge, the words, the corner, the padding
-  /// and the least size.
+  /// Its style, over [WeThemeData.confirmStyle]. `backgroundColor` and
+  /// `iconColor` are for the filled part.
+  ///
+  /// Doesn't use `iconSize` and `mouseCursor`.
   final WeStyle? style;
 
   @override

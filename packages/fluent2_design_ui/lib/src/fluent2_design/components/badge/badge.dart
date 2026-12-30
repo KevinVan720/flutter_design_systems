@@ -18,68 +18,60 @@ import '../icon/icon.dart';
 import '../../parts/words.dart';
 import '../button/button.dart' show Fluent2IconPosition;
 
-/// How a [Fluent2LabelBadge] wears its colour, Fluent's `appearance`: [filled]
-/// the solid fill (the default), [ghost] the text colour alone, [outline] the text colour
-/// in a stroke, [tint] the colour's pale tint with its border.
+/// How strongly a [Fluent2LabelBadge] stands out.
 enum Fluent2BadgeAppearance {
-  /// A solid fill.
+  /// A solid background, the default.
   filled,
 
-  /// Words alone, no fill or edge.
+  /// Only the text in the badge's colour.
   ghost,
 
-  /// An outline on no fill.
+  /// The text with a border.
   outline,
 
-  /// The tone's subtle tint with its edge.
+  /// A pale background with a border.
   tint,
 }
 
-/// A badge's colour, Fluent's `color`: [brand] (the default), [danger],
-/// [important] (the page's own text colour, inverted), [informative] (the quiet
-/// grey), [severe] (the dark orange between warning and danger),
-/// [subtle] (the surface: for a badge on a photograph or a brand fill),
-/// [success] and [warning].
+/// A badge's colour.
 enum Fluent2BadgeColor {
-  /// The brand colour.
+  /// The brand colour, the default.
   brand,
 
-  /// Fluent's danger red.
+  /// Red, for an error or something urgent.
   danger,
 
-  /// The page's own text colour, inverted.
+  /// Black, or white in dark mode.
   important,
 
-  /// The quiet grey.
+  /// Grey.
   informative,
 
-  /// The dark orange between warning and danger.
+  /// Dark orange, between warning and danger.
   severe,
 
-  /// The surface, for a badge on a photograph or a brand fill.
+  /// The colour of a surface, for a badge on a photo or on the brand colour.
   subtle,
 
-  /// Fluent's success green.
+  /// Green, for success.
   success,
 
-  /// Fluent's warning amber.
+  /// Yellow, for a warning.
   warning,
 }
 
-/// A badge's size, Fluent's `size`: [tiny] a 6 dot, [extraSmall] a 10
-/// dot, [small] 16 tall (caption2Strong), [medium] 20 (caption1Strong,
-/// the default), [large] 24, [extraLarge] 32.
+/// A badge's size. The two smallest are dots without text.
 enum Fluent2BadgeSize {
-  /// A 6 dot.
+  /// A dot of 6.
   tiny(6, 0, 6),
 
-  /// A 10 dot.
+  /// A dot of 10.
   extraSmall(10, 0, 10),
 
-  /// 16 tall, in caption2Strong.
+  /// 16 tall.
   small(16, 4, 12),
 
-  /// 20 tall, in caption1Strong.
+  /// 20 tall, the default.
   medium(20, 6, 12),
 
   /// 24 tall.
@@ -88,65 +80,58 @@ enum Fluent2BadgeSize {
   /// 32 tall.
   extraLarge(32, 8, 20);
 
-  /// A size of these measures.
+  /// A size from its measures.
   const Fluent2BadgeSize(this.side, this.padding, this.glyph);
 
-  /// Its height and least width.
+  /// The height and the least width.
   final double side;
 
-  /// The space at its sides, the text's own 2 included.
+  /// The space at each side.
   final double padding;
 
-  /// Its glyph's size.
+  /// The size of an icon.
   final double glyph;
 
-  /// Whether it is a dot that carries no words (tiny, extra small).
+  /// Whether it is a dot, which shows no text.
   bool get isDot => padding == 0;
 }
 
-/// A badge's corners, Fluent's `shape`: [circular] a pill (the default),
-/// [rounded] at 4 (2 on the small sizes), [square] none.
+/// A badge's corners.
 enum Fluent2BadgeShape {
-  /// A pill or a disc.
+  /// Fully round, the default.
   circular,
 
-  /// Rounded corners.
+  /// The theme's corners: 4 by default, 2 on small badges.
   rounded,
 
   /// Square corners.
   square,
 }
 
-/// The colours one Fluent Badge wears: its [fill], its text's and glyph's [foreground],
-/// and the 1 [stroke] laid inside its edge (transparent where it has
-/// none). Plumbing of the badges.
+/// The colours of a badge.
 ///
 /// ```dart
 /// Fluent2BadgeColors.of(context.fluent2Theme, Fluent2BadgeAppearance.tint, Fluent2BadgeColor.success)
 /// ```
 @immutable
 final class Fluent2BadgeColors with Diagnosticable {
-  /// A surface of [fill], [foreground] and [stroke].
+  /// The three colours.
   const Fluent2BadgeColors({
     required this.fill,
     required this.foreground,
     required this.stroke,
   });
 
-  /// The surface's fill.
+  /// The background.
   final Color fill;
 
-  /// The text's and glyph's text colour.
+  /// The text and the icon.
   final Color foreground;
 
-  /// The surface's stroke.
+  /// The border; transparent for none.
   final Color stroke;
 
-  /// Fluent's `useBadgeStyles` surface for [appearance] in [color]. A ghost
-  /// or outline badge's words stand on the page, so where Fluent's palette
-  /// text colour reads faintly on Fluent 2's backgrounds (its red, dark orange and
-  /// yellow foregrounds on the background) they wear the tone's text colour instead,
-  /// which reads on every background ([Fluent2ThemeData.tone]).
+  /// The colours of a badge with [appearance] and [color].
   static Fluent2BadgeColors of(
     Fluent2ThemeData t,
     Fluent2BadgeAppearance appearance,
@@ -273,11 +258,7 @@ final class Fluent2BadgeColors with Diagnosticable {
     }
   }
 
-  /// The text colour of a badge with no fill, set on the page: the status ones from
-  /// the tones; the brand's `brandForeground1` in light mode and the lighter
-  /// `brandForeground2` in dark mode; the subtle one's `neutralForeground3` in
-  /// light mode (Fluent's static white is for a coloured background) and the static
-  /// white in dark mode.
+  /// The text colour of a badge without a background.
   static Color _pageInk(Fluent2ThemeData t, Fluent2BadgeColor color) {
     final c = t.colors;
     return switch (color) {
@@ -304,18 +285,15 @@ final class Fluent2BadgeColors with Diagnosticable {
   }
 }
 
-/// Fluent 2's Badge: a short status or category word ([label]) with an optional
-/// [icon] before it (after it with [iconPosition] [Fluent2IconPosition.after])
-/// on the [appearance]'s surface in its [color], at one of Fluent's six sizes; the
-/// tiny and extra-small sizes are dots that carry no words. It states, never
-/// acts. Read as [semanticLabel], else its label; a bare dot or glyph needs a
-/// [semanticLabel] to be heard.
+/// A short label for a status or a category. For a number, use [Fluent2Badge].
+///
+/// A dot or an icon alone needs a [semanticLabel] for screen readers.
 ///
 /// ```dart
 /// Fluent2LabelBadge(label: Text('Draft'), appearance: Fluent2BadgeAppearance.tint, color: Fluent2BadgeColor.informative)
 /// ```
 class Fluent2LabelBadge extends StatelessWidget {
-  /// A badge showing [label].
+  /// A badge with [label].
   const Fluent2LabelBadge({
     this.label,
     this.icon,
@@ -329,42 +307,39 @@ class Fluent2LabelBadge extends StatelessWidget {
     super.key,
   });
 
-  /// This badge's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.badgeTheme]): the slots its doc names.
+  /// Its style, over [Fluent2ThemeData.badgeTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `tapTargetSize`.
   final Fluent2Style? style;
 
-  /// The text; null draws the glyph alone (or the dot).
+  /// The text. Not shown at the sizes that are dots.
   final Widget? label;
 
-  /// A glyph beside the text, on the side [iconPosition] says.
+  /// An icon beside the text.
   final Widget? icon;
 
-  /// Which side of the text [icon] stands on.
+  /// Whether [icon] is before or after the text.
   final Fluent2IconPosition iconPosition;
 
   /// {@template fluent2.appearance}
-  /// Fluent's `appearance`: which of its surfaces it wears.
+  /// How strongly it stands out.
   /// {@endtemplate}
   final Fluent2BadgeAppearance appearance;
 
-  /// Fluent's `color`.
+  /// The colour.
   final Fluent2BadgeColor color;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2BadgeSize size;
 
-  /// Fluent's `shape`: its corners.
+  /// The corners.
   final Fluent2BadgeShape shape;
 
-  /// What a screen reader says; null says [label].
+  /// The name for a screen reader; [label] when null.
   final String? semanticLabel;
 
-  /// The corner of [shape] at [size] for a badge [height] tall, on
-  /// [theme]'s corners (Fluent's own when null).
+  /// The corner radius of [shape] at [size] and [height] in [theme]; Fluent's
+  /// own when that is null.
   static double radiusOf(
     Fluent2BadgeShape shape,
     Fluent2BadgeSize size,
@@ -537,35 +512,29 @@ class Fluent2LabelBadge extends StatelessWidget {
   }
 }
 
-/// A counter badge's colours, Fluent's `CounterBadge` `color`: [brand] (the
-/// default), [danger], [important], [informative].
+/// The colour of a [Fluent2Badge].
 enum Fluent2BadgeCountColor {
-  /// The brand colour.
+  /// The brand colour, the default.
   brand,
 
-  /// Fluent's danger red.
+  /// Red, for something urgent.
   danger,
 
-  /// Fluent's important, the strongest neutral.
+  /// Black, or white in dark mode.
   important,
 
-  /// Fluent's informative grey.
+  /// Grey.
   informative,
 }
 
-/// Fluent 2's CounterBadge: a [count] on a [Fluent2LabelBadge] (filled brand
-/// and circular by default, [Fluent2BadgeAppearance.ghost] for the text colour
-/// alone), shown as `[overflowCount]+` past [overflowCount] (99), hidden
-/// at zero unless [showZero], or a 6 [dot] that says only that something
-/// is new ([Fluent2Badge.dot]). Rides [child]'s top end corner, as
-/// Material's `Badge` rides an icon, or stands alone at a row's end. Read
-/// as [semanticLabel], else its count ("99+").
+/// A number on the corner of [child], such as an icon, or on its own. It isn't
+/// shown for 0 unless [showZero] is set. [Fluent2Badge.dot] shows only a dot.
 ///
 /// ```dart
 /// Fluent2Badge(3, color: Fluent2BadgeCountColor.danger, semanticLabel: '3 unread messages', child: Icon(Fluent2Icons.mail))
 /// ```
 class Fluent2Badge extends StatelessWidget {
-  /// [count] as words.
+  /// A badge with [count].
   const Fluent2Badge(
     this.count, {
     this.style,
@@ -582,7 +551,7 @@ class Fluent2Badge extends StatelessWidget {
        assert(overflowCount > 0, 'a positive overflow count'),
        _dot = false;
 
-  /// The 6 dot that says only that something is new ("New").
+  /// A small dot that says only that there is something new.
   const Fluent2Badge.dot({
     this.style,
     super.key,
@@ -597,48 +566,43 @@ class Fluent2Badge extends StatelessWidget {
        size = Fluent2BadgeSize.tiny,
        _dot = true;
 
-  /// What it counts.
+  /// The number.
   final int count;
 
-  /// The largest count shown before it reads `N+`.
+  /// The largest number shown. Above it, this number and a plus: "99+".
   final int overflowCount;
 
   final bool _dot;
 
-  /// Draw a zero count instead of nothing.
+  /// Whether it is shown for 0.
   final bool showZero;
 
-  /// Fluent's `color`.
+  /// The colour.
   final Fluent2BadgeCountColor color;
 
-  /// Fluent's two for a counter: [Fluent2BadgeAppearance.filled] or
+  /// Whether it is [Fluent2BadgeAppearance.filled] or
   /// [Fluent2BadgeAppearance.ghost].
   final Fluent2BadgeAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size. A dot is always small.
   final Fluent2BadgeSize size;
 
-  /// Fluent's `shape`: its corners.
+  /// The corners.
   final Fluent2BadgeShape shape;
 
-  /// What a screen reader says ("3 unread messages"); null says the count.
+  /// The name for a screen reader, such as "3 unread messages"; when null the
+  /// number, or "New" for a dot.
   final String? semanticLabel;
 
-  /// What it rides; null draws the badge alone.
+  /// What the badge is on; null shows the badge alone.
   final Widget? child;
 
-  /// The text a [count] shows past [overflow].
+  /// [count] as text, or "99+" when it is above an [overflow] of 99.
   static String textOf(int count, int overflow) =>
       count > overflow ? '$overflow+' : '$count';
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.badge].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.badge].
   final Fluent2Style? style;
 
   @override
@@ -736,59 +700,53 @@ class Fluent2Badge extends StatelessWidget {
   }
 }
 
-/// A piece of work's state, as a [Fluent2StatusGlyph] draws it.
+/// The state of a task in a [Fluent2StatusGlyph].
 enum Fluent2TaskStatus {
-  /// Not begun: the empty circle in the quiet grey.
+  /// Not started: an empty grey circle.
   notStarted,
 
-  /// Under way: the clock in the brand.
+  /// In progress: a clock in the brand colour.
   inProgress,
 
-  /// Finished: the filled tick in success's green.
+  /// Done: a green check mark.
   done,
 
-  /// Needs a look: the filled warning triangle in warning's text colour.
+  /// At risk: an amber warning triangle.
   atRisk,
 
-  /// Stopped by a fault: the filled error circle in danger's red.
+  /// Blocked: a red error circle.
   blocked,
 
-  /// Called off: the dismiss circle in the quiet grey.
+  /// Cancelled: a grey circle with a cross.
   cancelled,
 }
 
-/// A status glyph's size: 16 (in a dense row, beside caption words) or 20
-/// (a control's, the default).
+/// The size of a [Fluent2StatusGlyph]. It grows with the system's text size.
 enum Fluent2StatusGlyphSize {
-  /// 16, in a dense row beside caption words.
+  /// 16, for a dense row.
   small(16),
 
-  /// 20, a control's.
+  /// 20, the default.
   medium(20);
 
-  /// A size [side] across.
+  /// A size of [side].
   const Fluent2StatusGlyphSize(this.side);
 
-  /// The glyph's side, at the reader's normal text size.
+  /// The width and height at normal text size.
   final double side;
 }
 
-/// A workflow state as Fluent draws one in Planner and To Do: Fluent UI
-/// System Icons' status set, each [status] its glyph in its tone's text colour
-/// (the empty circle, the clock, the filled tick, the warning, the error
-/// circle, the dismiss circle), with an optional [semanticLabel] in body1 (caption1
-/// at the small size) after it. The glyph never stands alone as the only
-/// cue to a sighted reader of a dense list: pair it with words or a column
-/// heading. Read as its [semanticLabel] or the status's own name.
+/// An icon for the state of a task, with an optional label. Don't use the icon
+/// alone where its meaning matters; add a [label] or a column heading.
 ///
-/// [Fluent2StatusGlyph.work] marks work that goes on by itself, an upload, a
-/// build, a step, in six states, and fades from one into the next.
+/// [Fluent2StatusGlyph.work] is for work that runs by itself, such as an
+/// upload.
 ///
 /// ```dart
 /// Fluent2StatusGlyph(Fluent2TaskStatus.done, label: 'Done')
 /// ```
 class Fluent2StatusGlyph extends StatelessWidget {
-  /// A glyph for [status].
+  /// An icon for [status].
   const Fluent2StatusGlyph(
     this.status, {
     this.label,
@@ -798,14 +756,8 @@ class Fluent2StatusGlyph extends StatelessWidget {
     super.key,
   }) : work = null;
 
-  /// The glyph of work in the state [work]: the empty circle while it waits,
-  /// the spinner's ring while it works, the circle with two bars while it is
-  /// paused, and a full circle with a question mark in the brand, a tick in
-  /// success's green or a cross in danger's red where it needs the reader, is
-  /// done or has failed. Under Reduce Motion the ring stands still.
-  ///
-  /// Read as its [semanticLabel], its [label] or the state in the reader's
-  /// language (`RawWidgetsLocalizations.workStateLabel`).
+  /// An icon for work that runs by itself, in the state [work]. It turns while
+  /// the work runs and changes smoothly to the next state.
   ///
   /// ```dart
   /// const Fluent2StatusGlyph.work(RawWorkState.working, label: 'Uploading')
@@ -827,24 +779,23 @@ class Fluent2StatusGlyph extends StatelessWidget {
            ? Fluent2TaskStatus.inProgress
            : Fluent2TaskStatus.notStarted;
 
-  /// The task status it shows; of a mark for [work], the one nearest to its
-  /// state.
+  /// The state of the task. For [Fluent2StatusGlyph.work], the closest one to
+  /// its state.
   final Fluent2TaskStatus status;
 
-  /// The state of the work it marks ([Fluent2StatusGlyph.work]); null: it
-  /// shows [status].
+  /// The state of the work; null when it shows [status].
   final RawWorkState? work;
 
-  /// The text after the glyph; null draws the glyph alone.
+  /// The label after the icon; null shows the icon alone.
   final String? label;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2StatusGlyphSize size;
 
-  /// What a screen reader says; null says [label], else the status.
+  /// The name for a screen reader; when null [label], or else the state.
   final String? semanticLabel;
 
-  /// The glyph and its text colour for [status].
+  /// The icon and its colour for [status].
   static (IconData, Color) glyphOf(
     Fluent2ThemeData t,
     Fluent2TaskStatus status,
@@ -875,14 +826,8 @@ class Fluent2StatusGlyph extends StatelessWidget {
     ),
   };
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.badge].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.badge].
   final Fluent2Style? style;
 
   @override

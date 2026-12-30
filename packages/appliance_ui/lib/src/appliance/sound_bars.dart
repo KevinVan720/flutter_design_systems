@@ -8,14 +8,13 @@ import 'material.dart';
 import 'shared/window.dart';
 import 'theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([ApplianceSoundBars.recording]). A level meter behind glass: each
-/// bar is a column of small lamps, lit as far as the needle; while it records,
-/// the newest column is red. It plays and records nothing itself: give it the
-/// [levels] and where the player stands, and put the play button and the time
-/// beside it. A press, a drag, the arrow keys (a second) and the page keys
-/// (five) move through it when [onSeek] is given; a screen reader hears the
-/// time and the length.
+/// Sound as bars: a voice message, or a recording with
+/// [ApplianceSoundBars.recording]. It doesn't play or record: give it the
+/// [levels] and the [position] of your player, and put a play button and the
+/// time beside it.
+///
+/// With [onSeek] a press, a drag or the arrow keys move to another place. A
+/// screen reader reads the position and the length.
 ///
 /// ```dart
 /// ApplianceSoundBars(
@@ -25,7 +24,7 @@ import 'theme.dart';
 /// )
 /// ```
 class ApplianceSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// The sound of [levels], played up to [position].
   const ApplianceSoundBars({
     super.key,
     required this.levels,
@@ -36,8 +35,8 @@ class ApplianceSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A recording, as loud as [level], from 0 to 1. Ten times a second a bar
+  /// comes in at the end.
   const ApplianceSoundBars.recording(
     double this.level, {
     super.key,
@@ -48,32 +47,32 @@ class ApplianceSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is over its length, each from 0 to 1. There can be any
+  /// number.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// The position of the player.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the position to play from; null doesn't let the user move it.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud the recording is now, from 0 to 1.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null calls it a voice message or a
+  /// recording, in the user's language.
   final String? semanticLabel;
 
-  /// This part's style, over [ApplianceThemeData.soundBarsStyle]: `fill` and
-  /// the corners the glass, `foreground` the lamps that were heard and the
-  /// needle, `edge` the ones still to come, `iconColor` the newest column of a
-  /// recording.
+  /// Its style, over [ApplianceThemeData.soundBarsStyle]. `foregroundColor` is
+  /// for what was played, `sideColor` for what comes and `iconColor` for the
+  /// newest bar of a recording.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows` and `iconColor`.
+  /// Doesn't use `side`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `textStyle`. Also uses `iconColor`.
   final ApplianceStyle? style;
 
   @override
@@ -166,11 +165,11 @@ class _LevelsPainter extends CustomPainter {
   final Color heard;
   final Color ahead;
 
-  /// The newest column of a recording; null: it is played.
+  /// The colour of the newest bar of a recording; null when it is played.
   final Color? newest;
   final bool rtl;
 
-  /// The lamps of a column.
+  /// The number of lights in a bar.
   static const _lamps = 8;
 
   @override

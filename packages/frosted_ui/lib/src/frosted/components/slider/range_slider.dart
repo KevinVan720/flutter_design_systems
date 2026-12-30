@@ -85,9 +85,7 @@ class FrostedRangeSlider extends StatelessWidget {
 
   /// This slider's own style, over `FrostedThemeData.components.slider`: the stretch between the knobs (`fill`), the knobs' colour (`foreground`), outline and edge or side, each per state.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `iconColor`, `padding`, `textStyle` and `iconSize`.
   final FrostedStyle? style;
 
   @override

@@ -15,42 +15,42 @@ A text field takes an answer of a few words on one line.
 `MinimalTextField(…)`
 
 - `String? labelText`: Visible name of the editable field.
-- `Widget? label`: The label as a widget, drawn in `labelText`'s place in the label's type; a screen reader hears `labelText`, else the widget's words.
-- `String? hintText`: What an empty field says.
-- `Widget? hint`: The hint as a widget, shown while the field is empty in the hint's type; a screen reader hears `hintText`, else the widget's words.
-- `String? errorText`: The message under the field; also turns its rule to the destructive colour.
-- `Widget? error`: The error as a widget, drawn in `errorText`'s place and announced as it appears (`errorText`, else the widget's words); it turns the rule to the destructive colour as `errorText` does.
-- `Widget? icon`: A glyph at the field's start, in the tertiary colour.
-- `TextEditingController? controller`: The text; null keeps its own.
-- `bool obscureText = false`: Whether it hides what is typed.
-- `int maxLines = 1`: Above 1 the field becomes a notes box that grows to this many lines and scrolls past them.
-- `int? minLines`: Where the field rests; unstated it is `maxLines`, so a notes box stands at its full height.
+- `Widget? label`: Custom label content.
+- `String? hintText`: Shown while it is empty.
+- `Widget? hint`: Custom hint content.
+- `String? errorText`: The error text under it; the border turns red.
+- `Widget? error`: Custom error content; the border turns red.
+- `Widget? icon`: An icon at the start.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `bool obscureText = false`: Whether the text is hidden, as a password is.
+- `int maxLines = 1`: The most lines it grows to; then it scrolls.
+- `int? minLines`: The fewest lines it shows; `maxLines` when null.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
-- `bool bare = false`: The page-as-field register: no box, no rule, no label.
-- `TextStyle? textStyle`: The bare register's type step; `MinimalThemeData.bodyLarge` unstated.
-- `FocusNode? focusNode`: Its focus; null keeps its own.
-- `bool enabled = true`: Whether it takes input.
+- `bool bare = false`: Whether it is only text, without a border, a label, an icon or an error.
+- `TextStyle? textStyle`: The text style of a `bare` field; `MinimalThemeData.bodyLarge` when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`
-- `bool autofocus = false`: Whether it takes focus when it first shows.
-- `TextInputType? keyboardType`: The keyboard it asks for.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `TextInputType? keyboardType`: The keyboard to show.
 - `TextInputAction? textInputAction`
-- `ValueChanged<String>? onSubmitted`: Reports the text when the keyboard's action is pressed.
-- `Iterable<String>? autofillHints`: What the platform may fill it with: an email, a password.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the keyboard capitalises.
-- `bool autocorrect = true`: Whether the keyboard corrects spelling.
-- `bool? enableSuggestions`: Whether the keyboard offers and learns suggestions; unstated, off for an `obscureText` field and on otherwise.
-- `String? helperText`: A quiet line under the field; the `errorText` replaces it.
-- `Widget? helper`: The help as a widget, drawn in `helperText`'s place; a screen reader hears `helperText`, else the widget's words.
-- `bool clearable = false`: Show a clear glyph at the end while the field holds text.
-- `ValueChanged<bool>? onFocusChange`: Reports when it gains or loses focus.
-- `bool mono = false`: Set the value (and hint) in Geist Mono with tabular figures.
-- `Widget? suffix`: A unit at the field's end (`Text('pages')`, `Text('min')`): words, so in the body typeface, quiet, beside a mono value.
-- `List<TextInputFormatter>? inputFormatters`: What the field lets through as it is typed: digits only for a code, a length cap.
-- `VoidCallback? onEditingComplete`: Runs when the keyboard's action finishes editing, before `onSubmitted`; unstated, the field's own default (Next moves focus on, Done unfocuses).
-- `Widget? trailing`: A control at the box's end, after the value (and the clear glyph): a show/hide toggle, typically a small ghost `MinimalIconButton`.
-- `bool invalid = false`: Paint the error register — the danger rule and ring — without a message of the field's own, for a caller that prints the failure itself.
-- `bool required = false`: Whether it must be filled: a quiet asterisk after `labelText`, and "required" said with its name, as `MinimalFormField.required`.
-- `Widget Function(Widget)? fieldBuilder`: Wraps the text input inside the field's one screen-reader node: for a caller that names and describes the field itself (a `Semantics` with its label and hint, an announcer), so what it says lands on the field's own node rather than on a node around the whole box.
+- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
+- `Iterable<String>? autofillHints`: What autofill can offer.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
+- `bool autocorrect = true`: Whether the keyboard corrects spelling; never for an `obscureText` field.
+- `bool? enableSuggestions`: Whether the keyboard suggests words and learns them.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: Custom helper content.
+- `bool clearable = false`: Whether it has a clear button while it holds text.
+- `ValueChanged<bool>? onFocusChange`: Called when it gains or loses the focus.
+- `bool mono = false`: Whether the text is in Geist Mono, for a number, an id or a time.
+- `Widget? suffix`: Something at the end, such as a unit.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `VoidCallback? onEditingComplete`: Called when the keyboard's action button is pressed, before `onSubmitted`.
+- `Widget? trailing`: A control at the end, such as a small `MinimalIconButton` that shows the password.
+- `bool invalid = false`: Whether the border is red without an error text, for an app that shows the error elsewhere.
+- `bool required = false`: Whether it has to be filled in: it shows an asterisk after the label.
+- `Widget Function(Widget)? fieldBuilder`: Wraps the text input, to give a screen reader your own name or hint for it with a `Semantics`.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 
 ## Its pieces

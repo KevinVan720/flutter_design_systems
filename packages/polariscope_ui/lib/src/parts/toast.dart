@@ -10,23 +10,23 @@ import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// Shows Polariscope toasts over [child]: ui_core's toaster (a queue, timers
-/// that pause on hover and focus, swipe and Escape to dismiss, a screen
-/// reader's announcement) painting each toast as a plate.
+/// Shows toasts over [child].
 ///
-/// [PolariscopeHost] puts one over every app.
+/// A [PolariscopeHost] has one already. Open a toast with
+/// [showPolariscopeToast].
 ///
 /// {@category Feedback}
 class PolariscopeToaster extends StatelessWidget {
-  /// Shows toasts over [child].
+  /// Toasts over [child].
   const PolariscopeToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
 
-  /// Its style over [PolariscopeThemeData.toastStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
-  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.toastStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -131,7 +131,11 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows a toast reading [message] from the nearest [PolariscopeToaster].
+/// Shows [message] for a short time, with an optional button [actionLabel] that
+/// calls [onAction].
+///
+/// It stays for four seconds, or ten with a button, unless you set [duration].
+/// With [persist] it stays until it is closed.
 ///
 /// ```dart
 /// showPolariscopeToast(context, const Text('Saved'))

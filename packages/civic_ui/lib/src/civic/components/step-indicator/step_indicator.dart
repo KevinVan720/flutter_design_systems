@@ -9,19 +9,10 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// Where a reader is in a form of several pages: "Step 2 of 5" over a band
-/// of [steps]' segments, the steps done in the action colour, the
-/// [currentStep] one in the text colour, those to come on the rule. From 600 wide each
-/// segment has its step's words under it, the done ones ticked and the
-/// current one bold; below 600 the count says the current step's words.
-/// A change of step moves on Civic's springs.
+/// Shows the current step of a form with several pages, such as "Step 2 of 5".
+/// It can't be pressed.
 ///
-/// It says where the reader is; it is not a way about the form (its back
-/// link and task list are). A screen reader hears the count and the step
-/// as one line.
-///
-/// Reads [CivicStyle]'s fill (the done segments) and foreground (the
-/// count's words): its `style:`, then [CivicThemeData.stepIndicatorStyle].
+/// In a window below 600 wide only the name of the current step is shown.
 ///
 /// ```dart
 /// CivicStepIndicator(
@@ -30,7 +21,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicStepIndicator extends StatelessWidget {
-  /// [steps] with the reader at [currentStep] (from 0).
+  /// The [steps], with [currentStep] as the current one.
   const CivicStepIndicator({
     super.key,
     required this.steps,
@@ -39,21 +30,19 @@ class CivicStepIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Each step's words, in order.
+  /// The names of the steps, in order.
   final List<String> steps;
 
-  /// The reader's step, from 0.
+  /// The index of the current step. The first is 0.
   final int currentStep;
 
-  /// The count's words for step `step` (from 1) of `count`; null: "Step 2
-  /// of 5".
+  /// Writes the number of the step, which starts at 1, and the number of steps;
+  /// [CivicLocalizations.stepOf] when null.
   final String Function(int step, int count)? countLabel;
 
-  /// Overrides for this indicator's look.
+  /// Its style, over [CivicThemeData.stepIndicatorStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `edge`, `padding` and `shadows`.
   final CivicStyle? style;
 
   @override

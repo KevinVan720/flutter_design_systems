@@ -14,7 +14,7 @@ import 'common.dart';
 import 'field.dart';
 import 'opening.dart';
 
-/// A time of day: an hour, a minute and a second.
+/// A time of day, with hour, minute and second.
 ///
 /// {@category Inputs}
 typedef SpectrumTimeOfDay = RawTimeOfDay;
@@ -28,11 +28,10 @@ double _widest(RawPopoverInfo info) {
       : info.maxSize.width;
 }
 
-/// A field a date is typed in: a day, a month and a year in the reader's own
-/// order.
+/// A text field for a date, with the day, month and year in the order of the
+/// app's language.
 ///
-/// Digits fill it from part to part; the arrow keys change the part they are
-/// on. With a calendar at its end it is a [SpectrumDatePicker].
+/// For one with a calendar, use a [SpectrumDatePicker].
 ///
 /// ```dart
 /// SpectrumDateField(
@@ -44,7 +43,7 @@ double _widest(RawPopoverInfo info) {
 ///
 /// {@category Inputs}
 class SpectrumDateField extends StatelessWidget {
-  /// A field for the day [value].
+  /// A field for [value].
   const SpectrumDateField({
     super.key,
     required this.value,
@@ -60,39 +59,41 @@ class SpectrumDateField extends StatelessWidget {
     this.style,
   });
 
-  /// The day; null while the field is not filled.
+  /// The date; null while it isn't complete.
   final DateTime? value;
 
-  /// Called with the day once it is whole, or null when a part is taken away;
-  /// null turns the field off.
+  /// Called with the date when it is complete, and with null when a part of it
+  /// is deleted; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it takes.
+  /// The first date that can be entered.
   final DateTime? firstDate;
 
-  /// The last day it takes.
+  /// The last date that can be entered.
   final DateTime? lastDate;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the
-  /// figures and the corner.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -143,8 +144,7 @@ class SpectrumDateField extends StatelessWidget {
   }
 }
 
-/// A field a time is typed in: the hours, the minutes and, with [showSeconds],
-/// the seconds.
+/// A text field for a time.
 ///
 /// ```dart
 /// SpectrumTimeField(
@@ -156,7 +156,7 @@ class SpectrumDateField extends StatelessWidget {
 ///
 /// {@category Inputs}
 class SpectrumTimeField extends StatelessWidget {
-  /// A field for the time [value].
+  /// A field for [value].
   const SpectrumTimeField({
     super.key,
     required this.value,
@@ -172,39 +172,41 @@ class SpectrumTimeField extends StatelessWidget {
     this.style,
   });
 
-  /// The time; null while the field is not filled.
+  /// The time; null while it isn't complete.
   final SpectrumTimeOfDay? value;
 
-  /// Called with the time once it is whole, or null when a part is taken away;
-  /// null turns the field off.
+  /// Called with the time when it is complete, and with null when a part of it
+  /// is deleted; null disables it.
   final ValueChanged<SpectrumTimeOfDay?>? onChanged;
 
-  /// Whether it has seconds.
+  /// Whether it has seconds too.
   final bool showSeconds;
 
-  /// Whether the hours go to 24; as the device has it when null.
+  /// Whether it uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the
-  /// figures and the corner.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -266,8 +268,9 @@ class SpectrumTimeField extends StatelessWidget {
   }
 }
 
-/// A field for a day, typed or chosen from the calendar its key opens; with
-/// [showTime] for a day and a time.
+/// A field for a date, which the user types or chooses from a calendar.
+///
+/// With [showTime] it asks for a time too.
 ///
 /// ```dart
 /// SpectrumDatePicker(
@@ -281,7 +284,7 @@ class SpectrumTimeField extends StatelessWidget {
 ///
 /// {@category Inputs}
 class SpectrumDatePicker extends StatelessWidget {
-  /// A field for the day [value], between [firstDate] and [lastDate].
+  /// A field for a date between [firstDate] and [lastDate].
   const SpectrumDatePicker({
     super.key,
     required this.value,
@@ -303,57 +306,59 @@ class SpectrumDatePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The day; null while the field is not filled.
+  /// The date; null while it isn't complete.
   final DateTime? value;
 
-  /// Called with the day, or null when a part of it is taken away; null turns
-  /// the field off.
+  /// Called with the date when it is complete, and with null when a part of it
+  /// is deleted; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day that can be chosen.
+  /// The first date that can be chosen.
   final DateTime firstDate;
 
-  /// The last day that can be chosen.
+  /// The last date that can be chosen.
   final DateTime lastDate;
 
-  /// Whether a time belongs to the day; it stands under the calendar.
+  /// Whether it asks for a time too.
   final bool showTime;
 
-  /// Whether the hours go to 24; as the device has it when null.
+  /// Whether it uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are side by side in the calendar.
   final int months;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the
-  /// figures and the corner.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `iconColor` and `iconSize`.
   final SpectrumStyle? style;
 
-  /// The calendar's look over [SpectrumThemeData.calendarStyle].
+  /// The style of the calendar, over [SpectrumThemeData.calendarStyle].
   final SpectrumStyle? calendarStyle;
 
   @override
@@ -495,8 +500,8 @@ class SpectrumDatePicker extends StatelessWidget {
   }
 }
 
-/// A field for the days from one to another, typed or chosen from the calendar
-/// its key opens.
+/// A field for a first and a last date, which the user types or chooses from a
+/// calendar.
 ///
 /// ```dart
 /// SpectrumDateRangePicker(
@@ -510,7 +515,7 @@ class SpectrumDatePicker extends StatelessWidget {
 ///
 /// {@category Inputs}
 class SpectrumDateRangePicker extends StatefulWidget {
-  /// A field for the span [value], between [firstDate] and [lastDate].
+  /// A field for two dates between [firstDate] and [lastDate].
   const SpectrumDateRangePicker({
     super.key,
     required this.value,
@@ -531,56 +536,56 @@ class SpectrumDateRangePicker extends StatefulWidget {
     this.calendarStyle,
   });
 
-  /// The span; null while there is none.
+  /// The selected dates; null for none.
   final SpectrumDateRange? value;
 
-  /// Called with the span once both its ends are there; null turns the field
-  /// off.
+  /// Called when both dates are complete; null disables it.
   final ValueChanged<SpectrumDateRange>? onChanged;
 
-  /// The first day that can be chosen.
+  /// The first date that can be chosen.
   final DateTime firstDate;
 
-  /// The last day that can be chosen.
+  /// The last date that can be chosen.
   final DateTime lastDate;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// calendar.
   final List<RawNamedDateRange> namedRanges;
 
-  /// How many months stand side by side.
+  /// How many months are side by side in the calendar.
   final int months;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the
-  /// figures and the corner.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `iconColor` and `iconSize`.
   final SpectrumStyle? style;
 
-  /// The calendar's look over [SpectrumThemeData.calendarStyle].
+  /// The style of the calendar, over [SpectrumThemeData.calendarStyle].
   final SpectrumStyle? calendarStyle;
 
   @override
@@ -637,6 +642,16 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
     widget.onChanged?.call(SpectrumDateRange(start: start, end: end));
   }
 
+  // The two days under the picker's own name for a screen reader, if it has one.
+  static Widget _named(String? name, Widget days) => name == null
+      ? days
+      : Semantics(
+          container: true,
+          explicitChildNodes: true,
+          label: name,
+          child: days,
+        );
+
   @override
   Widget build(BuildContext context) {
     final own = SpectrumFormScope.sizeOf(context, widget.size);
@@ -676,34 +691,37 @@ class _SpectrumDateRangePickerState extends State<SpectrumDateRangePicker> {
                 },
         ),
         // Both days on one line, or under one another where that is too long.
-        child: RawWrap(
-          crossAxisAlignment: WrapCrossAlignment.center,
-          children: [
-            _days(
-              look,
-              value: _start,
-              onChanged: change == null
-                  ? null
-                  : (day) => _typed(start: day, end: _end),
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              semanticLabel: words.dateRangeStartLabel,
-            ),
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 2),
-              child: ExcludeSemantics(child: look.literal(context, '–')),
-            ),
-            _days(
-              look,
-              value: _end,
-              onChanged: change == null
-                  ? null
-                  : (day) => _typed(start: _start, end: day),
-              firstDate: widget.firstDate,
-              lastDate: widget.lastDate,
-              semanticLabel: words.dateRangeEndLabel,
-            ),
-          ],
+        child: _named(
+          widget.semanticLabel,
+          RawWrap(
+            crossAxisAlignment: WrapCrossAlignment.center,
+            children: [
+              _days(
+                look,
+                value: _start,
+                onChanged: change == null
+                    ? null
+                    : (day) => _typed(start: day, end: _end),
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                semanticLabel: words.dateRangeStartLabel,
+              ),
+              Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 2),
+                child: ExcludeSemantics(child: look.literal(context, '–')),
+              ),
+              _days(
+                look,
+                value: _end,
+                onChanged: change == null
+                    ? null
+                    : (day) => _typed(start: _start, end: day),
+                firstDate: widget.firstDate,
+                lastDate: widget.lastDate,
+                semanticLabel: words.dateRangeEndLabel,
+              ),
+            ],
+          ),
         ),
       ),
     );

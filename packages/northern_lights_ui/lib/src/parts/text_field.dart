@@ -15,14 +15,11 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
+import 'in_field.dart';
 import 'well.dart' show AuroraFieldButton;
 
-/// A text field: a dark well whose lower edge is lit under the caret, and
-/// whose light follows it as the words come.
-///
-/// With an [errorText] (or a [validator]'s) its light is warm and the words
-/// say what to do. Without light, a white line goes round a field that has the
-/// caret.
+/// A text field. In a [Form] it can have a [validator]; elsewhere, give it an
+/// [errorText].
 ///
 /// ```dart
 /// AuroraTextField(
@@ -35,7 +32,7 @@ import 'well.dart' show AuroraFieldButton;
 ///
 /// {@category Inputs}
 class AuroraTextField extends StatefulWidget {
-  /// A field for a line of text, or for more with [maxLines].
+  /// A field for one line, or for several with [maxLines].
   const AuroraTextField({
     super.key,
     this.controller,
@@ -74,109 +71,110 @@ class AuroraTextField extends StatefulWidget {
     this.required = false,
   });
 
-  /// Its text; its own when null.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What stands in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it when it has no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// An icon before the text.
+  /// What is before the text, such as an icon.
   final Widget? leading;
 
-  /// An icon or a small button after it; in a field for several lines an
-  /// [AuroraFieldButton] stands on the last.
+  /// What is after the text, such as an icon or an [AuroraFieldButton]. In a
+  /// field with several lines it is beside the last one.
   final Widget? trailing;
 
-  /// Words before the text that are not part of it, such as a currency.
+  /// Text before the value that isn't part of it, such as a currency.
   final String? prefixText;
 
-  /// Words after the text that are not part of it, such as a unit.
+  /// Text after the value that isn't part of it, such as a unit.
   final String? suffixText;
 
-  /// Called with the text at each change.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the reader is done with it.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as [onSubmitted], in place of moving the focus on.
+  /// Called before [onSubmitted]. With it, the focus doesn't move on.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard a phone shows.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// What the keyboard capitalises.
+  /// Which letters the keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden, as a password's.
+  /// Whether dots replace the characters, as in a password.
   final bool obscureText;
 
-  /// What the platform can fill in.
+  /// What the device can fill in.
   final Iterable<String>? autofillHints;
 
-  /// What may be typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it can be read and copied but not changed.
+  /// Whether the text can be read and copied, but not changed.
   final bool readOnly;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines it shows; null grows with the text.
+  /// The greatest number of lines; null grows with the text.
   final int? maxLines;
 
-  /// The least lines it shows.
+  /// The smallest number of lines.
   final int? minLines;
 
-  /// The most characters it takes.
+  /// The greatest number of characters.
   final int? maxLength;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// A suggestion for the whole text, from its first letter. What it adds is
+  /// shown in grey after the caret; null for none.
+  ///
+  /// Tab accepts all of it, Alt or, on Windows, Ctrl with an arrow key one
+  /// word, and Escape hides it. A phone has a button for it.
   final String? suggestion;
 
-  /// The menu over a selection.
+  /// Builds the menu of selected text.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AuroraThemeData.textFieldStyle]: the light, the well, the
-  /// text, the icons, the corner, the padding and the least size.
+  /// Its style, over [AuroraThemeData.textFieldStyle]: the light, the
+  /// background, the text, the icons, the corners, the space inside and the
+  /// smallest size.
   final AuroraStyle? style;
 
-  /// Says what is wrong with the text, or null, in a [Form].
+  /// Checks the text in a [Form], and returns what is wrong, or null.
   final FormFieldValidator<String>? validator;
 
   /// Called with the text when the [Form] is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs by itself.
+  /// When [validator] is called without submitting the [Form].
   final AutovalidateMode? autovalidateMode;
 
   /// Whether it has to be filled in.
@@ -384,19 +382,16 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
           const SizedBox(width: 6),
           beside(Text(_apart(after), style: quiet)),
         ],
-        if (widget.trailing case final end? when !button) ...[
-          const SizedBox(width: 10),
-          beside(IconTheme.merge(data: glyphs, child: end)),
-        ],
       ],
     );
-    // A button stands on the last line, where the text goes on. A finger's is
-    // higher than that line, and has the room over and under the words then.
+    // What is at the end stands on the last line, where the text goes on. A finger's
+    // button is higher than that line, and has the room over and under the words then.
     final line =
         MediaQuery.textScalerOf(context).scale(words.fontSize!) *
             words.height! +
         room.vertical;
-    final more = button
+    final trailing = widget.trailing;
+    final more = trailing != null
         ? math.max(
             0.0,
             (RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30) -
@@ -405,7 +400,7 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
         : 0.0;
     final row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
-      child: button
+      child: trailing != null
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -415,17 +410,28 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
                     child: text,
                   ),
                 ),
-                const SizedBox(width: 4),
+                SizedBox(width: button ? 4 : 10),
                 // As high as the line, whatever it is itself: the words stay
                 // where they are as it comes.
                 SizedBox(
                   height: line + more,
-                  child: OverflowBox(
-                    fit: OverflowBoxFit.deferToChild,
-                    minHeight: 0,
-                    maxHeight: double.infinity,
-                    child: widget.trailing,
-                  ),
+                  child: button
+                      ? OverflowBox(
+                          fit: OverflowBoxFit.deferToChild,
+                          minHeight: 0,
+                          maxHeight: double.infinity,
+                          child: trailing,
+                        )
+                      : Center(
+                          widthFactor: 1,
+                          child: AuroraInField(
+                            most: line + more - 8,
+                            child: IconTheme.merge(
+                              data: glyphs,
+                              child: trailing,
+                            ),
+                          ),
+                        ),
                 ),
               ],
             )
@@ -535,7 +541,7 @@ class _TakeButtonState extends State<_TakeButton> {
   }
 }
 
-/// A field's text with the words that show while it is empty. Not exported.
+/// The text of a field, and the hint while it is empty.
 Widget auroraEntry(
   RawTextFieldDetails details,
   AuroraPart part,
@@ -568,7 +574,7 @@ Widget auroraEntry(
 // "https://" stays as written from right to left.
 String _apart(String words) => '${Unicode.FSI}$words${Unicode.PDI}';
 
-/// The face of a well that takes something in: a text field, a select.
+/// The surface of a field.
 AuroraFace auroraWellFace(AuroraPart part) {
   final c = part.colors;
   final focused = part.isFocused && !part.isDisabled;

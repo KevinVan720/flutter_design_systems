@@ -17,14 +17,14 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: Last available day.
 - `RawDateRange? value`: Selected arrival and departure dates.
 - `ValueChanged<RawDateRange>? onChanged`: Receives the chosen interval.
-- `String? labelText`: The row's name, over the box; also its name for a screen reader.
-- `String? hintText`: What the row shows with no range.
-- `DateTime? currentDate`: The day marked as today (a bar under its figure); the device's unstated.
-- `int? firstWeekday`: The weekday a week starts on; null takes the locale's (`MinimalLocalizations.firstDayOfWeek`: Sunday in English).
-- `bool Function(DateTime)? selectable`: Which days can be chosen, beside the bounds; null for all.
+- `String? labelText`: The label above it, also the name for a screen reader.
+- `String? hintText`: Shown while `value` is null; `MinimalLocalizations.choose` when null.
+- `DateTime? currentDate`: The day marked as today; null uses the device's date.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses the language's.
+- `bool Function(DateTime)? selectable`: Which days between `firstDate` and `lastDate` can be chosen; null for all.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `String? errorText`: What is wrong, under the field in the destructive colour, as a `MinimalFormField` prints it; the field's border and focus ring turn destructive and it is heard as invalid.
-- `bool invalid = false`: Whether the range is wrong with no message of its own (shadcn/ui's `aria-invalid`): the border and the focus ring in the destructive colour, heard as invalid.
+- `String? errorText`: The error text under it.
+- `bool invalid = false`: Whether the range is wrong: the border is red, without an error text.
 
 ## Book a date range
 

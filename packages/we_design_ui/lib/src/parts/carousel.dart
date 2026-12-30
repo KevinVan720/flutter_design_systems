@@ -13,15 +13,13 @@ import 'common.dart';
 import 'pagination.dart';
 import 'scroll_area.dart';
 
-/// Turns a [WeCarousel] from outside.
+/// Turns the pages of a [WeCarousel] from your code.
 ///
 /// {@category Containers}
 typedef WeCarouselController = RawCarouselController;
 
-/// Pictures or cards, one at a time, with a dot for each under them.
-///
-/// It turns by a swipe, by its two buttons, by its dots and by the arrow
-/// keys.
+/// Pages, such as pictures or cards, that are turned with a swipe, with the
+/// buttons and dots below, or with the arrow keys.
 ///
 /// ```dart
 /// WeCarousel(
@@ -34,7 +32,7 @@ typedef WeCarouselController = RawCarouselController;
 ///
 /// {@category Containers}
 class WeCarousel extends StatelessWidget {
-  /// [itemCount] slides from [itemBuilder].
+  /// A carousel with [itemCount] pages.
   const WeCarousel({
     super.key,
     required this.itemCount,
@@ -51,44 +49,46 @@ class WeCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides there are.
+  /// The number of pages.
   final int itemCount;
 
-  /// A slide.
+  /// Builds a page.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Turns it from outside.
+  /// The controller that turns the pages; null creates one.
   final WeCarouselController? controller;
 
-  /// The slide it opens on.
+  /// The index of the page shown at first.
   final int initialPage;
 
-  /// How much of the width a slide takes; under 1 its neighbours show beside
-  /// it.
+  /// The width of a page, as a fraction of the carousel; below 1 the next pages
+  /// are partly visible.
   final double viewportFraction;
 
-  /// Whether the last slide leads on to the first.
+  /// Whether the first page follows the last.
   final bool loop;
 
-  /// How often it turns by itself; never when null. It waits while a pointer
-  /// or the keyboard is on it, and when the reader asked for less motion.
+  /// The time after which it turns by itself; null for never. It waits while
+  /// the pointer or the focus is on it, and never turns when the user asked for
+  /// less motion.
   final Duration? autoplayInterval;
 
-  /// Called with the slide it turns to.
+  /// Called with the index of the page when it changes.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether its buttons and dots stand under it.
+  /// Whether the buttons and dots are shown below it.
   final bool showControls;
 
-  /// How tall a slide is. When null it fills the height it is given, or takes
-  /// 220 where that has no end.
+  /// The height of a page; when null, the available height, or 220 where that
+  /// has no limit.
   final double? height;
 
-  /// Its look over [WeThemeData.carouselStyle]: the corner of the slides
-  /// and the dots under them.
+  /// Its style, over [WeThemeData.carouselStyle].
+  ///
+  /// Uses only `borderRadius`, for the pages, and `mouseCursor`, for the dots.
   final WeStyle? style;
 
   @override

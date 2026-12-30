@@ -1,4 +1,4 @@
-A button grows into its menu, and on a page with a picture cards and bars turn to glass by themselves. It suits an app that people open many times a day, such as weather, music or notes, on phones, tablets and desktops.
+A button grows into its menu, and over a picture cards and bars turn to clear glass. It suits an app that people open many times a day, such as weather, music or notes, on phones, tablets and desktops.
 
 ## A page with a large title
 
@@ -28,7 +28,7 @@ CustomScrollView(
 
 `HyperScaffold` puts the main pages of an app in a bar that floats over the page, with room for one round button beside it. A finger can drag the pill from one to another. From 760 wide they stand in a list at the side.
 
-For a bar as wide as the window, at its foot, set it for the whole app:
+For a bar as wide as the window, at its lower edge, set it for the whole app:
 
 ```dart
 HyperThemeData.light(
@@ -42,7 +42,7 @@ The button of a `HyperMenu` turns into the menu, and back when it closes. A `Hyp
 
 ## Glass over a picture
 
-Give a page a picture with `HyperScene`, or the `backdrop` of `HyperScaffold`. Cards, buttons, fields and bars on it are glass, and the edge of a card bends the picture behind it. On a plain page the same parts are solid, so there is nothing to change in them.
+Give a page a picture with `HyperScene`, or the `backdrop` of `HyperScaffold`. Cards, buttons, fields and bars on it are glass, and the edge of a card bends the picture behind it. On a plain page they are solid, so there is nothing to change in them.
 
 ```dart
 HyperScene(
@@ -57,11 +57,11 @@ HyperScene(
 )
 ```
 
-With a `shade`, a deep colour out of the picture, everything is glass of that colour and words are white. Without one the page keeps its light or dark look over the picture, as in a gallery.
+With a `shade`, a deep colour out of the picture, everything is glass of that colour and text is white. Without one the page stays in light or dark mode over the picture, as in a gallery.
 
 ## Turn it up or down
 
-`HyperFeel` holds the feel of the parts. Set it for the whole app, for one kind of part or for one part. The nearest one wins, value by value.
+`HyperFeel` says how components feel. Set it for the whole app, for one kind of component or for one. The nearest one wins, value by value.
 
 ```dart
 // The whole app.
@@ -88,11 +88,11 @@ HyperCard(
 
 | Value | What it changes |
 | --- | --- |
-| `accent`, `onAccent` | The colour of what is on, what is chosen and the main action, and the words on it. |
+| `accent`, `onAccent` | The colour of what is on, what is chosen and the main action, and the text on it. |
 | `corners` | How round the corners are: 1 as designed, 0.5 half as round, 0 square. |
 | `smooth` | How softly a corner runs into the sides: 1 as designed, 0 a plain quarter circle. |
 | `give` | What a card does under a finger: `both` sinks and tilts towards it, `sink` and `tilt` do one of them, `none` only gets darker. |
-| `press` | How much darker a part gets under a finger or a pointer: 2 is twice as much, 0 not at all. |
+| `press` | How much darker something gets under a finger or a pointer: 2 is twice as much, 0 not at all. |
 | `lift` | How strong the shadow is under what floats: 0 has none. |
 | `glass` | The glass of bars, menus, dialogs and of cards over a picture. |
 
@@ -111,7 +111,7 @@ HyperCard(
 
 Every number except those of the colours is a multiple: 1 is as designed.
 
-The theme also takes a `density`, which makes rows and controls lower, and a `typeface` of your own. For other greys, change the colours and give the words the same ones:
+The theme also takes a `density`, which makes rows and controls lower, and a `typeface` of your own. For other greys, change the colours and give the text the same ones:
 
 ```dart
 final colors = HyperColors.light.copyWith(
@@ -125,12 +125,25 @@ HyperThemeData.light().copyWith(
 )
 ```
 
-People who ask their system for more contrast get solid parts with an outline, whatever the app sets. Flutter does not pass on a system's wish for less transparency, so an app that offers that choice sets `glass: HyperGlass.off` for it. With Reduce Motion nothing grows, tilts or shines.
+People who ask their system for more contrast get solid cards and buttons with an outline, whatever the app sets. Flutter does not pass on a system's wish for less transparency, so an app that offers that choice sets `glass: HyperGlass.off` for it. With Reduce Motion nothing grows, tilts or shines.
 
 ## Rows belong on a card
 
-A `HyperListTile` has no ground of its own. Put rows in a `HyperListGroup`, also when there is only one, and use `HyperSliverListGroup` for a long list.
+A `HyperListTile` has no background of its own. Put rows in a `HyperListGroup`, also when there is only one, and use `HyperSliverListGroup` for a long list.
 
 ## Fingers and pointers
 
 Under a finger a row gets darker and a card sinks. With a mouse rows and buttons get a little darker as you point at them. In a window at least 760 wide titles are small from the start, and from 600 dialogs stand in the middle instead of at the lower edge.
+
+## Build an app
+
+With `HyperScaffold.branches` each main page of an app keeps its own pages. Only what floats blurs what is behind it: the bar, a menu, and the buttons of a top bar over a scrolled page. One or two buttons there are enough.
+
+## Languages and accessibility
+
+- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- Give every control without text a `semanticLabel`.
+- A ring round the control shows the focus. Tab and the arrow keys reach every control.
+- The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
+
+In a widget test that draws text, load the fonts first: `setUpAll(hyperLoadFonts)`.

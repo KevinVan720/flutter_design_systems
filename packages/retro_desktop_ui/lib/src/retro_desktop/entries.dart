@@ -28,6 +28,7 @@ import 'raised.dart';
 import 'theme.dart';
 import 'shapes.dart';
 import 'parts/caps.dart';
+import 'parts/common.dart' show retroDesktopEntryHeight;
 import 'parts/field_hooks.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
@@ -84,17 +85,13 @@ Widget _labelled(
   );
 }
 
-/// A day in a form. Its box, sunk as a text field's, shows the day in the one medium date ("Oct 2, 2026", in the
-/// device's language), or [hintText] while [value] is null, the calendar glyph at its end; a press opens the date
-/// dialog ([showRetroDesktopDatePicker]) on the day shown. [labelText] stands above the box and is its spoken name. In
-/// a `RawForm` a [validator] checks the day, as a text field's checks its text; an error draws the field's heavier
-/// edge and the warning sign before its text.
+/// A field for a day. Pressing it opens a calendar.
 ///
 /// ```dart
 /// RetroDesktopDateField(labelText: 'Started', hintText: 'Not yet', value: started, onChanged: (day) => setState(() => started = day))
 /// ```
 class RetroDesktopDateField extends StatefulWidget {
-  /// Creates a date field showing [value], or [hintText] while it is null.
+  /// A field that shows [value].
   const RetroDesktopDateField({
     super.key,
     required this.value,
@@ -118,70 +115,61 @@ class RetroDesktopDateField extends StatefulWidget {
     this.style,
   });
 
-  /// The day shown; null: none yet, and [hintText] stands in the box.
+  /// The chosen day; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the day chosen in the dialog. Null: the field is disabled.
+  /// Called with the chosen day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The field's name, drawn above its box and spoken as its name. Null: no line above the box.
+  /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
-  /// given.
+  /// A widget in place of [labelText]. If you give both, a screen reader reads [labelText].
   final Widget? label;
 
-  /// What the box says while [value] is null. Null: the localized "Choose a date".
+  /// Shown while no day is chosen; null says "Choose a date" in the app's language.
   final String? hintText;
 
-  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// Supporting text under the box; an error takes their place.
+  /// The help text under it.
   final String? helperText;
 
-  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the box after the warning sign, the box's edge heavier. With a [validator], the form's error
-  /// shows while this is null.
+  /// The error text under it, in place of [helperText] and before that of the [validator].
   final String? errorText;
 
-  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
-  /// [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// The name a screen reader speaks when there is no [labelText].
+  /// The name for a screen reader, for a field without a [labelText].
   final String? semanticLabel;
 
-  /// The first day the dialog offers; null: 1 January 1900.
+  /// The first day that can be chosen; null is 1 January 1900.
   final DateTime? firstDate;
 
-  /// The last day the dialog offers; null: 31 December 2100.
+  /// The last day that can be chosen; null is 31 December 2100.
   final DateTime? lastDate;
 
-  /// Checks [value] in the `RawForm` above; it is given the day shown, or null.
+  /// Checks the day in a form and returns an error text, or null when it is right.
   final FormFieldValidator<DateTime>? validator;
 
-  /// Called with the day shown when the `RawForm` above saves.
+  /// Called with the day when the form is saved.
   final FormFieldSetter<DateTime>? onSaved;
 
-  /// When [validator] runs before the form is submitted; null: as the form says.
+  /// When [validator] is called before the form is sent; null follows the form.
   final AutovalidateMode? autovalidateMode;
 
-  /// Optional externally owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Requests focus when mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -341,9 +329,7 @@ class _DateFieldState extends State<RetroDesktopDateField> {
   }
 }
 
-/// A field whose value is chosen in a dialog: its box sunk as a text field's, [shown] (or the hint, dim) and [glyph] at
-/// its end, the whole box one target that [onPressed] opens; the label above and the note under it as a text field's.
-/// The date and time fields' one box.
+/// The box of a date or time field, which opens a dialog.
 Widget _pickedField(
   BuildContext context, {
   required FocusNode focus,
@@ -374,7 +360,7 @@ Widget _pickedField(
       (body.height ?? 1.3);
   final tall = RetroDesktopReach.padsAcross(context)
       ? math.max(lineHeight + 12, RetroDesktopReach.least(context))
-      : lineHeight + 12;
+      : lineHeight + 14;
   final shape = t.shapes.styled(
     t.textFieldTheme.shape?.resolve(const {}),
     t.shapes.small,
@@ -407,8 +393,8 @@ Widget _pickedField(
           RetroDesktopSpacing.s6,
           RetroDesktopSpacing.s6,
         ),
-        child: SizedBox(
-          height: tall - 12,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(minHeight: tall - 12),
           child: Row(
             children: [
               // Its capitals on the box's middle, as a text field's line.
@@ -472,18 +458,13 @@ Widget _pickedField(
   );
 }
 
-/// A span of days in a form, as a [RetroDesktopDateField] holds one day. Its box, sunk as a text field's, shows the
-/// span in the one medium date ("Sep 7 – Dec 18, 2026", the first day's year left off when the two share it), or
-/// [hintText] while [value] has no end, the calendar glyph at its end; a press opens a dialog holding a
-/// [RetroDesktopDateRangePicker] on the span shown (two months where the screen has room, one on a phone), whose Choose
-/// takes the span once both its ends are set. [labelText] stands above the box, as a text field's, and is its spoken
-/// name and the dialog's title.
+/// A field for a first and a last day. Pressing it opens a calendar.
 ///
 /// ```dart
 /// RetroDesktopDateRangeField(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (span) => setState(() => away = span))
 /// ```
 class RetroDesktopDateRangeField extends StatefulWidget {
-  /// Creates a field showing [value], or [hintText] while it has no end.
+  /// A field that shows [value].
   const RetroDesktopDateRangeField({
     super.key,
     required this.value,
@@ -506,67 +487,58 @@ class RetroDesktopDateRangeField extends StatefulWidget {
     this.style,
   });
 
-  /// The span shown; null, or a span with no end: none yet, and [hintText] stands in the box.
+  /// The chosen days; null or a range without an end shows [hintText].
   final RawDateRange? value;
 
-  /// The first day the dialog offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day the dialog offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Called with the span chosen in the dialog, both its ends set. Null: the field is disabled.
+  /// Called with the chosen days; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// The day the dialog marks as today; the device's when null.
+  /// The day that is marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the dialog's calendar or in a row over it, the one
-  /// with the days chosen marked. None by default.
+  /// Ranges with a name, such as "Last 7 days", to choose beside the calendar.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The field's name, drawn above its box and spoken as its name. Null: no line above the box.
+  /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
-  /// given.
+  /// A widget in place of [labelText]. If you give both, a screen reader reads [labelText].
   final Widget? label;
 
-  /// What the box says while there is no span. Null: the localized "Select range".
+  /// Shown while no days are chosen; null says "Select range" in the app's language.
   final String? hintText;
 
-  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// Supporting text under the box; an error takes their place.
+  /// The help text under it.
   final String? helperText;
 
-  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the box after the warning sign, the box's edge heavier.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
-  /// [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// The name a screen reader speaks when there is no [labelText].
+  /// The name for a screen reader, for a field without a [labelText].
   final String? semanticLabel;
 
-  /// Optional externally owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Requests focus when mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -729,17 +701,13 @@ class _DateRangeFieldState extends State<RetroDesktopDateRangeField> {
   }
 }
 
-/// A time of day in a form. Its box, sunk as a text field's, shows the time on the device's clock ("9:30 AM", or
-/// "09:30" on a 24-hour clock, by the locale and the device's 24-hour setting), or [hintText] while [value] is null,
-/// the clock glyph at its end; a press, Enter or Space opens the clock dialog ([showRetroDesktopTimePicker]) on the time
-/// shown. [labelText] stands above the box and is its spoken name. In a `RawForm` a [validator] checks the time, as a
-/// text field's checks its text; an error draws the field's heavier edge and the warning sign before its text.
+/// A field for a time. Pressing it opens a dialog to choose it.
 ///
 /// ```dart
 /// RetroDesktopTimeField(labelText: 'Reminder', value: reminder, onChanged: (time) => setState(() => reminder = time))
 /// ```
 class RetroDesktopTimeField extends StatefulWidget {
-  /// Creates a time field showing [value], or [hintText] while it is null.
+  /// A field that shows [value].
   const RetroDesktopTimeField({
     super.key,
     required this.value,
@@ -762,67 +730,58 @@ class RetroDesktopTimeField extends StatefulWidget {
     this.style,
   });
 
-  /// The time shown; null: none yet, and [hintText] stands in the box.
+  /// The chosen time; null shows [hintText].
   final RetroDesktopTime? value;
 
-  /// Called with the time chosen in the dialog. Null: the field is disabled.
+  /// Called with the chosen time; null disables it.
   final ValueChanged<RetroDesktopTime>? onChanged;
 
-  /// Whether the box and the dialog run to 24 hours; null follows the device's setting and the locale.
+  /// Whether the time is written with 24 hours; null follows the device and the language.
   final bool? use24Hour;
 
-  /// The field's name, drawn above its box and spoken as its name. Null: no line above the box.
+  /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
-  /// given.
+  /// A widget in place of [labelText]. If you give both, a screen reader reads [labelText].
   final Widget? label;
 
-  /// What the box says while [value] is null. Null: the localized "Choose a time".
+  /// Shown while no time is chosen; null says "Choose a time" in the app's language.
   final String? hintText;
 
-  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// Supporting text under the box; an error takes their place.
+  /// The help text under it.
   final String? helperText;
 
-  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the box after the warning sign, the box's edge heavier. With a [validator], the form's error
-  /// shows while this is null.
+  /// The error text under it, in place of [helperText] and before that of the [validator].
   final String? errorText;
 
-  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
-  /// [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// The name a screen reader speaks when there is no [labelText].
+  /// The name for a screen reader, for a field without a [labelText].
   final String? semanticLabel;
 
-  /// Checks [value] in the `RawForm` above; it is given the time shown, or null.
+  /// Checks the time in a form and returns an error text, or null when it is right.
   final FormFieldValidator<RetroDesktopTime>? validator;
 
-  /// Called with the time shown when the `RawForm` above saves.
+  /// Called with the time when the form is saved.
   final FormFieldSetter<RetroDesktopTime>? onSaved;
 
-  /// When [validator] runs before the form is submitted; null: as the form says.
+  /// When [validator] is called before the form is sent; null follows the form.
   final AutovalidateMode? autovalidateMode;
 
-  /// Optional externally owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Requests focus when mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -995,13 +954,13 @@ class _TimeFieldState extends State<RetroDesktopTimeField> {
   }
 }
 
-/// A search editor whose clear action preserves the editor's focus.
+/// A search field with a button that empties it.
 ///
 /// ```dart
 /// RetroDesktopSearchField(hintText: 'Search documents', onChanged: (_) {})
 /// ```
 class RetroDesktopSearchField extends StatefulWidget {
-  /// Creates a [RetroDesktopSearchField].
+  /// A search field that shows [hintText].
   const RetroDesktopSearchField({
     super.key,
     this.style,
@@ -1025,19 +984,15 @@ class RetroDesktopSearchField extends StatefulWidget {
     this.enabled = true,
   });
 
-  /// Placeholder text shown while the input has no value.
+  /// Shown while it is empty.
   final String hintText;
 
-  /// The hint as a widget, drawn in its place; it wins over [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
   /// {@macro retro_desktop.controller}
@@ -1049,44 +1004,43 @@ class RetroDesktopSearchField extends StatefulWidget {
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<String>? onChanged;
 
-  /// Called when the user submits the entered text.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Overrides the accessible label of the search clear action.
+  /// The name of the button that empties it, for a screen reader; null takes one in the app's language.
   final String? clearLabel;
 
-  /// The name identifying this item.
+  /// The name for a screen reader; null reads [hintText].
   final String? name;
 
-  /// The validation error, when the value needs attention.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
-  /// [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Supporting text shown below the input.
+  /// The help text under it.
   final String? helperText;
 
-  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// Input transformations applied before a value is accepted.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// The platform keyboard requested for this input.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The action offered by the platform keyboard.
+  /// The keyboard's action button.
   final TextInputAction textInputAction;
 
-  /// Whether this input requests focus when first mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Called when the platform completes the editing operation.
+  /// Called when the keyboard's action button is pressed, before [onSubmitted].
   final VoidCallback? onEditingComplete;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
   @override
   State<RetroDesktopSearchField> createState() => _SearchState();
@@ -1256,17 +1210,15 @@ class _SearchState extends State<RetroDesktopSearchField> {
   );
 }
 
-/// A one-time code in a row of sunken paper boxes, one character each: typing
-/// fills them in turn, Backspace empties the last, a paste or the platform's
-/// code autofill fills them all. One real input runs underneath (ui_core's
-/// code field), so autofill and a screen reader treat it as one field; the box
-/// the next character goes in carries the appearance's focus mark.
+/// A field for a code, such as one from a text message, with a box for each character.
+///
+/// A code can be pasted or filled in by the phone.
 ///
 /// ```dart
 /// RetroDesktopInputOtp(labelText: 'Verification code', length: 6, onCompleted: (_) {})
 /// ```
 class RetroDesktopInputOtp extends StatefulWidget {
-  /// Creates a [RetroDesktopInputOtp].
+  /// A field for a code of [length] characters.
   const RetroDesktopInputOtp({
     super.key,
     this.style,
@@ -1291,74 +1243,66 @@ class RetroDesktopInputOtp extends StatefulWidget {
     this.autofillHints = const [AutofillHints.oneTimeCode],
   }) : assert(length > 0);
 
-  /// The visible or accessible name of this part.
+  /// The label above it.
   final String labelText;
 
-  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
-  /// given.
+  /// A widget in place of [labelText]. If you give both, a screen reader reads [labelText].
   final Widget? label;
 
-  /// Run before the code's own filter and length (upper-casing letters, say).
+  /// Rules for what can be typed, such as only capital letters.
   final List<TextInputFormatter> inputFormatters;
 
-  /// What autofill may offer; a one-time code by default.
+  /// What autofill can offer; a code from a text message unless you set it.
   final Iterable<String> autofillHints;
 
-  /// The number of code characters accepted.
+  /// How many characters the code has.
   final int length;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// An optional externally owned controller, which holds the code; the
-  /// caller disposes it.
+  /// The text controller, which holds the code; null creates one.
   final TextEditingController? controller;
 
   /// {@macro retro_desktop.focusNode}
   final FocusNode? focusNode;
 
-  /// Reports the code as it changes, partial codes included.
+  /// Called with the code after each character.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code when the keyboard's action key is pressed.
+  /// Called with the code when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Supporting text shown below the input.
+  /// The help text under it.
   final String? helperText;
 
-  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The validation error, when the value needs attention.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
-  /// [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether this input requests focus when first mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether the characters show as dots (a PIN).
+  /// Whether the characters are hidden, as for a PIN.
   final bool obscureText;
 
-  /// The action offered by the platform keyboard.
+  /// The keyboard's action button.
   final TextInputAction textInputAction;
 
-  /// Called with the code each time it becomes whole.
+  /// Called with the code when its last character is typed.
   final ValueChanged<String>? onCompleted;
 
-  /// Called when the keyboard's action key is pressed, in place of letting go
-  /// of the focus.
+  /// Called when the keyboard's action button is pressed. If you set it, the field keeps the focus.
   final VoidCallback? onEditingComplete;
 
   @override
@@ -1629,10 +1573,10 @@ class _InputOtpState extends State<RetroDesktopInputOtp> {
   }
 }
 
-/// A value and its presentation in a select menu.
+/// An option of a [RetroDesktopSelect].
 @immutable
 class RetroDesktopOption<T> {
-  /// Creates a [RetroDesktopOption].
+  /// An option called [label] for [value].
   const RetroDesktopOption(
     this.value,
     this.label, {
@@ -1640,29 +1584,29 @@ class RetroDesktopOption<T> {
     this.enabled = true,
   });
 
-  /// The current value to display or edit.
+  /// Its value.
   final T value;
 
-  /// The visible or accessible name of this part.
+  /// Its label.
   final String label;
 
-  /// The glyph shown with the content.
+  /// The icon before its label.
   final Widget? icon;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A controlled value picker with a real keyboard menu.
+/// A field that opens a list to choose one option from.
 ///
-/// It takes its column's width, as a form's fields do; one standing alone (a toolbar's filter) is given a width, as a
-/// pop-up menu keeps to its items: `SizedBox(width: 240, child: RetroDesktopSelect(...))`.
+/// It takes the width it is given; outside a form, put it into a `SizedBox`. To search a long list, use a
+/// [RetroDesktopCombobox].
 ///
 /// ```dart
 /// RetroDesktopSelect(labelText: 'Sort by', value: 'name', options: const [RetroDesktopOption('name', 'Name'), RetroDesktopOption('date', 'Date')], onChanged: (_) {})
 /// ```
 class RetroDesktopSelect<T> extends StatefulWidget {
-  /// Creates a [RetroDesktopSelect].
+  /// A field that shows the option for [value].
   const RetroDesktopSelect({
     super.key,
     required this.options,
@@ -1681,48 +1625,40 @@ class RetroDesktopSelect<T> extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// The selectable options in reading order.
+  /// The options.
   final List<RetroDesktopOption<T>> options;
 
-  /// The current value to display or edit.
+  /// The value of the chosen option; null shows [prompt].
   final T? value;
 
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<T>? onChanged;
 
-  /// The visible or accessible name of this part.
+  /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
-  /// given.
+  /// A widget in place of [labelText]. If you give both, a screen reader reads [labelText].
   final Widget? label;
 
-  /// The text displayed before a value is selected.
+  /// Shown while nothing is chosen.
   final String? prompt;
 
-  /// The hint as a widget, drawn in its place; it wins over [prompt].
+  /// A widget in place of [prompt].
   final Widget? hint;
 
-  /// Supporting text shown below the input.
+  /// The help text under it.
   final String? helperText;
 
-  /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The validation error, when the value needs attention.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
-  /// [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// {@macro retro_desktop.ownFocusNode}
@@ -1824,6 +1760,14 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
           shownWords: selected == null ? widget.hint : null,
           padding: padding,
         );
+    // As high as a field's one line inside its rim.
+    final high = retroDesktopEntryHeight(context);
+    // Larger letters make the box as high as a field with them, no higher.
+    final less =
+        RetroDesktopReach.padsAcross(context) &&
+            MediaQuery.textScalerOf(context).scale(14) > 14
+        ? 2.0
+        : 0.0;
     final press = Builder(
       builder: (context) => RetroDesktopPressable(
         focusNode: widget.focusNode,
@@ -1868,29 +1812,32 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
                       RetroDesktopSpacing.s2,
                       RetroDesktopSpacing.s2,
                     ),
-                    child: IntrinsicHeight(
-                      child: Row(
-                        mainAxisSize: MainAxisSize.max,
-                        crossAxisAlignment: CrossAxisAlignment.stretch,
-                        children: [
-                          choice(
-                            padding: const EdgeInsets.symmetric(
-                              vertical: RetroDesktopSpacing.s6,
-                            ),
-                          ),
-                          const SizedBox(width: RetroDesktopSpacing.s6),
-                          SizedBox(
-                            width: 18,
-                            child: RetroDesktopPixelPaint(
-                              painter: RetroDesktopArrowButtonPainter(
-                                t.colors,
-                                states.contains(WidgetState.pressed),
-                                t.strokes.regular,
-                                t.strokes.hairline,
+                    child: ConstrainedBox(
+                      constraints: BoxConstraints(minHeight: high - 4),
+                      child: IntrinsicHeight(
+                        child: Row(
+                          mainAxisSize: MainAxisSize.max,
+                          crossAxisAlignment: CrossAxisAlignment.stretch,
+                          children: [
+                            choice(
+                              padding: EdgeInsets.symmetric(
+                                vertical: RetroDesktopSpacing.s6 - less,
                               ),
                             ),
-                          ),
-                        ],
+                            const SizedBox(width: RetroDesktopSpacing.s6),
+                            SizedBox(
+                              width: 18,
+                              child: RetroDesktopPixelPaint(
+                                painter: RetroDesktopArrowButtonPainter(
+                                  t.colors,
+                                  states.contains(WidgetState.pressed),
+                                  t.strokes.regular,
+                                  t.strokes.hairline,
+                                ),
+                              ),
+                            ),
+                          ],
+                        ),
                       ),
                     ),
                   ),
@@ -1910,25 +1857,31 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
                   style: widget.style,
                   // Its words start where a field's do (8 in): stacked in one
                   // column, a field and a popup read as one.
-                  padding: const EdgeInsetsDirectional.fromSTEB(
+                  padding: EdgeInsetsDirectional.fromSTEB(
                     RetroDesktopSpacing.s8,
-                    RetroDesktopSpacing.s8,
+                    RetroDesktopSpacing.s8 - less,
                     RetroDesktopSpacing.s12,
-                    RetroDesktopSpacing.s8,
+                    RetroDesktopSpacing.s8 - less,
                   ),
-                  child: Row(
-                    mainAxisSize: MainAxisSize.max,
-                    children: [
-                      choice(),
-                      const SizedBox(width: RetroDesktopSpacing.s8),
-                      const Column(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          RetroDesktopTriangleMark(AxisDirection.up, size: 8),
-                          RetroDesktopTriangleMark(AxisDirection.down, size: 8),
-                        ],
-                      ),
-                    ],
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: high - 16),
+                    child: Row(
+                      mainAxisSize: MainAxisSize.max,
+                      children: [
+                        choice(),
+                        const SizedBox(width: RetroDesktopSpacing.s8),
+                        const Column(
+                          mainAxisSize: MainAxisSize.min,
+                          children: [
+                            RetroDesktopTriangleMark(AxisDirection.up, size: 8),
+                            RetroDesktopTriangleMark(
+                              AxisDirection.down,
+                              size: 8,
+                            ),
+                          ],
+                        ),
+                      ],
+                    ),
                   ),
                 ),
         ),
@@ -1945,7 +1898,7 @@ class _SelectState<T> extends State<RetroDesktopSelect<T>> {
   }
 }
 
-/// The choice on a select's surface, its glyph and text, in the surface's space.
+/// The chosen option, as the field shows it.
 class _SelectChoice<T> extends StatelessWidget {
   const _SelectChoice({
     required this.options,
@@ -1982,7 +1935,7 @@ class _SelectChoice<T> extends StatelessWidget {
   }
 }
 
-/// A switch's surface: a sunken track, lit when on, and a raised grey lever at the end it stands for.
+/// Draws a switch.
 class _SwitchFace extends StatelessWidget {
   const _SwitchFace({required this.value, required this.states, this.style});
   final bool value;
@@ -2089,13 +2042,13 @@ class _SwitchFace extends StatelessWidget {
   }
 }
 
-/// A desktop switch whose sliding lever is inset from its themed track.
+/// A switch without a label. For one with a label, use a [RetroDesktopSwitchRow].
 ///
 /// ```dart
 /// RetroDesktopSwitch(value: true, semanticLabel: 'Notifications', onChanged: (_) {})
 /// ```
 class RetroDesktopSwitch extends StatelessWidget {
-  /// Creates a [RetroDesktopSwitch].
+  /// A switch, on if [value].
   const RetroDesktopSwitch({
     super.key,
     required this.value,
@@ -2106,28 +2059,24 @@ class RetroDesktopSwitch extends StatelessWidget {
     this.style,
   });
 
-  /// Whether the switch is on.
+  /// Whether it is on.
   final bool value;
 
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<bool>? onChanged;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether this input requests focus when first mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => RetroDesktopPressable(
@@ -2169,13 +2118,13 @@ class RetroDesktopSwitch extends StatelessWidget {
   }
 }
 
-/// The entire setting row toggles; the lever adds no second semantics node.
+/// A switch with its label. One can press the whole row.
 ///
 /// ```dart
 /// RetroDesktopSwitchRow(label: Text('Notifications'), value: true, subtitle: 'Show desktop alerts', onChanged: (_) {})
 /// ```
 class RetroDesktopSwitchRow extends StatelessWidget {
-  /// Creates a [RetroDesktopSwitchRow].
+  /// A switch called [label], on if [value].
   const RetroDesktopSwitchRow({
     super.key,
     required this.label,
@@ -2193,25 +2142,19 @@ class RetroDesktopSwitchRow extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// The visible or accessible name of this part.
+  /// The label.
   final Widget label;
 
-  /// Supporting text shown with the main content.
+  /// The text below the label.
   final String? subtitle;
 
-  /// Whether the switch is on.
+  /// Whether it is on.
   final bool value;
 
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<bool>? onChanged;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => RetroDesktopPressable(
@@ -2282,10 +2225,10 @@ class RetroDesktopSwitchRow extends StatelessWidget {
   }
 }
 
-/// One mutually exclusive option; [enabled] can disable an individual choice.
+/// An option of a [RetroDesktopRadioGroup].
 @immutable
 class RetroDesktopRadio<T> {
-  /// Creates a [RetroDesktopRadio].
+  /// An option called [label] for [value].
   const RetroDesktopRadio(
     this.value,
     this.label, {
@@ -2294,28 +2237,26 @@ class RetroDesktopRadio<T> {
     this.enabled = true,
   });
 
-  /// The current value to display or edit.
+  /// Its value.
   final T value;
 
-  /// The visible or accessible name of this part.
+  /// Its label.
   final String label;
 
-  /// Supporting text shown with the main content.
+  /// The text below its label.
   final String? subtitle;
 
-  /// What shows after the label, on its line, as `RadioListTile.secondary`
-  /// does (a palette's swatches); null shows nothing. A screen reader hears
-  /// the label alone, and a press on it chooses the option.
+  /// What is after its label, such as the colours of a theme. A screen reader doesn't read it.
   final Widget? secondary;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A value-labelled segment in a single-selection segmented button.
+/// A button of a [RetroDesktopSegmentedButton].
 @immutable
 class RetroDesktopButtonSegment<T> {
-  /// Creates a [RetroDesktopButtonSegment].
+  /// A button called [label] for [value].
   const RetroDesktopButtonSegment(
     this.value,
     this.label, {
@@ -2324,29 +2265,31 @@ class RetroDesktopButtonSegment<T> {
     this.enabled = true,
   });
 
-  /// The current value to display or edit.
+  /// Its value.
   final T value;
 
-  /// The visible or accessible name of this part.
+  /// Its label.
   final String label;
 
-  /// The name identifying this item.
+  /// The name for a screen reader; null reads the [label].
   final String? name;
 
-  /// The glyph shown with the content.
+  /// The icon before its label.
   final Widget? icon;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// One tab stop for the group; arrow keys choose the next enabled radio.
+/// Radio buttons, of which one can be chosen.
+///
+/// For two or three short options, a [RetroDesktopSegmentedButton] takes less space.
 ///
 /// ```dart
 /// RetroDesktopRadioGroup(labelText: 'Appearance', value: 'day', options: const [RetroDesktopRadio('day', 'Day'), RetroDesktopRadio('night', 'Night')], onChanged: (_) {})
 /// ```
 class RetroDesktopRadioGroup<T> extends StatelessWidget {
-  /// Creates a [RetroDesktopRadioGroup].
+  /// A group of [options].
   const RetroDesktopRadioGroup({
     super.key,
     required this.labelText,
@@ -2358,45 +2301,45 @@ class RetroDesktopRadioGroup<T> extends StatelessWidget {
     this.error,
     this.style,
     this.showLabel = true,
+    @Deprecated(
+      "It has no effect: a radio group's options stand under one another. This was deprecated in retro_desktop_ui 5.11.0.",
+    )
     this.rowSegmentWidth = 120,
   });
 
-  /// Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
+  /// Whether the label is shown; a screen reader reads it always.
   final bool showLabel;
 
-  /// The width reserved for each segment beside other controls in a row; words that need more have it.
+  /// Has no effect: the options stand under one another.
+  @Deprecated(
+    "It has no effect: a radio group's options stand under one another. This was deprecated in retro_desktop_ui 5.11.0.",
+  )
   final double rowSegmentWidth;
 
-  /// The visible or accessible name of this part.
+  /// The label above it.
   final String labelText;
 
-  /// The label as a widget, drawn in its place; it wins over [labelText], which stays what a screen reader hears when
-  /// given.
+  /// A widget in place of [labelText]. If you give both, a screen reader reads [labelText].
   final Widget? label;
 
-  /// The selectable options in reading order.
+  /// The options.
   final List<RetroDesktopRadio<T>> options;
 
-  /// The current value to display or edit.
+  /// The value of the chosen option; null for none.
   final T? value;
 
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<T>? onChanged;
 
-  /// The validation error, when the value needs attention.
+  /// The error text under it.
   final String? errorText;
 
-  /// The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over
-  /// [errorText].
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2484,16 +2427,15 @@ class RetroDesktopRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// A group of buttons with a single selected value and arrow-key navigation.
+/// Two or more buttons in one frame, of which one is chosen.
 ///
-/// The buttons share a row when their labels fit. Otherwise they stack at the current text size. The selected button
-/// appears pressed.
+/// Where the labels don't fit beside each other, the buttons are below each other.
 ///
 /// ```dart
 /// RetroDesktopSegmentedButton(label: Text('View'), value: 'list', segments: const [RetroDesktopButtonSegment('list', 'List'), RetroDesktopButtonSegment('grid', 'Grid')], onChanged: (_) {})
 /// ```
 class RetroDesktopSegmentedButton<T> extends StatelessWidget {
-  /// Creates a [RetroDesktopSegmentedButton].
+  /// A row of [segments].
   const RetroDesktopSegmentedButton({
     super.key,
     required this.label,
@@ -2505,19 +2447,19 @@ class RetroDesktopSegmentedButton<T> extends StatelessWidget {
     this.rowSegmentWidth = 120,
   });
 
-  /// Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
+  /// Whether the label is shown; a screen reader reads it always.
   final bool showLabel;
 
-  /// The width reserved for each segment beside other controls in a row; words that need more have it.
+  /// The least width of each button in a row with other controls.
   final double rowSegmentWidth;
 
-  /// The visible or accessible name of this part.
+  /// The label above it.
   final Widget label;
 
-  /// The selectable segments in reading order.
+  /// The buttons.
   final List<RetroDesktopButtonSegment<T>> segments;
 
-  /// The current value to display or edit.
+  /// The value of the chosen button; null for none.
   final T? value;
 
   /// {@macro retro_desktop.onChanged}
@@ -2525,11 +2467,7 @@ class RetroDesktopSegmentedButton<T> extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _labelled(
@@ -2589,17 +2527,14 @@ class RetroDesktopSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// Chisel's focus mark on a radio, where the PC drew it: the dotted rectangle round the option's text, a pixel clear
-/// of them and inside the option's reach, so the disc keeps its bevel and its dot. The text takes the press's feedback,
-/// so neither the disc nor the press draws a second mark. The rectangle is painted over the text's surroundings, so the
-/// text keeps their place whether or not the option has focus.
+/// Shows the focus of a radio button around its label, in the Chisel appearance.
 class _WordsFocus extends StatelessWidget {
   const _WordsFocus({required this.states, required this.child});
 
-  /// The option's press states, as its builder hands them on.
+  /// The states of the option.
   final Set<WidgetState> states;
 
-  /// The option's text.
+  /// The label of the option.
   final Text child;
 
   @override
@@ -2648,9 +2583,7 @@ class _WordsFocus extends StatelessWidget {
   }
 }
 
-/// From 600 up a choice group keeps to its widest choice (radios) or its
-/// segments at the widest one's width, at its column's start; below that it
-/// takes its column's width.
+/// Makes a choice as wide as its widest option from a width of 600, and as wide as its space below that.
 Widget _hugged(BuildContext context, Widget group) => retroDesktopHugs(context)
     ? Align(
         alignment: AlignmentDirectional.centerStart,
@@ -2660,8 +2593,7 @@ Widget _hugged(BuildContext context, Widget group) => retroDesktopHugs(context)
       )
     : group;
 
-/// One option of a [RetroDesktopRadioGroup]: the appearance's disc and the
-/// option's text, pressed as one part on the focus node the group gives it.
+/// An option of a [RetroDesktopRadioGroup], as it is shown.
 class _RadioOption<T> extends StatefulWidget {
   const _RadioOption({
     super.key,
@@ -2672,20 +2604,19 @@ class _RadioOption<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The option this part draws.
+  /// The option.
   final RetroDesktopRadio<T> option;
 
-  /// Whether this option is the group's value.
+  /// Whether it is chosen.
   final bool chosen;
 
-  /// Whether the option can be chosen: its own [RetroDesktopRadio.enabled], in
-  /// a group that takes a choice.
+  /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether the group shows a validation error.
+  /// Whether the group shows an error.
   final bool error;
 
-  /// The caller's overrides for the disc.
+  /// The style of the group.
   final RetroDesktopStyle? style;
 
   @override
@@ -3274,9 +3205,7 @@ class _ChoiceState<T> extends State<_ChoiceGroup<T>> {
   }
 }
 
-/// A cell's outline in a segmented row: [inner]'s corners on the ends it
-/// meets (the start corners on the first, the end corners on the last),
-/// square where it meets a neighbour.
+/// The outline of a button in a row: [inner]'s corners at the two ends, and none between two buttons.
 OutlinedBorder _cellShape(
   OutlinedBorder inner, {
   required bool first,
@@ -3299,13 +3228,13 @@ OutlinedBorder _cellShape(
   );
 }
 
-/// An adjustable range: a capsule track, a grip thumb in the family's control shape, pointer dragging and arrow keys.
+/// A slider for a number, such as a volume.
 ///
 /// ```dart
 /// RetroDesktopSlider(label: Text('Volume'), value: .5, onChanged: (_) {})
 /// ```
 class RetroDesktopSlider extends StatefulWidget {
-  /// Creates a [RetroDesktopSlider].
+  /// A slider from [min] to [max].
   const RetroDesktopSlider({
     super.key,
     required this.label,
@@ -3326,34 +3255,35 @@ class RetroDesktopSlider extends StatefulWidget {
        assert(value >= min && value <= max),
        assert(divisions == null || divisions > 0);
 
-  /// Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
+  /// Whether the label is shown; a screen reader reads it always.
   final bool showLabel;
 
-  /// Width reserved for a row of options before wrapping.
+  /// Its width in a row with other controls.
   final double rowWidth;
 
-  /// The visible or accessible name of this part.
+  /// The label above it.
   final Widget label;
 
-  /// The current value to display or edit.
+  /// The number.
   final double value;
 
-  /// The lower bound of the supported range.
+  /// The least number.
   final double min;
 
-  /// The upper bound of the supported range.
+  /// The greatest number.
   final double max;
 
-  /// The number of discrete slider intervals, or null for continuous movement.
+  /// Into how many steps it is divided; null for none.
   final int? divisions;
 
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<double>? onChanged;
 
-  /// Reports the value when a slider interaction finishes.
+  /// Called with the number when the thumb is let go.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Formats the displayed and accessible slider value.
+  /// Writes the number, for its label and for a screen reader; null writes how far it is between [min] and [max], as a
+  /// percentage.
   final String Function(double)? valueLabel;
 
   /// {@macro retro_desktop.focusNode}
@@ -3364,15 +3294,11 @@ class RetroDesktopSlider extends StatefulWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
-  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// thumb, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse pointer over it; null shows a hand.
   final MouseCursor? mouseCursor;
 
   @override
@@ -3769,10 +3695,10 @@ class _SliderPainter extends CustomPainter {
   final RetroDesktopShapes shapes;
   final OutlinedBorder trackShape;
 
-  /// The thumb's size (18 by 26, or a style's); the track's thickness keeps its share of the thumb's height.
+  /// The size of the thumb.
   final Size thumb;
 
-  /// The thumb's own outline, before a style's.
+  /// The outline of the thumb without a style.
   OutlinedBorder get shapeDefault => shapes.small;
   final double stroke;
   final double ratio;

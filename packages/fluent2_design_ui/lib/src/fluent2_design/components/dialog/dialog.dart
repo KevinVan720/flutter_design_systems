@@ -18,22 +18,16 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../host.dart';
 
-/// Fluent 2's Dialog, its surface drawn in place: the surface centred over the
-/// overlay, at most 600 wide, its corners 8, 24 round its parts, in `shadow64`;
-/// the [title] in subtitle1, the [message] and [content] 8 under it in body1,
-/// the [actions] 24 under that at the end, 8 apart, the primary last (on a
-/// narrow phone they stack, the primary on top). An alert dialog: no dismiss in
-/// its head, closed by its own acts. Raise one with [showFluent2Dialog];
-/// [confirm] is the short form of a yes-or-no question. An
-/// act that loses something is a [Fluent2Button.danger]: the primary on
-/// danger's solid when the loss is what the dialog asks for (Delete), a
-/// secondary in danger's text colour beside another primary (Discard by Save).
+/// A dialog with a title, a text and buttons. Open it with [showFluent2Dialog];
+/// for a simple yes or no question, use [confirm].
+///
+/// For a button that deletes something, set [Fluent2Button.danger].
 ///
 /// ```dart
 /// Fluent2Dialog(title: Text('Delete Q3 plan.docx?'), content: const Text('It moves to the recycle bin for 30 days.'), actions: [Fluent2Button(onPressed: cancel, child: Text('Cancel')), Fluent2Button(appearance: Fluent2ButtonAppearance.primary, danger: true, onPressed: delete, child: Text('Delete'))])
 /// ```
 class Fluent2Dialog extends StatelessWidget {
-  /// A dialog titled [title].
+  /// A dialog with [title].
   const Fluent2Dialog({
     this.style,
     super.key,
@@ -43,37 +37,31 @@ class Fluent2Dialog extends StatelessWidget {
     this.actions = const [],
   });
 
-  /// This dialog's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.dialogTheme]): the slots its doc names.
+  /// Its style, over [Fluent2ThemeData.dialogTheme].
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconSize` and `tapTargetSize`. Also uses
+  /// `overlay`, `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// The dialog's title; an empty one draws no head, and a screen reader
-  /// hears ui_core's word for a dialog in the app's language.
+  /// The title. An empty text shows none.
   final Widget title;
 
-  /// Its text, in body1 under the title; [content] follows them.
+  /// The text under the title.
   final Widget? message;
 
-  /// Whatever the text alone cannot say.
+  /// Any other content, under [message].
   final Widget? content;
 
-  /// The acts, the primary last.
+  /// The buttons, the main one last. On a phone they are one below the other,
+  /// with the main one at the top.
   final List<Widget> actions;
 
-  /// Raises [dialog] over the whole app; completes with the value it pops
-  /// with (null when the overlay is tapped or Escape pressed). The route
-  /// [showFluent2Dialog] raises, which an app calls.
+  /// Opens [dialog] over the whole app and returns the value it was closed
+  /// with; null when the user taps outside or presses Escape.
+  /// [showFluent2Dialog] calls it.
   ///
-  /// It is ui_core's dialog route (`RawModalDialogRoute`): it fades in from
-  /// .95 of its size on a spring that settles in Fluent's `durationGentle`,
-  /// and under Reduce Motion only fades. Focus moves into it, Tab stays
-  /// inside it, and as it closes the focus goes back to what held it. A
-  /// screen reader hears a dialog named by its title, or with [isAlert] an
-  /// alert dialog (the overlay still closes it).
+  /// [isAlert] tells a screen reader that it is an alert; a tap outside still
+  /// closes it.
   static Future<T?> show<T>(
     BuildContext context,
     Widget Function(BuildContext context) dialog, {
@@ -109,12 +97,13 @@ class Fluent2Dialog extends StatelessWidget {
     );
   }
 
-  /// Asks [title] (with [message]), an alert dialog to a screen reader, and
-  /// completes true on [confirmLabel], false on [cancelLabel], null when
-  /// dismissed. With [danger] the confirming act is a loss ('Delete'), on
-  /// danger's solid. The labels default to "OK" and "Cancel" in the app's
-  /// language. The short form of [showFluent2Dialog] for a delete:
-  /// `Fluent2Dialog.confirm(context, title: 'Delete Middlemarch?', confirmLabel: 'Delete', danger: true)`.
+  /// Asks a question with two buttons. It returns true for [confirmLabel],
+  /// false for [cancelLabel] and null when it is closed in another way. The
+  /// labels are "OK" and "Cancel" in the app's language when null.
+  ///
+  /// [danger] makes the confirm button red, for something that deletes:
+  /// `Fluent2Dialog.confirm(context, title: 'Delete Middlemarch?',
+  /// confirmLabel: 'Delete', danger: true)`.
   static Future<bool?> confirm(
     BuildContext context, {
     required String title,
@@ -296,7 +285,7 @@ class Fluent2Dialog extends StatelessWidget {
                   border: Border.all(color: w.surfaceStrokeColorDefault),
                 ),
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
+                  decoration: RawBoxDecoration(
                     color: w.solidBackgroundFillColorBase,
                     borderRadius: radius,
                     boxShadow: t.shadows.shadow64,

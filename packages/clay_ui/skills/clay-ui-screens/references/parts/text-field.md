@@ -14,15 +14,15 @@ A text field takes an answer of a few words on one line.
 
 `ClayTextField(…)`
 
-- `TextEditingController? controller`: The text; the field makes its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: The label above the field.
 - `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
 - `String? hintText`: A format or an example in the empty field; never the label.
 - `Widget? hint`: The hint in the empty field, as a widget.
-- `String? helperText`: Help under the field.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: Help under the field, as a widget.
-- `String? errorText`: What is wrong with the text, under the field in the danger text colour.
+- `String? errorText`: The error text under it.
 - `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
 - `Widget? prefixIcon`: A glyph at the field's start (a search's lens).
 - `Widget? suffix`: Something at the field's end, a unit most often: it ends `ClayMetrics.fieldInset` in, where the field's words would.
@@ -34,14 +34,14 @@ A text field takes an answer of a few words on one line.
 - `List<TextInputFormatter>? inputFormatters`: Rules on what may be typed.
 - `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key is pressed.
-- `bool enabled = true`: Whether the field takes words.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be read and selected but not changed.
 - `bool autofocus = false`
 - `int? maxLines = 1`: The most lines it grows to; 1 for one line, null for any.
 - `int? minLines`: The fewest lines it shows.
 - `int? maxLength`: The most characters it takes; its count stands under it, on free text only (a number field takes its limit without a count).
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `String? semanticLabel`: What a screen reader calls the field, when not its `labelText`.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 
 Used with it: [`ClayButton`](button.md).
 

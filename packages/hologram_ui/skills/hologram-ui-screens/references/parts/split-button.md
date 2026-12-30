@@ -19,7 +19,7 @@ A split button joins an action with a menu of its variants.
 - `Widget? icon`: The main key's glyph.
 - `String? menuLabel`: What a screen reader calls the menu key.
 
-`HologramSplitButton.primary(…)`: A split key in the vivid light of a primary key.
+`HologramSplitButton.primary(…)`: A button for the main action of a page, with a menu.
 
 ## Choose how to save
 

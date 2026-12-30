@@ -9,12 +9,10 @@ import 'package:flutter/widgets.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
-/// [child] cut to a hand-drawn box (or a loop, with [radii]; or the frame's own
-/// [shape]) inside its own box, from [seed]: what [child] paints is cut, never
-/// where it is tapped (a tap anywhere in the box reaches [child], as a screen
-/// reader outlines it).
+/// Cuts [child] off at an outline that is drawn by hand. A tap outside the
+/// outline still reaches [child].
 class SketchHandClip extends StatelessWidget {
-  /// Cuts [child] by hand.
+  /// [child], cut off by hand.
   const SketchHandClip({
     super.key,
     required this.seed,
@@ -24,20 +22,20 @@ class SketchHandClip extends StatelessWidget {
     required this.child,
   });
 
-  /// The seed its edge is drawn from.
+  /// The number that decides how the outline wobbles. Use the same one as for
+  /// the frame round it. See [sketchSeed].
   final int seed;
 
-  /// Its corners.
+  /// The radius of each corner.
   final BorderRadiusGeometry radii;
 
-  /// The shape a style gives the frame round it, in place of [radii].
+  /// Any other outline, in place of the box with [radii].
   final ShapeBorder? shape;
 
-  /// How far inside the box the edge is drawn (clear of a frame's line round
-  /// it); [child] still fills the box.
+  /// How far the outline is inside the box.
   final double inset;
 
-  /// What is cut.
+  /// The content.
   final Widget child;
 
   @override

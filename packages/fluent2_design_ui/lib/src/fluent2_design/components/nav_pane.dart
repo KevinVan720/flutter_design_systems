@@ -18,25 +18,15 @@ import 'icon/icon.dart';
 import '../parts/words.dart';
 import '../parts/subtle.dart';
 
-/// The desktop nav pane, Fluent 2's `NavDrawer` standing on the window's
-/// background: the hamburger and the app's [brand] at its head (the hamburger
-/// folds the pane to a 48 rail of glyphs, [collapsed]), the shell's act as
-/// the primary button under it, then one item per destination (40 tall,
-/// its glyph 20 and 16 before its word in body1, the second text colour), the
-/// selected item in body1Strong with its filled glyph in the brand on a
-/// subtle fill, Fluent's selection indicator (a brand pill 4 by 20) at its
-/// start; the account at its foot as a persona that opens the profile,
-/// current while the profile is shown ([profileCurrent]). On the media
-/// background ([solid]) it stands on the dark surface.
-///
-/// The shell mounts it from 1024 wide, and folded to its rail from 640 (a
-/// tablet, a narrow window); a page never composes navigation.
+/// A navigation pane for the start of a desktop window, with [brand] and a menu button at the top, the destinations,
+/// and the account from [Fluent2AccountScope] at the bottom. [Fluent2AppShell] has its own pane, so you only need this
+/// for a layout of your own.
 ///
 /// ```dart
 /// Fluent2NavigationDrawer(items: tabs, selectedIndex: 0, onDestinationSelected: select, brand: Text('Northwind'))
 /// ```
 class Fluent2NavigationDrawer extends StatelessWidget {
-  /// A desktop navigation pane of [items].
+  /// A navigation pane with [items].
   const Fluent2NavigationDrawer({
     required this.items,
     required this.selectedIndex,
@@ -55,46 +45,39 @@ class Fluent2NavigationDrawer extends StatelessWidget {
   /// The destinations, in order.
   final List<Fluent2NavItem> items;
 
-  /// The index of the chosen item.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with a destination's index when it is pressed.
+  /// Called with the index of the pressed destination.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The shell's act: the primary button under the head.
+  /// The app's main action, a button above the destinations.
   final Fluent2ShellAction? action;
 
-  /// The app's name at the head.
+  /// The app's name at the top; hidden while [collapsed].
   final Widget? brand;
 
-  /// Folded to the rail of glyphs.
+  /// Whether it is a narrow rail that shows only icons.
   final bool collapsed;
 
-  /// What the hamburger does; null draws no hamburger.
+  /// Called when the menu button is pressed, to change [collapsed]; null hides the button.
   final VoidCallback? onToggle;
 
-  /// Whether the account's profile is the page shown.
+  /// Whether the account at the bottom is selected instead of a destination.
   final bool profileCurrent;
 
-  /// Whether no destination is current (the notifications are shown).
+  /// Whether no destination is selected, as on a page that isn't one of them.
   final bool noneCurrent;
 
-  /// Stand on the dark surface (the media background).
+  /// Whether it uses a neutral surface colour instead of the page colour, as over a photo or a video.
   final bool solid;
 
-  /// The pane's width: 260, or the 48 rail.
+  /// The width: 260, or 48 when [collapsed].
   static double widthOf({required bool collapsed}) => collapsed
       ? Fluent2ChromeMetrics.paneRail
       : Fluent2ChromeMetrics.paneWidth;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.navigationDrawer]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.navigationDrawer], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -261,17 +244,13 @@ class Fluent2NavigationDrawer extends StatelessWidget {
   }
 }
 
-/// One destination of the nav pane (Fluent's `NavItem`): 40 tall, its
-/// glyph 20 and 16 before its word, a subtle fill under the pointer and
-/// while [selected], the selection indicator at its start; folded
-/// ([collapsed]), the glyph alone. Read as a button named [label],
-/// selected or not.
+/// One destination of a navigation pane.
 ///
 /// ```dart
 /// Fluent2NavigationDrawerItem(icon: Fluent2Icon(Fluent2Icons.folder), selectedIcon: Fluent2Icon(Fluent2Icons.folderFilled), label: 'Files', selected: true, onPressed: open)
 /// ```
 class Fluent2NavigationDrawerItem extends StatelessWidget {
-  /// One row of the navigation pane showing [icon] and [label].
+  /// A destination with [icon] and [label].
   const Fluent2NavigationDrawerItem({
     this.labelWidget,
     required this.icon,
@@ -287,30 +266,28 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
     super.key,
   });
 
-  /// The row's glyph.
+  /// The icon.
   final Widget icon;
 
-  /// The glyph while selected; null wears [icon]'s filled twin, which it
-  /// also wears under the pointer.
+  /// The icon while selected; when null, [icon] is drawn filled.
   final Widget? selectedIcon;
 
-  /// The row's words.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// Whether this is the current destination.
+  /// Whether it is the current destination.
   final bool selected;
 
-  /// Called when the row is pressed.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether the pane is a rail, the row its glyph alone.
+  /// Whether it shows only its icon.
   final bool collapsed;
 
-  /// What stands at the item's end (a count).
+  /// Shown at the end, such as a count.
   final Widget? trailing;
 
   /// {@macro fluent2.focusNode}
@@ -319,14 +296,7 @@ class Fluent2NavigationDrawerItem extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.navigationDrawer]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.navigationDrawer], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

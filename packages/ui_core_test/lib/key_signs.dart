@@ -1,5 +1,5 @@
-/// Tests that the signs of a keyboard (⌘ ⇧ ⌥ ⌃ ↵) have a font in a browser in
-/// whatever a design system sets them: its own typefaces, and an app's.
+/// A test for the symbols of a keyboard (⌘ ⇧ ⌥ ⌃ ↵) in a browser: the text of a
+/// design system must have a font for them, also when an app uses its own font.
 ///
 /// ```dart
 /// testKeySigns(
@@ -15,15 +15,13 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Tests that every text with a sign of the keyboard ends, in a browser, on
-/// ui_core's font of these signs (`rawKeySignsFamily`).
+/// Tests that each text with a keyboard symbol uses, in a browser, ui_core's
+/// font for these symbols (`rawKeySignsFamily`) as its last fallback. Without
+/// it, a browser draws boxes until it has loaded a font.
 ///
-/// [app] makes the design system's app with a home, and [ownTypeface] one whose
-/// theme is set in a typeface of the app's own, in the family `Mine`. [parts]
-/// are the parts that show keys, each with ⌘ in it; a plain text is tested with
-/// them.
-///
-/// Without that font a browser draws boxes until it has fetched one.
+/// [app] puts a home page in the design system's app. [ownTypeface] does the
+/// same with a theme that uses the app's own font, called `Mine`. [parts]
+/// builds the components that show keys, each with a ⌘ as text.
 void testKeySigns({
   required Widget Function(Widget home) app,
   required Widget Function(Widget home) ownTypeface,

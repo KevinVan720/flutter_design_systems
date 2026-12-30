@@ -1,14 +1,11 @@
-/// Cyberdeck's frame: [CyberdeckAppBar], a top bar of condensed capitals on
-/// a 2 px rule; [CyberdeckScaffold], the app's places as a bar at a phone's
-/// foot, a rail from 600 and a side column from 1024, the chosen place a
-/// block of the fill text colour; [CyberdeckScreen], a page; [CyberdeckTabBar], tabs
-/// on a 2 px rule, the chosen one an inverted block that slides.
+/// Pages and navigation: [CyberdeckAppBar], [CyberdeckScaffold], [CyberdeckScreen] and [CyberdeckTabBar].
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -20,30 +17,27 @@ import 'label.dart';
 import 'lists.dart';
 import 'theme.dart';
 
-/// One telemetry datum in a [CyberdeckStatusStrip] or [CyberdeckAppBar]: a
-/// short [label] (a [Text] set in capitals), a tabular [value], and an
-/// optional semantic [tone]. Any other widget is laid out as given.
+/// A value with its label, for a [CyberdeckStatusStrip] or a [CyberdeckAppBar].
 ///
 /// ```dart
 /// const CyberdeckReadout(label: Text('Index'), value: Text('SH-0042'))
 /// ```
 @immutable
 class CyberdeckReadout with Diagnosticable {
-  /// A readout pairing [label] and [value].
+  /// The [value] of [label].
   const CyberdeckReadout({
     required this.label,
     required this.value,
     this.tone = CyberdeckTagTone.neutral,
   });
 
-  /// The datum's key (e.g. `Index`, `Mode`, `Folder`, `Account`).
+  /// The label. A [Text] is written in capitals.
   final Widget label;
 
-  /// The datum's value (e.g. `SH-0042`, `06`, `17/24`, `Active`), in the
-  /// monospace surface.
+  /// The value.
   final Widget value;
 
-  /// Visual emphasis; [CyberdeckTagTone.fill] inverts the cell into fill text colour.
+  /// What it means; it decides the colour.
   final CyberdeckTagTone tone;
 
   @override
@@ -72,30 +66,20 @@ class CyberdeckReadout with Diagnosticable {
   }
 }
 
-/// A real HUD telemetry header strip: displays app-supplied [CyberdeckReadout]
-/// cells in flat chamfered boxes with ruled key/value dividers, wrapping cleanly
-/// at 200% text scale and mirroring in RTL.
-///
-/// A cell wider than its column ends in an ellipsis: the key first, then the
-/// value once the key is down to a third of the cell. A screen reader still
-/// hears both whole.
+/// A row of values with their labels, which wraps. What doesn't fit is cut off.
 ///
 /// ```dart
 /// const CyberdeckStatusStrip(items: [CyberdeckReadout(label: Text('Folder'), value: Text('Notes')), CyberdeckReadout(label: Text('Items'), value: Text('14'))])
 /// ```
 class CyberdeckStatusStrip extends StatelessWidget {
-  /// A strip displaying [items].
+  /// A row of [items].
   const CyberdeckStatusStrip({super.key, required this.items, this.style});
 
-  /// The app-supplied readouts.
+  /// The values.
   final List<CyberdeckReadout> items;
 
-  /// Overrides, over [CyberdeckThemeData.statusStripStyle]: a cell's
-  /// `fill`, `edge` or `side`, `shape`, `corners` and `padding`, the
-  /// values' `textStyle`.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// The style of the boxes, over [CyberdeckThemeData.statusStripStyle]. `textStyle` is for the values. Doesn't use
+  /// `foregroundColor`.
   final CyberdeckStyle? style;
 
   @override
@@ -424,9 +408,8 @@ class _RenderReadoutLine extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A wide app bar's inset over its row, and the row's height with its keys:
-/// a side column's name stands in a band as tall, as far down, so it reads
-/// on one line with the page's title.
+/// The space above the row of a wide app bar, and the height of that row. A side column puts its header at the same
+/// height.
 const double _barTopWide = 14;
 const double _barRowWithKeys = 44;
 
@@ -440,20 +423,13 @@ bool _reachesItsEdge(Widget key) => switch (key) {
   _ => false,
 };
 
-/// A page's top bar: its [title] in condensed capitals (28 on a phone, 34
-/// from 600), a back button when [onBack] is set, [actions] at its end,
-/// optional [readouts] rendered via [CyberdeckStatusStrip], over a stepped
-/// calibrated HUD rule. A [leading] widget (a menu button, a logo) stands at
-/// its start in place of the back button and the masthead bar. Reads
-/// [CyberdeckThemeData.appBarStyle] (`fill` for its background, `edge` or
-/// `side` for the rule, `foreground` and `textStyle` for the title,
-/// `padding` round its content).
+/// The bar at the top of a page, with its title, a back button and other buttons.
 ///
 /// ```dart
 /// CyberdeckAppBar(title: const Text('Settings'), onBack: () => Navigator.pop(context))
 /// ```
 class CyberdeckAppBar extends StatelessWidget {
-  /// A bar reading [title].
+  /// A bar with [title].
   const CyberdeckAppBar({
     super.key,
     required this.title,
@@ -466,38 +442,30 @@ class CyberdeckAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name: a [Text] is set in condensed capitals, Cyberdeck's
-  /// lettering; any other widget is laid out as given.
+  /// The title. A [Text] is written in capitals.
   final Widget title;
 
-  /// At the bar's start, in place of the back button ([onBack] is then not
-  /// shown) and the masthead bar: an icon button, a logo.
+  /// What is at the start in place of the back button, such as a menu button or a logo.
   final Widget? leading;
 
-  /// A line under the title, in the read-out surface (a count, a code).
+  /// A line below the title.
   final Widget? subtitle;
 
-  /// Structured telemetry cells shown in the bar's [CyberdeckStatusStrip].
+  /// Values below the title, as a [CyberdeckStatusStrip].
   final List<CyberdeckReadout> readouts;
 
-  /// Called by the back button; null for a page with none.
+  /// Called when the back button is pressed; null shows none.
   final VoidCallback? onBack;
 
-  /// What a screen reader calls the back button.
-  ///
-  /// Null: the reader's word for it ([RawWidgetsLocalizations.backButtonTooltip]),
-  /// in any of ui_core's languages; a string is shown as given.
+  /// The name of the back button for a screen reader; null takes [RawWidgetsLocalizations.backButtonTooltip], in the
+  /// app's language.
   final String? backLabel;
 
-  /// Icon buttons at the bar's end.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// Overrides, over [CyberdeckThemeData.appBarStyle]. `shape`,
-  /// `borderRadius` and `corners` don't apply: the bar spans the window's
-  /// top, square, its trim drawn along it.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Its style, over [CyberdeckThemeData.appBarStyle]: `sideColor` or `side` is the line below it, and
+  /// `foregroundColor` and `textStyle` are for the title. Doesn't use `shape`, `borderRadius` and `corners`.
   final CyberdeckStyle? style;
 
   @override
@@ -650,16 +618,14 @@ class CyberdeckAppBar extends StatelessWidget {
   }
 }
 
-/// One of the app's places: its icon and its name. The icon is any widget
-/// (an `Icon`, an SVG, a painted glyph), sized and coloured by the place's
-/// `IconTheme`.
+/// A main page of the app in a [CyberdeckScaffold], with its icon and its name.
 ///
 /// ```dart
 /// const CyberdeckDestination(icon: Icon(LucideIcons.library), label: Text('Books'))
 /// ```
 @immutable
 class CyberdeckDestination {
-  /// A place called [label].
+  /// A page called [label].
   const CyberdeckDestination({
     required this.icon,
     this.selectedIcon,
@@ -669,47 +635,37 @@ class CyberdeckDestination {
     this.style,
   });
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// Its icon while it is the chosen place; null: [icon].
+  /// The icon while the page is chosen; null takes [icon].
   final Widget? selectedIcon;
 
-  /// Its name: a [Text] is set in capitals; any other widget is laid out as
-  /// given.
+  /// The name. A [Text] is written in capitals.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when null.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// A key for its button, to find it in a test.
   final Key? key;
 
-  /// Overrides for the destination, over [CyberdeckScaffold.style],
-  /// [CyberdeckThemeData.scaffoldStyle] and
-  /// [CyberdeckThemeData.navigationStyle]: its block's `shape`, `corners`
-  /// and `side`, `overlay` by state, its glyph's `foreground` and
-  /// `iconSize`, its name's `textStyle`.
-  ///
-  /// Reads only `foreground`, `iconColor`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckScaffold.style], [CyberdeckThemeData.scaffoldStyle] and
+  /// [CyberdeckThemeData.navigationStyle]. Doesn't use `backgroundColor` and `sideColor`. Also uses `iconColor`,
+  /// `overlayColor`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 }
 
-/// The app's frame: its places round its pages, as a bar at a phone's foot
-/// (under 600), a rail (to 1024) and a side column past it, the chosen
-/// place a block of the fill text colour. [CyberdeckScaffold.branches] gives each
-/// place a stack of pages of its own. Built on ui_core's
-/// `RawAdaptiveShell`. Reads [CyberdeckThemeData.navigationStyle] (`fill`
-/// for the bar's and the columns' background).
+/// The frame of an app with its main pages: a bar at the bottom of a phone, a narrow column from 600 wide, and a wide
+/// one from 1024.
+///
+/// [CyberdeckScaffold.branches] lets each main page keep the pages that were opened from it.
 ///
 /// ```dart
 /// CyberdeckScaffold(destinations: places, selectedIndex: at, onDestinationSelected: go, body: page)
 /// ```
 class CyberdeckScaffold extends StatelessWidget {
-  /// The app's places round its own [body].
+  /// An app frame around [body].
   const CyberdeckScaffold({
     super.key,
     required this.destinations,
@@ -726,8 +682,7 @@ class CyberdeckScaffold extends StatelessWidget {
        navigatorKeys = null,
        hideBarOnPush = false;
 
-  /// The app's places, each with a stack of pages of its own, starting on
-  /// its [branches] page.
+  /// An app frame in which every page in [branches] has its own navigator.
   const CyberdeckScaffold.branches({
     super.key,
     required this.destinations,
@@ -744,8 +699,7 @@ class CyberdeckScaffold extends StatelessWidget {
     this.style,
   }) : body = null;
 
-  /// Cyberdeck's places for a shell [width] wide: the bar under 600, the
-  /// rail to 1024, the side column past it.
+  /// What the navigation is in a window that is [width] wide.
   static RawNavigationMode modeFor(double width) =>
       width < CyberdeckMetrics.tabletWidth
       ? RawNavigationMode.bar
@@ -753,24 +707,23 @@ class CyberdeckScaffold extends StatelessWidget {
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The places.
+  /// The main pages.
   final List<CyberdeckDestination> destinations;
 
-  /// The current place.
+  /// The index of the current page.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the chosen page.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's own pages; null for [CyberdeckScaffold.branches].
+  /// The current page; null for [CyberdeckScaffold.branches].
   final Widget? body;
 
-  /// Each place's first page; null round a [body].
+  /// Builds the first page of each destination; null with a [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators, one key a place; null: the scaffold keeps its
-  /// own. Pass them to reach a place's stack, as to return a place to its
-  /// first page after a save:
+  /// The keys of the navigators, one for each destination; null creates them. Give them to reach the pages of a
+  /// destination, for example to go back to its first page:
   ///
   /// ```dart
   /// final keys = [for (final _ in places) GlobalKey<NavigatorState>()];
@@ -779,36 +732,28 @@ class CyberdeckScaffold extends StatelessWidget {
   /// ```
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Whether the phone's bar steps away while a page is pushed.
+  /// Whether a phone's bar is hidden while a page is open above the first one.
   final bool hideBarOnPush;
 
-  /// The side column's header (from 1024): the app's name. A plain
-  /// `Text('Shelf')` stands in the title style, in capitals, as the app bar
-  /// sets its title.
+  /// What is at the top of the wide column, such as the app's name. A [Text] is written in capitals.
   final Widget? header;
 
-  /// The main action, over the rail's places and under the side column's
-  /// header.
+  /// The main button, above the pages in the narrow column and below the [header] in the wide one.
   final Widget? action;
 
-  /// The side column's foot.
+  /// What is at the bottom of the wide column.
   final Widget? sideFooter;
 
-  /// Whether a phone's bar stands.
+  /// Whether a phone's bar is shown.
   final bool showNavigation;
 
-  /// How the places show for the shell's width.
+  /// Which navigation is shown at a width.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// Overrides, over [CyberdeckThemeData.scaffoldStyle] and
-  /// [CyberdeckThemeData.navigationStyle]: `fill` is the bar's and the
-  /// columns' background; the rest reaches every place (see
-  /// [CyberdeckDestination.style]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// The style of the navigation, over [CyberdeckThemeData.scaffoldStyle] and [CyberdeckThemeData.navigationStyle].
+  /// `backgroundColor` is that of the bar and the columns; the rest is for every page's button. Doesn't use
+  /// `sideColor`. Also uses `iconColor`, `overlayColor`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   Widget _destination(
@@ -1421,21 +1366,16 @@ class _ScreenColumn extends InheritedWidget {
   bool updateShouldNotify(_ScreenColumn old) => old.inset != inset;
 }
 
-/// A page: its [topBar], its [body] inside the page margin (16 on a phone,
-/// 24 on a tablet, 32 on a desktop), capped at [maxWidth] in the middle of a
-/// wider window ([alignment]; pass `double.infinity` for a full-width dashboard
-/// or wide table), scrolling over a cached HUD coordinate grid, and a [footer] of buttons at
-/// its foot. On tablet and desktop, armored viewport corner brackets frame the
-/// region; on phone, cards and data frames carry the single bracket system so
-/// rows keep full width. When section headers, hero cards or data frames are
-/// mounted, a vertical bus spine appears along the start edge (suppressed
-/// automatically when none exist, or controlled via [showBus]).
+/// A page with a [topBar], a [body] that scrolls and a [footer] for buttons. The content is at most [maxWidth] wide;
+/// pass `double.infinity` for a page that needs the whole window.
+///
+/// Behind it is the grid of Cyberpunk, and a line at the start connects its sections.
 ///
 /// ```dart
 /// CyberdeckScreen(topBar: const CyberdeckAppBar(title: Text('Settings')), body: settings)
 /// ```
 class CyberdeckScreen extends StatefulWidget {
-  /// A page.
+  /// A page with [body].
   const CyberdeckScreen({
     super.key,
     required this.body,
@@ -1450,50 +1390,39 @@ class CyberdeckScreen extends StatefulWidget {
     this.style,
   });
 
-  /// The page's content.
+  /// The content.
   final Widget body;
 
-  /// Its top bar.
+  /// The bar at the top.
   final Widget? topBar;
 
-  /// Buttons at its foot (a form's Save). One button is as wide as the page on
-  /// a phone; from 600 wide it is as wide as its words, at the end.
+  /// Buttons at the bottom. A single one fills the width on a phone.
   final Widget? footer;
 
-  /// Whether the body scrolls.
+  /// Whether the content scrolls.
   final bool scroll;
 
-  /// Whether to paint the cached HUD coordinate grid, viewport corner brackets
-  /// (tablet/desktop), and start-edge bus scope around the content region.
+  /// Whether there is the grid, with a frame around the page.
   final bool showHudFrame;
 
-  /// Whether to show the start-edge vertical bus spine and node taps.
-  /// When null (the default), shown automatically only when at least one
-  /// section header, hero card, or data frame is mounted on the screen.
+  /// Whether there is the line at the start. Null shows it when at least two sections, cards or frames connect to it.
   final bool? showBus;
 
-  /// The widest the body stands; pass `double.infinity` for full viewport width.
+  /// The largest width of the content; `double.infinity` for the whole window.
   final double maxWidth;
 
-  /// Where the page's column stands in a window wider than it, its top bar's
-  /// title and keys and its [footer] with it: in the middle by default,
-  /// [AlignmentDirectional.topStart] at the start.
+  /// Where the content is in a wider window.
   final AlignmentGeometry alignment;
 
-  /// The body's scroll controller.
+  /// The scroll controller of the content.
   final ScrollController? scrollController;
 
-  /// Overrides, over [CyberdeckThemeData.screenStyle]: `fill` is the page's
-  /// background, `padding` the body's (inside the safe area), `edge` or `side`
-  /// the rule over the [footer].
-  ///
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize` and
-  /// `fixedSize` don't apply: a screen fills its page, square to the window.
-  ///
-  /// Reads only `fill`, `edge`, `side` and `padding`.
+  /// Its style, over [CyberdeckThemeData.screenStyle]: `padding` is around the content, and `sideColor` or `side` is
+  /// the line above the [footer]. Doesn't use `foregroundColor`, `shape`, `borderRadius`, `corners`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
-  /// The widest a page's content stands by default.
+  /// The largest width of a page's content by default.
   static const double pageWidth = 1040;
 
   @override
@@ -1751,16 +1680,13 @@ class _CyberdeckScreenState extends State<CyberdeckScreen> {
   }
 }
 
-/// Tabs on a 2 px rule of the fill text colour, the chosen one a block of the fill
-/// text colour with its top corners cut, sliding to a new tab in 110 ms. One Tab
-/// stop; the arrows choose. Built on ui_core's `RawTabBar`. Reads
-/// [CyberdeckThemeData.tabBarStyle] (`fill` for the block and the rule).
+/// Tabs, for a few views of the same thing. With a keyboard, the arrow keys change them.
 ///
 /// ```dart
 /// CyberdeckTabBar(tabs: const [Text('Reading'), Text('To read'), Text('Done')], selectedIndex: tab, onChanged: (i) => setState(() => tab = i))
 /// ```
 class CyberdeckTabBar extends StatefulWidget {
-  /// Tabs reading [tabs].
+  /// Tabs called [tabs].
   const CyberdeckTabBar({
     super.key,
     required this.tabs,
@@ -1770,25 +1696,20 @@ class CyberdeckTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// The tabs' names: a [Text] is set in condensed capitals; any other
-  /// widget is laid out as given. A screen reader hears a [Text]'s words.
+  /// The labels. A [Text] is written in capitals.
   final List<Widget> tabs;
 
-  /// The chosen tab.
+  /// The index of the chosen tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null turns the tabs off.
+  /// Called with the index of the new tab; null disables them.
   final ValueChanged<int>? onChanged;
 
-  /// The tab bar's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.tabBarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.tabBarStyle]: `backgroundColor` is that of the chosen tab and of the line.
+  /// Also uses `iconColor`, `overlayColor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1809,6 +1730,13 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
   )..index = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
 
   void _updateScrollCues(ScrollMetrics metrics) {
+    // A scroll can end while the strip is laid out, as when its tabs go in the
+    // middle of a fling: no build may be asked for then, and the notice of its
+    // new size, which follows, says the same.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      return;
+    }
     final before = metrics.extentBefore > 2;
     final after = metrics.extentAfter > 2;
     if (before != _canScrollStart || after != _canScrollEnd) {
@@ -1990,17 +1918,13 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
   }
 }
 
-/// One tab's surface in [states], chosen when [selected]: its [label] in
-/// condensed capitals, the chosen one marked as
-/// [CyberdeckThemeData.selection] says (by default a block of the fill text colour
-/// with its top corners cut). For a strip of tabs of your own; [CyberdeckTabBar] draws
-/// its tabs with it.
+/// Only the drawing of a tab, for tabs of your own.
 ///
 /// ```dart
 /// CyberdeckTabSurface(label: const Text('Notes'), states: states, selected: true)
 /// ```
 class CyberdeckTabSurface extends StatelessWidget {
-  /// A tab reading [label].
+  /// A tab called [label].
   const CyberdeckTabSurface({
     super.key,
     required this.label,
@@ -2009,8 +1933,7 @@ class CyberdeckTabSurface extends StatelessWidget {
     this.style,
   });
 
-  /// The tab's name: a [Text] is set in condensed capitals; any other widget
-  /// is laid out as given.
+  /// The label. A [Text] is written in capitals.
   final Widget label;
 
   /// The states it is drawn in.
@@ -2019,13 +1942,8 @@ class CyberdeckTabSurface extends StatelessWidget {
   /// Whether it is the chosen tab.
   final bool selected;
 
-  /// Overrides, over [CyberdeckThemeData.tabBarStyle]: `fill` is the chosen
-  /// block, `foreground` the text at rest, `edge` or `side` the outline at
-  /// rest, with `overlay`, `padding`, `minimumSize` and `textStyle`.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// Its style, over [CyberdeckThemeData.tabBarStyle]: `backgroundColor` is that of the chosen tab, `foregroundColor`,
+  /// `sideColor` and `side` are for the others. Also uses `iconColor`, `overlayColor`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 

@@ -15,8 +15,8 @@ An app bar names the current page and holds its main actions.
 `ComicAppBar(…)`
 
 - `Widget? title`: Identifies the current screen.
-- `Widget? leading`: Content before the main words.
-- `Widget? logo`: An optional caller-supplied graphic.
+- `Widget? leading`: Something before the title, in place of the back button.
+- `Widget? logo`: Something in place of the title, such as a `ComicGroupChip`.
 - `List<Widget> actions = const []`: Widgets at the action end of the bar.
 
 Used with it: [`ComicButton`](button.md).

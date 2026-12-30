@@ -15,24 +15,23 @@ A radio group is one question with a few answers, one of which can be chosen.
 `RetroDesktopRadioGroup<T>(…)`
 
 - `required String labelText`: Names the choice the group represents.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
+- `Widget? label`: A widget in place of `labelText`.
 - `required List<RetroDesktopRadio<T>> options`: Pickup and Courier in reading order.
 - `T? value`: The single chosen delivery method.
 - `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
-- `String? errorText`: The validation error, when the value needs attention.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `bool showLabel = true`: Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
-- `double rowSegmentWidth = 120`: The width reserved for each segment beside other controls in a row; words that need more have it.
+- `String? errorText`: The error text under it.
+- `Widget? error`: A widget in place of `errorText`.
+- `bool showLabel = true`: Whether the label is shown; a screen reader reads it always.
 
 ## Its pieces
 
 `RetroDesktopRadio<T>(value, label, …)`
 
-- `T value`: The current value to display or edit.
-- `String label`: The visible or accessible name of this part.
-- `String? subtitle`: Supporting text shown with the main content.
-- `Widget? secondary`: What shows after the label, on its line, as `RadioListTile.secondary` does (a palette's swatches); null shows nothing.
-- `bool enabled = true`: Whether the part accepts user interaction.
+- `T value`: Its value.
+- `String label`: Its label.
+- `String? subtitle`: The text below its label.
+- `Widget? secondary`: What is after its label, such as the colours of a theme.
+- `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

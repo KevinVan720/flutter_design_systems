@@ -18,11 +18,10 @@ import 'tone.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// How much of something is used: a disk, a budget. For work on its way take a
-/// `SpectrumProgressBar`.
+/// A bar that shows how much of something is used, such as a disk or a budget.
 ///
-/// With [low], [high] and [optimum] it turns orange or red where the value is
-/// not as it should be; otherwise it has the colour of [tone].
+/// With [low] or [high] the colour shows whether the value is good. For
+/// something that is still running, use a [SpectrumProgressBar].
 ///
 /// ```dart
 /// const SpectrumMeter(
@@ -33,11 +32,11 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 /// )
 /// ```
 ///
-/// [SpectrumMeter.parts] shows what fills a whole, part by part.
+/// [SpectrumMeter.parts] shows several parts of a whole.
 ///
 /// {@category Feedback}
 class SpectrumMeter extends StatelessWidget {
-  /// A meter at [value], between [min] and [max].
+  /// A meter for [value].
   const SpectrumMeter({
     super.key,
     required this.value,
@@ -61,10 +60,8 @@ class SpectrumMeter extends StatelessWidget {
        legend = true,
        onActivePartChanged = null;
 
-  /// A meter of several [parts] of one whole, like what fills a disk: each in a
-  /// colour of its own, side by side, and under them a line for each with its name
-  /// and its value. A pointer, a tap or the arrow keys pick one, and the others
-  /// are faint.
+  /// A meter for several [parts] of a whole, such as what fills a disk. A
+  /// pointer, a finger or the arrow keys pick one.
   ///
   /// ```dart
   /// SpectrumMeter.parts(
@@ -97,66 +94,70 @@ class SpectrumMeter extends StatelessWidget {
        tone = SpectrumTone.informative,
        staticColor = null;
 
-  /// The parts, in order ([SpectrumMeter.parts]); null: it measures one thing.
+  /// The parts, in order, in a [SpectrumMeter.parts].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The value of the whole. When it is null or less than the sum of the
+  /// [parts], the sum is the whole.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The label for what is left of [total], such as "Free"; null for none.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes one of the values in [parts], such as with a unit; as a plain
+  /// number when null.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the bar with its name and its value.
+  /// Whether the names and values of [parts] are listed below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the picked part, which is the length of [parts]
+  /// for what is left, and with null when none is picked.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// How much it is.
+  /// The value; outside [min] and [max] it is shown at the end.
   final double value;
 
-  /// The least it can be.
+  /// The lowest value.
   final double min;
 
-  /// The most it can be.
+  /// The highest value.
   final double max;
 
-  /// Under this it is low.
+  /// Below this the value is low; null for no such limit.
   final double? low;
 
-  /// Over this it is high.
+  /// Above this the value is high; null for no such limit.
   final double? high;
 
-  /// Where it is best; it says which side of [low] and [high] is good.
+  /// The best value. It decides whether low or high is good; the middle when
+  /// null.
   final double? optimum;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// Its value in words; a percentage when null.
+  /// The value as text, shown beside the label; a percentage when null.
   final String? valueText;
 
-  /// Its colour where the value is as it should be.
+  /// The kind of a good value, which sets its colour.
   final SpectrumTone tone;
 
-  /// How thick the bar and how large the words are.
+  /// How thick the bar and how large the text is.
   final SpectrumSize size;
 
-  /// Its colour on a picture or a coloured ground.
+  /// White or black, for a meter on a picture or a coloured background.
   final SpectrumStaticColor? staticColor;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.meterStyle]: the bar
-  /// ([SpectrumStyle.foregroundColor]), the track under it
-  /// ([SpectrumStyle.backgroundColor]) and the words' style.
+  /// Its style, over [SpectrumThemeData.meterStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the filled part,
+  /// `backgroundColor`, that of the rest, `textStyle`, and the height of
+  /// `minimumSize`. With [parts], `foregroundColor` is that of their names, and
+  /// `backgroundColor` isn't used.
   final SpectrumStyle? style;
 
   @override

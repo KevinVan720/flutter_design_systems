@@ -24,10 +24,10 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `bool selected = false`: Whether it is the one chosen.
 - `bool enabled = true`: Whether it can be used.
 - `String? semanticLabel`: What a screen reader says in place of its words.
-- `FocusNode? focusNode`: Its focus when it is pressed; its own when null.
-- `WidgetStatesController? statesController`: Its states when it is pressed, to read or to set.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`WeListTile.toggle(…)`: A row with a switch at `value`. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `trailing`, `onLongPress`, `showChevron`, `selected`, `enabled`.
+`WeListTile.toggle(…)`: A row with a switch. Also takes `required bool value`, `required ValueChanged<bool>? onChanged`. Without `trailing`, `onLongPress`, `showChevron`, `selected`, `enabled`.
 
 Used with it: [`WeListGroup`](grouped-list.md).
 

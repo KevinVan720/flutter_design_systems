@@ -10,31 +10,12 @@ import 'nav_bar.dart';
 import 'side_bar.dart';
 import '../parts/content.dart';
 
-/// An app's frame: its places in a tab bar along a phone's foot
-/// ([LedgerNavBar]), in a rail from [railFrom] (600) and in the side bar
-/// with the [brand]'s wordmark from [LedgerLayout.wide] (1024)
-/// ([LedgerSideBar]), the page above the tab bar or beside the rail or the
-/// side bar; beside either, the page's masthead heads it.
+/// The layout of a whole app with destinations: a tab bar on a phone, a rail
+/// from [railFrom] wide and a sidebar from [LedgerLayout.wide].
 ///
-/// [LedgerAppShell.branches] gives each place its own stack of pages: a page
-/// pushed with `Navigator.of(context).push` stands over its place, the rail
-/// or the side bar still beside it while a phone's tab bar steps away
-/// ([hideBarOnPush]), and back pops it. Choosing the place again goes back
-/// to its first page. A page pushed on the app's root navigator covers the
-/// whole frame, as a full-screen form does. [LedgerAppShell] stands the
-/// app's own [body] instead (an `IndexedStack`, or a router's branches).
-///
-/// The frame is ui_core's [RawAdaptiveShell] under Ledger's painting: the
-/// places are one tab stop, the arrows moving along them (mirrored right to
-/// left; Up and Down in the rail and the side bar), Enter or Space choosing;
-/// F6 moves the focus between the places and the page; a screen reader hears
-/// the tab bar's tabs, each with its place ("Tab 1 of 4"), and the side bar
-/// as the navigation menu. The page keeps its state as the window crosses a
-/// width, and toasts keep clear of the tab bar.
-///
-/// The middle of five [destinations] is the green action (a disc in the tab
-/// bar, the side bar's green button); an [action] stands there instead (in
-/// the tab bar it is a button beside the tabs, not one of them).
+/// [LedgerAppShell.branches] gives each destination its own pages, which stay
+/// as they are while another one is open. A page pushed on the app's root
+/// navigator covers the bar too.
 ///
 /// ```dart
 /// LedgerAppShell.branches(
@@ -52,7 +33,7 @@ import '../parts/content.dart';
 /// )
 /// ```
 class LedgerAppShell extends StatelessWidget {
-  /// The frame around the app's own [body].
+  /// A layout around a [body] of your own.
   const LedgerAppShell({
     required this.destinations,
     required this.selectedIndex,
@@ -67,8 +48,8 @@ class LedgerAppShell extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// A frame whose places each keep their own stack of pages, starting on
-  /// its [branches] page.
+  /// A layout in which each destination has pages of its own, starting with its
+  /// page in [branches].
   const LedgerAppShell.branches({
     required this.destinations,
     required this.selectedIndex,
@@ -83,50 +64,46 @@ class LedgerAppShell extends StatelessWidget {
     super.key,
   }) : body = null;
 
-  /// The app's places, in the tab bar's order.
+  /// The destinations.
   final List<LedgerNavItem> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination that is pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The current place's page, or the router's branches; null with
-  /// [branches].
+  /// The page of the selected destination; null with [branches].
   final Widget? body;
 
-  /// Each place's first page; null with [body].
+  /// The first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside (a
-  /// notification opening a record); null: the frame's own.
+  /// The keys of the destinations' navigators, to push a page from outside;
+  /// null creates them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place at its first page: to the first place,
-  /// then out of the app.
+  /// Where the system's back button leads from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether a phone's tab bar steps away while a page is pushed over a
-  /// place ([LedgerAppShell.branches]); the rail and the side bar stay.
+  /// Whether a phone's tab bar is hidden while a page is pushed on a
+  /// destination.
   final bool hideBarOnPush;
 
-  /// The app's name, for the side bar's wordmark.
+  /// The app's name in the sidebar; null shows none.
   final Widget? brand;
 
-  /// Whether the middle one of five places is raised: the green disc in the tab
-  /// bar, the green action in the rail and the side bar. False draws it as the
-  /// others; an [action] is raised either way.
+  /// Whether the middle one of five destinations is the main action, as a round
+  /// button on a phone.
   final bool raised;
 
-  /// The app's action beside its places.
+  /// The main action, when it isn't one of the [destinations].
   final LedgerShellAction? action;
 
-  /// The width from which the rail replaces the tab bar.
+  /// The width from which there is a rail in place of the tab bar.
   static const double railFrom = 600;
 
-  /// How the places stand in a frame [width] wide: the tab bar under
-  /// [railFrom], the rail to [LedgerLayout.wide], the side bar from there.
+  /// Whether an app [width] wide has a tab bar, a rail or a sidebar.
   static RawNavigationMode modeFor(double width) => width < railFrom
       ? RawNavigationMode.bar
       : width >= LedgerLayout.wide

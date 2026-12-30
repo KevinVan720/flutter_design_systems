@@ -7,31 +7,16 @@ import '../grid/grid.dart';
 import '../grid/shape.dart';
 import 'colors.dart';
 
-/// How one Pixel part looks: ui_core's [RawStyle], as every part's `style`
-/// and the theme's per-part slots (such as [PixelThemeData.buttonStyle])
-/// take it. A part reads its own `style` first, then its theme slot, then
-/// Pixel's own drawing.
+/// The style of one component, or of all of a kind, as in
+/// [PixelThemeData.buttonStyle]; a component's own style wins.
 ///
-/// Pixel reads a style on the art grid:
+/// [RawStyle.backgroundColor] also changes the light and dark edges of the
+/// surface. [RawStyle.corners] chooses one of Pixel's [PixelCorners], the same
+/// for all four corners. [RawStyle.padding] and [RawStyle.minimumSize] are
+/// rounded to whole art pixels, and [RawStyle.depth] makes a raised button
+/// higher or, with 0, flat.
 ///
-/// * [RawStyle.backgroundColor] is the face; Pixel shades its own ramp
-///   from it (the lit top, the shade, the front band), as
-///   [PixelRamp.shaded] does. [PixelStyleSlots.ramp] gives a whole ramp.
-/// * [RawStyle.foregroundColor] (and [RawStyle.iconColor]) are the words
-///   and glyphs; [RawStyle.sideColor] is the outline.
-/// * [RawStyle.corners] is the corner's step, the same on all four
-///   corners: [RawCorner.none] square; [RawCorner.extraSmall] and
-///   [RawCorner.small] one pixel; [RawCorner.medium] two then one;
-///   [RawCorner.large] and [RawCorner.extraLarge] three, one, one;
-///   [RawCorner.full] round.
-/// * [RawStyle.padding] and [RawStyle.minimumSize] are rounded to whole art
-///   pixels.
-/// * [RawStyle.depth] scales the front band a raised part stands on, in
-///   whole art pixels (0 sets it flat).
-/// * [RawStyle.mouseCursor], [RawStyle.textStyle] (merged over the part's
-///   own) and [RawStyle.motion] where the part moves.
-///
-/// Each part's `style` documentation lists the slots it reads.
+/// The `style` of each component says what it uses.
 ///
 /// ```dart
 /// PixelButton.primary(
@@ -46,11 +31,11 @@ import 'colors.dart';
 /// {@category Theme}
 typedef PixelStyle = RawStyle;
 
-/// Pixel's own slots on a [PixelStyle] ([RawStyle.slots]).
+/// The values of a [PixelStyle] that only Pixel has.
 ///
 /// {@category Theme}
 abstract final class PixelStyleSlots {
-  /// A whole ramp for the face, over [RawStyle.backgroundColor],
+  /// All colours of a surface, used in place of [RawStyle.backgroundColor],
   /// [RawStyle.sideColor] and [RawStyle.foregroundColor].
   ///
   /// ```dart
@@ -61,21 +46,21 @@ abstract final class PixelStyleSlots {
     lerp: PixelRamp.lerp,
   );
 
-  /// How far the part stands out, over [PixelThemeData.relief].
-  /// [PixelRelief.asStyle] sets it.
+  /// How far the component stands out, in place of [PixelThemeData.relief].
+  /// [PixelRelief.asStyle] makes a style with it.
   static const RawStyleSlot<PixelRelief> relief = RawStyleSlot<PixelRelief>(
     'pixel.relief',
     lerp: PixelRelief.lerp,
   );
 }
 
-/// Room inside a part, in whole art pixels.
+/// A padding in whole art pixels.
 ///
 /// {@category Theme}
 typedef PixelInsets = ({int left, int top, int right, int bottom});
 
-/// A part's [PixelStyle]s read at its states, in Pixel's units: colours as
-/// they are, sizes in whole art pixels.
+/// Reads the [PixelStyle]s of a component for its states, for components of
+/// your own. Sizes are in whole art pixels.
 ///
 /// ```dart
 /// final look = PixelStyleOf([style, theme.chipStyle], states);
@@ -84,12 +69,11 @@ typedef PixelInsets = ({int left, int top, int right, int bottom});
 ///
 /// {@category Theme}
 class PixelStyleOf extends RawStyleOf {
-  /// The [layers] (first wins) read at [states].
+  /// Reads [layers] at [states]. The first layer that sets a value wins.
   const PixelStyleOf(super.layers, super.states);
 
-  /// The face's ramp: [PixelStyleSlots.ramp] when given; else [fallback],
-  /// shaded anew from [backgroundColor], its outline [sideColor] and its
-  /// words [foregroundColor] where those are given.
+  /// The colours of the surface: those of [PixelStyleSlots.ramp], or [fallback]
+  /// with [backgroundColor], [sideColor] and [foregroundColor] in it.
   PixelRamp ramp(PixelRamp fallback) {
     final whole = slot(PixelStyleSlots.ramp);
     if (whole != null) return whole;
@@ -103,17 +87,17 @@ class PixelStyleOf extends RawStyleOf {
     return base.copyWith(edge: side, onFace: words);
   }
 
-  /// The words' colour: [foregroundColor], else [fallback].
+  /// The colour of the text: [foregroundColor], or [fallback].
   Color words(Color fallback) => foregroundColor ?? fallback;
 
-  /// A glyph's colour: [iconColor], else [foregroundColor], else [fallback].
+  /// The colour of an icon: [iconColor], [foregroundColor] or [fallback], the
+  /// first that is set.
   Color glyph(Color fallback) => iconColor ?? foregroundColor ?? fallback;
 
-  /// The outline's colour: [sideColor], else [fallback].
+  /// The colour of the outline: [sideColor], or [fallback].
   Color outline(Color fallback) => sideColor ?? fallback;
 
-  /// [padding] on [grid] in whole art pixels for [direction]; null when no
-  /// layer gives one.
+  /// [padding] in whole art pixels of [grid]; null when no style sets one.
   PixelInsets? artPadding(PixelGrid grid, TextDirection direction) {
     final room = padding(direction);
     if (room == null) return null;
@@ -126,16 +110,18 @@ class PixelStyleOf extends RawStyleOf {
     );
   }
 
-  /// [minimumSize] on [grid] in whole art pixels (rounded up); null when no
-  /// layer gives one.
+  /// [minimumSize] in art pixels of [grid], rounded up; null when no style sets
+  /// one.
   (int, int)? artMinimumSize(PixelGrid grid) {
     final least = minimumSize;
     if (least == null) return null;
     return (grid.ceil(least.width), grid.ceil(least.height));
   }
 
-  /// The corner steps from [corners] (the first corner given), else
-  /// [fallback]. A round corner fits a part [height] art pixels high.
+  /// The corners that [corners] asks for, or [fallback].
+  ///
+  /// Pixel's four corners are equal, so the first one that is set counts for
+  /// all. [height] is the height in art pixels, which round corners need.
   List<int> cornerSteps(List<int> fallback, {required int height}) {
     final given = corners;
     final step =
@@ -153,21 +139,20 @@ class PixelStyleOf extends RawStyleOf {
     };
   }
 
-  /// The part's relief: [PixelStyleSlots.relief] when given, else [fallback].
+  /// How far it stands out: [PixelStyleSlots.relief], or [fallback].
   PixelRelief relief(PixelRelief fallback) =>
       slot(PixelStyleSlots.relief) ?? fallback;
 
-  /// The front band [fallback] art pixels high, scaled by [depth] to whole
-  /// art pixels.
+  /// The height of a raised button in art pixels: [fallback] times [depth].
   int band(int fallback) {
     final scale = depth;
     if (scale == null) return fallback;
     return math.max(0, (fallback * scale).round());
   }
 
-  /// The pointer's cursor: [mouseCursor], else [fallback].
+  /// The mouse cursor: [mouseCursor], or [fallback].
   MouseCursor cursor(MouseCursor fallback) => mouseCursor ?? fallback;
 
-  /// [base] with [textStyle] merged over it.
+  /// [base] with [textStyle] over it.
   TextStyle text(TextStyle base) => base.merge(textStyle);
 }

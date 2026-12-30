@@ -1,5 +1,5 @@
-/// Civic's theme: its colours, its two type ramps, its spacing, motion and
-/// minimum tap targets, and the widget that puts them in scope.
+/// The theme: colours, text styles, spacing, motion and the styles of the
+/// components.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,10 +14,16 @@ import 'parts/paint.dart' show CivicMetrics;
 
 export 'knobs.dart' hide civicSpringOf;
 
-/// How a part of Civic looks: Civic's name for ui_core's [RawStyle], slots
-/// that each resolve for the part's states, as Material's `ButtonStyle`
-/// does (`shape` wins over `borderRadius`, which wins over `corners`). A part reads its `style:` first, then its component
-/// theme on [CivicThemeData], then Civic's own default.
+/// How a component looks, like Material's `ButtonStyle`. Every property can
+/// depend on the component's states. A component takes each property from its
+/// own `style` first, then from its style in [CivicThemeData], then from
+/// Civic's defaults.
+///
+/// A component uses `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+/// `shape`, `borderRadius`, `padding`, `corners`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `iconSize` and `shadows`. Where it is different,
+/// its `style` says so. Of `shape`, `borderRadius` and `corners` the first that
+/// is set counts.
 ///
 /// ```dart
 /// CivicButton(
@@ -30,122 +36,106 @@ export 'knobs.dart' hide civicSpringOf;
 /// ```
 typedef CivicStyle = RawStyle;
 
-/// What a status, a tag or a notice says about its subject: Civic's tones.
+/// What a tag, a status or a message is about.
 enum CivicTone {
-  /// Nothing to report: not started, closed, a draft.
+  /// Nothing special, such as "Draft" or "Closed".
   neutral,
 
-  /// Something is happening: in progress, received, under review.
+  /// Something is happening, such as "In progress".
   info,
 
-  /// Done and well: completed, approved, paid.
+  /// Something went well, such as "Approved".
   success,
 
-  /// Look at this: action needed, due soon, expiring.
+  /// Something needs attention, such as "Due soon".
   warning,
 
-  /// Something went wrong: rejected, overdue, failed.
+  /// Something went wrong, such as "Rejected".
   error,
 }
 
-/// Civic's spacing steps, on its 4 pt grid ([RawSpacingScope] declares
-/// it): tight inside a group, loose between groups.
+/// The spaces inside and between components.
 abstract final class CivicSpacing {
-  /// 2 pt: a hairline's clearance inside a part: a count clear of its
-  /// disc, a scroll thumb clear of its track, the seam between two joined
-  /// surfaces.
+  /// 2, inside small things.
   static const double s2 = 2;
 
-  /// 4 pt: between a label's two lines of words, inside a tag.
+  /// 4, inside a tag.
   static const double s4 = 4;
 
-  /// 8 pt: a label to its hint, a hint to its field.
+  /// 8, between a label, its help text and the field.
   static const double s8 = 8;
 
-  /// 12 pt: between the rows of a list of choices.
+  /// 12, between the options of a list.
   static const double s12 = 12;
 
-  /// 16 pt: inside a band; between paragraphs.
+  /// 16, between paragraphs.
   static const double s16 = 16;
 
-  /// 20 pt: the phone's page margin.
+  /// 20, the page margin on a phone.
   static const double s20 = 20;
 
-  /// 24 pt: between the fields of a form.
+  /// 24, between the fields of a form.
   static const double s24 = 24;
 
-  /// 32 pt: before an action; the tablet's page margin.
+  /// 32, before a button, and the page margin on a tablet.
   static const double s32 = 32;
 
-  /// 40 pt: the desktop's page margin.
+  /// 40, the page margin on a computer.
   static const double s40 = 40;
 
-  /// 48 pt: between the sections of a page.
+  /// 48, between the sections of a page.
   static const double s48 = 48;
 
-  /// 64 pt: before the end of a page.
+  /// 64, at the end of a page.
   static const double s64 = 64;
 }
 
-/// Civic's page geometry: its window sizes, page margins and reading width.
+/// The window widths, page margins and column widths.
 abstract final class CivicLayout {
-  /// Below this width a page is a phone's: one column, the navigation bar.
+  /// The window width from which a page is no longer a phone's.
   static const double medium = 600;
 
-  /// From this width a page is a desktop's: the side navigation and an aside.
+  /// The window width from which a page is a computer's.
   static const double expanded = 1024;
 
-  /// Whether a window [width] wide shows a service as an app: narrower than
-  /// [expanded] (a phone, a tablet held upright). An app's pages carry their
-  /// way back and their place in their own top bar, the places along the
-  /// bottom, their lists as rows on cards, and the page's action kept in
-  /// reach at its foot. From [expanded] a service is its site: the
-  /// masthead, the side navigation and the centred frame.
+  /// Whether a window of [width] shows the pages as an app does: the main pages
+  /// at the bottom and a top bar with a back button. That is below [expanded];
+  /// from there it is a website with a header and the navigation at the side.
   static bool isApp(double width) => width < expanded;
 
-  /// The longest measure of words and fields: about 70 characters of body
-  /// text, the column a question, a form or an answers summary stands in.
+  /// The greatest width of text and fields, about 70 characters.
   static const double readingWidth = 640;
 
-  /// The widest a page's content grows, centred in a wider window.
+  /// The greatest width of a page's content.
   static const double maxContentWidth = 1200;
 
-  /// The width of the side navigation from [medium] up.
+  /// The width of the navigation at the side, from [expanded].
   static const double sideNavigationWidth = 240;
 
-  /// How far the side navigation's places stand from its start; a top bar
-  /// over it starts its text there too.
+  /// The space before the items of the navigation at the side.
   static const double sideNavigationInset = CivicSpacing.s20;
 
-  /// The frame a page with no side navigation stands in, centred in a
-  /// wider window: its top bar's words and its column start where it
-  /// starts, as a public service's pages do. A service whose pages want
-  /// more room sets its own on [CivicScaffold.pageWidth].
+  /// The width of a page without navigation at the side, centred in a wider
+  /// window. For another width, set [CivicScaffold.pageWidth].
   static const double pageWidth = 960;
 
-  /// The most a page's heading grows with the reader's text size: half as
-  /// large again, so its longest word still fits a phone's column (a
-  /// heading already sets two and more times the body's size).
+  /// How much a page's heading grows at most with the user's text size.
   static const double headingScaleMost = 1.5;
 
-  /// The inset from a window [width] wide's start (and end) to the centred
-  /// frame [frame] wide ([pageWidth] by default), never less than the page's
-  /// margin.
+  /// The space at the sides of a page of [frame] in a window of [width], at
+  /// least the page margin.
   static double frameInset(double width, {double frame = pageWidth}) {
     final margin = marginFor(width);
     final centred = (width - frame) / 2;
     return centred > margin ? centred : margin;
   }
 
-  /// Where a [CivicScaffold]'s side navigation stands from a window [width]
-  /// wide's start: its places start where the centred frame starts, under
-  /// the top bar's words, as a page with no side navigation starts its
-  /// column; so the bar's words stand still from page to page.
+  /// The space before the navigation at the side in a window of [width].
   static double navigationOffset(double width, {double frame = pageWidth}) =>
       frameInset(width, frame: frame) - sideNavigationInset;
 
-  /// The page margin for a window [width] wide: 20, 32 from [medium], 40
-  /// from [expanded].
+  /// The page margin for a window of [width]: 20, from [medium] 32, from
+  /// [expanded] 40.
   static double marginFor(double width) => width >= expanded
       ? CivicSpacing.s40
       : width >= medium
@@ -153,14 +143,11 @@ abstract final class CivicLayout {
       : CivicSpacing.s20;
 }
 
-/// Civic's type: the steps every part and page takes its text from.
-///
-/// Civic has two ramps, as public-service pages set type: a phone's
-/// ([CivicThemeData.compactText]) and the wider window's
-/// ([CivicThemeData.text]); [CivicTheme.textOf] picks by the window's width.
+/// The text styles. A theme has two sets, one for phones and one for wider
+/// windows; [CivicTheme.textOf] gives the right one.
 @immutable
 final class CivicTextTheme with Diagnosticable {
-  /// A ramp from its steps.
+  /// Text styles from single ones.
   const CivicTextTheme({
     required this.headingXL,
     required this.headingL,
@@ -175,20 +162,13 @@ final class CivicTextTheme with Diagnosticable {
     this.capHeight = atkinsonCapHeight,
   });
 
-  /// Civic's ramp in [color] with [secondary] for the quiet steps; [wide] for
-  /// windows from [CivicLayout.medium] up.
+  /// Civic's text styles in [color], and in [secondary] for less important
+  /// text. [wide] is for windows from [CivicLayout.medium].
   ///
-  /// [typeface] sets the typeface and its cap height: [atkinson], Atkinson
-  /// Hyperlegible Next, by default. Any surface that tells its letters apart
-  /// keeps the look (a hyperlegible-class typeface, or one for a script Atkinson
-  /// lacks); give its `capHeight` (or read it with `RawTypeface.fromAsset`)
-  /// so words sit in the middle of a box. Codes keep Atkinson Hyperlegible
-  /// Mono.
-  ///
-  /// Every step falls back on the typeface's own fallbacks, Civic's Noto Sans
-  /// Arabic, then the families in [fontFamilyFallback] (a surface the app loads
-  /// for a script the others lack, as Material's
-  /// `ThemeData.fontFamilyFallback`).
+  /// [typeface] is the font; give its `capHeight`, or read it with
+  /// `RawTypeface.fromAsset`, so that text is in the middle of a button. [code]
+  /// always has its own font. [fontFamilyFallback] names fonts for characters
+  /// that the others lack.
   factory CivicTextTheme.standard({
     required Color color,
     required Color secondary,
@@ -249,62 +229,59 @@ final class CivicTextTheme with Diagnosticable {
     );
   }
 
-  /// A page's question or its one title.
+  /// The title of a page, or its question.
   final TextStyle headingXL;
 
-  /// A page's title where it is not the question; a confirmation's title.
+  /// A smaller title of a page.
   final TextStyle headingL;
 
-  /// A section of a page.
+  /// The heading of a section.
   final TextStyle headingM;
 
-  /// A group inside a section; a row's title.
+  /// The heading of a group, or the title of a row.
   final TextStyle headingS;
 
-  /// What people read.
+  /// Normal text.
   final TextStyle body;
 
-  /// What supports it: a row's second line, small print.
+  /// Smaller, less important text, such as the second line of a row.
   final TextStyle bodySmall;
 
-  /// Bold words that name what follows: a key in an answers summary, an
-  /// error message, the answer chosen in an open list. A field's own label
-  /// is in [body]'s weight, so the question over it reads first.
+  /// A bold label, such as in a summary. The label of a field uses [body].
   final TextStyle label;
 
-  /// A hint, a step count over a heading.
+  /// A help text, or a text above a heading.
   final TextStyle caption;
 
-  /// A button's words.
+  /// The label of a button.
   final TextStyle button;
 
-  /// A reference number or a code: every character told apart.
+  /// A code or a reference number.
   final TextStyle code;
 
-  /// The surface's capitals as a share of its size, which centres words in a
-  /// box (`RawCapCenter`).
+  /// The height of the font's capital letters, as a fraction of its size. It
+  /// centres text in a button.
   final double capHeight;
 
-  /// Atkinson Hyperlegible Next's [capHeight].
+  /// The [capHeight] of [atkinson].
   static const double atkinsonCapHeight = 0.668;
 
-  /// Atkinson Hyperlegible Next, Civic's surface, with its cap height: the
-  /// default of [CivicTextTheme.standard] and [CivicThemeData.typeface].
+  /// Atkinson Hyperlegible Next, the default font.
   static const RawTypeface atkinson = RawTypeface(
     family: 'AtkinsonNext',
     package: civicFontPackage,
     capHeight: atkinsonCapHeight,
   );
 
-  /// Fraunces, a serif Civic bundles for headings an app may choose
-  /// ([CivicTextTheme.withHeadings]), at weights 600 and 700, with its cap height.
+  /// Fraunces, a font with serifs for headings, in the weights 600 and 700; see
+  /// [withHeadings].
   static const RawTypeface fraunces = RawTypeface(
     family: 'Fraunces',
     package: civicFontPackage,
     capHeight: 0.7,
   );
 
-  /// This ramp with the given steps changed.
+  /// A copy with the given styles replaced.
   CivicTextTheme copyWith({
     TextStyle? headingXL,
     TextStyle? headingL,
@@ -331,9 +308,8 @@ final class CivicTextTheme with Diagnosticable {
     capHeight: capHeight ?? this.capHeight,
   );
 
-  /// This ramp with every step's size times [fontSizeFactor] and, when
-  /// given, its letters spaced [letterSpacing] apart: a bigger or a smaller
-  /// type scale, as Material's `TextTheme.apply`.
+  /// A copy with every size multiplied by [fontSizeFactor], and with
+  /// [letterSpacing] when given.
   ///
   /// ```dart
   /// final big = CivicTextTheme.standard(color: text, secondary: grey).apply(fontSizeFactor: 1.2);
@@ -358,9 +334,8 @@ final class CivicTextTheme with Diagnosticable {
     );
   }
 
-  /// This ramp with its four headings set in [typeface] at [weight], their
-  /// letters [letterSpacing] apart and their lines [height] high (each as
-  /// it was when not given); the text under them stay as they are.
+  /// A copy with the four headings in another font. What you leave out stays as
+  /// it is.
   ///
   /// ```dart
   /// final serif = text.withHeadings(CivicTextTheme.fraunces, weight: FontWeight.w600);
@@ -386,7 +361,7 @@ final class CivicTextTheme with Diagnosticable {
     );
   }
 
-  /// Between [a] and [b], step by step.
+  /// Between [a] and [b].
   static CivicTextTheme lerp(CivicTextTheme a, CivicTextTheme b, double t) {
     if (identical(a, b)) return a;
     TextStyle s(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
@@ -456,8 +431,9 @@ final class CivicTextTheme with Diagnosticable {
   }
 }
 
-/// Civic's design tokens, as Flutter's `ThemeData`: immutable, with
-/// [copyWith], [lerp] and value equality, and presets as named factories.
+/// The theme: colours, text styles, spacing, motion and the styles of the
+/// components. Start from [CivicThemeData.light], [CivicThemeData.dark] or your
+/// own colours with [CivicThemeData.from], and change it with [copyWith].
 ///
 /// ```dart
 /// final theme = CivicThemeData.light();
@@ -468,7 +444,7 @@ final class CivicTextTheme with Diagnosticable {
 /// ```
 @immutable
 final class CivicThemeData with Diagnosticable {
-  /// A theme from every token. Most apps take [CivicThemeData.light],
+  /// A theme from every single value. Most apps use [CivicThemeData.light],
   /// [CivicThemeData.dark] or [CivicThemeData.from].
   CivicThemeData({
     required this.brightness,
@@ -615,25 +591,19 @@ final class CivicThemeData with Diagnosticable {
        floatingEdge = floatingEdge ?? rule,
        _ownControlHeight = controlHeight;
 
-  /// Civic in light mode: white cards on a cool blue-grey background, text colour words, one
-  /// blue for action. An app's own action colour is [CivicThemeData.from]'s
-  /// or [CivicThemeData.fromPalette]'s.
+  /// Civic in light mode.
   factory CivicThemeData.light() =>
       CivicThemeData.from(brightness: Brightness.light);
 
-  /// Civic in dark mode, designed: slate cards on a deeper background, light words,
-  /// a light-blue action for links and marks; a solid button takes the
-  /// action's hue deep enough to carry white words.
+  /// Civic in dark mode.
   factory CivicThemeData.dark() =>
       CivicThemeData.from(brightness: Brightness.dark);
 
-  /// Civic in [palette] by [brightness]: [defaultPalette] is Civic's blue.
-  /// An app's own palette names, for that brightness
-  /// ([RawNamedPalette.swatchesFor]), its action colour, then as many as it
-  /// gives of the background pages stand on, the page (cards, fields and lists)
-  /// and the text, each drawn as given. What lies between a page and its text (an
-  /// open list, another person's message, a rule, a quiet word) follows the two.
-  /// Civic's errors, successes and focus plate stay its own.
+  /// Civic in the colours of [palette].
+  ///
+  /// Its colours are, in this order: [action], [scaffoldBackground],
+  /// [background] and [textPrimary]. Only the first is needed; the others are
+  /// Civic's when left out.
   ///
   /// ```dart
   /// const harbour = RawNamedPalette(
@@ -688,9 +658,7 @@ final class CivicThemeData with Diagnosticable {
     );
   }
 
-  /// Civic's own palette, its blue, as a [RawNamedPalette]: the first entry
-  /// of an app's palette picker beside its own ([CivicPaletteSwatch] draws
-  /// any), and what [CivicHost] and [CivicApp] use when given no palette.
+  /// Civic's own colours, the default of [CivicApp] and [CivicHost].
   static const RawNamedPalette defaultPalette = RawNamedPalette(
     id: 'civic',
     label: 'Civic',
@@ -698,22 +666,13 @@ final class CivicThemeData with Diagnosticable {
     darkSwatches: [Color(0xFF7DB8F2)],
   );
 
-  /// Civic from an app's own colours: [action] for buttons and links,
-  /// [danger] for errors, [success] for what went well, [focus] for the
-  /// focus plate; and its own typeface ([typeface], see
-  /// [CivicTextTheme.standard]).
+  /// Civic in your own colours and font. What you leave out stays Civic's.
   ///
-  /// Each colour is drawn as given: on the page and its background as words, on a
-  /// solid button's surface, with white or Civic's deep text colour on it, whichever
-  /// reads better ([RawPalette.mostReadable]). Civic's own read plainly on the
-  /// page; an app picks its own to read as well. In dark mode Civic's
-  /// own blue and red deepen on a button's surface to carry white words, an
-  /// app's stand as given ([buttonFill], [destructiveFill]).
-  ///
-  /// [fontFamilyFallback] names the families every step of both ramps falls
-  /// back on after Civic's own (see [CivicTextTheme.standard]).
-  ///
-  /// [shapeScheme] gives an app's shapes, drawn as given.
+  /// Your colours are used exactly as given, so choose ones that can be read on
+  /// the page. The text on a button is white or dark, whichever is easier to
+  /// read. For [typeface] and [fontFamilyFallback], see
+  /// [CivicTextTheme.standard]. For more than one palette, use
+  /// [CivicThemeData.fromPalette].
   factory CivicThemeData.from({
     required Brightness brightness,
     Color? action,
@@ -846,14 +805,13 @@ final class CivicThemeData with Diagnosticable {
     CivicTone.error: (Color(0xFF4A1612), Color(0xFFFFC7C0)),
   };
 
-  /// The text on a surface of [c]: white or the deep text colour, whichever reads
-  /// better.
+  /// The colour of a text on [c]: white or dark, whichever is easier to read.
   static Color _onColor(Color c) => RawPalette.mostReadable(
     const [Color(0xFFFFFFFF), Color(0xFF0A1A2B)],
     on: [c],
   );
 
-  /// The solid edge under a button of [c]: darker in light mode, deeper in dark mode.
+  /// The edge of a button in [c].
   static Color _edgeOf(Color c, bool dark) {
     final hsl = HSLColor.fromColor(c);
     // In dark mode a light face stands on a deep, quieter edge: darker than the
@@ -865,183 +823,160 @@ final class CivicThemeData with Diagnosticable {
         .toColor();
   }
 
-  /// Light or dark.
+  /// Light or dark mode.
   final Brightness brightness;
 
-  /// The background pages stand on, behind their cards: a cool blue-grey in
-  /// light mode, the deepest slate in dark mode.
+  /// The page colour, behind the cards.
   final Color scaffoldBackground;
 
-  /// The hairline between the rows of a card: the [rule], halfway to the
-  /// card's surface, so rows read as one card and never as boxes.
+  /// The line between the rows of a card.
   Color get hairline => Color.lerp(rule, background, 0.5)!;
 
-  /// A card's, a field's, a list's and a dialog's surface, on the [scaffoldBackground].
+  /// The background of cards, fields, lists and dialogs.
   final Color background;
 
-  /// The band a part sinks into: a pressed row, a hint's well, the inset.
+  /// A slightly different background, such as that of a pressed row.
   final Color surface;
 
-  /// Words people read, and every field's and box's text colour.
+  /// The main text colour.
   final Color textPrimary;
 
-  /// Hints, captions and second lines: quieter than [textPrimary], still
-  /// plain to read on the page.
+  /// The colour of help texts and other less important text.
   final Color textSecondary;
 
-  /// Words of a part that cannot be used now.
+  /// The text of something disabled.
   final Color textDisabled;
 
-  /// The one colour for action: buttons and links. In dark mode a solid
-  /// button's surface is this hue deepened to carry white words.
+  /// The colour of links and selected controls. Buttons use [buttonFill].
   final Color action;
 
-  /// Words on [action].
+  /// A text on [action].
   final Color onAction;
 
-  /// The solid edge under an action button in light mode, which a press sinks
-  /// onto.
+  /// The solid edge at the bottom of something in [action].
   final Color actionEdge;
 
-  /// A secondary button's surface.
+  /// The background of a secondary button.
   final Color secondaryFill;
 
-  /// Words on [secondaryFill].
+  /// The text of a secondary button.
   final Color onSecondary;
 
-  /// The solid edge under a secondary button.
+  /// The solid edge at the bottom of a secondary button.
   final Color secondaryEdge;
 
-  /// A solid button's surface: [action] in light mode; in dark mode Civic's own is its blue
-  /// deepened to carry white words. An app's colour is drawn as given.
+  /// The background of a button. [action], except in Civic's own dark theme,
+  /// where it is darker.
   final Color buttonFill;
 
-  /// Words on [buttonFill].
+  /// The text of a button.
   final Color onButtonFill;
 
-  /// The solid edge under a solid button, which a press sinks onto.
+  /// The solid edge at the bottom of a button.
   final Color buttonEdge;
 
-  /// A destructive button's surface: [danger] in light mode; in dark mode Civic's own is
-  /// its red deepened to carry white words.
+  /// The background of a button that deletes something. [danger], except in
+  /// Civic's own dark theme, where it is darker.
   final Color destructiveFill;
 
-  /// Words on [destructiveFill].
+  /// The text of a button that deletes something.
   final Color onDestructiveFill;
 
-  /// The solid edge under a destructive button.
+  /// The solid edge at the bottom of a button that deletes something.
   final Color destructiveEdge;
 
-  /// The hairline round a surface that floats over the page (an open list, a
-  /// menu, a popover, a dialog, a sheet): the [rule] in light mode; in dark mode
-  /// Civic's is lighter, so the edge carries the surface on the dark background.
+  /// The border of menus, dialogs, sheets and open lists. [rule], except in
+  /// dark mode, where it is lighter.
   final Color floatingEdge;
 
-  /// Errors: their words, their rule, a destructive button's surface.
+  /// The colour of errors.
   final Color danger;
 
-  /// Words on [danger].
+  /// A text on [danger].
   final Color onDanger;
 
-  /// The solid edge under a destructive button.
+  /// The solid edge at the bottom of something in [danger].
   final Color dangerEdge;
 
-  /// What went well: a confirmation panel, a success notice's rule.
+  /// The colour for something that went well.
   final Color success;
 
-  /// Words on [success].
+  /// A text on [success].
   final Color onSuccess;
 
-  /// A field's and a box's 2 pt edge.
+  /// The border of fields and checkboxes.
   final Color border;
 
-  /// A hairline between rows and sections.
+  /// The line between rows and sections.
   final Color rule;
 
-  /// The focus plate: what floods a focused part.
+  /// The background of something that has the focus.
   final Color focus;
 
-  /// The dark text colour used for words on the focus plate.
+  /// A text on [focus].
   final Color onFocus;
 
-  /// The bar beneath the focus plate uses the same text colour in both themes.
+  /// The bar below something that has the focus.
   Color get focusBar => onFocus;
 
-  /// A part's surface when it cannot be used.
+  /// The background of something disabled.
   final Color disabledFill;
 
-  /// Each tone's background and words, for tags and statuses.
+  /// The background and the text colour of each tone.
   final Map<CivicTone, (Color, Color)> tones;
 
-  /// The type ramp from [CivicLayout.medium] up.
+  /// The text styles from a window width of [CivicLayout.medium].
   final CivicTextTheme text;
 
-  /// The type ramp of a phone.
+  /// The text styles on a phone.
   final CivicTextTheme compactText;
 
-  /// A page's heading on a phone's ramp: what a page that has only the
-  /// theme writes (`Text(title, style: t.h1)`). One that knows its window
-  /// reads `context.civicText.headingXL`, which grows from 600 wide.
+  /// The heading of a page in a phone's size. For one that follows the window,
+  /// use `context.civicText.headingXL`.
   TextStyle get h1 => compactText.headingXL;
 
-  /// Body words on a phone's ramp, as [h1] is the heading;
-  /// `context.civicText.body` follows the window.
+  /// Normal text in a phone's size. For one that follows the window, use
+  /// `context.civicText.body`.
   TextStyle get body => compactText.body;
 
-  /// The minimums a tap reaches: ui_core's 40 for a finger, 24 for a pointer
-  /// by default. An app's own are drawn as given, smaller ones too (as
-  /// Material's `MaterialTapTargetSize.shrinkWrap`).
+  /// The least size of the area that takes a tap: 40 for a finger and 24 for a
+  /// mouse by default.
   final RawTapTargets tapTargets;
 
-  /// The solid edge Civic's buttons stand on: 4 deep by default, [CivicEdge.flat]
-  /// for none. A part's style's `depth` wins over its depth.
+  /// The solid edge at the bottom of buttons; [CivicEdge.flat] for none.
   final CivicEdge edge;
 
-  /// How links are underlined: Civic's always shows the line, 1.2 at rest and
-  /// 3 under a pointer.
+  /// How links are underlined.
   final CivicUnderline underline;
 
-  /// The edge of a field's well (a text field, a select, a date input, a
-  /// search field); null: Civic's, 2 wide in [border]. A part's style's
-  /// `side` wins over it.
+  /// The border of fields; 2 wide in [border] when null.
   final BorderSide? fieldSide;
 
-  /// How wide the rule is that a hint, a warning, an inset, an error summary
-  /// and a field in error stand on, in their tone's colour: Civic's 4.
+  /// The width of the coloured line beside help texts, warnings and errors.
   final double noticeRule;
 
-  /// How roomy the controls stand: each step of its vertical takes 4 from
-  /// (or adds 4 to) a control's 48 and a radio's or a checkbox's 24, each
-  /// step of its horizontal 2 from a button's, a tab's and a chip's padding
-  /// at either side. Civic's own: [RawDensity.standard]. The tap targets
-  /// ([tapTargets]) stand as they are.
+  /// How compact the controls are. A step changes heights by 4 and the space at
+  /// the sides by 2. [tapTargets] stays as it is.
   final RawDensity density;
 
-  /// How a tab bar shows its tabs: Civic's underlined links, or boxed in a
-  /// row with the chosen one filled ([CivicTabForm]).
+  /// How the tabs of a [CivicTabBar] look.
   final CivicTabForm tabForm;
 
-  /// How a tag shows its tone: Civic's tint with the tone's words on it, or
-  /// solid in the tone's text colour ([CivicTagForm]).
+  /// How a [CivicTag] shows its tone.
   final CivicTagForm tagForm;
 
-  /// A control's height: a field's, a button's (its edge included), a
-  /// select's, a row's least. An app's height is drawn as given (a part's
-  /// style's `minimumSize` or `fixedSize` wins over it); null takes Civic's
-  /// 48 at [density], a step at a time. A target under the base keeps the
-  /// minimum's space to a tap ([tapTargets]).
+  /// The height of buttons, fields and rows: what you gave, else 48 changed by
+  /// [density].
   double get controlHeight =>
       _ownControlHeight ?? density.height(CivicMetrics.controlHeight);
 
   final double? _ownControlHeight;
 
-  /// A radio's and a checkbox's box at [density]: Civic's 24 a step at a
-  /// time, 16 at the least. Its row, or 40 round a box alone, takes the
-  /// press.
+  /// The size of a checkbox and a radio button: 24 changed by [density], at
+  /// least 16.
   ///
-  /// GOV.UK's bigger box of 40 is for a page that asks one question. For a
-  /// whole app give it to [checkboxStyle] and [radioStyle], for one part to
-  /// its `style:`:
+  /// For larger ones, set [checkboxStyle] and [radioStyle], or a component's
+  /// own `style`:
   ///
   /// ```dart
   /// final big = CivicStyle.from(fixedSize: const Size.square(40));
@@ -1049,47 +984,39 @@ final class CivicThemeData with Diagnosticable {
   /// ```
   double get choiceBox => density.height(CivicMetrics.box, least: 16);
 
-  /// The longest measure of a page's words and fields: Civic's 640, about 70
-  /// characters of body text.
+  /// The greatest width of text and fields.
   final double measure;
 
-  /// The spacing scale the parts under the theme read ([RawSpacingScope]):
-  /// ui_core's 4 pt grid.
+  /// The spaces inside and between components.
   final RawSpacing spacing;
 
-  /// How Civic's parts move: [CivicMotion.standard], critically damped
-  /// springs; [CivicMotion.none] lands every change at once.
+  /// How the components move; [CivicMotion.none] turns animations off.
   final CivicMotion motion;
 
-  /// The glyphs Civic's parts draw by role (close, the chevrons, check, the
-  /// sort marks, ...): [CivicGlyphs.roles], Lucide's. [copyWith] lays an
-  /// app's roles over them.
+  /// The icons of the components, such as the one to close. [copyWith] replaces
+  /// only the ones you give.
   final RawGlyphs glyphs;
 
-  /// An app's own tokens on the theme, found by type
-  /// (`theme.extensions.get<BrandTokens>()`), lerped with it.
+  /// Your own values in the theme, found by their type:
+  /// `theme.extensions.get<BrandTokens>()`.
   final RawThemeExtensions extensions;
 
-  /// The surface the ramps set words in, with its cap height: Atkinson
-  /// Hyperlegible Next. [CivicTheme] installs it in a [RawTypefaceScope], so a
-  /// part centres words on its capitals.
+  /// The font of the text styles. It is needed to centre text in a button.
   final RawTypeface typeface;
 
-  /// Civic's shapes: its corner steps, as given. A bar, a badge and a
-  /// sheet's handle take extra small; a button, a tag, a tooltip, a menu and
-  /// an open list small; a card, a dialog and a sheet medium; large and extra
-  /// large are an app's, for a part it rounds further. Fields, selects,
-  /// search and date wells and checkboxes follow small too, a little tighter:
-  /// square at Civic's own 4, round once an app rounds its buttons further.
-  /// Rows, table cells and notices are square and radios, switches and
-  /// avatars round; a part's style changes any of them.
+  /// The corners. Extra small is for bars and badges, small for buttons, tags,
+  /// menus and lists, medium for cards, dialogs and sheets. Large and extra
+  /// large are free for you.
+  ///
+  /// Fields and checkboxes have square corners with the default of 4 for small,
+  /// and rounder ones above it. Rows and messages are always square.
   ///
   /// ```dart
   /// CivicThemeData.light().copyWith(shapeScheme: CivicThemeData.defaultShapeScheme.copyWith(corners: CivicThemeData.defaultShapeScheme.corners.copyWith(medium: 4)))
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// Civic's own shapes: round corners of 2, 4, 8, 12 and 16.
+  /// The default corners: 2, 4, 8, 12 and 16.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
       extraSmall: 2,
@@ -1100,271 +1027,276 @@ final class CivicThemeData with Diagnosticable {
     ),
   );
 
-  /// [CivicButton]'s component theme: the page's one action.
+  /// The style of every [CivicButton].
   final CivicStyle? primaryButtonStyle;
 
-  /// [CivicButton.secondary]'s component theme, and the file upload's button's.
+  /// The style of every [CivicButton.secondary], and of the button of a
+  /// [CivicFileUpload].
   final CivicStyle? secondaryButtonStyle;
 
-  /// [CivicButton.start]'s component theme.
+  /// The style of every [CivicButton.start].
   final CivicStyle? startButtonStyle;
 
-  /// The component theme of a [CivicButton] with `isDestructiveAction`.
+  /// The style of every [CivicButton] with `isDestructiveAction`.
   final CivicStyle? destructiveButtonStyle;
 
-  /// [CivicIconButton]'s component theme.
+  /// The style of every [CivicIconButton].
   final CivicStyle? iconButtonStyle;
 
-  /// [CivicLink]'s and [CivicBackLink]'s component theme, and the links of
+  /// The style of every [CivicLink] and [CivicBackLink], and of the links of
   /// [CivicBreadcrumbs].
   final CivicStyle? linkStyle;
 
-  /// [CivicTextField]'s component theme, and the boxes of [CivicDateInput],
+  /// The style of every [CivicTextField], [CivicDateInput],
   /// [CivicPasswordField], [CivicSearchField] and [CivicCombobox].
   final CivicStyle? textFieldStyle;
 
-  /// [CivicSearchField]'s search button's component theme.
+  /// The style of the button of every [CivicSearchField].
   final CivicStyle? searchButtonStyle;
 
-  /// [CivicSelect]'s component theme.
+  /// The style of every [CivicSelect].
   final CivicStyle? selectStyle;
 
-  /// [CivicCheckbox]'s component theme.
+  /// The style of every [CivicCheckbox].
   final CivicStyle? checkboxStyle;
 
-  /// [CivicRadio]'s component theme.
+  /// The style of every [CivicRadio].
   final CivicStyle? radioStyle;
 
-  /// [CivicSwitch]'s component theme.
+  /// The style of every [CivicSwitch].
   final CivicStyle? switchStyle;
 
-  /// [CivicTabBar]'s component theme.
+  /// The style of every [CivicTabBar].
   final CivicStyle? tabStyle;
 
-  /// [CivicNavigationBar]'s and [CivicSideNavigation]'s component theme.
+  /// The style of every [CivicNavigationBar] and [CivicSideNavigation].
   final CivicStyle? navigationStyle;
 
-  /// [CivicTopBar]'s component theme.
+  /// The style of every [CivicTopBar].
   final CivicStyle? topBarStyle;
 
-  /// [CivicPagination]'s page numbers' component theme.
+  /// The style of the numbers of every [CivicPagination].
   final CivicStyle? paginationStyle;
 
-  /// [CivicListRow]'s component theme.
+  /// The style of every [CivicListRow].
   final CivicStyle? listRowStyle;
 
-  /// [CivicTag]'s component theme.
+  /// The style of every [CivicTag].
   final CivicStyle? tagStyle;
 
-  /// [CivicDetails]'s component theme.
+  /// The style of every [CivicDetails].
   final CivicStyle? detailsStyle;
 
-  /// [CivicTable]'s component theme.
+  /// The style of every [CivicTable].
   final CivicStyle? tableStyle;
 
-  /// [CivicSummaryList]'s and [CivicSummaryCard]'s component theme.
+  /// The style of every [CivicSummaryList] and [CivicSummaryCard].
   final CivicStyle? summaryListStyle;
 
-  /// [CivicTimeline]'s component theme.
+  /// The style of every [CivicTimeline].
   final CivicStyle? timelineStyle;
 
-  /// [CivicSwap]'s component theme.
+  /// The style of every [CivicSwap].
   final CivicStyle? swapStyle;
 
-  /// [CivicAnimatedRows]'s component theme.
+  /// The style of every [CivicAnimatedRows].
   final CivicStyle? animatedRowsStyle;
 
-  /// [CivicCounter]'s component theme.
+  /// The style of every [CivicCounter].
   final CivicStyle? counterStyle;
 
-  /// [CivicArrivingText]'s component theme.
+  /// The style of every [CivicArrivingText].
   final CivicStyle? arrivingTextStyle;
 
-  /// [CivicFollowEnd]'s component theme.
+  /// The style of every [CivicFollowEnd].
   final CivicStyle? followEndStyle;
 
-  /// [CivicWorkMark]'s component theme.
+  /// The style of every [CivicWorkMark].
   final CivicStyle? workMarkStyle;
 
-  /// [CivicCodeBlock]'s component theme.
+  /// The style of every [CivicCodeBlock].
   final CivicStyle? codeBlockStyle;
 
-  /// [CivicSoundBars]'s component theme.
+  /// The style of every [CivicSoundBars].
   final CivicStyle? soundBarsStyle;
 
-  /// [CivicSlideToConfirm]'s and [CivicHoldToConfirm]'s component theme.
+  /// The style of every [CivicSlideToConfirm] and [CivicHoldToConfirm].
   final CivicStyle? confirmStyle;
 
-  /// [CivicMentions]'s component theme: its list, over [menuStyle].
+  /// The style of the list of every [CivicMentions], over [menuStyle].
   final CivicStyle? mentionsStyle;
 
-  /// [CivicBoard]'s component theme: a card, by its state.
+  /// The style of the cards of every [CivicBoard].
   final CivicStyle? boardStyle;
 
-  /// [showCivicImageViewer]'s component theme: its bars and their words.
+  /// The style of the bars of [showCivicImageViewer].
   final CivicStyle? imageViewerStyle;
 
-  /// [CivicInset]'s and [CivicWarning]'s component theme.
+  /// The style of every [CivicInset] and [CivicWarning].
   final CivicStyle? insetStyle;
 
-  /// [CivicConfirmationPanel]'s component theme.
+  /// The style of every [CivicConfirmationPanel].
   final CivicStyle? panelStyle;
 
-  /// [CivicNotificationBanner]'s component theme.
+  /// The style of every [CivicNotificationBanner].
   final CivicStyle? bannerStyle;
 
-  /// [CivicErrorSummary]'s component theme.
+  /// The style of every [CivicErrorSummary].
   final CivicStyle? errorSummaryStyle;
 
-  /// [CivicDialog]'s component theme.
+  /// The style of every [CivicDialog].
   final CivicStyle? dialogStyle;
 
-  /// The toast's component theme ([CivicToast]).
+  /// The style of every [CivicToast].
   final CivicStyle? toastStyle;
 
-  /// [CivicToggleGroup]'s and [CivicSegmentedControl]'s component theme.
+  /// The style of every [CivicToggleGroup] and [CivicSegmentedControl].
   final CivicStyle? toggleStyle;
 
-  /// [CivicChip]'s component theme.
+  /// The style of every [CivicChip].
   final CivicStyle? chipStyle;
 
-  /// [CivicSlider]'s and [CivicRangeSlider]'s component theme.
+  /// The style of every [CivicSlider] and [CivicRangeSlider].
   final CivicStyle? sliderStyle;
 
-  /// [CivicRating]'s component theme.
+  /// The style of every [CivicRating].
   final CivicStyle? ratingStyle;
 
-  /// [CivicCalendar]'s component theme, and the calendar a [CivicDatePicker] or a [CivicDateRangePicker] opens.
+  /// The style of every [CivicCalendar], [CivicDatePicker] and
+  /// [CivicDateRangePicker].
   final CivicStyle? calendarStyle;
 
-  /// [CivicWheelPicker]'s component theme.
+  /// The style of every [CivicWheelPicker].
   final CivicStyle? wheelPickerStyle;
 
-  /// [CivicColorPicker]'s component theme.
+  /// The style of every [CivicColorPicker].
   final CivicStyle? colorPickerStyle;
 
-  /// [CivicKbd]'s component theme.
+  /// The style of every [CivicKbd].
   final CivicStyle? kbdStyle;
 
-  /// [CivicMenu]'s and [CivicSplitButton]'s menu: its panel and rows.
+  /// The style of the menu of every [CivicMenu] and [CivicSplitButton].
   final CivicStyle? menuStyle;
 
-  /// [CivicPopover]'s component theme.
+  /// The style of every [CivicPopover].
   final CivicStyle? popoverStyle;
 
-  /// [CivicTooltip]'s component theme.
+  /// The style of every [CivicTooltip].
   final CivicStyle? tooltipStyle;
 
-  /// The sheets' component theme: [showCivicBottomSheet], [showCivicSideSheet] and [showCivicActionSheet].
+  /// The style of every sheet: [showCivicBottomSheet], [showCivicSideSheet] and
+  /// [showCivicActionSheet].
   final CivicStyle? sheetStyle;
 
-  /// [showCivicCommandPalette]'s component theme.
+  /// The style of every [showCivicCommandPalette].
   final CivicStyle? commandPaletteStyle;
 
-  /// [CivicCard]'s component theme.
+  /// The style of every [CivicCard].
   final CivicStyle? cardStyle;
 
-  /// [CivicAccordion]'s component theme.
+  /// The style of every [CivicAccordion].
   final CivicStyle? accordionStyle;
 
-  /// [CivicStepIndicator]'s component theme.
+  /// The style of every [CivicStepIndicator].
   final CivicStyle? stepIndicatorStyle;
 
-  /// [CivicPageDots]'s component theme.
+  /// The style of every [CivicPageDots].
   final CivicStyle? pageDotsStyle;
 
-  /// [CivicCarousel]'s component theme.
+  /// The style of every [CivicCarousel].
   final CivicStyle? carouselStyle;
 
-  /// [CivicScrollArea]'s component theme.
+  /// The style of every [CivicScrollArea].
   final CivicStyle? scrollAreaStyle;
 
-  /// [CivicSplitView]'s component theme.
+  /// The style of every [CivicSplitView].
   final CivicStyle? splitViewStyle;
 
-  /// [CivicReorderableList]'s component theme.
+  /// The style of every [CivicReorderableList].
   final CivicStyle? reorderableListStyle;
 
-  /// [CivicSwipeActions]'s component theme.
+  /// The style of every [CivicSwipeActions].
   final CivicStyle? swipeActionsStyle;
 
-  /// [CivicTree]'s component theme.
+  /// The style of every [CivicTree].
   final CivicStyle? treeStyle;
 
-  /// [CivicAvatar] and [CivicAvatarGroup]'s component theme.
+  /// The style of every [CivicAvatar] and [CivicAvatarGroup].
   final CivicStyle? avatarStyle;
 
-  /// [CivicBadge]'s component theme.
+  /// The style of every [CivicBadge].
   final CivicStyle? badgeStyle;
 
-  /// [CivicImage]'s component theme.
+  /// The style of every [CivicImage].
   final CivicStyle? imageStyle;
 
-  /// [CivicKeyFigure]'s component theme.
+  /// The style of every [CivicKeyFigure].
   final CivicStyle? keyFigureStyle;
 
-  /// [CivicSpinner]'s component theme.
+  /// The style of every [CivicSpinner].
   final CivicStyle? spinnerStyle;
 
-  /// [CivicProgressBar]'s component theme.
+  /// The style of every [CivicProgressBar].
   final CivicStyle? progressBarStyle;
 
-  /// [CivicSkeleton]'s component theme.
+  /// The style of every [CivicSkeleton].
   final CivicStyle? skeletonStyle;
 
-  /// [CivicMeter]'s component theme.
+  /// The style of every [CivicMeter].
   final CivicStyle? meterStyle;
 
-  /// [CivicLineChart], [CivicBarChart], [CivicAreaChart] and [CivicSparkline]'s component theme.
+  /// The style of every [CivicLineChart], [CivicBarChart], [CivicAreaChart] and
+  /// [CivicSparkline].
   final CivicStyle? chartStyle;
 
-  /// [CivicPieChart]'s component theme.
+  /// The style of every [CivicPieChart].
   final CivicStyle? pieChartStyle;
 
-  /// [CivicPullToRefresh]'s component theme.
+  /// The style of every [CivicPullToRefresh].
   final CivicStyle? pullToRefreshStyle;
 
-  /// [CivicActionBar]'s component theme.
+  /// The style of every [CivicActionBar].
   final CivicStyle? actionBarStyle;
 
-  /// [CivicSectionHeader]'s component theme.
+  /// The style of every [CivicSectionHeader].
   final CivicStyle? sectionHeaderStyle;
 
-  /// [CivicPageHeading]'s component theme.
+  /// The style of every [CivicPageHeading].
   final CivicStyle? pageHeadingStyle;
 
-  /// [CivicAmount]'s component theme.
+  /// The style of every [CivicAmount].
   final CivicStyle? amountStyle;
 
-  /// [CivicEmptyState]'s component theme.
+  /// The style of every [CivicEmptyState].
   final CivicStyle? emptyStateStyle;
 
-  /// [CivicListGroup]'s component theme.
+  /// The style of every [CivicListGroup].
   final CivicStyle? listGroupStyle;
 
-  /// [CivicBreadcrumbs]' trail (its links take [linkStyle])'s component theme.
+  /// The style of every [CivicBreadcrumbs]; its links use [linkStyle].
   final CivicStyle? breadcrumbsStyle;
 
-  /// [CivicBackLink] (over [linkStyle])'s component theme.
+  /// The style of every [CivicBackLink], over [linkStyle].
   final CivicStyle? backLinkStyle;
 
-  /// [CivicFileUpload]'s component theme.
+  /// The style of every [CivicFileUpload].
   final CivicStyle? fileUploadStyle;
 
-  /// [CivicFieldset]'s component theme.
+  /// The style of every [CivicFieldset].
   final CivicStyle? fieldsetStyle;
 
-  /// the dividers: [CivicRadioDivider], [CivicMenuDivider] and [CivicSectionBreak]'s component theme.
+  /// The style of every [CivicRadioDivider], [CivicMenuDivider] and
+  /// [CivicSectionBreak].
   final CivicStyle? dividerStyle;
 
-  /// Whether this is the dark theme.
+  /// Whether it is a dark theme.
   bool get isDark => brightness == Brightness.dark;
 
-  /// [tone]'s background and words.
+  /// The background and the text colour of [tone].
   (Color, Color) toneOf(CivicTone tone) => tones[tone]!;
 
-  /// This theme with [change] made to its text, on a phone's ramp
-  /// ([compactText]) and a wider window's ([text]) alike.
+  /// A copy with [change] applied to the text styles for phones and for wider
+  /// windows.
   ///
   /// ```dart
   /// final big = theme.mapText((text) => text.apply(fontSizeFactor: 1.2));
@@ -1372,7 +1304,7 @@ final class CivicThemeData with Diagnosticable {
   CivicThemeData mapText(CivicTextTheme Function(CivicTextTheme text) change) =>
       copyWith(text: change(text), compactText: change(compactText));
 
-  /// This theme with the given tokens changed.
+  /// A copy with the given values replaced.
   CivicThemeData copyWith({
     Brightness? brightness,
     Color? scaffoldBackground,
@@ -1648,8 +1580,7 @@ final class CivicThemeData with Diagnosticable {
     );
   }
 
-  /// Between [a] and [b]: colours, type and shapes blend, the rest snaps at
-  /// the middle.
+  /// Between [a] and [b].
   static CivicThemeData lerp(CivicThemeData a, CivicThemeData b, double t) {
     if (identical(a, b)) return a;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
@@ -2406,14 +2337,8 @@ class _CivicScope extends InheritedTheme
   bool updateShouldNotify(_CivicScope oldWidget) => data != oldWidget.data;
 }
 
-/// Puts Civic in scope for everything under it, as Material's `Theme` does.
-/// An app mounts `CivicHost`, which puts one over it with the theme for the
-/// brightness in force; put one yourself over a part of a tree (a section
-/// in dark mode, a test) or in the `builder:` of an app that mounts no host,
-/// under a `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` alike. Under it, every
-/// text has Civic's body style to fall back on, Flutter's own text field
-/// wears Civic's caret and selection with no text colour, taps reach 40 by 40 for a
-/// finger and 24 by 24 for a pointer, and spacing stands on a 4 pt grid.
+/// Gives a theme to the components below it. [CivicApp] and [CivicHost] already
+/// have one; use this for another theme on one part of a page, or in a test.
 ///
 /// ```dart
 /// MaterialApp(
@@ -2427,18 +2352,17 @@ class _CivicScope extends InheritedTheme
 /// )
 /// ```
 class CivicTheme extends StatelessWidget {
-  /// Scopes [data] over [child].
+  /// Gives [data] to [child].
   const CivicTheme({super.key, required this.data, required this.child});
 
-  /// The theme for what is under it.
+  /// The theme.
   final CivicThemeData data;
 
-  /// What it styles.
+  /// The widgets that use the theme.
   final Widget child;
 
-  /// The theme in scope at [context]; with none, Civic in the platform's
-  /// brightness, as Material's `Theme.of` falls back to its own.
-  /// `context.civicTheme` is the same.
+  /// The theme for [context], also as `context.civicTheme`. Without one,
+  /// Civic's own in light or dark mode, as the system is set.
   static CivicThemeData of(BuildContext context) =>
       maybeOf(context) ??
       switch (MediaQuery.maybePlatformBrightnessOf(context)) {
@@ -2449,12 +2373,12 @@ class CivicTheme extends StatelessWidget {
   static final CivicThemeData _lightDefault = CivicThemeData.light();
   static final CivicThemeData _darkDefault = CivicThemeData.dark();
 
-  /// The theme in scope at [context], or null.
+  /// The theme for [context]; null when there is none.
   static CivicThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_CivicScope>()?.data;
 
-  /// The type ramp for [context]'s window: the phone's below
-  /// [CivicLayout.medium], the wider window's from there.
+  /// The text styles for [context]: those for phones below a window width of
+  /// [CivicLayout.medium], else those for wider windows.
   static CivicTextTheme textOf(BuildContext context) {
     final theme = of(context);
     final width = MediaQuery.maybeSizeOf(context)?.width ?? 1024;
@@ -2498,8 +2422,7 @@ class CivicTheme extends StatelessWidget {
   }
 }
 
-/// Animates to a new [data] over [duration], as `AnimatedTheme` does:
-/// colours and type blend through [CivicThemeData.lerp].
+/// A [CivicTheme] that changes to a new [data] with an animation.
 ///
 /// ```dart
 /// AnimatedCivicTheme(
@@ -2508,7 +2431,7 @@ class CivicTheme extends StatelessWidget {
 /// )
 /// ```
 class AnimatedCivicTheme extends ImplicitlyAnimatedWidget {
-  /// Animates [child]'s theme to [data].
+  /// Gives [data] to [child], with an animation when it changes.
   const AnimatedCivicTheme({
     super.key,
     required this.data,
@@ -2518,10 +2441,10 @@ class AnimatedCivicTheme extends ImplicitlyAnimatedWidget {
     super.onEnd,
   });
 
-  /// The theme to arrive at.
+  /// The theme.
   final CivicThemeData data;
 
-  /// What it styles.
+  /// The widgets that use the theme.
   final Widget child;
 
   @override
@@ -2553,7 +2476,7 @@ class _AnimatedCivicThemeState
       CivicTheme(data: _data!.evaluate(animation), child: widget.child);
 }
 
-/// A tween between two Civic themes, through [CivicThemeData.lerp].
+/// Between two themes, for an animation.
 class CivicThemeDataTween extends Tween<CivicThemeData> {
   /// From [begin] to [end].
   CivicThemeDataTween({super.begin, super.end});
@@ -2562,34 +2485,30 @@ class CivicThemeDataTween extends Tween<CivicThemeData> {
   CivicThemeData lerp(double t) => CivicThemeData.lerp(begin!, end!, t);
 }
 
-/// The accessors every Civic part reads its tokens through.
+/// Reads the theme from the context.
 extension CivicThemeContext on BuildContext {
-  /// The theme in scope: `context.civicTheme.action`, ...
+  /// The theme: `context.civicTheme.action`.
   CivicThemeData get civicTheme => CivicTheme.of(this);
 
-  /// The type ramp for this window: `context.civicText.body`, ...
+  /// The text styles for this window: `context.civicText.body`.
   CivicTextTheme get civicText => CivicTheme.textOf(this);
 }
 
-/// How a scroll looks under Civic: a square bar in [thumb] on a desktop
-/// (macOS, Windows, Linux, a browser on one), the stretch on Android, and
-/// nothing of Material's. [CivicTheme] installs it, so an app's own scroll
-/// views take it under [CivicApp] and under any other app widget's host;
-/// [CivicScrollArea] draws its own track and thumb instead.
+/// Shows Civic's scroll bar on a computer. [CivicTheme] sets it, so the scroll
+/// views of an app have it too.
 ///
 /// ```dart
 /// ScrollConfiguration(behavior: CivicScrollBehavior(context.civicTheme.textSecondary), child: ListView(children: const [Text('Permits')]))
 /// ```
 @immutable
 class CivicScrollBehavior extends ScrollBehavior {
-  /// A behaviour whose bar is drawn in [thumb].
+  /// A scroll bar in [thumb].
   const CivicScrollBehavior(this.thumb);
 
-  /// The bar's colour, solid.
+  /// The colour of the scroll bar.
   final Color thumb;
 
-  /// The platform in force ([RawPlatformScope.of]): a [CivicHost] given a
-  /// platform scrolls the way that platform does.
+  /// The platform of the nearest [CivicHost], else the device's.
   @override
   TargetPlatform getPlatform(BuildContext context) =>
       RawPlatformScope.of(context);

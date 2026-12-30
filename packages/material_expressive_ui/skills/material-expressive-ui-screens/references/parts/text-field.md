@@ -14,8 +14,8 @@ A text field takes an answer of a few words on one line.
 
 `ExpressiveTextField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: The focus node; the field makes its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Filled or outlined.
 - `bool rounded = false`: Expressive's rounded container (`TextFieldDefaults.roundedShape`) instead of the style's own.
 - `bool tonal = false`: Expressive's tonal colours (`tonalColors()`): a filled field on `surfaceContainer` with no indicator, an outlined one on `onPrimary` with an `outlineVariant` outline.
@@ -39,7 +39,7 @@ A text field takes an answer of a few words on one line.
 - `bool revealable = true`: Whether a `obscureText` field has a visibility toggle.
 - `bool enabled = true`: Whether the field takes input; a disabled field is dimmed and skipped by focus.
 - `bool readOnly = false`: Whether the text can be selected and copied but not edited.
-- `bool autofocus = false`: Whether the field takes focus when first built.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard to show.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalizes.

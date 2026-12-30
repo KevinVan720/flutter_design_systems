@@ -17,15 +17,15 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<PixelDestination> destinations`: The places, each a glyph and a name, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget body`: The app's own pages; null for `PixelScaffold.branches`.
+- `required Widget body`: The page; null with `PixelScaffold.branches`.
 - `Widget? header`: Names the app beside its navigation on wider windows.
-- `Widget? action`: A key over the rail's places: the main action.
-- `Widget? wideAction`: The same action as a key with words, in the column of rows.
-- `Widget? footer`: The column's foot.
-- `bool showNavigation = true`: Whether the places show.
-- `RawNavigationModeForWidth modeForWidth = PixelScaffold.modeFor`: How the places show for the shell's width: `modeFor` by default.
+- `Widget? action`: A button for the app's main action, above the destinations in the rail and in the sidebar.
+- `Widget? wideAction`: The same button for the sidebar, where there is space for a label; `action` when null.
+- `Widget? footer`: Something at the bottom of the sidebar, such as the settings or an account.
+- `bool showNavigation = true`: Whether the navigation is shown.
+- `RawNavigationModeForWidth modeForWidth = PixelScaffold.modeFor`: Which navigation shows at which width.
 
-`PixelScaffold.branches(…)`: The app's places, each with a stack of pages of its own, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`PixelScaffold.branches(…)`: The navigation, with pages of its own for each destination. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 Used with it: [`PixelDestination`](page.md), [`PixelIcon`](drawn-in-pixels.md).
 

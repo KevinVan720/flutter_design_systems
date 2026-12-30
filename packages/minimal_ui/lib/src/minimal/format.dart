@@ -2,26 +2,20 @@ import 'package:flutter/widgets.dart' show BuildContext;
 
 import 'localizations.dart';
 
-/// Formats currency, dates and times for display, in the reader's language:
-/// each member takes the [BuildContext] it prints in. Digits, separators,
-/// month and weekday names and the day periods are ui_core's shared words
-/// for the app's locale ([RawWidgetsLocalizations], 30 languages, through
-/// [MinimalLocalizations.of]); the relative days are Minimal's own words,
-/// English until an app adds its language ([MinimalLocalizations.delegateOf]).
-/// The shapes stay Minimal's: day first, month as a word ("28 Aug 2026";
-/// Arabic's ٢٨ أغسطس ٢٠٢٦).
-/// [relative] accepts both timestamps so the caller controls the reference time.
+/// Formats money, dates and times in the app's language and digits.
+///
+/// Dates put the day first and the month as a word, in every language: "28 Aug
+/// 2026". Weekdays and relative days are in English until your app translates
+/// them ([MinimalLocalizations.delegateOf]).
 ///
 /// ```dart
 /// Text(MinimalFormat.money(context, 128400, symbol: '€', cents: false), style: t.giant)
 /// ```
 abstract final class MinimalFormat {
-  /// Currency from MINOR units — cents, pence — so app data carries integers
-  /// and never a float that drifts. `cents: false` rounds to whole units for
-  /// the register where the decimals are noise (a headline total, a price
-  /// chip). The currency is the app's: [symbol] ("€", "US$", "CHF ") leads
-  /// the figure, and the sign leads the symbol: `-€12.50`. The digits and
-  /// separators are the reader's ("€1,284.50"; German's "€1.284,50").
+  /// An amount in [minorUnits], such as cents or pence: `-€12.50` for -1250.
+  ///
+  /// [symbol] stands before the number, after a minus sign. Without [cents] the
+  /// amount is rounded to whole units.
   static String money(
     BuildContext context,
     int minorUnits, {
@@ -39,28 +33,23 @@ abstract final class MinimalFormat {
     return '${negative ? '-' : ''}$symbol$body';
   }
 
-  /// The full day: "28 Aug 2026". Day first, month as a word — a numeric
-  /// month is the one date shape that means two different days on two sides
-  /// of the Atlantic. This is the app's own helper and keeps that order in
-  /// every language; a [MinimalDatePicker]'s field follows the app's
-  /// language instead ([RawWidgetsLocalizations.formatMediumDate]: "Aug 28, 2026"
-  /// in English, "28 Aug 2026" in British English).
+  /// A date with its year: "28 Aug 2026". The day comes first in every
+  /// language; for the app's own order, as in a date picker, use
+  /// [RawWidgetsLocalizations.formatMediumDate].
   static String date(BuildContext context, DateTime d) {
     final words = MinimalLocalizations.of(context);
     return '${words.digits(d.day)} ${words.monthsShort[d.month - 1]} '
         '${words.digits(d.year)}';
   }
 
-  /// The day without the year: "28 Aug", for anything inside the current
-  /// season of use, where the year is noise.
+  /// A date without its year: "28 Aug".
   static String dayMonth(BuildContext context, DateTime d) {
     final words = MinimalLocalizations.of(context);
     return '${words.digits(d.day)} ${words.monthsShort[d.month - 1]}';
   }
 
-  /// "Fri", or "Friday" with `short: false`. Short is the name's first
-  /// three letters in a Latin script, which abbreviates that way; a name in
-  /// another script prints whole (Arabic's الجمعة, never الج).
+  /// The weekday: "Fri", or "Friday" when [short] is false. Only names in Latin
+  /// letters are shortened, to three letters.
   static String weekday(BuildContext context, DateTime d, {bool short = true}) {
     final words = MinimalLocalizations.of(context);
     final name = words.weekdays[d.weekday - 1];
@@ -68,13 +57,10 @@ abstract final class MinimalFormat {
     return short && latin && name.length > 3 ? name.substring(0, 3) : name;
   }
 
-  /// Formats a time on the 24-hour [clock], for example `07:12`.
-  /// Use [time12] for a 12-hour clock.
+  /// The time on a 24-hour clock: "07:12". The same as [clock].
   static String time(BuildContext context, DateTime d) => clock(context, d);
 
-  /// The 12-hour clock: "9:41 AM". No leading zero on the hour — a clock
-  /// surface, not a timestamp. The marks and digits are the reader's (Arabic's
-  /// "٩:٤١ ص").
+  /// The time on a 12-hour clock: "9:41 AM".
   static String time12(BuildContext context, DateTime d) {
     final words = MinimalLocalizations.of(context);
     final hour = d.hour % 12 == 0 ? 12 : d.hour % 12;
@@ -82,31 +68,25 @@ abstract final class MinimalFormat {
     return '${words.digits(hour)}:${words.digits(d.minute, width: 2)} $mark';
   }
 
-  /// The 24-hour clock Minimal prints in mono: "07:00", "21:30", in
-  /// the reader's digits (Arabic's "٢١:٣٠").
+  /// The time on a 24-hour clock: "07:12".
   static String clock(BuildContext context, DateTime d) {
     final words = MinimalLocalizations.of(context);
     return '${words.digits(d.hour, width: 2)}:${words.digits(d.minute, width: 2)}';
   }
 
-  /// The sortable day an audit trail or a property prints: "2026-06-02".
+  /// A date that sorts as text: "2026-06-02".
   static String isoDate(DateTime d) =>
       '${d.year.toString().padLeft(4, '0')}-${_two(d.month)}-${_two(d.day)}';
 
-  /// An activity row's timestamp: "28 Aug 07:12" — [dayMonth] with the day
-  /// zero-padded so a mono column aligns, then the 24-hour [clock].
+  /// A date and a 24-hour time: "28 Aug 07:12". The day always has two digits.
   static String stamp(BuildContext context, DateTime d) {
     final words = MinimalLocalizations.of(context);
     return '${words.digits(d.day, width: 2)} ${words.monthsShort[d.month - 1]} '
         '${clock(context, d)}';
   }
 
-  /// The human answer to "when": "Today", "Yesterday", "Tomorrow", "3 days
-  /// ago", "In 2 days", and past a week the plain [dayMonth].
-  ///
-  /// Measured in CALENDAR days, not elapsed hours: 11pm to 1am is one sleep
-  /// and the reader calls it yesterday, however few hours it was. It gives up
-  /// at a week because "In 23 days" is a worse answer than the date.
+  /// A day in relation to [now]: "Today", "Yesterday", "In 2 days", and from a
+  /// week on the date ([dayMonth]). It counts calendar days, not hours.
   static String relative(
     BuildContext context,
     DateTime d, {

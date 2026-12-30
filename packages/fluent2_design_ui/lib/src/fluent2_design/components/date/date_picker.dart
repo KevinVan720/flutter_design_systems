@@ -34,17 +34,13 @@ double _dayGrowth(BuildContext context) {
       (style.height ?? 1);
 }
 
-/// A month calendar with a single selected date and optional marked days.
-///
-/// Arrow keys move by a day or week. Home and End move to the ends of the
-/// week. Page Up and Page Down change the month, or the year with Shift.
-/// Enter or Space selects the focused day.
+/// A month from which the user picks a day. For a form, use [Fluent2DatePicker].
 ///
 /// ```dart
 /// Fluent2Calendar(value: due, marks: {DateTime(2026, 11, 12)}, onChanged: (d) => setState(() => due = d))
 /// ```
 class Fluent2Calendar extends StatefulWidget {
-  /// A month calendar showing [value].
+  /// A calendar with [value] selected.
   const Fluent2Calendar({
     required this.value,
     this.onChanged,
@@ -59,41 +55,34 @@ class Fluent2Calendar extends StatefulWidget {
     super.key,
   });
 
-  /// The selected day, or null for an empty selection.
+  /// The selected day; null for none.
   final DateTime? value;
 
-  /// Called when the user selects a day. A null callback disables selection.
+  /// Called with the picked day; null makes it a calendar to look at.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The initial month. Defaults to the month of [value] or [today].
+  /// The month it shows first; when null, the one of [value] or of [today].
   final DateTime? month;
 
-  /// The date highlighted as today. Defaults to the current date.
+  /// The day marked as today; the current day when null.
   final DateTime? today;
 
-  /// The earliest day that can be picked; null sets no bound.
+  /// The first day that can be picked; no limit when null.
   final DateTime? firstDate;
 
-  /// The latest day that can be picked; null sets no bound.
+  /// The last day that can be picked; no limit when null.
   final DateTime? lastDate;
 
-  /// Dates shown with a dot below the day number.
+  /// The days with a dot, such as those with an event.
   final Set<DateTime> marks;
 
-  /// Draw the last and next months' days round the month.
+  /// Whether it shows the days of the months before and after.
   final bool showAdjacent;
 
-  /// The focus node for the day grid. The calendar supplies one when omitted.
+  /// The focus node of the days; null creates one.
   final FocusNode? focusNode;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.calendar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.calendar], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -318,9 +307,7 @@ class _Fluent2CalendarState extends State<Fluent2Calendar> {
   }
 }
 
-/// One day's circle for RawCalendarDatePicker's grid, with round ends of the
-/// scale's (a `fullMaxRadius` squares it): [live] is whether it can be chosen
-/// (or, in a calendar that only [shows], whether it is in bounds).
+/// A day in the calendar.
 class _Day extends StatelessWidget {
   const _Day({
     required this.day,
@@ -457,22 +444,14 @@ class _Day extends StatelessWidget {
   }
 }
 
-/// A date field that opens a [Fluent2Calendar].
-///
-/// The field displays [value] as a medium date with its year ("Nov 26,
-/// 2026" in English, as `RawWidgetsLocalizations.formatMediumDate` writes
-/// it in the app's language), or its [hintText] while [value] is null. In a [Fluent2Form] or a [Fluent2FormSection] it takes the column's
-/// width, as a text field does. A
-/// desktop or tablet opens a popover with keyboard focus in the calendar.
-/// Escape closes the popover and returns focus to the field. A touch phone
-/// opens a bottom sheet titled [semanticLabel]. Selecting a day calls [onChanged]
-/// and closes the calendar. A null callback disables the field.
+/// A field that opens a [Fluent2Calendar] to pick a day: in a popover, or in a sheet on a phone. For a day with a time,
+/// use [Fluent2DateTimePicker].
 ///
 /// ```dart
 /// Fluent2DatePicker(semanticLabel: 'Due date', value: due, onChanged: (d) => setState(() => due = d))
 /// ```
 class Fluent2DatePicker extends StatefulWidget {
-  /// A date field showing [value] that opens a calendar.
+  /// A date field with [value].
   const Fluent2DatePicker({
     required this.value,
     required this.onChanged,
@@ -492,54 +471,46 @@ class Fluent2DatePicker extends StatefulWidget {
     super.key,
   });
 
-  /// This field's own look, slot by slot, over the text field theme
-  /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
-  /// names.
+  /// Its style, over [Fluent2ThemeData.textFieldTheme].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `foreground`. Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// The chosen day; null shows the hint.
+  /// The picked day; null shows the hint.
   final DateTime? value;
 
-  /// Called with the day the user picks; null puts it out of use.
+  /// Called with the picked day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// What a screen reader calls the field; null reads the surrounding form
-  /// field's label.
+  /// The name for a screen reader; when null, the surrounding form field's label.
   final String? semanticLabel;
 
-  /// The text before a date is chosen; null is "Select a date..." in the
-  /// app's language.
+  /// Shown while no day is picked; "Select a date..." in the app's language when null.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen reader.
   final Widget? hint;
 
-  /// The earliest day that can be picked; null sets no bound.
+  /// The first day that can be picked; no limit when null.
   final DateTime? firstDate;
 
-  /// The latest day that can be picked; null sets no bound.
+  /// The last day that can be picked; no limit when null.
   final DateTime? lastDate;
 
-  /// The day the calendar marks as today; null is the clock's.
+  /// The day marked as today; the current day when null.
   final DateTime? today;
 
-  /// The text for a date; null is the locale's short date (Nov 4, 2026).
+  /// Writes the day as text; when null, as "Nov 4, 2026" in the app's language.
   final String Function(DateTime date)? format;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2InputSize size;
 
   /// {@template fluent2.invalid}
-  /// Whether it shows Fluent's invalid state, its edge in the danger colour.
+  /// Whether it has a red border for an error.
   /// {@endtemplate}
   final bool invalid;
 

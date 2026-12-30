@@ -1,6 +1,5 @@
-/// How Gloss paints a key with words (a gel or a pearl key) from its
-/// states: for [GlossButton] and for a part whose own pressable holds a key
-/// (a dialog's actions).
+/// Paints a button with a label, for [GlossButton] and components with buttons
+/// of their own, as a dialog.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -10,19 +9,19 @@ import 'corners.dart';
 import '../surface.dart';
 import '../theme.dart';
 
-/// A key's kind: pearl, jade gel, or letterpressed words.
+/// The kinds of button.
 enum GlossKeyKind {
-  /// A pearl key.
+  /// A plain button.
   pearl,
 
-  /// The jade gel key.
+  /// The main action's button.
   gel,
 
-  /// Words alone.
+  /// A button without a surface.
   text,
 }
 
-/// The part theme over a key of [kind] in [theme].
+/// The theme's style for a button of [kind].
 GlossStyle? glossKeyTheme(GlossThemeData theme, GlossKeyKind kind) =>
     switch (kind) {
       GlossKeyKind.pearl => theme.buttonStyle,
@@ -30,10 +29,11 @@ GlossStyle? glossKeyTheme(GlossThemeData theme, GlossKeyKind kind) =>
       GlossKeyKind.text => theme.textButtonStyle,
     };
 
-/// The surface of a key of [kind] in [states]: gel (ruby when [destructive])
-/// or pearl, [style] over its part theme.
+/// The surface of a button of [kind] in [states], red when [destructive], with
+/// [style] over the theme's.
 ///
-/// [style] reads only `fill`, `foreground`, `edge` and `side`.
+/// [style] uses only `backgroundColor`, `foregroundColor`, `sideColor` and
+/// `side`.
 GlossSurfaceDecoration glossKeyDecoration(
   GlossThemeData theme,
   Set<WidgetState> states, {
@@ -120,13 +120,10 @@ GlossSurfaceDecoration _pearlKey(GlossColors c, {required bool destructive}) {
   );
 }
 
-/// A pearl or gel key of [kind] reading [label] (after [icon]), painted in
-/// [states]; the pressable round it is the caller's.
+/// A button of [kind] with [label] and [icon], painted for [states]; what is
+/// around it handles the press.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `depth`, `shadows`,
-/// `tapTargetSize` and `motion`.
+/// [style] also uses `motion`.
 Widget glossKeyPaint(
   BuildContext context,
   Set<WidgetState> states, {

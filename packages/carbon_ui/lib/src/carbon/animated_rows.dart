@@ -5,16 +5,11 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/change.dart';
 import 'theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. Room
-/// opens and the new row fades in, as an accordion's panel does; one that
-/// goes fades and its room closes, and the others move over.
-/// Changed half way, each row goes on from where it is. Under Reduce Motion
-/// every row stands in its place at once.
+/// Rows that move when their list changes: give it the new [items], and it
+/// shows what is new, gone or in another place.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus,
-/// the next row takes it. Every row is built, so it is for some hundred rows;
-/// a longer list is a `ListView`'s.
+/// It builds every row, so it is for some hundred at most. For more use a
+/// `ListView`.
 ///
 /// ```dart
 /// CarbonAnimatedRows<String>(items: tasks, itemBuilder: (context, task) => Text(task), spacing: 12)
@@ -22,7 +17,7 @@ import 'theme.dart';
 ///
 /// {@category Lists and data}
 class CarbonAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// A row for each of [items].
   const CarbonAnimatedRows({
     super.key,
     required this.items,
@@ -32,22 +27,21 @@ class CarbonAnimatedRows<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The items, in order.
+  /// The items.
   final List<T> items;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null:
-  /// the item itself.
+  /// What tells the items apart, such as an id; null uses the item itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The gap between two rows.
   final double spacing;
 
-  /// This part's style, over [CarbonThemeData.animatedRowsStyle].
+  /// Its style, over [CarbonThemeData.animatedRowsStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final CarbonStyle? style;
 
   @override

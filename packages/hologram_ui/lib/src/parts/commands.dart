@@ -13,13 +13,13 @@ import 'menu.dart';
 import 'route_theme.dart';
 import 'text_field.dart';
 
-/// A command of a [HologramMenuBarMenu]; [HologramMenuBarItem.divider] is a
-/// rule between groups.
+/// A command in a [HologramMenuBarMenu]. [HologramMenuBarItem.divider] is a
+/// line between groups.
 ///
 /// {@category Navigation}
 @immutable
 class HologramMenuBarItem {
-  /// A command called [label] that does [onPressed]; null disables it.
+  /// A command with a [label] that calls [onPressed].
   const HologramMenuBarItem({
     required this.label,
     this.onPressed,
@@ -29,7 +29,7 @@ class HologramMenuBarItem {
     this.isDestructiveAction = false,
   }) : _divider = false;
 
-  /// A rule between groups of commands.
+  /// A line between groups of commands.
   const HologramMenuBarItem.divider()
     : label = '',
       onPressed = null,
@@ -39,23 +39,24 @@ class HologramMenuBarItem {
       isDestructiveAction = false,
       _divider = true;
 
-  /// Its name.
+  /// The name.
   final String label;
 
-  /// What it does; null disables it.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its shortcut's label, shown at the row's end.
+  /// The shortcut to show at the end of the row. The app has to handle the keys
+  /// itself.
   final String? shortcut;
 
-  /// Whether it is on, for a command that toggles; null for one that
-  /// doesn't.
+  /// Whether it is on, for a command that switches something; null for all
+  /// others.
   final bool? checked;
 
-  /// A glyph before its name.
+  /// An icon before the name.
   final Widget? leading;
 
-  /// Whether it destroys something: its words in the danger light.
+  /// Whether it destroys something. The text has the danger colour then.
   final bool isDestructiveAction;
 
   final bool _divider;
@@ -66,24 +67,23 @@ class HologramMenuBarItem {
 /// {@category Navigation}
 @immutable
 class HologramMenuBarMenu {
-  /// A menu called [label] of [items].
+  /// A menu with a [label] and [items].
   const HologramMenuBarMenu({required this.label, required this.items});
 
-  /// Its name on the bar.
+  /// The name in the bar.
   final String label;
 
-  /// Its commands.
+  /// The commands.
   final List<HologramMenuBarItem> items;
 }
 
-/// A desktop app's menus in a bar under its title, as a Mac's or a
-/// Windows window's: each opens a panel of commands; arrows move along the
-/// bar and down a menu, as the platform's do. Built on ui_core's
-/// `RawMenuBar`.
+/// The menus of a desktop app, in a bar at the top of the window.
+///
+/// The arrow keys move along the bar and through a menu.
 ///
 /// {@category Navigation}
 class HologramMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A bar with [menus].
   const HologramMenuBar({
     super.key,
     required this.menus,
@@ -94,12 +94,14 @@ class HologramMenuBar extends StatelessWidget {
   /// The menus.
   final List<HologramMenuBarMenu> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.menuBarStyle]: `backgroundColor`
-  /// (the bar's ground), `sideColor` (its light), `foregroundColor` and
-  /// `textStyle` (the menus' names, per state).
+  /// Its style, over [HologramThemeData.menuBarStyle].
+  ///
+  /// Uses `backgroundColor` for the bar, `sideColor` for the line below it and
+  /// the open menu's name, `foregroundColor` and `textStyle` for the names, and
+  /// `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -217,12 +219,12 @@ class HologramMenuBar extends StatelessWidget {
   }
 }
 
-/// A command of a [HologramCommandPalette].
+/// A command in a [HologramCommandPalette].
 ///
 /// {@category Navigation}
 @immutable
 class HologramCommand {
-  /// A command called [label] that does [onPressed]; null disables it.
+  /// A command with a [label] that calls [onPressed].
   const HologramCommand({
     required this.label,
     this.onPressed,
@@ -232,33 +234,33 @@ class HologramCommand {
     this.icon,
   });
 
-  /// Its name, what the search matches first.
+  /// The name.
   final String label;
 
-  /// What it does; null disables it.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// The heading it sits under.
+  /// The heading it is listed under.
   final String? group;
 
-  /// Other words the search matches.
+  /// Other words that find it.
   final List<String> keywords;
 
-  /// Its shortcut's label, at the row's end.
+  /// The shortcut to show at the end of the row.
   final String? shortcut;
 
-  /// A glyph before its name.
+  /// An icon before the name.
   final Widget? icon;
 }
 
-/// A search over an app's commands: a field over the matches, grouped,
-/// the best first; arrows move through them and Enter runs one. Open it
-/// over the page with [showHologramCommandPalette]. Built on ui_core's
-/// `RawCommandPalette`.
+/// A search through the commands of an app.
+///
+/// The best match is first, the arrow keys move through the list, and Enter
+/// runs a command. [showHologramCommandPalette] opens it over the page.
 ///
 /// {@category Navigation}
 class HologramCommandPalette extends StatelessWidget {
-  /// A palette of [commands].
+  /// A search through [commands].
   const HologramCommandPalette({
     super.key,
     required this.commands,
@@ -272,21 +274,25 @@ class HologramCommandPalette extends StatelessWidget {
   /// The commands.
   final List<HologramCommand> commands;
 
-  /// Called with the command chosen, over its own
+  /// Called with the chosen command, instead of its
   /// [HologramCommand.onPressed].
   final ValueChanged<HologramCommand>? onSelected;
 
-  /// The search field's hint: the localized Search by default.
+  /// Shown while the search field is empty; null uses "Search" in the user's
+  /// language.
   final String? hintText;
 
-  /// What it says when nothing matches.
+  /// The text when nothing matches; null uses "No results" in the user's
+  /// language.
   final String? emptyText;
 
-  /// Whether the field takes the focus when the palette appears.
+  /// Whether the search field takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [HologramThemeData.commandPaletteStyle]: `sideColor`
-  /// (the window's light), `maximumSize` (its width).
+  /// Its style, over [HologramThemeData.commandPaletteStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `maximumSize` for the
+  /// width, `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
   RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {
@@ -398,9 +404,10 @@ Widget _paletteWindow(BuildContext context, RawStyle? style, Widget child) {
   );
 }
 
-/// Opens a [HologramCommandPalette] of [commands] over the page, on the
-/// dialog's scrim, materializing as a dialog does. Choosing a command closes
-/// it, then runs the command; Escape or a tap on the scrim closes it.
+/// Opens a [HologramCommandPalette] with [commands] over the page.
+///
+/// A chosen command closes it and then runs. Escape or a tap outside closes it
+/// too.
 ///
 /// {@category Navigation}
 Future<void> showHologramCommandPalette(

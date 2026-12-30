@@ -1,6 +1,4 @@
-/// Studio's text entry: [StudioTextField], a recessed glass window set into
-/// the metal, with its label printed above it ([StudioFieldLabel]) and its
-/// help or error under it ([StudioFieldMessage]).
+/// [StudioTextField], with its label ([StudioFieldLabel]) and its help or error text ([StudioFieldMessage]).
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,25 +9,25 @@ import 'package:flutter/widgets.dart';
 import 'editing.dart';
 import 'lettering.dart';
 import 'parts/field_frame.dart';
+import 'parts/in_field.dart';
 import 'parts/take_key.dart';
 import 'surface.dart';
 import 'theme.dart';
 import 'parts/message_reveal.dart';
 
-/// A field's label, printed on the metal above it: sentence case, in the
-/// legend's colour.
+/// The label above a field, for a field of your own.
 ///
 /// ```dart
 /// const StudioFieldLabel(Text('Episode title'))
 /// ```
 class StudioFieldLabel extends StatelessWidget {
-  /// The label [text].
+  /// A label with [text].
   const StudioFieldLabel(this.text, {super.key, this.enabled = true});
 
   /// The text: a [Text] or any widget.
   final Widget text;
 
-  /// Whether the field it names is on; off, its print dims.
+  /// Whether the field can be used; if not, the label is grey.
   final bool enabled;
 
   @override
@@ -49,20 +47,19 @@ class StudioFieldLabel extends StatelessWidget {
   }
 }
 
-/// What a field says under it: its [helper], or its [error] beside a lit
-/// danger lamp. Nothing when it has neither.
+/// The help or error text under a field, for a field of your own. An error has a red light beside it.
 ///
 /// ```dart
 /// const StudioFieldMessage(error: Text('Give the episode a title.'))
 /// ```
 class StudioFieldMessage extends StatelessWidget {
-  /// The message under a field.
+  /// The text under a field.
   const StudioFieldMessage({super.key, this.helper, this.error});
 
-  /// A note on what to enter: a [Text] or any widget.
+  /// The help text: a [Text] or any widget.
   final Widget? helper;
 
-  /// What is wrong; it takes the helper's place. An empty [Text] lights the lamp alone.
+  /// The error text, shown instead of [helper]. An empty [Text] shows only the light.
   final Widget? error;
 
   // The line grows open and fades in (and out) as the field's words come
@@ -107,24 +104,13 @@ class StudioFieldMessage extends StatelessWidget {
   }
 }
 
-/// A text field: a recessed window of glass in the metal, its text on the
-/// glass. Focused, the window's edge lights and the caret glows; with an
-/// [errorText], the edge lights red and the error stands under it beside a lamp.
-///
-/// It takes Flutter's `TextField` parameters: [controller] (yours to dispose; it
-/// makes and disposes its own when none is given), [onChanged],
-/// [onSubmitted], [obscureText], [keyboardType]. [labelText] stands above it,
-/// [hintText] in it while it is empty (a format, never the label), [helperText] or
-/// [errorText] under it. [enabled] false dims it.
-///
-/// Reads [style]'s `fill`, `foreground`, `edge` (the lit edge), `minimumSize`
-/// and `textStyle`, then [StudioComponentThemes.textField].
+/// A text field, with a label above it and a help or error text below.
 ///
 /// ```dart
 /// StudioTextField(labelText: 'Episode title', hintText: 'Season 2, episode 4', onChanged: (v) => title = v)
 /// ```
 class StudioTextField extends StatefulWidget {
-  /// A field.
+  /// A text field.
   const StudioTextField({
     super.key,
     this.controller,
@@ -158,7 +144,7 @@ class StudioTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; yours to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -167,32 +153,31 @@ class StudioTextField extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// What shows in it while it is empty: a format or an example.
+  /// Shown while it is empty, as an example of what to type. It doesn't replace the label.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in place of the helper.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// A glyph at its start (a search field's lens).
+  /// An icon at the start.
   final Widget? prefixIcon;
 
-  /// Something at its end: a unit, a key that clears it.
+  /// A widget at the end, as a unit or a button to clear the text.
   final Widget? suffix;
 
   /// Called as the text changes.
@@ -201,57 +186,53 @@ class StudioTextField extends StatefulWidget {
   /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when editing completes.
+  /// Called when editing is complete, before the focus moves on.
   final VoidCallback? onEditingComplete;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and selected but not changed.
+  /// Whether its text can be selected and copied but not changed.
   final bool readOnly;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether its text is hidden (a password).
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
-  /// The keyboard it asks for.
+  /// The keyboard it opens on a phone.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What the Enter key of a phone's keyboard does.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// Which letters a phone's keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// What it lets through.
+  /// What can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// What autofill may put in it.
+  /// What autofill can put in.
   final Iterable<String>? autofillHints;
 
-  /// Its most lines; null grows with its text.
+  /// The most lines it grows to; null sets no limit.
   final int? maxLines;
 
-  /// Its fewest lines.
+  /// The least number of lines it is high.
   final int? minLines;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// How the text could go on, from its first letter. While the caret is at the end, what is new shows after it in a
+  /// lighter colour. Tab takes all of it, Alt (Ctrl on Windows) with the arrow key one word, and Escape hides it. On a
+  /// phone a small button takes it. Null suggests nothing.
   final String? suggestion;
 
-  /// What a screen reader calls it, when not its [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -393,12 +374,15 @@ class _StudioTextFieldState extends State<StudioTextField> {
       builder: (context, field) {
         final height = layered.grownHeightOf(context, theme.controlHeight);
         // Beside several lines it has the middle of a field of one line.
-        Widget beside(Widget child) => oneLine
-            ? child
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Center(widthFactor: 1, heightFactor: 1, child: child),
-              );
+        Widget beside(Widget child) => StudioInField(
+          most: height - 8,
+          child: oneLine
+              ? child
+              : ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: height),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: child),
+                ),
+        );
         final Widget entryBox = RawTextEntryBox(
           minHeight: height,
           controller: _controller,

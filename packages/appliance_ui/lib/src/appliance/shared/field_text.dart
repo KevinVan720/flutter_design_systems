@@ -3,9 +3,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// The text style a field's words start from before Appliance's own: the body
-/// size and spacing Flutter's text fields have, in Appliance's text face and
-/// colour.
+/// The text style that the text of a field begins with.
 TextStyle applianceFieldBaseStyle(ApplianceThemeData theme) => TextStyle(
   inherit: false,
   fontFamily: theme.textTheme.body.fontFamily,
@@ -20,9 +18,8 @@ TextStyle applianceFieldBaseStyle(ApplianceThemeData theme) => TextStyle(
   decorationColor: theme.colors.text,
 );
 
-/// An error's words: the danger lamp's hue at the tone the signal's words are
-/// printed in, so they read on the housing as the orange's do. The lamp
-/// beside them keeps the danger colour itself.
+/// The colour of an error text, which is easier to read than that of the light
+/// beside it.
 Color applianceDangerWords(ApplianceColors colors) =>
     RawHct.fromColor(colors.danger)
         .withTone(RawHct.fromColor(colors.signalText).tone)

@@ -22,39 +22,40 @@ import 'common.dart';
 /// {@category Charts}
 typedef PolariscopeChartSeries = RawChartSeries;
 
-/// One point of a series: an `x` and a `y` (null where a value is missing).
+/// A point of a series, with `x` and `y`; `y` is null for a missing value.
 ///
 /// {@category Charts}
 typedef PolariscopeChartPoint = RawChartPoint;
 
-/// What a chart's x values are: numbers, times or categories.
+/// What the x values of a chart are: numbers, times or categories.
 ///
 /// {@category Charts}
 typedef PolariscopeChartXAxis = RawChartXAxis;
 
-/// A picked point: its series and its index.
+/// A picked point: the index of its series and its own.
 ///
 /// {@category Charts}
 typedef PolariscopeChartPointRef = RawChartPointRef;
 
-/// One slice of a donut chart.
+/// A slice of a donut chart.
 ///
 /// {@category Charts}
 typedef PolariscopePieSlice = RawPieSlice;
 
-/// One cell of a heatmap: its row and its column.
+/// A cell of a heatmap: its row and its column.
 ///
 /// {@category Charts}
 typedef PolariscopeHeatmapCell = RawHeatmapCell;
 
-/// How a chart writes its values: a prefix, a suffix, the digits.
+/// How a chart writes its values, such as with a unit or with decimals.
 ///
 /// {@category Charts}
 typedef PolariscopeChartValueFormat = RawChartValueFormat;
 
-/// The ink of series [index]: the key's ink, then the status inks. A key ink
-/// with a hue (an accent's dye) takes the first series, and a status ink of
-/// nearly its hue steps aside, so no two series read alike.
+/// The colour of series [index] in a chart.
+///
+/// The first is [PolariscopeColors.key]. Then come the colours for information,
+/// success, warning and errors, except one that is too close to the first.
 Color polariscopeSeriesInk(PolariscopeColors c, int index) {
   final (hue, hued) = polariscopeHueOf(c.key);
   final inks = [
@@ -66,15 +67,13 @@ Color polariscopeSeriesInk(PolariscopeColors c, int index) {
   return inks[index % inks.length];
 }
 
-/// How far the plot plate stands out from the plot: most at the top, where
-/// the scale's maximum would otherwise meet the rim.
+/// The space between the plot and the edge of the plastic behind it.
 const EdgeInsets _kPlateOut = EdgeInsets.fromLTRB(10, 14, 10, 8);
 
-/// A value picked by the keys presses the plot there: the look's highlight
-/// is stress. A pointer loads the plot itself, where it is.
+/// How strongly a value picked with the keyboard presses the plastic.
 const double _kPickForce = 0.85;
 
-/// The words a chart's painters draw themselves, at the reader's text size.
+/// The text style of a chart's scale, at the user's text size.
 TextStyle _labels(BuildContext context) {
   final theme = PolariscopeTheme.of(context);
   final caption = theme.textTheme.caption;
@@ -132,11 +131,8 @@ void _text(
   painter.dispose();
 }
 
-/// The clear plastic a chart's marks are printed on: a pointer loads it
-/// where it is, as any plate; [load], when given, presses it there (a value
-/// picked by the keys). While the chart has the keyboard's focus
-/// ([focused]) the plate takes the focus tint, before the keys pick a value
-/// and while they do.
+/// The plastic behind a chart. [load] is where a value picked with the keyboard
+/// presses it.
 class _PlotPlate extends StatelessWidget {
   const _PlotPlate({
     required this.rect,
@@ -173,7 +169,7 @@ class _PlotPlate extends StatelessWidget {
   }
 }
 
-/// A picked value's words on a small raised plate.
+/// The values of the picked point in a small box.
 class _Readout extends StatelessWidget {
   const _Readout({required this.title, required this.rows});
 
@@ -257,7 +253,7 @@ class _Swatch extends StatelessWidget {
   );
 }
 
-/// Places a readout over [anchor], or under it near the top.
+/// Places the box above [anchor], or below it at the top of the chart.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -322,7 +318,18 @@ class _Legend extends StatelessWidget {
 
 enum _Mark { line, area, bar, scatter }
 
-/// The axes and the marks of a line, area, bar or scatter chart.
+/// A dot in a chart, with the space around it.
+class _Dot {
+  const _Dot(this.at, this.ink, this.r);
+
+  final Offset at;
+  final Color ink;
+  final double r;
+
+  Path get room => Path()..addOval(Rect.fromCircle(center: at, radius: r + 2));
+}
+
+/// Draws the scale and the values of a line, area, bar or scatter chart.
 class _Painter extends CustomPainter {
   _Painter({
     required this.details,
@@ -349,6 +356,15 @@ class _Painter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
+    final dots = switch (mark) {
+      _Mark.line || _Mark.area => _dotsOnLines(),
+      _Mark.scatter => _dotsAlone(),
+      _Mark.bar => const <_Dot>[],
+    };
+    final all = (Offset.zero & size).inflate(8);
+    // The points are cut free of the lines, down to what the chart stands on.
+    canvas.save();
+    clipOut(canvas, all, [for (final dot in dots) dot.room]);
     _axes(canvas);
     switch (mark) {
       case _Mark.line || _Mark.area:
@@ -356,8 +372,81 @@ class _Painter extends CustomPainter {
       case _Mark.bar:
         _bars(canvas);
       case _Mark.scatter:
-        _dots(canvas);
     }
+    canvas.restore();
+    for (final (i, dot) in dots.indexed) {
+      // Where two are close, the later one is cut free of the other.
+      final over = [
+        for (final next in dots.skip(i + 1))
+          if ((next.at - dot.at).distance < next.r + 2 + dot.r) next.room,
+      ];
+      canvas.save();
+      clipOut(canvas, all, over);
+      canvas
+        ..drawCircle(dot.at, dot.r, Paint()..color = dot.ink)
+        ..restore();
+    }
+    // Keyboard focus on the picked mark: a ring in the ink.
+    if (_picked case final at? when _focused && mark != _Mark.bar) {
+      canvas.drawCircle(
+        at,
+        mark == _Mark.scatter ? 11 : 10,
+        Paint()
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 2
+          ..color = colors.ink,
+      );
+    }
+  }
+
+  /// Where the picked point is; null for none.
+  Offset? get _picked {
+    final a = details.active;
+    return a == null ? null : _at(details.series[a.series].points[a.index]);
+  }
+
+  Offset? _at(RawChartPoint p) => switch (p.y) {
+    final y? => Offset(details.x.map(p.x), details.y.map(y)),
+    _ => null,
+  };
+
+  /// The dots on the lines: at each point when there is enough space, at a
+  /// point that stands alone, and a larger one at the picked point.
+  List<_Dot> _dotsOnLines() {
+    final d = details, a = d.active;
+    final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
+    final dotted = n > 1 && d.plotArea.width / (n - 1) >= 22;
+    final still = <_Dot>[], picked = <_Dot>[];
+    for (final (i, s) in d.series.indexed) {
+      final ink = inks[i % inks.length];
+      for (final (j, p) in s.points.indexed) {
+        final at = _at(p);
+        if (at == null) continue;
+        bool open(int j) =>
+            j < 0 || j >= s.points.length || s.points[j].y == null;
+        if (a != null && a.index == j) {
+          picked.add(_Dot(at, ink, 5));
+        } else if (dotted || open(j - 1) && open(j + 1)) {
+          still.add(_Dot(at, ink, 3));
+        }
+      }
+    }
+    return [...still, ...picked];
+  }
+
+  /// The dots of a scatter chart, the picked one larger.
+  List<_Dot> _dotsAlone() {
+    final a = details.active;
+    return [
+      for (final (i, s) in details.series.indexed)
+        for (final (j, p) in s.points.indexed)
+          if (_at(p) case final at?)
+            _Dot(
+              at,
+              inks[i % inks.length],
+              a != null && a.series == i && a.index == j ? 5.5 : 4,
+            ),
+    ];
   }
 
   void _axes(Canvas canvas) {
@@ -449,18 +538,10 @@ class _Painter extends CustomPainter {
     }
   }
 
-  void _dot(Canvas canvas, Offset at, Color ink, {double r = 3.5}) {
-    canvas
-      ..drawCircle(at, r + 2, Paint()..color = colors.stage)
-      ..drawCircle(at, r, Paint()..color = ink);
-  }
-
   void _lines(Canvas canvas, {required bool filled}) {
     final d = details;
     final plot = d.plotArea;
     final base = _base;
-    final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
-    final dotted = n > 1 && plot.width / (n - 1) >= 22;
     for (final (i, s) in d.series.indexed) {
       final ink = inks[i % inks.length];
       final runs = <List<Offset>>[[]];
@@ -495,11 +576,6 @@ class _Painter extends CustomPainter {
             ..strokeCap = StrokeCap.round
             ..color = ink,
         );
-        if (run.length == 1 || dotted) {
-          for (final o in run) {
-            _dot(canvas, o, ink, r: 3);
-          }
-        }
       }
     }
     final a = details.active;
@@ -512,25 +588,7 @@ class _Painter extends CustomPainter {
         ..color = colors.inkFaint
         ..strokeWidth = 1,
     );
-    for (final (i, s) in d.series.indexed) {
-      if (a.index >= s.points.length) continue;
-      final y = s.points[a.index].y;
-      if (y == null) continue;
-      final at = Offset(d.x.map(s.points[a.index].x), d.y.map(y));
-      _dot(canvas, at, inks[i % inks.length], r: 5);
-      if (_focused && i == a.series) _ring(canvas, at, 10);
-    }
   }
-
-  /// Keyboard focus on a picked mark: a ring in the ink.
-  void _ring(Canvas canvas, Offset at, double r) => canvas.drawCircle(
-    at,
-    r,
-    Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 2
-      ..color = colors.ink,
-  );
 
   void _bars(Canvas canvas) {
     final d = details;
@@ -582,22 +640,6 @@ class _Painter extends CustomPainter {
     }
   }
 
-  void _dots(Canvas canvas) {
-    final d = details;
-    final a = details.active;
-    for (final (i, s) in d.series.indexed) {
-      final ink = inks[i % inks.length];
-      for (final (j, p) in s.points.indexed) {
-        final y = p.y;
-        if (y == null) continue;
-        final at = Offset(d.x.map(p.x), d.y.map(y));
-        final on = a != null && a.series == i && a.index == j;
-        _dot(canvas, at, ink, r: on ? 5.5 : 4);
-        if (on && _focused) _ring(canvas, at, 11);
-      }
-    }
-  }
-
   @override
   bool hitTest(Offset position) => false;
 
@@ -611,7 +653,7 @@ class _Painter extends CustomPainter {
       !listEquals(old.inks, inks);
 }
 
-/// A line, area, bar or scatter chart on its plate of plastic.
+/// A line, area, bar or scatter chart.
 class _Cartesian extends StatelessWidget {
   const _Cartesian({
     required this.mark,
@@ -781,9 +823,9 @@ class _Cartesian extends StatelessWidget {
   }
 }
 
-/// Values over a continuous x: lines in the series' inks on a plate of
-/// clear plastic, which a pointer loads where it is; a value picked by the
-/// keys presses the plate, so its fringes ring it.
+/// A line chart.
+///
+/// A pointer, a finger or the arrow keys show the values of a point.
 ///
 /// ```dart
 /// PolariscopeLineChart(
@@ -806,7 +848,7 @@ class _Cartesian extends StatelessWidget {
 ///
 /// {@category Charts}
 class PolariscopeLineChart extends StatelessWidget {
-  /// A line chart of [series].
+  /// A line for each of the [series].
   const PolariscopeLineChart({
     super.key,
     required this.series,
@@ -826,13 +868,13 @@ class PolariscopeLineChart extends StatelessWidget {
   /// The series.
   final List<PolariscopeChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What the x values are.
   final PolariscopeChartXAxis xAxis;
 
-  /// Names for whole x values (days, months).
+  /// The names of whole x values, as days or months.
   final List<String>? categories;
 
   /// Writes an x value.
@@ -841,24 +883,27 @@ class PolariscopeLineChart extends StatelessWidget {
   /// Writes a y value.
   final String Function(double value)? formatY;
 
-  /// Whether the y scale reaches zero.
+  /// Whether the y scale starts at zero.
   final bool yIncludesZero;
 
-  /// The chart's height.
+  /// Its height.
   final double height;
 
-  /// A sentence on what the data shows, for a screen reader.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// Called with the picked point, or null.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged;
 
-  /// The words in an empty plot.
+  /// Shown when there are no values; a text in the app's language when null.
   final String? emptyLabel;
 
-  /// Its style over [PolariscopeThemeData.chartStyle]: `foregroundColor` and
-  /// `textStyle` (its words), `sideColor` (its hairlines), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.chartStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle` and `sideColor`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the first series.
   final PolariscopeStyle? style;
 
   @override
@@ -894,12 +939,13 @@ class PolariscopeLineChart extends StatelessWidget {
   }
 }
 
-/// A line chart with the area under each line washed in its ink, from
-/// zero.
+/// A line chart with the area below each line filled, for amounts.
+///
+/// Its scale always starts at zero.
 ///
 /// {@category Charts}
 class PolariscopeAreaChart extends PolariscopeLineChart {
-  /// An area chart of [series].
+  /// An area for each of the [series].
   const PolariscopeAreaChart({
     super.key,
     required super.series,
@@ -919,12 +965,13 @@ class PolariscopeAreaChart extends PolariscopeLineChart {
   Widget _build(BuildContext context) => _chart(_Mark.area, true);
 }
 
-/// Values by category: bars printed in the series' inks, every corner
-/// alike, from zero; a zero is a stub on the floor.
+/// A bar chart.
+///
+/// Its scale always starts at zero.
 ///
 /// {@category Charts}
 class PolariscopeBarChart extends StatelessWidget {
-  /// A bar chart of [series] over [categories].
+  /// A bar for each category and each of the [series].
   const PolariscopeBarChart({
     super.key,
     required this.series,
@@ -938,31 +985,31 @@ class PolariscopeBarChart extends StatelessWidget {
     this.style,
   });
 
-  /// The series; point x is the category's index.
+  /// The series. The `x` of a point is the index of its category.
   final List<PolariscopeChartSeries> series;
 
   /// The categories, in order.
   final List<String> categories;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Writes a value.
   final String Function(double value)? formatY;
 
-  /// The chart's height.
+  /// Its height.
   final double height;
 
-  /// A sentence on what the data shows, for a screen reader.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// Called with the picked bar, or null.
+  /// Called with the picked bar, or with null when none is picked any more.
   final ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged;
 
-  /// The words in an empty plot.
+  /// Shown when there are no values; a text in the app's language when null.
   final String? emptyLabel;
 
-  /// Its style over [PolariscopeThemeData.chartStyle]: as
+  /// Its style, over [PolariscopeThemeData.chartStyle], as in
   /// [PolariscopeLineChart.style].
   final PolariscopeStyle? style;
 
@@ -996,8 +1043,7 @@ class PolariscopeBarChart extends StatelessWidget {
   }
 }
 
-/// Points by two measures: dots (the line chart's markers) in the series'
-/// inks; the nearest to the pointer is picked.
+/// A chart of points with two numbers each, such as weight and height.
 ///
 /// {@category Charts}
 class PolariscopeScatterChart extends StatelessWidget {
@@ -1018,7 +1064,7 @@ class PolariscopeScatterChart extends StatelessWidget {
   /// The series.
   final List<PolariscopeChartSeries> series;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Writes an x value.
@@ -1027,19 +1073,19 @@ class PolariscopeScatterChart extends StatelessWidget {
   /// Writes a y value.
   final String Function(double value)? formatY;
 
-  /// The chart's height.
+  /// Its height.
   final double height;
 
-  /// A sentence on what the data shows, for a screen reader.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// Called with the picked point, or null.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<PolariscopeChartPointRef?>? onActivePointChanged;
 
-  /// The words in an empty plot.
+  /// Shown when there are no values; a text in the app's language when null.
   final String? emptyLabel;
 
-  /// Its style over [PolariscopeThemeData.chartStyle]: as
+  /// Its style, over [PolariscopeThemeData.chartStyle], as in
   /// [PolariscopeLineChart.style].
   final PolariscopeStyle? style;
 
@@ -1071,7 +1117,7 @@ class PolariscopeScatterChart extends StatelessWidget {
   }
 }
 
-/// A trend in a line's room: no axes, the last value dotted.
+/// A small line chart without axes and names, beside a number or in a table.
 ///
 /// ```dart
 /// const PolariscopeSparkline(
@@ -1096,21 +1142,23 @@ class PolariscopeSparkline extends StatelessWidget {
   /// The values, in order; null where one is missing.
   final List<double?> values;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its ink; the key's when null.
+  /// The colour of the line; that of main buttons when null.
   final Color? color;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Its style over [PolariscopeThemeData.chartStyle]: `backgroundColor` (the
-  /// ink of its line), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.chartStyle].
+  ///
+  /// Uses `backgroundColor`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the line, unless [color] is set.
   final PolariscopeStyle? style;
 
   @override
@@ -1132,7 +1180,6 @@ class PolariscopeSparkline extends StatelessWidget {
           painter: _Spark(
             values: values,
             ink: color ?? c.key,
-            stage: groundOf(context),
             rtl: Directionality.of(context) == TextDirection.rtl,
           ),
         ),
@@ -1148,16 +1195,10 @@ class PolariscopeSparkline extends StatelessWidget {
 }
 
 class _Spark extends CustomPainter {
-  _Spark({
-    required this.values,
-    required this.ink,
-    required this.stage,
-    required this.rtl,
-  });
+  _Spark({required this.values, required this.ink, required this.rtl});
 
   final List<double?> values;
   final Color ink;
-  final Color stage;
   final bool rtl;
 
   @override
@@ -1189,6 +1230,12 @@ class _Spark extends CustomPainter {
       open = true;
       last = o;
     }
+    canvas.save();
+    // The last point is cut free of the line, on whatever the words stand on.
+    clipOut(canvas, (Offset.zero & size).inflate(1), [
+      if (last case final last?)
+        Path()..addOval(Rect.fromCircle(center: last, radius: 4.5)),
+    ]);
     canvas.drawPath(
       path,
       Paint()
@@ -1198,28 +1245,23 @@ class _Spark extends CustomPainter {
         ..strokeCap = StrokeCap.round
         ..color = ink,
     );
-    if (last != null) {
-      canvas
-        ..drawCircle(last, 4.5, Paint()..color = stage)
-        ..drawCircle(last, 3, Paint()..color = ink);
-    }
+    canvas.restore();
+    if (last != null) canvas.drawCircle(last, 3, Paint()..color = ink);
   }
 
   @override
   bool shouldRepaint(_Spark old) =>
-      !listEquals(old.values, values) ||
-      old.ink != ink ||
-      old.stage != stage ||
-      old.rtl != rtl;
+      !listEquals(old.values, values) || old.ink != ink || old.rtl != rtl;
 }
 
-/// Shares of a whole: arcs printed in the series' inks round a moulded
-/// ring; the picked slice presses the ring at its middle. [center] stands
-/// in the hole.
+/// A ring that shows the shares of a whole.
+///
+/// A pointer, a finger or the arrow keys show the name and the value of a slice
+/// in the middle.
 ///
 /// {@category Charts}
 class PolariscopeDonutChart extends StatelessWidget {
-  /// A donut of [slices].
+  /// A ring of [slices].
   const PolariscopeDonutChart({
     super.key,
     required this.slices,
@@ -1235,27 +1277,32 @@ class PolariscopeDonutChart extends StatelessWidget {
   /// The slices.
   final List<PolariscopePieSlice> slices;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// What stands in the hole: a total.
+  /// Shown in the middle while no slice is picked, such as the total.
   final Widget? center;
 
-  /// Its diameter.
+  /// The diameter.
   final double size;
 
   /// Writes a value.
   final String Function(double value)? formatValue;
 
-  /// A sentence on what the data shows, for a screen reader.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// Called with the picked slice's index, or null.
+  /// Called with the index of the picked slice, or with null when none is
+  /// picked any more.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Its style over [PolariscopeThemeData.donutChartStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.donutChartStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the first slice.
   final PolariscopeStyle? style;
 
   @override
@@ -1385,8 +1432,7 @@ class PolariscopeDonutChart extends StatelessWidget {
   }
 }
 
-/// How far a donut's ink pulls back from each rim while the chart has the
-/// keys' focus.
+/// How far the slices move back from the edge with the keyboard focus.
 const double _kArcPull = 3;
 
 class _Arcs extends CustomPainter {
@@ -1455,14 +1501,14 @@ class _Arcs extends CustomPainter {
       old.focusInk != focusInk;
 }
 
-/// A reading on a dial: a moulded disc pinned at its centre, its scale
-/// printed round it, the reading's arc printed in the success, warning or
-/// danger ink ([low], [high] and [optimum] say which), the value in the
-/// middle.
+/// A value on a dial, such as a speed.
+///
+/// Its colour says whether the value is good. [low], [high] and [optimum]
+/// decide that.
 ///
 /// {@category Charts}
 class PolariscopeGauge extends StatelessWidget {
-  /// A gauge reading [value] between [min] and [max].
+  /// A gauge for [value] between [min] and [max].
   const PolariscopeGauge({
     super.key,
     required this.value,
@@ -1479,45 +1525,46 @@ class PolariscopeGauge extends StatelessWidget {
     this.style,
   }) : assert(min < max);
 
-  /// The reading.
+  /// The value; outside [min] and [max] it is shown at the end.
   final double value;
 
-  /// The scale's least.
+  /// The lowest value.
   final double min;
 
-  /// The scale's most.
+  /// The highest value.
   final double max;
 
-  /// Under this the reading is low.
+  /// Below this the value is low; null for no such limit.
   final double? low;
 
-  /// Over this the reading is high.
+  /// Above this the value is high; null for no such limit.
   final double? high;
 
-  /// The best reading.
+  /// The best value. It decides whether low or high is good; the middle when
+  /// null.
   final double? optimum;
 
-  /// What it measures, under the value.
+  /// The label under the value.
   final Widget? label;
 
-  /// Its diameter. The reading is set inside the ticks, smaller as the
-  /// gauge is: from about 160 it reads at body size or larger; a smaller
-  /// gauge suits a short reading (a percentage).
+  /// The diameter.
+  ///
+  /// Below about 160 the value gets smaller than normal text, so keep it short.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader says for the reading.
+  /// The value for a screen reader; null reads what is shown.
   final String? semanticValue;
 
-  /// How the reading and the scale are written; null: the reading as a
-  /// whole percentage of the scale, as a screen reader hears it.
+  /// How the value is written; as a whole percentage of the scale when null.
   final PolariscopeChartValueFormat? valueFormat;
 
-  /// Its style over [PolariscopeThemeData.gaugeStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.gaugeStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -1646,7 +1693,7 @@ class _Dial extends CustomPainter {
 
   static double _stroke(double side) => math.max(6.0, side * 0.05);
 
-  /// The radius of the opening inside a [side]-wide dial's ticks.
+  /// The radius of the space inside the scale of a dial that is [side] wide.
   static double opening(double side) =>
       math.max(0, _radius(side) - _stroke(side) / 2 - 13);
 
@@ -1692,13 +1739,13 @@ class _Dial extends CustomPainter {
       old.tickInk != tickInk;
 }
 
-/// Values on a grid of rows by columns: each cell printed in steps of the
-/// key's ink (an empty cell clear), on a plate of plastic, which a pointer
-/// loads where it is; a cell picked by the keys presses the plate.
+/// A chart that shows each value of a table as a colour, such as hours by days.
+///
+/// A pointer, a finger or the arrow keys show one value.
 ///
 /// {@category Charts}
 class PolariscopeHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a row for each of [rowLabels].
+  /// A chart of [values].
   const PolariscopeHeatmap({
     super.key,
     required this.values,
@@ -1714,40 +1761,43 @@ class PolariscopeHeatmap extends StatelessWidget {
     this.style,
   });
 
-  /// The values, by row then column; null where one is missing.
+  /// The values, a list for each row; null for a missing one.
   final List<List<double?>> values;
 
-  /// The rows' names.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// The columns' names.
+  /// The names of the columns.
   final List<String> columnLabels;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The value of the lightest step; the least value when null.
+  /// The value of the lightest cell; null uses the lowest value.
   final double? min;
 
-  /// The value of the strongest step; the greatest when null.
+  /// The value of the strongest colour; the highest value when null.
   final double? max;
 
   /// Writes a value.
   final String Function(double value)? formatValue;
 
-  /// A sentence on what the data shows, for a screen reader.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// Whether the scale's key stands under the grid: its steps, with the least
-  /// and the greatest value at their ends.
+  /// Whether the colours are explained under the chart.
   final bool showLegend;
 
-  /// Called with the picked cell, or null.
+  /// Called with the picked cell, or with null when none is picked any more.
   final ValueChanged<PolariscopeHeatmapCell?>? onActiveCellChanged;
 
-  /// Its style over [PolariscopeThemeData.heatmapStyle]: `backgroundColor` (the
-  /// ink of its cells), `foregroundColor` and `textStyle` (its words), and its
-  /// own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.heatmapStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the cells.
   final PolariscopeStyle? style;
 
   @override
@@ -1936,17 +1986,16 @@ class _Cells extends CustomPainter {
   final List<String> rowLabels;
   final List<String> columnLabels;
 
-  /// The width a column's name needs, the space to the next one included.
-  /// Columns narrower than that name every second one, or every third.
+  /// The width that the name of a column needs. With less, only every second or
+  /// third column has its name.
   final double columnRoom;
   final Color focusInk;
 
-  /// The plate's face: while the chart has the keys' focus the cells are
-  /// drawn solid over it, so the tint over the plate never recolours the
-  /// values (it shows between the cells and round them).
+  /// The colour behind the cells, so that the tint of the keyboard focus
+  /// doesn't change them.
   final Color ground;
 
-  /// Five steps of the ink, lightest first.
+  /// The five strengths of the colour, the lightest first.
   static const List<double> _steps = [0.2, 0.38, 0.56, 0.78, 1];
 
   @override

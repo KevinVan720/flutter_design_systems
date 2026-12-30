@@ -242,12 +242,15 @@ void lacquerPaintKnob(
   final light = Color.lerp(c.metalLight, _dull(c.metalLight), off)!;
   final rim = Color.lerp(const Color(0xFF000000), metal, 0.6)!;
   // A soft shadow under it, falling away from the light.
-  canvas.drawCircle(
-    centre.translate(0, 1),
-    radius,
-    Paint()
-      ..color = const Color(0x66000000)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 1.5),
+  paintSoftShadow(
+    canvas,
+    RRect.fromRectXY(
+      Rect.fromCircle(center: centre.translate(0, 1), radius: radius),
+      radius,
+      radius,
+    ),
+    color: const Color(0x66000000),
+    sigma: 1.5,
   );
   canvas.drawCircle(centre, radius, Paint()..color = rim);
   canvas.drawCircle(centre, radius - 1, Paint()..color = metal);

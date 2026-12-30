@@ -57,7 +57,7 @@ class ExpressiveSelectOption<T> {
   /// A second line under the label in the menu.
   final Widget? supportingText;
 
-  /// Whether the option can be chosen.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
@@ -164,11 +164,7 @@ class ExpressiveSelect<T> extends StatefulWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`. Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded field shape.
@@ -180,16 +176,16 @@ class ExpressiveSelect<T> extends StatefulWidget {
   /// The field's label.
   final String? labelText;
 
-  /// Shown in the field while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
   /// A leading icon in the field.
   final Widget? leading;
 
-  /// A line under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error line under the field, in the error colours.
+  /// The error text under it.
   final String? errorText;
 
   /// Checks the chosen value when an enclosing [Form] validates (or as
@@ -208,7 +204,7 @@ class ExpressiveSelect<T> extends StatefulWidget {
   /// Whether the select can be used (a null [onChanged] disables it too).
   final bool enabled;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Opens and closes the menu from the app.
@@ -526,10 +522,10 @@ class ExpressiveCombobox<T> extends StatefulWidget {
   /// "label contains the text" when null.
   final ExpressiveComboboxFilter<T>? filter;
 
-  /// The field's text.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Opens and closes the menu from the app.
@@ -540,11 +536,7 @@ class ExpressiveCombobox<T> extends StatefulWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `elevation`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`. Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded field shape.
@@ -556,16 +548,16 @@ class ExpressiveCombobox<T> extends StatefulWidget {
   /// The field's label.
   final String? labelText;
 
-  /// Shown in the field while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// A leading icon in the field.
   final Widget? leading;
 
-  /// A line under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error line under the field, in the error colours.
+  /// The error text under it.
   final String? errorText;
 
   /// Checks the typed text when an enclosing [Form] validates (or as
@@ -584,7 +576,7 @@ class ExpressiveCombobox<T> extends StatefulWidget {
   /// Whether the combobox can be used.
   final bool enabled;
 
-  /// Whether the field takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard the field asks for.

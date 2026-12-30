@@ -7,12 +7,10 @@ import 'fit_words.dart';
 
 import 'spring.dart';
 
-/// Lays out a field's parts the way every Civic field and group stands: the
-/// label, its hint, the error in words, then the control; with an error,
-/// the whole group stands on the inset rule in the error colour, so the
-/// eye finds what to fix down the page's edge.
+/// The label, help text and error text above a field. With an error it gets a
+/// red line at its side.
 class CivicFieldFrame extends StatelessWidget {
-  /// A field's frame.
+  /// A frame for the field in [parts].
   const CivicFieldFrame({
     super.key,
     required this.parts,
@@ -22,23 +20,20 @@ class CivicFieldFrame extends StatelessWidget {
     this.control,
   });
 
-  /// What the field's [RawInputDecorator] made.
+  /// The label, help text, error text and control.
   final RawInputDecoratorDetails parts;
 
-  /// Whether the label is the page's heading: a page that asks one
-  /// question asks it in the heading, as large as any page's heading
-  /// ([CivicPageBody.title]), and a screen reader hears it as one.
+  /// Whether the label is the heading of the page, for a page with one
+  /// question.
   final bool isPageHeading;
 
-  /// Whether the label is a group's legend (a fieldset's, a radio group's):
-  /// it stands a size over the labels of the fields under it.
+  /// Whether the label is for a group of fields, and so larger.
   final bool isLegend;
 
-  /// Whether a press on the label focuses the control (the field gave its
-  /// [RawInputDecorator] a focus node): the label then shows the click cursor.
+  /// Whether a press on the label moves the focus to the field.
   final bool labelFocuses;
 
-  /// What stands under the text; null takes [RawInputDecoratorDetails.control].
+  /// The control; the one of [parts] when null.
   final Widget? control;
 
   @override
@@ -124,16 +119,15 @@ class CivicFieldFrame extends StatelessWidget {
   }
 }
 
-/// Stands [child] on the inset rule in the error colour while [show]: the
-/// rule grows in from the start edge and the child moves aside for it.
+/// Shows a red line at the side of [child].
 class CivicErrorRule extends StatelessWidget {
-  /// An error group's rule.
+  /// A red line beside [child] when [show] is true.
   const CivicErrorRule({super.key, required this.show, required this.child});
 
-  /// Whether the rule shows.
+  /// Whether the line is shown.
   final bool show;
 
-  /// What stands on it.
+  /// The content.
   final Widget child;
 
   @override
@@ -168,7 +162,7 @@ class CivicErrorRule extends StatelessWidget {
   }
 }
 
-/// Whether a [CivicErrorRule] above shows its rule.
+/// Tells whether a line is already shown further up.
 class _OnErrorRule extends InheritedWidget {
   const _OnErrorRule({required this.on, required super.child});
 
@@ -178,22 +172,22 @@ class _OnErrorRule extends InheritedWidget {
   bool updateShouldNotify(_OnErrorRule old) => old.on != on;
 }
 
-/// Paints the inset rule down the start edge.
+/// Paints a line at the start.
 class CivicRulePainter extends CustomPainter {
-  /// A rule [width] wide in [color] on the [direction]'s start edge.
+  /// A line of [width] in [color].
   CivicRulePainter({
     required this.width,
     required this.color,
     required this.direction,
   });
 
-  /// The rule's width.
+  /// The width.
   final double width;
 
-  /// Its colour.
+  /// The colour.
   final Color color;
 
-  /// The reading direction, which says where the start edge is.
+  /// The reading direction.
   final TextDirection direction;
 
   @override
@@ -211,9 +205,8 @@ class CivicRulePainter extends CustomPainter {
       old.width != width || old.color != color || old.direction != direction;
 }
 
-/// The text a field's [labelText], [helperText] and [errorText] say, or,
-/// where one is null, the text its [label], [helper] or [error] widget
-/// spells (a [Text]'s): what the field gives its [RawInputDecorator].
+/// The label, help text and error as plain text, taken from the widgets when
+/// the texts are null.
 ({String? label, String? helper, String? error}) civicFieldText({
   String? labelText,
   String? helperText,
@@ -227,11 +220,8 @@ class CivicRulePainter extends CustomPainter {
   error: errorText ?? civicTextOf(error),
 );
 
-/// [parts] with a field's own [label], [helper] and [error] widgets drawn in
-/// place of the decorator's words. They stay out of the semantics tree as
-/// the decorator's do: the control says the text each spells. A tap on the
-/// label focuses [focusNode]. An error that is no [Text] says nothing to a
-/// screen reader: give the field its errorText too.
+/// [parts] with widgets instead of the texts. An [error] that isn't a [Text]
+/// needs an error text too, for a screen reader.
 RawInputDecoratorDetails civicFieldSlots(
   BuildContext context,
   RawInputDecoratorDetails parts, {

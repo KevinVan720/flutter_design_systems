@@ -20,18 +20,18 @@ A disclosure hides a detail under a line that opens it.
 - `void Function(Object, bool)? onExpansionChanged`: Told the section pressed and whether it is now open.
 - `Fluent2AccordionSize size = Fluent2AccordionSize.medium`: Selects the size of the component.
 - `Fluent2ExpandIconPosition expandIconPosition = Fluent2ExpandIconPosition.start`: Places the expansion indicator at the start or end.
-- `int? headingLevel`: Each header's level as a heading to a screen reader, 1 to 6, where the page's outline places it (Fluent's `AccordionHeader` `as="h3"`: 3).
+- `int? headingLevel`: The heading level of the titles for a screen reader, from 1 to 6; none when null.
 
 ## Its pieces
 
 `Fluent2AccordionItem(…)`
 
-- `Widget? titleWidget`: `title` as a widget of the app's own, drawn in its place; `title` still names it (for a screen reader, search and type-ahead).
-- `required Object value`: The value that names the section in the accordion's open set.
-- `required String title`: The header's words.
-- `required Widget child`: What the section shows while open.
-- `Widget? icon`: The glyph before `title`; null shows none.
-- `bool enabled = true`: False draws the header disabled; it does not open or shut.
+- `Widget? titleWidget`: Shown instead of `title`, which still names it for a screen reader.
+- `required Object value`: The value that identifies the section.
+- `required String title`: The title.
+- `required Widget child`: The content, shown while the section is open.
+- `Widget? icon`: An icon before `title`.
+- `bool enabled = true`: Whether it can be opened and closed.
 
 `Fluent2AccordionSize`: `small`, `medium`, `large`, `extraLarge`
 

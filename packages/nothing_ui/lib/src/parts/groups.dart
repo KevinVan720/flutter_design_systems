@@ -103,33 +103,31 @@ Widget _piece(
   );
 }
 
-/// One button of a [NothingButtonGroup].
+/// A button of a [NothingButtonGroup].
 ///
 /// {@category Actions}
 @immutable
 class NothingButtonGroupItem {
-  /// A button that reads [label] and does [onPressed].
+  /// A button called [label].
   const NothingButtonGroupItem({
     required this.label,
     required this.onPressed,
     this.icon,
   });
 
-  /// Its words; a screen reader's where only the icon shows.
+  /// Its label, which a screen reader reads where only the icon is shown.
   final String label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before the words, or in their place.
+  /// The icon before the label, or in place of it.
   final Widget? icon;
 }
 
-/// Buttons that belong together, in one pill: cut, copy and paste.
-///
-/// Each acts at once. For a choice that stays take a [NothingSegmentedButton]
-/// or a [NothingToggleGroup]. Where a row has no room for a whole word, the
-/// buttons stand under each other.
+/// Buttons that belong together, such as cut, copy and paste. They are below
+/// each other where they don't fit. For a choice, use a
+/// [NothingSegmentedButton] or a [NothingToggleGroup].
 ///
 /// ```dart
 /// NothingButtonGroup(
@@ -144,7 +142,7 @@ class NothingButtonGroupItem {
 ///
 /// {@category Actions}
 class NothingButtonGroup extends StatelessWidget {
-  /// A group of [items].
+  /// A group with [items].
   const NothingButtonGroup({
     super.key,
     required this.items,
@@ -157,17 +155,17 @@ class NothingButtonGroup extends StatelessWidget {
   /// The buttons.
   final List<NothingButtonGroupItem> items;
 
-  /// Whether an item with an icon shows that alone.
+  /// Whether only the icons are shown, where a button has one.
   final bool iconsOnly;
 
-  /// Whether they share the whole width.
+  /// Whether they fill the width.
   final bool expand;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.buttonStyle]: the buttons'
-  /// faces, words and icons, and the padding.
+  /// Its style, over [NothingThemeData.buttonStyle]: the background, the text
+  /// and the icons of the buttons, the space inside and the mouse cursor.
   final NothingStyle? style;
 
   @override
@@ -222,11 +220,8 @@ class NothingButtonGroup extends StatelessWidget {
   }
 }
 
-/// Choices that can each be on or off, in one pill: bold, italic and
-/// underline. What is on is filled.
-///
-/// For one choice of several take a [NothingSegmentedButton], whose piece
-/// glides from one to the next.
+/// Options that can each be on or off, such as bold, italic and underlined. For
+/// one of several, use a [NothingSegmentedButton].
 ///
 /// ```dart
 /// NothingToggleGroup<Mark>(
@@ -242,7 +237,7 @@ class NothingButtonGroup extends StatelessWidget {
 ///
 /// {@category Actions}
 class NothingToggleGroup<T> extends StatelessWidget {
-  /// A group of [options] with [selected] on.
+  /// A group of [options], of which [selected] are on.
   const NothingToggleGroup({
     super.key,
     required this.options,
@@ -256,33 +251,33 @@ class NothingToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options.
   final List<NothingSegment<T>> options;
 
-  /// What is on.
+  /// The options that are on.
   final Set<T> selected;
 
-  /// Called with what is on after a press; null turns the group off.
+  /// Called with the options that are on; null disables all of them.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether more than one can be on.
+  /// Whether several can be on at once.
   final bool multiSelectionEnabled;
 
-  /// Whether none can be on.
+  /// Whether all can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether an option with an icon shows that alone.
+  /// Whether only the icons are shown, where an option has one.
   final bool iconsOnly;
 
-  /// Whether they share the whole width.
+  /// Whether they fill the width.
   final bool expand;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.toggleGroupStyle]: the faces, words
-  /// and icons of the options, the padding and, with
-  /// [NothingStyle.minimumSize], how high it is.
+  /// Its style, over [NothingThemeData.toggleGroupStyle]: the background, the
+  /// text and the icons of the options, the space inside, the height
+  /// ([NothingStyle.minimumSize]) and the mouse cursor.
   final NothingStyle? style;
 
   @override
@@ -353,8 +348,7 @@ class NothingToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// The face of a choice that lies in a pill: nothing at rest, a grey one under
-/// a pointer, filled while it is on.
+/// The surface of an option in a [NothingToggleGroup].
 NothingFace nothingToggleFace(NothingPart part, {required bool on}) =>
     NothingFace(
       fill: on ? part.overSolid(part.colors.main) : part.veil,

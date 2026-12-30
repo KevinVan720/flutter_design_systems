@@ -1,54 +1,15 @@
 part of '../checks.dart';
 
-/// The contrast each run of text and each icon a screen draws reads against
-/// what is drawn under it, and each checkbox, radio and switch at rest against
-/// the background round it, measured: a report lists every reading as an
-/// advisory, and fails only under the levels a test passes as [failUnder]. It
-/// holds no levels of its own, and no design system's tests run it: it is for
-/// an app that must meet a level (WCAG's, a public service's), which it names.
+/// Measures the contrast of all text and icons with their background, and of
+/// each checkbox, radio button and switch that is off.
 ///
-/// Each reading names the text (or an icon, a run of separators alone, a text
-/// entry's hint), its size, its colour and its background's, and the ratio, to
-/// two places and never rounded up:
-/// `words "Due soon" (14.0 px): #959595 on #ffffff reads 2.99:1`. A reading
-/// under its level is a problem too, with the level: `..., under 3:1`.
+/// It lists each reading in [DesignReport.advisories]. Only a reading below one
+/// of the levels in [failUnder] is a problem, so give it the levels your app
+/// must meet.
 ///
-/// A disabled control's text and icon are left out, as WCAG leaves them: its
-/// semantics say it is not enabled, or it is a control whose own focus can't be
-/// taken (a disabled `CupertinoButton`, or `DropdownButton` arrow and all). A
-/// button with no focus of its own (`CupertinoDialogAction`) is read, as is
-/// text beside live controls under a focus that holds theirs. Also left out:
-/// text no one sees (in a transparent colour or opacity, off stage, clipped
-/// away, painted over, covered by an overlay drawn after it in the pixels read:
-/// an open popover, menu or dialog over the page, which never counts as the
-/// test's own font), text drawn over a background of more than one colour (a
-/// picture, a gradient), whose background no one colour names, and text over a
-/// background the boundary it reads holds translucent. It reads the outermost
-/// repaint boundary drawing the text, which in an app is the route's own: a
-/// dialog's surface there has no page behind it, so a test that wraps its app
-/// in a `RepaintBoundary` reads a dialog's text over the page it covers. Text
-/// in the very colour of its background reads 1:1. A text field's typed text is
-/// not read. A run of separators alone (a "·" between two dates, a breadcrumb's
-/// "/", a rule's "│") says no words and is held as an icon is. Each run of text
-/// is read in its own colour (its style's, through any opacity on the way)
-/// against the commonest colour drawn under it, as the screen shows it: a list
-/// row's own layer holds the text, not the page under it. It reads the drawn
-/// pixels, so text in the test's own font (no ratio can be read) is a problem
-/// whatever the levels.
-///
-/// A checkbox, a radio or a switch at rest (unchecked, not chosen, at off,
-/// and enabled; its semantics say which) shows no mark of its state, so only
-/// its own drawing tells it is there, which WCAG holds to 3:1 (1.4.11). Each
-/// is read as the colour of its drawing that stands out most from the
-/// background round it (over at least a line a pixel wide and four long,
-/// outside its words), against that background, the commonest colour in a
-/// ring two pixels wide round its box, and held to
-/// [DesignContrastLevels.controls]:
-/// `a checkbox "Remember me" at rest: #767676 on #ffffff reads 4.54:1`. One
-/// that draws nothing of its own at rest reads 1:1; one round which no one
-/// colour lies is left out, as is one that wears its words or its icon at its
-/// middle (a segment, a chip, a toggle button), which they tell. A test passes its tester's `runAsync`, and the
-/// levels its app must meet:
+/// It leaves out what is disabled or can't be seen, text over a picture or a
+/// gradient, and what is typed in a text field. Load the app's fonts first
+/// ([loadFontManifest]).
 ///
 /// ```dart
 /// final report = await const DesignContrastCheck(
@@ -60,7 +21,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignContrastCheck implements DesignCheck {
-  /// A check for [label], failing under [failUnder]'s levels.
+  /// Creates the check.
   const DesignContrastCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
@@ -68,11 +29,10 @@ class DesignContrastCheck implements DesignCheck {
     this.pixelRatio = 3,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -80,16 +40,18 @@ class DesignContrastCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) =>
       check(_testedContext(tester, at), runAsync: tester.runAsync);
 
-  /// The levels under which a reading is a problem, which [DesignReport.verify]
-  /// fails on. None by default: the report only measures.
+  /// The smallest contrasts allowed. By default there are none, so the check
+  /// only measures.
   final DesignContrastLevels failUnder;
 
-  /// The scale the screen is drawn at to read its pixels.
+  /// The pixel ratio at which the check draws the screen.
   final double pixelRatio;
 
-  /// Reads every run of text and every icon drawn under [context] (on screen,
-  /// under a repaint boundary as every route is). A test passes its tester's
-  /// `runAsync` (reading pixels takes real time); null reads them directly.
+  /// Checks the text, the icons and the controls under [context], which must
+  /// have a [RepaintBoundary] above it, as every page has.
+  ///
+  /// In a widget test, give it `tester.runAsync`, or use
+  /// [DesignChecks.runDesignCheck], which does so.
   Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,
@@ -310,11 +272,11 @@ class DesignContrastCheck implements DesignCheck {
     return (ink: ink, ground: round.colour, ratio: ratio);
   }
 
-  /// Checks the screen `screen` gives in each of [palettes], in light and dark
-  /// mode: [show] puts the design system in a palette (null: its own palette)
-  /// and a brightness and pumps it. One report, each line headed with its
-  /// palette and brightness. (For variants other than palettes, see
-  /// [DesignSweep].)
+  /// Checks a screen in each of [palettes], in light and dark mode.
+  ///
+  /// [show] puts the design system into a palette (null is its own) and a
+  /// brightness, and pumps it. [screen] returns the context of the screen. For
+  /// other variants, use [DesignSweep].
   ///
   /// ```dart
   /// final report = await const DesignContrastCheck(label: 'Mine').sweep(
@@ -534,14 +496,14 @@ class DesignContrastCheck implements DesignCheck {
       ((ratio * 100).floor() / 100).toStringAsFixed(2);
 }
 
-/// The contrast levels a test holds a screen's text, icons and controls at
-/// rest to, as [DesignContrastCheck.failUnder]: a reading under its level is a
-/// problem. None is set by default, and a kind left unset is held to nothing
-/// but as each says. They are the app's own levels (WCAG 2's AA is text 4.5:1,
-/// large text, icons and controls at rest 3:1), never a design system's.
+/// The smallest contrasts allowed, for [DesignContrastCheck.failUnder]. WCAG's
+/// level AA asks for 4.5 for text and 3 for the others.
+///
+/// [largeWords] and [hints] use the level of other text if they are null.
+/// Everything else isn't checked if it is null.
 @immutable
 class DesignContrastLevels {
-  /// Levels for text, large text, icons, hints and controls at rest.
+  /// Creates the levels.
   const DesignContrastLevels({
     this.words,
     this.largeWords,
@@ -550,25 +512,23 @@ class DesignContrastLevels {
     this.controls,
   });
 
-  /// The least ratio for text, and for large text and hints left unset.
+  /// The smallest contrast of text.
   final double? words;
 
-  /// The least ratio for large text (24 px, or 18.66 px bold, at the text scale
-  /// shown); unset, it is held to [words].
+  /// The smallest contrast of large text, which is 24 pixels or more, or 18.66
+  /// if it is bold; null uses [words].
   final double? largeWords;
 
-  /// The least ratio for an icon, and for a run of separators alone (a "·"
-  /// between two dates); unset, they are held to nothing.
+  /// The smallest contrast of icons, and of a separator such as the "·" between
+  /// two dates; null doesn't check them.
   final double? icons;
 
-  /// The least ratio for a text entry's hint or placeholder (text drawn where
-  /// its typed text goes); unset, a hint is held as other text of its size.
+  /// The smallest contrast of the hint in a text field; null uses that of other
+  /// text of its size.
   final double? hints;
 
-  /// The least ratio for a checkbox, a radio or a switch at rest (unchecked,
-  /// not chosen, at off) against the background round it: what tells it is there
-  /// when no mark of its state does. WCAG 2's level for it is 3:1 (1.4.11);
-  /// unset, it is held to nothing.
+  /// The smallest contrast of a checkbox, a radio button or a switch that is
+  /// off; null doesn't check them.
   final double? controls;
 
   // The level for words, large or not, a hint or not.
@@ -595,12 +555,11 @@ class DesignContrastLevels {
       'icons: $icons, hints: $hints, controls: $controls)';
 }
 
-/// A palette people ask an app for: an [accent] and, when they name one,
-/// the [neutral] background it stands on. [common] are the five named most,
-/// which [DesignContrastCheck.sweep] tries by default.
+/// A palette that people often ask for: an [accent] colour and, if it has one,
+/// a [neutral] background.
 @immutable
 class DesignPalette {
-  /// A palette called [name].
+  /// Creates a palette.
   const DesignPalette(this.name, {required this.accent, this.neutral});
 
   /// Navy on white.
@@ -624,7 +583,7 @@ class DesignPalette {
     neutral: Color(0xFF111111),
   );
 
-  /// Purple, with no background named.
+  /// Purple, without a background.
   static const purple = DesignPalette('purple', accent: Color(0xFF6D28D9));
 
   /// A pastel blush on cream.
@@ -634,21 +593,21 @@ class DesignPalette {
     neutral: Color(0xFFFFF4EC),
   );
 
-  /// The five palettes people ask for most: blue or navy with white, green
-  /// with white, black with gold, purple, and a pastel.
+  /// Five palettes that people often ask for. [DesignContrastCheck.sweep] uses
+  /// them by default.
   static const common = [navy, green, blackAndGold, purple, pastel];
 
-  /// [common]'s former name.
+  /// The old name of [common].
   @Deprecated('Use common. This was renamed in ui_core_test 2.2.0.')
   static const briefs = common;
 
-  /// The palette's name, for messages.
+  /// The name of the palette, for the messages.
   final String name;
 
-  /// Its accent.
+  /// The accent colour.
   final Color accent;
 
-  /// Its neutral background, or null when none is named.
+  /// The background colour; null for none.
   final Color? neutral;
 
   @override

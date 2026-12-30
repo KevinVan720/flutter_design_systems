@@ -1,10 +1,7 @@
-/// Appliance's frame: [ApplianceAppBar] (a moulded top bar), the three ways
-/// round an app by width ([ApplianceNavigationBar], a strip of keys under a
-/// phone's screen; [ApplianceNavigationRail], a column of keys down a
-/// tablet's side; [ApplianceSideNavigation], a moulded side panel on a
-/// desktop, a lamp beside every place), [ApplianceScaffold], which picks
-/// one, and [ApplianceScreen], a page on the housing. The current place is
-/// always a latched key with its lamp lit, never a tint.
+/// Navigation: [ApplianceAppBar], [ApplianceNavigationBar] for a phone,
+/// [ApplianceNavigationRail] for a tablet, [ApplianceSideNavigation] for a
+/// desktop, [ApplianceScaffold], which picks one of them by the width, and
+/// [ApplianceScreen] for a page.
 library;
 
 import 'dart:math' as math;
@@ -22,19 +19,17 @@ import 'theme.dart';
 
 Color _none(Color c) => c.withValues(alpha: 0);
 
-/// The widest a page's content stands, inside its margins.
+/// The largest width of a page's content.
 const double _pageWidth = 1200;
 
-/// A top bar: a strip of the grained housing across the top of a page, its
-/// parting line under it. A [title] (17 px), a way back at its start when
-/// [onBack] is given (a square key), and [actions] at its end (square keys:
-/// [ApplianceIconButton]). Its height is 56 plus the status bar's.
+/// A bar at the top of a page, with a [title], a back button when [onBack] is
+/// given and buttons at its end. It is 56 high, with the status bar above.
 ///
 /// ```dart
 /// ApplianceAppBar(title: const Text('Basket'), onBack: () => Navigator.pop(context), actions: [ApplianceIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {})])
 /// ```
 class ApplianceAppBar extends StatelessWidget {
-  /// A top bar.
+  /// A bar at the top of a page.
   const ApplianceAppBar({
     super.key,
     this.title,
@@ -45,31 +40,29 @@ class ApplianceAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name: a [Text] in the bar's heading, cap-centred on one
-  /// line, or any widget as given (a brand, a search field).
+  /// The title: a [Text] or any widget, as a logo or a search field.
   final Widget? title;
 
-  /// Goes back; null: no way back.
+  /// Called by the back button; null shows no back button.
   final VoidCallback? onBack;
 
-  /// What stands at its start in place of the way back (a brand).
+  /// A widget at the start in place of the back button.
   final Widget? leading;
 
-  /// The keys at its end.
+  /// The buttons at the end, as [ApplianceIconButton]s.
   final List<Widget> actions;
 
-  /// What stands under the title row, on the same housing (a search field,
-  /// a selector).
+  /// A widget below the title, as a search field or a segmented button.
   final Widget? bottom;
 
-  /// Its style, over [ApplianceThemeData.appBarStyle]: `fill` (the
-  /// housing's tint), `foreground` and `textStyle` (the title), `padding`.
+  /// Its style, over [ApplianceThemeData.appBarStyle]; `foregroundColor` and
+  /// `textStyle` are for the title.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `sideColor`, `shape`, `borderRadius`, `corners`, `depth` and
+  /// `shadows`.
   final ApplianceStyle? style;
 
-  /// The bar's row height.
+  /// The height of the row with the title.
   static const double height = 56;
 
   // The bar's keys: 40 square, the way back's size, so a key the app puts
@@ -78,7 +71,7 @@ class ApplianceAppBar extends StatelessWidget {
     minimumSize: WidgetStatePropertyAll(Size.square(40)),
   );
 
-  /// The way back as [ApplianceAppBar] draws it, for a bar of your own.
+  /// The back button, for a bar of your own.
   ///
   /// ```dart
   /// ApplianceAppBar.backKey(context, () => Navigator.pop(context))
@@ -91,7 +84,7 @@ class ApplianceAppBar extends StatelessWidget {
         style: _barKey,
       );
 
-  /// The close key a sheet's bar wears, for a bar of your own.
+  /// The close button of a sheet, for a bar of your own.
   ///
   /// ```dart
   /// ApplianceAppBar.closeKey(context, () => Navigator.pop(context))
@@ -104,9 +97,9 @@ class ApplianceAppBar extends StatelessWidget {
         style: _barKey,
       );
 
-  /// The route's own way out, by how it stands ([RawRoutePresentation]): the
-  /// way back on a pushed page, the close key on a sheet, nothing on a
-  /// place. [key] goes on its hit target.
+  /// The button that leaves the page, by [RawRoutePresentation]: a back button
+  /// on a page, a close button on a sheet and none on the first page of a
+  /// destination. [key] is for the button.
   ///
   /// ```dart
   /// ApplianceAppBar(title: const Text('Order'), leading: ApplianceAppBar.autoLeading(context, key: const ValueKey('back')))
@@ -237,11 +230,10 @@ class ApplianceAppBar extends StatelessWidget {
   }
 }
 
-/// One place an app's navigation goes to.
+/// A destination of the app's navigation.
 @immutable
 class ApplianceDestination {
-  /// The place called [label], marked by [icon] ([selectedIcon] while it is
-  /// the current place).
+  /// A destination with [label] and [icon].
   const ApplianceDestination({
     required this.icon,
     this.selectedIcon,
@@ -250,35 +242,33 @@ class ApplianceDestination {
     this.key,
   });
 
-  /// Its glyph: an [Icon], an SVG or a mark of the app's own, which the key
-  /// sizes and colours through [IconTheme].
+  /// The icon.
   final Widget icon;
 
-  /// Its glyph while it is the current place; null: [icon].
+  /// The icon when it is selected; null uses [icon].
   final Widget? selectedIcon;
 
-  /// Its name: a [Text] in the key's print (said to a screen reader, and
-  /// measured for the keys' width), or any widget as given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// A short figure beside it (a basket's count), in a small display
-  /// window; null: none.
+  /// A small text beside it, as a number of new things; null for none.
   final String? badge;
 
-  /// The key on its hit target (a test finds and presses it by that key).
+  /// The key of its button, as for a test.
   final Key? key;
 }
 
 void _ignore(int _) {}
 
-/// A destination's name in words, for a screen reader and the keys' width.
+/// The label as text, for a screen reader and to measure the width.
 String _named(ApplianceDestination d) => applianceTextOf(d.label) ?? '';
 
 // ui_core's destination icon, which Appliance's key never draws: the key
 // draws the destination's own glyph.
 const Widget _drawnByTheKey = SizedBox.shrink();
 
-/// A navigation key's surface: raised, or latched down when current.
+/// The surface of a button in the navigation, which stays down when it is
+/// selected.
 ApplianceSurfaceDecoration _navFace(
   ApplianceThemeData theme,
   Set<WidgetState> states,
@@ -296,23 +286,15 @@ ApplianceSurfaceDecoration _navFace(
       );
 }
 
-/// A badge: a short count or figure.
-///
-/// A small display window holding a short figure (a count): smoked glass,
-/// the figure lit.
+/// A small display with a number, as beside a label.
 class ApplianceBadge extends StatelessWidget {
-  /// A window showing [text].
+  /// A badge with [text].
   const ApplianceBadge(this.text, {super.key, this.style});
 
-  /// The figure: a [Text] lit in the window's figures, or any widget as
-  /// given.
+  /// The number: a [Text] or any widget.
   final Widget text;
 
-  /// Its style, over [ApplianceThemeData.tagStyle]: fill, foreground.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [ApplianceThemeData.tagStyle].
   final ApplianceStyle? style;
 
   @override
@@ -378,16 +360,16 @@ class _BadgedIcon extends StatelessWidget {
     this.badge,
   });
 
-  /// The destination's glyph.
+  /// The icon of the destination.
   final Widget icon;
 
-  /// The glyph's size.
+  /// The size of the icon.
   final double size;
 
-  /// The glyph's colour.
+  /// The colour of the icon.
   final Color color;
 
-  /// The count riding on its corner, if any.
+  /// The number at its corner; null for none.
   final String? badge;
 
   @override
@@ -415,20 +397,14 @@ class _BadgedIcon extends StatelessWidget {
   }
 }
 
-/// A bottom navigation bar: a phone's navigation.
-///
-/// A phone's way round: a strip of keys on the housing under the screen,
-/// one per place, each its glyph over its name. The current place is
-/// latched down with its lamp lit.
-///
-/// Reads [style]'s `fill`, `foreground` and `textStyle` per key in its
-/// states, then [ApplianceThemeData.navigationStyle]'s.
+/// A navigation bar at the bottom, for a phone: a button with an icon and a
+/// label for each destination. The selected one stays down, with its light on.
 ///
 /// ```dart
 /// ApplianceNavigationBar(destinations: const [ApplianceDestination(icon: Icon(LucideIcons.house), label: Text('Home')), ApplianceDestination(icon: Icon(LucideIcons.shoppingBasket), label: Text('Basket'))], selectedIndex: index, onSelected: (i) => setState(() => index = i))
 /// ```
 class ApplianceNavigationBar extends StatelessWidget {
-  /// A key strip over [destinations].
+  /// A bar with [destinations].
   const ApplianceNavigationBar({
     super.key,
     required this.destinations,
@@ -453,29 +429,25 @@ class ApplianceNavigationBar extends StatelessWidget {
 
   final Widget Function(Widget keys)? _group;
 
-  /// The places.
+  /// The destinations, in order.
   final List<ApplianceDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onSelected;
 
-  /// What stands at the strip's end, after the places (the app's act).
+  /// A widget at the end, after the destinations, as a button for the main
+  /// action.
   final Widget? trailing;
 
   /// Its style, over [ApplianceThemeData.navigationStyle].
   ///
-  /// `padding` doesn't apply: each key stands its glyph over its name, centred
-  /// in its share of the bar.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding`. Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
-  /// A key's height.
+  /// The height of a button.
   static const double keyHeight = 52;
 
   @override
@@ -518,9 +490,8 @@ class ApplianceNavigationBar extends StatelessWidget {
   }
 }
 
-/// The app's act as a key: square in the strip and on the rail, a wide
-/// key with its name in the side panel; the signal key when it is the
-/// app's invitation.
+/// The app's main action as a button: with its label in the side navigation,
+/// and only with its icon elsewhere.
 class _ActKey extends StatelessWidget {
   const _ActKey({required this.action, this.wide = false});
 
@@ -618,8 +589,7 @@ class _NavKey extends StatelessWidget {
   }
 }
 
-/// A navigation key in [states]: raised, or latched down when [current],
-/// round [content].
+/// A button of the navigation in [states], round [content].
 Widget _navKeyPaint(
   BuildContext context,
   Set<WidgetState> states,
@@ -678,7 +648,7 @@ double _navigationKeyWidth(
   return width;
 }
 
-/// A strip's or a rail's key: its glyph over its name, its lamp in its
+/// A button of a bar or a rail: the icon above the label, with the light in the
 /// corner.
 Widget _stackedKey(
   BuildContext context,
@@ -710,7 +680,8 @@ Widget _stackedKey(
   );
 }
 
-/// How far a strip's or a rail's key lets its text grows.
+/// How much the text in a bar or a rail grows with the user's text size at
+/// most.
 const double _navigationTextScale = 1.3;
 
 Widget _stackedFace(
@@ -758,11 +729,8 @@ Widget _stackedFace(
   );
 }
 
-/// A stacked key's lamp in its top start corner. A round or square lamp
-/// stands at the corner's inset. A pill or a bar keeps to the space the
-/// corner has, from that inset to [ApplianceSpacing.tight] short of the
-/// glyph, drawn smaller in its own proportions where it would reach it, on
-/// the same centre line.
+/// The light of a button of a bar or a rail, in the top corner at the start. A
+/// long one becomes smaller, so that it doesn't touch the icon.
 Widget _cornerLamp(BuildContext context, bool current, double glyph) {
   final size = ApplianceTheme.of(context).lamp.size - 1;
   final form = ApplianceTheme.of(context).lamp.form;
@@ -802,7 +770,7 @@ Widget _cornerLamp(BuildContext context, bool current, double glyph) {
   );
 }
 
-/// A side panel's row key: its lamp, its glyph, its name and its badge.
+/// A button of the side navigation: light, icon, label and badge in a row.
 Widget _rowKey(
   BuildContext context,
   ApplianceDestination d,
@@ -860,8 +828,7 @@ Widget _rowKey(
   );
 }
 
-/// A phone's key strip round [keys], sharing its width, [trailing] at its
-/// end.
+/// The bar for a phone with [keys], and [trailing] at its end.
 Widget _barFrame(
   BuildContext context,
   List<Widget> keys, {
@@ -921,7 +888,7 @@ Widget _barFrame(
   );
 }
 
-/// A tablet's rail of [keys] down the housing, [leading] at its top.
+/// The rail for a tablet with [keys], and [leading] at its top.
 Widget _railFrame(
   BuildContext context,
   List<Widget> keys, {
@@ -973,8 +940,8 @@ Widget _railFrame(
   );
 }
 
-/// A desk's side panel of [keys], [header] at its top, [legend] over the
-/// keys, [footer] at its foot.
+/// The side navigation for a desktop with [keys], [header] at the top, [legend]
+/// above them and [footer] at the bottom.
 Widget _sideFrame(
   BuildContext context,
   List<Widget> keys, {
@@ -1056,18 +1023,14 @@ Widget _sideFrame(
   );
 }
 
-/// A navigation rail: a tablet's navigation.
-///
-/// A tablet's way round: a column of keys down the housing at the screen's
-/// start, a parting line at its end, each key its glyph over its name. The
-/// current place is latched down with its lamp lit. [leading] stands at its
-/// top (a brand).
+/// A navigation rail at the side, for a tablet: a button with an icon and a
+/// label for each destination. The selected one stays down, with its light on.
 ///
 /// ```dart
 /// ApplianceNavigationRail(destinations: places, selectedIndex: index, onSelected: (i) => setState(() => index = i))
 /// ```
 class ApplianceNavigationRail extends StatelessWidget {
-  /// A rail over [destinations].
+  /// A rail with [destinations].
   const ApplianceNavigationRail({
     super.key,
     required this.destinations,
@@ -1086,31 +1049,26 @@ class ApplianceNavigationRail extends StatelessWidget {
        onSelected = _ignore,
        style = null;
 
-  /// The places.
+  /// The destinations, in order.
   final List<ApplianceDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onSelected;
 
-  /// What stands at its top.
+  /// A widget at the top, as a logo.
   final Widget? leading;
 
   final List<Widget>? _keys;
 
   /// Its style, over [ApplianceThemeData.navigationStyle].
   ///
-  /// `padding` doesn't apply: each key stands its glyph over its name, centred
-  /// in the rail's width.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding`. Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
-  /// The rail's width.
+  /// The width.
   static const double width = 92;
 
   @override
@@ -1154,19 +1112,15 @@ class ApplianceNavigationRail extends StatelessWidget {
   }
 }
 
-/// A side navigation panel: a desktop's navigation.
-///
-/// A desktop's way round: a moulded side panel at the window's start, a
-/// parting line at its end. Each place is a row key with a lamp at its
-/// start, its glyph and its name; the current place is latched down with
-/// its lamp lit, so the panel reads as a bank of preset keys. [header]
-/// stands at its top (a brand), [footer] at its foot.
+/// A navigation panel at the side, for a desktop: a button with a light, an
+/// icon and a label for each destination. The selected one stays down, with its
+/// light on.
 ///
 /// ```dart
 /// ApplianceSideNavigation(destinations: places, selectedIndex: index, onSelected: (i) => setState(() => index = i), header: const Text('Larder'))
 /// ```
 class ApplianceSideNavigation extends StatelessWidget {
-  /// A side panel over [destinations].
+  /// A side navigation with [destinations].
   const ApplianceSideNavigation({
     super.key,
     required this.destinations,
@@ -1197,32 +1151,30 @@ class ApplianceSideNavigation extends StatelessWidget {
   // The app's act under the brand, in ApplianceScaffold's shell.
   final Widget? _act;
 
-  /// The places.
+  /// The destinations, in order.
   final List<ApplianceDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onSelected;
 
-  /// What stands at its top, on the top bar's title line.
+  /// A widget at the top, as a logo.
   final Widget? header;
 
-  /// What stands at its foot.
+  /// A widget at the bottom.
   final Widget? footer;
 
-  /// A caps legend printed over the places.
+  /// A small heading in capitals above the destinations.
   final String? legend;
 
   /// Its style, over [ApplianceThemeData.navigationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
-  /// The panel's width.
+  /// The width.
   static const double width = 256;
 
   @override
@@ -1268,17 +1220,16 @@ class ApplianceSideNavigation extends StatelessWidget {
   }
 }
 
-/// The app's one act beside its places (add, write, capture): on a phone a
-/// square key at the end of the key strip, on a tablet a key at the top of
-/// the rail, on a desk a wide key at the top of the side panel. The signal
-/// key when [accent], a plain key otherwise.
+/// The main action of an app, as to add something: a button at the end of the
+/// bar on a phone, at the top of the rail on a tablet and at the top of the
+/// side navigation on a desktop.
 ///
 /// ```dart
 /// ApplianceShellAction(icon: const Icon(LucideIcons.plus), label: const Text('New list'), accent: true, onPressed: (context) {})
 /// ```
 @immutable
 class ApplianceShellAction with Diagnosticable {
-  /// The act [onPressed], wearing [icon].
+  /// An action with [icon] that calls [onPressed].
   const ApplianceShellAction({
     required this.icon,
     required this.onPressed,
@@ -1287,22 +1238,20 @@ class ApplianceShellAction with Diagnosticable {
     this.key,
   });
 
-  /// The glyph it wears: an [Icon], an SVG or a mark of the app's own,
-  /// sized and coloured through [IconTheme].
+  /// The icon.
   final Widget icon;
 
-  /// What it does, run with a context under the app's navigator.
+  /// Called when it is pressed, with a context below the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// Its name: the side panel's key prints it (a [Text] in the key's
-  /// lettering, or any widget as given), and a screen reader says a
-  /// [Text]'s words.
+  /// The label: a [Text] or any widget. The side navigation shows it, and a
+  /// screen reader reads it everywhere.
   final Widget? label;
 
-  /// Whether it is the app's standing invitation: the signal key.
+  /// Whether the button has the accent colour.
   final bool accent;
 
-  /// The key on its key.
+  /// The key of the button, as for a test.
   final Key? key;
 
   @override
@@ -1315,31 +1264,21 @@ class ApplianceShellAction with Diagnosticable {
   }
 }
 
-/// The app's adaptive navigation shell: a bottom bar on a phone, a rail on a
-/// tablet and a side panel on a desktop.
+/// The navigation of an app, by the width: an [ApplianceNavigationBar] under
+/// 600, an [ApplianceNavigationRail] under 1024 and an
+/// [ApplianceSideNavigation] from there on.
 ///
-/// An app's frame by its width: below 600 px its [body] over an
-/// [ApplianceNavigationBar]; to 1024 px an [ApplianceNavigationRail] at its
-/// start; wider, an [ApplianceSideNavigation] with [header] and
-/// [sideFooter].
+/// The destinations are one Tab stop with the arrow keys between them, and F6
+/// moves between them and the page.
 ///
-/// It stands on ui_core's [RawAdaptiveShell] at every width: the places
-/// are one tab stop, the arrows moving along them, each a tab to a screen
-/// reader ("Tab 2 of 4") that says which is chosen, the side panel named
-/// the navigation menu; F6 moves focus between the places and the page. The
-/// app's [action] stands at the end of a phone's key strip, at the top of
-/// the rail and under the side panel's [header].
-///
-/// [ApplianceScaffold.branches] gives each place a navigator of its own: a
-/// page pushed on one keeps the rail or the side panel beside it while a
-/// phone's key strip steps away for it, and back pops it before it leaves
-/// the place. Each route draws its own [ApplianceScreen].
+/// With [ApplianceScaffold.branches] each destination has a navigator of its
+/// own. Each page brings its own [ApplianceScreen].
 ///
 /// ```dart
 /// ApplianceScaffold(destinations: places, selectedIndex: index, onSelected: (i) => setState(() => index = i), body: pages[index])
 /// ```
 class ApplianceScaffold extends StatelessWidget {
-  /// A frame round [body].
+  /// Navigation round [body].
   const ApplianceScaffold({
     super.key,
     required this.destinations,
@@ -1357,10 +1296,10 @@ class ApplianceScaffold extends StatelessWidget {
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
 
-  /// A frame whose places each keep a navigator of their own, starting on
-  /// its [branches] page: a page pushed on a place keeps the rail or the
-  /// side panel, a phone's key strip steps away for it, and back pops it,
-  /// then goes where [backBehavior] says.
+  /// Navigation in which each destination has a navigator of its own, which
+  /// begins with its page in [branches]. A page pushed there keeps the rail or
+  /// the side navigation, but hides the bar of a phone. Back closes it, and
+  /// from the first page goes where [backBehavior] says.
   ///
   /// ```dart
   /// ApplianceScaffold.branches(destinations: places, selectedIndex: index, onSelected: (i) => setState(() => index = i), branches: [(context) => const ListsPage(), (context) => const BasketPage()])
@@ -1382,55 +1321,51 @@ class ApplianceScaffold extends StatelessWidget {
   }) : body = null,
        showNavigation = true;
 
-  /// The places.
+  /// The destinations, in order.
   final List<ApplianceDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onSelected;
 
-  /// The current place's page; null with [branches].
+  /// The page of the selected destination; null with [branches].
   final Widget? body;
 
-  /// Each place's first page; null with [body].
+  /// The first page of each destination; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside it;
-  /// null keeps the frame's own.
+  /// The keys of the navigators, to push a page from outside; null makes them
+  /// inside.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where back goes from the first page of a destination.
   final RawBranchBackBehavior backBehavior;
 
-  /// The side panel's top (a brand), on the top bar's title line.
+  /// A widget at the top of the side navigation, as a logo.
   final Widget? header;
 
-  /// The rail's top (a brand mark).
+  /// A widget at the top of the rail, as a logo.
   final Widget? railLeading;
 
-  /// The side panel's foot.
+  /// A widget at the bottom of the side navigation.
   final Widget? sideFooter;
 
-  /// The side panel's caps legend over its places.
+  /// A small heading in capitals above the destinations in the side navigation.
   final String? sideLegend;
 
-  /// The app's one act (add, write, capture): a square key at the strip's
-  /// end on a phone, at the rail's top on a tablet, a wide key under the
-  /// side panel's [header] on a desk.
+  /// The main action of the app; null for none.
   final ApplianceShellAction? action;
 
-  /// Whether a phone's key strip stands: a router's shell lowers it while
-  /// a page is pushed on the place. The rail and the side panel stay.
+  /// Whether the bar of a phone shows; hide it when a page covers the
+  /// destination. The rail and the side navigation always show.
   final bool showNavigation;
 
-  /// The bars' style (the key strip, the rail, the side panel), over
+  /// The style of the bar, the rail and the side navigation, over
   /// [ApplianceThemeData.navigationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1591,20 +1526,17 @@ class ApplianceScaffold extends StatelessWidget {
   }
 }
 
-/// A page: its [topBar], its [body] on the housing in the page's margins
-/// (16, 24 or 32 by width), no wider than [maxWidth] (1200 px unless
-/// given), and its [footer] fixed at its foot on the housing above a parting
-/// line. The body scrolls unless [scroll] is false. Rows and controls stand
-/// on faceplates ([AppliancePanel], [ApplianceListGroup]); a description
-/// list, a heading or a status view stands on the housing as it is. A form
-/// or a settings page reads best on a narrower measure: `maxWidth: 640`
-/// holds its fields, a slider and the footer's keys to one column.
+/// A page: a [topBar], a [body] that scrolls, and a [footer] that stays at the
+/// bottom. The content has space at the sides by the width of the window, and
+/// is at most [maxWidth] wide; 640 suits a form or settings.
+///
+/// Put rows and controls on an [AppliancePanel] or in an [ApplianceListGroup].
 ///
 /// ```dart
 /// ApplianceScreen(topBar: const ApplianceAppBar(title: Text('Settings')), body: settings)
 /// ```
 class ApplianceScreen extends StatelessWidget {
-  /// A page of [body].
+  /// A page with [body].
   const ApplianceScreen({
     super.key,
     required this.body,
@@ -1616,27 +1548,27 @@ class ApplianceScreen extends StatelessWidget {
     this.scrollController,
   });
 
-  /// The page's content.
+  /// The content.
   final Widget body;
 
-  /// Its top bar.
+  /// The bar at the top, as an [ApplianceAppBar].
   final Widget? topBar;
 
-  /// What stands fixed at its foot (a checkout's total and its key). Toasts
-  /// stand above it.
+  /// A widget that stays at the bottom, as a total with a button. Toasts show
+  /// above it.
   final Widget? footer;
 
-  /// Whether the body scrolls; true unless set.
+  /// Whether the content scrolls.
   final bool scroll;
 
-  /// Whether the body takes the page's whole width, with no margins.
+  /// Whether the content takes the whole width, without space at the sides.
   final bool fullBleed;
 
-  /// The widest the content stands, inside its margins: 1200 unless given.
-  /// The top bar's title and the footer's keys keep the same measure.
+  /// The largest width of the content, 1200 by default. The title in the bar
+  /// and the [footer] keep to it too.
   final double maxWidth;
 
-  /// The body's scroll controller.
+  /// The controller for scrolling the content.
   final ScrollController? scrollController;
 
   @override

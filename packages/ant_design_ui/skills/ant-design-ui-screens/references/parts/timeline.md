@@ -19,12 +19,12 @@ A timeline lists events in the order they happened.
 
 `AntTimelineItem(…)`
 
-- `required Widget child`: What happens.
-- `Widget? label`: When: before the line.
-- `AntStatus status = AntStatus.processing`: Its ring's colour: blue, or a status's; grey for a neutral one.
-- `Widget? icon`: A sign in place of the ring.
-- `bool loading = false`: Whether it goes on now: an arc turns in place of the ring, and the line to it is dotted.
-- `String? semanticLabel`: What a screen reader says of its ring or sign.
+- `required Widget child`: The content.
+- `Widget? label`: What is on the other side of the line, such as the time.
+- `AntStatus status = AntStatus.processing`: The status, which sets the colour of its mark.
+- `Widget? icon`: The icon, instead of the mark.
+- `bool loading = false`: Whether it is still running.
+- `String? semanticLabel`: The name of the mark for a screen reader.
 
 Used with it: [`AntButton`](icon-button.md).
 

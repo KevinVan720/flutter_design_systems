@@ -1,10 +1,5 @@
-/// What a `RawInputDecorator` says round its control, for a control of
-/// ui_core's that carries that text on a node of its own: a number field's
-/// entry, whose node spans the entry alone so that a tap through the
-/// semantics tree on a step button reaches no node in the button's place, and
-/// a tag input's entry, whose node stands beside the tags' own and merges a
-/// field the design system builds round its text ([RawFieldWordsEntry]).
-/// Inside ui_core; not exported.
+/// How a `RawInputDecorator` passes its label and hint to the text field in it,
+/// for a screen reader. Inside ui_core; not exported.
 library;
 
 import 'dart:math' as math;
@@ -16,22 +11,16 @@ import 'package:flutter/widgets.dart';
 import '../backdrop_blur.dart';
 import '../tap_target.dart';
 
-/// Whether the platform reads a node's required flag aloud. In Flutter
-/// 3.47 the web does: it writes `aria-required` on the node's element, a
-/// text field's input included. Android's, iOS's, macOS's, Windows' and
-/// Linux's embedders carry the flag and say nothing of it, so there a
-/// required field keeps saying so in its label.
+/// Whether a screen reader is told by a flag that a field is required. Only the
+/// web does this; on other platforms the label says it.
 abstract final class RawRequiredFlag {
-  /// Whether the flag is heard: on the web. A test sets it.
+  /// True on the web. A test can set it.
   static bool heard = kIsWeb;
 }
 
-/// The field's name (its label, and that it is required), its hint (the
-/// error, then the help), whether it is required and whether it is invalid,
-/// for the control under it that carries them.
+/// Passes the name, the hint and the state of a field to the control in it.
 class RawFieldWords extends InheritedWidget {
-  /// The name, hint and flags of the field round [child], for the control
-  /// under it that carries them.
+  /// Passes them to [child].
   const RawFieldWords({
     super.key,
     required this.name,
@@ -41,22 +30,19 @@ class RawFieldWords extends InheritedWidget {
     required super.child,
   });
 
-  /// The field's label, with the text a required field adds; null when it
-  /// has no label.
+  /// The label of the field, with "required" if it is; null if it has none.
   final String? name;
 
-  /// The field's error, then its help; null when it has neither.
+  /// The error of the field, then its help text; null if it has neither.
   final String? hint;
 
-  /// Whether the field shows an error.
+  /// Whether the field has an error.
   final bool invalid;
 
-  /// Whether the field must be filled: the node that carries the field's name
-  /// and hint sets the required flag.
+  /// Whether the field is required.
   final bool required;
 
-  /// The name, hint and flags of the nearest field round [context], or null
-  /// outside one.
+  /// The data of the nearest field round [context], or null.
   static RawFieldWords? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RawFieldWords>();
 
@@ -68,10 +54,10 @@ class RawFieldWords extends InheritedWidget {
       required != oldWidget.required;
 }
 
-/// Marks [child] as the control that carries its field's name and hint, so
-/// the field says them on no node of its own.
+/// Marks [child] as the control that says the name and hint of its field, so
+/// that the field doesn't say them itself.
 class RawFieldWordsCarried extends SingleChildRenderObjectWidget {
-  /// Marks [child] as the control that says its field's name and hint.
+  /// Marks [child].
   const RawFieldWordsCarried({super.key, required super.child});
 
   @override
@@ -79,32 +65,26 @@ class RawFieldWordsCarried extends SingleChildRenderObjectWidget {
       RenderFieldWordsCarried();
 }
 
-/// The render object of [RawFieldWordsCarried]: a field that finds one
-/// under it says its name and hint on no node of its own.
+/// The render object of [RawFieldWordsCarried].
 class RenderFieldWordsCarried extends RenderProxyBox
     implements RawPaintsNothing {}
 
-/// What a field round a control says on its own node (a
-/// `RawInputDecorator`'s label and hint), for a node that carries other
-/// text over it not to say the same again.
+/// What a field tells a screen reader itself, so that it isn't said twice.
 abstract interface class RawFieldSays {
-  /// The label it says; null: none.
+  /// The label it says; null for none.
   String? get saysLabel;
 
-  /// The hint it says; null: none.
+  /// The hint it says; null for none.
   String? get saysHint;
 }
 
-/// The node a tag input's entry carries its field's name and hint on, as a lone
-/// text field's node does: [name] and [hint], invalid and required, on one node
-/// with the text entry under it. It merges what it holds, so the name and hint
-/// and the text field read together even where the design system's entry has a
-/// node of its own (a text field built on a `RawInputDecorator`, a boundary);
-/// text the entry says already (its own label, a hint that is the help) is not
-/// said twice. An entry that holds a control besides its text (a clear key) is
-/// not merged, so each control keeps its own node and action.
+/// Gives the text entry of a tag input the name, hint and state of its field,
+/// as one element for a screen reader.
+///
+/// If the entry has another control in it, such as a clear button, each stays
+/// an element of its own.
 class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
-  /// The name, hint and flags of the field round the entry [child].
+  /// Gives [child] the name, hint and state of its field.
   const RawFieldWordsEntry({
     super.key,
     required this.name,
@@ -114,16 +94,16 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  /// The field's name ([RawFieldWords.name]).
+  /// The name of the field.
   final String? name;
 
-  /// Its error, then its help ([RawFieldWords.hint]).
+  /// The error of the field, then its help text.
   final String? hint;
 
-  /// Whether it shows an error.
+  /// Whether the field has an error.
   final bool invalid;
 
-  /// Whether it must be filled.
+  /// Whether the field is required.
   final bool required;
 
   @override
@@ -155,16 +135,10 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
   }
 }
 
-/// The render object of [RawFieldWordsEntry].
-///
-/// Its node spans the entry's reach ([reach]), which may be larger than the
-/// entry's box: a short entry beside its tags (a bare text line) is still a
-/// touch target tall, as a lone text field is. A tap in the reach that no
-/// tag takes reaches the entry ([RawFieldWordsRoom]).
+/// The render object of [RawFieldWordsEntry]. Its tap target can be larger than
+/// its box ([reach]).
 class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
-  /// The node for a field's name and hint round its child: invalid and
-  /// required as given, its name and hint read in the text direction given,
-  /// at least [floor] large.
+  /// Creates it with a tap target of at least [floor].
   RenderFieldWordsEntry(
     this._name,
     this._hint,
@@ -176,8 +150,7 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
 
   Size _floor;
 
-  /// The least size of the entry's node and of the area a tap on it
-  /// reaches ([RawTapTargets.sizeOn]).
+  /// The smallest size of the tap target.
   Size get floor => _floor;
   set floor(Size value) {
     if (value == _floor) return;
@@ -185,11 +158,8 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
     markNeedsSemanticsUpdate();
   }
 
-  /// The area the entry's node spans and a tap reaches, in its own units:
-  /// its box, and any larger node a descendant it merges declares (a
-  /// design's own band round its line), grown to [floor] about its middle; kept
-  /// inside the [RawFieldWordsRoom] round the tags and the entry, and off
-  /// every tag's box, so a tag keeps its own taps and its own node.
+  /// The tap target: the box, made at least [floor] large, inside the
+  /// [RawFieldWordsRoom] and not over a tag.
   Rect get reach {
     if (!hasSize) return Rect.zero;
     final own = Offset.zero & size;
@@ -444,12 +414,10 @@ class RenderFieldWordsEntry extends RenderProxyBox implements RawPaintsNothing {
   }
 }
 
-/// The tags and the entry of a tag input in a field, as it lays them out:
-/// a tap in the entry's reach ([RenderFieldWordsEntry.reach]) that
-/// nothing under it takes goes to the entry, on its middle row across from
-/// the tap.
+/// Round the tags and the text entry of a tag input: a tap that no tag takes
+/// goes to the entry.
 class RawFieldWordsRoom extends SingleChildRenderObjectWidget {
-  /// The room round [child], the tags and the entry.
+  /// Puts [child], the tags and the entry, in one area.
   const RawFieldWordsRoom({super.key, required super.child});
 
   @override
@@ -457,7 +425,7 @@ class RawFieldWordsRoom extends SingleChildRenderObjectWidget {
       RenderFieldWordsRoom();
 }
 
-/// One tag in a [RawFieldWordsRoom]: the entry's reach stays off it.
+/// Marks a tag in a [RawFieldWordsRoom].
 class RawFieldWordsTag extends SingleChildRenderObjectWidget {
   /// Marks [child] as a tag.
   const RawFieldWordsTag({super.key, required super.child});
@@ -470,7 +438,7 @@ class _RenderTag extends RenderProxyBox {}
 
 /// The render object of [RawFieldWordsRoom].
 class RenderFieldWordsRoom extends RenderProxyBox implements RawPaintsNothing {
-  /// The tags under it, in paint order.
+  /// The tags in it, in paint order.
   List<RenderBox> get tags {
     final found = <RenderBox>[];
     void visit(RenderObject n) {

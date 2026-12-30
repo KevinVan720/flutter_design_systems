@@ -9,10 +9,9 @@ import 'common.dart';
 import 'dropdown.dart';
 import 'opening.dart';
 
-/// The menus of an app in a row, as over a desktop program's window: File,
-/// Edit, View.
+/// The menu bar of a desktop app, such as File, Edit and View.
 ///
-/// While one is open the pointer and the arrow keys go from one to the next.
+/// While a menu is open, the pointer and the arrow keys open the one beside it.
 ///
 /// ```dart
 /// AntMenuBar(
@@ -27,7 +26,7 @@ import 'opening.dart';
 ///
 /// {@category Navigation}
 class AntMenuBar extends StatelessWidget {
-  /// A row of [menus].
+  /// A menu bar with [menus].
   const AntMenuBar({
     super.key,
     required this.menus,
@@ -35,13 +34,13 @@ class AntMenuBar extends StatelessWidget {
     this.style,
   });
 
-  /// The menus, each an item with items of its own.
+  /// The menus. The entries of each are its `children`.
   final List<AntDropdownItem> menus;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The menus' look over [AntThemeData.dropdownStyle].
+  /// The style of the menus, over [AntThemeData.dropdownStyle].
   final AntStyle? style;
 
   @override
@@ -116,10 +115,8 @@ class AntMenuBar extends StatelessWidget {
   }
 }
 
-/// A list of what can be done with [child], where the pointer's second button
-/// is pressed on it, or the menu key.
-///
-/// On a phone a long press shows the same on a sheet at the foot.
+/// A menu of actions for [child]. It opens with a right click or the menu key,
+/// and on a phone with a long press as a sheet at the bottom.
 ///
 /// ```dart
 /// AntContextMenu(
@@ -130,7 +127,7 @@ class AntMenuBar extends StatelessWidget {
 ///
 /// {@category Overlays}
 class AntContextMenu extends StatelessWidget {
-  /// A menu of [items] on [child].
+  /// A menu with [items] for [child].
   const AntContextMenu({
     super.key,
     required this.items,
@@ -139,16 +136,16 @@ class AntContextMenu extends StatelessWidget {
     required this.child,
   });
 
-  /// What can be done.
+  /// The entries, in order.
   final List<AntDropdownItem> items;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The list's look over [AntThemeData.dropdownStyle].
+  /// The style of the menu on a desktop, over [AntThemeData.dropdownStyle].
   final AntStyle? style;
 
-  /// What it is about.
+  /// The widget that has the menu.
   final Widget child;
 
   @override

@@ -10,21 +10,19 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A square in the rule: empty it waits, with a heavy bar running round
-/// it is at work, two bars in it are a pause; a full block is done with a
-/// check, failed with a cross, and needs its reader with a question mark.
+/// A small mark for the state of some work, such as an upload: an empty square
+/// while it waits, a bar that runs round it while it works, two bars for a
+/// pause, a tick, a cross, or a question mark when it needs the user.
 ///
-/// When [state] changes, the new block pushes up from the foot of the square.
-/// Under Reduce Motion nothing runs and the block stands there at once. A
-/// screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// When [state] changes, the new mark moves up from the bottom of the square.
+/// With Reduce Motion it is there at once. A screen reader reads the state,
+/// unless [semanticLabel] is empty.
 ///
 /// ```dart
 /// const BrutalWorkMark(state: RawWorkState.working)
 /// ```
 class BrutalWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for this [state].
   const BrutalWorkMark({
     super.key,
     required this.state,
@@ -33,20 +31,20 @@ class BrutalWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The size at the normal text size. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// What a screen reader reads; null reads the state in the user's language,
+  /// and an empty one nothing.
   final String? semanticLabel;
 
-  /// This part's style, over [BrutalThemeData.workMarkStyle]: `foreground` the
-  /// square and what is in it, `fill` the block of done work.
+  /// Its style, over [BrutalThemeData.workMarkStyle].
   ///
-  /// Reads only `foreground`, `fill` and `motion`.
+  /// Uses only `foregroundColor` for the square and what is in it,
+  /// `backgroundColor` for the square when the work is done, and `motion`.
   final BrutalStyle? style;
 
   @override
@@ -108,13 +106,14 @@ class _WorkMarkPainter extends CustomPainter {
   final Color ink;
   final double rule;
 
-  /// Whether the states change in colour alone.
+  /// Whether the states change without movement.
   final bool still;
 
-  /// The states a full block shows, each with its fill and its sign's colour.
+  /// The states with a filled square, each with its colour and that of its
+  /// mark.
   final List<(RawWorkState, Color, Color)> blocks;
 
-  /// The question mark's type.
+  /// The text style of the question mark.
   final TextStyle sign;
 
   double _share(RawWorkState state) => details.shareOf(state).clamp(0.0, 1.0);

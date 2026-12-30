@@ -1,15 +1,11 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme of what opens above a page.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// Dresses a route opened from [context]: in the app's theme as it is at every
-/// moment, or in the theme that stands between the app and [context].
-///
-/// A copy of the theme, read as the route opens, leaves a dialog light in an app
-/// that turns dark under it.
+/// Gives what opens from [context] the theme there. It changes with the app's theme while it is open.
 Widget Function(Widget child) retroDesktopRouteTheme(
   BuildContext context, {
   bool rootNavigator = true,
@@ -22,13 +18,12 @@ Widget Function(Widget child) retroDesktopRouteTheme(
   return (child) => themes.wrap(RetroDesktopRouteDefaults(child: child));
 }
 
-/// The look's own text and icons round [child]. The page's come with its themes,
-/// in the colours of the moment the route opened. Not exported.
+/// The text and icon styles of a dialog, a sheet or a menu.
 class RetroDesktopRouteDefaults extends StatelessWidget {
-  /// [child] in the text and the icons of the theme round it.
+  /// Around [child].
   const RetroDesktopRouteDefaults({super.key, required this.child});
 
-  /// What stands on the route.
+  /// What is in it.
   final Widget child;
 
   @override

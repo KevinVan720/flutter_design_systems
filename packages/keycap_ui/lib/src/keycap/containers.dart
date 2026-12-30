@@ -144,9 +144,7 @@ class KeycapDisclosure extends StatefulWidget {
   /// [RawStyle.textStyle] the title's style, [RawStyle.padding] the space
   /// round what opens.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// Its title.
@@ -501,8 +499,8 @@ class KeycapTable extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.tableStyle]: [RawStyle.backgroundColor] the
   /// well's background.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -656,8 +654,7 @@ class KeycapDataTable<R> extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.tableStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   static const double _box = 48;
@@ -937,8 +934,7 @@ class KeycapScrollArea extends StatelessWidget {
   ///
   /// `textStyle` and `iconSize` don't apply: the bar has no text or glyph.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final KeycapStyle? style;
 
   /// The scroll view's controller.
@@ -950,7 +946,7 @@ class KeycapScrollArea extends StatelessWidget {
   /// Which way it scrolls.
   final Axis axis;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -1056,9 +1052,7 @@ class KeycapSplitView extends StatelessWidget {
   /// handle as a key's (fill its top, edge, side, shape), [RawStyle.foregroundColor]
   /// the rule between the panes.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows` and `motion`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `motion`.
   final KeycapStyle? style;
 
   /// The first pane.
@@ -1178,8 +1172,7 @@ class KeycapCarousel extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.carouselStyle]: [RawStyle.backgroundColor] the
   /// well's background, [RawStyle.sideColor] its border.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `overlay`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// How many slides.
@@ -1214,7 +1207,7 @@ class KeycapCarousel extends StatelessWidget {
   /// Called with each new slide.
   final ValueChanged<int>? onPageChanged;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -1380,9 +1373,7 @@ class KeycapReorderableList<T extends Object> extends StatelessWidget {
   /// the well's background, [RawStyle.sideColor] the rules between rows,
   /// [RawStyle.foregroundColor] and [RawStyle.textStyle] a row's text.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// The rows.
@@ -1506,8 +1497,8 @@ class KeycapSwipeActions extends StatelessWidget {
   /// is in error): [RawStyle.backgroundColor] the key's top, [RawStyle.foregroundColor] its
   /// text, [RawStyle.textStyle] their style.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners` and `textStyle`.
+  /// Uses only `fill`, `foreground`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `textStyle`.
   final KeycapStyle? style;
 
   /// The row.
@@ -1604,9 +1595,7 @@ class KeycapRefresh extends StatelessWidget {
   /// as a key's (fill its top, edge, side, shape); [RawStyle.foregroundColor]
   /// the spinner's arc.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final KeycapStyle? style;
 
   /// Refreshes; the key turns until it completes.
@@ -1687,7 +1676,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
   /// Opens a row.
   final ValueChanged<T>? onActivate;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A row's glyph.
@@ -1702,9 +1691,7 @@ class KeycapTree<T extends Object> extends StatelessWidget {
   /// [RawStyle.foregroundColor] the text colour and [RawStyle.textStyle] their
   /// style.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `depth`.
+  /// Doesn't use `overlay` and `shadows`. Also uses `iconSize`.
   final KeycapStyle? style;
 
   @override
@@ -1887,8 +1874,7 @@ class KeycapTimeline extends StatelessWidget {
   /// [RawStyle.sideColor] the current entry's ring, [RawStyle.textStyle] the
   /// entries' titles.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// The entries, first to last.

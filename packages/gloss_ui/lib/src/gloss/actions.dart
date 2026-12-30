@@ -1,6 +1,5 @@
-/// Gloss's other actions: a row of pearl keys set in one trough (a button
-/// group, a toggle group), the split key, the link and the keycap that
-/// names a key.
+/// Button groups, toggle groups, the split button, the link and the keyboard
+/// key.
 library;
 
 import 'parts/part_style.dart';
@@ -21,13 +20,13 @@ import 'surface.dart';
 import 'parts/content.dart';
 import 'theme.dart';
 
-/// The inset between a trough and the keys set in it, all round.
+/// The gap between a group's edge and its buttons.
 const double _troughInset = 2;
 
-/// One key of a [GlossButtonGroup].
+/// One button of a [GlossButtonGroup].
 @immutable
 class GlossButtonGroupItem {
-  /// A key named [label] that does [onPressed]; null disables it.
+  /// A button [label] that calls [onPressed]; null disables it.
   const GlossButtonGroupItem({
     required this.label,
     this.semanticLabel,
@@ -36,50 +35,41 @@ class GlossButtonGroupItem {
     this.selected,
   });
 
-  /// What the key says; with [GlossButtonGroup.iconsOnly], what a screen
-  /// reader and the tooltip say.
+  /// The label. With [GlossButtonGroup.iconsOnly] it is the tooltip and the
+  /// name for a screen reader.
   final Widget label;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
-  /// What the key does; null disables it.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// The key's glyph, before its text: an [Icon] (sized and coloured by the
-  /// key), an SVG, a painted mark.
+  /// An icon before the label; an [Icon] takes the button's size and colour.
   final Widget? icon;
 
-  /// Whether the key latches: on (true) it stays sunk into the trough, as a
-  /// key held down, and a screen reader hears it selected; off (false) it
-  /// stands up. Null: a plain key.
+  /// Whether the button stays down: true or false for one that toggles, null
+  /// for a plain button.
   final bool? selected;
 }
 
-/// A row of pearl keys set side by side in one trough: a toolbar.
+/// A toolbar: plain buttons side by side in one recessed group, as high as a
+/// field. Buttons that don't fit scroll.
 ///
-/// Each key presses on its own, sinking into the trough; the trough stands
-/// a control's height, so a group sits level with the fields beside it. A
-/// key can latch ([GlossButtonGroupItem.selected]). Keys too wide for their
-/// row scroll along the trough.
-///
-/// The trough is one Tab stop: Tab enters on the key last used, else the
-/// first, and the next Tab leaves. Left and Right move between the keys,
-/// round the ends, mirrored right to left; Home and End go to the first and
-/// the last; keys that are off are passed over. It is one toolbar to a
-/// screen reader, named by [semanticLabel].
+/// The group is one Tab stop. The arrow keys, Home and End move between its
+/// buttons.
 ///
 /// ```dart
 /// GlossButtonGroup(items: [GlossButtonGroupItem(label: Text('Copy'), onPressed: () {}), GlossButtonGroupItem(label: Text('Share'), onPressed: () {})])
 /// ```
 class GlossButtonGroup extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A trough of [items].
+  /// A group of [items].
   const GlossButtonGroup({
     super.key,
     required this.items,
@@ -88,21 +78,16 @@ class GlossButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The keys, in order.
+  /// The buttons, in order.
   final List<GlossButtonGroupItem> items;
 
-  /// What a screen reader calls the toolbar.
+  /// The toolbar's name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether the keys show their glyphs only (each item needs an icon).
+  /// Whether only icons show; each item then needs one.
   final bool iconsOnly;
 
-  /// This group's own style, over [GlossThemeData.buttonGroupStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.buttonGroupStyle].
   final GlossStyle? style;
 
   @override
@@ -290,7 +275,7 @@ class _GroupKey extends StatelessWidget {
 /// One choice of a [GlossToggleGroup].
 @immutable
 class GlossToggle<T> {
-  /// A choice [value] named [label].
+  /// The choice [value], labelled [label].
   const GlossToggle({
     required this.value,
     required this.label,
@@ -302,36 +287,35 @@ class GlossToggle<T> {
   /// What choosing it means.
   final T value;
 
-  /// What it says; with [GlossToggleGroup.iconsOnly], what a screen reader
-  /// says.
+  /// The label. With [GlossToggleGroup.iconsOnly] it is the name for a screen
+  /// reader.
   final Widget label;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
-  /// Its glyph: an [Icon] (sized and coloured by the toggle), an SVG, a
-  /// painted mark.
+  /// An icon; an [Icon] takes the toggle's size and colour.
   final Widget? icon;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 }
 
-/// Toggles set in one trough: what is on stands up as a pearl key, what is
-/// off lies flat in the trough. Any number at once (bold, italic) or one
-/// of several.
+/// Toggles side by side in one group. Those that are on stand up, those that
+/// are off lie flat. Any number can be on, or one with [multiSelectionEnabled]
+/// false.
 ///
 /// ```dart
 /// GlossToggleGroup<String>(toggles: const [GlossToggle(value: 'veg', label: Text('Vegetarian')), GlossToggle(value: 'gf', label: Text('Gluten-free'))], selected: const {'veg'}, onSelectionChanged: (next) {})
 /// ```
 class GlossToggleGroup<T> extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A trough of [toggles], [selected] on.
+  /// A group of [toggles] with [selected] on.
   const GlossToggleGroup({
     super.key,
     required this.toggles,
@@ -350,27 +334,22 @@ class GlossToggleGroup<T> extends StatelessWidget {
   /// The values that are on.
   final Set<T> selected;
 
-  /// The new set of values on; null disables the group.
+  /// Called with the new set of values; null disables the group.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether any number may be on; false makes it one choice of several.
+  /// Whether several can be on; false allows one.
   final bool multiSelectionEnabled;
 
-  /// Whether every toggle may be off at once.
+  /// Whether all can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether the toggles show their glyphs only.
+  /// Whether only icons show.
   final bool iconsOnly;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This group's own style, over [GlossThemeData.toggleGroupStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.toggleGroupStyle].
   final GlossStyle? style;
 
   @override
@@ -551,19 +530,17 @@ class GlossToggleGroup<T> extends StatelessWidget {
 /// One action in a [GlossSplitButton]'s menu.
 typedef GlossSplitAction = RawSplitAction;
 
-/// A key with its menu beside it: the main action on the left, a narrow
-/// key with a chevron that opens the others, moulded as one piece with a
-/// seam between. Gel when it is the screen's action ([filled]), pearl
-/// otherwise.
+/// A button for the main action, joined to a narrow one that opens a menu with
+/// the others. [filled] when it is the screen's main action.
 ///
 /// ```dart
 /// GlossSplitButton(label: Text('Add to week'), onPressed: () {}, actions: [GlossSplitAction(label: 'Add to next week', onPressed: () {})])
 /// ```
 class GlossSplitButton extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A pearl split key.
+  /// A plain split button.
   const GlossSplitButton({
     super.key,
     required this.label,
@@ -573,7 +550,7 @@ class GlossSplitButton extends StatelessWidget {
     this.style,
   }) : filled = false;
 
-  /// A gel split key, for the one action a screen is for.
+  /// A split button in the accent colour, for the one main action on a screen.
   const GlossSplitButton.filled({
     super.key,
     required this.label,
@@ -583,27 +560,22 @@ class GlossSplitButton extends StatelessWidget {
     this.style,
   }) : filled = true;
 
-  /// The main action's words.
+  /// The main action's label.
   final Widget label;
 
-  /// The main action; null disables the main key (the menu stays).
+  /// The main action; null disables it, and the menu stays.
   final VoidCallback? onPressed;
 
   /// The menu's actions.
   final List<GlossSplitAction> actions;
 
-  /// What a screen reader calls the menu key.
+  /// The menu button's name for a screen reader.
   final String? menuLabel;
 
-  /// Whether it is the gel key.
+  /// Whether it is in the accent colour.
   final bool filled;
 
-  /// This key's own style, over [GlossThemeData.splitButtonStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.splitButtonStyle].
   final GlossStyle? style;
 
   @override
@@ -764,18 +736,17 @@ class GlossSplitButton extends StatelessWidget {
   }
 }
 
-/// A link: jade words with a line under them, for a way somewhere else in
-/// running text or under a form. Under a press the text deepens and the
-/// line fills. Its glaze deepens under keyboard focus.
+/// A link in the accent colour with a line under it, in running text or under a
+/// form.
 ///
 /// ```dart
 /// GlossLink(Text('Forgot your password?'), onPressed: () {})
 /// ```
 class GlossLink extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A link named [label] that does [onPressed]; null disables it.
+  /// A link [label] that calls [onPressed]; null disables it.
   const GlossLink(
     this.label, {
     super.key,
@@ -787,18 +758,13 @@ class GlossLink extends StatelessWidget {
   /// The text.
   final Widget label;
 
-  /// What it does; null disables it.
+  /// Called when pressed; null disables the link.
   final VoidCallback? onPressed;
 
-  /// Its focus node, for an app that moves the focus itself.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// This link's own style, over [GlossThemeData.linkStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.linkStyle].
   final GlossStyle? style;
 
   @override
@@ -887,31 +853,25 @@ class GlossLink extends StatelessWidget {
   }
 }
 
-/// A keycap that names a key on the keyboard (⌘, K, Esc), as a shortcut
-/// is written beside a menu row or in help.
+/// A key on the keyboard, such as ⌘ or Esc, beside a menu row or in help.
 ///
 /// ```dart
 /// Row(children: [GlossKbd('⌘'), SizedBox(width: 4), GlossKbd('K')])
 /// ```
 class GlossKbd extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A keycap reading [label].
+  /// A key reading [label].
   const GlossKbd(this.label, {super.key, this.semanticLabel, this.style});
 
-  /// What is printed on the cap.
+  /// What is on the key.
   final String label;
 
-  /// What a screen reader says for it; null: [label].
+  /// What a screen reader reads; [label] when null.
   final String? semanticLabel;
 
-  /// This cap's own style, over [GlossThemeData.kbdStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.kbdStyle].
   final GlossStyle? style;
 
   @override

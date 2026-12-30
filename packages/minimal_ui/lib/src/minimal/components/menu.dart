@@ -1,6 +1,4 @@
-/// Anchored action menus and their items, and the anchored popover every
-/// Minimal control that opens in place shares (a picker's menu, a date
-/// picker's calendar).
+/// A menu, and the card that opens beside a control.
 library;
 
 import 'dart:math' as math;
@@ -28,15 +26,14 @@ import '../theme.dart';
 import 'code.dart';
 import 'pressable.dart';
 
-/// One menu action, optionally checked, destructive, disabled, carrying a
-/// keyboard shortcut or starting a new group; a null [onPressed] disables it.
+/// An item of a [MinimalMenu].
 ///
 /// ```dart
 /// MinimalMenuItem('Rename', icon: Icon(LucideIcons.pencil), shortcut: const SingleActivator(LogicalKeyboardKey.keyR), onPressed: rename)
 /// ```
 @immutable
 class MinimalMenuItem {
-  /// A menu item saying [label].
+  /// An item labelled [label].
   const MinimalMenuItem(
     this.label, {
     this.labelWidget,
@@ -48,93 +45,52 @@ class MinimalMenuItem {
     this.shortcut,
   });
 
-  /// What it says: the text drawn, heard and found by a letter key.
+  /// The label. Typing its first letter goes to the item.
   final String label;
 
-  /// A widget drawn in [label]'s place (as Flutter's
-  /// `DropdownMenuEntry.labelWidget`), in the item's type and colour; [label]
-  /// stays what a screen reader hears and a letter key finds.
+  /// Something to show in place of [label], which a screen reader still reads.
   final Widget? labelWidget;
 
-  /// What the item performs once the menu has closed; null disables it.
+  /// Called when it is chosen, after the menu has closed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The current choice of a menu that picks one: its text in the full text colour
-  /// at medium weight and a check at the end, the other items muted.
+  /// Whether it is the chosen one, in a menu to choose from. It has a check
+  /// mark.
   final bool selected;
 
-  /// The destructive register: the label and glyph in the destructive colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Draw a hairline above this item, opening a new group.
+  /// Whether it starts a new group, with a line above it.
   final bool startsGroup;
 
-  /// The keys that perform it elsewhere, printed as key caps at the end in
-  /// the platform's order and the reader's words (`⌘ D` on a Mac, `Ctrl D`
-  /// elsewhere; ui_core's [rawShortcutKeys]): a hint, not a binding.
+  /// Its shortcut, shown at the end. Your app sets up the shortcut itself.
   final MenuSerializableShortcut? shortcut;
 }
 
-/// How a [MinimalMenu] opens: a tap on its child, or as a context menu that
-/// leaves the child's ordinary tap to the child (a row's context menu).
+/// What opens a [MinimalMenu].
 enum MinimalMenuTrigger {
-  /// A tap on the child.
+  /// A tap.
   tap,
 
-  /// A context menu: a long press or a right click at the pointer, leaving
-  /// the child's tap to the child.
+  /// A long press or a right click. A tap is still the child's own.
   longPress,
 }
 
-/// Anchored actions and checked choices: a compact card on the surface, a
-/// hairline all round and a menu's shadow, of 32 px items — a glyph, the
-/// label, a mono shortcut, a check for the current choice. It opens under
-/// the control (above it when the space is below is short), aligned to the
-/// control's nearer edge, fades in over [MinimalMotion.fast], and closes on a
-/// choice, a tap outside or Escape, handing the keys back to the control.
+/// A menu that opens beside its [child], with things to do or to choose from.
 ///
-/// Its keys are a menu button's. Opened from a key (Enter, Space or Down)
-/// it starts on the chosen item, else the first enabled one; opened by the
-/// pointer it starts on none, and the first arrow goes on from the chosen
-/// item, else to the first enabled one. The arrows walk the enabled items
-/// round, Home and End go to the ends, a letter to the next item it starts,
-/// and Enter or Space takes the item. The item the pointer or the keyboard is
-/// on takes the muted fill: a place, never a second choice. The keyboard's
-/// item also wears the accent focus ring, inside its edge so it fits between
-/// its neighbours.
-///
-/// `trigger: longPress` adds a context menu to content while its ordinary
-/// tap stays the content's own: a long press of a finger or a right click
-/// opens it at the pointer, the content taking the pressed overlay while held;
-/// from the keyboard the content is a focus stop that Shift+F10 or the
-/// context-menu key opens; a screen reader finds "Show menu" among its
-/// actions. The context menu is ui_core's ([RawContextMenu]): its rows
-/// are a menu bar's, one lit, which the pointer moves too; Minimal paints
-/// them as this card's items.
-///
-/// [MinimalMenu.button] draws Minimal's own trigger, so a page never draws
-/// one: a glyph alone is the 32 px outlined square a bar action wears (in a
-/// [MinimalListTile]'s trailing slot, the glyph alone, ghost); a
-/// glyph with [text] is a pill of the same height holding the current choice
-/// and a disclosure chevron (`Sort: Streak ▾`). `small` takes both to 28,
-/// level with small buttons, chips and filters.
-///
-/// Menu items are 32 px and abut, so each takes its whole row of the card,
-/// not a square padded to the minimum tap target: the dense list's exception.
-///
-/// [style] dresses this menu's card, `components.menu` every one: fill,
-/// edge or side and shape (else `shapes.medium`). The items keep their
-/// own register. Minimal's trigger reads `shapes.small` and
-/// `t.borderWidth`, as a button does.
+/// [MinimalMenu.button] has a button of its own. For the menu of a long press
+/// or a right click, set [trigger]. To open a menu from any other control use
+/// [showMinimalMenu].
 ///
 /// ```dart
 /// MinimalMenu(semanticLabel: 'Habit actions', items: [MinimalMenuItem('Rename', onPressed: rename)], child: moreGlyph)
 /// ```
 class MinimalMenu extends StatefulWidget {
-  /// A menu of [items] opened from [child].
+  /// A menu that opens from [child].
   const MinimalMenu({
     super.key,
     required this.items,
@@ -148,9 +104,7 @@ class MinimalMenu extends StatefulWidget {
        text = null,
        small = false;
 
-  /// A menu on Minimal's own trigger: [icon] alone in the outlined 32 px
-  /// square, or with [text] a 32 px pill of the glyph and the text; 28 with
-  /// [small].
+  /// A menu with a button: only [icon], or [icon] and [text].
   ///
   /// ```dart
   /// MinimalMenu.button(Icon(LucideIcons.arrowDownUp), text: Text('Sort: $sort'), semanticLabel: 'Sort habits', items: sorts)
@@ -168,53 +122,48 @@ class MinimalMenu extends StatefulWidget {
        regionLabel = null,
        mergeSemantics = false;
 
-  /// The items, top to bottom.
+  /// The items.
   final List<MinimalMenuItem> items;
 
-  /// With [MinimalMenuTrigger.longPress], what a screen reader calls the
-  /// region the menu opens over, for a [child] of several parts each heard
-  /// inside it; null: the words of the parts in it. Not used with
+  /// With [MinimalMenuTrigger.longPress], the name for a screen reader of a
+  /// [child] that holds several things; null reads those. Not used with
   /// [mergeSemantics].
   final String? regionLabel;
 
-  /// With [MinimalMenuTrigger.longPress], whether [child] and the menu's
-  /// "Show menu" are heard as one node, the child's words and actions with
-  /// the menu's: for a child that is one thing (a message, a file's tile).
-  /// False by default.
+  /// With [MinimalMenuTrigger.longPress], whether a screen reader reads [child]
+  /// as one thing, such as a message.
   final bool mergeSemantics;
 
-  /// What opens the menu. Draw it plainly (a glyph, a line of text): the
-  /// menu supplies the press feedback and the control semantics. Null on a
-  /// [MinimalMenu.button], which draws its own.
+  /// What the menu opens from, such as an icon. With [MinimalMenuTrigger.tap]
+  /// the menu makes it a button, so don't pass one.
   final Widget? child;
 
-  /// What opens it: a tap or a long press.
+  /// What opens it.
   final MinimalMenuTrigger trigger;
 
-  /// What the control announces, and what the open menu is named.
+  /// The name for a screen reader, of the control and of the open menu;
+  /// [MinimalLocalizations.moreActions] when null.
   final String? semanticLabel;
 
-  /// The glyph of a [MinimalMenu.button].
+  /// The icon of a [MinimalMenu.button].
   final Widget? icon;
 
-  /// The text of a [MinimalMenu.button]'s pill; null draws the square.
+  /// The label of a [MinimalMenu.button]; null shows only the icon.
   final Widget? text;
 
-  /// Whether a [MinimalMenu.button]'s square or pill is the small height
-  /// (28, a small button's) rather than a button's (32).
+  /// Whether a [MinimalMenu.button] has the height of a small button.
   final bool small;
 
-  /// The card's style, over `components.menu`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// The style of the menu, over [MinimalComponentThemes.menu].
+  ///
+  /// Doesn't use `foregroundColor`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// The anchored card itself, holding whatever [builder] draws: the
-  /// surface every Minimal control that opens in place shares (a menu, a
-  /// calendar). Pops with a value through `Navigator.pop`; a tap outside or
-  /// Escape pops with null. Mounted on the root navigator, carrying the
-  /// caller's theme across.
+  /// Opens a card beside [anchor] with what [builder] returns, and returns what
+  /// it was closed with; null when it was dismissed. For a card with a button
+  /// use a `MinimalPopover`.
+  ///
+  /// [anchor] is where the control is on the screen.
   static Future<T?> popover<T>(
     BuildContext context, {
     required Rect anchor,
@@ -265,12 +214,11 @@ class MinimalMenu extends StatefulWidget {
   }
 }
 
-/// Present a [MinimalMenu]'s anchored menu from any control — a picker row, a
-/// property pill, a button whose [anchor] the caller measured. The card is
-/// [width] wide, or as wide as [anchor] where that is wider. Runs the
-/// chosen item's [MinimalMenuItem.onPressed] after the menu has closed.
-/// Its style reads `edge`, `side`, `shape`, `borderRadius` and `corners`.
-/// Its style also reads `padding`.
+/// Opens a menu beside [anchor], the place of a control on the screen. The
+/// chosen item is called after the menu has closed.
+///
+/// It is [width] wide, or as wide as [anchor] when that is wider. [style] is as
+/// [MinimalMenu.style].
 Future<void> showMinimalMenu(
   BuildContext context, {
   required Rect anchor,
@@ -420,17 +368,11 @@ class _MinimalMenuState extends State<MinimalMenu> {
   }
 }
 
-/// A pill's outline: a hair inside `shapes.small`, as a chip's.
+/// The shape of a button with a label.
 OutlinedBorder _pill(MinimalThemeData t) =>
     MinimalShapes.inset(t.shapes.small, 1);
 
-/// A context menu over [child] ([MinimalMenuTrigger.longPress]): ui_core's
-/// [RawContextMenu] opens it (a long press or a right click at the
-/// pointer, Shift+F10 or the context-menu key at the focus, a screen
-/// reader's "Show menu"), and Minimal paints it as [MinimalMenu]'s card. The
-/// content is a focus stop that draws Minimal's ring under keyboard focus,
-/// so the keys reach a region with no control of its own, and it takes the
-/// pressed overlay while a finger is held on it.
+/// The menu of a long press or a right click on [child].
 class _MinimalContextMenu extends StatefulWidget {
   const _MinimalContextMenu({
     required this.items,
@@ -586,9 +528,7 @@ class _MinimalContextMenuState extends State<_MinimalContextMenu> {
   }
 }
 
-/// The menu card's geometry: an item's height, the card's width when a
-/// caller states none, the space between the control and the card, and
-/// between the card and the screen's edges.
+/// Sizes of a menu.
 abstract final class _MenuMetrics {
   static const double itemHeight = 32;
   static const double width = 232;
@@ -597,12 +537,8 @@ abstract final class _MenuMetrics {
   static const double chevron = 13;
 }
 
-/// The popover's route: a transparent, dismissible barrier and the card
-/// laid out against the control that opened it. Minimal motion is a fade,
-/// never a scale.
-/// [MinimalMenu.popover]; with [isWhole] the card has the window's whole height
-/// where neither side of the control holds it, and lies over the control as far
-/// as it must: a picker's buttons stay on the screen. Not exported.
+/// [MinimalMenu.popover]. With [isWhole] the card may cover its control when
+/// neither side has enough room.
 Future<T?> minimalPopover<T>(
   BuildContext context, {
   required Rect anchor,
@@ -663,7 +599,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   final Rect anchor;
   final String label;
 
-  /// What the scrim is called: a tap on it closes the card.
+  /// The name of the area around the card, where a tap closes it.
   final String dismissLabel;
   final double width;
   final Duration duration;
@@ -770,9 +706,7 @@ class _PopoverRoute<T> extends PopupRoute<T> {
   );
 }
 
-/// Places the card under the control, or above it when the space below is
-/// short and the space above is larger; aligned to the control's nearer
-/// edge; never past the safe area or the keyboard.
+/// Places the card below its control, or above it when there is more room.
 class _PopoverLayout extends SingleChildLayoutDelegate {
   const _PopoverLayout({
     required this.anchor,
@@ -843,10 +777,7 @@ class _PopoverLayout extends SingleChildLayoutDelegate {
       safe != old.safe;
 }
 
-/// The menu's items in the card, and its keys: a menu button's (see
-/// [MinimalMenu]). One item at most is the place, the one with the keys,
-/// which the pointer moves too; it takes the muted fill, and when a key
-/// moved it last the accent ring.
+/// The items of the menu, and its keys.
 class _MenuSurface extends StatefulWidget {
   const _MenuSurface({required this.items, required this.fromKeys, this.style});
 
@@ -854,7 +785,7 @@ class _MenuSurface extends StatefulWidget {
 
   final List<MinimalMenuItem> items;
 
-  /// Whether a key opened it: it then starts on the chosen item.
+  /// Whether a key opened it; it then starts at the chosen item.
   final bool fromKeys;
 
   @override
@@ -915,21 +846,20 @@ class _MenuSurfaceState extends State<_MenuSurface> {
 
   bool _enabled(int i) => widget.items[i].onPressed != null;
 
-  /// The chosen item, if it is enabled.
+  /// The index of the chosen item, unless it is disabled.
   int? get _chosen {
     final chosen = widget.items.indexWhere((item) => item.selected);
     return chosen >= 0 && _enabled(chosen) ? chosen : null;
   }
 
-  /// Where an arrow goes: on from the item with the keys, else from the chosen
-  /// one, else to the first enabled one going down and the last going up.
+  /// The item an arrow key goes to.
   int? _step(int direction) => _next(
     _place ?? _chosen ?? (direction > 0 ? -1 : widget.items.length),
     direction,
   );
 
-  /// The next enabled item from [from] in [direction], round the ends; null
-  /// when none is enabled.
+  /// The next item from [from] that isn't disabled, starting again at the other
+  /// end; null when all are.
   int? _next(int from, int direction) {
     final n = widget.items.length;
     for (var step = 1; step <= n; step++) {
@@ -939,8 +869,7 @@ class _MenuSurfaceState extends State<_MenuSurface> {
     return null;
   }
 
-  /// The next enabled item after the place whose label starts with the
-  /// letter [event] types.
+  /// The next item that starts with the letter of [event].
   int? _typed(KeyEvent event) {
     final keyboard = HardwareKeyboard.instance;
     if (keyboard.isControlPressed ||
@@ -1057,6 +986,7 @@ class _MenuSurfaceState extends State<_MenuSurface> {
                   },
                   child: _MenuAction(
                     shape: rowShape,
+                    style: widget.style,
                     item: item,
                     choosing: choosing,
                     focusNode: _items[i],
@@ -1074,14 +1004,13 @@ class _MenuSurfaceState extends State<_MenuSurface> {
   }
 }
 
-/// One 32 px item. Its box clips the pressable's padded hit area, so two
-/// abutting items never take each other's taps. The [place] (the item the
-/// keys or the pointer are on) takes the muted fill; the keys' place also
-/// the accent [ring], inside its edge so it fits between its neighbours.
+/// An item. [place] says whether it is the current one, [ring] whether it shows
+/// the focus.
 class _MenuAction extends StatelessWidget {
   const _MenuAction({
     required this.item,
     required this.shape,
+    required this.style,
     required this.choosing,
     required this.focusNode,
     required this.place,
@@ -1091,6 +1020,7 @@ class _MenuAction extends StatelessWidget {
 
   final MinimalMenuItem item;
   final OutlinedBorder shape;
+  final MinimalStyle? style;
   final bool choosing;
   final FocusNode focusNode;
   final bool place;
@@ -1129,6 +1059,11 @@ class _MenuAction extends StatelessWidget {
                       !states.contains(WidgetState.pressed)
                 ? t.mutedForeground
                 : t.foreground;
+            final so = RawStyleOf([style, t.components.menu], states);
+            final type = so.text(
+              item.selected ? t.bodySmall.medium : t.bodySmall,
+              ink,
+            );
             return Container(
               constraints: BoxConstraints(minHeight: rowHeight),
               decoration: minimalFrame(shape, fill: place ? t.muted : null),
@@ -1151,7 +1086,7 @@ class _MenuAction extends StatelessWidget {
                     if (icon != null) ...[
                       minimalGlyph(
                         icon,
-                        size: MinimalIconSize.i16,
+                        size: so.iconSize ?? MinimalIconSize.i16,
                         color: item.isDestructiveAction
                             ? t.destructiveText
                             : t.mutedForeground,
@@ -1163,11 +1098,7 @@ class _MenuAction extends StatelessWidget {
                         final Text words => minimalCapLabel(
                           minimalText(
                             words,
-                            style:
-                                (item.selected
-                                        ? t.bodySmall.medium
-                                        : t.bodySmall)
-                                    .c(ink),
+                            style: type,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             semanticsLabel: item.label,
@@ -1175,9 +1106,7 @@ class _MenuAction extends StatelessWidget {
                         ),
                         final words? => minimalText(
                           words,
-                          style:
-                              (item.selected ? t.bodySmall.medium : t.bodySmall)
-                                  .c(ink),
+                          style: type,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
                           semanticsLabel: item.label,
@@ -1185,11 +1114,7 @@ class _MenuAction extends StatelessWidget {
                         null => minimalCapLabel(
                           Text(
                             item.label,
-                            style:
-                                (item.selected
-                                        ? t.bodySmall.medium
-                                        : t.bodySmall)
-                                    .c(ink),
+                            style: type,
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                           ),

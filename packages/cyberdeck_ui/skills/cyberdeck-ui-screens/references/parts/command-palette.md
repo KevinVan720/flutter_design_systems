@@ -18,7 +18,7 @@ A command palette finds a command by its name and runs it.
 - `String? hintText`: Search input placeholder.
 - `double maxHeight = 320`: Maximum list height.
 - `bool autofocus = false`: Whether the search box takes focus immediately.
-- `Widget? empty`: What shows when nothing matches: null for the reader's word for it (`RawWidgetsLocalizations.noResultsLabel`).
+- `Widget? empty`: What is shown when nothing is found; null takes `RawWidgetsLocalizations.noResultsLabel`, in the app's language.
 
 Used with it: [`CyberdeckButton`](button.md).
 

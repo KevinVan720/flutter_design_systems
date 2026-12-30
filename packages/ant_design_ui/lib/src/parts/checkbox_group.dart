@@ -7,10 +7,7 @@ import 'choices.dart';
 import 'common.dart';
 import 'field.dart';
 
-/// Check boxes under one name, with a line of help or what is wrong under them.
-///
-/// With a [selectAllLabel] a check box over them turns all on or off; a square
-/// in it says that some are.
+/// A question with checkboxes, of which any number can be checked.
 ///
 /// ```dart
 /// AntCheckboxGroup<String>(
@@ -24,7 +21,7 @@ import 'field.dart';
 ///
 /// {@category Inputs}
 class AntCheckboxGroup<T> extends StatelessWidget {
-  /// A check box for each of [options].
+  /// A group with a checkbox for each of [options].
   const AntCheckboxGroup({
     super.key,
     required this.options,
@@ -41,40 +38,42 @@ class AntCheckboxGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// Each choice's words.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// What is on.
+  /// The checked options.
   final Set<T> value;
 
-  /// Called with what is on after a press; null turns the group off.
+  /// Called with the checked options; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be selected; all can when null.
   final bool Function(T value)? isEnabled;
 
-  /// Along the page, or down it.
+  /// Whether the checkboxes are in a row or below each other.
   final Axis direction;
 
-  /// The group's name over it.
+  /// The label.
   final String? labelText;
 
-  /// A line under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether at least one has to be on.
+  /// Whether at least one must be checked. The label then has a mark.
   final bool required;
 
-  /// The words of a check box over the others that turns all on or off.
+  /// The label of a checkbox above the others that checks or clears all of
+  /// them; null for none.
   final String? selectAllLabel;
 
-  /// Each check box's look over [AntThemeData.checkboxStyle].
+  /// The style of each checkbox, over [AntThemeData.checkboxStyle].
   final AntStyle? style;
 
   @override

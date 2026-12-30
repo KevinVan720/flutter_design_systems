@@ -1,8 +1,4 @@
-/// A side sheet, headless: a modal route whose panel slides in from the
-/// start or end edge, under a barrier. Focus moves into it and back to the
-/// opener when it closes; Escape (wherever the focus is in it, and when its
-/// barrier does not dismiss), a barrier tap and a drag toward its edge close
-/// it; under Reduce Motion it fades instead of sliding.
+/// Side sheets.
 library;
 
 import 'dart:math' as math;
@@ -21,23 +17,23 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
 
-/// Which edge a [RawSideSheetRoute] comes from.
+/// The edge a [RawSideSheetRoute] comes from.
 ///
 /// {@category Overlays & routes}
 enum RawSheetEdge {
-  /// The reading start (left in English, right in Arabic).
+  /// The start: the left in left-to-right text.
   start,
 
-  /// The reading end.
+  /// The end: the right in left-to-right text.
   end,
 }
 
-/// What a side sheet's panel gets to paint with.
+/// What the builder of a [RawSideSheetRoute] gets.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawSideSheetDetails {
-  /// The sheet's info; the route makes it.
+  /// Made by the route.
   const RawSideSheetDetails({
     required this.side,
     required this.animation,
@@ -45,34 +41,28 @@ class RawSideSheetDetails {
     required this.close,
   });
 
-  /// The side it is on, resolved for the text direction
-  /// ([AxisDirection.left] or [AxisDirection.right]).
+  /// The side it is on, [AxisDirection.left] or [AxisDirection.right].
   final AxisDirection side;
 
-  /// Its presence, 0 (gone) to 1 (open), for a design system's own fades.
+  /// How far the sheet is open: 0 is closed, 1 is open. A spring can go past 1,
+  /// so limit it to 1 for an `Opacity`.
   final Animation<double> animation;
 
-  /// Whether a finger is dragging it.
+  /// Whether the user is dragging it.
   final bool dragging;
 
-  /// Closes it (its close button).
+  /// Closes the sheet, for a close button. A `PopScope` or
+  /// `onOpenChangeRequested` can refuse.
   final VoidCallback close;
 }
 
-/// A modal side sheet. Push it with `Navigator.push`; its panel is
-/// [builder]'s, sized to [width] (at most the screen less [minGap]) and the
-/// full height down to `RawAdaptiveShell`'s navigation bar where an app's
-/// `RawToaster` keeps it clear, which stays whole under its barrier and
-/// takes the bottom inset under it, as a bottom sheet stands on it. A
-/// page's foot kept clear with `RawToasterKeepClear` is covered. While the
-/// on-screen keyboard is up it stands on that ([RawAboveKeyboard]).
+/// A panel that slides in from the side. Push it with `Navigator.push` and draw
+/// the panel in [builder].
 ///
-/// It opens, settles and closes on [motion], a spring by default, or
-/// closes on its own [closeMotion], from wherever it is when it turns. A
-/// drag moves it with the finger from
-/// where it is drawn, and let go, it settles from there with the drag's
-/// speed (back open, or closed past a third of its width or on a fling), so
-/// no frame jumps.
+/// It is as high as the window, but stands above a `RawAdaptiveShell`'s
+/// navigation bar and the on-screen keyboard. Escape, Android's back button, a
+/// tap on the barrier and a drag to its edge close it; with Reduce Motion it
+/// fades.
 ///
 /// ```dart
 /// RawSideSheetRoute<void>(
@@ -82,7 +72,7 @@ class RawSideSheetDetails {
 ///
 /// {@category Overlays & routes}
 class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
-  /// A sheet whose panel [builder] paints.
+  /// A sheet with the panel that [builder] draws.
   RawSideSheetRoute({
     required this.builder,
     this.edge = RawSheetEdge.end,
@@ -118,82 +108,70 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
        _givenBarrierLabel = barrierLabel,
        _dismissOnBarrier = barrierDismissible;
 
-  /// How it opens, settles and closes: a spring ([RawMotion.spring]); a timed
-  /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
-  /// Under Reduce Motion it fades on the effects spring instead. Null:
-  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// How it opens, settles and closes; with Reduce Motion it fades. Null is
+  /// `RawMotion.spring(dampingRatio: 1, stiffness: 700)`, or the old
+  /// [dampingRatio] and [stiffness].
+  ///
+  /// A timed motion runs as a spring of the same duration, unless it is
+  /// [RawTimedMotion.exact].
   final RawMotion? motion;
 
-  /// How it closes, for a design system whose page falls away on a motion of
-  /// its own; null: [motion], or the deprecated [closeDampingRatio] and
-  /// [closeStiffness] when given.
+  /// How it closes; null uses [motion], or the old [closeDampingRatio] and
+  /// [closeStiffness].
   final RawMotion? closeMotion;
 
-  /// The spring's damping ratio (ζ): it opens and settles on it, and
-  /// closes on it unless [closeDampingRatio] is given. Defaults to 1,
-  /// critically damped.
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The spring's stiffness (k), and the close spring's unless
-  /// [closeStiffness] is given. Defaults to 700.
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double stiffness;
 
-  /// The close spring's damping ratio (ζ); null: [dampingRatio]. A design
-  /// system whose sheet falls away on a spring of its own sets it with
-  /// [closeStiffness].
-  /// Deprecated: [closeMotion] holds it.
+  /// The damping ratio of the closing spring; null uses [dampingRatio]. Use
+  /// [closeMotion].
   @Deprecated(
     'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double? closeDampingRatio;
 
-  /// The close spring's stiffness (k); null: [stiffness].
-  /// Deprecated: [closeMotion] holds it.
+  /// The stiffness of the closing spring; null uses [stiffness]. Use
+  /// [closeMotion].
   @Deprecated(
     'Use closeMotion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double? closeStiffness;
 
-  /// Paints the panel.
+  /// Builds the panel.
   final Widget Function(BuildContext context, RawSideSheetDetails sheet)
   builder;
 
   /// The edge it comes from.
   final RawSheetEdge edge;
 
-  /// The panel's width.
+  /// The panel's width; narrower on a small screen, to leave [minGap].
   final double width;
 
-  /// The least room left beside it on a narrow screen.
+  /// The least space left beside the panel.
   final double minGap;
 
-  /// Whether a drag toward its edge closes it.
+  /// Whether a drag to its edge closes it.
   final bool dragToClose;
 
-  /// What a screen reader calls it.
+  /// The sheet's name for a screen reader.
   final String? semanticLabel;
 
-  /// Paints the barrier in place of the barrier colour (a design system's own
-  /// screen); null: the colour.
+  /// Draws the barrier in place of its colour; null uses the colour.
   final RawBarrierBuilder? barrierBuilder;
 
-  /// Asked before a person closes it, with what asked: a drag toward its
-  /// edge ([RawOpenChangeReason.drag]; refused, it settles open), Escape
-  /// ([RawOpenChangeReason.escape]), a barrier tap
-  /// ([RawOpenChangeReason.outsidePress]), Android's back
-  /// ([RawOpenChangeReason.back]) and [RawSideSheetDetails.close]
-  /// ([RawOpenChangeReason.close]). False refuses: it stays open. Null, the
-  /// default: nothing is asked. As `RawModalRoute.onOpenChangeRequested`,
-  /// a refusing `PopScope` answers first (a drag goes past it, as before).
+  /// Asked before the user closes it; return false to refuse, and a dragged
+  /// sheet springs back. Null allows everything. `Navigator.pop` doesn't ask.
+  ///
+  /// A `PopScope` in the sheet is asked first, but not for a drag.
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
   @override
@@ -214,7 +192,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
 
   final String? _givenBarrierLabel;
 
-  /// What a screen reader calls the barrier; null:
+  /// The barrier's name for a screen reader; null uses
   /// [RawWidgetsLocalizations.sideSheetBarrierLabel].
   @override
   String? get barrierLabel {
@@ -225,7 +203,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
             : RawWidgetsLocalizations.of(context).sideSheetBarrierLabel);
   }
 
-  /// The barrier's colour; null while [barrierBuilder] paints it.
+  /// The barrier's colour; null when [barrierBuilder] draws it.
   @override
   Color? get barrierColor => barrierBuilder == null ? _scrim : null;
 
@@ -249,12 +227,12 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
   @override
   bool get barrierDismissible => _dismissOnBarrier;
 
-  /// Focus stays inside it: Tab from its last stop goes to its first.
+  /// Keeps Tab inside: from the last control it goes to the first.
   @override
   TraversalEdgeBehavior get traversalEdgeBehavior =>
       TraversalEdgeBehavior.closedLoop;
 
-  /// Nominal: the spring decides how long it takes ([createSimulation]).
+  /// Not the real duration, which [motion] decides.
   @override
   Duration get transitionDuration => const Duration(milliseconds: 300);
 
@@ -264,8 +242,7 @@ class RawSideSheetRoute<T> extends PopupRoute<T> with RawRouteCloseRequests<T> {
     _spring.attach(controller!);
   }
 
-  /// The spring from where the sheet is to open or gone, carrying a drag's
-  /// speed.
+  /// The spring that opens or closes it.
   @override
   Simulation createSimulation({required bool forward}) =>
       _spring.simulation(navigator!.context, to: forward ? 1 : 0);

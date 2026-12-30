@@ -24,27 +24,27 @@ A toolbar gathers the tools that work on one thing in a single strip.
 
 `StreamlineMenuEntry(…)`
 
-- `required String label`: Its words.
-- `Widget? labelWidget`: Its words as a widget, such as a `StreamlineSwap` that changes while the menu is open; a screen reader hears `label`.
-- `VoidCallback? onPressed`: Called when chosen; null turns it off.
-- `Widget? icon`: An icon before the words.
-- `bool? checked`: Whether it is the choice in force: a check at its end, and a screen reader says so.
-- `String? shortcut`: A keyboard shortcut shown after the words.
-- `bool isDestructiveAction = false`: Whether the action destroys something.
-- `List<StreamlineMenuEntry>? children`: A submenu's entries, for a `StreamlineMenuBar` or a `StreamlineContextMenu`; a `StreamlineMenu` opens none.
+- `required String label`: Its text.
+- `Widget? labelWidget`: A widget in place of `label`, as a `StreamlineSwap` that changes while the menu is open.
+- `VoidCallback? onPressed`: Called when chosen; null disables it.
+- `Widget? icon`: An icon before the text.
+- `bool? checked`: Whether it is the option in use, shown by a check mark and told by a screen reader.
+- `String? shortcut`: A keyboard shortcut after the text.
+- `bool isDestructiveAction = false`: Whether the action destroys something; the text is then in the error colour.
+- `List<StreamlineMenuEntry>? children`: The entries of a submenu, in a `StreamlineMenuBar` or a `StreamlineContextMenu`.
 
 `StreamlineMenuEntry.divider(…)`: A line between groups of entries. Without `label`, `labelWidget`, `onPressed`, `icon`, `checked`, `shortcut`, `isDestructiveAction`, `children`.
 
 `StreamlineToggleOption<T>(…)`
 
-- `required T value`: The value it stands for.
-- `required String label`: Its name, engraved on its key.
-- `Widget? icon`: An icon before the name.
+- `required T value`: The value.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be chosen.
 
 `StreamlineToolbarDivider(…)`
 
-- `Axis direction = Axis.horizontal`: The toolbar's direction: a line down a row, across a column.
+- `Axis direction = Axis.horizontal`: The toolbar's direction.
 
 Used with it: [`StreamlineButton`](button.md), [`StreamlineIcon`](instruments.md), [`StreamlineIconButton`](icon-button.md), [`StreamlineMenu`](menu.md), [`StreamlineToggleGroup`](toggle-group.md).
 

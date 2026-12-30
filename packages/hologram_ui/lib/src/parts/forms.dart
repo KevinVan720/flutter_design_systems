@@ -11,9 +11,10 @@ import 'editing.dart';
 import 'menu.dart';
 import 'text_field.dart';
 
-/// A group of checkboxes: a [legendText] over them, a [helperText] or an
-/// [errorText] under the last. The legend names the group to a screen
-/// reader; with an [errorText], every checkbox in it shows the error.
+/// Several checkboxes with a heading above and a help or error text below.
+///
+/// A screen reader uses the heading as the name of the group. With an
+/// [errorText] all its checkboxes show the error.
 ///
 /// {@category Inputs}
 class HologramCheckboxGroup extends StatelessWidget {
@@ -28,22 +29,24 @@ class HologramCheckboxGroup extends StatelessWidget {
     this.enabled = true,
   });
 
-  /// Its checkboxes.
+  /// The checkboxes.
   final List<Widget> children;
 
-  /// What the group is, over it.
+  /// The heading above the group.
   final String? legendText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether a choice is required: a star after the legend, and said.
+  /// Whether a choice is needed. There is a star after the heading, and a
+  /// screen reader says so.
   final bool required;
 
-  /// Whether its words read as on; the checkboxes turn off on their own.
+  /// Whether the heading and the help text look enabled. Disable the checkboxes
+  /// themselves too.
   final bool enabled;
 
   @override
@@ -147,6 +150,20 @@ class _BareField extends StatelessWidget {
 
 // The frame round a field and what it holds: a control's, lit when
 // anything inside has the focus.
+// As tall as a text field: its height, and the words' growth with the
+// reader's text size.
+double _frameHeight(BuildContext context, RawStyleOf look) {
+  final theme = HologramTheme.of(context);
+  final body = theme.textTheme.body;
+  final line = (body.fontSize ?? 15) * (body.height ?? 1.4);
+  final grown =
+      MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
+          (body.height ?? 1.4) -
+      line;
+  return look.minimumSize?.height ??
+      theme.density.height(theme.controlHeight) + (grown > 0 ? grown : 0);
+}
+
 Widget _groupFrame(
   BuildContext context,
   Set<WidgetState> states,
@@ -156,14 +173,6 @@ Widget _groupFrame(
 }) {
   final theme = HologramTheme.of(context);
   final look = RawStyleOf(layers, states);
-  // As tall as a text field: its height, and the words' growth with the
-  // reader's text size.
-  final body = theme.textTheme.body;
-  final line = (body.fontSize ?? 15) * (body.height ?? 1.4);
-  final grown =
-      MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
-          (body.height ?? 1.4) -
-      line;
   return HologramSurface(
     kind: HologramSurfaceKind.control,
     states: states,
@@ -171,11 +180,7 @@ Widget _groupFrame(
     effects: look.effects,
     radius: theme.controlRadius,
     child: ConstrainedBox(
-      constraints: BoxConstraints(
-        minHeight:
-            look.minimumSize?.height ??
-            theme.density.height(theme.controlHeight) + (grown > 0 ? grown : 0),
-      ),
+      constraints: BoxConstraints(minHeight: _frameHeight(context, look)),
       child: Padding(
         padding:
             look.padding(Directionality.of(context)) ??
@@ -216,6 +221,10 @@ class _FieldTag extends StatelessWidget {
     final c = theme.colors;
     final delete = onDeleted;
     final off = dim ?? delete == null;
+    // A finger's key is as high as the tag, so a field is no higher with one.
+    final air = delete != null && RawTapTargets.of(context).sizeOn().height > 26
+        ? 0.0
+        : 3.0;
     return HologramSurface(
       kind: HologramSurfaceKind.chip,
       states: {if (focused) WidgetState.focused, if (off) WidgetState.disabled},
@@ -224,9 +233,9 @@ class _FieldTag extends StatelessWidget {
       child: Padding(
         padding: EdgeInsetsDirectional.fromSTEB(
           10,
-          3,
+          air,
           delete == null ? 10 : 4,
-          3,
+          air,
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
@@ -281,14 +290,15 @@ class _FieldTag extends StatelessWidget {
   }
 }
 
-/// A field of tags: words become a tag on Enter or a comma, chosen from
-/// [options] in a panel as they match, or made new by [onCreate]. Backspace
-/// at the field's start reaches the last tag; the arrows walk the tags.
-/// Built on ui_core's `RawTagInput`.
+/// A field for several tags.
+///
+/// A text becomes a tag with Enter or a comma, chosen from the [options] that
+/// match, or new with [onCreate]. Backspace at the start of the field and the
+/// arrow keys go to the tags.
 ///
 /// {@category Inputs}
 class HologramTagInput<T extends Object> extends StatefulWidget {
-  /// A field of [values].
+  /// A field with the tags [values].
   const HologramTagInput({
     super.key,
     required this.values,
@@ -314,50 +324,54 @@ class HologramTagInput<T extends Object> extends StatefulWidget {
   /// The tags.
   final List<T> values;
 
-  /// Called with the tags after one is added or taken away.
+  /// Called with the tags after one was added or removed.
   final ValueChanged<List<T>> onChanged;
 
-  /// What it offers as the words match.
+  /// The options to choose from.
   final Iterable<T> options;
 
-  /// A tag's words.
+  /// The text of a tag.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a tag of words no option matches; null takes options only.
+  /// Makes a tag from a text that isn't in [options]; null allows only the
+  /// options.
   final T? Function(String words)? onCreate;
 
-  /// The most tags it takes.
+  /// The most tags.
   final int? maxTags;
 
-  /// What ends a tag besides Enter.
+  /// The characters that end a tag, besides Enter.
   final List<String> separators;
 
-  /// Its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while there are no tags.
+  /// Shown while there are no tags.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its style over [HologramThemeData.tagInputStyle], then the text
-  /// field's: `sideColor`, `padding`, `minimumSize`.
+  /// Its style, over [HologramThemeData.tagInputStyle] and then
+  /// [HologramThemeData.textFieldStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `padding` and
+  /// `minimumSize`.
   final RawStyle? style;
 
-  /// The panel's and its rows' style, as [HologramMenu.style].
+  /// The style of the list and its rows, as [HologramMenu.style].
   final RawStyle? menuStyle;
 
   @override
@@ -451,27 +465,32 @@ class _HologramTagInputState<T extends Object>
             states,
             layers,
             child,
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
           ),
-          child: Wrap(
-            spacing: 6,
-            runSpacing: 6,
-            crossAxisAlignment: WrapCrossAlignment.center,
-            children: [
-              ...tags,
-              // The words take the rest of the line, or a line of their
-              // own.
-              RawTapTargetPadding(
-                alignment: AlignmentDirectional.centerStart,
-                child: ConstrainedBox(
-                  constraints: BoxConstraints(
-                    // The hint of an empty field has the whole line.
-                    minWidth: tags.isEmpty ? double.infinity : 0,
+          // In the middle, where the reader's letters make the field higher.
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            heightFactor: 1,
+            child: Wrap(
+              spacing: 6,
+              runSpacing: 6,
+              crossAxisAlignment: WrapCrossAlignment.center,
+              children: [
+                ...tags,
+                // The words take the rest of the line, or a line of their
+                // own.
+                RawTapTargetPadding(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: ConstrainedBox(
+                    constraints: BoxConstraints(
+                      // The hint of an empty field has the whole line.
+                      minWidth: tags.isEmpty ? double.infinity : 0,
+                    ),
+                    child: IntrinsicWidth(stepWidth: 120, child: field),
                   ),
-                  child: IntrinsicWidth(stepWidth: 120, child: field),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
       ),
@@ -479,9 +498,8 @@ class _HologramTagInputState<T extends Object>
   }
 }
 
-/// A field and what belongs with it in one frame: a unit after a figure, a
-/// scheme before an address, a key that copies. The frame lights when the
-/// field has the focus. Built on ui_core's `RawInputGroup`.
+/// A text field with something before or after the text in the same frame, such
+/// as a unit, the start of an address or a button.
 ///
 /// ```dart
 /// HologramInputGroup(
@@ -493,7 +511,7 @@ class _HologramTagInputState<T extends Object>
 ///
 /// {@category Inputs}
 class HologramInputGroup extends StatefulWidget {
-  /// A field between [leading] and [trailing].
+  /// A text field between [leading] and [trailing].
   const HologramInputGroup({
     super.key,
     this.leading,
@@ -511,47 +529,49 @@ class HologramInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// What stands before the words: a glyph, a scheme, a key.
+  /// What is before the text, such as an icon or "https://".
   final Widget? leading;
 
-  /// What stands after them: a unit, a key.
+  /// What is after the text, such as a unit or a button.
   final Widget? trailing;
 
-  /// Its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
-  /// The keyboard it asks for.
+  /// The type of keyboard.
   final TextInputType? keyboardType;
 
-  /// Called as the words change.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The direction of the words and add-ons, where it is not the page's:
-  /// left to right for an address in a right-to-left app, as a browser
-  /// keeps a URL field. Null: the page's. The label and the help keep the
-  /// page's.
+  /// The direction of the text and of what is beside it, when it isn't that of
+  /// the page, as for an address in an app from right to left. Null uses that
+  /// of the page, as the label and the help text always do.
   final TextDirection? textDirection;
 
-  /// Its style over [HologramThemeData.inputGroupStyle], then the text
-  /// field's.
+  /// Its style, over [HologramThemeData.inputGroupStyle] and then
+  /// [HologramThemeData.textFieldStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `padding` and
+  /// `minimumSize`.
   final RawStyle? style;
 
   @override
@@ -582,6 +602,15 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
     final c = theme.colors;
     final layers = [widget.style, theme.inputGroupStyle, theme.textFieldStyle];
     final enabled = widget.enabled;
+    // The room over and under the words is theirs: what stands beside them is as
+    // high as the frame at most, so the group is no higher with a button in it.
+    final look = RawStyleOf(layers, const {});
+    final own = look.padding(Directionality.of(context));
+    final room = theme.density.padding(
+      const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+    );
+    final air = own == null ? room.top : 0.0;
+    final tall = _frameHeight(context, look) - (own?.vertical ?? 0);
     Widget addOn(Widget part) => DefaultTextStyle(
       style: theme.textTheme.body.copyWith(
         color: enabled ? c.inkMuted : c.inkFaint,
@@ -591,7 +620,10 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
           color: enabled ? c.inkMuted : c.inkFaint,
           size: hologramGlyphSize(context, 18),
         ),
-        child: part,
+        child: ConstrainedBox(
+          constraints: BoxConstraints(maxHeight: tall),
+          child: part,
+        ),
       ),
     );
     final lead = widget.leading;
@@ -600,19 +632,22 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
       children: [
         if (lead != null) ...[addOn(lead), const SizedBox(width: 8)],
         Expanded(
-          child: _BareField(
-            controller: _text,
-            focusNode: _focus,
-            hintText: widget.hintText,
-            enabled: enabled,
-            keyboardType: widget.keyboardType,
-            onChanged: widget.onChanged,
+          child: Padding(
+            padding: EdgeInsets.symmetric(vertical: air),
+            child: _BareField(
+              controller: _text,
+              focusNode: _focus,
+              hintText: widget.hintText,
+              enabled: enabled,
+              keyboardType: widget.keyboardType,
+              onChanged: widget.onChanged,
+            ),
           ),
         ),
         if (end != null) ...[const SizedBox(width: 8), addOn(end)],
       ],
     );
-    final own = widget.textDirection;
+    final direction = widget.textDirection;
     return HologramField(
       labelText: widget.labelText,
       helperText: widget.helperText,
@@ -623,24 +658,29 @@ class _HologramInputGroupState extends State<HologramInputGroup> {
         focusNode: _focus,
         enabled: enabled,
         isError: widget.errorText != null,
-        builder: (context, states, child) =>
-            _groupFrame(context, states, layers, child),
-        child: own == null
+        builder: (context, states, child) => _groupFrame(
+          context,
+          states,
+          layers,
+          child,
+          padding: EdgeInsets.symmetric(horizontal: room.left),
+        ),
+        child: direction == null
             ? row
-            : Directionality(textDirection: own, child: row),
+            : Directionality(textDirection: direction, child: row),
       ),
     );
   }
 }
 
-/// A choice of several from a list: the chosen ones as tags in a field,
-/// and a panel of the options under it, each checked when chosen; a press
-/// on a checked one undoes it. The panel stays open while choosing; Escape
-/// or a press outside closes it.
+/// A field to choose several options from a list.
+///
+/// The chosen ones are shown as tags. The list stays open while the user
+/// chooses, and closes with Escape or a press outside.
 ///
 /// {@category Inputs}
 class HologramMultiSelect<T> extends StatelessWidget {
-  /// A choice among [options], [values] chosen.
+  /// A field for [options], with [values] chosen.
   const HologramMultiSelect({
     super.key,
     required this.options,
@@ -659,34 +699,38 @@ class HologramMultiSelect<T> extends StatelessWidget {
   /// The options.
   final List<T> options;
 
-  /// The options chosen.
+  /// The chosen options.
   final Set<T> values;
 
-  /// An option's words.
+  /// The text of an option.
   final String Function(T value) labelOf;
 
-  /// Called with the options chosen after a change; null disables it.
+  /// Called with the chosen options after a change; null disables it.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Its label, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Its hint, in it while none is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in the danger light.
+  /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it, without a label.
+  /// The name for a screen reader, for a field without a label.
   final String? semanticLabel;
 
-  /// The field's style over [HologramThemeData.multiSelectStyle].
+  /// The style of the field, over [HologramThemeData.multiSelectStyle] and then
+  /// [HologramThemeData.textFieldStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `padding`, `minimumSize`
+  /// and `mouseCursor`.
   final RawStyle? style;
 
-  /// The panel's and its rows' style, as [HologramMenu.style].
+  /// The style of the list and its rows, as [HologramMenu.style].
   final RawStyle? menuStyle;
 
   @override

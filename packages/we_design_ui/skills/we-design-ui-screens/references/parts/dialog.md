@@ -12,7 +12,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 ## How it is made
 
-`showWeDialog<T>(…)` gives `Future<T?>`: Opens the `WeDialog` that `builder` builds over a dimmed page, and gives what it is closed with.
+`showWeDialog<T>(…)` gives `Future<T?>`: Opens the `WeDialog` that `builder` builds, and returns the value it is closed with.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required WidgetBuilder builder`: Builds the dialog: usually a `WeDialog` with a title, content and actions.
@@ -24,9 +24,9 @@ A dialog puts one message or decision in front of the screen, which waits until 
 
 `WeDialog(…)`
 
-- `required Widget title`: What it asks.
-- `Widget? content`: What it says about it, or the form.
-- `List<Widget> actions = const []`: Its buttons, the main one last.
+- `required Widget title`: The title, usually a question.
+- `Widget? content`: The text below the title, or a form.
+- `List<Widget> actions = const []`: The buttons, with the main one last.
 
 Used with it: [`WeButton`](button.md).
 

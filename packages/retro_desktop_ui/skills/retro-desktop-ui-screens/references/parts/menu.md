@@ -22,11 +22,11 @@ A menu is a list of commands or choices that opens from a button.
 
 `RetroDesktopMenuItem<T>(value, label, …)`
 
-- `T value`: The current value to display or edit.
-- `String label`: The visible or accessible name of this part.
-- `Widget? icon`: The glyph shown with the content.
-- `bool enabled = true`: Whether the part accepts user interaction.
-- `bool selected = false`: Whether the part represents the current selection.
+- `T value`: What the menu returns for it.
+- `String label`: Its label.
+- `Widget? icon`: The icon before its label.
+- `bool enabled = true`: Whether it can be chosen.
+- `bool selected = false`: Whether it is marked as the chosen one.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

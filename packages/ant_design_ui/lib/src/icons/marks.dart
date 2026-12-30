@@ -4,9 +4,9 @@ import 'icon_data.dart';
 
 // Not exported.
 
-/// The marks of the phone's parts, from Ant Design Mobile's own icons.
+/// The icons that components show on a phone, from Ant Design Mobile.
 abstract final class AntMarks {
-  /// Left outline.
+  /// An arrow to the left.
   static const left = AntIconData(
     'M31.71 5.11L13.52 22.66L13.52 22.66C12.97 23.21 12.94 24.09 13.43 '
     '24.68L13.52 24.78L31.7 42.88C31.78 42.96 31.88 43 31.99 43L35.11 4'
@@ -18,7 +18,7 @@ abstract final class AntMarks {
     directional: true,
   );
 
-  /// Right outline.
+  /// An arrow to the right.
   static const right = AntIconData(
     'M17.39 5.11L35.58 22.66L35.58 22.66C36.13 23.21 36.16 24.09 35.67 '
     '24.68L35.58 24.78L17.4 42.88C17.32 42.96 17.22 43 17.11 43L13.99 4'
@@ -30,7 +30,7 @@ abstract final class AntMarks {
     directional: true,
   );
 
-  /// Close outline.
+  /// A cross.
   static const close = AntIconData(
     'M10.61 8.12L24.18 21.82L24.18 21.82L37.74 8.12C37.82 8.04 37.92 8 '
     '38.03 8L41.1 8C41.32 8 41.5 8.18 41.5 8.4C41.5 8.5 41.46 8.61 41.3'
@@ -44,7 +44,7 @@ abstract final class AntMarks {
     box: Rect.fromLTWH(0, 0, 48, 48),
   );
 
-  /// Search outline.
+  /// A magnifier.
   static const search = AntIconData(
     'M10.24 10.15C17.23 3.28 28.57 3.28 35.56 10.15C42.32 16.79 42.54 2'
     '7.4 36.25 34.31L43.71 41.64C43.87 41.8 43.87 42.05 43.71 42.21C43.'
@@ -56,7 +56,7 @@ abstract final class AntMarks {
     box: Rect.fromLTWH(0, 0, 48, 48),
   );
 
-  /// Close circle fill.
+  /// A filled circle with a cross.
   static const closeCircle = AntIconData(
     'M24 2C36.15 2 46 11.85 46 24C46 36.15 36.15 46 24 46C11.85 46 2 36'
     '.15 2 24C2 11.85 11.85 2 24 2ZM18.68 16L15.56 16C15.46 16 15.36 16'
@@ -72,7 +72,7 @@ abstract final class AntMarks {
     box: Rect.fromLTWH(0, 0, 48, 48),
   );
 
-  /// Check outline.
+  /// A check mark.
   static const check = AntIconData(
     'M44.31 12.68L21.22 35.57L21.22 35.57C20.63 36.14 19.69 36.14 19.1 '
     '35.57C19.05 35.52 19.01 35.46 18.97 35.41C18.91 35.37 18.86 35.32 '
@@ -84,7 +84,7 @@ abstract final class AntMarks {
     box: Rect.fromLTWH(0, 0, 48, 48),
   );
 
-  /// Down fill.
+  /// A filled arrow down.
   static const downFill = AntIconData(
     'M40.66 13L7.34 13C6.58 13 5.83 13.26 5.24 13.74C3.81 14.88 3.58 16'
     '.97 4.74 18.39L21.4 38.77C21.55 38.95 21.72 39.12 21.9 39.26C23.33'
@@ -93,7 +93,7 @@ abstract final class AntMarks {
     box: Rect.fromLTWH(0, 0, 48, 48),
   );
 
-  /// The tick in a box.
+  /// The check mark in a checkbox.
   static const tick = AntIconData(
     'M31.55 15L28.09 15L28.09 15C27.97 15 27.86 15.04 27.77 15.12L18.27'
     ' 24.16L13.22 19.36L13.22 19.36C13.14 19.28 13.03 19.24 12.91 19.24'
@@ -104,7 +104,7 @@ abstract final class AntMarks {
     box: Rect.fromLTWH(0, 0, 40, 40),
   );
 
-  /// Minus outline.
+  /// A minus.
   static const minus = AntIconData(
     'M41.1 22.5C41.32 22.5 41.5 22.68 41.5 22.9L41.5 25.1C41.5 25.32 41'
     '.32 25.5 41.1 25.5L6.9 25.5C6.68 25.5 6.5 25.32 6.5 25.1L6.5 22.9C'
@@ -112,7 +112,7 @@ abstract final class AntMarks {
     box: Rect.fromLTWH(0, 0, 48, 48),
   );
 
-  /// Add outline.
+  /// A plus.
   static const add = AntIconData(
     'M25.1 6.5C25.32 6.5 25.5 6.68 25.5 6.9L25.5 22.5L41.1 22.5C41.32 2'
     '2.5 41.5 22.68 41.5 22.9L41.5 25.1C41.5 25.32 41.32 25.5 41.1 25.5'
@@ -123,7 +123,7 @@ abstract final class AntMarks {
     box: Rect.fromLTWH(0, 0, 48, 48),
   );
 
-  /// Eye outline.
+  /// An open eye.
   static const eye = AntIconData(
     'M24 7.46C28.02 7.46 31.7 8.94 34.54 11.39L34.89 11.7L35.29 12.05L3'
     '5.29 12.05L35.71 12.44L35.71 12.44L36.4 13.08L36.4 13.08L37.15 13.'
@@ -171,7 +171,7 @@ abstract final class AntMarks {
     box: Rect.fromLTWH(0, 0, 48, 48),
   );
 
-  /// Eye invisible outline.
+  /// A closed eye.
   static const eyeInvisible = AntIconData(
     'M44 15.94L44 19.14C44 19.25 43.95 19.36 43.87 19.44C41.9 21.19 40.'
     '35 22.42 39.21 23.14L43.07 27.62C43.21 27.78 43.19 28.04 43.03 28.'

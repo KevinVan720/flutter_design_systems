@@ -19,14 +19,14 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `bool yIncludesZero = false`: Whether the scale of the values begins at 0.
 - `double? height`: How high it is, without its legend.
 - `AntChartValueFormat? valueFormat`: How values are written, on the axis, over a picked point and for a screen reader.
-- `AntChartPointRef? highlighted`: The point that has the accent while none is picked: the one of today, the one that is still running.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
-- `String? emptyLabel`: What stands in the plot while there are no values; null, the reader's words for "no results".
+- `AntChartPointRef? highlighted`: A point that stands out while none is picked, such as the one of today.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `AntChartInteraction interaction = AntChartInteraction.tapAndDrag`: Which gestures pick a point.
+- `String? emptyLabel`: The text when there are no values; "No results" in the app's language when null.
 - `ValueChanged<AntChartPointRef?>? onActivePointChanged`: Called with the picked point, or null when it is let go.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
-- `FocusNode? focusNode`: Its focus; null, its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `VoidCallback? onShowTable`: Called when a screen reader asks for the values as a table; null doesn't offer it.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Compare pets' age and weight
 

@@ -1,6 +1,4 @@
-/// Appliance's app: [ApplianceApp], or [ApplianceHost] once over the
-/// navigator of any other app widget; [AppliancePageRoute] for
-/// `Navigator.push`, [AppliancePage] in a router's list.
+/// [ApplianceApp], for an app in Appliance, and [ApplianceHost], for any other app widget.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,22 +10,17 @@ import 'overlays.dart';
 import 'page_transitions.dart';
 import 'theme.dart';
 
-/// The app's host, mounted once over its navigator (`WidgetsApp.builder`).
-/// It installs Appliance's theme in [palette] for the brightness asked for
-/// (the platform's when null). It moves between in light and dark mode, and from one
-/// palette to the next, on the lamp's spring. It holds the toasts.
+/// Appliance in an app that isn't an [ApplianceApp]: put it in the `builder:`. It brings the theme in light or dark
+/// mode and the toasts.
 ///
-/// A [light] or a [dark] given stands in for that brightness's palette
-/// theme, and [palette] builds the other. [density] sets the theme's density
-/// at every window width; unset, the density is the theme's own, the
-/// platform's (standard on a phone, compact on a desktop). The window's
-/// width changes neither.
+/// [palette] gives the colours, unless [light] or [dark] gives a whole theme. A change of the theme moves along, and
+/// with Reduce Motion it happens at once.
 ///
 /// ```dart
 /// MaterialApp(builder: (context, child) => ApplianceHost(child: child!))
 /// ```
 class ApplianceHost extends StatelessWidget {
-  /// Appliance over [child].
+  /// Appliance for [child].
   const ApplianceHost({
     super.key,
     required this.child,
@@ -41,22 +34,19 @@ class ApplianceHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The palette both brightnesses are built from: an app's own
-  /// ([ApplianceThemeData.fromPalette]); null, Appliance's own
-  /// ([ApplianceThemeData.defaultPalette]).
+  /// The colours of the app, for both modes; null uses [ApplianceThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// The theme in light mode; null builds [palette]'s.
+  /// The theme in light mode; null makes it from [palette].
   final ApplianceThemeData? light;
 
-  /// The theme in dark mode; null builds [palette]'s.
+  /// The theme in dark mode; null makes it from [palette].
   final ApplianceThemeData? dark;
 
-  /// Light or dark; a preview frame's, else the platform's, when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// The density of both brightnesses, at every window width; null keeps
-  /// the theme's own (the platform's, unless [light] or [dark] sets one).
+  /// How close the controls are, in both modes; null keeps that of the theme, which follows the platform.
   ///
   /// ```dart
   /// MaterialApp(builder: (context, child) => ApplianceHost(density: RawDensity.compact, child: child!))
@@ -120,32 +110,17 @@ SystemUiOverlayStyle _statusBarOver(Color ground) {
   );
 }
 
-/// An Appliance app: Flutter's [WidgetsApp] with what Appliance asks of it, as
-/// `CupertinoApp` is Cupertino's. It hosts the app in [ApplianceHost] (the
-/// theme for the brightness in force and the layer toasts show in), raises each
-/// route and named route in Appliance's page change (the iOS swipe back
-/// included), gives Hero flights their controller, scrolls with Appliance's bar
-/// ([ApplianceScrollBehavior]), and gives the parts their words: ui_core's
-/// [RawWidgetsLocalizations.delegates], its own words and Flutter's widget
-/// words in the reader's language. An app needs no other app widget and no
-/// Material import. Material or Cupertino widgets of the app's own under it
-/// read their own words: the app adds their delegates to
-/// [localizationsDelegates].
+/// An app in Appliance, as `CupertinoApp` is one in Cupertino. It uses [theme] or [darkTheme], or makes them from
+/// [palette], as [brightness] or the platform says. It also brings the toasts, page transitions and scroll behaviour.
 ///
-/// [theme] and [darkTheme] are the themes in light and dark mode; either left
-/// out is [palette] in that brightness (Appliance's own, warm, when [palette]
-/// is null). [brightness] pins one; null follows the device. [density], when
-/// given, stands over both.
-///
-/// `MaterialApp`, `CupertinoApp` or [WidgetsApp] with
-/// `builder: (context, child) => ApplianceHost(child: child!)` hosts Appliance too.
+/// The components' own texts are in the user's language. For Material or Cupertino widgets, add their delegates to
+/// [localizationsDelegates]. In another app widget, use [ApplianceHost].
 ///
 /// ```dart
 /// ApplianceApp(home: const ApplianceScreen(topBar: ApplianceAppBar(title: Text('Kitchen')), body: Text('Kettle')))
 /// ```
 class ApplianceApp extends StatefulWidget {
-  /// An app whose navigator opens on [home] or [initialRoute] and builds
-  /// [routes] and [onGenerateRoute]'s pages in Appliance's page change.
+  /// An app that begins with [home] or [initialRoute].
   const ApplianceApp({
     super.key,
     this.navigatorKey,
@@ -185,10 +160,7 @@ class ApplianceApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app on a [Router]: [routerConfig] (a go_router's, say), or
-  /// [routerDelegate] with [routeInformationParser] and
-  /// [routeInformationProvider]. Its pages are the router's; a [AppliancePage]
-  /// raises one in Appliance's page change.
+  /// An app with a [Router], as of go_router. Use [AppliancePage] for its pages.
   const ApplianceApp.router({
     super.key,
     this.routeInformationProvider,
@@ -234,7 +206,7 @@ class ApplianceApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The app's named routes, each raised in Appliance's page change.
+  /// The named routes, each with Appliance's page transition.
   ///
   /// {@macro flutter.widgets.widgetsApp.routes}
   final Map<String, WidgetBuilder>? routes;
@@ -273,8 +245,7 @@ class ApplianceApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.routerConfig}
   final RouterConfig<Object>? routerConfig;
 
-  /// Builds over the navigator, inside Appliance's host: [ApplianceTheme.of] and
-  /// `showApplianceToast` work from it.
+  /// Builds what stands over the navigator. [ApplianceTheme.of] and `showApplianceToast` work there.
   ///
   /// {@macro flutter.widgets.widgetsApp.builder}
   final TransitionBuilder? builder;
@@ -285,32 +256,29 @@ class ApplianceApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the operating system's task switcher; null, the
-  /// accent in light mode.
+  /// The app's colour in the task switcher; null uses the accent colour.
   final Color? color;
 
-  /// The theme in light mode; null, [palette] in light mode.
+  /// The theme in light mode; null makes it from [palette].
   final ApplianceThemeData? theme;
 
-  /// The theme in dark mode; null, [palette] in dark mode.
+  /// The theme in dark mode; null makes it from [palette].
   final ApplianceThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
-  /// the app's own (built with `RawNamedPalette`); null, Appliance's own.
+  /// The colours of the app, for both modes, where [theme] or [darkTheme] is null; null uses
+  /// [ApplianceThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// The brightness to draw in; null follows the device.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode; null keeps the
-  /// theme's own.
+  /// How close the controls are, in both modes; null keeps that of the theme.
   final RawDensity? density;
 
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
-  /// The app's own delegates, ahead of Appliance's: one for a type Appliance also
-  /// gives (Flutter's widget words, say) is the one used.
+  /// The app's own delegates. They come before Appliance's.
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -318,23 +286,18 @@ class ApplianceApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.localeListResolutionCallback}
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the app's locale from the device's first one when
-  /// [localeListResolutionCallback] is null or gives none, as
-  /// [WidgetsApp.localeResolutionCallback] does.
+  /// Picks the app's language from the first one of the device, as [WidgetsApp.localeResolutionCallback].
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The locales the app speaks; `RawWidgetsLocalizations.supportedLocales`
-  /// is ui_core's thirty.
+  /// The languages of the app. Appliance's own texts come in those of `RawWidgetsLocalizations.supportedLocales`.
   ///
   /// {@macro flutter.widgets.widgetsApp.supportedLocales}
   final Iterable<Locale> supportedLocales;
 
-  /// Whether a performance overlay stands over the app, as
-  /// [WidgetsApp.showPerformanceOverlay] shows it.
+  /// Whether Flutter's performance overlay shows, as [WidgetsApp.showPerformanceOverlay].
   final bool showPerformanceOverlay;
 
-  /// Whether the app shows what the semantics tree reports instead of
-  /// itself, as [WidgetsApp.showSemanticsDebugger] does.
+  /// Whether the app shows what a screen reader gets, as [WidgetsApp.showSemanticsDebugger].
   final bool showSemanticsDebugger;
 
   /// {@macro flutter.widgets.widgetsApp.debugShowCheckedModeBanner}
@@ -349,8 +312,7 @@ class ApplianceApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll; null, [ApplianceScrollBehavior]: Appliance's
-  /// thin bar on a desktop, the stretch on Android.
+  /// How the app's pages scroll; null uses [ApplianceScrollBehavior].
   final ScrollBehavior? scrollBehavior;
 
   @override

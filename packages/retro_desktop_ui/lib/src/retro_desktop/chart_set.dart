@@ -6,14 +6,13 @@ import 'package:flutter/widgets.dart';
 import 'chart.dart';
 import 'component_themes.dart';
 
-/// Values over a run (days, months) as lines on paper, every gridline named at a round value; a press or the arrows
-/// read a point.
+/// A line chart, for how something changes over time.
 ///
 /// ```dart
 /// const RetroDesktopLineChart(semanticLabel: 'Visits', series: [RetroDesktopChartSeries('Visits', [9, 15, 22, 12])], labels: ['Mon', 'Tue', 'Wed', 'Thu'])
 /// ```
 class RetroDesktopLineChart extends StatelessWidget {
-  /// Creates a [RetroDesktopLineChart].
+  /// A chart of [series].
   const RetroDesktopLineChart({
     super.key,
     required this.semanticLabel,
@@ -28,43 +27,39 @@ class RetroDesktopLineChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The chart's name, for a screen reader and its readout.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The lines, each a key entry.
+  /// The lines.
   final List<RetroDesktopChartSeries> series;
 
-  /// The run's names under the plot.
+  /// The labels of the horizontal axis.
   final List<String> labels;
 
-  /// The plot's height.
+  /// Its height.
   final double height;
 
-  /// A value's text; null uses the number.
+  /// Writes a value with its unit; null writes only the number.
   final String Function(double)? format;
 
-  /// What the chart says, for a screen reader.
+  /// What a screen reader says about the chart; null makes a text from the
+  /// values.
   final String? summary;
 
-  /// Whether the values are still coming.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// Overrides this part's component theme.
+  /// Its style, over [RetroDesktopThemeData.chartTheme].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether everyone gets a button that shows the values as a table; a screen
+  /// reader always has it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column in that table, such as "Month"; null
+  /// leaves it empty.
   final String? labelHeader;
 
   @override
@@ -111,13 +106,13 @@ class RetroDesktopLineChart extends StatelessWidget {
   }
 }
 
-/// Values side by side as bars, the series hatched apart, every gridline named at a round value.
+/// A bar chart, for comparing amounts.
 ///
 /// ```dart
 /// const RetroDesktopBarChart(semanticLabel: 'Files', series: [RetroDesktopChartSeries('Documents', [4, 8, 6, 12])], labels: ['Mon', 'Tue', 'Wed', 'Thu'])
 /// ```
 class RetroDesktopBarChart extends StatelessWidget {
-  /// Creates a [RetroDesktopBarChart].
+  /// A chart of [series].
   const RetroDesktopBarChart({
     super.key,
     required this.semanticLabel,
@@ -132,43 +127,39 @@ class RetroDesktopBarChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The chart's name, for a screen reader and its readout.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The bars' series, each a key entry.
+  /// The series; with more than one, the bars of a label are beside each other.
   final List<RetroDesktopChartSeries> series;
 
-  /// The groups' names under the plot.
+  /// The labels of the horizontal axis.
   final List<String> labels;
 
-  /// The plot's height.
+  /// Its height.
   final double height;
 
-  /// A value's text; null uses the number.
+  /// Writes a value with its unit; null writes only the number.
   final String Function(double)? format;
 
-  /// What the chart says, for a screen reader.
+  /// What a screen reader says about the chart; null makes a text from the
+  /// values.
   final String? summary;
 
-  /// Whether the values are still coming.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// Overrides this part's component theme.
+  /// Its style, over [RetroDesktopThemeData.chartTheme].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether everyone gets a button that shows the values as a table; a screen
+  /// reader always has it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column in that table, such as "Month"; null
+  /// leaves it empty.
   final String? labelHeader;
 
   @override
@@ -215,13 +206,14 @@ class RetroDesktopBarChart extends StatelessWidget {
   }
 }
 
-/// A running amount as a line with the background under it tinted: storage used, a balance.
+/// A line chart with the area below the line filled, for an amount such as the
+/// storage in use.
 ///
 /// ```dart
 /// const RetroDesktopAreaChart(semanticLabel: 'Disk used', series: [RetroDesktopChartSeries('Disk used', [12, 15, 21, 24, 30])], labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May'])
 /// ```
 class RetroDesktopAreaChart extends StatelessWidget {
-  /// Creates a [RetroDesktopAreaChart].
+  /// A chart of [series].
   const RetroDesktopAreaChart({
     super.key,
     required this.semanticLabel,
@@ -236,43 +228,39 @@ class RetroDesktopAreaChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The chart's name, for a screen reader and its readout.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The areas' series, each a key entry.
+  /// The series.
   final List<RetroDesktopChartSeries> series;
 
-  /// The run's names under the plot.
+  /// The labels of the horizontal axis.
   final List<String> labels;
 
-  /// The plot's height.
+  /// Its height.
   final double height;
 
-  /// A value's text; null uses the number.
+  /// Writes a value with its unit; null writes only the number.
   final String Function(double)? format;
 
-  /// What the chart says, for a screen reader.
+  /// What a screen reader says about the chart; null makes a text from the
+  /// values.
   final String? summary;
 
-  /// Whether the values are still coming.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// Overrides this part's component theme.
+  /// Its style, over [RetroDesktopThemeData.chartTheme].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether everyone gets a button that shows the values as a table; a screen
+  /// reader always has it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column in that table, such as "Month"; null
+  /// leaves it empty.
   final String? labelHeader;
 
   @override
@@ -319,13 +307,13 @@ class RetroDesktopAreaChart extends StatelessWidget {
   }
 }
 
-/// Shares of a whole as a ring, each share hatched apart, the total in its hole.
+/// How a whole is divided, as a ring with the total in the middle.
 ///
 /// ```dart
 /// const RetroDesktopPieChart(semanticLabel: 'Storage', series: [RetroDesktopChartSeries('Storage', [52, 28, 20])], labels: ['Documents', 'Pictures', 'Other'])
 /// ```
 class RetroDesktopPieChart extends StatelessWidget {
-  /// Creates a [RetroDesktopPieChart].
+  /// A ring of the first of [series].
   const RetroDesktopPieChart({
     super.key,
     required this.semanticLabel,
@@ -340,43 +328,39 @@ class RetroDesktopPieChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The chart's name, for a screen reader and its readout.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The shares: one series, a value per share.
+  /// One series, with a value for each segment.
   final List<RetroDesktopChartSeries> series;
 
-  /// The shares' names.
+  /// The labels of the segments.
   final List<String> labels;
 
-  /// The ring's height.
+  /// Its height.
   final double height;
 
-  /// A value's text; null uses the number.
+  /// Writes a value with its unit; null writes only the number.
   final String Function(double)? format;
 
-  /// What the chart says, for a screen reader.
+  /// What a screen reader says about the chart; null makes a text from the
+  /// values.
   final String? summary;
 
-  /// Whether the values are still coming.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// Overrides this part's component theme.
+  /// Its style, over [RetroDesktopThemeData.chartTheme].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether everyone gets a button that shows the values as a table; a screen
+  /// reader always has it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column in that table, such as "Month"; null
+  /// leaves it empty.
   final String? labelHeader;
 
   @override

@@ -1,6 +1,4 @@
-/// Sketch's status: tags (a small box of handwritten text, a hatched band
-/// at its start and a pip in its tone's shape) and a progress bar (a thin
-/// box hatched up to its value).
+/// Sketch's tags and progress bars.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,9 +12,8 @@ import 'effects.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
-/// What a [SketchTag] says about its thing. Each tone has its own pip, so
-/// it never rests on colour alone: success a filled dot, info a ring,
-/// warning a filled square, danger a hollow square, neutral a dash.
+/// What a status means. Each has its own colour and its own mark, so that
+/// colour never says it alone.
 ///
 /// {@category Feedback}
 enum SketchTone {
@@ -26,18 +23,17 @@ enum SketchTone {
   /// Something to know.
   info,
 
-  /// Done, well.
+  /// Done or in order.
   success,
 
-  /// Needs a look.
+  /// Needs attention.
   warning,
 
-  /// Wrong, or lost.
+  /// Failed, or about to destroy something.
   danger,
 }
 
-/// A tag: a status in a small box of handwritten text. A tone other than
-/// neutral hatches a band at its inline start and draws it in its colour.
+/// A small label for a state or a category. It can't be pressed.
 ///
 /// ```dart
 /// const SketchTag(label: Text('Reading'), tone: SketchTone.info)
@@ -45,7 +41,7 @@ enum SketchTone {
 ///
 /// {@category Feedback}
 class SketchTag extends StatelessWidget {
-  /// A tag.
+  /// A tag with [label].
   const SketchTag({
     super.key,
     required this.label,
@@ -55,36 +51,22 @@ class SketchTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its text, in the small hand on one line (a [Text] takes it).
+  /// The text, on one line.
   final Widget label;
 
-  /// A glyph in place of its tone's pip, in the pip's colour and
-  /// [RawStyle.iconSize] (12 by default): a hash before an ID, where the
-  /// neutral pip's dash would read as a minus.
+  /// An icon before the text, in place of the mark of [tone].
   final Widget? icon;
 
-  /// Its name to a screen reader; null: [label]'s text.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// What it says about its thing.
+  /// What it means, which decides its colour and mark.
   final SketchTone tone;
 
-  /// Overrides, over [SketchThemeData.tagStyle]: its paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its pip
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the space inside
-  /// ([RawStyle.padding]), its size ([RawStyle.minimumSize],
-  /// [RawStyle.maximumSize], [RawStyle.fixedSize]) and what stands under
-  /// and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]). `overlay` doesn't apply: a tag is not
-  /// a key.
+  /// The style; it overrides [SketchThemeData.tagStyle]. `iconColor` and
+  /// `iconSize` are for the mark before the text. `overlayColor` does nothing.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `mouseCursor` and `motion`.
   final SketchStyle? style;
 
   @override
@@ -270,9 +252,7 @@ class _PipPainter extends CustomPainter {
       old.roughness != roughness;
 }
 
-/// A progress bar: a thin box drawn on paper pressed in, hatched in the accent
-/// from its start up to [value], 0 to 1; the hatching grows on a calm
-/// spring.
+/// A progress bar, filled up to [value].
 ///
 /// ```dart
 /// SketchProgressBar(value: 0.62, semanticLabel: 'Pages read')
@@ -280,7 +260,7 @@ class _PipPainter extends CustomPainter {
 ///
 /// {@category Feedback}
 class SketchProgressBar extends StatelessWidget {
-  /// A progress bar at [value].
+  /// A progress bar at [value], from 0 to 1.
   const SketchProgressBar({
     super.key,
     required this.value,
@@ -289,27 +269,22 @@ class SketchProgressBar extends StatelessWidget {
     this.style,
   });
 
-  /// How far, 0 to 1.
+  /// How much is done, from 0 to 1.
   final double value;
 
-  /// What it measures, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The hatching's colour; the style's [RawStyle.foregroundColor], else the
-  /// accent, when null.
+  /// The colour of the bar; null uses the style's `foregroundColor`, or else
+  /// the accent colour.
   final Color? color;
 
-  /// Overrides, over [SketchThemeData.progressStyle]: the paper pressed in
-  /// ([RawStyle.backgroundColor]), the box's line ([RawStyle.side] colour, else
-  /// [RawStyle.sideColor]), the hatching's colour ([RawStyle.foregroundColor]), its
-  /// height and width ([RawStyle.fixedSize], [RawStyle.minimumSize],
-  /// [RawStyle.maximumSize]; 9 tall of its own) and the spring the hatching
-  /// grows on ([RawStyle.motion]). `overlay`, `shape`, `borderRadius`,
-  /// `corners`, `shadows`, `padding` and `textStyle` don't apply: the bar
-  /// is a box drawn by hand, hatched.
+  /// The style; it overrides [SketchThemeData.progressStyle]. It is 9 high by
+  /// default. `overlayColor`, `shape`, `borderRadius`, `corners`, `shadows`,
+  /// `padding` and `textStyle` do nothing.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

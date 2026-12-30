@@ -9,12 +9,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'lamp_row.dart';
 
-/// One choice of an [AuroraSegmentedButton].
+/// A segment of an [AuroraSegmentedButton] or an option of an
+/// [AuroraToggleGroup].
 ///
 /// {@category Inputs}
 @immutable
 class AuroraSegment<T> {
-  /// The choice [value], shown as [label].
+  /// A segment for [value], called [label].
   const AuroraSegment({
     required this.value,
     required this.label,
@@ -23,24 +24,23 @@ class AuroraSegment<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says in place of [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A few choices side by side in one well, of which one holds: a lit piece
-/// lies under it and glides to the next.
+/// A few options beside each other, of which one is chosen.
 ///
 /// ```dart
 /// AuroraSegmentedButton<int>(
@@ -56,7 +56,7 @@ class AuroraSegment<T> {
 ///
 /// {@category Inputs}
 class AuroraSegmentedButton<T> extends StatelessWidget {
-  /// The choices [segments], at [value].
+  /// A control with [segments], of which that of [value] is chosen.
   const AuroraSegmentedButton({
     super.key,
     required this.segments,
@@ -67,24 +67,24 @@ class AuroraSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The segments in their order.
   final List<AuroraSegment<T>> segments;
 
-  /// The one chosen; null for none yet.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it is as wide as its place.
+  /// Whether it fills the width.
   final bool expand;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AuroraThemeData.segmentedStyle]: the light, the words and
-  /// the cursor; [AuroraStyle.backgroundColor] in [WidgetState.selected] is
-  /// the chosen piece's face.
+  /// Its style, over [AuroraThemeData.segmentedStyle]: the light, the text, the
+  /// space inside and the mouse cursor. [AuroraStyle.backgroundColor] in
+  /// [WidgetState.selected] is behind the chosen segment.
   final AuroraStyle? style;
 
   @override

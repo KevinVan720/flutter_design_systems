@@ -1,4 +1,4 @@
-/// The name of a button without words, over it.
+/// The name of a button that shows only an icon.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -6,8 +6,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../popovers.dart';
 
-/// [child], a button called [name], under a [BrutalTooltip] that says so,
-/// unless an app put a tooltip of its own round the button.
+/// [child], a button, with a [BrutalTooltip] that says its [name], unless it
+/// has a tooltip already.
 Widget brutalNamed(
   BuildContext context,
   String name, {

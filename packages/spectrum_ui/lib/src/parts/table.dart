@@ -8,52 +8,52 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One column of a [SpectrumTable].
+/// A column of a [SpectrumTable].
 ///
 /// {@category Data}
 @immutable
 class SpectrumTableColumn {
-  /// A column headed [label].
+  /// A column with the title [label].
   const SpectrumTableColumn({
     required this.label,
     this.numeric = false,
     this.flex = 1,
   }) : assert(flex > 0, 'flex is not over 0');
 
-  /// Its name.
+  /// The title.
   final Widget label;
 
-  /// Whether it holds numbers: they stand at its end, one under another.
+  /// Whether it has numbers, which are aligned at the end.
   final bool numeric;
 
-  /// Its share of the room that is left over.
+  /// Its share of the free width.
   final double flex;
 }
 
-/// How high the rows of a table are.
+/// The height of the rows of a table.
 ///
 /// {@category Data}
 enum SpectrumTableDensity {
-  /// 32.
+  /// 32 high.
   compact(32),
 
-  /// 40.
+  /// 40 high.
   regular(40),
 
-  /// 48.
+  /// 48 high.
   spacious(48);
 
   const SpectrumTableDensity(this.height);
 
-  /// How high a row of one line is with a pointer; a quarter more under a
-  /// finger.
+  /// The least height of a row; a quarter more for touch.
   final double height;
 }
 
-/// Rows and columns to read. To sort, choose and page through many take a
-/// `SpectrumDataTable`.
+/// A table to read.
 ///
-/// It scrolls to the side where its columns have no room.
+/// It scrolls sideways when the columns don't fit.
+///
+/// To sort rows, select them or show them in pages, use a [SpectrumDataTable].
 ///
 /// ```dart
 /// SpectrumTable(
@@ -70,7 +70,7 @@ enum SpectrumTableDensity {
 ///
 /// {@category Data}
 class SpectrumTable extends StatelessWidget {
-  /// The table of [rows].
+  /// A table with [columns] and [rows].
   const SpectrumTable({
     super.key,
     required this.columns,
@@ -84,20 +84,23 @@ class SpectrumTable extends StatelessWidget {
   /// The columns.
   final List<SpectrumTableColumn> columns;
 
-  /// The rows, each with a cell for every column.
+  /// The rows. Each needs a cell for every column.
   final List<List<Widget>> rows;
 
-  /// How high the rows are.
+  /// The height of the rows.
   final SpectrumTableDensity density;
 
-  /// Whether it has no edge round it.
+  /// Whether it has no border at the sides and no background.
   final bool quiet;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.tableStyle]: the words, the corner and
-  /// the padding of a cell.
+  /// Its style, over [SpectrumThemeData.tableStyle]. `foregroundColor` and
+  /// `textStyle` don't change the titles of the columns. `padding` is that of a
+  /// cell.
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -218,7 +221,7 @@ class SpectrumTable extends StatelessWidget {
   }
 }
 
-/// A column's width: its share of the room, and never less than its words need.
+/// The width of a column: its share, and at least that of its longest cell.
 class _ByWords extends IntrinsicColumnWidth {
   const _ByWords({super.flex});
 
@@ -229,9 +232,9 @@ class _ByWords extends IntrinsicColumnWidth {
       maxIntrinsicWidth(cells, containerWidth);
 }
 
-/// The edge round a table. Not exported.
+/// The border and the background of a table.
 class SpectrumTableFrame extends StatelessWidget {
-  /// An edge round [child].
+  /// A border around [child].
   const SpectrumTableFrame({
     super.key,
     required this.part,
@@ -242,7 +245,7 @@ class SpectrumTableFrame extends StatelessWidget {
   /// The table.
   final SpectrumPart part;
 
-  /// Whether there is none.
+  /// Whether there is no border and no background.
   final bool quiet;
 
   /// The rows.
@@ -282,7 +285,7 @@ class SpectrumTableFrame extends StatelessWidget {
   }
 }
 
-/// The ground of a row in a table or a tree. Not exported.
+/// The background of a row in a table or a tree.
 Color spectrumRowFill(SpectrumPart part) {
   final SpectrumColors c = part.colors;
   final share = part.isSelected

@@ -13,7 +13,7 @@ import 'common.dart';
 import 'well.dart';
 import 'named_ranges.dart';
 
-/// The days from [start] to [end], both of them in it.
+/// The days from [start] to [end], with both of them.
 ///
 /// {@category Inputs}
 @immutable
@@ -40,10 +40,9 @@ class NothingDateRange {
 
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// A month of days to choose one from, or a span of them; the chosen day is
-/// a filled disc, and today has a dot under it.
-///
-/// Arrow keys go through the days, Page Up and Page Down through the months.
+/// A calendar for choosing a day or, with [NothingCalendar.range], a range of
+/// days. With a keyboard, the arrow keys move by a day, and Page Up and Page
+/// Down by a month.
 ///
 /// ```dart
 /// NothingCalendar(
@@ -56,7 +55,7 @@ DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 ///
 /// {@category Inputs}
 class NothingCalendar extends StatefulWidget {
-  /// A month to choose one day from.
+  /// A calendar for one day.
   const NothingCalendar({
     super.key,
     required this.firstDate,
@@ -73,8 +72,7 @@ class NothingCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A month to choose a span of days from: one press on its first day, one on
-  /// its last.
+  /// A calendar for a range of days: press the first one and the last one.
   const NothingCalendar.range({
     super.key,
     required this.firstDate,
@@ -97,38 +95,36 @@ class NothingCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day chosen.
+  /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns the calendar off.
+  /// Called with the new day; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The span chosen.
+  /// The chosen range.
   final NothingDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null turns the
-  /// calendar off.
+  /// Called with the new range when both ends are chosen; null disables it.
   final ValueChanged<NothingDateRange>? onRangeChanged;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are shown beside each other.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
+  /// Ranges that can be chosen by a name, such as "Last 7 days". None by
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.calendarStyle]: the disc of the
-  /// chosen day and the figures.
+  /// Its style, over [NothingThemeData.calendarStyle]: the background of the
+  /// chosen day and the numbers.
   final NothingStyle? style;
 
   final bool _range;
@@ -246,13 +242,12 @@ class _NothingCalendarState extends State<NothingCalendar> {
   }
 }
 
-/// Round months that take all the width they are given, their days spread over
-/// it: those under a field on a phone. Not exported.
+/// Tells a calendar to fill the width it has, as below a field on a phone.
 class NothingSpread extends InheritedWidget {
-  /// Spreads the months in [child].
+  /// Makes the calendar in [child] fill its width.
   const NothingSpread({super.key, required super.child});
 
-  /// Whether the months at [context] are spread.
+  /// Whether the calendar at [context] fills its width.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<NothingSpread>() != null;
 
@@ -260,7 +255,7 @@ class NothingSpread extends InheritedWidget {
   bool updateShouldNotify(NothingSpread oldWidget) => false;
 }
 
-/// The months of [controller], drawn. Not exported.
+/// The months of a calendar.
 class NothingMonths extends StatelessWidget {
   /// The months of [controller].
   const NothingMonths({
@@ -276,32 +271,31 @@ class NothingMonths extends StatelessWidget {
   /// What is shown and chosen.
   final RawCalendarController controller;
 
-  /// How many stand side by side.
+  /// How many are beside each other.
   final int months;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
   /// Called with the day that is pressed.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Whether its days stand as close as in a dialog.
+  /// Whether the days are as close together as in a dialog.
   final bool dense;
 
-  /// Its look over [NothingThemeData.calendarStyle].
+  /// Its style, over [NothingThemeData.calendarStyle].
   final NothingStyle? style;
 
   static const double _gap = 24;
 
-  /// How wide [months] of them are at their widest: on a phone as wide as the
-  /// page.
+  /// The greatest width of [months] months; on a phone that of the page.
   static double widthOf(BuildContext context, {int months = 1}) {
     final window = MediaQuery.sizeOf(context).width;
     if (window < 480) return window;
     return months * dayOf(context) * 7 + (months - 1) * _gap;
   }
 
-  /// How wide a day is here.
+  /// The width of a day.
   static double dayOf(BuildContext context, {bool dense = false}) {
     // Seven days have to fit a phone, so past 130 % the figures stay as they
     // are.

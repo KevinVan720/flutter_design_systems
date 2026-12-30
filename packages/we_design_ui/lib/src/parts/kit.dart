@@ -12,10 +12,10 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class WeDivider extends StatelessWidget {
-  /// A line across its place, [indent] in from both ends.
+  /// A line.
   const WeDivider({super.key, this.indent = 0});
 
-  /// How far it stands in from both ends.
+  /// The space before and after the line.
   final double indent;
 
   @override
@@ -46,7 +46,7 @@ Color _colour(WeColors c, String initials) {
   return all[initials.codeUnits.fold(0, (a, b) => a + b) % all.length];
 }
 
-/// How wide the letters of [avatar] are. Not exported.
+/// The width of the initials of [avatar].
 double weInitialsWidth(BuildContext context, WeAvatar avatar) {
   final part = WePart(context, [
     avatar.style,
@@ -65,13 +65,13 @@ double weInitialsWidth(BuildContext context, WeAvatar avatar) {
   return width;
 }
 
-/// A person, as a square with small round corners: their initials in white on a
-/// colour of their own, or their picture. A green dot is at its foot while they
-/// are [active].
+/// The picture of a person, or their initials on a coloured background.
+///
+/// With [active] it has a green dot.
 ///
 /// {@category Display}
 class WeAvatar extends StatelessWidget {
-  /// [initials], or [image] over them.
+  /// An avatar with [initials], and with [image] once it is loaded.
   const WeAvatar({
     super.key,
     required this.initials,
@@ -85,20 +85,22 @@ class WeAvatar extends StatelessWidget {
   /// One or two letters.
   final String initials;
 
-  /// Their picture, over the letters once it is there.
+  /// The picture. The [initials] are shown until it is loaded.
   final ImageProvider? image;
 
-  /// How wide it is.
+  /// The width and the height.
   final double size;
 
-  /// Whether they are at something now. Say what in words beside it.
+  /// Whether the person is active now. Say so in a text beside it too.
   final bool active;
 
-  /// Their name for a screen reader, where it does not stand beside it.
+  /// The name for a screen reader, when no text beside it says it.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.avatarStyle]: the ground, the
-  /// corner and the letters.
+  /// Its style, over [WeThemeData.avatarStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `padding`, `minimumSize` and
+  /// `mouseCursor`.
   final WeStyle? style;
 
   @override

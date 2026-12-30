@@ -1,4 +1,4 @@
-/// A board: columns of the app's own cards, moved from one to another.
+/// A board with columns of cards.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,26 +14,22 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawBoardColumn, RawBoardMove, RawBoardPlace;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. A column is a ruled box under a head turned over; a
-/// card is a block on its hard shadow. Held, it comes up off a longer one, and the
-/// place where it would lie is hatched.
+/// Columns of cards that the user can move, as for the steps of a job.
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
+/// A card is a [BrutalBlock] with a hard shadow. Your app holds the lists:
+/// [onMove] says where a card was put, and a card whose move you don't make
+/// goes back. [canMove] can refuse a place.
 ///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// A mouse drags a card at once, a finger after a short hold. With the
+/// keyboard, the arrow keys go to a card, Space picks it up and puts it down,
+/// and Escape puts it back. The board needs a height, as in an [Expanded] or a
+/// [SizedBox].
 ///
 /// ```dart
 /// SizedBox(height: 400, child: BrutalBoard<String>(columns: const [RawBoardColumn(id: 'todo', label: 'To do', items: ['Order paper']), RawBoardColumn(id: 'done', label: 'Done', items: [])], labelOf: (item) => item, itemBuilder: (context, item) => Text(item), onMove: (move) {}))
 /// ```
 class BrutalBoard<T extends Object> extends StatelessWidget {
-  /// A board of [columns].
+  /// A board with [columns].
   const BrutalBoard({
     super.key,
     required this.columns,
@@ -50,46 +46,45 @@ class BrutalBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, from the start to the end.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is on a card.
+  /// Builds the content of a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called with each move of a card; null when cards can't be moved.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; null allows all.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// The key of a card, different for each one on the board; null uses the item
+  /// itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called on a tap on a card or Enter; null does nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column when not all fit. When they do, they share the width
+  /// of the board.
   final double columnWidth;
 
   /// The space round the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// The controller for scrolling sideways. Dispose it yourself.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its cards' style, over [BrutalThemeData.boardStyle].
+  /// The style of its cards, over [BrutalThemeData.boardStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override

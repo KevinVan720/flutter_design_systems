@@ -8,12 +8,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'light_paint.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded. A signal about a middle line, bright as far as it was heard. It
-/// plays and records nothing itself: give it the [levels] and where the player
-/// stands, and put the play button and the time beside it. A press, a drag, the
-/// arrow keys (a second) and the page keys (five) move through it when [onSeek]
-/// is given; a screen reader hears the time and the length.
+/// Sound as bars, for a voice message to play or one that is being recorded.
+///
+/// It doesn't play or record: give it the [levels] and the position of your
+/// player, with a play button and the time beside it. With [onSeek] a tap, a
+/// drag, the arrow keys (one second) and Page Up and Page Down (five seconds)
+/// move the position.
 ///
 /// ```dart
 /// HologramSoundBars(
@@ -23,7 +23,7 @@ import 'light_paint.dart';
 /// )
 /// ```
 class HologramSoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A sound with [levels], played up to [position].
   const HologramSoundBars({
     super.key,
     required this.levels,
@@ -34,8 +34,8 @@ class HologramSoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A sound that is being recorded, at the current [level] from 0 to 1. A new
+  /// bar comes in at the end ten times a second.
   const HologramSoundBars.recording(
     double this.level, {
     super.key,
@@ -46,29 +46,29 @@ class HologramSoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is over its length, each from 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// The position of the player.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the new position; null doesn't let it be changed.
   final ValueChanged<Duration>? onSeek;
 
   /// How loud it is now, while recording.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; null uses "Voice message" or "Recording" in
+  /// the user's language.
   final String? semanticLabel;
 
-  /// This part's style, over [HologramThemeData.soundBarsStyle]: `fill` the
-  /// signal that was heard, `edge` the rest and the middle line.
+  /// Its style, over [HologramThemeData.soundBarsStyle].
   ///
-  /// Reads only `fill`, `edge` and [HologramEffects.asStyle].
+  /// Uses only `backgroundColor` for the played bars, `sideColor` for the
+  /// others and the line in the middle, and effects.
   final RawStyle? style;
 
   @override

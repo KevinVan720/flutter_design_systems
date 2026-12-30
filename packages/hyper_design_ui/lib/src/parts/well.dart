@@ -191,7 +191,8 @@ class _HyperWellState extends State<HyperWell> {
     final Widget box = ConstrainedBox(
       constraints: BoxConstraints(
         minWidth: part.look.minimumSize?.width ?? 0,
-        minHeight: part.look.minimumSize?.height ?? part.height(54),
+        minHeight:
+            part.look.minimumSize?.height ?? hyperFieldHeight(context, part),
       ),
       child: Padding(
         padding: part.padding(widget.padding),
@@ -265,16 +266,16 @@ class HyperEntry extends StatefulWidget {
     this.suffix,
   });
 
-  /// Its text.
+  /// The text.
   final TextEditingController controller;
 
-  /// Its focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   /// Its styles, the first wins.
   final List<HyperStyle?> layers;
 
-  /// The words while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The on-screen keyboard.

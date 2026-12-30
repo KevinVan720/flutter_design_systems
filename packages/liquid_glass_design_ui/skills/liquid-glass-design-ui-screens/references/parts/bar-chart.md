@@ -23,7 +23,7 @@ A bar chart compares amounts by the length of their bars.
 - `ValueChanged<int?>? onSelected`: Called with the category picked, or null when the pick goes.
 - `GlassChartCalloutBuilder? calloutBuilder`: What the callout over a picked bar shows; null: a `GlassChartCallout` of its category and value.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a bar.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 
@@ -31,7 +31,7 @@ A bar chart compares amounts by the length of their bars.
 
 - `required String title`: What was picked ("Wed").
 - `required String value`: Its value ("6,100 steps").
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassChartSeries(…)`
 

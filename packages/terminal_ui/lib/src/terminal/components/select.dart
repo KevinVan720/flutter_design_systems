@@ -1,5 +1,4 @@
-/// The select: a field's frame showing the chosen value and a `▾`, whose
-/// press opens a menu of the choices, as wide as the field.
+/// A field to choose one option.
 library;
 
 import 'dart:math' as math;
@@ -24,11 +23,10 @@ import 'pane.dart';
 import '../primitives/style_slots.dart';
 import '../primitives/pointer.dart';
 
-/// One choice in a [TermSelect]: its [value], the [label] shown, and an
-/// optional dim [detail] beside it.
+/// An option of a [TermSelect].
 @immutable
 class TermSelectItem<T> {
-  /// A choice standing for [value].
+  /// An option for [value].
   const TermSelectItem({
     required this.value,
     required this.label,
@@ -37,32 +35,25 @@ class TermSelectItem<T> {
     this.enabled = true,
   });
 
-  /// What choosing it sets.
+  /// The value it stands for.
   final T value;
 
-  /// Its text: what a screen reader hears, and what a typed letter jumps
-  /// by.
+  /// Its text; a screen reader reads it.
   final String label;
 
-  /// What it shows in place of [label]'s text, in the menu and in the
-  /// field once chosen: an icon and text, say. Null: [label].
+  /// What is shown in place of [label], such as an icon with a text.
   final Widget? child;
 
-  /// Dim text beside it: what it means, a count.
+  /// A second text beside it in the list.
   final String? detail;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: the frame a [TermTextField] has, with the chosen [value]'s
-/// label on its line and a `▾` at the end. A press, Return, Space or Down
-/// opens a menu of [items] under it, exactly as wide as the field, the
-/// chosen one in inverse video and the cursor on it. Up and Down move through
-/// it, round from the last to the first, Home and End go to the ends, a
-/// letter to the next item it starts; Return chooses, Escape closes it and
-/// the keys are back on the field. The pointer over an item, and the keys
-/// on one, mark it with the accent: its text, and a block at its start.
+/// A field that opens a list to choose one option from.
+///
+/// [TermSelect.inline] is one line high.
 ///
 /// ```dart
 /// TermSelect<String>(
@@ -75,11 +66,8 @@ class TermSelectItem<T> {
 ///   onChanged: (value) => setState(() => environment = value),
 /// )
 /// ```
-///
-/// Reads [TermStyle]'s `edge` (the frame), `foreground` (the value) and
-/// `textStyle`.
 class TermSelect<T> extends StatefulWidget {
-  /// A select over [items], in a three-line frame.
+  /// A choice from [items], in a frame.
   const TermSelect({
     super.key,
     required this.items,
@@ -99,10 +87,9 @@ class TermSelect<T> extends StatefulWidget {
   }) : inline = false,
        labelCols = null;
 
-  /// A select on one line, as a config file lays one out: the label, then
-  /// the chosen value and its `▾` in brackets; the menu opens under the
-  /// brackets, as wide as they are. [labelCols] gives the label a width in
-  /// cells, as [TermTextField.inline] does.
+  /// A choice on one line, with the label before it.
+  ///
+  /// Give several the same [labelCols], so that they line up.
   const TermSelect.inline({
     super.key,
     required this.items,
@@ -122,46 +109,44 @@ class TermSelect<T> extends StatefulWidget {
     this.labelCols,
   }) : inline = true;
 
-  /// Whether it stands on one line ([TermSelect.inline]).
+  /// Whether it is on one line.
   final bool inline;
 
-  /// On one line, the label's width in cells; null for the label's own.
+  /// The width of the label in cells, for one on one line; null takes the
+  /// label's own.
   final int? labelCols;
 
-  /// The choices.
+  /// The options.
   final List<TermSelectItem<T>> items;
 
-  /// The chosen value, or null for none (the [hintText] shows).
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the value chosen; null disables the select.
+  /// Called with the value that is chosen; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What the select is, cut into the frame's top line.
+  /// The label, in the top of the frame.
   final String? labelText;
 
-  /// The dim text while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help, cut into the bottom line.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of the help; null while it is fine.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s text (see
-  /// [TermTextField.label]).
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in place of [hintText], dim while nothing is
-  /// chosen.
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: the field is in error
-  /// while it is given.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// {@macro term.focusNode}
@@ -170,13 +155,10 @@ class TermSelect<T> extends StatefulWidget {
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Overrides, over the theme's [TermComponentThemes.select]: `edge` (the
-  /// frame or the brackets), `foreground` (the value) and `textStyle` (its
-  /// colour and weight). The menu's rows read [TermComponentThemes.menu].
+  /// Its style, over [TermComponentThemes.select]. The rows of the list take
+  /// [TermComponentThemes.menu].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `backgroundColor` and `alignment`.
   final TermStyle? style;
 
   @override

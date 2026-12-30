@@ -16,6 +16,38 @@ there already, its enamel. Round: `StreamlineMedia(porthole: true, child: …)`,
 
 ## Line, ends, corners, fill
 
+Boxes, circles and straight lines are drawn as Streamline's own parts are: a `StreamlinePaint` in place of the
+`CustomPaint`, and in its painter a `StreamlineCanvas`. On the web they need no program of their own then, each of which
+holds the first page still for a tenth of a second or more. A dial's face, its marks and its hub:
+
+```dart
+import 'dart:math' as math;
+
+void face(Canvas canvas, StreamlineThemeData theme, Offset middle, double r) {
+  final c = theme.colors, dial = StreamlineCanvas(canvas);
+  dial.circle(
+    middle,
+    r,
+    gradient: RadialGradient(
+      colors: [c.dial, Color.lerp(c.dial, c.ink, .1)!],
+    ),
+  );
+  for (var i = 0; i <= 8; i++) {
+    final way = Offset.fromDirection(math.pi * (5 / 6 + i / 6));
+    dial.line(
+      middle + way * (r * .9),
+      middle + way * (r * .78),
+      color: c.ink,
+      width: r * .02,
+      cap: StrokeCap.round,
+    );
+  }
+  dial.circle(middle, r * .1, color: c.inkSoft);
+}
+```
+
+Words and every other shape go on the `Canvas` itself, in the same painter.
+
 Curves and areas are printed, in lines and dots. Strips, bars and rings are glass in slots:
 
 ```dart

@@ -2,18 +2,28 @@
 
 ### Added
 
-- `RawStatGroup` round `CyberdeckStat`s that stand beside each other draws their figures in one size. Each shrank to
-  its own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `CyberdeckStat`s that stand side by side shows their numbers in one size. Each shrank to fit its
+  own tile, so the longer number was the smaller one.
+- The skill `cyberdeck-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
 
 ### Fixed
 
 - The arrows of a `CyberdeckBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
+- The colon of a time stands in the middle between the hour and the minutes. It was further from an hour of one digit.
 - What a pointer and a press bring on the header of a `CyberdeckDisclosure` keeps to the cut corners of its panel, in a
   `CyberdeckAccordion` too. It filled them.
 - The glow of `CyberdeckLineStyle.glow` costs a phone's browser less: the engine blurred each line in passes of its
   own, again in every frame, 30 of them on a page of cards. It is drawn without a blur (`paintSoftBorder` of ui_core
   3.22.0) and looks the same.
+- The tabs of a `CyberdeckTabBar` may go while the strip still runs from a fling. In a debug build that was the error
+  "Build scheduled during frame."
+- A button in a `CyberdeckTextField`, a `CyberdeckInputGroup` or a `CyberdeckDateTimePicker` takes the field's height,
+  and so does the cross of a search field and the eye of a password. Under a pointer it made a field of 36 one of 40.
+- A `CyberdeckInputGroup` shows its `hintText` while it is empty, and a screen reader hears it. It left it out.
+- An `IntrinsicHeight` round a row of `CyberdeckStat`s with a `history` makes them equally high. It was an error in
+  Flutter.
 
 ## 5.11.1
 

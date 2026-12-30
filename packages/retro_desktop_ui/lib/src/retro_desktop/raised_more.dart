@@ -34,8 +34,7 @@ import 'component_themes.dart' show RetroDesktopStyle;
 import 'parts/face.dart' show retroDesktopPartStyled;
 import 'parts/status_bar.dart';
 
-/// A menu's panel under its anchor, there at once as it opens and gone at once
-/// as it closes (the motion's raise and leave, zero by default).
+/// The panel of a menu.
 Widget _panel(
   BuildContext context,
   RawPopoverInfo info,
@@ -57,17 +56,14 @@ Widget _panel(
   ),
 );
 
-/// The desktop's menu bar: its titles along the top of a window, each opening its menu; the arrows walk the bar and the
-/// menus, Escape closes them. A title whose menu is open is lit, as is the keyboard's row in a menu. ui_core's menubar
-/// carries the menus, their keys and their semantics. Across the top of an app's screen it is the app's own bar, under a
-/// phone's status bar:
-/// [leading] (the app's mark) stands before the titles and [trailing] at the bar's end.
+/// A menu bar at the top of an app or a window. Each label opens its menu, and one can move through them with the arrow
+/// keys.
 ///
 /// ```dart
 /// RetroDesktopMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', shortcut: 'Ctrl+N', onPressed: () {})])])
 /// ```
 class RetroDesktopMenuBar extends StatelessWidget {
-  /// Creates a [RetroDesktopMenuBar].
+  /// A bar of [menus].
   const RetroDesktopMenuBar({
     super.key,
     this.style,
@@ -77,23 +73,22 @@ class RetroDesktopMenuBar extends StatelessWidget {
     this.trailing,
   });
 
-  /// The bar's titles, each with its menu.
+  /// The menus.
   final List<RawMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader; null takes one in the app's language.
   final String? semanticLabel;
 
-  /// Before the titles: the app's mark.
+  /// What is before the menus, such as the app's logo.
   final Widget? leading;
 
-  /// At the bar's end: a fact or one quiet action.
+  /// What is at the end, such as a button.
   final Widget? trailing;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -350,16 +345,15 @@ bool _glyphsBeside(RawMenuEntry entry, List<RawMenuEntry> entries) =>
     ? entries.any((e) => e.leading != null)
     : entries.any((e) => _glyphsBeside(entry, e.children ?? const []));
 
-/// A window at the page's side, over the page and blocking it, nothing dimmed:
-/// filters, details, a form that does not need the whole screen. Open it with
-/// [showRetroDesktopSheet]; its close box, Escape, a press outside or a drag
-/// back closes it.
+/// A panel at the side of the screen, such as for filters. Open it with [showRetroDesktopSheet].
+///
+/// What is behind it can't be used while it is open.
 ///
 /// ```dart
 /// RetroDesktopSheet(title: Text('Filters'), child: filters)
 /// ```
 class RetroDesktopSheet extends StatelessWidget {
-  /// Creates a [RetroDesktopSheet].
+  /// A panel called [title].
   const RetroDesktopSheet({
     super.key,
     this.style,
@@ -369,23 +363,22 @@ class RetroDesktopSheet extends StatelessWidget {
     this.icon,
   });
 
-  /// The sheet's title bar.
+  /// The title.
   final Widget title;
 
-  /// What it holds; it scrolls when taller than the screen.
+  /// What is in it; it scrolls when it is too high.
   final Widget child;
 
-  /// Closes it; null hides the close box.
+  /// Called when the close button is pressed; null shows no such button.
   final VoidCallback? onClose;
 
-  /// A glyph before the title.
+  /// The icon before the title.
   final Widget? icon;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -426,9 +419,7 @@ class RetroDesktopSheet extends StatelessWidget {
   }
 }
 
-/// Opens a [RetroDesktopSheet] at [edge]; returns what it is popped with. It
-/// stands in one frame, as the look's dialogs and windows do (the theme's
-/// motion), and follows a finger that drags it closed.
+/// Opens a [RetroDesktopSheet] at the [edge] of the screen, and returns what it was closed with.
 Future<T?> showRetroDesktopSheet<T>(
   BuildContext context, {
   required String title,
@@ -555,10 +546,10 @@ class _SideSheetRoute<T> extends RawSideSheetRoute<T>
   final Duration retroDesktopTime;
 }
 
-/// One choice of a [RetroDesktopActionSheet].
+/// An action of a [RetroDesktopActionSheet].
 @immutable
 class RetroDesktopActionSheetAction {
-  /// Creates a [RetroDesktopActionSheetAction].
+  /// An action called [label].
   const RetroDesktopActionSheetAction(
     this.label, {
     required this.onPressed,
@@ -566,27 +557,27 @@ class RetroDesktopActionSheetAction {
     this.icon,
   });
 
-  /// The choice's text.
+  /// Its label.
   final String label;
 
-  /// What it does.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
-  /// Whether it destroys something (its button is the danger button).
+  /// Whether it deletes something.
   final bool destructive;
 
-  /// A glyph before the text.
+  /// The icon before its label.
   final Widget? icon;
 }
 
-/// A short list of what can be done to one thing, from the foot of a phone's screen (a dialog's place on a desktop): a
-/// button each, the destructive one the danger button, Cancel apart. Open it with [showRetroDesktopActionSheet].
+/// A few actions for one thing, at the bottom of a phone, or in a window from 1024 wide. Open it with
+/// [showRetroDesktopActionSheet].
 ///
 /// ```dart
 /// RetroDesktopActionSheet(title: Text('Project notes'), actions: [RetroDesktopActionSheetAction('Duplicate', onPressed: () {}), RetroDesktopActionSheetAction('Delete', destructive: true, onPressed: () {})], cancelLabel: Text('Cancel'), onCancel: () {})
 /// ```
 class RetroDesktopActionSheet extends StatelessWidget {
-  /// Creates a [RetroDesktopActionSheet].
+  /// A sheet with [actions].
   const RetroDesktopActionSheet({
     super.key,
     this.style,
@@ -597,26 +588,25 @@ class RetroDesktopActionSheet extends StatelessWidget {
     this.onCancel,
   });
 
-  /// The choices, in order.
+  /// The actions.
   final List<RetroDesktopActionSheetAction> actions;
 
-  /// The thing they act on.
+  /// What they are for.
   final Widget? title;
 
-  /// A line more under [title].
+  /// The text below the title.
   final Widget? message;
 
-  /// The cancel button's text; null shows none.
+  /// The label of the cancel button; null shows none.
   final Widget? cancelLabel;
 
-  /// What cancel does.
+  /// Called when the cancel button is pressed.
   final VoidCallback? onCancel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -724,10 +714,9 @@ class RetroDesktopActionSheet extends StatelessWidget {
   }
 }
 
-/// Opens a [RetroDesktopActionSheet] in a bottom sheet; a choice closes it
-/// and then runs. [cancelLabel] names the button that closes it with no
-/// choice; null says the app language's Cancel (ui_core's
-/// `RawWidgetsLocalizations.cancelButtonLabel`).
+/// Opens a [RetroDesktopActionSheet], which closes when an action is chosen, before that is called.
+///
+/// [cancelLabel] is the label of the cancel button; null says "Cancel" in the app's language.
 Future<void> showRetroDesktopActionSheet(
   BuildContext context, {
   required List<RetroDesktopActionSheetAction> actions,
@@ -768,15 +757,15 @@ Future<void> showRetroDesktopActionSheet(
   ),
 );
 
-/// A small raised panel under a button, holding a few controls or text: it opens on the press, closes on Escape or a
-/// press outside, and keeps focus inside while open. ui_core's anchored overlay carries the placement, the flip at the
-/// screen's edge, focus and its return.
+/// A panel with a few controls or a text, which opens beside a button.
+///
+/// A press outside or Escape closes it.
 ///
 /// ```dart
 /// RetroDesktopPopover(label: Text('Share'), content: (context) => const Text('Anyone with the link can view'))
 /// ```
 class RetroDesktopPopover extends StatelessWidget {
-  /// Creates a [RetroDesktopPopover].
+  /// A panel that shows [content].
   const RetroDesktopPopover({
     super.key,
     this.style,
@@ -789,36 +778,34 @@ class RetroDesktopPopover extends StatelessWidget {
     this.semanticLabel,
   }) : assert(label != null || anchorBuilder != null);
 
-  /// What the panel holds.
+  /// Builds what is in the panel.
   final WidgetBuilder content;
 
-  /// The button's text, when no [anchorBuilder] draws the anchor.
+  /// The label of the button; null with an [anchorBuilder].
   final Widget? label;
 
-  /// The button's glyph.
+  /// The icon of the button.
   final Widget? icon;
 
-  /// Draws your own anchor; call `toggle` on its press.
+  /// Builds a button of your own; call `toggle` when it is pressed.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)?
   anchorBuilder;
 
-  /// The panel's widest.
+  /// The greatest width of the panel.
   final double width;
 
-  /// Which edge of the control it keeps to: the end for one at the end of a
-  /// page.
+  /// The side of the button that the panel keeps to.
   final RawPopoverAlign align;
 
-  /// The panel's name for a screen reader.
+  /// The name of the panel for a screen reader; null reads the [label].
   final String? semanticLabel;
 
   // An alert that opens closes the popover.
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

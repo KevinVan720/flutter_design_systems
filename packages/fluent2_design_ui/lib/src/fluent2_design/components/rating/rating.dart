@@ -9,31 +9,30 @@ import '../../parts/well.dart';
 import '../../theme.dart';
 import '../../styled.dart';
 
-/// The text colour a rating's stars wear: Fluent's `neutral` (the first text colour),
-/// `brand`, or `marigold` (a review's gold).
+/// The colour of the stars.
 enum Fluent2RatingColor {
-  /// Neutral stars.
+  /// The text colour, the default.
   neutral,
 
-  /// Stars in the brand colour.
+  /// The brand colour.
   brand,
 
-  /// Fluent's marigold stars.
+  /// Gold.
   marigold,
 }
 
-/// A rating's star size: 12, 16, 20 or 28.
+/// The size of the stars.
 enum Fluent2RatingSize {
-  /// The small size.
+  /// 12.
   small,
 
-  /// The medium size.
+  /// 16.
   medium,
 
-  /// The large size.
+  /// 20.
   large,
 
-  /// The extra-large size.
+  /// 28.
   extraLarge,
 }
 
@@ -44,9 +43,7 @@ double _starOf(Fluent2RatingSize size) => switch (size) {
   Fluent2RatingSize.extraLarge => 28,
 };
 
-/// The colours of one rating: the chosen stars', the others' (outline or
-/// filled appearance), and the edge a light marigold star wears where its
-/// gold reads faintly on the surface.
+/// The colours of a rating.
 class _Inks {
   const _Inks(this.selected, this.unselected, this.edge);
 
@@ -107,8 +104,7 @@ class _Inks {
   }
 }
 
-/// One star: the unselected glyph, the selected one over it (its start
-/// half only when [fill] is a half), the light-marigold edge over both.
+/// A star, empty, half full or full.
 class _Star extends StatelessWidget {
   const _Star({
     required this.size,
@@ -158,21 +154,13 @@ String _figure(BuildContext context, double v) =>
     RawWidgetsLocalizations.of(context)
         .formatDecimal((v * 10).roundToDouble() / 10);
 
-/// Fluent 2's Rating: a row of [max] stars (28 by default, Fluent's
-/// extra-large; 12, 16 and 20 too) to give a score: the chosen stars
-/// filled in the [color]'s text colour, the rest outlined in it; with
-/// [allowHalf] a star's start half chooses the half step. The pointer
-/// previews the score it passes over, a press or a drag across the row
-/// sets it (a step played at each star); arrows step it (mirrored right to
-/// left), End fills it, Home or 0 clears it, a digit sets that many. Null
-/// [onChanged] draws it disabled. Read as a slider named [semanticLabel] saying
-/// "3 of 5". It is ui_core's `RawRating` drawn in Fluent's stars.
+/// A row of stars with which the user gives a rating. To only show one, use [Fluent2RatingDisplay].
 ///
 /// ```dart
 /// Fluent2Rating(semanticLabel: 'Rate this meeting', value: score, onChanged: (v) => setState(() => score = v))
 /// ```
 class Fluent2Rating extends StatelessWidget {
-  /// A rating the user sets, [value] of [max] stars.
+  /// A rating of [value] out of [max] stars.
   const Fluent2Rating({
     required this.value,
     required this.onChanged,
@@ -188,25 +176,25 @@ class Fluent2Rating extends StatelessWidget {
   }) : assert(max > 0, 'a rating out of at least one star'),
        assert(value >= 0 && value <= max, 'a rating between none and max');
 
-  /// The score, 0 (none chosen) to [max].
+  /// The rating, from 0 for none to [max].
   final double value;
 
-  /// Called with the rating the user picks; null puts it out of use.
+  /// Called with the new rating; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the rating.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// How many stars it has.
+  /// The number of stars.
   final int max;
 
-  /// Whether half stars can be picked.
+  /// Whether half stars can be given.
   final bool allowHalf;
 
-  /// Fluent's `color`: the stars' colour.
+  /// The colour of the stars.
   final Fluent2RatingColor color;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size of the stars.
   final Fluent2RatingSize size;
 
   /// {@macro fluent2.focusNode}
@@ -215,14 +203,7 @@ class Fluent2Rating extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.rating]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.rating], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -321,20 +302,14 @@ class Fluent2Rating extends StatelessWidget {
   }
 }
 
-/// Fluent 2's RatingDisplay: a score shown, not given: [max] stars (16
-/// by default) with the score's filled in the [color]'s text colour over the
-/// others filled in Fluent's grey (on a tinted background laid over it, so
-/// they show there as on a card), rounded to the half; then the
-/// [value] in caption1 strong and the [count] after a middle dot ("4.5
-/// · 1,160"), body1 at large and body2 at extra-large. [compact] draws
-/// one filled star and the text. Read as one image: "Rated 4.5 out of
-/// 5, 1,160 ratings".
+/// Shows a rating as stars, rounded to half a star, with the number after them. To let the user give one, use
+/// [Fluent2Rating].
 ///
 /// ```dart
 /// Fluent2RatingDisplay(value: 4.5, count: 1160, color: Fluent2RatingColor.marigold)
 /// ```
 class Fluent2RatingDisplay extends StatelessWidget {
-  /// A read-only rating: [value] of [max] stars.
+  /// A rating of [value] out of [max] stars.
   const Fluent2RatingDisplay({
     required this.value,
     this.count,
@@ -352,35 +327,28 @@ class Fluent2RatingDisplay extends StatelessWidget {
          'a count of ratings is never negative',
        );
 
-  /// The rating shown.
+  /// The rating.
   final double value;
 
-  /// How many scores the [value] is made of.
+  /// How many people have rated, shown after the number.
   final int? count;
 
-  /// How many stars it has.
+  /// The number of stars.
   final int max;
 
-  /// Fluent's `color`: the stars' colour.
+  /// The colour of the stars.
   final Fluent2RatingColor color;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size of the stars.
   final Fluent2RatingSize size;
 
-  /// One star and the text, for a row with no space.
+  /// Whether it shows only one star and the number, for a narrow place.
   final bool compact;
 
-  /// Whether the score's figure follows the stars.
+  /// Whether the number is shown after the stars. With [compact] it always is.
   final bool showValue;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.rating]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.rating], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

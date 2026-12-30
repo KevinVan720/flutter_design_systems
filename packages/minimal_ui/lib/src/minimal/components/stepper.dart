@@ -20,29 +20,14 @@ import '../theme.dart';
 import 'form_field.dart';
 import 'pressable.dart';
 
-/// Bounded integer adjustment — guests, servings, pages, sets: a compact
-/// bordered 32 px control of − · value · +, the value in mono with tabular
-/// figures so the box never changes width as it counts. The parent owns the
-/// value.
-///
-/// Hold a button to repeat. A button whose way is blocked by [min] or [max]
-/// disables itself; a null [onChanged] dims the whole control. Each button
-/// is a focus stop that Enter or Space presses, and announces the value with
-/// its action (`Increase Guests`, `3`). [format] prints the figure (`3×`,
-/// `1.5`) and [unit] names what it counts (`pages`): the figure stays in
-/// mono and the word after it prints in Geist, the way a field's suffix
-/// does, and a screen reader hears both (`20 pages`). Never put the word in
-/// [format] — it would print in mono. The value slot keeps one steady
-/// width, space for three figures and a short unit, so steppers stacked in a
-/// form line up, with a unit or without; only a wider value in range grows
-/// it. The hit area pads out to the minimum tap target whatever the
-/// control paints.
+/// A whole number with a button on each side to change it, such as a number of
+/// guests. Holding a button repeats it.
 ///
 /// ```dart
 /// MinimalNumberField(value: pages, min: 5, max: 50, step: 5, unit: 'pages', labelText: 'Pages', onChanged: setPages)
 /// ```
 class MinimalNumberField extends StatefulWidget {
-  /// A number set with minus and plus.
+  /// A number from [min] to [max], at [value].
   const MinimalNumberField({
     super.key,
     required this.value,
@@ -60,52 +45,43 @@ class MinimalNumberField extends StatefulWidget {
        assert(value >= min && value <= max),
        assert(step > 0);
 
-  /// The number it shows.
+  /// The number.
   final int value;
 
-  /// The least it goes to.
+  /// The lowest number.
   final int min;
 
-  /// The most it goes to.
+  /// The highest number.
   final int max;
 
   /// How much a press changes it.
   final int step;
 
-  /// Null disables the stepper.
+  /// Called with the new number; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// What is being counted, for the buttons' announcements.
+  /// What it counts, which a screen reader reads with the buttons. It isn't
+  /// shown.
   final String? labelText;
 
-  /// How the figure prints; plain digits when omitted. Figures and symbols
-  /// only (`3×`): a word goes in [unit].
+  /// The text of a number, such as `3×`; null shows only the number. Put a word
+  /// in [unit].
   final String Function(int)? format;
 
-  /// The word after the figure (`pages`, `min`, `glasses`), printed in the
-  /// body typeface and announced with the value.
+  /// The unit after the number, such as `pages`.
   final String? unit;
 
-  /// The box's style, over `components.numberField` (`disabled` without
-  /// [onChanged]): `fill` its surface, `side` (or `edge`) its border and the
-  /// rules beside the figure, `shape`, `borderRadius` and `corners` its
-  /// outline (the keys' pressed overlays inset in it), `shadows` and `depth` a
-  /// lift, `minimumSize`, `maximumSize` and `fixedSize` its height (the
-  /// control height, grown with the type, unless given), `padding` the
-  /// figure's space, `foreground` and `textStyle` the figure's colour and text style,
-  /// `iconColor` and `iconSize` the minus and plus glyphs, and
-  /// `tapTargetSize` the keys' press target.
+  /// Its style, over [MinimalComponentThemes.numberField]. Its width can't be
+  /// set.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// What is wrong, under the field in the destructive colour, as a
-  /// [MinimalFormField] prints it; its border and the rules beside the figure turn destructive and it is
-  /// heard as invalid. Inside a [MinimalFormField], leave it null and give
-  /// the field the error.
+  /// The error text under it. In a [MinimalFormField], give it to the field
+  /// instead.
   final String? errorText;
 
-  /// Whether the value is wrong with no message of its own (shadcn/ui's
-  /// `aria-invalid`): its border and the rules beside the figure in the destructive colour, heard
-  /// as invalid.
+  /// Whether the number is wrong: the border is red, without an error text.
   final bool invalid;
 
   @override
@@ -134,7 +110,7 @@ class MinimalNumberField extends StatefulWidget {
 class _MinimalNumberFieldState extends State<MinimalNumberField> {
   Timer? _timer;
 
-  /// The value a hold has reached, ahead of the parent's rebuild.
+  /// The number reached while a button is held.
   int? _repeated;
 
   void _stop() {
@@ -244,7 +220,7 @@ class _MinimalNumberFieldState extends State<MinimalNumberField> {
           Size(
             0,
             math.max(
-              rest,
+              minimalGrownHeight(context, rest),
               minimalLineHeight(context, style) + 2 * MinimalSpacing.s4,
             ),
           ),

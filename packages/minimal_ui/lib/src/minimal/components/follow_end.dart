@@ -9,19 +9,17 @@ import '../theme.dart';
 import 'button.dart';
 import 'icon_button.dart';
 
-/// A list that stays at its newest row while rows come in: a chat, a log, a
-/// live feed. Once its reader scrolls away or selects text it stays where it
-/// is, and a small button at its foot leads back, with a count of what is new.
+/// Keeps a list at its newest row while more come in, as in a chat or a log.
+/// When the reader scrolls away it stays there, and a button leads back to the
+/// end.
 ///
-/// It wraps a scroll view on [controller] whose newest row is its last. A
-/// screen reader hears the button's name and the count. Under Reduce Motion
-/// the list is at its new end at once.
+/// [child] is a scroll view with the same [controller] and its newest row last.
 ///
 /// ```dart
 /// MinimalFollowEnd(controller: scroll, child: ListView(controller: scroll, children: messages))
 /// ```
 class MinimalFollowEnd extends StatelessWidget {
-  /// Keeps [child], scrolled by [controller], at its end.
+  /// Keeps [child] at its end.
   const MinimalFollowEnd({
     super.key,
     required this.controller,
@@ -35,42 +33,39 @@ class MinimalFollowEnd extends StatelessWidget {
     this.style,
   });
 
-  /// The scroll view's own controller.
+  /// The controller of the scroll view in [child].
   final ScrollController controller;
 
-  /// Any vertical scroll view on [controller], its newest row last.
+  /// The scroll view, with its newest row last.
   final Widget child;
 
-  /// The key of the row that following doesn't push out of the view, the last
-  /// question of a chat: a long answer is then read from its start. The next
-  /// question's key follows anew. Null: the list always follows its end, as a
-  /// log or a feed does.
+  /// The key of a row that stays in view, such as the last question in a chat,
+  /// so that a long answer is read from its start. Null always follows the end.
   final GlobalKey? keepInView;
 
-  /// Where the button stands over the list; its distance to the edges stays the
-  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
-  /// rows with buttons of their own.
+  /// Where the button stands.
   final AlignmentGeometry alignment;
 
-  /// How many rows came since the reader let go of the end
-  /// ([onFollowingChanged]); 0 shows no count.
+  /// How many rows are new since the reader scrolled away, for the button to
+  /// show. Count them with [onFollowingChanged].
   final int newCount;
 
-  /// Told when the list lets go of its end, and when it follows again.
+  /// Called with false when the list stops following its end, and with true
+  /// when it follows it again.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// What a screen reader calls the button; null:
-  /// `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
+  /// The name of the button for a screen reader;
+  /// `RawWidgetsLocalizations.followEndLabel` when null.
   final String? semanticLabel;
 
-  /// The words on the button for a count of new rows; null:
-  /// `RawWidgetsLocalizations.newCountLabel`.
+  /// Makes the label of the button from [newCount];
+  /// `RawWidgetsLocalizations.newCountLabel` when null.
   final String Function(int count)? newLabel;
 
-  /// This part's style, over `components.followEnd`.
+  /// Its style, over [MinimalComponentThemes.followEnd]. `padding` is the space
+  /// between the button and the edges.
   ///
-  /// Reads only `motion` and `padding`: the button's distance to the edges, for
-  /// a page whose column stands further in than this part's own.
+  /// Uses only `motion` and `padding`.
   final MinimalStyle? style;
 
   @override

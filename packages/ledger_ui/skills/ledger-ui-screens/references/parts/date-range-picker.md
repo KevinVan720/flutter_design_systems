@@ -17,31 +17,31 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: Last available day.
 - `required ValueChanged<LedgerDateRange>? onChanged`: Receives the chosen interval.
 - `LedgerDateRange? value`: Selected arrival and departure dates.
-- `DateTime? currentDate`: The day ringed as today; null: the clock's.
-- `int months = 1`: How many months show at once.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `int months = 1`: How many months are shown.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `String unit = 'nights'`: What the days between are counted as ("nights", "days").
-- `String Function(int)? spanLabel`: How the span is written from the nights between its ends ("4 days", "٤ أيام"), in place of `unit`'s English count; null: `unit`.
-- `String? errorText`: What is wrong, under the months in the danger ink, as a field writes its error: the months close on the accountant's rule in the danger red, and the picker is heard as invalid, the error as its hint.
+- `String unit = 'nights'`: The word after the number of nights, such as "nights"; it isn't translated.
+- `String Function(int)? spanLabel`: Writes the number of nights in the range, in place of `unit`.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 
 `LedgerDateRangeField(…)`
 
-- `required LedgerDateRange? value`: The span chosen, or null while none is; a span with no end yet shows as none.
-- `required ValueChanged<LedgerDateRange>? onChanged`: Told the span chosen, both its ends set; null holds the field and dims it.
-- `required DateTime firstDate`: The earliest day that may be chosen.
-- `required DateTime lastDate`: The latest day that may be chosen.
-- `String? labelText`: What the span is of, over the line in the small capitals; its spoken name and its sheet's title.
-- `String? hintText`: Shown while no span is chosen; ui_core's `dateRangePickerHelpText` ("Select range" in English) when null.
-- `String? helperText`: Help under the rule.
-- `String? errorText`: What is wrong, under the rule in the danger red.
-- `bool isRequired = false`: Whether a span must be chosen.
-- `DateTime? currentDate`: The day the sheet's month rings; none when null.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the calendar or in a row over it, the one with the days chosen marked.
-- `String unit = 'nights'`: The word after the count in the sheet's head, as `LedgerDateRangePicker.unit` reads it.
-- `String Function(int)? spanLabel`: The count's words in the sheet's head, as `LedgerDateRangePicker.spanLabel` writes them.
-- `FocusNode? focusNode`: Its focus; the field's own when null.
+- `required LedgerDateRange? value`: The range; null, or a range without an end, for none yet.
+- `required ValueChanged<LedgerDateRange>? onChanged`: Called with the new range once both its days are chosen; null disables it.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it, and the title of the sheet.
+- `String? hintText`: Shown while it is empty; null says "Select range" in the app's language.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool isRequired = false`: Whether a range must be chosen.
+- `DateTime? currentDate`: The day marked as today; null marks none.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by name, such as "Last 7 days".
+- `String unit = 'nights'`: As `LedgerDateRangePicker.unit`.
+- `String Function(int)? spanLabel`: As `LedgerDateRangePicker.spanLabel`.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`
 
 ## Book a date range

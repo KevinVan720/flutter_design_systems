@@ -158,12 +158,12 @@ Widget _segmentWords(
   );
 }
 
-/// One key of a [PixelButtonGroup].
+/// A button in a [PixelButtonGroup].
 ///
 /// {@category Buttons}
 @immutable
 class PixelButtonGroupItem {
-  /// A key reading [label] that does [onPressed]; null turns it off.
+  /// A button labelled [label].
   const PixelButtonGroupItem({
     required this.label,
     required this.onPressed,
@@ -171,24 +171,24 @@ class PixelButtonGroupItem {
     this.statesController,
   });
 
-  /// Its states, to read them or hold one on.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its words; with [PixelButtonGroup.iconsOnly], its name to a screen
+  /// The label. With [PixelButtonGroup.iconsOnly] it is the name for a screen
   /// reader.
   final String label;
 
-  /// What a press does; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before its words: usually a [PixelIcon].
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// Keys joined edge to edge on one band: actions that belong together
-/// (copy, paste, share). Each key sinks on its own; the row keeps its
-/// stepped corners at its two ends. Keys too wide for the row scroll along
-/// it.
+/// Buttons for actions that belong together, such as copy and paste, joined in
+/// a row.
+///
+/// A row that is too wide scrolls.
 ///
 /// ```dart
 /// PixelButtonGroup(items: [
@@ -199,7 +199,7 @@ class PixelButtonGroupItem {
 ///
 /// {@category Buttons}
 class PixelButtonGroup extends StatelessWidget {
-  /// A row of [items].
+  /// A row of buttons for [items].
   const PixelButtonGroup({
     super.key,
     required this.items,
@@ -208,25 +208,20 @@ class PixelButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [PixelThemeData.buttonGroupStyle], for each state: each key's face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its words and
-  /// glyph (`foregroundColor`, `iconColor`, `textStyle`), its outline
-  /// (`sideColor`), the row's end corners (`corners`), the room inside
-  /// (`padding`), the least size (`minimumSize`), the front band (`depth`)
-  /// and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.buttonGroupStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
-  /// `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle`, `depth`, `mouseCursor`
+  /// and `slots`.
   final PixelStyle? style;
 
-  /// The keys, in order.
+  /// The buttons, in order.
   final List<PixelButtonGroupItem> items;
 
-  /// Whether the keys show their glyphs alone (each item needs an icon).
+  /// Whether buttons with an icon show only the icon.
   final bool iconsOnly;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -286,12 +281,12 @@ class PixelButtonGroup extends StatelessWidget {
   }
 }
 
-/// One choice of a [PixelToggleGroup] or a [PixelSegmentedButton].
+/// An option of a [PixelToggleGroup] or a [PixelSegmentedButton].
 ///
 /// {@category Buttons}
 @immutable
 class PixelToggleOption<T> {
-  /// A choice of [value] reading [label].
+  /// The option [value], labelled [label].
   const PixelToggleOption({
     required this.value,
     required this.label,
@@ -299,22 +294,25 @@ class PixelToggleOption<T> {
     this.enabled = true,
   });
 
-  /// The value it stands for.
+  /// The value.
   final T value;
 
-  /// Its words; its name to a screen reader when only its glyph shows.
+  /// The label. When only the icon is shown, it is the name for a screen
+  /// reader.
   final String label;
 
-  /// A glyph before its words: usually a [PixelIcon].
+  /// An icon before the label.
   final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// Toggles joined edge to edge: each key latches half down while it is on
-/// (bold, italic, underline), any number at once. One tab stop; the arrows
-/// move along it and Space turns a key on or off.
+/// Buttons joined in a row, each of which can be on or off, such as bold and
+/// italic.
+///
+/// The Tab key reaches the group once; the arrow keys move inside it, and Space
+/// turns a button on or off.
 ///
 /// ```dart
 /// PixelToggleGroup<String>(
@@ -326,7 +324,7 @@ class PixelToggleOption<T> {
 ///
 /// {@category Buttons}
 class PixelToggleGroup<T> extends StatelessWidget {
-  /// Toggles over [options], those in [selected] on.
+  /// A button for each of [options]; those in [selected] are on.
   const PixelToggleGroup({
     super.key,
     required this.options,
@@ -339,16 +337,11 @@ class PixelToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [PixelThemeData.toggleGroupStyle], for each state: each key's face (selected while it is on)
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its words and
-  /// glyph (`foregroundColor`, `iconColor`, `textStyle`), its outline
-  /// (`sideColor`), the row's end corners (`corners`), the room inside
-  /// (`padding`), the least size (`minimumSize`), the front band (`depth`)
-  /// and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.toggleGroupStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
-  /// `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle`, `depth`, `mouseCursor`
+  /// and `slots`.
   final PixelStyle? style;
 
   /// The toggles, in order.
@@ -357,20 +350,19 @@ class PixelToggleGroup<T> extends StatelessWidget {
   /// The values that are on.
   final Set<T> selected;
 
-  /// Called with the new set; null turns the group off.
+  /// Called with all the values that are on after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether more than one may be on. One at a time answers as a radio
-  /// group does.
+  /// Whether several can be on; false allows one.
   final bool multiSelectionEnabled;
 
-  /// Whether none may be on.
+  /// Whether all of them can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether the keys show their glyphs alone (each option needs an icon).
+  /// Whether options with an icon show only the icon.
   final bool iconsOnly;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -423,7 +415,7 @@ class PixelToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// [PixelSegmentedButton] under the name it had before 5.0.0.
+/// The old name of [PixelSegmentedButton].
 ///
 /// `dart fix --apply` renames it.
 ///
@@ -433,9 +425,9 @@ class PixelToggleGroup<T> extends StatelessWidget {
 )
 typedef PixelSegmented<T> = PixelSegmentedButton<T>;
 
-/// One choice of a few, set in a well: the chosen one is a raised key in
-/// the fill colour, the others words on the well's floor (day, week,
-/// month). All four arrows move the choice, as a radio group's do.
+/// One option out of a few, side by side, such as day, week and month.
+///
+/// The arrow keys choose another one.
 ///
 /// ```dart
 /// PixelSegmentedButton<String>(
@@ -447,7 +439,7 @@ typedef PixelSegmented<T> = PixelSegmentedButton<T>;
 ///
 /// {@category Buttons}
 class PixelSegmentedButton<T> extends StatelessWidget {
-  /// A well of [options] with [value] chosen.
+  /// The [options], with [value] chosen.
   const PixelSegmentedButton({
     super.key,
     required this.options,
@@ -458,31 +450,26 @@ class PixelSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [PixelThemeData.segmentedStyle], for each state: the chosen key's
-  /// face (`backgroundColor` while selected, or a whole
-  /// `PixelStyleSlots.ramp`), each choice's words and glyph
-  /// (`foregroundColor`, `iconColor`, `textStyle`), the chosen key's outline
-  /// (`sideColor`) and front band (`depth`), and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.segmentedStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `textStyle`, `depth`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `textStyle`, `depth`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<PixelToggleOption<T>> options;
 
   /// The chosen value.
   final T? value;
 
-  /// Called with the choice; null turns it off.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it fills the width it is given, its choices sharing it: equally
-  /// while that holds every choice's words on a line, by what each needs
-  /// after that.
+  /// Whether it fills the width. The options are then equally wide, or as wide
+  /// as their labels need.
   final bool expanded;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -609,14 +596,13 @@ class PixelSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// One action in a [PixelSplitButton]'s menu.
+/// An action in the menu of a [PixelSplitButton].
 ///
 /// {@category Buttons}
 typedef PixelSplitAction = RawSplitAction;
 
-/// A split key: the main action and, joined to it, a small key with an
-/// arrow that unrolls a menu of the others. Each half sinks and takes the
-/// focus on its own; Down opens the menu, Escape closes it.
+/// A button for the main action, joined to a small one that opens a menu with
+/// others.
 ///
 /// ```dart
 /// PixelSplitButton(
@@ -628,7 +614,7 @@ typedef PixelSplitAction = RawSplitAction;
 ///
 /// {@category Buttons}
 class PixelSplitButton extends StatelessWidget {
-  /// A split key in the key colour.
+  /// A plain split button.
   const PixelSplitButton({
     super.key,
     required this.label,
@@ -639,7 +625,7 @@ class PixelSplitButton extends StatelessWidget {
     this.style,
   }) : _primary = false;
 
-  /// The screen's main action, in the fill colour.
+  /// A split button in the main colour, for the main action of a page.
   const PixelSplitButton.primary({
     super.key,
     required this.label,
@@ -652,31 +638,26 @@ class PixelSplitButton extends StatelessWidget {
 
   final bool _primary;
 
-  /// Overrides, over [PixelThemeData.splitButtonStyle], for each state: each half's face (the arrow half selected while its menu is open)
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its words and
-  /// glyph (`foregroundColor`, `iconColor`, `textStyle`), its outline
-  /// (`sideColor`), the row's end corners (`corners`), the room inside
-  /// (`padding`), the least size (`minimumSize`), the front band (`depth`)
-  /// and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.splitButtonStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `corners`, `padding`, `minimumSize`, `textStyle`, `depth`,
-  /// `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `corners`, `padding`, `minimumSize`, `textStyle`, `depth`, `mouseCursor`
+  /// and `slots`.
   final PixelStyle? style;
 
-  /// The main action's words.
+  /// The main action's label.
   final String label;
 
-  /// The main action; null turns the main half off (the menu stays).
+  /// Called when the button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The actions in the menu.
   final List<PixelSplitAction> actions;
 
-  /// A glyph before the words: usually a [PixelIcon].
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader calls the arrow half.
+  /// The menu button's name for a screen reader.
   final String? menuLabel;
 
   @override
@@ -754,9 +735,7 @@ class PixelSplitButton extends StatelessWidget {
   }
 }
 
-/// A link: words in the link colour on a dotted rule, for a way somewhere
-/// else. A pointer makes the rule whole, a press washes a dither under the
-/// words; the corner brackets show its focus.
+/// A text that opens another page or a website.
 ///
 /// ```dart
 /// PixelLink(const Text('Forgot your password?'), onPressed: recover)
@@ -764,7 +743,7 @@ class PixelSplitButton extends StatelessWidget {
 ///
 /// {@category Buttons}
 class PixelLink extends StatelessWidget {
-  /// A link reading [label] that does [onPressed]; null turns it off.
+  /// A link with the text [label].
   const PixelLink(
     this.label, {
     super.key,
@@ -776,30 +755,27 @@ class PixelLink extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [PixelThemeData.linkStyle], for each state: its words
-  /// (`foregroundColor`, `textStyle`), the rule under them (`sideColor`,
-  /// else the words' colour) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.linkStyle].
   ///
-  /// Reads only `foregroundColor`, `sideColor`, `textStyle` and
-  /// `mouseCursor`.
+  /// Uses only `foregroundColor`, `sideColor`, `textStyle` and `mouseCursor`.
   final PixelStyle? style;
 
-  /// The words: usually a [Text], set in the body face.
+  /// The text.
   final Widget label;
 
-  /// What a press does; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says, when the words are not enough.
+  /// The name for a screen reader; the text when null.
   final String? semanticLabel;
 
-  /// Its states, to read them or hold one on.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
   @override
@@ -874,9 +850,8 @@ class PixelLink extends StatelessWidget {
   }
 }
 
-/// A key's cap that names a key on the keyboard (Ctrl, K, Esc), as a
-/// shortcut is written beside a menu row or in help: a small key on its
-/// band, its legend in the caption face.
+/// A key on the keyboard, such as Ctrl or Esc, beside a row of a menu or in a
+/// help text.
 ///
 /// ```dart
 /// const Row(mainAxisSize: MainAxisSize.min, children: [PixelKbd('Ctrl'), PixelGapX(2), PixelKbd('K')])
@@ -884,27 +859,23 @@ class PixelLink extends StatelessWidget {
 ///
 /// {@category Buttons}
 class PixelKbd extends StatelessWidget {
-  /// A cap reading [label].
+  /// A key with [label].
   const PixelKbd(this.label, {super.key, this.semanticLabel, this.style});
 
-  /// Overrides, over [PixelThemeData.kbdStyle], for each state: the cap's face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its legend
-  /// (`foregroundColor`, `textStyle`), its outline (`sideColor`), its
-  /// corners (`corners`), the room inside (`padding`), the least size
-  /// (`minimumSize`) and the front band (`depth`).
+  /// Its style, over [PixelThemeData.kbdStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `corners`, `padding`, `minimumSize`, `textStyle`, `depth` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `corners`,
+  /// `padding`, `minimumSize`, `textStyle`, `depth` and `slots`.
   final PixelStyle? style;
 
-  /// What is printed on the cap.
+  /// What is on the key.
   final String label;
 
-  /// What a screen reader says for it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// The caps of [shortcut] as the platform writes them (⌘ K on a Mac,
-  /// Ctrl K elsewhere), a gap between them.
+  /// The keys of a Flutter shortcut, as the platform writes them: `⇧ ⌘ N` on a
+  /// Mac, `Ctrl Shift N` elsewhere.
   static Widget shortcut(
     BuildContext context,
     MenuSerializableShortcut shortcut,
@@ -980,14 +951,14 @@ class PixelKbd extends StatelessWidget {
   }
 }
 
-/// A dotted rule between a [PixelToolbar]'s groups of controls.
+/// A dotted line between groups of buttons in a [PixelToolbar].
 ///
 /// {@category Buttons}
 class PixelToolbarDivider extends StatelessWidget {
-  /// A rule across a toolbar's line.
+  /// A line for a toolbar in [direction].
   const PixelToolbarDivider({super.key, this.direction = Axis.horizontal});
 
-  /// The toolbar's direction: a rule down a row, across a column.
+  /// The direction of the toolbar, not that of the line.
   final Axis direction;
 
   @override
@@ -1006,15 +977,13 @@ class PixelToolbarDivider extends StatelessWidget {
   }
 }
 
-/// The controls that act on one thing (an editor's formatting, a list's
-/// commands) on one strip. Put [PixelIconButton]s, [PixelButton]s, a
-/// [PixelToggleGroup] and [PixelToolbarDivider]s in it.
+/// A group of buttons for one thing, such as the text of a document. Put
+/// [PixelIconButton]s, [PixelButton]s, a [PixelToggleGroup] and
+/// [PixelToolbarDivider]s in it.
 ///
-/// The strip is one tab stop: Tab lands on the control used last, the next
-/// Tab leaves; the arrows move between the controls and wrap, Home and End
-/// go to the ends, and a text field keeps its own arrows. With
-/// [overflowBuilder] the controls that do not fit fold into the control it
-/// builds (a "more" key and its menu); without, the strip scrolls.
+/// The Tab key reaches the group once, and the arrow keys move inside it.
+/// Buttons that don't fit scroll, or go into the menu that [overflowBuilder]
+/// builds.
 ///
 /// ```dart
 /// PixelToolbar(semanticLabel: 'Formatting', children: [
@@ -1024,7 +993,7 @@ class PixelToolbarDivider extends StatelessWidget {
 ///
 /// {@category Buttons}
 class PixelToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A toolbar with [children].
   const PixelToolbar({
     super.key,
     required this.children,
@@ -1035,30 +1004,26 @@ class PixelToolbar extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over [PixelThemeData.toolbarStyle], for each state: the strip's face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), its outline
-  /// (`sideColor`), its corners (`corners`) and the room inside (`padding`,
-  /// 3 art pixels of its own).
+  /// Its style, over [PixelThemeData.toolbarStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor`, `corners`, `padding`
-  /// and `slots`.
+  /// Uses only `backgroundColor`, `sideColor`, `corners`, `padding` and
+  /// `slots`.
   final PixelStyle? style;
 
-  /// The controls, in order.
+  /// The buttons.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar ("Formatting").
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Along a row (the default) or down a column.
+  /// Whether the buttons are in a row or in a column.
   final Axis direction;
 
-  /// Builds the control that holds the children that do not fit, given
-  /// their indexes; null: the strip scrolls instead.
+  /// Builds a menu for the buttons that don't fit, given their indexes in
+  /// [children]. When null, the toolbar scrolls.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
-  /// Whether the strip is drawn (a flat window round the controls); false
-  /// for a toolbar set in a bar of its own.
+  /// Whether it has a background and an outline.
   final bool framed;
 
   @override

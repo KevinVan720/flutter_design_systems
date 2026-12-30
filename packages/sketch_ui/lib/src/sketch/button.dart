@@ -1,7 +1,4 @@
-/// Sketch's keys: a key is a box drawn round its handwritten text. The
-/// main action is filled with the colour and drawn twice; a loss to confirm
-/// is filled with the danger colour, drawn twice; every other action is a
-/// pencil box on the paper, or text alone.
+/// Sketch's buttons.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,13 +13,11 @@ import 'theme.dart';
 
 enum _Kind { plain, primary, text }
 
-/// A key: [child] (its text, an icon beside them with [icon]) in a box
-/// drawn on the paper. [SketchButton.primary] is the main action, filled
-/// with the colour and drawn twice; [SketchButton.text] is text alone. With
-/// [isDestructiveAction] it confirms a loss: in the danger colour, as the
-/// primary filled with it, and with the bin glyph before its text (unless
-/// [icon] gives another), so Remove never looks like Save. Focus after a
-/// key scribbles a zigzag under its text.
+/// A button. [SketchButton.primary] is for the main action of a screen, and
+/// [SketchButton.text], without an outline, for less important ones.
+///
+/// Set [isDestructiveAction] for an action that destroys something: the button
+/// is then red and has a bin as its icon.
 ///
 /// ```dart
 /// SketchButton.primary(onPressed: save, child: const Text('Save'))
@@ -30,7 +25,7 @@ enum _Kind { plain, primary, text }
 ///
 /// {@category Forms}
 class SketchButton extends StatelessWidget {
-  /// A key drawn on the paper: any action that is not the main one.
+  /// A button with an outline, for any action that isn't the main one.
   const SketchButton({
     super.key,
     required this.onPressed,
@@ -45,7 +40,7 @@ class SketchButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.plain;
 
-  /// The screen's main action: filled with the colour, drawn twice.
+  /// A button filled with the accent colour, for the main action of a screen.
   const SketchButton.primary({
     super.key,
     required this.onPressed,
@@ -60,7 +55,8 @@ class SketchButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// Words alone, in the accent: a quiet action in a row or a toast.
+  /// A button without an outline, for less important actions, such as in a row
+  /// or a toast.
   const SketchButton.text({
     super.key,
     required this.onPressed,
@@ -77,60 +73,45 @@ class SketchButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Whether it is drawn round, out to its own edge, where
-  /// [SketchButton.text] keeps clear paper round its words.
+  /// Whether it is drawn as far as its own edge. [SketchButton.text] isn't: it
+  /// has free space round its label.
   @internal
   bool get isDrawnRound => _kind != _Kind.text;
 
-  /// Called on a press; null turns the key off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its text.
+  /// The label, usually a [Text].
   final Widget child;
 
-  /// A glyph before its text; the bin by default with
-  /// [isDestructiveAction].
+  /// An icon before the label; a bin by default with [isDestructiveAction].
   final Widget? icon;
 
-  /// Whether it confirms a loss: in the danger colour, the bin before its text.
+  /// Whether the action destroys something, such as deleting; the button then
+  /// has the danger colour.
   final bool isDestructiveAction;
 
-  /// A small key (36 high) for a row or a card's foot.
+  /// Whether the button is lower, 36 instead of 44, for a row or a card.
   final bool small;
 
-  /// Whether it takes the width it is given.
+  /// Whether it fills the available width.
   final bool expand;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its name for a screen reader, when its text is not.
+  /// The name for a screen reader, if the label isn't enough.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's style for its kind
-  /// ([SketchThemeData.buttonStyle], [SketchThemeData.primaryButtonStyle],
-  /// [SketchThemeData.textButtonStyle]), for its state: its paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners], each corner's step), [RawStyle.shadows], its overlay
-  /// ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
-  /// where its surface stands in it ([RawStyle.alignment]), its target
-  /// ([RawStyle.tapTargetSize], never under a finger's), its pointer
-  /// ([RawStyle.mouseCursor]), the spring it presses on ([RawStyle.motion])
-  /// and what stands under and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]).
+  /// The style; it overrides [SketchThemeData.buttonStyle],
+  /// [SketchThemeData.primaryButtonStyle] and
+  /// [SketchThemeData.textButtonStyle]. Which one depends on the kind of
+  /// button.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder`
-  /// and `foregroundBuilder`.
+  /// Also uses `alignment` and `tapTargetSize`.
   final SketchStyle? style;
 
   RawStyle? _themed(SketchThemeData theme) => switch (_kind) {
@@ -354,9 +335,8 @@ class SketchButton extends StatelessWidget {
   }
 }
 
-/// A glyph alone as a key: no line at rest, an overlay under a pointer or a
-/// finger, and a short pencil zigzag under the glyph after a key. With [selected] it
-/// is drawn round in the accent, held down.
+/// A button with only an icon. With [selected], it is a button that can be on
+/// or off.
 ///
 /// ```dart
 /// SketchIconButton(icon: const SketchIcon(SketchIcons.share2), semanticLabel: 'Share', onPressed: share)
@@ -364,7 +344,7 @@ class SketchButton extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchIconButton extends StatelessWidget {
-  /// A glyph key.
+  /// A button with [icon].
   const SketchIconButton({
     super.key,
     required this.icon,
@@ -375,39 +355,25 @@ class SketchIconButton extends StatelessWidget {
     this.style,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is held down (a toggle), or null when it is not a toggle.
+  /// Whether it is on; null for a button that can't be on or off.
   final bool? selected;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [SketchThemeData.iconButtonStyle], for its state
-  /// (selected while held down): its paper ([RawStyle.backgroundColor]), its line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline (a circle unless
-  /// [RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners] give
-  /// another), [RawStyle.shadows], its overlay ([RawStyle.overlayColor]), the
-  /// glyph's colour ([RawStyle.iconColor], else [RawStyle.foregroundColor]) and
-  /// size ([RawStyle.iconSize]), its side ([RawStyle.minimumSize]'s
-  /// shortest, 40 of its own; [RawStyle.fixedSize], [RawStyle.maximumSize]),
-  /// its target ([RawStyle.tapTargetSize], never under a finger's), its
-  /// pointer ([RawStyle.mouseCursor]), its spring ([RawStyle.motion]) and
-  /// what stands under and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]). `padding` and `textStyle` don't apply:
-  /// a glyph stands alone in its circle.
+  /// The style; it overrides [SketchThemeData.iconButtonStyle]. Doesn't use
+  /// `padding` and `textStyle`. The width and height are 40 by default.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `iconSize`, `mouseCursor`, `shadows`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override

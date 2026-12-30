@@ -16,35 +16,26 @@ import '../checkbox/checkbox.dart' show Fluent2LabelPosition;
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
-/// A switch's size, Fluent's `size`: [medium] a 40 by 20 track, [small]
-/// 32 by 16 with its label in caption1.
+/// The size of a switch.
 enum Fluent2SwitchSize {
-  /// The medium size.
+  /// 40 by 20.
   medium,
 
-  /// The small size.
+  /// 32 by 16, with a smaller label.
   small,
 }
 
-/// Fluent 2's Switch: a 40 by 20 track (32 by 16 small) 8 in from its
-/// edges, its 14 thumb 3 inside the stroke, and its [label] 4 beside it in
-/// body1, the whole row one switch. Off, the accessible stroke and thumb;
-/// on, the brand fill (`compoundBrandBackground`) with the white thumb at
-/// its end, sliding over `durationNormal`. A press or Space asks
-/// [onChanged] for the other state; null [onChanged] draws it disabled.
+/// Turns something on or off at once. For a choice that takes effect later, as
+/// in a form, use [Fluent2Checkbox].
 ///
-/// [style] restyles the track over `Fluent2ThemeData.switchTheme`, in its
-/// states (selected while on, hovered, pressed, disabled): `fill` (the
-/// track), `foreground` (the thumb), `edge`, `side`, `shape` (the track's
-/// outline; the thumb follows it), `minimumSize` (the track's size) and
-/// `textStyle` (the label's). The track is a pill unless `shape` says
-/// otherwise, and the thumb rounds in step.
+/// In its [style], `backgroundColor` is the track, `foregroundColor` the thumb,
+/// `minimumSize` the size of the track and `textStyle` the label.
 ///
 /// ```dart
 /// Fluent2Switch(value: away, label: Text('Show me as away'), onChanged: (v) => setState(() => away = v))
 /// ```
 class Fluent2Switch extends StatelessWidget {
-  /// A switch holding [value].
+  /// A switch with [value]. It needs a [label] or a [semanticLabel].
   const Fluent2Switch({
     required this.value,
     required this.onChanged,
@@ -64,27 +55,24 @@ class Fluent2Switch extends StatelessWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the new state when the user flips it; null puts it out of use.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The switch's label, shown and spoken; null shows none.
+  /// The label beside it.
   final Widget? label;
 
-  /// What a screen reader says; null says [label].
+  /// The name for a screen reader; [label] when null.
   final String? semanticLabel;
 
-  /// [Fluent2LabelPosition.after], [Fluent2LabelPosition.before] or
-  /// [Fluent2LabelPosition.above].
+  /// Where the label is: after, before or above the switch.
   final Fluent2LabelPosition labelPosition;
 
-  /// Fluent's `size`: medium or small.
+  /// The size.
   final Fluent2SwitchSize size;
 
-  /// This switch's own look, slot by slot, over the switch theme.
+  /// Its style, over [Fluent2ThemeData.switchTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Doesn't use `iconSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -383,15 +371,7 @@ class _Track extends StatelessWidget {
   }
 }
 
-/// WinUI's ToggleSwitch track (`ToggleSwitch_themeresources.xaml`): 40 by 20
-/// (a small switch 0.8 of it), its knob 12 at rest, 14 under the pointer and
-/// 17 by 14 pressed, growing over `ControlFasterAnimationDuration` (83 ms,
-/// 250 ms as it goes out of use) on `ControlFastOutSlowInKeySpline`, and
-/// moving 20 between its ends as an element moves from point to point
-/// (motion.md: 167 ms on 0.55,0.55,0,1). Off: `ToggleSwitchFillOff*`
-/// (`ControlAltFillColor*`) in the strong stroke, the knob
-/// `TextFillColorSecondary`; on: the accent fill, the knob
-/// `TextOnAccentFillColorPrimary`.
+/// The track in the Windows flavor.
 class _WinTrack extends StatelessWidget {
   const _WinTrack({
     required this.value,

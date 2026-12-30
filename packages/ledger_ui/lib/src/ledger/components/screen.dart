@@ -14,26 +14,10 @@ import 'sheet.dart';
 import 'top_bar.dart';
 import '../parts/rules.dart';
 
-/// A page: its [body] on the paper, under the head its route earns. On a
-/// phone the [topBar]'s paper strip is pinned over the page (the
-/// wordmark, the bell and the avatar on a tab's page; the way back and what
-/// the page is on a pushed one) and the page scrolls under it, its
-/// masthead (a tab's date over its title) first; on the desktop the
-/// masthead heads every page (a pushed one's with its crumb) beside the
-/// sidebar. On a sheet's card the bar is the sheet's head.
+/// A page: its app bar, its [body] and buttons at its bottom.
 ///
-/// The body stands in the page's space: the 24 gutter on a phone (56 on the
-/// desktop), 28 under the masthead ([LedgerScreen.form]'s column 24 under
-/// a phone's bar), 40 under its last section (48 on a
-/// pushed page, 72 on the desktop), and over the tab bar the shell reserves
-/// ([RawShellInsets]). A [footer] (a review's send) stands in a band at the
-/// page's foot, never on a nav root: the tab bar owns that edge. [scrollable]
-/// false hands the body the space to scroll itself. Unset, the [topBar] is
-/// derived ([LedgerTopBar] with the route's own exit); [LedgerTopBar.none]
-/// draws no head at all. A [backdrop] (Home's [LedgerWatermark]) stands
-/// behind the page's column, from under its bar, clipped to it.
-///
-/// While a phone's keyboard is up the page and its footer stand over it.
+/// The body scrolls by itself, inside the page's margins. Buttons in [footer]
+/// can't be on a page with a tab bar.
 ///
 /// ```dart
 /// LedgerScreen(topBar: const LedgerTopBar(title: Text('Goals'), meta: Text('Wednesday, October 28')), body: goals)
@@ -43,7 +27,7 @@ import '../parts/rules.dart';
 /// LedgerScreen.form(topBar: const LedgerTopBar(title: Text('New entry')), footer: save, body: form)
 /// ```
 class LedgerScreen extends StatelessWidget {
-  /// A page.
+  /// A page showing [body].
   const LedgerScreen({
     super.key,
     required this.body,
@@ -54,14 +38,8 @@ class LedgerScreen extends StatelessWidget {
     this.backdrop,
   }) : _form = false;
 
-  /// A flow step's form column (the transfer, its review, done,
-  /// the split, a new goal): on a phone it stands 24 under the bar, where a
-  /// page's first section stands 28; on the desktop both stand
-  /// under the masthead's own 36. The column spans the page up to
-  /// [LedgerLayout.formMeasure] (640), at its start, and its fields span
-  /// the column: one width for every field; a [footer]'s actions keep to it
-  /// too. A record's page (its details, a review) stands on it as well, so
-  /// a desktop's rows never run its name and its value a window apart.
+  /// A page with a form or the details of one thing, at most
+  /// [LedgerLayout.formMeasure] wide.
   const LedgerScreen.form({
     super.key,
     required this.body,
@@ -74,28 +52,26 @@ class LedgerScreen extends StatelessWidget {
 
   final bool _form;
 
-  /// The page's content.
+  /// What the page shows.
   final Widget body;
 
-  /// The page's head; null derives it from the route.
+  /// The app bar; null shows a [LedgerTopBar] without a title,
+  /// [LedgerTopBar.none] none.
   final Widget? topBar;
 
-  /// Actions pinned at the page's foot (a pushed or sheet page only). One
-  /// [LedgerButton] is as wide as the page on a phone; from 600 wide it is as
-  /// wide as its words, at the end.
+  /// The buttons at the bottom, on a page without a tab bar.
   final Widget? footer;
 
-  /// Whether the screen scrolls the body (false: the body scrolls itself).
+  /// Whether the page scrolls the body; false if the body scrolls by itself.
   final bool scrollable;
 
-  /// The space round the body; null is the page's own.
+  /// The space around the body; null takes the page's margins.
   final EdgeInsetsGeometry? padding;
 
-  /// A drawing behind the page's column (which clips it), filling it from under the bar: it places its own art.
+  /// What is behind the body, such as a [LedgerWatermark].
   final Widget? backdrop;
 
-  /// The footer band's space: 16 over its actions and 24 under them (the
-  /// device's inset when larger), the gutter at its sides.
+  /// The space around the buttons in [footer].
   static const EdgeInsets footerInsets = EdgeInsets.fromLTRB(
     LedgerChromeMetrics.gutter,
     LedgerChromeMetrics.footerTop,
@@ -103,7 +79,7 @@ class LedgerScreen extends StatelessWidget {
     LedgerChromeMetrics.footerFoot,
   );
 
-  /// A form's column under the phone's bar.
+  /// The space above a form on a phone.
   static const double _formTop = 24;
 
   Widget? _resolveBar(BuildContext context) {
@@ -335,8 +311,7 @@ class LedgerScreen extends StatelessWidget {
   static const double _marginLeast = 6;
   static const double _marginInk = .45;
 
-  /// The page as a sheet page's card draws it: the grip (on a phone), the
-  /// sheet's head, the body 8 under it and the footer 20 under that.
+  /// The page inside a sheet.
   Widget _onCard(BuildContext context, Widget? bar) {
     final wide = LedgerLayout.isWide(context);
     final room = LedgerSheetShell.padding(context);

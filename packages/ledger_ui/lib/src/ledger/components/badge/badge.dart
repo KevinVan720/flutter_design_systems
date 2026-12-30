@@ -1,4 +1,4 @@
-/// A count marked on a control's corner, in Ledger's hand.
+/// A number on the corner of an icon button.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,18 +13,15 @@ import '../../parts/corners.dart';
 
 import 'package:ui_core/ui_core.dart';
 
-/// A count on a control's corner (notes unread, entries to file): the
-/// figure in the mono on a disc of the green centred on [child]'s top end
-/// corner (clear of what the control shows inside it), the vermilion when
-/// [urgent], 99+ past 99; with no [count], the green dot alone. A count of
-/// 0 takes the mark away in Ledger's one motion. A screen reader hears the
-/// count after the control's own name.
+/// A number on the corner of [child], such as how many messages are unread.
+///
+/// It is a dot without a [count], and "99+" above 99.
 ///
 /// ```dart
 /// LedgerBadge(count: 3, child: LedgerIconButton(Icon(LucideIcons.inbox), semanticLabel: 'Inbox', onPressed: () {}))
 /// ```
 class LedgerBadge extends StatelessWidget {
-  /// [child] marked with [count].
+  /// [child] with [count] on its corner.
   const LedgerBadge({
     required this.child,
     this.count,
@@ -34,24 +31,23 @@ class LedgerBadge extends StatelessWidget {
     super.key,
   }) : assert(count == null || count >= 0);
 
-  /// The control marked.
+  /// What has the badge.
   final Widget child;
 
-  /// The count; null shows the dot alone; 0 shows nothing.
+  /// The number; null shows a dot, 0 nothing.
   final int? count;
 
-  /// Whether the mark is the vermilion.
+  /// Whether it is red.
   final bool urgent;
 
-  /// What the count counts, spoken after it ("3 unread").
+  /// What is counted, for a screen reader. The default is translated; a text of
+  /// your own you translate yourself.
   final String semanticLabel;
 
-  /// The mark's look, over `components.badge`. An [urgent] mark is in the
-  /// `error` state.
+  /// Its style, over [LedgerComponentThemes.badge]. With [urgent] it has the
+  /// state `error`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `overlayColor`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

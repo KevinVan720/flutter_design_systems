@@ -7,12 +7,13 @@ import 'package:ui_core/ui_core.dart';
 import '../material/relief.dart';
 import '../theme/theme.dart';
 
-/// The ground under a part: the body of the part it rests on, or the stage.
+/// The colour below a component: that of the component it is on, or that of the
+/// page.
 Color groundOf(BuildContext context) =>
     Relief.maybeOf(context) ?? PolariscopeTheme.of(context).colors.stage;
 
-/// [child] as a label on relieved plastic: a [Text] with plain words gets
-/// the halo; any other widget is shown in [style].
+/// [child] in [style], with clear plastic around its letters when it is a plain
+/// [Text].
 Widget relieved(
   Widget child,
   TextStyle style, {
@@ -38,18 +39,32 @@ Widget relieved(
   );
 }
 
-/// A part's height at the usual text size: its style's `minimumSize`, else
-/// [base] at the theme's density.
+/// The height of a component at the normal text size: its style's
+/// `minimumSize`, else [base] at the theme's density.
 double heightOf(BuildContext context, RawStyleOf look, double base) =>
     look.minimumSize?.height ??
     PolariscopeTheme.of(context).density.height(base, least: 24);
 
-/// The room above and below the words of a one-line field: 12 of its 46 at the
-/// standard density, half of what the density takes off less.
+/// The space above and below the text of a field with one line.
 double fieldRoom(PolariscopeDensity density) =>
     math.max(0, 12 - (46 - density.height(46, least: 24)) / 2);
 
-/// A pressable part's cursor from its style [layers]; the platform's when
+/// The height of a field with one line. It grows with the user's text size.
+double oneLineField(
+  BuildContext context, [
+  RawStyleOf look = const RawStyleOf([], {}),
+]) {
+  final theme = PolariscopeTheme.of(context);
+  final body = theme.textTheme.body;
+  return math.max(
+    heightOf(context, look, 46),
+    MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
+            (body.height ?? 22 / 15) +
+        2 * fieldRoom(theme.density),
+  );
+}
+
+/// The mouse cursor from the style [layers]; null, for the platform's, when
 /// none gives one.
 WidgetStateMouseCursor? cursorOf(List<RawStyle?> layers) =>
     layers.every((layer) => layer?.mouseCursor == null)
@@ -60,10 +75,10 @@ WidgetStateMouseCursor? cursorOf(List<RawStyle?> layers) =>
             WidgetStateMouseCursor.clickable.resolve(states),
       );
 
-/// The arrow of a field that opens a list: [glyph], turned [up] while the list
-/// is open.
+/// The arrow of a field that opens a list. It turns [up] while the list is
+/// open.
 class ListArrow extends StatelessWidget {
-  /// An arrow showing [glyph].
+  /// An arrow with the icon [glyph].
   const ListArrow(
     this.glyph, {
     super.key,
@@ -71,13 +86,13 @@ class ListArrow extends StatelessWidget {
     required this.enabled,
   });
 
-  /// The arrow down.
+  /// The icon.
   final RawGlyph glyph;
 
   /// Whether the list is open.
   final bool up;
 
-  /// Whether the field can be used.
+  /// Whether it can be used.
   final bool enabled;
 
   @override
@@ -100,22 +115,22 @@ class ListArrow extends StatelessWidget {
   }
 }
 
-/// A horizontal gap.
+/// A space between two widgets.
 class Gap extends StatelessWidget {
-  /// A gap [size] wide (or tall in a column).
+  /// A space of [size].
   const Gap(this.size, {super.key});
 
-  /// The gap.
+  /// The size of the space, in logical pixels.
   final double size;
 
   @override
   Widget build(BuildContext context) => SizedBox(width: size, height: size);
 }
 
-/// Whether [states] shows keyboard focus.
+/// Whether [states] has the keyboard focus.
 bool focusedIn(Set<WidgetState> states) => states.contains(WidgetState.focused);
 
-/// Whether a mouse rests on the control, as [states] report it.
+/// Whether [states] is hovered.
 bool hoveredIn(Set<WidgetState> states) => states.contains(WidgetState.hovered);
 
 /// Whether [states] is pressed.
@@ -125,18 +140,17 @@ bool pressedIn(Set<WidgetState> states) => states.contains(WidgetState.pressed);
 bool disabledIn(Set<WidgetState> states) =>
     states.contains(WidgetState.disabled);
 
-/// Whether keyboard focus is inside a group (a segmented control, a tab
-/// bar): the group shows focus as a whole while one of its items has it.
+/// Tells a group, such as a tab bar, whether one of its items has the keyboard
+/// focus.
 class FocusWithin extends StatefulWidget {
-  /// Tells [builder] whether keyboard focus is inside what it builds.
+  /// Builds [builder].
   const FocusWithin({super.key, required this.builder, this.typing = false});
 
-  /// Builds the child; `focused` is true while keyboard focus is
-  /// inside it and the keyboard is in use, or while any focus is inside a
-  /// field typed into ([typing]).
+  /// Builds the group. `focused` is true while one of its items has the focus
+  /// of the keyboard, or any focus with [typing].
   final Widget Function(BuildContext context, bool focused) builder;
 
-  /// Whether it holds a field typed into: its focus shows however it came.
+  /// Whether text is typed into it. Its focus then always shows.
   final bool typing;
 
   @override
@@ -175,7 +189,7 @@ class _FocusWithinState extends State<FocusWithin> {
   );
 }
 
-/// The width a row of [labels] needs, each in [style], plus [extra] a label.
+/// The width that the longest of [labels] needs in [style], and [extra].
 double widestLabel(
   BuildContext context,
   Iterable<String> labels,
@@ -197,8 +211,8 @@ double widestLabel(
   return w + extra;
 }
 
-/// Calls [then] after this frame, when [state] is still mounted and
-/// [changed] says something moved on (a part tracking which item has focus).
+/// Calls [then] after this frame if [state] is still there and [changed] is
+/// true.
 void afterFrame(State state, bool Function() changed, VoidCallback then) {
   SchedulerBinding.instance.addPostFrameCallback((_) {
     if (state.mounted && changed()) then();

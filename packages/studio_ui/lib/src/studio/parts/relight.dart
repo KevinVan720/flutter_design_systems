@@ -1,15 +1,14 @@
-/// How a thing comes and goes behind Studio's glass: it lights up and goes dark,
-/// and a counter's digits roll on a drum.
+/// How the old and the new content change places in [StudioSwap] and [StudioCounter].
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// [child] going dark in the first half of a change and coming on in the
-/// second, so that one of two pieces is lit at a time.
+/// Fades [child] out in the first half of a change and in in the second half, so that only one of two widgets shows at
+/// a time.
 class StudioRelit extends StatelessWidget {
-  /// [child], lit as far as [presence].
+  /// [child], shown as far as [presence].
   const StudioRelit({
     super.key,
     required this.presence,
@@ -17,13 +16,13 @@ class StudioRelit extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> presence;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How much a newer widget covers it, from 0 to 1.
   final ValueGetter<double>? covered;
 
-  /// What comes or goes.
+  /// The widget that comes or goes.
   final Widget child;
 
   @override
@@ -37,10 +36,9 @@ class StudioRelit extends StatelessWidget {
   );
 }
 
-/// [child] on a drum in a window: it rolls in from under one edge and away over
-/// the other, darker where it turns away.
+/// Rolls [child] in at one edge and out at the other, as a digit of a counter.
 class StudioDrum extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child], shown as far as [presence].
   const StudioDrum({
     super.key,
     required this.presence,
@@ -50,19 +48,19 @@ class StudioDrum extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> presence;
 
-  /// Whether it is the one that comes.
+  /// Whether it is the new one.
   final bool isAhead;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How much a newer widget covers it, from 0 to 1.
   final ValueGetter<double> covered;
 
-  /// Whether the drum rolls up.
+  /// Whether it rolls up.
   final bool isUp;
 
-  /// What comes or goes.
+  /// The widget that comes or goes.
   final Widget child;
 
   @override

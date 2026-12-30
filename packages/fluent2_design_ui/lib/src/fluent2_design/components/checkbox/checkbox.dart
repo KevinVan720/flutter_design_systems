@@ -15,45 +15,40 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
-/// Where a control's label stands, Fluent's `labelPosition`: a checkbox
-/// takes [before] or [after], a switch [before], [after] or [above], a
-/// radio [after] or [below].
+/// Where the label of a check box or a switch is. A check box allows [before] and [after], a switch also [above].
 enum Fluent2LabelPosition {
-  /// The label before the control.
+  /// Before the control.
   before,
 
-  /// The label after the control.
+  /// After the control.
   after,
 
-  /// The label above the control.
+  /// Above the control.
   above,
 
-  /// The label below the control.
+  /// Below the control.
   below,
 }
 
-/// A checkbox's indicator, Fluent's `shape`: [square] at 2, [circular] a
-/// disc.
+/// The shape of a check box.
 enum Fluent2CheckboxShape {
-  /// A square box.
+  /// A square.
   square,
 
-  /// A circular box.
+  /// A circle.
   circular,
 }
 
-/// A checkbox's size, Fluent's `size`: [medium] a 16 box with its 12
-/// check, [large] a 20 box with its 16 check.
+/// The size of a check box.
 enum Fluent2CheckboxSize {
-  /// The medium size.
+  /// A box of 16.
   medium,
 
-  /// The large size.
+  /// A box of 20.
   large,
 }
 
-/// Fluent's checkbox indicator in [press]: the box (16 or 20, 1 stroke,
-/// corner 2 or a disc) with its check or mixed mark. Plumbing.
+/// The size of the box.
 // The box a style gives a check box of [own] side: its least size's shorter
 // side, drawn as given, else [own]; its fixed size where it gives one, at
 // most its most size.
@@ -77,13 +72,13 @@ class _Indicator extends StatelessWidget {
 
   final bool? value;
 
-  /// Whether the box's stroke takes the invalid red.
+  /// Whether the border is red for an error.
   final bool invalid;
   final Fluent2Press press;
   final Fluent2CheckboxShape shape;
   final Fluent2CheckboxSize size;
 
-  /// The style and checkbox theme in the box's states.
+  /// The style for the box in its state.
   final Fluent2StyleOf? look;
 
   // An invalid box's stroke is the invalid input's red while it can be used.
@@ -197,12 +192,7 @@ class _Indicator extends StatelessWidget {
     });
   }
 
-  /// WinUI's CheckBox (`CheckBox_themeresources.xaml`): a 20 box
-  /// (`CheckBoxSize`, at either size) at `ControlCornerRadius`, its 12 check
-  /// (`CheckBoxGlyphSize`). Unchecked, `ControlAltFillColor*` inside the
-  /// strong stroke (`CheckBoxCheckBackground*Unchecked*`); checked or mixed,
-  /// the accent fill and stroke, the mark (the check, or mixed the dash) in
-  /// `TextOnAccentFillColor*`.
+  /// The box in the Windows flavor.
   Widget _windows(BuildContext context, Fluent2ThemeData t) {
     final w = Fluent2WinColors.of(t);
     final a = Fluent2WinAccent.of(t);
@@ -291,26 +281,17 @@ class _Indicator extends StatelessWidget {
   }
 }
 
-/// Fluent 2's Checkbox: the box (16, its corner 2;
-/// [Fluent2CheckboxShape.circular] a disc; [Fluent2CheckboxSize.large] 20) 8 in
-/// from its edges, its [label] 4 beside it in body1, the whole row one
-/// checkbox. Unchecked it is the accessible stroke with the label in the third
-/// text colour; checked the brand fill (`compoundBrandBackground`) with the white check
-/// and the label in the first text colour; a null [value] is mixed, the brand stroke
-/// round the brand square. A press, or Space, asks [onChanged] for the other
-/// state (mixed goes to checked); null [onChanged] draws it disabled.
+/// A box that the user checks and unchecks, with a [label] beside it. For something that takes effect at once, use
+/// [Fluent2Switch]. For several boxes under one question, use [Fluent2CheckboxGroup].
 ///
-/// [style] restyles the box over `Fluent2ThemeData.checkboxTheme`, in its
-/// states (selected while checked, hovered, pressed, disabled): `fill`,
-/// `foreground` (the mark), `edge`, `side`, `shape`, `minimumSize` (the
-/// box's side), `iconSize` (the mark's) and `textStyle` (the label's). The
-/// box takes Fluent's small corner, at most a quarter of its side.
+/// In its [style], `foregroundColor` is the check mark, `iconSize` its size, `minimumSize` the size of the box and
+/// `textStyle` the label.
 ///
 /// ```dart
 /// Fluent2Checkbox(value: notify, label: Text('Email me when files change'), onChanged: (v) => setState(() => notify = v))
 /// ```
 class Fluent2Checkbox extends StatelessWidget {
-  /// A check box holding [value].
+  /// A check box with [value]. It needs a [label] or a [semanticLabel].
   const Fluent2Checkbox({
     required this.value,
     required this.onChanged,
@@ -335,39 +316,32 @@ class Fluent2Checkbox extends StatelessWidget {
          'does; a switch takes above',
        );
 
-  /// Checked, unchecked, or null for mixed.
+  /// Whether it is checked; null when only some of what it stands for is.
   final bool? value;
 
-  /// Called with the new state when the user changes it; null puts it out of
-  /// use.
+  /// Called with the new value; null disables it. From null the next value is true.
   final ValueChanged<bool>? onChanged;
 
-  /// The text beside the box.
+  /// The label beside the box.
   final Widget? label;
 
-  /// What a screen reader says; null says [label].
+  /// The name for a screen reader; [label] when null.
   final String? semanticLabel;
 
-  /// Fluent's `shape`: square or circular.
+  /// The shape.
   final Fluent2CheckboxShape shape;
 
-  /// Fluent's `size`: medium or large.
+  /// The size of the box.
   final Fluent2CheckboxSize size;
 
-  /// [Fluent2LabelPosition.before] or [Fluent2LabelPosition.after]
-  /// (Fluent's checkbox has no other; above and below are refused).
+  /// Whether the label is [Fluent2LabelPosition.before] or [Fluent2LabelPosition.after] the box; the others aren't
+  /// allowed.
   final Fluent2LabelPosition labelPosition;
 
-  /// Whether its value is wrong: the box's stroke turns red (`paletteRedBorder2`), as an
-  /// invalid input's does, and it says it is
-  /// invalid. A `Fluent2FormField` whose validation is an error does the same.
+  /// Whether it has a red border for an error. A form field with an error sets it too.
   final bool invalid;
 
-  /// This box's own look, slot by slot, over the checkbox theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ThemeData.checkboxTheme].
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -523,20 +497,13 @@ class Fluent2Checkbox extends StatelessWidget {
   }
 }
 
-/// A task's done mark drawn as Fluent's circular checkbox at its large
-/// size: a 20 ring in the accessible stroke while open, the brand disc
-/// with the white check once [value]. A press or Space asks [onChanged] for
-/// the other state; with no [onChanged] it is disabled, inert in the
-/// disabled text colours; [readOnly] makes it a mark that only reports (drawn at
-/// full strength, not a control).
-/// [semanticLabel] names the task to a screen reader. Its target is the minimum tap target
-/// (Fluent's 24 under a finger and a pointer, unless an app raises it).
+/// A round check mark for a finished task.
 ///
 /// ```dart
 /// Fluent2CompletionCheck(value: task.done, semanticLabel: 'Review the launch deck', onChanged: (v) => setState(() => task.done = v))
 /// ```
 class Fluent2CompletionCheck extends StatelessWidget {
-  /// A task's done mark holding [value].
+  /// A check mark for [value].
   const Fluent2CompletionCheck({
     required this.value,
     required this.semanticLabel,
@@ -551,14 +518,13 @@ class Fluent2CompletionCheck extends StatelessWidget {
   /// Whether the task is done.
   final bool value;
 
-  /// The task it marks, as a screen reader names it.
+  /// The name of the task for a screen reader.
   final String semanticLabel;
 
-  /// Asked for the other state; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// A mark that only reports: drawn at full strength, no press, as
-  /// [EditableText.readOnly] shows its text.
+  /// Whether it only shows [value] and can't be pressed.
   final bool readOnly;
 
   /// {@macro fluent2.focusNode}
@@ -567,14 +533,8 @@ class Fluent2CompletionCheck extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
+  /// Its style, around the whole component; see [Fluent2Styled]. The components inside use
   /// [Fluent2ComponentThemes.checkbox].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

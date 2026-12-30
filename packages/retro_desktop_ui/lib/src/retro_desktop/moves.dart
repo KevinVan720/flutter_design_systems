@@ -14,13 +14,15 @@ import 'theme.dart';
 import 'tokens.dart';
 import 'parts/glyph.dart';
 
-/// A permanent side navigator made from the same destinations as the bottom bar.
+/// The app's pages as a list at the side, with icons and labels.
+///
+/// A [RetroDesktopAppShell] can show it by itself.
 ///
 /// ```dart
 /// RetroDesktopNavigationDrawer(items: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: Icon(RetroDesktopGlyphs.folder))], onDestinationSelected: (_) {})
 /// ```
 class RetroDesktopNavigationDrawer extends StatelessWidget {
-  /// Creates a [RetroDesktopNavigationDrawer].
+  /// A list of [items].
   const RetroDesktopNavigationDrawer({
     super.key,
     required this.items,
@@ -32,31 +34,27 @@ class RetroDesktopNavigationDrawer extends StatelessWidget {
     this.style,
   }) : assert(selectedIndex >= 0);
 
-  /// The items displayed in their supplied order.
+  /// The pages.
   final List<RetroDesktopNavItem> items;
 
-  /// The index of the currently selected item.
+  /// The open page.
   final int selectedIndex;
 
-  /// Reports the index of the navigation destination activated.
+  /// Called with the page that is pressed.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Optional content above the main items.
+  /// What is above the pages.
   final Widget? header;
 
-  /// Optional content below the main items.
+  /// What is below the pages.
   final Widget? footer;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader; null takes one in the app's language.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _SideNavigation(
@@ -92,13 +90,15 @@ class RetroDesktopNavigationDrawer extends StatelessWidget {
   }
 }
 
-/// A compact side navigator whose icon buttons retain each destination's name.
+/// The app's pages as a narrow column of icons at the side. A screen reader reads their labels.
+///
+/// A [RetroDesktopAppShell] can show it by itself.
 ///
 /// ```dart
 /// RetroDesktopNavigationRail(items: const [RetroDesktopNavItem(label: 'Files', short: 'Files', icon: Icon(RetroDesktopGlyphs.folder))], onDestinationSelected: (_) {})
 /// ```
 class RetroDesktopNavigationRail extends StatelessWidget {
-  /// Creates a [RetroDesktopNavigationRail].
+  /// A column of [items].
   const RetroDesktopNavigationRail({
     super.key,
     required this.items,
@@ -110,31 +110,27 @@ class RetroDesktopNavigationRail extends StatelessWidget {
     this.style,
   }) : assert(selectedIndex >= 0);
 
-  /// The items displayed in their supplied order.
+  /// The pages.
   final List<RetroDesktopNavItem> items;
 
-  /// The index of the currently selected item.
+  /// The open page.
   final int selectedIndex;
 
-  /// Reports the index of the navigation destination activated.
+  /// Called with the page that is pressed.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Optional content above the main items.
+  /// What is above the pages.
   final Widget? header;
 
-  /// Optional content below the main items.
+  /// What is below the pages.
   final Widget? footer;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader; null takes one in the app's language.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _SideNavigation(
@@ -287,13 +283,13 @@ class _SideNavigation extends StatelessWidget {
   }
 }
 
-/// A sequence of page marks in the family's mark shape; arrows and semantic steps move the selection.
+/// A row of dots that shows which of a few pages is open, such as in a carousel.
 ///
 /// ```dart
 /// RetroDesktopPageDots(count: 3, selectedIndex: 1, semanticLabel: 'Introduction pages', onChanged: (_) {})
 /// ```
 class RetroDesktopPageDots extends StatefulWidget {
-  /// Creates a [RetroDesktopPageDots].
+  /// Dots for [count] pages.
   const RetroDesktopPageDots({
     super.key,
     required this.count,
@@ -304,25 +300,19 @@ class RetroDesktopPageDots extends StatefulWidget {
   }) : assert(count > 0),
        assert(selectedIndex >= 0 && selectedIndex < count);
 
-  /// The count displayed by this part.
+  /// How many pages there are.
   final int count;
 
-  /// The index of the currently selected item.
+  /// The open page.
   final int selectedIndex;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<int>? onChanged;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopPageDots> createState() => _PageDotsState();
@@ -436,13 +426,13 @@ class _PageDotsState extends State<RetroDesktopPageDots> {
   }
 }
 
-/// A labelled progress summary along a fixed number of steps.
+/// Shows which of a few steps somebody is at, with the name of the step.
 ///
 /// ```dart
 /// RetroDesktopStepProgress(count: 4, currentStep: 1, name: 'Installation')
 /// ```
 class RetroDesktopStepProgress extends StatelessWidget {
-  /// Creates a [RetroDesktopStepProgress].
+  /// A bar of [count] steps.
   const RetroDesktopStepProgress({
     super.key,
     this.style,
@@ -453,23 +443,22 @@ class RetroDesktopStepProgress extends StatelessWidget {
   }) : assert(count > 0),
        assert(currentStep >= 0 && currentStep < count);
 
-  /// The count displayed by this part.
+  /// How many steps there are.
   final int count;
 
-  /// The index of the current step in the sequence.
+  /// The current step; the first is 0.
   final int currentStep;
 
-  /// The name identifying this item.
+  /// The name of the current step.
   final String name;
 
-  /// The progress of the current step.
+  /// A text after the name.
   final String? phase;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

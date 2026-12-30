@@ -84,8 +84,8 @@ class FrostedMessageBubble extends StatelessWidget {
   /// The pane's style: a plate round the message, its text and glyphs
   /// ([FrostedStyled]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `iconSize` and `depth`.
   final FrostedStyle? style;
 
   @override

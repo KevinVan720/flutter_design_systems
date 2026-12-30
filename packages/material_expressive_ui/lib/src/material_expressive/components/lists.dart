@@ -406,13 +406,7 @@ class ExpressiveListTile extends StatefulWidget {
   /// 16dp at the sides and 10dp above and below, when null), and every other
   /// property.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The main line (Compose's `content`): usually a `Text`.
@@ -456,10 +450,10 @@ class ExpressiveListTile extends StatefulWidget {
   /// What a screen reader says, over the content's own text.
   final String? semanticLabel;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Compose's `ListItemDefaults.ContentPadding`.
@@ -1411,7 +1405,7 @@ class ExpressiveListSection extends StatelessWidget {
   /// segments' background (backgroundColor, under [containerColor]) and the
   /// footer's text (textStyle, foregroundColor).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `shape`, `corners`,
   /// `padding`, `textStyle` and `borderRadius`. `minimumSize`, `maximumSize`
   /// and `fixedSize` don't apply: the section takes its parent's width and its
   /// rows' height. `side` doesn't apply: each row draws its own edge, in its
@@ -1592,10 +1586,7 @@ class ExpressiveSectionHeader extends StatelessWidget {
 
   /// Stateful visual overrides before the section header theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconColor`,
-  /// `borderRadius`, `maximumSize`, `fixedSize`, `alignment`, `elevation`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `overlayColor`, `iconSize` and `motion`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -1666,7 +1657,7 @@ class ExpressiveDivider extends StatelessWidget {
   /// (foregroundColor, else side's colour), its thickness (side's width)
   /// and its insets (padding).
   ///
-  /// Reads only `foregroundColor`, `side` and `padding`. `minimumSize`,
+  /// Uses only `foregroundColor`, `side` and `padding`. `minimumSize`,
   /// `maximumSize` and `fixedSize` don't apply: the line spans its parent.
   final ExpressiveComponentThemeData? style;
 
@@ -1872,7 +1863,7 @@ class ExpressiveReorderHandle extends StatelessWidget {
 
   /// Visual overrides: the glyph's colour (foregroundColor) and size (iconSize), and the focus ring (outline, in the focused state).
   ///
-  /// Reads only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
+  /// Uses only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
   /// `iconSize` and `borderRadius`.
   final ExpressiveComponentThemeData? style;
 
@@ -2281,11 +2272,8 @@ class ExpressiveSwipeAction {
 
   /// Stateful visual overrides for the revealed action.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`. Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// What the action is called: its tooltip and screen-reader label.
@@ -2682,13 +2670,7 @@ class ExpressiveDisclosure extends StatefulWidget {
 
   /// Stateful visual overrides for the header and expanded panel.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The header's main line.

@@ -1,6 +1,5 @@
-/// Gloss's keys: the jade gel key for the one action a screen is for, the
-/// pearl key for the others, letterpressed words for the least, and the
-/// round bead for a glyph.
+/// Buttons: filled for the main action, plain, text only, and round ones for an
+/// icon.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,21 +12,20 @@ import 'parts/named_bead.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-/// A Gloss key with its text: pearl by default, a jade gel key with
-/// [GlossButton.filled] for the one action a screen is for, and
-/// letterpressed words with [GlossButton.text] for the least. A press sinks
-/// the key 1.5 px and dims its shine; it comes back with a little give.
+/// A button with a label. Use [GlossButton.filled] for the one main action on a
+/// screen, the plain one for others and [GlossButton.text] for the least
+/// important.
 ///
-/// A null [onPressed] turns it off: the key flattens and its text greys.
+/// A null [onPressed] disables it.
 ///
 /// ```dart
 /// GlossButton.filled(child: Text('Plan the week'), onPressed: () {})
 /// ```
 class GlossButton extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A pearl key: any action that is not the screen's one.
+  /// A plain button, for any action but the main one.
   const GlossButton({
     required this.child,
     super.key,
@@ -40,8 +38,8 @@ class GlossButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = GlossKeyKind.pearl;
 
-  /// The jade gel key: the one action a screen is for. With
-  /// [isDestructiveAction] it is moulded in ruby, for a dialog's confirm.
+  /// A button in the accent colour, for the one main action on a screen. With
+  /// [isDestructiveAction] it is red, as for confirming in a dialog.
   const GlossButton.filled({
     required this.child,
     super.key,
@@ -54,9 +52,8 @@ class GlossButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = GlossKeyKind.gel;
 
-  /// Letterpressed words with no key: the least action, a link-like one,
-  /// and a destructive one where it lives. Its text stands on the keyline;
-  /// its tap target reaches round them.
+  /// A button without a surface, for the least important action. Its text lines
+  /// up with the text around it; the tap target is larger.
   const GlossButton.text({
     required this.child,
     super.key,
@@ -69,28 +66,25 @@ class GlossButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = GlossKeyKind.text;
 
-  /// The content on the key.
+  /// The label.
   final Widget child;
 
-  /// Called on a press; null turns the key off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the action destroys something: ruby words, or a ruby gel key
-  /// under [GlossButton.filled].
+  /// Whether the action destroys something: the text is red, or the whole
+  /// button when it is [GlossButton.filled].
   final bool isDestructiveAction;
 
-  /// This key's own style, over [GlossThemeData]'s part theme for its kind.
+  /// The button's style, over the theme's for its kind.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `depth`, `shadows`,
-  /// `tapTargetSize` and `motion`.
+  /// Doesn't use `mouseCursor`. Also uses `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}
@@ -101,9 +95,7 @@ class GlossButton extends StatelessWidget {
 
   final GlossKeyKind _kind;
 
-  /// Whether it is words alone ([GlossButton.text]): no surface, its text
-  /// standing in a slot a finger can reach, so a part that lays it under
-  /// words sets it closer.
+  /// Whether it has no surface ([GlossButton.text]).
   bool get isTextOnly => _kind == GlossKeyKind.text;
 
   @override
@@ -246,8 +238,8 @@ class GlossButton extends StatelessWidget {
   }
 }
 
-/// A 0 to 1 press depth on Gloss's press spring, for a part that draws its
-/// own press (letterpressed words, a row).
+/// How far a control is pressed, 0 to 1, on Gloss's press spring, for one that
+/// draws its own press.
 class _Pressed extends StatefulWidget {
   const _Pressed({
     required this.pressed,
@@ -298,19 +290,18 @@ class _PressedState extends State<_Pressed>
 
 enum _IconButtonKind { pearl, gel, plain }
 
-/// A round Gloss bead holding a glyph: pearl by default, jade gel with
-/// [GlossIconButton.filled], or a bare letterpressed glyph with
-/// [GlossIconButton.plain] (on a bar, beside a field). [isSelected] latches a
-/// pearl bead in: it stays sunk and its glyph turns jade.
+/// A round button with an icon. [GlossIconButton.filled] is for the main
+/// action, [GlossIconButton.plain] has no surface. With [isSelected] it stays
+/// down and its icon takes the accent colour.
 ///
 /// ```dart
 /// GlossIconButton(onPressed: () {}, icon: const Icon(LucideIcons.heart), tooltip: 'Save')
 /// ```
 class GlossIconButton extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A pearl bead.
+  /// A plain round button.
   const GlossIconButton({
     super.key,
     required this.onPressed,
@@ -322,7 +313,7 @@ class GlossIconButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _IconButtonKind.pearl;
 
-  /// A jade gel bead: a screen's one action, when it is a glyph.
+  /// A round button in the accent colour, for the one main action on a screen.
   const GlossIconButton.filled({
     super.key,
     required this.onPressed,
@@ -334,7 +325,7 @@ class GlossIconButton extends StatelessWidget {
   }) : isSelected = null,
        _kind = _IconButtonKind.gel;
 
-  /// A bare glyph letterpressed into the surface it stands on.
+  /// An icon without a surface, for a bar or beside a field.
   const GlossIconButton.plain({
     super.key,
     required this.onPressed,
@@ -346,25 +337,24 @@ class GlossIconButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _IconButtonKind.plain;
 
-  /// Called on a press; null turns the bead off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What the bead does: shown in a [GlossTooltip] over it while a pointer rests
-  /// on it or the keyboard is on it, and its name to a screen reader.
+  /// What the button does, in a [GlossTooltip] and as its name for a screen
+  /// reader.
   final String tooltip;
 
-  /// Whether a toggling bead is on (latched in, its glyph jade); null for a
-  /// bead that does not toggle, as `IconButton.isSelected`.
+  /// Whether a toggle button is on; null when it isn't one, as
+  /// `IconButton.isSelected`.
   final bool? isSelected;
 
-  /// This bead's own style, over [GlossThemeData.iconButtonStyle].
+  /// Its style, over [GlossThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth`, `shadows`, `tapTargetSize` and `motion`.
+  /// Doesn't use `edge`, `padding`, `alignment`, `textStyle` and `mouseCursor`.
+  /// Also uses `motion`.
   final GlossStyle? style;
 
   /// {@macro design.focusNode}

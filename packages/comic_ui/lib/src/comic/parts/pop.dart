@@ -4,13 +4,13 @@ import 'package:flutter/widgets.dart';
 import '../ink.dart' show ComicFocusForm;
 import '../theme.dart' show ComicTheme;
 
-/// Marks [child] as a row standing edge to edge with its neighbours (a tree's row, a swipe row's plate): a focus pop
-/// there cannot lift over them, so the part's print shows inside its outline instead.
+/// Tells [child] that it touches its neighbours, as the rows of a tree do. Its
+/// focus then shows inside its outline.
 class ComicPopInside extends InheritedWidget {
   /// Creates a [ComicPopInside].
   const ComicPopInside({super.key, required super.child});
 
-  /// Whether [context] stands inside a [ComicPopInside].
+  /// Whether [context] is inside a [ComicPopInside].
   static bool of(BuildContext context) =>
       context.getInheritedWidgetOfExactType<ComicPopInside>() != null;
 
@@ -18,17 +18,15 @@ class ComicPopInside extends InheritedWidget {
   bool updateShouldNotify(ComicPopInside oldWidget) => false;
 }
 
-/// How far a part lifts up and to the start under the keyboard's focus, off its print, in logical pixels, at a theme's
-/// depth of 1.
+/// How far a component moves up when it has the keyboard focus, in a theme with
+/// the depth 1.
 const double comicFocusLift = 2;
 
-/// How far a part that already stands on a print (a button) lifts under the keyboard's focus, at a theme's depth of 1:
-/// its print, there at rest too, shows twice as deep.
+/// How far a component with a solid shadow, such as a button, moves up when it
+/// has the keyboard focus, in a theme with the depth 1.
 const double comicPrintedFocusLift = 4;
 
-/// Wraps the list a person types for in a focused field (a combobox's, a multi-select's): the field's surface stands
-/// [comicFocusLift] toward the start while it has the focus, and the list starts on the part as drawn, its text on
-/// the field's. It keeps its height: the part's print stands under the part.
+/// [list], moved as far as the focused [field], so that both stay aligned.
 Widget comicListOnLiftedField(BuildContext field, Widget list) {
   if (ComicPopInside.of(field)) return list;
   final t = ComicTheme.of(field);

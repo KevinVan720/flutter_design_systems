@@ -1,8 +1,5 @@
-/// Cyberdeck's input controls beyond [CyberdeckTextField]:
-/// [CyberdeckSearchField], [CyberdeckPasswordField], [CyberdeckInputGroup],
-/// [CyberdeckOtpField], [CyberdeckNumberField], [CyberdeckSelect],
-/// [CyberdeckCombobox], [CyberdeckTagInput], [CyberdeckFileUpload], and
-/// [CyberdeckFormField].
+/// Input fields besides [CyberdeckTextField], such as [CyberdeckSearchField],
+/// [CyberdeckNumberField] and [CyberdeckSelect].
 library;
 
 import 'dart:math' as math;
@@ -31,8 +28,7 @@ import 'touched.dart';
 // too, so a list's edge never doubles the field's.
 const double _listGap = 4;
 
-/// A cut search input with a leading search glyph and an inline clear button
-/// when text is entered. Reads [CyberdeckThemeData.textFieldStyle].
+/// A field for searching, with a button that deletes the text.
 ///
 /// ```dart
 /// CyberdeckSearchField(hintText: 'Search books', onChanged: (_) {})
@@ -54,41 +50,38 @@ class CyberdeckSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Optional external editing controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// Optional external focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Optional label above the field.
+  /// The label above it.
   final String? labelText;
 
-  /// Placeholder text; defaults to localized search hint.
+  /// Shown while it is empty; null says "Search" in the app's language.
   final String? hintText;
 
-  /// The label above the field, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// The placeholder, any widget, in place of [hintText].
+  /// A widget that is shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Called as the query changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the user submits.
+  /// Called on Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether input is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether to take focus immediately.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CyberdeckThemeData.textFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// Its style, over [CyberdeckThemeData.textFieldStyle]. Also uses
+  /// `overlayColor`, `iconSize`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -165,8 +158,7 @@ class _CyberdeckSearchFieldState extends State<CyberdeckSearchField> {
   }
 }
 
-/// A cut password field with a keyboard-accessible visibility toggle built on
-/// ui_core's [RawPasswordReveal].
+/// A field for a password, with a button that shows it.
 ///
 /// ```dart
 /// CyberdeckPasswordField(labelText: 'Passphrase', onChanged: (_) {})
@@ -193,56 +185,53 @@ class CyberdeckPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// Text controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// Optional reveal state controller.
+  /// Shows and hides the password from outside.
   final RawPasswordController? revealController;
 
-  /// Optional focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Field label.
+  /// The label above it.
   final String? labelText;
 
-  /// Placeholder hint.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Optional helper copy.
+  /// The help text under it.
   final String? helperText;
 
-  /// Optional validation error message.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The label, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// The placeholder, any widget, in place of [hintText].
+  /// A widget that is shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under the field, any widget, in place of [helperText].
+  /// A widget under it for help, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, any widget, in place of [errorText].
+  /// A widget under it for an error, in place of [errorText].
   final Widget? error;
 
-  /// Called when text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when submitted.
+  /// Called on Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether input is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether to take focus immediately.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CyberdeckThemeData.textFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// Its style, over [CyberdeckThemeData.textFieldStyle]. Also uses
+  /// `overlayColor`, `iconSize`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -279,14 +268,14 @@ class CyberdeckPasswordField extends StatelessWidget {
   );
 }
 
-/// A cut input container with ruled prefix and suffix add-on bands built on
-/// ui_core's [RawInputGroup].
+/// A text field with something fixed before or after the text, such as
+/// "https://" or "kg".
 ///
 /// ```dart
 /// const CyberdeckInputGroup(prefix: Text('https://'), suffix: Text('.io'), hintText: 'domain')
 /// ```
 class CyberdeckInputGroup extends StatefulWidget {
-  /// An input group wrapping a text entry between optional [prefix]/[suffix].
+  /// A text field with [prefix] and [suffix].
   const CyberdeckInputGroup({
     super.key,
     this.prefix,
@@ -306,58 +295,51 @@ class CyberdeckInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// Optional leading add-on widget.
+  /// What is before the text.
   final Widget? prefix;
 
-  /// Optional trailing add-on widget.
+  /// What is after the text.
   final Widget? suffix;
 
-  /// Optional editing controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// Optional focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Optional label above the group.
+  /// The label above it.
   final String? labelText;
 
-  /// Hint text inside the input slot.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Optional helper copy.
+  /// The help text under it.
   final String? helperText;
 
-  /// Optional error message.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The label, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// Help under the group, any widget, in place of [helperText].
+  /// A widget under it for help, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, any widget, in place of [errorText].
+  /// A widget under it for an error, in place of [errorText].
   final Widget? error;
 
-  /// Called as the text changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// The keyboard a phone shows for it ([TextInputType.number] for a
-  /// figure); the text keyboard when null.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// Whether input is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides, over [CyberdeckThemeData.inputGroupStyle] and
-  /// [CyberdeckThemeData.textFieldStyle]: the well's `fill`, `edge` or
-  /// `side`, `shape`, `corners`; the entry's `foreground`, `textStyle`,
-  /// `padding` and `minimumSize` height.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.inputGroupStyle] and
+  /// [CyberdeckThemeData.textFieldStyle]. Also uses `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -392,6 +374,12 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
       theme.inputGroupStyle,
       theme.textFieldStyle,
     ], const {});
+    // What stands beside the words is no higher than the group, a button with its
+    // target too.
+    final tall = cyberdeckGrownHeight(
+      context,
+      entry.minimumSize?.height ?? theme.controlHeight,
+    );
     // The label's words, said by the field: the label drawn over it is quiet.
     final name = widget.labelText ?? cyberdeckSemanticLabelOf(widget.label);
     final body = RawInputGroup(
@@ -470,11 +458,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
                                 horizontal: CyberdeckSpacing.medium,
                               ),
                               child: Center(
-                                child: DefaultTextStyle(
-                                  style: theme.textTheme.mono.copyWith(
-                                    color: c.textMuted,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(maxHeight: tall),
+                                  child: DefaultTextStyle(
+                                    style: theme.textTheme.mono.copyWith(
+                                      color: c.textMuted,
+                                    ),
+                                    child: widget.prefix!,
                                   ),
-                                  child: widget.prefix!,
                                 ),
                               ),
                             ),
@@ -493,11 +484,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
                                 horizontal: CyberdeckSpacing.medium,
                               ),
                               child: Center(
-                                child: DefaultTextStyle(
-                                  style: theme.textTheme.mono.copyWith(
-                                    color: c.textMuted,
+                                child: ConstrainedBox(
+                                  constraints: BoxConstraints(maxHeight: tall),
+                                  child: DefaultTextStyle(
+                                    style: theme.textTheme.mono.copyWith(
+                                      color: c.textMuted,
+                                    ),
+                                    child: widget.suffix!,
                                   ),
-                                  child: widget.suffix!,
                                 ),
                               ),
                             ),
@@ -516,10 +510,7 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
       child: cyberdeckSized(
         entry,
         RawTextEntryBox(
-          minHeight: cyberdeckGrownHeight(
-            context,
-            entry.minimumSize?.height ?? theme.controlHeight,
-          ),
+          minHeight: tall,
           child: Padding(
             padding:
                 entry.padding(Directionality.of(context)) ??
@@ -532,6 +523,14 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
               child: RawTextField(
                 controller: _controller,
                 focusNode: _focus,
+                hintText: widget.hintText,
+                builder: (context, field) => switch (widget.hintText) {
+                  final hint? => RawTextFieldHint(
+                    field: field,
+                    hint: Text(hint, style: TextStyle(color: c.textFaint)),
+                  ),
+                  null => field.editableText,
+                },
                 // The textbox itself says it is invalid.
                 isError: isError,
                 enabled: widget.enabled,
@@ -591,14 +590,13 @@ class _CyberdeckInputGroupState extends State<CyberdeckInputGroup> {
   }
 }
 
-/// A segmented one-time-passcode field built on ui_core's [RawOtpField] with
-/// 45° cut mono slots and keyboard corner focus pips.
+/// A field for a code that was sent to somebody, with a box for each digit.
 ///
 /// ```dart
 /// CyberdeckOtpField(length: 6, onCompleted: (_) {})
 /// ```
 class CyberdeckOtpField extends StatelessWidget {
-  /// An OTP code field with [length] cut cells.
+  /// A field for a code of [length] digits.
   const CyberdeckOtpField({
     super.key,
     this.length = 6,
@@ -613,44 +611,38 @@ class CyberdeckOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// Number of character cells.
+  /// How many digits the code has.
   final int length;
 
-  /// Optional OTP controller.
+  /// Reads and sets the code from outside.
   final RawOtpController? controller;
 
-  /// Optional focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called as digits are entered.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when all cells are filled.
+  /// Called when all digits are there.
   final ValueChanged<String>? onCompleted;
 
-  /// Whether input is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Marks all cells in the danger text colour.
+  /// Whether the code is wrong.
   final bool isError;
 
-  /// Hides entered characters with bullets.
+  /// Whether the digits are hidden.
   final bool obscureText;
 
-  /// What a screen reader calls the code's cells.
-  ///
-  /// Null: the reader's word for it ([RawWidgetsLocalizations.oneTimeCodeLabel]),
-  /// in any of ui_core's languages; a string is shown as given.
+  /// The name for a screen reader; null takes
+  /// [RawWidgetsLocalizations.oneTimeCodeLabel], in the app's language.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.otpFieldStyle] and
-  /// [CyberdeckThemeData.textFieldStyle]: a cell's `fill`, `edge` or
-  /// `side`, `shape`, `corners`, `minimumSize` (44 by 48 by default),
-  /// `foreground` and `textStyle`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.otpFieldStyle] and
+  /// [CyberdeckThemeData.textFieldStyle]. `minimumSize` is the size of a box,
+  /// 44 by 48 by default. Doesn't use `padding`. Also uses `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -754,14 +746,14 @@ class CyberdeckOtpField extends StatelessWidget {
   }
 }
 
-/// A numeric stepper input built on ui_core's [RawNumberField] with cut
-/// decrement and increment buttons.
+/// A number with a button at each side that makes it smaller or larger. It can
+/// also be typed.
 ///
 /// ```dart
 /// CyberdeckNumberField(value: 24, min: 1, max: 100, onChanged: (_) {})
 /// ```
 class CyberdeckNumberField extends StatelessWidget {
-  /// A number field with current [value] and [onChanged].
+  /// A field with the number [value].
   const CyberdeckNumberField({
     super.key,
     required this.value,
@@ -777,46 +769,40 @@ class CyberdeckNumberField extends StatelessWidget {
     this.style,
   });
 
-  /// Current numeric value.
+  /// The number; null for none.
   final double? value;
 
-  /// Called with the updated number; null disables the field.
+  /// Called with the new number; null disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// Optional lower bound.
+  /// The lowest number.
   final double? min;
 
-  /// Optional upper bound.
+  /// The highest number.
   final double? max;
 
-  /// Step delta per button press or arrow key.
+  /// The step of the buttons and the arrow keys.
   final double step;
 
-  /// Decimal digits to display.
+  /// How many digits there are after the decimal point.
   final int? fractionDigits;
 
-  /// Optional label above the stepper.
+  /// The label above it.
   final String? labelText;
 
-  /// The label above the stepper, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// Screen-reader label.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What is wrong, under the field; it draws the field in error and says
-  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  /// The error text under it.
   final String? errorText;
 
-  /// Overrides, over [CyberdeckThemeData.numberFieldStyle] and
-  /// [CyberdeckThemeData.textFieldStyle]: the entry's `fill`, `edge` or
-  /// `side`, `foreground`, `textStyle`, `minimumSize` (its width, 96 by
-  /// default); the buttons' and the entry's `shape` and `corners`; the
-  /// buttons' `overlay` by state and `iconSize`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`,
+  /// Its style, over [CyberdeckThemeData.numberFieldStyle] and
+  /// [CyberdeckThemeData.textFieldStyle]. `minimumSize` is for the number,
+  /// which is 96 wide by default; `overlayColor` and `iconSize` are for the
+  /// buttons. Also uses `overlayColor`, `iconSize`, `depth`, `shadows`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -1040,10 +1026,10 @@ class CyberdeckNumberField extends StatelessWidget {
   }
 }
 
-/// One selectable option in a [CyberdeckSelect].
+/// An option of a [CyberdeckSelect].
 @immutable
 class CyberdeckSelectItem<T> {
-  /// An option pairing [value] with [label].
+  /// The option [value], called [label].
   const CyberdeckSelectItem({
     required this.value,
     required this.label,
@@ -1051,32 +1037,31 @@ class CyberdeckSelectItem<T> {
     this.leading,
   });
 
-  /// Underlying value.
+  /// The value it stands for.
   final T value;
 
-  /// Visible label: any widget, set in the body style.
+  /// Its label.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when null.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Before the label, in the menu and the closed select: an icon, a swatch.
+  /// What is before the label, such as an icon.
   final Widget? leading;
 
-  /// The text a screen reader hears for it.
+  /// The name a screen reader reads.
   String get effectiveSemanticLabel =>
       semanticLabel ?? cyberdeckSemanticLabelOf(label) ?? '';
 }
 
-/// A cut dropdown select control on ui_core's [RawPopover], matching the
-/// trigger's width with keyboard arrow navigation and inverted fill selection.
-/// Reads [CyberdeckThemeData.selectStyle] and [CyberdeckThemeData.menuStyle].
+/// A field that opens a list of options, of which one is chosen. To type in it,
+/// use a [CyberdeckCombobox].
 ///
 /// ```dart
 /// CyberdeckSelect<String>(labelText: 'Shelf', value: 'fiction', items: const [CyberdeckSelectItem(value: 'fiction', label: Text('Fiction'))], onChanged: (_) {})
 /// ```
 class CyberdeckSelect<T> extends StatelessWidget {
-  /// A select control showing [value] from [items].
+  /// A select with [items].
   const CyberdeckSelect({
     super.key,
     required this.items,
@@ -1093,37 +1078,35 @@ class CyberdeckSelect<T> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// Available options.
+  /// The options in their order.
   final List<CyberdeckSelectItem<T>> items;
 
-  /// Currently selected value, or null for none.
+  /// The chosen option; null for none.
   final T? value;
 
-  /// Called when an option is picked; null disables the select.
+  /// Called with the new option; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Optional label above the select box.
+  /// The label above it.
   final String? labelText;
 
-  /// The text shown while [value] is null; null for none, as Material's
-  /// DropdownMenu shows none.
+  /// Shown while there is no [value].
   final String? hintText;
 
-  /// Optional validation error message.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label above the select, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// What shows while [value] is null, any widget, in place of [hintText].
+  /// A widget that is shown while there is no [value], in place of [hintText].
   final Widget? hint;
 
-  /// What is wrong, any widget, in place of [errorText].
+  /// A widget under it for an error, in place of [errorText].
   final Widget? error;
 
-  /// Builds an option's row content in the menu, in the row's states (its
-  /// fill and text colour stay the look's); null: its [CyberdeckSelectItem.leading]
-  /// and label, with a check when chosen.
+  /// Builds what is in a row of the list. Null shows
+  /// [CyberdeckSelectItem.leading], the label, and a check for the chosen one.
   final Widget Function(
     BuildContext context,
     CyberdeckSelectItem<T> item,
@@ -1131,17 +1114,12 @@ class CyberdeckSelect<T> extends StatelessWidget {
   )?
   itemBuilder;
 
-  /// Overrides, over [CyberdeckThemeData.selectStyle]: the closed select's
-  /// `fill`, `edge` or `side`, `shape`, `corners`, `padding`,
-  /// `minimumSize` height, `foreground`, `textStyle` and `iconSize`.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `depth`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style while it is closed, over [CyberdeckThemeData.selectStyle]. Also
+  /// uses `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Overrides for its menu, over [CyberdeckThemeData.menuStyle], as
+  /// The style of its list, over [CyberdeckThemeData.menuStyle], as
   /// [CyberdeckMenu.style].
   final CyberdeckStyle? menuStyle;
 
@@ -1398,13 +1376,13 @@ class CyberdeckSelect<T> extends StatelessWidget {
   }
 }
 
-/// A filterable cut autocomplete combobox built on ui_core's [RawCombobox].
+/// A field that finds options while somebody types.
 ///
 /// ```dart
 /// CyberdeckCombobox<String>(labelText: 'Author', options: const ['Ursula K. Le Guin', 'Susanna Clarke'], onSelected: (_) {})
 /// ```
 class CyberdeckCombobox<T extends Object> extends StatelessWidget {
-  /// A combobox searching [options].
+  /// A field that searches [options].
   const CyberdeckCombobox({
     super.key,
     required this.options,
@@ -1421,39 +1399,36 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// Candidate options.
+  /// The options.
   final Iterable<T> options;
 
-  /// Called when an option is chosen.
+  /// Called with the option that is chosen.
   final ValueChanged<T>? onSelected;
 
-  /// Current selected value.
+  /// The chosen option.
   final T? value;
 
-  /// Formats an option as display text.
+  /// The text of an option.
   final String Function(T option) displayStringForOption;
 
-  /// Optional label above the field.
+  /// The label above it.
   final String? labelText;
 
-  /// The field's placeholder.
-  ///
-  /// Null: the reader's word for it ([RawWidgetsLocalizations.searchFieldLabel]),
-  /// in any of ui_core's languages; a string is shown as given.
+  /// Shown while it is empty; null takes
+  /// [RawWidgetsLocalizations.searchFieldLabel], in the app's language.
   final String? hintText;
 
-  /// What is wrong, under the field; it draws the field in error and says
-  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label above the field, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// The placeholder, any widget, in place of [hintText].
+  /// A widget that is shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Builds an option's row content, in the row's states (its fill and text colour
-  /// stay the look's); null: [displayStringForOption]'s words.
+  /// Builds what is in a row of the list; null shows the
+  /// [displayStringForOption] text.
   final Widget Function(
     BuildContext context,
     T option,
@@ -1461,16 +1436,12 @@ class CyberdeckCombobox<T extends Object> extends StatelessWidget {
   )?
   itemBuilder;
 
-  /// Overrides for the field, over [CyberdeckThemeData.textFieldStyle], as
-  /// [CyberdeckTextField.style].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// The style of the field, over [CyberdeckThemeData.textFieldStyle]. Also
+  /// uses `overlayColor`, `iconSize`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Overrides for its list, over [CyberdeckThemeData.menuStyle], as
+  /// The style of its list, over [CyberdeckThemeData.menuStyle], as
   /// [CyberdeckMenu.style].
   final CyberdeckStyle? menuStyle;
 
@@ -1651,14 +1622,14 @@ Widget _listRow(
   );
 }
 
-/// A multi-select tag input built on ui_core's [RawTagInput] with removable
-/// cut chips and dropdown suggestions.
+/// A field for several values, such as the people of an email. They are found
+/// while somebody types, and can be removed.
 ///
 /// ```dart
 /// CyberdeckTagInput<String>(values: const ['Sci-fi'], options: const ['Sci-fi', 'Classic', 'Essay'], onChanged: (_) {})
 /// ```
 class CyberdeckTagInput<T extends Object> extends StatelessWidget {
-  /// A tag input holding [values] chosen from [options].
+  /// A field with [values].
   const CyberdeckTagInput({
     super.key,
     required this.values,
@@ -1676,39 +1647,38 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// Selected tag values.
+  /// The chosen values.
   final List<T> values;
 
-  /// Called when tags are added or removed.
+  /// Called with the values when one is added or removed.
   final ValueChanged<List<T>> onChanged;
 
-  /// Available autocomplete suggestions.
+  /// The options it suggests.
   final Iterable<T> options;
 
-  /// Formats a tag as text.
+  /// The text of a value.
   final String Function(T value) displayStringForOption;
 
-  /// Optional factory for creating new tags from typed text.
+  /// Makes a new value from a typed text; null: only [options] can be chosen.
   final T? Function(String text)? onCreate;
 
-  /// Optional field label.
+  /// The label above it.
   final String? labelText;
 
-  /// The field's placeholder; null for none.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// What is wrong, under the field; it draws the field in error and says
-  /// it is invalid. A [CyberdeckFormField] in error round it does the same.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label above the field, any widget, in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// The placeholder, any widget, in place of [hintText].
+  /// A widget that is shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Builds a suggestion's row content, in the row's states (its fill and
-  /// text colour stay the look's); null: [displayStringForOption]'s words.
+  /// Builds what is in a row of the list; null shows the
+  /// [displayStringForOption] text.
   final Widget Function(
     BuildContext context,
     T option,
@@ -1716,18 +1686,13 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
   )?
   itemBuilder;
 
-  /// Overrides, over [CyberdeckThemeData.tagInputStyle] for the tags (their
-  /// `fill`, `edge` or `side`, `shape`, `corners`, `padding`,
-  /// `foreground`, `textStyle` and `iconSize`) and
-  /// [CyberdeckThemeData.textFieldStyle] for the field.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// The style of the values, over [CyberdeckThemeData.tagInputStyle], and of
+  /// the field, over [CyberdeckThemeData.textFieldStyle]. Also uses
+  /// `overlayColor`, `iconSize`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Overrides for its suggestions, over [CyberdeckThemeData.menuStyle], as
+  /// The style of its list, over [CyberdeckThemeData.menuStyle], as
   /// [CyberdeckMenu.style].
   final CyberdeckStyle? menuStyle;
 
@@ -1868,16 +1833,16 @@ class CyberdeckTagInput<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A dashed chamfered schematic file-upload / drop zone with an upload button
-/// and optional selected file list. The package takes no drops itself: an
-/// app that does sets [dragging] while a file is over the zone, and its
-/// dashes take the rail colour.
+/// An area for choosing files, with a list of those that are chosen.
+///
+/// It opens no file picker and takes no dropped files itself: use [onPick] and
+/// [dragging] for that.
 ///
 /// ```dart
 /// CyberdeckFileUpload(title: const Text('Import shelf CSV'), buttonLabel: const Text('Choose file'), onPick: () {})
 /// ```
 class CyberdeckFileUpload extends StatelessWidget {
-  /// A file upload zone titled [title].
+  /// An area with [title].
   const CyberdeckFileUpload({
     super.key,
     required this.title,
@@ -1890,41 +1855,30 @@ class CyberdeckFileUpload extends StatelessWidget {
     this.style,
   });
 
-  /// Primary prompt inside the zone: a [Text] is set in condensed
-  /// capitals; any other widget is laid out as given.
+  /// What to choose. A [Text] is written in capitals.
   final Widget title;
 
-  /// A line under [title]: the formats or the size it takes. Null for none.
+  /// More text below the title, such as which files are allowed.
   final Widget? subtitle;
 
-  /// What is wrong, under the drop zone; it draws the zone in error and its
-  /// choose button says it is invalid. A [CyberdeckFormField] in error round
-  /// it does the same.
+  /// The error text under it.
   final String? errorText;
 
-  /// The button's words (`Text('Choose file')`): the app's own, as a
-  /// button's child is.
+  /// The label of its button.
   final Widget buttonLabel;
 
-  /// The files chosen, a line each, in the read-out surface.
+  /// The chosen files, one below the other.
   final List<Widget> files;
 
-  /// Callback to open a file picker; null disables the zone.
+  /// Called to open a file picker; null disables it.
   final VoidCallback? onPick;
 
-  /// Whether a dragged file is over the zone: its dashes take the rail
-  /// colour, as its glyph has, until the file leaves or is let go. A zone
-  /// that is off stays as it is.
+  /// Whether a file is being dragged over it.
   final bool dragging;
 
-  /// Overrides, over [CyberdeckThemeData.fileUploadStyle] and
-  /// [CyberdeckThemeData.cardStyle]: `fill`, `edge` or `side` for the
-  /// dashes, `shape`, `corners`, `padding`, `iconSize` for the glyph,
-  /// `textStyle` for the title.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Its style, over [CyberdeckThemeData.fileUploadStyle] and
+  /// [CyberdeckThemeData.cardStyle]. `textStyle` is for the title. Doesn't use
+  /// `foregroundColor`. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -2092,17 +2046,13 @@ class _UploadDashPainter extends CustomPainter {
       old.border != border || old.color != color || old.direction != direction;
 }
 
-/// A labelled form-field wrapper built on ui_core's [RawInputDecorator],
-/// pairing any input control with [CyberdeckFieldLabel] and
-/// [CyberdeckFieldMessage]. The drawn words are silent: the control's node
-/// says the label, and the help or error as its hint, once.
+/// A label, a help text and an error for a control that has none of its own.
 ///
 /// ```dart
 /// const CyberdeckFormField(labelText: 'Shelf name', helperText: 'Shown in the sidebar.', child: CyberdeckTextField(hintText: 'Reading list'))
 /// ```
 class CyberdeckFormField extends StatelessWidget {
-  /// A form field wrapping [child] with [labelText], [helperText], and
-  /// [errorText].
+  /// A form field for [child].
   const CyberdeckFormField({
     super.key,
     required this.child,
@@ -2116,32 +2066,31 @@ class CyberdeckFormField extends StatelessWidget {
     this.enabled = true,
   });
 
-  /// The wrapped input control.
+  /// The control.
   final Widget child;
 
-  /// Label displayed above [child].
+  /// The label above it.
   final String? labelText;
 
-  /// Helper copy displayed below [child].
+  /// The help text under it.
   final String? helperText;
 
-  /// Validation error displayed below [child] in danger text colour.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The label, any widget, in place of [labelText]; a screen reader hears
-  /// its [Text]'s words.
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// Help below [child], any widget, in place of [helperText].
+  /// A widget under it for help, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong below [child], any widget, in place of [errorText].
+  /// A widget under it for an error, in place of [errorText].
   final Widget? error;
 
-  /// Whether the field is required.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether the field is enabled.
+  /// Whether it can be used.
   final bool enabled;
 
   @override
@@ -2197,8 +2146,7 @@ class CyberdeckFormField extends StatelessWidget {
   );
 }
 
-/// Tells [builder] whether a pointer rests on what it builds; the parts
-/// inside keep their own cursors and pointers.
+/// Tells [builder] whether the pointer is on it.
 class _Pointed extends StatefulWidget {
   const _Pointed({required this.builder});
 

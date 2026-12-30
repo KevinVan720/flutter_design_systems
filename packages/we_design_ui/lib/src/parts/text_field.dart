@@ -16,14 +16,12 @@ import 'ground.dart';
 import 'row_place.dart';
 import 'well.dart' show WeFieldButton, weKeySide;
 
-/// A text field: a row with its name at the start and what is typed after it.
+/// A text field, with its label before the text.
 ///
-/// In a [WeListGroup] it stands on the group's ground, with a line between two
-/// fields; by itself it is a white block, or a grey one on a card. For several
-/// lines, and where the words are large, the name stands over the text.
+/// With an [errorText], or an error from its [validator], it is red and shows
+/// the error below it.
 ///
-/// With an [errorText] (or a [validator]'s) its words are red and the ones under
-/// it say what to do.
+/// Several fields can be the rows of a [WeListGroup].
 ///
 /// ```dart
 /// WeTextField(
@@ -36,7 +34,7 @@ import 'well.dart' show WeFieldButton, weKeySide;
 ///
 /// {@category Inputs}
 class WeTextField extends StatefulWidget {
-  /// A field for a line of text, or for more with [maxLines].
+  /// A text field. Set [maxLines] for more than one line.
   const WeTextField({
     super.key,
     this.controller,
@@ -75,112 +73,112 @@ class WeTextField extends StatefulWidget {
     this.required = false,
   });
 
-  /// Its text; its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, before the text.
+  /// The label.
   final String? labelText;
 
-  /// What stands in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// What a screen reader calls it when it has no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
   /// An icon before the text.
   final Widget? leading;
 
-  /// An icon or a small button after it; in a field for several lines a
-  /// [WeFieldButton] stands on the last.
+  /// An icon or a [WeFieldButton] after the text.
   final Widget? trailing;
 
-  /// Words before the text that are not part of it, such as a currency.
+  /// A text before the user's text, such as a currency.
   final String? prefixText;
 
-  /// Words after the text that are not part of it, such as a unit.
+  /// A text after the user's text, such as a unit.
   final String? suffixText;
 
-  /// Called with the text at each change.
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the reader is done with it.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as [onSubmitted], in place of moving the focus on.
+  /// Called when the user presses Enter, or the button for done on an on-screen
+  /// keyboard. The field then keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard a phone shows.
+  /// The type of the on-screen keyboard, such as one for numbers.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// What the button for done on an on-screen keyboard says.
   final TextInputAction? textInputAction;
 
-  /// What the keyboard capitalises.
+  /// Which letters the on-screen keyboard writes as capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden, as a password's.
+  /// Whether the text is hidden, for a password.
   final bool obscureText;
 
-  /// What the platform can fill in.
+  /// What the device can fill in, such as an e-mail address.
   final Iterable<String>? autofillHints;
 
-  /// What may be typed.
+  /// Change or limit the text while it is typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it can be read and copied but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines it shows; null grows with the text.
+  /// The most lines it shows before it scrolls; null grows with the text.
   final int? maxLines;
 
   /// The least lines it shows.
   final int? minLines;
 
-  /// The most characters it takes.
+  /// The most characters; null for no limit.
   final int? maxLength;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// A whole text that starts with what the user typed. The rest is shown after
+  /// the cursor, and the Tab key, or a button on a phone, takes it. Null for
+  /// none.
   final String? suggestion;
 
-  /// The menu over a selection.
+  /// Builds the menu for selected text, with actions such as copy and paste.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.textFieldStyle]: the ground, an edge, the text,
-  /// the icons, the corner, the padding and the least size.
+  /// Its style, over [WeThemeData.textFieldStyle].
   final WeStyle? style;
 
-  /// Says what is wrong with the text, or null, in a [Form].
+  /// Checks the text in a Flutter [Form] and returns the error, or null when it
+  /// is good.
   final FormFieldValidator<String>? validator;
 
   /// Called with the text when the [Form] is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs by itself.
+  /// When [validator] checks the text without being asked.
   final AutovalidateMode? autovalidateMode;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   @override
@@ -567,7 +565,7 @@ class _TakeButtonState extends State<_TakeButton> {
   }
 }
 
-/// A field's text with the words that show while it is empty. Not exported.
+/// The text of a field, or [hintText] while it is empty.
 Widget weEntry(
   RawTextFieldDetails details,
   WePart part,
@@ -596,9 +594,7 @@ Widget weEntry(
 // "https://" stays as written from right to left.
 String _apart(String words) => '${Unicode.FSI}$words${Unicode.PDI}';
 
-/// The ground of a field: a white block on the page and a grey one on a card;
-/// none in a row of a group, which has the ground. [line] is the one of focus.
-/// Not exported.
+/// How the box of a field looks. With [line] it has the focus ring.
 WeFace weWellFace(
   BuildContext context,
   WePart part, {

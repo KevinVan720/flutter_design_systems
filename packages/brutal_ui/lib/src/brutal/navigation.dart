@@ -1,8 +1,7 @@
-/// Brutal's navigation, all cells on shared rules: [BrutalAppBar] with its
-/// [BrutalAppBarAction]s, [BrutalTabBar], and the three ways between an
-/// app's places ([BrutalNavigationBar] under 600 px, [BrutalNavigationRail]
-/// to 1024, [BrutalSideNavigation] past it), which [BrutalScaffold] picks by
-/// width.
+/// [BrutalAppBar], [BrutalTabBar], [BrutalNavigationBar],
+/// [BrutalNavigationRail] and [BrutalSideNavigation], and [BrutalScaffold] and
+/// [BrutalAppShell], which choose one of the last three for the width of the
+/// window.
 library;
 
 import 'dart:math' as math;
@@ -22,16 +21,13 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 
-/// The text under a bar's or a rail's icons grow with the reader's text size
-/// only to 1.3, as Flutter's own bottom navigation bar's do, and shrink to
-/// their cell where even that would not fit, as a tab bar's do on iOS: never
-/// cut off.
+/// The text size of the labels below the icons: at most 1.3 times the normal
+/// one.
 TextScaler _labelScaler(BuildContext context) =>
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3);
 
-/// The name of a place under its glyph. It takes as much width as the widest
-/// of [among], so that where that one has no room in its cell all of them
-/// shrink by the same: one row, one size.
+/// The label of a destination below its icon. When the longest one of [among]
+/// doesn't fit, all of them get smaller, so that they stay the same size.
 Widget _nameUnderGlyph(
   BuildContext context,
   Widget name,
@@ -90,9 +86,8 @@ Widget _nameUnderGlyph(
   );
 }
 
-/// A cell that turns over to text colour while pressed or chosen, and shows its
-/// keyboard focus as a bar along its lower edge. Every navigation cell is
-/// one.
+/// A cell of a navigation bar: its colours are turned over while it is pressed
+/// or selected, and it has a bar along its lower edge with the keyboard focus.
 class _Cell extends StatelessWidget {
   const _Cell({
     super.key,
@@ -104,7 +99,7 @@ class _Cell extends StatelessWidget {
     this.pointer = true,
   });
 
-  /// Whether a rule comes round it under a pointer.
+  /// Whether it gets a border under the pointer.
   final bool pointer;
 
   final VoidCallback? onPressed;
@@ -137,9 +132,7 @@ class _Cell extends StatelessWidget {
   );
 }
 
-/// A navigation cell's paint for its [states]: text colour while pressed or
-/// [chosen], a bar inside its lower edge while it has keyboard focus. A
-/// [_Cell]'s, and a [BrutalScaffold]'s destinations' in ui_core's shell.
+/// The surface of a cell in its [states].
 class _CellFace extends StatelessWidget {
   const _CellFace({
     required this.states,
@@ -149,7 +142,7 @@ class _CellFace extends StatelessWidget {
     required this.pointer,
   });
 
-  /// Whether a rule comes round it under a pointer: not in a bar or a rail.
+  /// Whether it gets a border under the pointer.
   final bool pointer;
 
   final Set<WidgetState> states;
@@ -215,17 +208,13 @@ class _CellFace extends StatelessWidget {
   }
 }
 
-/// A square action cell at the end of a [BrutalAppBar]: a glyph, its own
-/// rule at its start.
-///
-/// Reads [style]'s `fill` (while pressed), `foreground` and `iconSize`, then
-/// [BrutalThemeData.iconButtonStyle]'s.
+/// A button at the end of a [BrutalAppBar], with an icon only.
 ///
 /// ```dart
 /// BrutalAppBarAction(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {})
 /// ```
 class BrutalAppBarAction extends StatelessWidget {
-  /// An action showing [icon].
+  /// A button with an [icon].
   const BrutalAppBarAction({
     super.key,
     required this.icon,
@@ -234,21 +223,19 @@ class BrutalAppBarAction extends StatelessWidget {
     this.style,
   });
 
-  /// The glyph, 24 px.
+  /// The icon.
   final Widget icon;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called when pressed; null disables it.
+  /// Called on a tap; null disables the button.
   final VoidCallback? onPressed;
 
   /// Its style, over [BrutalThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` while it is pressed, `foregroundColor`, `iconSize`
+  /// and `mouseCursor`. Doesn't use `sideColor`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -283,24 +270,17 @@ class BrutalAppBarAction extends StatelessWidget {
   }
 }
 
-/// The widest a page's content stands, inside its margins, as
-/// [BrutalScreen] lays it.
+/// The greatest width of a page's content, as in a [BrutalScreen].
 const double _columnWidth = 1200;
 
-/// The bar over a screen: a back cell at the start when [onBack] is set
-/// (or the [leading] cell given, usually [autoLeading]'s), the [title] in
-/// the title type on the page's column, and square [actions] at the end,
-/// each on a full-height rule. A rule runs under the whole bar.
-///
-/// Reads [style]'s `fill` (the bar), `edge` (its rules), `foreground` (the
-/// title and the back glyph) and `textStyle` (the title), then
-/// [BrutalThemeData.appBarStyle]'s.
+/// A bar at the top of a page: a back button with [onBack] or another widget as
+/// [leading], the [title], and [actions] at the end. There is a line below it.
 ///
 /// ```dart
 /// BrutalAppBar(title: Text('Tickets'), onBack: () => Navigator.pop(context), actions: [BrutalAppBarAction(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {})])
 /// ```
 class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
-  /// A bar titled [title].
+  /// A bar with a [title].
   const BrutalAppBar({
     super.key,
     required this.title,
@@ -311,9 +291,8 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
     this.style,
   });
 
-  /// The way out the route implies, for [leading]: a back cell on a pushed
-  /// page, a close cell in a sheet ([RawRoutePresentation.sheet]), nothing at
-  /// a root. Either pops the route. [key] goes on the cell.
+  /// The button that fits the page: a back button on a page that was opened, a
+  /// close button in a sheet, and nothing on the first page.
   ///
   /// ```dart
   /// BrutalAppBar(title: Text('Event'), leading: BrutalAppBar.autoLeading(context))
@@ -325,38 +304,33 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
         RawRoutePresentation.sheet => _ExitCell(key: key, close: true),
       };
 
-  /// The screen's name.
+  /// The title.
   final Widget title;
 
-  /// Called by the back cell; null: no back cell.
+  /// Called by the back button; null shows none.
   final VoidCallback? onBack;
 
-  /// The start cell in place of the back cell, usually [autoLeading]'s;
-  /// it stands in a square cell on the bar's rule.
+  /// What stands at the start instead of the back button, usually
+  /// [autoLeading].
   final Widget? leading;
 
-  /// Action cells at the end, usually [BrutalAppBarAction]s.
+  /// Buttons at the end, usually [BrutalAppBarAction]s.
   final List<Widget> actions;
 
-  /// Whether the title stands in the headline type: a top-level screen's.
-  /// The bar keeps its one row, so its rule meets the rule under the head of
-  /// a rail or a side list beside it; the headline grows with the reader's
-  /// text to 1.6 times, the most the row holds (a Cupertino navigation bar's
-  /// title stops growing too), and a longer title ends in an ellipsis.
+  /// Whether the title is large, as on a main page. The bar keeps its height,
+  /// so the title grows with the user's text size only up to 1.6 times.
   final bool large;
 
-  /// The bar's row's height, without the rule.
+  /// The height without the line.
   static const double height = 56;
 
   /// Its style, over [BrutalThemeData.appBarStyle].
   ///
-  /// `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't apply: the
-  /// bar runs flat from edge to edge under the status bar. `minimumSize`,
-  /// `maximumSize` and `fixedSize` don't apply: its height is its
-  /// [preferredSize], which the page lays out.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding` and
-  /// `textStyle`.
+  /// Uses `backgroundColor`, `sideColor`, `foregroundColor` for the title and
+  /// the back button, `padding`, and `textStyle` for the title. Doesn't use
+  /// `shape`, `borderRadius`, `corners`, `depth`, `shadows`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `iconColor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final BrutalStyle? style;
 
   // The room the bar keeps below its row for its rule: a rule up to 4 px.
@@ -480,7 +454,7 @@ class BrutalAppBar extends StatelessWidget implements PreferredSizeWidget {
   }
 }
 
-/// The bar's style layers, for its exit cell.
+/// The styles of the bar, for its back button.
 class _BarLayers extends InheritedWidget {
   const _BarLayers({required this.layers, required super.child});
 
@@ -490,9 +464,7 @@ class _BarLayers extends InheritedWidget {
   bool updateShouldNotify(_BarLayers old) => old.layers != layers;
 }
 
-/// The bar's back or close cell: the arrow (or the cross) in the bar's
-/// words, turning over to text colour while pressed. Given no [onPressed], it pops
-/// the route it stands in.
+/// The back or close button of the bar. Without [onPressed] it closes the page.
 class _ExitCell extends StatelessWidget {
   const _ExitCell({super.key, this.close = false, this.onPressed});
 
@@ -529,15 +501,14 @@ class _ExitCell extends StatelessWidget {
   }
 }
 
-/// One of an app's places, for [BrutalNavigationBar], [BrutalNavigationRail],
-/// [BrutalSideNavigation], [BrutalScaffold] and [BrutalAppShell].
+/// A main page of the app, for the navigation.
 ///
 /// ```dart
 /// const BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets'))
 /// ```
 @immutable
 class BrutalDestination {
-  /// A place called [label], shown by [icon] ([selectedIcon] while chosen).
+  /// A page with an [icon] and a [label].
   const BrutalDestination({
     required this.icon,
     this.selectedIcon,
@@ -545,33 +516,27 @@ class BrutalDestination {
     this.key,
   });
 
-  /// Its glyph (usually an `Icon`), drawn at the cell's icon size in its
-  /// text colour, as Flutter's `NavigationDestination.icon` is.
+  /// The icon.
   final Widget icon;
 
-  /// Its glyph while chosen; null, [icon].
+  /// The icon while the page is selected; null uses [icon].
   final Widget? selectedIcon;
 
-  /// Its name.
+  /// The name.
   final Widget label;
 
-  /// The key on its cell, the target a test or a walkthrough taps.
+  /// The key of its button, for a test or a tour.
   final Key? key;
 }
 
-/// The bar of an app's places along a phone's bottom: a cell for each, all
-/// the same width, on full-height rules, under a rule across the screen.
-/// The chosen cell is filled with text colour.
-///
-/// Reads [style]'s `fill` (a chosen or pressed cell's), `foreground` (in
-/// each cell's states), `edge` (the rules), `textStyle` (the names) and
-/// `iconSize`, then [BrutalThemeData.navigationBarStyle]'s.
+/// A navigation bar at the bottom of a phone: a cell with an icon and a name
+/// for each main page. The selected one is filled.
 ///
 /// ```dart
 /// BrutalNavigationBar(destinations: const [BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')), BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets'))], selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i))
 /// ```
 class BrutalNavigationBar extends StatelessWidget {
-  /// A bar over [destinations].
+  /// A bar with [destinations].
   const BrutalNavigationBar({
     super.key,
     required this.destinations,
@@ -582,19 +547,18 @@ class BrutalNavigationBar extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.navigationBarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` for a selected or pressed cell, `foregroundColor`
+  /// for each cell in its state, `sideColor` for the lines, `textStyle` for the
+  /// names, `padding`, `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
-  /// The places, two to five.
+  /// The main pages, two to five.
   final List<BrutalDestination> destinations;
 
-  /// The chosen place.
+  /// The index of the selected page.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of a page when it is chosen.
   final ValueChanged<int> onDestinationSelected;
 
   @override
@@ -730,19 +694,14 @@ class BrutalNavigationBar extends StatelessWidget {
   }
 }
 
-/// The column of an app's places at a tablet's side: square cells stacked
-/// on shared rules, a rule down its end. The chosen cell is filled with
-/// text colour.
-///
-/// Reads [style]'s `fill` (a chosen or pressed cell's), `foreground` (in
-/// each cell's states), `edge` (the rules), `textStyle` (the names) and
-/// `iconSize`, then [BrutalThemeData.navigationRailStyle]'s.
+/// A narrow navigation at the side of a tablet, with an icon and a name for
+/// each main page. The selected one is filled.
 ///
 /// ```dart
 /// BrutalNavigationRail(destinations: places, selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i))
 /// ```
 class BrutalNavigationRail extends StatelessWidget {
-  /// A rail over [destinations].
+  /// A rail with [destinations].
   const BrutalNavigationRail({
     super.key,
     required this.destinations,
@@ -754,25 +713,24 @@ class BrutalNavigationRail extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.navigationRailStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` for a selected or pressed cell, `foregroundColor`
+  /// for each cell in its state, `sideColor` for the lines, `textStyle` for the
+  /// names, `padding`, `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
-  /// The places.
+  /// The main pages.
   final List<BrutalDestination> destinations;
 
-  /// The chosen place.
+  /// The index of the selected page.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of a page when it is chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands over the cells: the app's mark.
+  /// What stands above the cells, such as the logo of the app.
   final Widget? leading;
 
-  /// The rail's width, without its rule.
+  /// The width without the line.
   static const double width = 88;
 
   @override
@@ -898,19 +856,14 @@ class BrutalNavigationRail extends StatelessWidget {
   }
 }
 
-/// The list of an app's places down a desktop's side: a header cell, then a
-/// row for each place on a shared rule, a rule down its end. The chosen row
-/// is filled with text colour.
-///
-/// Reads [style]'s `fill` (a chosen or pressed cell's), `foreground` (in
-/// each cell's states), `edge` (the rules), `textStyle` (the names) and
-/// `iconSize`, then [BrutalThemeData.sideNavigationStyle]'s.
+/// A sidebar for a desktop, with a row for each main page. The selected one is
+/// filled.
 ///
 /// ```dart
 /// BrutalSideNavigation(header: const Text('ADMIT'), destinations: places, selectedIndex: index, onDestinationSelected: (i) => setState(() => index = i))
 /// ```
 class BrutalSideNavigation extends StatelessWidget {
-  /// A side list over [destinations].
+  /// A sidebar with [destinations].
   const BrutalSideNavigation({
     super.key,
     required this.destinations,
@@ -923,28 +876,27 @@ class BrutalSideNavigation extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.sideNavigationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` for a selected or pressed row, `foregroundColor`
+  /// for each row in its state, `sideColor` for the lines, `textStyle` for the
+  /// names, `padding`, `iconSize` and `mouseCursor`.
   final BrutalStyle? style;
 
-  /// The places.
+  /// The main pages.
   final List<BrutalDestination> destinations;
 
-  /// The chosen place.
+  /// The index of the selected page.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of a page when it is chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// What stands in the top cell: the app's name.
+  /// What stands at the top, such as the name of the app.
   final Widget? header;
 
-  /// What stands at the foot: the account.
+  /// What stands at the bottom, such as the user's account.
   final Widget? footer;
 
-  /// The list's width, without its rule.
+  /// The width without the line.
   static const double width = 240;
 
   @override
@@ -1118,24 +1070,18 @@ class BrutalSideNavigation extends StatelessWidget {
   }
 }
 
-/// A screen with its places: under 600 px wide a [BrutalNavigationBar]
-/// along the bottom, to 1024 a [BrutalNavigationRail], past it a
-/// [BrutalSideNavigation]; [appBar] over [body] beside or above them, and
-/// the screen's one [floatingButton] over the body's bottom end.
+/// A page with the navigation of the app: a [BrutalNavigationBar] in a window
+/// below 600, a [BrutalNavigationRail] below 1024, and a [BrutalSideNavigation]
+/// in a wider one.
 ///
-/// The frame is ui_core's ([RawAdaptiveShell]): the places are one tab
-/// stop, on the chosen one; the arrows along them move the keyboard
-/// (wrapping, Home and End to the ends) and Enter or Space chooses; F6 moves
-/// between the places and the body. A screen reader hears each place as a
-/// tab ("Tickets, tab 2 of 3"), the bar as a tab bar and the side list as
-/// the navigation menu. With [showNavigation] false the phone's bar springs
-/// away and the body takes its space.
+/// The arrow keys, Home and End move along the navigation, and F6 goes between
+/// it and the page. With [showNavigation] false the bar of a phone moves away.
 ///
 /// ```dart
 /// BrutalScaffold(appBar: const BrutalAppBar(title: Text('Home')), destinations: places, selectedIndex: 0, onDestinationSelected: (i) {}, body: const SizedBox.expand())
 /// ```
 class BrutalScaffold extends StatelessWidget {
-  /// A screen of [body].
+  /// A page with [body].
   const BrutalScaffold({
     super.key,
     required this.body,
@@ -1149,33 +1095,32 @@ class BrutalScaffold extends StatelessWidget {
     this.showNavigation = true,
   });
 
-  /// The screen's content.
+  /// The content.
   final Widget body;
 
-  /// Whether a phone's bar stands; false springs it away (a page pushed over
-  /// the root covers it). A rail or a side list stays.
+  /// Whether the bar of a phone is shown. A rail or a sidebar always is.
   final bool showNavigation;
 
-  /// The screen's one act, held over [body] at its bottom end the page's
-  /// margin in (above the bar on a phone): usually a [BrutalFloatingButton].
+  /// The main button of the page, over the end of its bottom, usually a
+  /// [BrutalFloatingButton].
   final Widget? floatingButton;
 
-  /// The bar over it.
+  /// The bar at the top.
   final Widget? appBar;
 
-  /// The app's places; none: no navigation.
+  /// The main pages; without any there is no navigation.
   final List<BrutalDestination> destinations;
 
-  /// The chosen place.
+  /// The index of the selected page.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of a page when it is chosen.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The app's name, at the head of the rail and the side list.
+  /// The name of the app, at the top of the rail and the sidebar.
   final Widget? brand;
 
-  /// What stands at the foot of the side list.
+  /// What stands at the bottom of the sidebar.
   final Widget? sideFooter;
 
   @override
@@ -1434,26 +1379,18 @@ class BrutalScaffold extends StatelessWidget {
   }
 }
 
-/// A row of tabs over a view: cells on full-height rules over a rule across.
-/// The chosen tab stands on a heavy text colour bar and reads in bold text colour; the
-/// others are muted. Below 600 px the cells span the row; wider, each takes
-/// its text's width and the rule runs on, scrolling sideways when more tabs
-/// than fit.
+/// Tabs over a view, with a line below them and a heavy bar on the selected
+/// one.
 ///
-/// The bar is ui_core's ([RawTabBar]): one tab stop, on the chosen tab;
-/// the arrows move the choice along it (mirrored right to left), wrapping
-/// round, Home and End to the ends. A screen reader hears a tab bar, "Past,
-/// tab 2 of 2". The chosen tab's bar grows from the rule on the tabs' spring.
-///
-/// Reads [style]'s `fill` (a pressed tab's), `foreground` (in each tab's
-/// states: selected while chosen), `edge` (the rules and the chosen tab's
-/// bar), `padding` and `textStyle`, then [BrutalThemeData.tabBarStyle]'s.
+/// In a window below 600 they fill the width. In a wider one each is as wide as
+/// its text, and they scroll when not all fit. The arrow keys, Home and End
+/// change the tab.
 ///
 /// ```dart
 /// BrutalTabBar(tabs: const [Text('Upcoming'), Text('Past')], selectedIndex: index, onTap: (i) => setState(() => index = i))
 /// ```
 class BrutalTabBar extends StatefulWidget {
-  /// Tabs reading [tabs].
+  /// Tabs with the names [tabs].
   const BrutalTabBar({
     super.key,
     required this.tabs,
@@ -1465,25 +1402,24 @@ class BrutalTabBar extends StatefulWidget {
 
   /// Its style, over [BrutalThemeData.tabBarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` for a pressed tab, `foregroundColor` and
+  /// `textStyle` for each tab in its state, `sideColor` for the lines and the
+  /// bar, and `padding`.
   final BrutalStyle? style;
 
-  /// The tabs' names.
+  /// The names of the tabs.
   final List<Widget> tabs;
 
-  /// The chosen tab.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen.
+  /// Called with the index of a tab when it is chosen.
   final ValueChanged<int> onTap;
 
-  /// Whether the cells span the row; null: below 600 px they do.
+  /// Whether the tabs fill the width; null does so in a window below 600.
   final bool? expand;
 
-  /// The chosen tab's bar's height.
+  /// The height of the bar on the selected tab.
   static const double barHeight = 6;
 
   @override
@@ -1756,30 +1692,20 @@ class _BrutalTabBarState extends State<BrutalTabBar>
   }
 }
 
-/// The app's frame: its places and its pages, at every width, through
-/// ui_core's `RawAdaptiveShell`. On a phone (under 600 wide) the places
-/// stand in [BrutalNavigationBar]'s bar along the bottom; to 1024 in
-/// [BrutalNavigationRail]'s rail down the start; past it in
-/// [BrutalSideNavigation]'s side list, the app's [brand] at the head of the
-/// rail or the list. [modeForWidth] moves those widths. The app's one
-/// [action] is a [BrutalFloatingButton] over a root page's bottom end,
-/// which the page's [BrutalScreen] keeps clear.
+/// The navigation of a whole app, which stays while its pages change: a
+/// [BrutalNavigationBar], a [BrutalNavigationRail] or a [BrutalSideNavigation],
+/// by the width of the window ([modeForWidth]).
 ///
-/// A screen reader hears the places as tabs ("Tickets, tab 2 of 3"); the
-/// arrows move along them, Enter or Space chooses one, and F6 moves between
-/// them and the page. A toast stands above the phone's bar.
-///
-/// [BrutalAppShell.branches] keeps a stack of pages for each place: a page
-/// pushed on one (`Navigator.of(context).push`) keeps the rail or the side
-/// list beside it while the phone's bar steps away, and back pops it.
-/// [BrutalAppShell] stands round the app's own [child] (an `IndexedStack`,
-/// a router's shell), and [showPlaces] hides the phone's bar.
+/// [BrutalAppShell.branches] keeps the open pages of each main page: one opened
+/// with `Navigator.push` keeps the rail or the sidebar beside it, while the bar
+/// of a phone moves away. [BrutalAppShell] is for pages of your own, such as an
+/// `IndexedStack` or a router.
 ///
 /// ```dart
 /// BrutalAppShell.branches(destinations: const [BrutalDestination(icon: Icon(LucideIcons.house), label: Text('Home')), BrutalDestination(icon: Icon(LucideIcons.ticket), label: Text('Tickets'))], selectedIndex: place, onDestinationSelected: (i) => setState(() => place = i), branches: [(context) => const Text('Home'), (context) => const Text('Tickets')])
 /// ```
 class BrutalAppShell extends StatelessWidget {
-  /// The app's places round its own [child].
+  /// The navigation around your own [child].
   const BrutalAppShell({
     super.key,
     required this.destinations,
@@ -1795,8 +1721,8 @@ class BrutalAppShell extends StatelessWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, each with a stack of pages of its own, starting on
-  /// its [branches] page.
+  /// The navigation with the open pages of each main page, starting with its
+  /// page in [branches].
   const BrutalAppShell.branches({
     super.key,
     required this.destinations,
@@ -1812,54 +1738,53 @@ class BrutalAppShell extends StatelessWidget {
     this.modeForWidth = BrutalAppShell.modeFor,
   }) : child = null;
 
-  /// Brutal's places for a shell [width] wide: the bar under 600, the rail
-  /// to 1024, the side list past it.
+  /// The navigation for a [width]: a bar below 600, a rail below 1024, and a
+  /// sidebar above.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1024
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The app's places, as [BrutalScaffold] takes them.
+  /// The main pages, as in a [BrutalScaffold].
   final List<BrutalDestination> destinations;
 
-  /// The place shown.
+  /// The index of the page shown.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of a page when it is chosen.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's own pages ([BrutalAppShell]); null for
-  /// [BrutalAppShell.branches].
+  /// Your own pages; null with [BrutalAppShell.branches].
   final Widget? child;
 
-  /// Each place's first page ([BrutalAppShell.branches]); null round a
-  /// [child].
+  /// Builds the first page of each main page, with [BrutalAppShell.branches];
+  /// else null.
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators, to push onto one from outside it (a
-  /// notification opening a page).
+  /// The keys of the navigators of the main pages, to open a page from outside,
+  /// as for a notification.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where the back button goes from the first page of a main page.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether the phone's bar steps away while a page is pushed over a
-  /// place's first page; the rail and the side list stay.
+  /// Whether the bar of a phone moves away while another page is open over a
+  /// main page.
   final bool hideBarOnPush;
 
-  /// The app's one act, over a root page.
+  /// The main button of the app, over its main pages.
   final BrutalShellAction? action;
 
-  /// The app's name, at the head of the rail or the side list: usually a
-  /// [BrutalBrand], or the app's mark.
+  /// The name of the app at the top of the rail or the sidebar, usually a
+  /// [BrutalBrand] or a logo.
   final Widget? brand;
 
-  /// Whether a phone's bar stands: false while a page of the app's own
-  /// covers a root (a rail or a side list stays).
+  /// Whether the bar of a phone is shown, as when a page of your own covers a
+  /// main page. A rail or a sidebar always is.
   final bool showPlaces;
 
-  /// How the places show for the shell's width: [modeFor] by default.
+  /// Chooses the navigation for a width; [modeFor] by default.
   final RawNavigationModeForWidth modeForWidth;
 
   @override
@@ -1996,9 +1921,8 @@ class BrutalAppShell extends StatelessWidget {
   }
 }
 
-/// A root page with the shell's act over its bottom end, the page's margin
-/// in, and the space the act takes for the page's [BrutalScreen] to keep
-/// clear.
+/// A main page with the main button of the app over it, and the space at the
+/// bottom that the button takes.
 class _ActOver extends StatelessWidget {
   const _ActOver({required this.action, required this.child});
 
@@ -2022,25 +1946,23 @@ class _ActOver extends StatelessWidget {
   }
 }
 
-/// The app's name at the head of its places ([BrutalScaffold.brand],
-/// [BrutalAppShell.brand]): in the title type where it fits, its first
-/// letter, centred, where it does not (a rail). A screen reader hears it as
-/// a heading.
+/// The name of the app at the top of its navigation ([BrutalScaffold.brand],
+/// [BrutalAppShell.brand]). Where there is no room for it, as in a rail, only
+/// the first letter is shown.
 ///
 /// ```dart
 /// const BrutalBrand('Admit')
 /// ```
 class BrutalBrand extends StatelessWidget {
-  /// The app's [name].
+  /// The [name] of the app.
   const BrutalBrand(this.name, {super.key, this.style});
 
-  /// The app's name.
+  /// The name.
   final String name;
 
-  /// Its style, over [BrutalThemeData.brandStyle]: `foreground`,
-  /// `padding` and `textStyle`.
+  /// Its style, over [BrutalThemeData.brandStyle].
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -2094,14 +2016,14 @@ class BrutalBrand extends StatelessWidget {
   }
 }
 
-/// The shell's act: the signal square when it is the app's standing
-/// invitation ([BrutalShellAction.accent]), else a white one.
+/// The main button of the app, in the accent colour with
+/// [BrutalShellAction.accent], or else white.
 class _ActButton extends StatelessWidget {
   const _ActButton(this.action);
 
   final BrutalShellAction action;
 
-  /// The square's side.
+  /// The width and height.
   static const double side = 64;
 
   @override
@@ -2125,16 +2047,15 @@ class _ActButton extends StatelessWidget {
   }
 }
 
-/// The app's one act beside its places (add, write, capture): the signal
-/// square over a root page's bottom end when [accent], a white one when
-/// not.
+/// The main button of an app beside its navigation, such as one that adds
+/// something.
 ///
 /// ```dart
 /// BrutalShellAction(icon: const Icon(LucideIcons.plus), tooltip: 'New event', onPressed: (context) => openNewEvent(context))
 /// ```
 @immutable
 class BrutalShellAction {
-  /// An act wearing [icon].
+  /// A button with an [icon].
   const BrutalShellAction({
     required this.icon,
     required this.onPressed,
@@ -2143,21 +2064,19 @@ class BrutalShellAction {
     this.key,
   });
 
-  /// Its glyph, usually an `Icon`.
+  /// The icon.
   final Widget icon;
 
-  /// Called with a context under the app's navigator when it is pressed.
+  /// Called on a tap, with a context below the navigator of the app.
   final void Function(BuildContext context) onPressed;
 
-  /// What it does ("New book"), shown in its tooltip and said by a screen
-  /// reader, its only name; null says [BrutalLocalizations.newActionTooltip]
-  /// ("New").
+  /// What the button does, such as "New book", for its tooltip and a screen
+  /// reader; null uses [BrutalLocalizations.newActionTooltip].
   final String? tooltip;
 
-  /// Whether it is the app's standing invitation, the signal square; else
-  /// a white one.
+  /// Whether the button has the accent colour; else it is white.
   final bool accent;
 
-  /// The key on its button.
+  /// The key of the button.
   final Key? key;
 }

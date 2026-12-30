@@ -2,16 +2,26 @@
 
 ### Added
 
-- `RawStatGroup` round `LedgerStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `LedgerStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
+- The skill `ledger-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
+  package's.
 
 ### Fixed
 
 - The slashes of a `LedgerBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- A page scrolls with a growing message until the whole `LedgerComposer` is in view. The assistant's, whose buttons stand
-  under the words, had them out of sight near a window's foot.
+- A page scrolls with a growing message until the whole `LedgerComposer` is in view. One whose buttons stand under the
+  text had them out of sight near the bottom of a window.
 - The README gives `LedgerThemeData.from` its `text`, where it said `ink`, and the example of `LedgerMentions` compiles.
+- At 200 % text size a `LedgerMultiSelect` with a tag is as high as the other fields. It was 4 px higher.
+- The hint of a `LedgerCommandPalette` is "Type a command or search", where it was "Type an act or a place". In another
+  language it is ui_core's word for searching, where it was the English one.
+- The thin gap between the shares of a `LedgerPieChart` and beside the pace of a `LedgerGauge` shows what the chart
+  stands on, where it had the page's colour.
+- In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
+  compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
+  without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.
 
 ## 5.8.1
 

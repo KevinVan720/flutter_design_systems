@@ -18,12 +18,12 @@ A checkbox answers one question with yes or no.
 - `bool tristate = false`: Whether the box can also be mixed.
 - `bool isError = false`: Whether to show an error. The outline turns red.
 - `Widget? label`: The text beside the box. Pressing it checks the box as well.
-- `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
-- `bool? emphasized`: Whether it is in the accent while it is on, where it matters more than what is round it; its form's when null.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
+- `bool? emphasized`: Whether it has the accent colour while it is on, instead of black; when null, as in its form.
 - `String? semanticLabel`: The name of the box for a screen reader, when there is no label.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 ## Its pieces
 

@@ -1,5 +1,4 @@
-/// Cyberdeck's dial picker: [CyberdeckDialPicker], a value set round an
-/// arc, its readout in the middle.
+/// [CyberdeckDialPicker], a value set on a dial.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,25 +11,17 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialDetails;
 
-/// A value set round an arc, such as a heating's temperature or a gain: the
-/// slider's rail bent round three quarters of a circle, its vernier ticks
-/// outside it, the fill ink to the slider's diamond thumb, the readout in
-/// the middle ([format]: "21 °C") with [label] under it, and the scale's
-/// ends under the arc's.
+/// A value that is set by turning, such as a temperature. The value is in the
+/// middle, with [label] below it.
 ///
-/// A press on the dial moves the thumb there and a drag carries it round.
-/// The arrow keys step it, Page Up and Page Down by [pageStep], Home and
-/// End to the ends; a screen reader hears a slider with [semanticLabel] (or
-/// [label]) and the value in [format]'s words. The keyboard's focus sets
-/// the pips round the thumb, as the slider's; held, the hollow diamond
-/// fills; inside a field in error the rail and the readout take the danger
-/// ink. Right to left the scale runs the other way round.
+/// It can be dragged, or pressed where it should go. With a keyboard, the arrow
+/// keys, Page Up, Page Down, Home and End change it.
 ///
 /// ```dart
 /// CyberdeckDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatDecimal(v)} °C', onChanged: (v) => setState(() => degrees = v))
 /// ```
 class CyberdeckDialPicker extends StatelessWidget {
-  /// A dial picker at [value].
+  /// A dial with the value [value].
   const CyberdeckDialPicker({
     super.key,
     required this.value,
@@ -49,47 +40,47 @@ class CyberdeckDialPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value, between [min] and [max].
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each new value; null turns the dial off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's highest value.
+  /// The highest value.
   final double max;
 
-  /// What the arrow keys and a drag move by.
+  /// The step of the arrow keys and of dragging.
   final double step;
 
-  /// What Page Up and Page Down move by; null: a tenth of the scale.
+  /// The step of Page Up and Page Down; null is a tenth of the scale.
   final double? pageStep;
 
-  /// The value in words, shown in the middle and at the arc's ends and read
-  /// to a screen reader; null writes the figure alone.
+  /// Writes the value, for the middle, the ends and a screen reader; null
+  /// writes only the number.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, shown under it.
+  /// The label below the value.
   final String? label;
 
-  /// What the value is, for a screen reader; null: [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// The dial's side.
+  /// Its width.
   final double size;
 
   /// Called when a drag or a key starts to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called when the change is finished.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The dial's focus node; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

@@ -14,12 +14,10 @@ import 'common.dart';
 
 enum _Kind { standard, primary, text }
 
-/// A button moulded in clear plastic: a press shows as interference rings
-/// round the finger, which relax as it lifts.
+/// A button of clear plastic.
 ///
-/// [PolariscopeButton.primary] prints the screen's main action in ink on the
-/// plastic; [PolariscopeButton.text] is plastic with no moulding stress,
-/// seen only when touched.
+/// Use [PolariscopeButton.primary] for the main action of a screen, and
+/// [PolariscopeButton.text] for the least important ones.
 ///
 /// ```dart
 /// PolariscopeButton(onPressed: save, child: const Text('Save'))
@@ -27,7 +25,7 @@ enum _Kind { standard, primary, text }
 ///
 /// {@category Actions}
 class PolariscopeButton extends StatelessWidget {
-  /// A plastic key: most of a screen's actions.
+  /// A button for most actions.
   const PolariscopeButton({
     super.key,
     required this.onPressed,
@@ -43,8 +41,8 @@ class PolariscopeButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.standard;
 
-  /// A key with its face printed in the key ink: the screen's main action.
-  /// With [isDestructiveAction], printed in the danger ink.
+  /// A filled button, for the main action of a screen. With
+  /// [isDestructiveAction] it has the colour of errors.
   const PolariscopeButton.primary({
     super.key,
     required this.onPressed,
@@ -60,8 +58,7 @@ class PolariscopeButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// Words on plastic with no moulding stress: the least of a screen's
-  /// actions.
+  /// A button without an edge, for the least important action.
   const PolariscopeButton.text({
     super.key,
     required this.onPressed,
@@ -79,50 +76,51 @@ class PolariscopeButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Whether it is drawn round, out to its own edge, where [PolariscopeButton.text]
-  /// keeps clear room round its words.
+  /// Whether it has an edge. [PolariscopeButton.text] has none and keeps space
+  /// around its label.
   @internal
   bool get isDrawnRound => _kind != _Kind.text;
 
-  /// What a press does; null disables the button.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// What a long press does.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The label, usually a [Text].
+  /// The label.
   final Widget child;
 
   /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the action destroys something.
+  /// Whether the action destroys something. The button then has the colour of
+  /// errors.
   final bool isDestructiveAction;
 
-  /// A smaller key, 32 high, for dense rows.
+  /// Whether it is 32 high in place of 40.
   final bool small;
 
-  /// The button's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader hears in place of the label.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its states, for a caller that drives or reads them.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// This button's style, over the theme's for its kind
-  /// ([PolariscopeThemeData.buttonStyle],
-  /// [PolariscopeThemeData.primaryButtonStyle],
-  /// [PolariscopeThemeData.textButtonStyle]): the ink its face is printed in
-  /// (`backgroundColor`), its words (`foregroundColor`, `textStyle`), its
-  /// icon (`iconColor`, `iconSize`), `borderRadius`, `padding`,
-  /// `minimumSize`, `mouseCursor`, and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]). Out of use
-  /// it is annealed plastic in any style.
+  /// Its style, over the theme's for its kind:
+  /// [PolariscopeThemeData.buttonStyle],
+  /// [PolariscopeThemeData.primaryButtonStyle] or
+  /// [PolariscopeThemeData.textButtonStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `iconColor`,
+  /// `iconSize`, `borderRadius`, `padding`, `minimumSize` and `mouseCursor`,
+  /// and [PolariscopeBands] and [PolariscopeEffects]. A disabled button doesn't
+  /// use its colours.
   ///
   /// ```dart
   /// PolariscopeButton(
@@ -291,13 +289,13 @@ class _ButtonBody extends StatelessWidget {
   }
 }
 
-/// A round plastic key holding an icon.
+/// A round button with an icon.
 ///
-/// With [selected], it is a toggle: its face is printed while on.
+/// With [selected] it switches something on and off.
 ///
 /// {@category Actions}
 class PolariscopeIconButton extends StatelessWidget {
-  /// A key showing [icon], heard as [semanticLabel].
+  /// A button with [icon].
   const PolariscopeIconButton({
     super.key,
     required this.icon,
@@ -314,32 +312,32 @@ class PolariscopeIconButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// What a press does; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// For a toggle: whether it is on. Null: not a toggle.
+  /// Whether a button that switches something is on; null when it isn't one.
   final bool? selected;
 
-  /// 32 across rather than 40.
+  /// Whether it is 32 across in place of 40.
   final bool small;
 
-  /// No moulding stress at rest (in a toolbar, a toast).
+  /// Whether it has no edge, such as in a toolbar.
   final bool flat;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// This key's style, over [PolariscopeThemeData.iconButtonStyle]: the ink
-  /// its face is printed in (`backgroundColor`), its icon (`iconColor`,
-  /// else `foregroundColor`, and `iconSize`), `borderRadius`, its side
-  /// (`minimumSize`'s height), `mouseCursor`, and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.iconButtonStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `iconColor`, `iconSize`,
+  /// `minimumSize`, `borderRadius` and `mouseCursor`, and [PolariscopeBands]
+  /// and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

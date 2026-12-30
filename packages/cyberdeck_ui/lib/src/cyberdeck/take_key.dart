@@ -5,13 +5,13 @@ import 'package:ui_core/ui_core.dart';
 import 'cut.dart';
 import 'theme.dart';
 
-/// What takes the words a field suggests, behind them: the word TAB in a
-/// cut frame, or on a phone a block with an arrow.
+/// What accepts the text a field suggests: the word TAB, or a button on a
+/// phone.
 class CyberdeckTakeKey extends StatelessWidget {
-  /// A key that calls [take].
+  /// A button that calls [take].
   const CyberdeckTakeKey({super.key, required this.take});
 
-  /// Takes the suggested words.
+  /// Called to accept the text.
   final VoidCallback take;
 
   @override

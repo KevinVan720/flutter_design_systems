@@ -15,7 +15,7 @@ import '../theme/theme.dart';
 // strokes with round ends, path fills with a five-stop gradient, and filled
 // circles. None of it is exported.
 
-/// An sRGB colour as OKLCH: lightness 0 to 1, chroma, hue in degrees.
+/// The lightness, chroma and hue of a colour in OKLCH.
 (double, double, double) hologramOklchOf(Color color) {
   double lin(double v) =>
       v <= 0.04045 ? v / 12.92 : math.pow((v + 0.055) / 1.055, 2.4).toDouble();
@@ -32,13 +32,11 @@ import '../theme/theme.dart';
   return (lightness, chroma, hue);
 }
 
-/// The hue turns a chart's series take from the light: the light itself,
-/// then hues far round the circle from it and from each other.
+/// How far the hues of the series are from the accent colour, in degrees.
 const List<double> _seriesTurns = [0, 115, -115, 180, 57];
 
-/// The series colours of a chart in [colors]: the palette's light first,
-/// then its lightness and chroma turned to other hues, so an app's own light
-/// carries through every series.
+/// The colours for the series of a chart: the accent colour first, then others
+/// of the same lightness and chroma.
 List<Color> hologramSeriesColors(HologramColors colors) {
   final (l, c, h) = hologramOklchOf(colors.light);
   return [
@@ -52,8 +50,8 @@ List<Color> hologramSeriesColors(HologramColors colors) {
 Color _atHue(bool night, double l, double c, double h) =>
     hologramOklch(night ? hologramDarkLightness(h, c) : l, c, h);
 
-/// The core of light of [color]: its hot white in dark mode; in light mode its
-/// vivid body, as the palette's core is for its light.
+/// The brightest colour for a light in [color], as [HologramColors.core] is for
+/// the accent colour.
 Color hologramCoreOf(Color color, {required bool night}) {
   final (_, c, h) = hologramOklchOf(color);
   return night
@@ -63,17 +61,17 @@ Color hologramCoreOf(Color color, {required bool night}) {
 
 const Color _white = Color(0xFFFFFFFF);
 
-/// Plain-paint light in a theme: lines, planes and dots that read as the
-/// material does.
+/// Draws lines, surfaces and dots that look like Hologram's surfaces, without
+/// the shader.
 class HologramPen {
-  /// A pen for [theme] at [devicePixelRatio].
+  /// A pen for a theme.
   HologramPen(this.theme, {this.devicePixelRatio = 1});
 
   /// The theme.
   final HologramThemeData theme;
 
-  /// Device pixels per logical pixel: the raster's rows are whole device
-  /// pixels, as the shader's are.
+  /// Device pixels per logical pixel, as the scan lines are whole device pixels
+  /// apart.
   final double devicePixelRatio;
 
   bool get _night => theme.isDark;
@@ -82,8 +80,8 @@ class HologramPen {
 
   double get _raster => theme.effects.raster.clamp(0.0, 2.0);
 
-  /// The raster's pitch in logical pixels ([HologramEffects.pitch]), in
-  /// whole device pixels.
+  /// The distance between the scan lines ([HologramEffects.pitch]), in logical
+  /// pixels.
   double get pitch {
     final px = math.max(
       2.0,
@@ -102,10 +100,8 @@ class HologramPen {
   static Color _alpha(Color c, double a) =>
       c.withValues(alpha: a.clamp(0.0, 1.0));
 
-  /// A line of light along [path] in [color]: in dark mode a bright core in a
-  /// soft bloom; in light mode a deep core with a bright rim of its vivid body
-  /// and a haze round it, as a lit tube shows on a lit table. [strength] dims
-  /// it (a track at rest), [hot] burns it (a picked line).
+  /// Draws a line of light along [path]. [strength] makes it fainter, and [hot]
+  /// brighter for one that is highlighted.
   void line(
     Canvas canvas,
     Path path,
@@ -171,13 +167,11 @@ class HologramPen {
       ..drawPath(path, _stroke(_alpha(color, strength), width, cap: cap));
   }
 
-  /// A plane of light filling [path] in [color], rising from an emitter at
-  /// [emitterY] (brightest there, about 40 % dimmer at [farY]) and crossed by
-  /// the scan raster on the page's rows: in dark mode added light, in light
-  /// mode a luminous film of the light's vivid body. [fill] is the plane's
-  /// density, as a surface's (in light mode, the film's); [body] in light mode
-  /// lays the vivid body over the film (0.5 and over: dense light). [edge]
-  /// strokes its outline as a lit edge, [bloom] haloes it.
+  /// Fills [path] with light that is brightest at [emitterY] and fainter at
+  /// [farY], with scan lines.
+  ///
+  /// [fill] is how bright it is, and [body] how strongly it is filled in light
+  /// mode. [edge] draws a border and [bloom] a glow.
   void plane(
     Canvas canvas,
     Path path,
@@ -289,9 +283,8 @@ class HologramPen {
     }
   }
 
-  /// A dot of light at [centre]: a marker on a line, a scatter's point. Hot
-  /// when picked: larger, its core white in dark mode, its vivid body in light
-  /// mode.
+  /// Draws a dot at [centre]; with [hot] it is larger and brighter, for one
+  /// that is highlighted.
   void dot(
     Canvas canvas,
     Offset centre,
@@ -344,9 +337,8 @@ class HologramPen {
       ..drawCircle(centre, r - 0.6, _stroke(color, 1.2));
   }
 
-  /// An emitter line from [a] to [b]: the line light is projected from, as a
-  /// surface's base, brighter while [lit] (a chart with the keyboard's
-  /// focus).
+  /// Draws the axis of a chart from [a] to [b]; with [lit] it is brighter, for
+  /// the keyboard focus.
   void emitter(
     Canvas canvas,
     Offset a,
@@ -375,15 +367,13 @@ class HologramPen {
   ) => ui.Gradient.linear(from, to, colors, stops, TileMode.repeated);
 }
 
-/// Paints plain-paint light with [painter], in the coordinates the shader's
-/// surfaces use (the paint offset added), so a plane's raster rows fall on
-/// the same page rows as theirs. Takes the hits over its box, so a chart's
-/// gestures reach it anywhere.
+/// Paints with [painter], with the scan lines at the same place as those of the
+/// surfaces round it. It takes taps on its whole area.
 class HologramLightPaint extends LeafRenderObjectWidget {
-  /// Light painted by [painter] over this box.
+  /// Paints with [painter].
   const HologramLightPaint({super.key, required this.painter});
 
-  /// Paints in the rect given, with a pen for the theme.
+  /// Paints in a rectangle with a pen for the theme.
   final void Function(Canvas canvas, Rect rect, HologramPen pen) painter;
 
   @override
@@ -412,7 +402,7 @@ class HologramLightPaint extends LeafRenderObjectWidget {
 
 /// The render object of [HologramLightPaint]. Not exported.
 class RenderHologramLightPaint extends RenderBox {
-  /// Paints with [_painter] and [_pen].
+  /// Paints with a painter and a pen.
   RenderHologramLightPaint(this._painter, this._pen);
 
   void Function(Canvas canvas, Rect rect, HologramPen pen) _painter;
@@ -441,70 +431,5 @@ class RenderHologramLightPaint extends RenderBox {
   void paint(PaintingContext context, Offset offset) {
     if (size.isEmpty) return;
     _painter(context.canvas, offset & size, _pen);
-  }
-}
-
-/// Draws, once, the kinds of draw the parts' light makes on a touch and not
-/// always at rest, in [ink] at the canvas's scale: a browser compiles a
-/// program for each kind the first time it meets it, and a first touch that
-/// meets one waits for it. [hologramPrimeShapes] calls it. Not exported.
-void hologramPrimeParts(Canvas canvas, Color ink) {
-  // A plane's film and scan rows: five stops, repeated, on every shape a
-  // part lays light on (a mark checked, a dot lit, a share picked).
-  final step = ink.withValues(alpha: math.min(1, ink.a + 1 / 255));
-  final rows = Paint()
-    ..shader = ui.Gradient.linear(
-      Offset.zero,
-      const Offset(0, 3),
-      [ink, step, step, ink, ink],
-      const [0, 0.18, 0.52, 0.7, 1],
-      TileMode.repeated,
-    );
-  const box = Rect.fromLTWH(0, 0, 24, 16);
-  canvas
-    ..drawRect(box, rows)
-    ..drawRRect(RRect.fromRectAndRadius(box, const Radius.circular(4)), rows)
-    ..drawRRect(
-      RRect.fromRectAndRadius(box, const Radius.elliptical(6, 4)),
-      rows,
-    )
-    ..drawCircle(const Offset(8, 8), 6, rows)
-    ..drawOval(box, rows)
-    ..drawPath(
-      Path()
-        ..moveTo(0, 0)
-        ..lineTo(24, 0)
-        ..lineTo(12, 8)
-        ..lineTo(24, 16)
-        ..lineTo(0, 16)
-        ..close(),
-      rows,
-    );
-  // A ring drawn round an oval that is not a circle (a thumb as it moves).
-  final ring = Paint()
-    ..color = ink
-    ..style = PaintingStyle.stroke
-    ..strokeWidth = 1.5;
-  canvas
-    ..drawOval(box, ring)
-    ..drawRRect(
-      RRect.fromRectAndRadius(box, const Radius.elliptical(6, 4)),
-      ring,
-    );
-  // A dial's lit arc, the size it is drawn, round-capped, short and long,
-  // at its widths at rest and held: a long one goes through a larger atlas.
-  const dial = Rect.fromLTWH(0, 0, 144, 144);
-  for (final width in const [1.35, 3.0, 5.2, 6.4, 8.5, 10.0]) {
-    for (final sweep in const [0.6, 1.6, 2.6, 3.6, 4.7]) {
-      canvas.drawPath(
-        Path()..addArc(dial, 2.36, sweep),
-        Paint()
-          ..color = ink
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = width
-          ..strokeCap = StrokeCap.round
-          ..strokeJoin = StrokeJoin.round,
-      );
-    }
   }
 }

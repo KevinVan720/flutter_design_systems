@@ -1,6 +1,4 @@
-/// Brutal's blocks: [BrutalBlock], a square panel in the rule (the card),
-/// flat at rest and raised on its hard shadow when it can be pressed or
-/// leads its screen; and [BrutalTag], a small square label.
+/// [BrutalBlock], a card, and [BrutalTag], a small label.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,31 +10,20 @@ import 'theme.dart';
 import 'shared/slot.dart';
 import 'shared/pointer_rule.dart';
 
-/// A square panel in the look's rule: the card.
+/// A square card with a border.
 ///
-/// It is flat (no shadow) unless it can be pressed ([onTap]) or [lead] is
-/// set: one block per screen may lead, the screen's one colour block,
-/// raised on the hard shadow. A pressed block slides into its shadow like a
-/// button.
+/// It has a hard shadow when it can be pressed ([onTap]) or stands out as the
+/// most important one of a page ([lead]); a press moves it into its shadow.
 ///
-/// [color] fills it with one of the flat colours
-/// ([BrutalColors.signal], [BrutalColors.lead], [BrutalColors.blue],
-/// [BrutalColors.pink], [BrutalColors.violet]); the text on it are the
-/// ones [BrutalColors.onColor] gives (black on the blocks whatever the mode,
-/// black or white by contrast on a colour of the app's own). Use one per
-/// screen and make it large.
-///
-/// Reads [style]'s `fill` (under [color]), `foreground`, `edge` and
-/// `padding` (under [padding]), then [BrutalThemeData.blockStyle]'s.
-///
-/// The block marks itself a keyline region, so what it holds starts on one
-/// line.
+/// [color] fills it, as with [BrutalColors.lead], [BrutalColors.blue],
+/// [BrutalColors.pink] or [BrutalColors.violet], and the text on it is black or
+/// white, whichever is easier to read. Use one large coloured card on a page.
 ///
 /// ```dart
 /// BrutalBlock(lead: true, color: context.brutalTheme.colors.lead, onTap: () {}, child: const Text('Tonight: Low Tide, Hall 4'))
 /// ```
 class BrutalBlock extends StatelessWidget {
-  /// A block holding [child].
+  /// A card with [child].
   const BrutalBlock({
     super.key,
     required this.child,
@@ -48,30 +35,30 @@ class BrutalBlock extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// Called when the block is pressed; null: it is not a button.
+  /// Called on a tap; null for a card that can't be tapped.
   final VoidCallback? onTap;
 
-  /// Whether it is the screen's lead block, raised on the hard shadow.
+  /// Whether it has the hard shadow although it can't be tapped, as the most
+  /// important card of a page.
   final bool lead;
 
-  /// A flat colour to fill it; the surface when null.
+  /// The colour of the card; null uses that of the style, or
+  /// [BrutalColors.surface].
   final Color? color;
 
-  /// The space inside the rule; 16 all round when neither this nor a style
-  /// says.
+  /// The space round [child]; null uses that of the style, or 16.
   final EdgeInsetsGeometry? padding;
 
-  /// What a screen reader calls it when it is a button.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.blockStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Also uses `mouseCursor`.
   final BrutalStyle? style;
 
   @override
@@ -144,32 +131,28 @@ class BrutalBlock extends StatelessWidget {
   }
 }
 
-/// How a [BrutalTag] reads.
+/// The colours of a [BrutalTag].
 enum BrutalTagTone {
-  /// Text colour on the surface, in the rule.
+  /// Text on the surface, with a border.
   plain,
 
-  /// Paper on text colour.
+  /// Inverted: the background's colour on that of the text.
   strong,
 
-  /// Black on the signal colour.
+  /// Black on the accent colour.
   signal,
 
-  /// White on the danger colour (black in dark mode).
+  /// White on the danger colour, or black in dark mode.
   danger,
 }
 
-/// A small square label: a status, a count, a kind. Caption type, in the
-/// rule, never pressed.
-///
-/// Reads [style]'s `fill`, `foreground`, `edge`, `padding` and `textStyle`,
-/// then [BrutalThemeData.tagStyle]'s.
+/// A small square label for a status, a number or a kind.
 ///
 /// ```dart
 /// const BrutalTag(Text('Sold out'), tone: BrutalTagTone.strong)
 /// ```
 class BrutalTag extends StatelessWidget {
-  /// A tag reading [label].
+  /// A tag with a [label].
   const BrutalTag(
     this.label, {
     super.key,
@@ -177,17 +160,15 @@ class BrutalTag extends StatelessWidget {
     this.style,
   });
 
-  /// The text; shown in capitals.
+  /// The text, shown in capitals.
   final Widget label;
 
-  /// How it reads.
+  /// The colours.
   final BrutalTagTone tone;
 
   /// Its style, over [BrutalThemeData.tagStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override

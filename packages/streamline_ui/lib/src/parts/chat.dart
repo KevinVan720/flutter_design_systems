@@ -13,29 +13,29 @@ import 'common.dart';
 import 'groups.dart';
 import 'status.dart';
 
-/// Which side of a thread a [StreamlineChatBubble] is on.
+/// The side of a conversation a [StreamlineChatBubble] is on.
 ///
 /// {@category Display}
 typedef StreamlineChatSide = RawChatSide;
 
-/// Where a message falls in a run from one sender.
-/// `RawChatMessage.runPositionsOf` works it out for a whole thread.
+/// Where a message stands among those one person sent in a row.
+/// `RawChatMessage.runPositionsOf` works it out for a whole conversation.
 ///
 /// {@category Display}
 typedef StreamlineChatRunPosition = RawChatRunPosition;
 
-/// Where a sent message stands.
+/// The state of a message the user sent.
 ///
 /// {@category Display}
 typedef StreamlineChatStatus = RawChatStatus;
 
-/// A message of a conversation on an enamel plaque: yours in custard (brass
-/// in dark mode) at the end of the thread, theirs in the enamel of the
-/// cards at its start.
+/// A message in a conversation. The user's own are yellow, brass in dark mode,
+/// and stand at the end; the others' are as light as a card and stand at the
+/// start.
 ///
-/// The time is printed small under the last of a run. A pilot lamp beside
-/// yours is dark while the message is on its way and lit once it has gone;
-/// one that failed has a red lamp, its words, and a link to send it again.
+/// The time stands under the last message of a row. A small light beside the
+/// user's own is off while the message is being sent and on when it is sent.
+/// When sending failed, the light is red, with a text and a link to try again.
 ///
 /// ```dart
 /// StreamlineChatBubble(
@@ -48,7 +48,7 @@ typedef StreamlineChatStatus = RawChatStatus;
 ///
 /// {@category Display}
 class StreamlineChatBubble extends StatelessWidget {
-  /// A plaque reading [text] on [side].
+  /// A message with [text] on [side].
   const StreamlineChatBubble({
     super.key,
     required this.side,
@@ -68,28 +68,27 @@ class StreamlineChatBubble extends StatelessWidget {
   /// The message.
   final String text;
 
-  /// Where it falls in a run from one sender: the first has the sender's
-  /// name over it, the last the time under it.
+  /// Where it stands among the messages one person sent in a row. The first has
+  /// the sender's name above it, the last the time below it.
   final StreamlineChatRunPosition position;
 
-  /// Who sent an incoming message.
+  /// The sender of an incoming message.
   final String? sender;
 
   /// When it was sent.
   final DateTime? time;
 
-  /// Where a message you sent stands.
+  /// The state of the user's own message.
   final StreamlineChatStatus? status;
 
   /// Sends a failed message again.
   final VoidCallback? onRetry;
 
-  /// Whether times read 24-hour; the platform's setting when null.
+  /// Whether times are shown in 24 hours; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// Its style over [StreamlineThemeData.chatBubbleStyle]: `backgroundColor`
-  /// (the catalin of the reader's own bubble), `foregroundColor` and
-  /// `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.chatBubbleStyle]. Uses
+  /// `backgroundColor`, `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -117,7 +116,7 @@ class StreamlineChatBubble extends StatelessWidget {
       final m = Metal.of(context);
       final type = m.theme.textTheme;
       final out = d.isOutgoing;
-      final plaque = InkPaint(
+      final plaque = StreamlinePaint(
         painter: _Plaque(
           m,
           yours: out,
@@ -241,7 +240,7 @@ class _Plaque extends CustomPainter {
       old.m != m || old.yours != yours || old.seated != seated;
 }
 
-/// Under a plaque: when it was sent, and the lamp that says where it stands.
+/// The line under a message, with the time and the state.
 // A plaque's text inset from its edge, which its sender's name and its time
 // keep too.
 const double _textInset = 17;
@@ -330,7 +329,8 @@ class _Foot extends StatelessWidget {
   }
 }
 
-/// Dark on its way, lit once it has gone, red when it has not.
+/// The light beside a message: off while it is being sent, on when it is sent,
+/// red when that failed.
 class _StatusLamp extends StatelessWidget {
   const _StatusLamp(this.status);
 
@@ -348,7 +348,7 @@ class _StatusLamp extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(end: status == StreamlineChatStatus.sending ? 0 : 1),
       duration: still ? Duration.zero : const Duration(milliseconds: 220),
-      builder: (context, lit, _) => InkPaint(
+      builder: (context, lit, _) => StreamlinePaint(
         size: Size.square(size),
         painter: _Lamp(m, toneColors(m.colors, tone).glass, lit),
       ),

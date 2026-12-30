@@ -1,17 +1,12 @@
-/// The behaviour checks as Flutter's accessibility guidelines, beside
-/// `androidTapTargetGuideline` and `labeledTapTargetGuideline`: a test pumps
-/// a screen and expects it to meet one.
+/// Some of the checks as Flutter's accessibility guidelines, beside
+/// `androidTapTargetGuideline` and `labeledTapTargetGuideline`.
 ///
 /// ```dart
 /// await expectLater(tester, meetsGuideline(checkableRoleGuideline));
 /// ```
 ///
-/// Each runs its check over every view's whole screen and fails with the
-/// check's own lines. The check classes stay, for a test that checks one part
-/// of a screen or names what it checks in the messages. The radio group check
-/// is not one of them: it drives the keyboard over one group from the focusable
-/// before it, and a guideline reads a screen without changing it. Nor is the
-/// field nodes check, which compares a field before and after it is typed in.
+/// Each checks the screen of every view. For the other checks, or for only one
+/// widget, use `tester.runDesignCheck`.
 library;
 
 // Flutter keeps MinimumTapTargetGuideline for tests, which is what this is for.
@@ -28,16 +23,16 @@ import 'package:ui_core/ui_core.dart'
 
 import 'checks.dart';
 
-/// One of the checks as an [AccessibilityGuideline]: [run] checks a view's
-/// screen, and the guideline fails with every problem it finds on any view.
+/// A check as an [AccessibilityGuideline]. It fails with the problems that
+/// [run] finds in any view.
 class DesignCheckGuideline extends AccessibilityGuideline {
-  /// A guideline that runs [run] on each view's screen.
+  /// Creates a guideline from a check.
   const DesignCheckGuideline({required this.description, required this.run});
 
   @override
   final String description;
 
-  /// Checks `screen`, the topmost widget of one view, under `tester`.
+  /// Runs the check on `screen`, the topmost widget of a view.
   final FutureOr<DesignReport> Function(
     WidgetTester tester,
     BuildContext screen,
@@ -56,14 +51,12 @@ class DesignCheckGuideline extends AccessibilityGuideline {
   }
 }
 
-/// Flutter's [MinimumTapTargetGuideline], for screens with typed dates and
-/// times too.
+/// Flutter's [MinimumTapTargetGuideline], for a screen with a [RawDateField], a
+/// [RawTimeField] or a [RawDateTimeField] too.
 ///
-/// The parts of a [RawDateField], a [RawTimeField] or a [RawDateTimeField], a day
-/// or an hour, are as wide as their figures: they share one target, the field,
-/// and a press beside them goes to the nearest. So the field has to have [size],
-/// and each part is left out. A button in the field, its calendar's or its
-/// clock's, is held to [size] as any other.
+/// In such a field, a day or an hour is narrower than [size], but the whole
+/// field is one tap target. So the field must have the [size], and the day or
+/// hour isn't checked.
 ///
 /// ```dart
 /// await expectLater(
@@ -72,10 +65,11 @@ class DesignCheckGuideline extends AccessibilityGuideline {
 /// );
 /// ```
 ///
-/// It reads the semantics boxes. [tapTargetReachGuideline] reads how far a tap
-/// reaches.
+/// It checks the size that a screen reader sees. [tapTargetReachGuideline]
+/// checks where a tap works.
 class DesignTapTargetGuideline extends MinimumTapTargetGuideline {
-  /// A guideline that asks for [size], and names [link] where it fails.
+  /// Creates a guideline for the smallest [size]. [link] is shown when it
+  /// fails.
   const DesignTapTargetGuideline({
     required super.size,
     super.link =
@@ -160,8 +154,8 @@ List<BuildContext> _screens(WidgetTester tester) {
   return found;
 }
 
-/// Each checkbox, radio and switch says what it is, as Flutter's do
-/// (`DesignCheckableCheck`).
+/// Checkboxes, radio buttons and switches tell a screen reader what they are
+/// ([DesignCheckableCheck]).
 const AccessibilityGuideline checkableRoleGuideline = DesignCheckGuideline(
   description:
       'Each checkbox, radio and switch says what it is: no button beside a '
@@ -169,8 +163,9 @@ const AccessibilityGuideline checkableRoleGuideline = DesignCheckGuideline(
   run: _checkable,
 );
 
-/// Each control inside a field takes a tap through the semantics tree, and
-/// the field's label is read once (`DesignFieldSemanticsCheck`).
+/// A screen reader reaches each control in a field and reads the label once
+/// ([DesignFieldSemanticsCheck]). It checks only fields built with a
+/// `RawInputDecorator`.
 const AccessibilityGuideline fieldSemanticsGuideline = DesignCheckGuideline(
   description:
       "Each control inside a field has a node of its own that takes a tap, "
@@ -178,7 +173,7 @@ const AccessibilityGuideline fieldSemanticsGuideline = DesignCheckGuideline(
   run: _fieldSemantics,
 );
 
-/// Each text field says a name on its own node (`DesignTextFieldNameCheck`).
+/// Each text field has a name for a screen reader ([DesignTextFieldNameCheck]).
 const AccessibilityGuideline textFieldNameGuideline = DesignCheckGuideline(
   description:
       'Each text field says a name (a label, a hint or a tooltip) on its own '
@@ -186,10 +181,9 @@ const AccessibilityGuideline textFieldNameGuideline = DesignCheckGuideline(
   run: _textFieldName,
 );
 
-/// Each tap target takes a tap over at least the minimum size for its input,
-/// where a screen reader outlines it (`DesignTapTargetCheck`): what Flutter's
-/// tap-target guidelines read from the semantics box alone, read from hit
-/// testing.
+/// Each tap target is large enough where a tap really works
+/// ([DesignTapTargetCheck]). Flutter's own guidelines look only at the size
+/// that a screen reader sees.
 const AccessibilityGuideline tapTargetReachGuideline = DesignCheckGuideline(
   description:
       'Each tap target takes a tap over at least the minimum size for its '
@@ -197,8 +191,8 @@ const AccessibilityGuideline tapTargetReachGuideline = DesignCheckGuideline(
   run: _tapTarget,
 );
 
-/// Each control shows a pointer that says it acts, and nothing else does
-/// (`DesignCursorCheck`).
+/// The mouse cursor over each control says that it can be used
+/// ([DesignCursorCheck]).
 const AccessibilityGuideline cursorGuideline = DesignCheckGuideline(
   description:
       'Each control shows the click cursor where it takes a click, and a '
@@ -206,8 +200,8 @@ const AccessibilityGuideline cursorGuideline = DesignCheckGuideline(
   run: _cursor,
 );
 
-/// Each control's text and icon sit on the middle of its visible box, as drawn
-/// (`DesignLabelCheck`). It reads the drawn pixels.
+/// Each label and icon is centred vertically in its control
+/// ([DesignLabelCheck]). Load the app's fonts first.
 const AccessibilityGuideline labelPlacementGuideline = DesignCheckGuideline(
   description:
       "Each control's text and icon sit on the middle of its visible box, as "
@@ -215,8 +209,8 @@ const AccessibilityGuideline labelPlacementGuideline = DesignCheckGuideline(
   run: _label,
 );
 
-/// Each tooltip is on the node of the control it tips
-/// (`DesignTooltipNodeCheck`).
+/// A screen reader reads each tooltip together with its control
+/// ([DesignTooltipNodeCheck]).
 const AccessibilityGuideline tooltipNodeGuideline = DesignCheckGuideline(
   description:
       "Each tooltip is on its control's own node, so a screen reader reads "
@@ -224,8 +218,8 @@ const AccessibilityGuideline tooltipNodeGuideline = DesignCheckGuideline(
   run: _tooltipNode,
 );
 
-/// Each open list opens below its field while below holds it
-/// (`DesignListSideCheck`). It reads layout boxes.
+/// Each open list is below its field if there is enough space
+/// ([DesignListSideCheck]).
 const AccessibilityGuideline listSideGuideline = DesignCheckGuideline(
   description:
       'Each open list that asks for below opens below its field while the '
@@ -233,8 +227,8 @@ const AccessibilityGuideline listSideGuideline = DesignCheckGuideline(
   run: _listSide,
 );
 
-/// Each open overlay shows whole: on the screen, nothing in it cut
-/// (`DesignOverlayCheck`). It reads layout boxes.
+/// Each open popover, menu, sheet and dialog fits on the screen, with nothing
+/// cut off ([DesignOverlayCheck]).
 const AccessibilityGuideline overlayGuideline = DesignCheckGuideline(
   description:
       'Each open popover, menu, list, sheet and dialog stands on the screen, '
@@ -242,15 +236,15 @@ const AccessibilityGuideline overlayGuideline = DesignCheckGuideline(
   run: _overlay,
 );
 
-/// Nothing overflows its row or column (`DesignOverflowCheck`); run it at
-/// text scale 2 too. It reads layout boxes.
+/// No row or column overflows ([DesignOverflowCheck]). Check it with larger
+/// text too.
 const AccessibilityGuideline overflowGuideline = DesignCheckGuideline(
   description: 'No row or column holds more than it has room for.',
   run: _overflow,
 );
 
-/// Each control keeps a node of its own, a row's trailing control beside
-/// the row's own (`DesignControlNodesCheck`).
+/// A screen reader reaches each control on its own, such as a menu button in a
+/// row ([DesignControlNodesCheck]).
 const AccessibilityGuideline controlNodesGuideline = DesignCheckGuideline(
   description:
       'Each control keeps a node of its own that a tap through the semantics '

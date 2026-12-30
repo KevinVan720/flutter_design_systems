@@ -22,7 +22,7 @@ A button runs an action on the current screen.
 - `Widget? icon`: Adds an icon to the component.
 - `Fluent2IconPosition iconPosition = Fluent2IconPosition.before`: Places the icon before or after the label.
 - `bool expand = false`: Allows the control to fill the available width.
-- `bool danger = false`: Whether it loses something (Delete, Discard): a primary on danger's solid, any other appearance in danger's text colour.
+- `bool danger = false`: Whether the action is destructive, such as deleting.
 - `String? semanticLabel`: Supplies an accessible name.
 - `FocusNode? focusNode`: Supplies the FocusNode owned by the caller.
 - `bool autofocus = false`: Requests keyboard focus when the control first appears.

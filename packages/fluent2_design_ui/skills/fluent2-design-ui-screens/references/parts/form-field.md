@@ -13,19 +13,19 @@ A form field puts a label, a hint and an error message around one input.
 
 `Fluent2FormField(…)`
 
-- `required Widget child`: The control the field labels.
+- `required Widget child`: The control, such as a `Fluent2TextField`.
 - `String? labelText`: Visible name for the entry.
-- `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) still names the control to a screen reader.
-- `bool required = false`: Whether the field must be filled (a red asterisk follows its label).
+- `Widget? label`: Shown instead of `labelText`, which still names the control for a screen reader.
+- `bool required = false`: Whether a red asterisk after the label shows that the field is required.
 - `String? helperText`: Instruction displayed beside the entry.
-- `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the helper's type and text colour; a `Text`'s words are what a screen reader hears.
+- `Widget? helper`: Shown instead of `helperText`.
 - `String? validationMessage`: Validation message for a one-letter project name.
-- `Widget? validation`: `validationMessage` as a widget of the app's own, drawn in its place in the message's type and text colour; a `Text`'s words are what a screen reader hears.
-- `Fluent2ValidationState? validationState`: Null is an error once there is a `validationMessage`, else none.
-- `Widget? info`: What the label's info button says; null draws a plain label.
-- `Fluent2FieldOrientation orientation = Fluent2FieldOrientation.vertical`: The label above the control, or before it.
-- `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`: the label's type.
-- `bool? mergeSemantics`: Whether the label, hint and validity join the control's own node: true always (one node for the whole child), false never (the label names the child as a group, each control keeping its node), null as the child's controls say: one control is one node with the label, several keep their own (the shared `RawInputDecorator`).
+- `Widget? validation`: Shown instead of `validationMessage`.
+- `Fluent2ValidationState? validationState`: What the message says; when null, an error if there is a `validationMessage` or a `validation`.
+- `Widget? info`: The content of an info button's popover beside the label; null shows no button.
+- `Fluent2FieldOrientation orientation = Fluent2FieldOrientation.vertical`: Whether the label is above the control or beside it.
+- `Fluent2InputSize size = Fluent2InputSize.medium`: The size of the text.
+- `bool? mergeSemantics`: Whether a screen reader gets the label and the control as one item.
 
 ## Its pieces
 

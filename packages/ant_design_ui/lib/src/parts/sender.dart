@@ -15,11 +15,11 @@ import 'common.dart';
 import 'input.dart';
 import 'spin.dart';
 
-/// Where someone writes to an agent: a few lines of text with a round button that
-/// sends them, and under them buttons of the app's own.
+/// A field to write a message, such as to an AI agent, with a button that sends
+/// it.
 ///
-/// Enter sends, Shift and Enter begins a line; on a phone's keyboard Enter
-/// begins a line and the button sends.
+/// Enter sends it too, and Shift+Enter starts a new line. On an on-screen
+/// keyboard Enter starts a new line.
 ///
 /// ```dart
 /// AntSender(
@@ -34,7 +34,7 @@ import 'spin.dart';
 ///
 /// {@category Inputs}
 class AntSender extends StatefulWidget {
-  /// A field that sends what is written in it.
+  /// A field that calls [onSubmitted] with its text.
   const AntSender({
     super.key,
     required this.onSubmitted,
@@ -58,58 +58,59 @@ class AntSender extends StatefulWidget {
          'A field that can stop needs a stopLabel.',
        );
 
-  /// Called with the text on Enter and on a press of the button, and the field
-  /// is empty again; null turns it off.
+  /// Called with the text when it is sent, which also empties the field; null
+  /// disables it.
   final ValueChanged<String>? onSubmitted;
 
-  /// What a screen reader calls the button that sends.
+  /// The name of the button to send, for a screen reader.
   final String sendLabel;
 
-  /// Whether an answer is being written: a line runs round the button, which
-  /// stops it while the field is empty.
+  /// Whether an answer is being written. While the field is empty, the button
+  /// then stops it with [onStop].
   final bool isGenerating;
 
-  /// Stops the answer.
+  /// Called to stop the answer; null means it can't be stopped. It needs a
+  /// [stopLabel].
   final VoidCallback? onStop;
 
-  /// What a screen reader calls the button that stops.
+  /// The name of the button to stop, for a screen reader.
   final String? stopLabel;
 
-  /// Its text; its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// What stands before the text: a sign, a button.
+  /// What is before the text, such as a button.
   final Widget? leading;
 
-  /// What goes with the text, over it. With it the field can be sent without
-  /// words.
+  /// Something above the text that is sent with it, such as files. The field
+  /// can then be sent without text.
   final Widget? attachments;
 
-  /// Buttons under the text, at its start; the one that sends then stands in
-  /// their line.
+  /// The buttons below the text.
   final List<Widget> actions;
 
-  /// How many lines show before the text scrolls.
+  /// The largest number of lines; a longer text scrolls.
   final int maxLines;
 
-  /// How the text could read: what it has beyond the text typed stands after the
-  /// cursor in grey. Tab takes it, or the small button behind it.
+  /// A suggested text. What it has beyond the typed text is shown in grey after
+  /// the cursor, and Tab or the small button accepts it.
   final String? suggestion;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; the [hintText] when null.
+  /// The name for a screen reader; [hintText] when null.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.senderStyle]: the words and the
-  /// cursor.
+  /// Its style, over [AntThemeData.senderStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override

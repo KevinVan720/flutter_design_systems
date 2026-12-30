@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// A list of people after `@` or of commands after `/` in a text field.
 library;
 
 import 'dart:math' as math;
@@ -23,22 +22,16 @@ import '../pressable/pressable.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Opens a list while the user types in the text field in [child]: people after `@`, or commands after `/`. The chosen
+/// one becomes a coloured piece of the text that is deleted as a whole.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes it
-/// for this word. What is chosen is one piece of the text, on a tint: one
-/// Backspace takes it, and it is copied as its words.
-///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the field a [RawMentionsController]; its `mentions` are the chosen ones and their places in the text.
 ///
 /// ```dart
 /// Fluent2Mentions(triggers: const [RawMentionTrigger('@', label: 'People', options: [RawMentionOption('@Ada Lovelace')])], child: Fluent2TextArea(semanticLabel: 'Comment', controller: comment))
 /// ```
 class Fluent2Mentions extends StatelessWidget {
-  /// Mentions for the field in [child].
+  /// Lists for the text field in [child].
   const Fluent2Mentions({
     super.key,
     required this.triggers,
@@ -47,18 +40,19 @@ class Fluent2Mentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs that open a list, and what each list offers.
   final List<RawMentionTrigger> triggers;
 
-  /// A piece's colour, made to read on its own tint; null: the accent.
+  /// The colour of a mention; the brand colour when null.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// The widget with the text field.
   final Widget child;
 
-  /// The panel's style, over `components.mentions` and `components.menu`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// The style of the list, over [Fluent2ComponentThemes.mentions] and [Fluent2ThemeData.menuTheme].
+  ///
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   // The list's width at the reader's normal text size.

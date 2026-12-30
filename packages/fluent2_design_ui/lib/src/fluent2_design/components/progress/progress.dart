@@ -22,56 +22,49 @@ import '../pressable/pressable.dart';
 import '../../styled.dart';
 import '../../parts/words.dart';
 
-/// A progress bar's thickness, Fluent's `thickness`: [medium] 2 (the
-/// default), [large] 4.
+/// How thick a progress bar is.
 enum Fluent2ProgressThickness {
-  /// 2 thick.
+  /// 2, the default.
   medium(2),
 
-  /// 4 thick.
+  /// 4.
   large(4);
 
   /// A thickness of [height].
   const Fluent2ProgressThickness(this.height);
 
-  /// The bar's thickness.
+  /// The thickness.
   final double height;
 }
 
-/// A progress bar's ends, Fluent's `shape`: [rounded] at 4 (the default),
-/// [square].
+/// The ends of a progress bar.
 enum Fluent2ProgressShape {
-  /// Rounded ends.
+  /// Rounded, the default.
   rounded,
 
-  /// Square ends.
+  /// Square.
   square,
 }
 
-/// What a progress measure's fill says, Fluent's `color`: [brand] (the
-/// default), [success], [warning], [error].
+/// The colour of a progress bar.
 enum Fluent2ProgressColor {
-  /// The brand colour.
+  /// The brand colour, the default.
   brand,
 
-  /// Fluent's success green.
+  /// Green.
   success,
 
-  /// Fluent's warning amber.
+  /// Orange.
   warning,
 
-  /// Fluent's danger red.
+  /// Red.
   error,
 }
 
-/// The track a progress measure runs in: Fluent's `neutralBackground6`
-/// (`fluent2Rail`); on a tinted background in light mode laid over it, so the page
-/// never swallows it.
+/// The colour of the empty part.
 Color fluent2ProgressTrack(Fluent2ThemeData t) => fluent2Rail(t);
 
-/// The fill of [color]: Fluent's (`compoundBrandBackground`, the red,
-/// dark orange and green `Background3`); in dark mode a status bar takes its
-/// tone's text colour, lighter than the deep status fills on the dark track.
+/// The colour of the filled part for [color].
 Color fluent2ProgressFill(Fluent2ThemeData t, Fluent2ProgressColor color) {
   final c = t.colors;
   final s = t.sharedColors;
@@ -91,20 +84,14 @@ Color fluent2ProgressFill(Fluent2ThemeData t, Fluent2ProgressColor color) {
 // read it.
 String _percent(double fraction) => '${(fraction * 100).round()}%';
 
-/// Fluent 2's ProgressBar: how far a task has come, a fill of its [color]
-/// running in Fluent's grey track, 2 or 4 thick; [value] of [max] (0..1 by
-/// default) is determinate and eases to a new value over 300 ms; a null
-/// [value] is indeterminate, a third of the track sliding across it every
-/// 3 s (still at the middle under Reduce Motion). Fluent's
-/// Field round it is optional: a [label] over it in body1 and a [hint]
-/// under it in caption1 (what the value means: "6.2 GB of 10 GB").
-/// Read as a progress bar named [label] with its percentage, or as busy.
+/// A bar that shows how far something is. Without a [value] it moves, for work
+/// of unknown length.
 ///
 /// ```dart
 /// Fluent2ProgressBar(value: 0.62, label: Text('Uploading Launch plan.docx'), hint: Text('3 of 5 files'))
 /// ```
 class Fluent2ProgressBar extends StatefulWidget {
-  /// A progress bar at [value] of [max], or moving while [value] is null.
+  /// A bar filled to [value] of [max].
   const Fluent2ProgressBar({
     this.value,
     this.max = 1,
@@ -122,38 +109,31 @@ class Fluent2ProgressBar extends StatefulWidget {
          'progress between none and max',
        );
 
-  /// How far along, of [max]; null is indeterminate.
+  /// How far it is, from 0 to [max]; null when that isn't known.
   final double? value;
 
-  /// The value that fills the bar.
+  /// The value at which the bar is full.
   final double max;
 
-  /// Fluent's `thickness`.
+  /// The thickness.
   final Fluent2ProgressThickness thickness;
 
-  /// Fluent's `shape`: rounded or square ends.
+  /// The ends.
   final Fluent2ProgressShape shape;
 
-  /// Fluent's `color`: the fill's colour.
+  /// The colour.
   final Fluent2ProgressColor color;
 
-  /// The field's label over the bar.
+  /// The label above the bar.
   final Widget? label;
 
-  /// The field's hint under the bar.
+  /// A small text below the bar, such as "6.2 GB of 10 GB".
   final Widget? hint;
 
-  /// What a screen reader calls it; null says [label] (else "Progress").
+  /// The name for a screen reader; when null [label], or else "Progress".
   final String? semanticLabel;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.progressBar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.progressBar], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -379,17 +359,14 @@ class _BarPainter extends CustomPainter {
       old.moving != moving;
 }
 
-/// One part of a [Fluent2SegmentBar]: what it is ([label]), how much
-/// ([value], in the bar's unit), the text its amount is said in
-/// ([valueText], "3.1 GB"; null prints the number) and its [hue] (null
-/// takes the next of [Fluent2ChartHue.categorical]).
+/// A segment of a [Fluent2SegmentBar].
 ///
 /// ```dart
 /// Fluent2SegmentBarPart('Documents', 3.2, valueText: '3.2 GB')
 /// ```
 @immutable
 class Fluent2SegmentBarPart {
-  /// A part called [label] worth [value].
+  /// A segment with [label] and [value].
   const Fluent2SegmentBarPart(
     this.label,
     this.value, {
@@ -398,40 +375,31 @@ class Fluent2SegmentBarPart {
     this.hue,
   }) : assert(value >= 0, 'a segment is never negative');
 
-  /// The part's name, in the legend.
+  /// The name, shown in the legend.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place in the
-  /// legend; [label] still names it (for a screen reader).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// How much of the whole the part is.
+  /// How large the segment is, in the same unit as the others.
   final double value;
 
-  /// The value's words in the legend; null prints [value].
+  /// The value as text in the legend, such as "3.1 GB".
   final String? valueText;
 
-  /// The part's colour; null takes the next chart hue.
+  /// The colour; the next colour of the charts when null.
   final Fluent2ChartHue? hue;
 }
 
-/// One whole split into its parts (what fills the team's storage, where a
-/// sprint's hours went): [segments] side by side in the chart hues, each
-/// as wide as its share of [total] (the parts' sum when null; what is left
-/// of a larger total stays the progress track), parted by 2 of the background,
-/// the ends round, [thickness] 8 by default; with [legend], a wrapping key
-/// under it, each part's swatch, name and amount in caption1. Derived:
-/// Fluent has no segmented bar; this is its ProgressBar's track holding
-/// the chart palette.
+/// A bar that shows how a whole is divided, such as what fills the storage.
 ///
-/// The pointer, a tap or the arrow keys pick a part, and the others fade, as in
-/// Fluent's charts; [onActivePartChanged] hears which.
+/// Hovering, a tap or the arrow keys pick a segment and fade the others.
 ///
 /// ```dart
 /// Fluent2SegmentBar(semanticLabel: 'Storage', total: 10, segments: const [Fluent2SegmentBarPart('Documents', 3.1, valueText: '3.1 GB'), Fluent2SegmentBarPart('Photos', 2, valueText: '2 GB')])
 /// ```
 class Fluent2SegmentBar extends StatelessWidget {
-  /// A bar of [segments], one whole in parts.
+  /// A bar with [segments].
   const Fluent2SegmentBar({
     required this.segments,
     this.total,
@@ -446,34 +414,32 @@ class Fluent2SegmentBar extends StatelessWidget {
   }) : assert(total == null || total > 0, 'a positive total'),
        assert(thickness > 0, 'a bar of some thickness');
 
-  /// The parts, in order.
+  /// The segments, in order.
   final List<Fluent2SegmentBarPart> segments;
 
-  /// The whole; null is the parts' sum.
+  /// The whole; the sum of the segments when null. When it is larger, the rest of the bar stays empty.
   final double? total;
 
-  /// The bar's thickness.
+  /// The thickness of the bar.
   final double thickness;
 
-  /// Draw the key under the bar.
+  /// Whether there is a legend below the bar.
   final bool legend;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// A name for what is left of [total], such as "Free", to show it in the
+  /// legend.
   final String? freeLabel;
 
-  /// A value in words ("84.2 GB"), where a part has no
-  /// [Fluent2SegmentBarPart.valueText] of its own; null: the number.
+  /// Writes a value as text, such as "84.2 GB", for segments without a [Fluent2SegmentBarPart.valueText].
   final String Function(double value)? formatValue;
 
-  /// Hears the part picked, by its place in [segments], or [segments]' length
-  /// for what is free; null: none.
+  /// Called with the index of the picked segment, or null for none. The free space has the index after the last one.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// What the bar measures ("Storage, 6.2 GB of 10 GB").
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The hue of the part at [index].
+  /// The colour of the segment at [index].
   Fluent2ChartHue hueAt(int index) =>
       segments[index].hue ??
       Fluent2ChartHue.categorical[index % Fluent2ChartHue.categorical.length];
@@ -489,14 +455,7 @@ class Fluent2SegmentBar extends StatelessWidget {
             .formatDecimal((value * 10).roundToDouble() / 10);
   }
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.progressBar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.progressBar], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

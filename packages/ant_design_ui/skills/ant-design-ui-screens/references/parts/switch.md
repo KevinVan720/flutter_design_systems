@@ -20,9 +20,9 @@ A switch turns one setting on or off, at once.
 - `AntSize size = AntSize.middle`: How large it is; there is no large one.
 - `bool loading = false`: Whether the change is still being made: a press does nothing.
 - `String? semanticLabel`: What a screen reader calls it.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 ## Its pieces
 

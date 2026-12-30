@@ -26,16 +26,15 @@ import '../theme.dart';
 import '../localizations.dart';
 import '../knobs.dart' show ComicSpace;
 
-/// An illustrated band with an optional caption and sound effect.
+/// A band with a picture or a drawing, and an optional caption and sound.
 ///
-/// [background] selects one of four colours. Supply [leading] for a centred
-/// graphic or [child] for a full-size illustration. Lettering has a solid background.
+/// Give it a [child] that fills it, or a [leading] in its middle.
 ///
 /// ```dart
 /// ComicArtBand(background: 2, leading: Icon(ComicGlyphs.house), sfx: 'Crunch!')
 /// ```
 class ComicArtBand extends StatelessWidget {
-  /// Creates a [ComicArtBand].
+  /// A band for a picture.
   const ComicArtBand({
     super.key,
     this.style,
@@ -49,35 +48,31 @@ class ComicArtBand extends StatelessWidget {
     this.markInset = EdgeInsets.zero,
   });
 
-  /// This art band's style, over [ComicComponentThemes.captionStyle]: handed to its [ComicCaption], which reads it over its part theme.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// The style of its [caption], as in [ComicCaption.style].
   final ComicStyle? style;
 
-  /// The background treatment behind this content.
+  /// Which of the theme's four picture colours the background has, from 1 to 4.
   final int background;
 
-  /// An optional caller-supplied graphic.
+  /// Something in the middle, such as an icon or a small drawing.
   final Widget? leading;
 
-  /// The height allocated to the mark in logical pixels.
+  /// The height of [leading], in logical pixels.
   final double markSize;
 
-  /// The sound-effect text size in logical pixels.
+  /// The text size of [sfx], in logical pixels.
   final double sfxSize;
 
-  /// The optional printed sound effect.
+  /// A sound such as "Boom!", at the bottom.
   final String? sfx;
 
-  /// The optional narration caption.
+  /// The caption in the corner.
   final String? caption;
 
-  /// Content placed inside this widget.
+  /// A picture that fills the band.
   final Widget? child;
 
-  /// Space around the supplied mark.
+  /// The space around [leading].
   final EdgeInsetsGeometry markInset;
   @override
   Widget build(BuildContext context) {
@@ -159,15 +154,16 @@ class ComicArtBand extends StatelessWidget {
   }
 }
 
-/// Something coming up: a date in its caption, a title, where, who's in, a count. Its drawing or picture stands in a cell at its
-/// end on a phone and a band on top on a desktop. [big] is the one that's the star of the row: it counts down with [count] in
-/// the lettering, on a tinted background. Lay them in `ComicTier(phone: ComicTierLayout.stack)`.
+/// A panel for a date: when, what, where, and who comes.
+///
+/// Its picture is at the end on a phone and at the top on a desktop. Put
+/// several into a [ComicTier].
 ///
 /// ```dart
 /// ComicEventPanel(when: 'Sat 14 Nov', title: 'Morning walk', where: 'From the station', leading: Icon(ComicGlyphs.house), people: const [ComicPerson(initials: 'AB', size: 24)], tally: '5 in')
 /// ```
 class ComicEventPanel extends StatelessWidget {
-  /// Creates a [ComicEventPanel].
+  /// A panel for [title].
   const ComicEventPanel({
     super.key,
     this.style,
@@ -189,50 +185,49 @@ class ComicEventPanel extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This event panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The date or time label of the event.
+  /// The date, in the caption.
   final String when;
 
-  /// The primary heading.
+  /// The title.
   final String title;
 
-  /// An optional glyph beside the event's date or time.
+  /// An icon before the date.
   final Widget? whenIcon;
 
-  /// The place or location label.
+  /// The place.
   final String? where;
 
-  /// The count label printed with this content.
+  /// A text about how many come, such as "5 of 8".
   final String? tally;
 
-  /// The count printed in the main figure.
+  /// A large number above the title, such as the days until then.
   final String? count;
 
-  /// The unit or caption printed beside the count.
+  /// The text beside [count], such as "days to go".
   final String? countWord;
 
-  /// An optional caller-supplied graphic.
+  /// A small picture, such as an icon.
   final Widget? leading;
 
-  /// A picture or a drawing, in place of a [leading].
+  /// A picture, in place of [leading].
   final Widget? art;
 
-  /// The background treatment behind this content.
+  /// The background of the picture, as in [ComicArtBand.background].
   final int background;
 
-  /// People displayed beside this content.
+  /// The people who come.
   final List<ComicPerson> people;
 
-  /// Uses the emphasized, larger presentation.
+  /// Whether it is larger than the panels beside it, for the next date.
   final bool big;
 
-  /// Content after the main words.
+  /// Something at the end, such as a button.
   final Widget? trailing;
 
   /// {@macro comic.onPressed}
@@ -455,7 +450,7 @@ class ComicEventPanel extends StatelessWidget {
   }
 }
 
-/// Words with a cell at their end, the cell taking the text's height.
+/// [child] with a [cell] of the same height beside it.
 class _CellAtEnd extends StatelessWidget {
   const _CellAtEnd({
     required this.child,
@@ -484,15 +479,16 @@ class _CellAtEnd extends StatelessWidget {
   );
 }
 
-/// A memory or a past thing: a band of colour with a drawn object and a sound effect, then a lettered line and a few words on
-/// paper. [background] is 1 to 4. Keep the text short: this is a panel of a strip. In a `ComicTier(phone: ComicTierLayout.strip)` these
-/// make a wall; give two in a `ComicTier(slanted: true)` the page's one lean.
+/// A small panel for something that happened: a picture with a sound, a title
+/// and a short text.
+///
+/// Put several into a [ComicTier].
 ///
 /// ```dart
 /// ComicMarkPanel(date: 'Sun 8 Nov', leading: Icon(ComicGlyphs.house), sfx: 'Munch!', title: 'Brunch', words: 'Two breakfasts. Both for one.')
 /// ```
 class ComicMarkPanel extends StatelessWidget {
-  /// Creates a [ComicMarkPanel].
+  /// A panel for [title].
   const ComicMarkPanel({
     super.key,
     this.style,
@@ -508,32 +504,31 @@ class ComicMarkPanel extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// This mark panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The primary heading.
+  /// The title.
   final String title;
 
-  /// The date printed with this content.
+  /// The date, in the caption.
   final String? date;
 
-  /// The optional printed sound effect.
+  /// A sound such as "Boom!" on the picture.
   final String? sfx;
 
-  /// The text displayed in this composition.
+  /// A short text below the title.
   final String? words;
 
-  /// An optional caller-supplied graphic.
+  /// A small picture, such as an icon.
   final Widget? leading;
 
-  /// The background treatment behind this content.
+  /// The background of the picture, as in [ComicArtBand.background].
   final int background;
 
-  /// A picture or a scene behind the mark.
+  /// A larger picture behind [leading].
   final Widget? art;
 
   /// {@macro comic.onPressed}
@@ -654,15 +649,16 @@ class ComicMarkPanel extends StatelessWidget {
   }
 }
 
-/// A numbered step: its number in a lamp's corner, a drawn cell with a sound effect, then a sentence and an action. The cell stands
-/// at its start on a phone and on top on a desktop. [long] is the slow step of a method: on a phone its picture goes over its
-/// words, wide. Lay them in a `ComicTier`.
+/// A step of a guide: its number, a picture with a sound, a text and a button.
+///
+/// The picture is beside the text on a phone and above it on a desktop. Put
+/// several into a [ComicTier].
 ///
 /// ```dart
 /// ComicStepPanel(number: '1', leading: Icon(ComicGlyphs.house), sfx: 'Sizzle!', words: 'Soften the onions.', action: ComicButton(size: ComicButtonSize.small, child: Text('8 min')))
 /// ```
 class ComicStepPanel extends StatelessWidget {
-  /// Creates a [ComicStepPanel].
+  /// The step [number] with the text [words].
   const ComicStepPanel({
     super.key,
     this.style,
@@ -675,32 +671,29 @@ class ComicStepPanel extends StatelessWidget {
     this.long = false,
   });
 
-  /// This step panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   final ComicStyle? style;
 
-  /// The number printed in the figure.
+  /// The number of the step.
   final String number;
 
-  /// The text displayed in this composition.
+  /// The text.
   final String words;
 
-  /// An optional caller-supplied graphic.
+  /// A small picture, such as an icon.
   final Widget? leading;
 
-  /// The background treatment behind this content.
+  /// The background of the picture, as in [ComicArtBand.background].
   final int background;
 
-  /// The optional printed sound effect.
+  /// A sound such as "Boom!" on the picture.
   final String? sfx;
 
-  /// The optional action beside this content.
+  /// A button below the text.
   final Widget? action;
 
-  /// Uses the wider form of the composition.
+  /// Whether the picture is above the text on a phone too.
   final bool long;
   @override
   Widget build(BuildContext context) {
@@ -835,14 +828,16 @@ class _StepRow extends StatelessWidget {
   );
 }
 
-/// Someone speaking in a panel of a strip: the time in a caption, what they said in a balloon, their portrait under it, their name
-/// on a plate. Four of these make a thread read as a strip, on alternating dots, [warm] on every other one.
+/// A panel in which somebody says something: a balloon, the person below it,
+/// and their name.
+///
+/// Put several into a [ComicTier].
 ///
 /// ```dart
 /// ComicVoicePanel(time: 'Tue 21:16', words: 'Booked for the fourth.', name: 'Sam')
 /// ```
 class ComicVoicePanel extends StatelessWidget {
-  /// Creates a [ComicVoicePanel].
+  /// [name] saying [words].
   const ComicVoicePanel({
     super.key,
     this.style,
@@ -854,29 +849,26 @@ class ComicVoicePanel extends StatelessWidget {
     this.warm = false,
   });
 
-  /// This voice panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   final ComicStyle? style;
 
-  /// The text displayed in this composition.
+  /// What the person says.
   final String words;
 
-  /// The displayed name of this record or person.
+  /// The name of the person.
   final String name;
 
-  /// The time printed with this content.
+  /// The time, in the caption.
   final String? time;
 
-  /// The speaker's picture, such as an `AssetImage` or a `NetworkImage`, in place of [portrait].
+  /// A picture of the person, in place of [portrait].
   final ImageProvider? image;
 
-  /// An optional caller-supplied portrait widget.
+  /// A drawing of the person; their initials when null.
   final Widget? portrait;
 
-  /// The alternate background for this panel in a strip.
+  /// Whether it has the other background, for every second panel of a row.
   final bool warm;
   @override
   Widget build(BuildContext context) {
@@ -974,14 +966,14 @@ class ComicVoicePanel extends StatelessWidget {
   }
 }
 
-/// A chapter: a band of art with a caption, a lettered head on a well, then its rows, usually `ComicTimedRow`s with `inset: 14`.
-/// Three of these side by side read as a book of days.
+/// A panel for a chapter, such as a day of a trip: a picture with a caption, a
+/// title, and rows below it.
 ///
 /// ```dart
 /// ComicChapterPanel(caption: 'Chapter 1', title: 'The drive', art: ComicArtBand(background: 2, leading: Icon(ComicGlyphs.house)), children: [ComicTimedRow(Text('16:00'), title: Text('Leave'), inset: 14)])
 /// ```
 class ComicChapterPanel extends StatelessWidget {
-  /// Creates a [ComicChapterPanel].
+  /// A panel with [title] and the rows [children].
   const ComicChapterPanel({
     super.key,
     this.style,
@@ -991,23 +983,20 @@ class ComicChapterPanel extends StatelessWidget {
     this.art,
   });
 
-  /// This chapter panel's style, over [ComicComponentThemes.panelStyle]: handed to its [ComicPanel], which reads it over its part theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   final ComicStyle? style;
 
-  /// The primary heading.
+  /// The title.
   final String title;
 
-  /// The optional narration caption.
+  /// The caption in the corner.
   final String? caption;
 
-  /// A caller-supplied illustration or image widget.
+  /// The picture at the top.
   final Widget? art;
 
-  /// Child widgets in their display order.
+  /// The rows, often each a `ComicTimedRow`.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
@@ -1079,14 +1068,13 @@ class ComicChapterPanel extends StatelessWidget {
   }
 }
 
-/// One person speaking in a thread: a head, then a balloon whose tail reaches back at them. It keeps the head's size and lets the
-/// balloon wrap, at any width.
+/// A person with a balloon beside them, for a conversation or a review.
 ///
 /// ```dart
 /// ComicSpeech(person: const ComicPerson(initials: 'AB', size: 48), text: 'Chili is on me.', author: 'Sam · 21:20')
 /// ```
 class ComicSpeech extends StatelessWidget {
-  /// Creates a [ComicSpeech].
+  /// [person] saying [text].
   const ComicSpeech({
     super.key,
     this.style,
@@ -1102,31 +1090,31 @@ class ComicSpeech extends StatelessWidget {
          'stars run from none to five',
        );
 
-  /// This speech's style, over [ComicComponentThemes.balloonStyle]: handed to its [ComicBalloon], which reads it over its part theme.
+  /// Its style, over [ComicComponentThemes.balloonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// Stars out of five, for a review: [author], the stars and [when] then stand over the text.
+  /// The stars of a review, from 0 to 5. With them, [author] and [when] are
+  /// above the text.
   final int? rating;
 
-  /// The date or time label of the event.
+  /// The date of a review. It shows only with a [rating].
   final String? when;
 
-  /// The person associated with this content.
+  /// The picture of the person.
   final ComicPerson person;
 
-  /// The text displayed in this composition.
+  /// What the person says.
   final String? text;
 
-  /// The attribution printed with the text.
+  /// The name of the person.
   final String? author;
 
-  /// The balloon takes the row, not just its text's width.
+  /// Whether the balloon is as wide as the row, and not only as its text.
   final bool fill;
 
-  /// Content placed inside this widget.
+  /// Something below the text in the balloon.
   final Widget? child;
   @override
   Widget build(BuildContext context) {
@@ -1231,14 +1219,16 @@ class ComicSpeech extends StatelessWidget {
   }
 }
 
-/// What you'd say back: your head, a reply field, and its action. The act is a label on a desktop and an icon on a phone.
-/// Stands under a thread.
+/// A field for an answer: the picture of the user, a text field and a button to
+/// send it.
+///
+/// The button has a label on a desktop, and only an icon on a phone.
 ///
 /// ```dart
 /// ComicReply(person: const ComicPerson(initials: 'Me', size: 44), hintText: 'Say something…', onSend: () {})
 /// ```
 class ComicReply extends StatelessWidget {
-  /// Creates a [ComicReply].
+  /// A field for [person].
   const ComicReply({
     super.key,
     this.style,
@@ -1252,35 +1242,34 @@ class ComicReply extends StatelessWidget {
     this.plain = false,
   });
 
-  /// This reply's style, over [ComicComponentThemes.textFieldStyle]: handed to its [ComicTextField], which reads it over its part theme.
+  /// The style of the text field, over [ComicComponentThemes.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
 
-  /// The person associated with this content.
+  /// The picture of the user.
   final ComicPerson person;
 
-  /// Placeholder text shown when the field is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// {@macro comic.label}
   final String? label;
 
-  /// The optional glyph beside the text.
+  /// The icon of the button; one for sending when null.
   final Widget? icon;
 
-  /// The caller-owned editing controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Submits the composed message.
+  /// Called when the button is pressed; null disables it.
   final VoidCallback? onSend;
 
-  /// Reports text submitted from the keyboard.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// The act stands quiet: a plain square, for a reply nobody is waiting on.
+  /// Whether the button is plain, for an answer that nobody waits for.
   final bool plain;
   @override
   Widget build(BuildContext context) {
@@ -1378,14 +1367,13 @@ class ComicReply extends StatelessWidget {
   }
 }
 
-/// A sentence with its one figure highlighted: "You owe Sam €19." A head or a mark at its start, the text in the lettering, a quiet line
-/// under them. For the panel that tells someone where they stand.
+/// A sentence with a highlighted number, such as "You owe Sam €19".
 ///
 /// ```dart
 /// ComicClaim(before: 'You owe Sam', figure: '€19', note: 'Your share of Saturday.', person: const ComicPerson(initials: 'SD', size: 56))
 /// ```
 class ComicClaim extends StatelessWidget {
-  /// Creates a [ComicClaim].
+  /// A sentence with [figure].
   const ComicClaim({
     super.key,
     this.style,
@@ -1396,24 +1384,24 @@ class ComicClaim extends StatelessWidget {
     this.person,
   });
 
-  /// This claim's style, over [ComicComponentThemes.chartStyle]: text style and foreground (its text).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`.
   final ComicStyle? style;
 
-  /// Content preceding the main figure.
+  /// The text before the number.
   final String? before;
 
-  /// Content following the main figure.
+  /// The text after the number.
   final String? after;
 
-  /// Secondary explanatory text.
+  /// A quieter text below the sentence.
   final String? note;
 
-  /// The primary printed figure.
+  /// The number.
   final String figure;
 
-  /// The person associated with this content.
+  /// A picture at the start, such as that of a person.
   final Widget? person;
   @override
   Widget build(BuildContext context) {
@@ -1462,14 +1450,13 @@ class ComicClaim extends StatelessWidget {
   }
 }
 
-/// A row of two to four figures in wells, the last on the lamp if [highlightLast]: a recipe's times, a booking's nights. ComicLettered numbers,
-/// quiet words under them.
+/// Two to four numbers in boxes side by side, each with a short text below.
 ///
 /// ```dart
 /// ComicFigures(const [('20 min', 'Prep'), ('1 h 10', 'Cook'), ('1 h 30', 'Total')], highlightLast: true)
 /// ```
 class ComicFigures extends StatelessWidget {
-  /// Creates a [ComicFigures].
+  /// A box for each of [items].
   const ComicFigures(
     this.items, {
     super.key,
@@ -1477,16 +1464,16 @@ class ComicFigures extends StatelessWidget {
     this.highlightLast = false,
   });
 
-  /// This figures's style, over [ComicComponentThemes.chartStyle]: text style and foreground (each figure and its name).
+  /// Its style, over [ComicComponentThemes.chartStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
-  /// Items displayed in their supplied order.
+  /// Each number and the text below it.
   final List<(String, String)> items;
 
-  /// Emphasizes the final figure in the group.
+  /// Whether the last box has the yellow of captions.
   final bool highlightLast;
   @override
   Widget build(BuildContext context) {
@@ -1589,13 +1576,14 @@ class ComicFigures extends StatelessWidget {
   }
 }
 
-/// A row of a measured list: an amount in a fixed column, then what it's of, a small note after. Ingredients, parts, a kit list.
+/// A row with an amount and what it is, such as for the ingredients of a
+/// recipe.
 ///
 /// ```dart
 /// ComicAmountRow('2 tsp', 'smoked paprika', note: 'or sweet', isFirst: true)
 /// ```
 class ComicAmountRow extends StatelessWidget {
-  /// Creates a [ComicAmountRow].
+  /// A row with [amount] and [name].
   const ComicAmountRow(
     this.amount,
     this.name, {
@@ -1605,25 +1593,22 @@ class ComicAmountRow extends StatelessWidget {
     this.isFirst,
   });
 
-  /// This amount row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its text).
+  /// Its style, over [ComicComponentThemes.listTileStyle].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
-  ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// The amount represented by this entry.
+  /// The amount, such as "200 g".
   final String amount;
 
-  /// The displayed name of this record or person.
+  /// What it is.
   final String name;
 
-  /// Secondary explanatory text.
+  /// A quieter text after the name.
   final String? note;
 
-  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
-  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  /// Whether it is the first of a list and has no line above it. When null, the
+  /// [ComicList] or `ComicListSection` around it knows.
   final bool? isFirst;
   @override
   Widget build(BuildContext context) {
@@ -1709,13 +1694,13 @@ class ComicAmountRow extends StatelessWidget {
   }
 }
 
-/// A dated line of a ledger: a small date, a title and its meta, a lettered value at its end.
+/// A row with a date, a title and a value, for a list such as payments.
 ///
 /// ```dart
 /// ComicLedgerRow(date: 'Tue 10 Nov', title: 'Birch Cabin', subtitle: '€90 each', value: '€540', isFirst: true)
 /// ```
 class ComicLedgerRow extends StatelessWidget {
-  /// Creates a [ComicLedgerRow].
+  /// A row with [title] and [value].
   const ComicLedgerRow({
     super.key,
     this.style,
@@ -1727,31 +1712,29 @@ class ComicLedgerRow extends StatelessWidget {
     this.isCurrentUser = false,
   });
 
-  /// This ledger row's style, over [ComicComponentThemes.listTileStyle]: side or edge (the rule above), text style and foreground (its text).
+  /// Its style, over [ComicComponentThemes.listTileStyle].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
-  ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
-  /// The primary heading.
+  /// The title.
   final String title;
 
-  /// The current value represented by the control or record.
+  /// The value.
   final String value;
 
-  /// The date printed with this content.
+  /// The date.
   final String? date;
 
-  /// Secondary information printed with the entry.
+  /// A second line.
   final String? subtitle;
 
-  /// No rule above: the first row of a list. Null (the default) asks the list ([ComicListPosition]): [ComicList] and
-  /// [ComicListSection] tell their first child, through any wrapper around it. True or false overrides it.
+  /// Whether it is the first of a list and has no line above it. When null, the
+  /// [ComicList] or `ComicListSection` around it knows.
   final bool? isFirst;
 
-  /// Its meta is about you, in the act's words.
+  /// Whether the second line has the accent colour, because it is about the
+  /// current user.
   final bool isCurrentUser;
   @override
   Widget build(BuildContext context) {

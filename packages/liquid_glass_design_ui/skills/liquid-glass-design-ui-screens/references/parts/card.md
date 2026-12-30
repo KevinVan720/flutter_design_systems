@@ -21,7 +21,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `GlassShape? shape`: Its outline: corners of 26 points when null, or of 12 with a desktop's sizes.
 - `bool shadow = true`: Whether the soft shadow lies under it. Without it the card looks as a `GlassListSection`'s does, to stand among them.
 - `String? semanticLabel`: What a screen reader says for a card that presses, in place of its words.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

@@ -1,6 +1,7 @@
 name: appliance_ui
 description: >-
-  Flutter controls inspired by household appliances, with moulded keys, indicator lights, recessed displays and responsive navigation in light and dark themes.
+  A design system for Flutter that looks like a household appliance: warm plastic, buttons that go down, small lamps
+  and displays behind glass.
 version: 5.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/appliance/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/appliance/
@@ -13,13 +14,13 @@ topics:
   - theme
   - skeuomorphism
 screenshots:
-  - description: "Appliance on a 1024 × 768 desktop in light mode: the running timer on a pale green display, an orange Stop key, and questions from agents on cards."
+  - description: "Appliance on a 1024 × 768 desktop in light mode: the running timer on a pale green display, an orange Stop button, and questions from agents on cards."
     path: screenshots/desktop_light.webp
   - description: "Appliance on a 402 × 874 phone in light mode: the week's hours as bars on a display, over a printed slip with the entries of each day."
     path: screenshots/phone_light.webp
-  - description: "Appliance on a 1024 × 768 desktop in dark mode: three projects, each with a dial for the hours used, beside keys for Today, Tasks and Time."
+  - description: "Appliance on a 1024 × 768 desktop in dark mode: three projects, each with a dial for the hours used, beside buttons for Today, Tasks and Time."
     path: screenshots/desktop_dark.webp
-  - description: "Appliance on a 402 × 874 phone in dark mode: the running timer on a dark display, an orange Stop key, and a row of keys for the five places."
+  - description: "Appliance on a 402 × 874 phone in dark mode: the running timer on a dark display, an orange Stop button, and a row of buttons for the five main pages."
     path: screenshots/phone_dark.webp
 
 environment:

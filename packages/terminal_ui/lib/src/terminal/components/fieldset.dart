@@ -1,5 +1,4 @@
-/// A fieldset: one legend, help and error for a set of controls, as a
-/// program's form prints them; and a checkbox group in one.
+/// Groups of controls in a form.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,22 +8,14 @@ import 'package:ui_core/ui_core.dart';
 import '../theme.dart';
 import 'selection.dart';
 
-/// Controls that answer one question together, as a terminal form prints
-/// them: the [labelText] (the legend) in bold on its own line, the
-/// [children] under it (or along the line, [direction]), and under them the
-/// [helperText] dim, or in its place a `✗` and the [errorText] in the
-/// danger colour, as every Terminal field's note.
-///
-/// A screen reader hears the legend as the group's name, the error and help
-/// as its hint, and the group invalid while [errorText] is set; each control
-/// keeps its own node, and the error marks every control inside with its
-/// `✗`. Built on ui_core's RawInputDecorator.
+/// Controls that belong together, with one label, one help text and one error
+/// text.
 ///
 /// ```dart
 /// TermFieldset(labelText: 'deploy', children: [TermSwitch(value: dryRun, onChanged: setDryRun, label: Text('dry run'))])
 /// ```
 class TermFieldset extends StatelessWidget {
-  /// A fieldset round [children].
+  /// A group of [children].
   const TermFieldset({
     super.key,
     required this.children,
@@ -39,23 +30,23 @@ class TermFieldset extends StatelessWidget {
   /// The controls.
   final List<Widget> children;
 
-  /// The legend: what the controls answer.
+  /// The label above them.
   final String? labelText;
 
-  /// A note under the controls.
+  /// The help text under them.
   final String? helperText;
 
-  /// What is wrong with the set, in the note's place, or null.
+  /// The error text under them, in place of [helperText]. It marks every
+  /// control too.
   final String? errorText;
 
-  /// Whether an answer is required: a `*` after the legend, and a screen
-  /// reader says so.
+  /// Whether an answer is needed.
   final bool required;
 
-  /// Whether the controls are on.
+  /// Whether they can be used.
   final bool enabled;
 
-  /// Down (the default) or along the line, a cell apart, wrapping.
+  /// Whether they are below each other or side by side.
   final Axis direction;
 
   @override
@@ -149,25 +140,14 @@ class TermFieldset extends StatelessWidget {
   }
 }
 
-/// Checkboxes that answer one question, any number of them checked, in a
-/// [TermFieldset]: a `[x] option` line per option, the legend
-/// ([labelText]) over them and the help or error under them. With
-/// [selectAllLabel], a parent line heads the set, the options indented
-/// under it as a tree's: `[x]` while every option is checked, `[ ]` while
-/// none is, and `[-]` (mixed) between; a press checks every option that
-/// takes one, or clears them once all are checked.
-///
-/// The options checked are [value], the page's, or the group's own from
-/// [initialValue]; [onChanged] hears each change in the options' order, and
-/// a null [onChanged] turns every box off ([isEnabled] turns off one). Each
-/// box is a tab stop and Space checks it. Built on ui_core's
-/// RawCheckboxGroup.
+/// Checkboxes that belong together, with one label, of which any number can be
+/// checked.
 ///
 /// ```dart
 /// TermCheckboxGroup<String>(labelText: 'targets', options: const ['linux', 'macos'], labelOf: (o) => o, value: targets, onChanged: setTargets)
 /// ```
 class TermCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox line per option in [options], in a fieldset.
+  /// A checkbox for each of [options].
   const TermCheckboxGroup({
     super.key,
     required this.options,
@@ -185,45 +165,45 @@ class TermCheckboxGroup<T> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The options, in order.
+  /// The options.
   final List<T> options;
 
-  /// The words after an option's box.
+  /// The label of an option.
   final String Function(T option) labelOf;
 
-  /// The options checked, the page's; null keeps them here, from
-  /// [initialValue].
+  /// The checked options, if you keep them yourself; null leaves that to the
+  /// group.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options that begin checked, for a group without [value].
   final Set<T> initialValue;
 
-  /// Told the options checked, in the options' order; null turns every box
-  /// off.
+  /// Called with the checked options; null disables them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the boxes answer.
+  /// The label above them.
   final String? labelText;
 
-  /// A note under the boxes.
+  /// The help text under them.
   final String? helperText;
 
-  /// What is wrong with the set, or null: every box shows its `✗`.
+  /// The error text under them, in place of [helperText]. It marks every
+  /// checkbox too.
   final String? errorText;
 
-  /// Whether an answer is required.
+  /// Whether an answer is needed.
   final bool required;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be checked; null allows all.
   final bool Function(T option)? isEnabled;
 
-  /// The words of a parent line over the options ("all"); null: none.
+  /// The label of a checkbox that checks all of them; null shows none.
   final String? selectAllLabel;
 
-  /// Down (the default) or along the line, wrapping.
+  /// Whether they are below each other or side by side.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [labelText].
+  /// The name for a screen reader, for a group without [labelText].
   final String? semanticLabel;
 
   @override

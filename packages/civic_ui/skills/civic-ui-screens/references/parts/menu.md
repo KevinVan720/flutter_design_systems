@@ -18,23 +18,23 @@ A menu is a list of commands or choices that opens from a button.
 - `required ValueChanged<T> onSelected`: Receives the value chosen.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the menu, given the menu’s anchor.
 - `String? semanticLabel`: Names the list of choices.
-- `MenuController? controller`: Opens and closes it from outside; null: its own.
-- `ValueChanged<bool>? onOpenChanged`: Told when it opens (true) and closes (false).
+- `MenuController? controller`: Opens and closes the menu; null creates one.
+- `ValueChanged<bool>? onOpenChanged`: Called with true when it opens and false when it closes.
 - `RawPopoverAlign align = RawPopoverAlign.start`: Which edge of the button the menu lines up with.
 
 ## Its pieces
 
 `CivicMenuItem<T>(…)`
 
-- `required T value`: What `CivicMenu.onSelected` is told when it is chosen.
-- `required String label`: What it does, in words.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? icon`: A glyph before `label`; the text always say it.
-- `bool? checked`: Whether it is the choice in force: its words bold, with a tick at the row's end, and a screen reader says so.
-- `String? trailing`: Quieter words at its end: a shortcut ("Ctrl P"), a count.
-- `bool isDestructiveAction = false`: Whether it destroys something (Delete, Withdraw): its text in the error colour.
-- `bool enabled = true`: Whether it can be chosen.
-- `bool startsGroup = false`: Whether a hairline stands over it, starting a group.
+- `required T value`: The value for `CivicMenu.onSelected`.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the label.
+- `bool? checked`: Whether it is selected, shown by a check mark; null for a row that can't be selected, such as a command.
+- `String? trailing`: A second text at the end, such as a keyboard shortcut.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
+- `bool enabled = true`: Whether it can be pressed.
+- `bool startsGroup = false`: Whether a line above it starts a new group.
 
 Used with it: [`CivicButton`](button.md).
 

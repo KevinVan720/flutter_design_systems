@@ -19,7 +19,7 @@ A tree view shows items within items, which open and close in place.
 - `required String Function(T) labelOf`: A node's label.
 - `Widget? Function(BuildContext, T, bool)? iconBuilder`: Builds the icon shown beside a tree node.
 - `List<T> initiallyExpanded = const []`: The nodes open at first.
-- `T? selected`: The node selected, for an app that keeps the choice itself (the page open beside the tree).
+- `T? selected`: The selected item, for an app that selects one itself.
 - `ValueChanged<T>? onSelected`: Called with the node selected (a press, or Space).
 - `ValueChanged<T>? onActivate`: A node's Enter, or a press on a leaf.
 - `String? semanticLabel`: What a screen reader calls the tree.

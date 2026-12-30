@@ -63,9 +63,9 @@ Widget _field(
   );
 }
 
-/// A field that opens a month to choose one day from.
+/// A field that opens a calendar to choose a day.
 ///
-/// To type a date take a [WeDateField].
+/// To type a date, use a [WeDateField].
 ///
 /// ```dart
 /// WeDatePicker(
@@ -79,7 +79,7 @@ Widget _field(
 ///
 /// {@category Inputs}
 class WeDatePicker extends StatelessWidget {
-  /// A field for the day [value].
+  /// A field with [value].
   const WeDatePicker({
     super.key,
     required this.value,
@@ -99,11 +99,11 @@ class WeDatePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The day; null while there is none.
+  /// The selected day; null for none.
   final DateTime? value;
 
-  /// Called with the day chosen, or null when it is cleared; null turns the
-  /// field off.
+  /// Called with the selected day, or null when it is cleared; null disables
+  /// it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -112,37 +112,38 @@ class WeDatePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Its name, before the value.
+  /// The label.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the calendar has a button that takes the day away.
+  /// Whether the calendar has a button to clear the day.
   final bool clearable;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [WeThemeData.selectStyle].
+  /// Its style, over [WeThemeData.selectStyle].
   final WeStyle? style;
 
-  /// The calendar's look over [WeThemeData.calendarStyle].
+  /// The style of the calendar, over [WeThemeData.calendarStyle].
   final WeStyle? calendarStyle;
 
   @override
@@ -195,11 +196,11 @@ class WeDatePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar for a span of days.
+/// A field that opens a calendar to choose a range of days.
 ///
 /// {@category Inputs}
 class WeDateRangePicker extends StatelessWidget {
-  /// A field for the days of [value].
+  /// A field with [value].
   const WeDateRangePicker({
     super.key,
     required this.value,
@@ -219,10 +220,10 @@ class WeDateRangePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The days; null while there are none.
+  /// The selected range; null for none.
   final WeDateRange? value;
 
-  /// Called with the days once both ends are chosen; null turns the field off.
+  /// Called with the range when both days are selected; null disables it.
   final ValueChanged<WeDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -231,39 +232,39 @@ class WeDateRangePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Its name, before the value.
+  /// The label.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// calendar.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [WeThemeData.selectStyle].
+  /// Its style, over [WeThemeData.selectStyle].
   final WeStyle? style;
 
-  /// The calendar's look over [WeThemeData.calendarStyle].
+  /// The style of the calendar, over [WeThemeData.calendarStyle].
   final WeStyle? calendarStyle;
 
   @override
@@ -343,11 +344,11 @@ class WeDateRangePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar with a time under it.
+/// A field that opens a calendar with a time below it.
 ///
 /// {@category Inputs}
 class WeDateTimePicker extends StatelessWidget {
-  /// A field for the day and the time of [value].
+  /// A field with [value].
   const WeDateTimePicker({
     super.key,
     required this.value,
@@ -368,11 +369,11 @@ class WeDateTimePicker extends StatelessWidget {
     this.calendarStyle,
   });
 
-  /// The day and the time; null while there is none.
+  /// The selected day and time; null for none.
   final DateTime? value;
 
-  /// Called with both when they are taken, or null when they are cleared; null
-  /// turns the field off.
+  /// Called with the selected day and time, or null when they are cleared; null
+  /// disables it.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -381,40 +382,41 @@ class WeDateTimePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Its name, before the value.
+  /// The label.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the hours go to 24; as the device has it when null.
+  /// Whether it uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Whether the calendar has a button that takes the day and the time away.
+  /// Whether the calendar has a button to clear the day and the time.
   final bool clearable;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [WeThemeData.selectStyle].
+  /// Its style, over [WeThemeData.selectStyle].
   final WeStyle? style;
 
-  /// The calendar's look over [WeThemeData.calendarStyle].
+  /// The style of the calendar, over [WeThemeData.calendarStyle].
   final WeStyle? calendarStyle;
 
   @override

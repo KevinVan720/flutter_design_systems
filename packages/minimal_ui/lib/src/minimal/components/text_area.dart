@@ -1,4 +1,4 @@
-/// A multi-line text field: notes, a description, a message.
+/// A text field for several lines.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,20 +8,14 @@ import 'package:flutter/widgets.dart';
 import '../component_themes.dart';
 import 'input.dart';
 
-/// A field for more than a line — a note, a description, a message: the
-/// [MinimalTextField] box, label, helper and error, resting at [minLines]
-/// and growing with what is typed up to [maxLines], then scrolling. Enter
-/// starts a new line rather than submitting.
-///
-/// It reads `components.textField` and its [style] exactly as the one-
-/// line field does, so a form's boxes match: fill, edge or side, shape
-/// (else `shapes.small`) and padding, focused and in error.
+/// A text field for several lines, such as notes. It grows from [minLines] to
+/// [maxLines] and then scrolls. Enter starts a new line.
 ///
 /// ```dart
 /// MinimalTextArea(labelText: 'Notes', hintText: 'Anything the team should know', controller: notes)
 /// ```
 class MinimalTextArea extends StatelessWidget {
-  /// A text field of several lines.
+  /// A text area with [labelText] above it.
   const MinimalTextArea({
     super.key,
     this.labelText,
@@ -44,62 +38,57 @@ class MinimalTextArea extends StatelessWidget {
     this.autofocus = false,
   }) : assert(minLines > 0 && maxLines >= minLines);
 
-  /// What it holds, over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in [labelText]'s place (as
-  /// [MinimalTextField.label]).
+  /// Custom label content, as [MinimalTextField.label].
   final Widget? label;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint as a widget, in [hintText]'s place (as
-  /// [MinimalTextField.hint]).
+  /// Custom hint content, as [MinimalTextField.hint].
   final Widget? hint;
 
-  /// A quiet line under the box, when there is no [errorText].
+  /// The help text under it.
   final String? helperText;
 
-  /// The help as a widget, in [helperText]'s place (as
-  /// [MinimalTextField.helper]).
+  /// Custom helper content, as [MinimalTextField.helper].
   final Widget? helper;
 
-  /// The message under the box; also turns its rule to the destructive colour.
+  /// The error text under it; the border turns red.
   final String? errorText;
 
-  /// The error as a widget, in [errorText]'s place (as
-  /// [MinimalTextField.error]).
+  /// Custom error content, as [MinimalTextField.error].
   final Widget? error;
 
-  /// The text; null keeps its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Reports each edit.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// The lines the box stands at when empty.
+  /// The fewest lines it shows.
   final int minLines;
 
-  /// The lines it grows to before it scrolls.
+  /// The most lines it grows to; then it scrolls.
   final int maxLines;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro minimal.readOnly}
   final bool readOnly;
 
-  /// Its focus; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// How the text could go on, whole (as [MinimalTextField.suggestion]).
+  /// How the text could go on, as [MinimalTextField.suggestion].
   final String? suggestion;
 
-  /// This box's style, over `components.textField`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.textField].
+  ///
+  /// Doesn't use `foregroundColor`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   /// {@macro minimal.autofocus}

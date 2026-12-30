@@ -13,9 +13,7 @@ import 'end_glyph.dart';
 import 'pointer_wash.dart';
 import 'styled.dart';
 
-/// The raised paper a suggestion list stands on, as the select's: the
-/// surface in the rule, the small radius, the menu's shadow. Plumbing of
-/// the combobox and the tag input.
+/// The background, border and shadow of a list of suggestions around [list].
 Widget ledgerOptionPaper(BuildContext context, Widget list, {RawStyle? style}) {
   final t = context.ledgerTheme;
   final so = RawStyleOf([style, t.components.menu], const {});
@@ -33,11 +31,9 @@ Widget ledgerOptionPaper(BuildContext context, Widget list, {RawStyle? style}) {
   );
 }
 
-/// [list] on [paper], cut to its corners. The paper's line lies over the list:
-/// the tone of a chosen or a pointed row reaches the paper's edge, and under it
-/// the line would be gone beside that row. Plumbing of the lists.
+/// [list] on [paper], clipped to its corners.
 Widget ledgerOnPaper(BoxDecoration paper, Widget list) => DecoratedBox(
-  decoration: BoxDecoration(
+  decoration: RawBoxDecoration(
     color: paper.color,
     image: paper.image,
     borderRadius: paper.borderRadius,
@@ -60,17 +56,15 @@ Widget ledgerOnPaper(BoxDecoration paper, Widget list) => DecoratedBox(
   ),
 );
 
-/// [ledgerOptionPaper] under a field that is typed in, or over it: as far from
-/// the field as a select's list.
+/// As [ledgerOptionPaper], with the space to the field that opens it.
 Widget ledgerFieldPaper(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: LedgerSpacing.s6),
   child: ledgerOptionPaper(context, list),
 );
 
-/// The menu's paper under [so] (over `components.menu`): the surface in the
-/// rule, the medium corners, the menu's shadow, each as the style sets it.
+/// The background, border and shadow of a menu in the style [so].
 BoxDecoration ledgerMenuPaper(LedgerThemeData t, RawStyleOf so) => so.paper(
-  BoxDecoration(
+  RawBoxDecoration(
     color: t.surface,
     borderRadius: ledgerRadius(t, so, RawCorner.medium),
     border: Border.all(color: t.border),
@@ -78,14 +72,9 @@ BoxDecoration ledgerMenuPaper(LedgerThemeData t, RawStyleOf so) => so.paper(
   ),
 );
 
-/// One suggestion on the paper, 48 tall: its text in the medium, a
-/// hairline over it after the first. The one that is the value stands on
-/// the menu's paper, its text semibold, the green tick at its end; the
-/// pointer's or the keyboard's marks run under its text alone
-/// ([LedgerOptionLabel]), and its row takes the light impression that any
-/// surface takes there, as a select's rows do.
+/// A row in a list of suggestions.
 class LedgerOptionRow extends StatelessWidget {
-  /// A suggestion worded [label] for [states].
+  /// A row called [label] in [states].
   const LedgerOptionRow({
     required this.label,
     required this.states,
@@ -98,16 +87,16 @@ class LedgerOptionRow extends StatelessWidget {
   /// Its text.
   final Widget label;
 
-  /// What stands before the text: a command's icon.
+  /// What is before the text.
   final Widget? leading;
 
-  /// The note at its end, in the mono (a balance, a count).
+  /// A small text after it, such as a number.
   final Widget? note;
 
-  /// What stands past all of it, at the row's very end: a command's keys.
+  /// What is at the end of the row.
   final Widget? trailing;
 
-  /// Highlighted (focused), hovered, pressed, selected.
+  /// Its states, such as selected.
   final Set<WidgetState> states;
 
   @override
@@ -183,18 +172,17 @@ class LedgerOptionRow extends StatelessWidget {
   static const double _gap = LedgerSpacing.s12;
 }
 
-/// The light impression a list's row takes for its [states], as deep as a
-/// [LedgerPressable]'s, which a select's rows are: under the pointer, where the
-/// keyboard is, and deeper under a press. Plumbing of the lists.
+/// The background of a row in a list under a mouse, the keyboard's focus or a
+/// press.
 class LedgerOptionWash extends StatelessWidget {
-  /// [child], a row, in [states].
+  /// The background of [child] in [states].
   const LedgerOptionWash({
     required this.states,
     required this.child,
     super.key,
   });
 
-  /// Highlighted (focused), hovered, pressed.
+  /// The states of the row.
   final Set<WidgetState> states;
 
   /// The row.
@@ -224,18 +212,10 @@ class LedgerOptionWash extends StatelessWidget {
   );
 }
 
-/// An option's text in an open list (a select's, a menu's, a combobox's or
-/// a tag field's), marked for its [states] on its own row: semibold when
-/// it is the chosen one (its row on the menu's paper, the green tick at
-/// its end); under a pointer or a finger they take the text colour underline, as a
-/// frameless action's text does, drawn twice as heavy while the pointer is
-/// held down; while the keyboard is on the option they stand on the
-/// accountant's double rule, Ledger's focus. The marks run
-/// under the text alone, inside their row, so neither reads as a rule
-/// between options or as a second choice, and each comes and goes in
-/// Ledger's one motion. Plumbing of the lists.
+/// The text of a row in a list, bold when it is chosen and underlined when it
+/// is highlighted.
 class LedgerOptionLabel extends StatelessWidget {
-  /// [label] marked for [states].
+  /// The text [label] in [states].
   const LedgerOptionLabel(
     this.label, {
     required this.states,
@@ -247,14 +227,13 @@ class LedgerOptionLabel extends StatelessWidget {
   /// The text.
   final Widget label;
 
-  /// Highlighted (focused, the keyboard's), hovered, pressed, selected.
+  /// The states of the row.
   final Set<WidgetState> states;
 
-  /// The text's style, in their text colour.
+  /// The text style.
   final TextStyle style;
 
-  /// The most lines the text takes before they end in an ellipsis; null
-  /// lets them wrap whole.
+  /// The most lines, the last one with "…"; null for no limit.
   final int? maxLines;
 
   @override
@@ -308,9 +287,9 @@ class LedgerOptionLabel extends StatelessWidget {
   static const double _heldRule = 2;
 }
 
-/// The paper's line when nothing matches: the text in the tertiary text colour.
+/// The text in a list that found nothing.
 class LedgerNoOption extends StatelessWidget {
-  /// The line worded [label].
+  /// A row that says [label].
   const LedgerNoOption(this.label, {super.key});
 
   /// What it says.

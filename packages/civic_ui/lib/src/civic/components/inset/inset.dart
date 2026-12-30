@@ -8,32 +8,24 @@ import '../../parts/paint.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// Words set apart on the inset rule: a quotation, an example, a thing to
-/// know before going on. No box, no fill: the rule down the start edge (in
-/// the secondary words' colour, so it never fades from the page) says "this
-/// aside", and the text keeps the page's colour.
+/// A text with a line beside it, such as a quotation or an example.
 ///
-/// Reads [CivicStyle]'s edge (the rule), foreground, textStyle (the text)
-/// and shadows: its `style:`, then [CivicThemeData.insetStyle]. The rule's
-/// width is the theme's [CivicThemeData.noticeRule].
+/// For something that can cost people money or time, use a [CivicWarning].
 ///
 /// ```dart
 /// const CivicInset(child: Text('It can take up to 5 working days to decide.'))
 /// ```
 class CivicInset extends StatelessWidget {
-  /// Words on the inset rule.
+  /// A text with a line beside it.
   const CivicInset({super.key, required this.child, this.style});
 
   /// The text.
   final Widget child;
 
-  /// Overrides for this inset's look.
+  /// Its style, over [CivicThemeData.insetStyle].
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: an inset is a rule
-  /// beside its text, with no outline.
-  ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `textStyle` and
-  /// `shadows`.
+  /// Doesn't use `fill`, `shape`, `borderRadius`, `corners`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -77,13 +69,7 @@ class CivicInset extends StatelessWidget {
   }
 }
 
-/// A warning: the round mark with its exclamation in the text colour, the text in
-/// bold beside it. For what could cost the reader (a fine, a refused
-/// application), said once on a page. The mark is hidden from a screen
-/// reader, which hears [assistiveLabel] before the text instead.
-///
-/// Reads [CivicStyle]'s fill (the mark), foreground and textStyle (the
-/// words): its `style:`, then [CivicThemeData.insetStyle].
+/// An important warning with an exclamation mark, such as about a fine.
 ///
 /// ```dart
 /// const CivicWarning(
@@ -103,13 +89,13 @@ class CivicWarning extends StatelessWidget {
   /// The text.
   final Widget child;
 
-  /// What a screen reader hears before the text: Warning.
+  /// What a screen reader says before the text, such as "Warning".
   final String assistiveLabel;
 
-  /// Overrides for this warning's look.
+  /// Its style, over [CivicThemeData.insetStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners` and `textStyle`.
+  /// Uses only `fill`, `foreground`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `textStyle`.
   final CivicStyle? style;
 
   @override

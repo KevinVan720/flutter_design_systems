@@ -16,11 +16,11 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: Last day available.
 - `required ValueChanged<DateTime>? onDateChanged`: Receives the chosen day.
 - `DateTime? selectedDate`: Day marked on the grid.
-- `DateTime? currentDate`: Today; null: the clock's.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: all between the bounds.
-- `bool autofocus = false`: Whether it takes the focus once built.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all between the first and last.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`GlossCalendar.range(…)`: A calendar choosing a span of days: a first press its start, a second its end. Also takes `required ValueChanged<GlossDateRange>? onRangeChanged`, `GlossDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`GlossCalendar.range(…)`: A calendar to choose a range: the first press sets its start, the second its end. Also takes `required ValueChanged<GlossDateRange>? onRangeChanged`, `GlossDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

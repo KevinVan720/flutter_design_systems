@@ -27,12 +27,11 @@ import '../styled.dart';
 import 'icon/icon.dart';
 import '../parts/words.dart';
 
-/// Raises the [Fluent2Dialog] [builder] makes over the whole app; completes
-/// with what it pops with, null when the overlay is tapped or Escape pressed.
-/// The way to raise a dialog: [Fluent2Dialog.confirm] is its short form for
-/// a yes-or-no question (`danger: true` for a delete), and
-/// [Fluent2Dialog.show] the same route this calls. With [isAlert] a screen
-/// reader hears an alert dialog.
+/// Opens a [Fluent2Dialog] over the app and returns what it is closed with;
+/// null when the user closes it another way.
+///
+/// For a question with two answers, [Fluent2Dialog.confirm] is shorter. Set
+/// [isAlert] for a warning, so that a screen reader says so.
 ///
 /// ```dart
 /// showFluent2Dialog<bool>(context, builder: (context) => Fluent2Dialog(title: Text('Delete Q3 plan.docx?'), message: Text('It moves to the recycle bin for 30 days.'), actions: [cancel, delete]))
@@ -43,12 +42,11 @@ Future<T?> showFluent2Dialog<T>(
   bool isAlert = false,
 }) => Fluent2Dialog.show<T>(context, builder, isAlert: isAlert);
 
-/// Raises the [Fluent2Sheet] [builder] makes at the window's [edge], [width]
-/// wide (never closer than 56 to the far side), over the overlay, sliding in
-/// on ui_core's spring (settling in Fluent's `durationGentle`; a drag let go
-/// settles at its speed). The builder gets the sheet's close. Escape, a press
-/// on the overlay or a drag to its edge closes it and the focus goes back
-/// where it was.
+/// Opens a panel at the side of the window and returns what it is closed with;
+/// null when the user closes it another way.
+///
+/// [builder] gets a function that closes it. It is [width] wide, less in a
+/// narrow window.
 ///
 /// ```dart
 /// showFluent2Sheet<void>(context, builder: (context, close) => Fluent2Sheet(title: Text('Filters'), onClose: close, child: filters))
@@ -83,17 +81,14 @@ Future<T?> showFluent2Sheet<T>(
   );
 }
 
-/// Fluent 2's bottom sheet: the surface rising off the bottom edge in
-/// `shadow28`, its top corners 8, the handle over its optional [title] with
-/// the dismiss beside it when [onClose] is set, [child] scrolling once it
-/// outgrows the sheet, and the [actions] at its foot. [showFluent2BottomSheet]
-/// raises one.
+/// A sheet at the bottom of the screen, with an optional title and buttons.
+/// Open it with [showFluent2BottomSheet].
 ///
 /// ```dart
 /// Fluent2BottomSheet(title: Text('Share'), onClose: close, child: people, actions: [Fluent2Button(appearance: Fluent2ButtonAppearance.primary, onPressed: send, child: Text('Send'))])
 /// ```
 class Fluent2BottomSheet extends StatelessWidget {
-  /// A bottom sheet holding [child].
+  /// A bottom sheet with [child].
   const Fluent2BottomSheet({
     super.key,
     required this.child,
@@ -103,25 +98,23 @@ class Fluent2BottomSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content. It scrolls when it is too tall.
   final Widget child;
 
-  /// This sheet's own look, slot by slot, over the bottom sheet theme
-  /// ([Fluent2ThemeData.bottomSheetTheme]): the slots [Fluent2SheetCard]
-  /// names.
+  /// Its style, over [Fluent2ThemeData.bottomSheetTheme].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// Its head; null draws only the handle.
+  /// The title.
   final Widget? title;
 
-  /// The acts at its foot, the primary last.
+  /// The buttons at the bottom. Put the primary one last.
   final List<Widget> actions;
 
-  /// What the dismiss does; null draws no dismiss.
+  /// Called by a close button beside the title; null shows none. Without a
+  /// [title] there is no close button.
   final VoidCallback? onClose;
 
   @override
@@ -204,10 +197,7 @@ class Fluent2BottomSheet extends StatelessWidget {
   }
 }
 
-/// A sheet laid in a page from 600 ([fluent2Roomy]): at most [maxWidth]
-/// (Fluent's dialog for a bottom sheet, a menu's 320 for an action sheet),
-/// at the page's start, and in a sheet's route in the middle. On a phone it runs
-/// the width.
+/// Limits the width of a sheet in a wide window.
 Widget _sheetWidth(BuildContext context, double maxWidth, Widget sheet) {
   // What is in it goes along as the window grows past 600.
   final kept = KeyedSubtree(key: GlobalObjectKey(context), child: sheet);
@@ -225,13 +215,10 @@ Widget _sheetWidth(BuildContext context, double maxWidth, Widget sheet) {
   );
 }
 
-/// Raises what [builder] makes (a [Fluent2BottomSheet], usually) off the
-/// bottom edge over the overlay, at most 600 wide; completes with what it pops
-/// with, null when it is dismissed. It is ui_core's bottom sheet
-/// (`RawBottomSheetRoute`): it rises on a spring that settles in Fluent's
-/// `durationGentle`, rides above the keyboard, follows a drag (a
-/// [Fluent2BottomSheet]'s words, scrolled to their top, hand the drag on) and
-/// closes when let go low or flung down; focus goes back to what raised it.
+/// Opens a [Fluent2BottomSheet] and returns what it is closed with; null when
+/// the user closes it another way.
+///
+/// The user can also drag it down to close it.
 ///
 /// ```dart
 /// showFluent2BottomSheet<void>(context, builder: (context) => Fluent2BottomSheet(title: Text('Share'), onClose: () => Navigator.of(context).pop(), child: people))
@@ -278,14 +265,14 @@ Future<T?> _raise<T>(
   );
 }
 
-/// One act of a [Fluent2ActionSheet].
+/// An action of a [Fluent2ActionSheet].
 ///
 /// ```dart
 /// Fluent2ActionSheetAction('delete', 'Delete', icon: Fluent2Icon(Fluent2Icons.delete), destructive: true)
 /// ```
 @immutable
 class Fluent2ActionSheetAction<T> {
-  /// An act that answers [value] when chosen.
+  /// An action with [label] that stands for [value].
   const Fluent2ActionSheetAction(
     this.value,
     this.label, {
@@ -295,37 +282,33 @@ class Fluent2ActionSheetAction<T> {
     this.enabled = true,
   });
 
-  /// What choosing it answers.
+  /// The value it stands for.
   final T value;
 
-  /// Its text.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A loss: its text takes the danger text colour.
+  /// Whether it is red, for an action that deletes something.
   final bool destructive;
 
-  /// False: it can't be chosen.
+  /// Whether it can be used.
   final bool enabled;
 }
 
-/// A short list of acts up from the foot of a phone's page, on Fluent 2's bottom
-/// sheet, and on a dialog's card in the middle of a wide window: an optional [title] and [message], each act a row the height of a
-/// phone's menu row, the way out apart under a hairline. Each row is the
-/// menu's own surface. [showFluent2ActionSheet] raises one and answers the
-/// chosen value.
+/// A short list of actions at the bottom of a phone's screen, or in a dialog in
+/// a wide window. Open it with [showFluent2ActionSheet].
 ///
 /// ```dart
 /// Fluent2ActionSheet(title: Text('Q3 plan.docx'), actions: const [Fluent2ActionSheetAction('move', 'Move')], onSelected: act)
 /// ```
 class Fluent2ActionSheet<T> extends StatelessWidget {
-  /// An action sheet of [actions].
+  /// An action sheet with [actions].
   const Fluent2ActionSheet({
     this.style,
     super.key,
@@ -337,32 +320,26 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
     this.cancelLabel,
   });
 
-  /// The acts, in order.
+  /// The actions, in order.
   final List<Fluent2ActionSheetAction<T>> actions;
 
-  /// Told the chosen act's value.
+  /// Called with the value of the pressed action.
   final ValueChanged<T> onSelected;
 
-  /// Over the acts.
+  /// The title.
   final Widget? title;
 
-  /// Under the title.
+  /// A text below the title.
   final Widget? message;
 
-  /// The way out, under the acts; null leaves it out.
+  /// Called by a cancel button at the end; null shows none.
   final VoidCallback? onCancel;
 
-  /// The way out's words; null is [RawWidgetsLocalizations.cancelButtonLabel].
+  /// The label of the cancel button; "Cancel" in the app's language when null.
   final Widget? cancelLabel;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.actionSheet]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.actionSheet], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -503,9 +480,11 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// Raises a [Fluent2ActionSheet] of [actions] off the bottom edge, or in the
-/// middle of a window [dialogFrom] wide (null: off the bottom edge there too);
-/// answers the chosen value, or null on the way out, Escape or the overlay.
+/// Opens a [Fluent2ActionSheet] and returns the value of the chosen action;
+/// null when the user cancels.
+///
+/// From a window width of [dialogFrom] it is a dialog; with null it always
+/// comes from the bottom.
 ///
 /// ```dart
 /// final act = await showFluent2ActionSheet<String>(context, actions: const [Fluent2ActionSheetAction('delete', 'Delete', destructive: true)]);
@@ -530,25 +509,17 @@ Future<T?> showFluent2ActionSheet<T>(
   ),
 );
 
-/// Words or a small form on Fluent's flyout beside its trigger, opened and
-/// closed by a press. Escape, a press outside and Tab out close it, and the
-/// focus goes back to the trigger. [Fluent2Flyout.show] raises a flyout from
-/// code with no trigger of its own.
+/// A small panel beside the button that opens it. A press outside or Escape
+/// closes it.
 ///
-/// With [openOnHover] it is Fluent's hover card (v9's `openOnHover`): it
-/// opens while the pointer rests on the trigger, while the keyboard focuses
-/// it or on a long press, leaves focus on the trigger, and closes
-/// [mouseLeaveDelay] after the pointer leaves both, so the pointer can
-/// travel into it (more about a person over their name).
-///
-/// A neutral popover is the menu's surface: its fill, text colour and stroke follow
-/// the menu theme ([Fluent2ThemeData.menuTheme]) where that sets them.
+/// With [openOnHover] it opens by hovering, such as more about a person over
+/// their name. To open a panel from code, use [Fluent2Flyout.show].
 ///
 /// ```dart
 /// Fluent2Popover(semanticLabel: 'Sharing', trigger: (context, toggle) => Fluent2Button(onPressed: toggle, child: Text('Share')), content: const Text('Shared with 4 people'))
 /// ```
 class Fluent2Popover extends StatelessWidget {
-  /// A popover opened by what [trigger] builds.
+  /// A panel that opens from [trigger].
   const Fluent2Popover({
     this.style,
     super.key,
@@ -564,49 +535,42 @@ class Fluent2Popover extends StatelessWidget {
     this.mouseLeaveDelay = const Duration(milliseconds: 500),
   });
 
-  /// Fluent's tooltip delay, which a hover card waits before it opens.
+  /// How long the pointer has to stay before it opens, with [openOnHover].
   static const Duration hoverOpenDelay = Duration(milliseconds: 250);
 
-  /// The popover's name, read as it opens.
+  /// The name of the panel for a screen reader.
   final String semanticLabel;
 
-  /// Builds the control that opens it: call `toggle` from its press.
+  /// Builds the button. Call `toggle` when it is pressed.
   final Widget Function(BuildContext context, VoidCallback toggle) trigger;
 
-  /// What it holds.
+  /// The content. It scrolls when it is too tall.
   final Widget content;
 
-  /// The side of the trigger it opens on; it flips where there's no space.
+  /// The side of the button it opens on; the other side when there is no space.
   final RawPopoverSide side;
 
-  /// How it lines up with the trigger along that side.
+  /// Which edges line up with the button.
   final RawPopoverAlign align;
 
-  /// Its width, never wider than the window leaves.
+  /// The width; less in a narrow window.
   final double width;
 
-  /// Fluent's surface: neutral, brand or inverted.
+  /// The colours: normal, the brand colour, or dark on light and light on dark.
   final Fluent2FlyoutAppearance appearance;
 
-  /// Its padding, Fluent's `size`.
+  /// The space around the content.
   final Fluent2FlyoutSize size;
 
-  /// Whether a resting pointer, keyboard focus or a long press on the
-  /// trigger opens it (a hover card), rather than a press.
+  /// Whether it opens by hovering, by keyboard focus or by a long press,
+  /// instead of a press.
   final bool openOnHover;
 
-  /// How long a hover card stays once the pointer leaves the trigger and
-  /// the card, Fluent's `mouseLeaveDelay`.
+  /// How long it stays open after the pointer has left, with [openOnHover].
   final Duration mouseLeaveDelay;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.popover]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.popover], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -707,10 +671,12 @@ class Fluent2Popover extends StatelessWidget {
   }
 }
 
-/// Opens a [Fluent2Menu] of [items] under the control [context] belongs to (a
-/// [Builder] round it) over the whole app; [anchor] widens the box it drops
-/// from, and [align] says which of its edges the menu keeps to. Completes with
-/// the value chosen, or null when it is dismissed.
+/// Opens a [Fluent2Menu] below a button and returns the chosen value; null when
+/// the user closes it.
+///
+/// [context] must be the button's own; put a [Builder] around it. [anchor] is
+/// the widget to open below, instead of the button, and [align] says which
+/// edges line up.
 ///
 /// ```dart
 /// final picked = await showFluent2Menu<String>(context, items: const [Fluent2MenuItem('rename', 'Rename')]);

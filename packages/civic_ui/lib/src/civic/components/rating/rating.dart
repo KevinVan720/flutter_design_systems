@@ -11,23 +11,10 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A score out of a few: a row of numbered square marks, filled in the
-/// action colour up to the score, and the score said in words under it
-/// ("4 of 5: Easy", with [labels], in the reader's words and figures).
-/// Numbers, not stars: a mark that says its own number reads the same to
-/// everyone, in every language.
+/// A row of numbers to give a score, with the score as text below it, such as
+/// "4 of 5".
 ///
-/// A press or a drag sets it; a pointer over a mark previews that score,
-/// the marks up to it in a deeper tint. The arrow keys step it, Home and
-/// End go to its ends; the keyboard's mark, the one the arrows move, floods
-/// yellow over the text colour bar. [readOnly] shows a score with no input (an
-/// average, which may fill part of a mark).
-///
-/// For a question on a form with a word for each answer (Very satisfied …
-/// Very dissatisfied), radios say more.
-///
-/// Reads [CivicStyle]'s fill (a filled mark), foreground (its number) and
-/// corners (or shape, a mark's) by state: its `style:`, then [CivicThemeData.ratingStyle].
+/// With [readOnly] it only shows a score, such as an average.
 ///
 /// ```dart
 /// CivicRating(
@@ -38,7 +25,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicRating extends StatefulWidget {
-  /// A rating.
+  /// A score from 1 to [itemCount].
   const CivicRating({
     super.key,
     required this.value,
@@ -56,35 +43,36 @@ class CivicRating extends StatefulWidget {
     this.style,
   }) : assert(itemCount > 0);
 
-  /// The score, 0 (none) to [itemCount].
+  /// The score, from 0 for none to [itemCount].
   final double value;
 
-  /// Called with each score set; null disables it.
+  /// Called with the new score; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// How many marks.
+  /// The highest score.
   final int itemCount;
 
-  /// Whether a score can end in a half.
+  /// Whether half scores can be given.
   final bool allowHalf;
 
   /// Whether it only shows [value].
   final bool readOnly;
 
-  /// A word for each whole score, from 1 up, said after the score.
+  /// A word for each score, from 1 up, shown after the number; one for every
+  /// score.
   final List<String>? labels;
 
-  /// The question.
+  /// The label.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the score is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The score in words, shown and said; null: the reader's "4 of 5", and
-  /// its label.
+  /// Writes the score, also for a screen reader; when null, such as "4 of 5:
+  /// Easy".
   final String Function(double value)? valueLabel;
 
   /// {@macro civic.focusNode}
@@ -93,14 +81,9 @@ class CivicRating extends StatefulWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for the marks' look.
+  /// Its style, over [CivicThemeData.ratingStyle].
   ///
-  /// `padding` doesn't apply: a mark is a figure in its square, and the row
-  /// keeps space only for the focus bar.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `shadows`.
+  /// Doesn't use `edge`, `padding` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -228,10 +211,7 @@ class _CivicRatingState extends State<CivicRating> {
   }
 }
 
-/// One numbered mark: its number on the action colour up to the score, on
-/// the action's tint past it. A pointer's preview fills up to the mark under
-/// it in a deeper tint; a press darkens the mark pressed; the keyboard's
-/// mark floods yellow over the text colour bar.
+/// One of the numbers.
 class _Mark extends StatelessWidget {
   const _Mark({
     required this.item,
@@ -340,7 +320,7 @@ class _Mark extends StatelessWidget {
                   // the plate in the plate's ink.
                   if (side != null || so.shadows != null)
                     DecoratedBox(
-                      decoration: ShapeDecoration(
+                      decoration: RawShapeDecoration(
                         shape: shape.copyWith(side: side ?? BorderSide.none),
                         shadows: so.shadows,
                       ),

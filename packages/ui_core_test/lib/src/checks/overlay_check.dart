@@ -1,39 +1,14 @@
 part of '../checks.dart';
 
-/// Whether each open overlay (a popover, a menu, a list, a picker, a tip, a
-/// sheet, a dialog) shows whole: on the screen, and nothing in it cut.
+/// Finds open popovers, menus, sheets and dialogs that run off the screen, or
+/// in which something is cut off.
 ///
-/// An overlay is what a person opened to reach what it holds. Any part of it
-/// past the screen's edge, or cut by its own frame, can't be seen or picked:
-/// a month that runs off the screen's foot through its third week, a week
-/// whose Sunday is cut by a dialog narrower than the seven days.
+/// It also finds a grid, such as a month, that is made to scroll although it
+/// fits on the other side of its anchor. [DesignListSideCheck] does this for
+/// lists.
 ///
-/// - **On the screen**: all it paints (its surface and whatever stands past
-///   it; a scroll view's rows aside, which scroll into view) stands inside
-///   the screen: `an overlay from a button "Due" runs past the screen's foot
-///   by 212 px: 300 of its 512 px high show`.
-/// - **Nothing cut**: every control and line of text in it shows whole, as
-///   [DesignClipCheck] reads them (a scrolled list's rows read against the
-///   list alone, as they scroll into view): `in a dialog "Pick a date": a
-///   button "29" is cut at its right by 22 px: 26 of its 48 px across
-///   show`.
-/// - **No needless scroll**: a grid in it (a scroll view whose controls
-///   stand several to a line: a month, swatches) shows whole where it can,
-///   rather than shrink and scroll. Up and down, it scrolls only where the
-///   other side of its anchor can't hold it whole either: `an overlay from
-///   a button "Due" shrinks a grid to 248 of its 300 px high and scrolls
-///   it, where above its anchor holds it whole`. Sideways, it scrolls by a
-///   control at least, as a strip shows more to scroll to: `in a dialog
-///   "Pick a date": a grid scrolls sideways by 26 px, less than its
-///   narrowest control (48 px)`. A list (a control to a line) is
-///   [DesignListSideCheck]'s: it may shrink to the room below and scroll.
-///
-/// It finds every overlay open anywhere in the app, whatever [check] is
-/// given: what an [OverlayPortal] shows (a [RawPopover]'s, an
-/// autocomplete's, a `MenuAnchor`'s, a tip's) and each [PopupRoute]'s page
-/// (a dialog's, a sheet's). It reads layout boxes and the clips over them,
-/// and no pixels. A test pumps a screen, opens an overlay, lets it settle,
-/// then:
+/// It looks in the whole app for what an [OverlayPortal] or a [PopupRoute]
+/// shows, but doesn't find an `OverlayEntry` of your own. Open a popover, then:
 ///
 /// ```dart
 /// const DesignOverlayCheck(label: 'Mine')
@@ -42,7 +17,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignOverlayCheck implements DesignCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignOverlayCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
@@ -50,19 +25,14 @@ class DesignOverlayCheck implements DesignCheck {
     this.faces = const {},
   }) : label = label ?? look ?? '';
 
-  /// The widget types that draw a box their pixels may not show: a box the
-  /// colour of the background drawn only by its shadows, a pane of glass, a
-  /// picture with marks on it. The check takes each one's bounds as a visible
-  /// box whatever it paints, as it takes a `RawKeylineFace` until ui_core
-  /// 4.0.0 removes that marker. Empty by default: visible boxes are found by
-  /// what they paint.
+  /// Widgets whose whole area counts as a visible box. Add one whose box can't
+  /// be seen from what it paints, such as a card drawn only by its shadows.
   final Set<Type> faces;
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
@@ -70,11 +40,10 @@ class DesignOverlayCheck implements DesignCheck {
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) async =>
       check(_testedContext(tester, at));
 
-  /// How far, in logical pixels, a surface may stand past the screen, and
-  /// what shows past a clip.
+  /// How much can be off the screen or cut off, in logical pixels.
   final double tolerance;
 
-  /// Checks every overlay open in the app [context] is in.
+  /// Checks what is open in the app of [context].
   DesignReport check(BuildContext context) {
     final found = <String>[];
     final reader = _DrawnReader(null, null, _markedFaces(context, faces));

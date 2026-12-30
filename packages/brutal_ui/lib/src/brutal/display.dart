@@ -1,7 +1,6 @@
-/// Brutal's display parts, each drawn whole in flat ruled shapes: a
-/// disclosure, its group and the accordion, a plain table, a description list, a
-/// timeline, square avatars and their pile, a count badge, media with its
-/// fallback, a skeleton and a meter.
+/// [BrutalDisclosure] and its groups, [BrutalTable], [BrutalDescriptionList],
+/// [BrutalTimeline], [BrutalAvatar], [BrutalAvatarGroup], [BrutalBadge],
+/// [BrutalMedia], [BrutalSkeleton] and [BrutalMeter].
 library;
 
 import 'dart:math' as math;
@@ -26,29 +25,17 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
 bool _still(BuildContext context) => rawReduceMotionOf(context);
 
-/// A heading that opens to show [child] under it: a row with a square
-/// cell holding a plus (a minus while open). A press anywhere on the row,
-/// Enter or Space toggles it.
+/// A heading that opens and closes the content below it.
 ///
-/// Give [expanded] to hold it from outside; otherwise it keeps its own,
-/// starting at [initiallyExpanded]. Stack several in a
-/// [BrutalDisclosureGroup], or in a [BrutalAccordion] that holds which are
-/// open by each one's [value]; there the arrows move between the headings.
-///
-/// A screen reader hears the heading as a button that says whether it is
-/// expanded, a heading too in a group or at a [headingLevel]; the open part
-/// is a region named by the heading's words.
-///
-/// Reads [style]'s `fill` (the heading while pressed), `foreground`,
-/// `padding`, `minimumSize` (the heading's least height) and `textStyle`
-/// (the title) in its states, open counted as selected, then
-/// [BrutalThemeData.disclosureStyle]'s.
+/// It keeps its own state, starting with [initiallyExpanded], unless [expanded]
+/// is set. Several can stand in a [BrutalDisclosureGroup] or in a
+/// [BrutalAccordion], which holds which are open by their [value].
 ///
 /// ```dart
 /// BrutalDisclosure(title: Text('Refunds'), child: Text('Up to a day before.'))
 /// ```
 class BrutalDisclosure extends StatefulWidget {
-  /// A disclosure headed [title] over [child].
+  /// A heading [title] with [child] below it.
   const BrutalDisclosure({
     super.key,
     required this.title,
@@ -68,35 +55,34 @@ class BrutalDisclosure extends StatefulWidget {
   /// The heading.
   final Widget title;
 
-  /// A line under the heading, in the muted text colour.
+  /// A second line below the heading, in the colour of secondary text.
   final Widget? subtitle;
 
-  /// What it shows when open.
+  /// The content that is shown when it is open.
   final Widget child;
 
-  /// Whether it is open, held from outside; null keeps its own.
+  /// Whether it is open; null keeps its own state.
   final bool? expanded;
 
-  /// Where its own state starts.
+  /// Whether it is open at first, when it keeps its own state.
   final bool initiallyExpanded;
 
-  /// Called with the state a press asks for.
+  /// Called with the new state on a tap.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Its name in a [BrutalAccordion]'s open set; null keeps its own state.
+  /// The value of this one in a [BrutalAccordion]; null keeps its own state
+  /// there.
   final Object? value;
 
-  /// The heading's level to a screen reader, 1 to 6, where the page's
-  /// outline places it. Null: a heading with no level in a group, none
-  /// alone.
+  /// The level of the heading for a screen reader, 1 to 6. With null it is a
+  /// heading only in a group.
   final int? headingLevel;
 
-  /// Its style, over [BrutalThemeData.disclosureStyle].
+  /// The style of the heading, over [BrutalThemeData.disclosureStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` while it is pressed, `foregroundColor`, `padding`,
+  /// the height of `minimumSize`, `textStyle` for the title and `mouseCursor`.
+  /// An open one counts as selected. Doesn't use `sideColor`.
   final BrutalStyle? style;
 
   @override
@@ -263,7 +249,7 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
   }
 }
 
-/// A 28 px ruled square holding a plus, its upright gone while open.
+/// The square with a plus, or a minus while it is open.
 class _PlusCell extends StatelessWidget {
   const _PlusCell({required this.open, required this.ink, required this.width});
 
@@ -288,32 +274,26 @@ class _PlusCell extends StatelessWidget {
   );
 }
 
-/// Disclosures stacked in one ruled box, a rule between each.
+/// Several [BrutalDisclosure]s in one frame with lines between them, each with
+/// its own state.
 ///
-/// Each keeps its own state. Each heading is a Tab stop; while one has the
-/// focus, Down and Up move to the next and the previous heading, round the
-/// ends, and Home and End to the first and the last. Each is a heading to a
-/// screen reader. For one open at a time, or open state held by value, use a
-/// [BrutalAccordion].
-///
-/// Reads [style]'s `fill` and `edge` (the box and its rules), then
-/// [BrutalThemeData.disclosureStyle]'s.
+/// The arrow keys, Home and End move between the headings. To have only one
+/// open at a time, use a [BrutalAccordion].
 ///
 /// ```dart
 /// BrutalDisclosureGroup(children: [BrutalDisclosure(title: Text('A'), child: a)])
 /// ```
 class BrutalDisclosureGroup extends StatelessWidget {
-  /// A box of [children].
+  /// A frame with [children].
   const BrutalDisclosureGroup({super.key, required this.children, this.style});
 
-  /// The disclosures, top to bottom.
+  /// The disclosures, from the top.
   final List<BrutalDisclosure> children;
 
-  /// Its style, over [BrutalThemeData.disclosureStyle].
+  /// The style of the frame, over [BrutalThemeData.disclosureStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Uses `backgroundColor` and `sideColor`. Doesn't use `foregroundColor`,
+  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -332,24 +312,19 @@ class BrutalDisclosureGroup extends StatelessWidget {
   }
 }
 
-/// An accordion: [children] ([BrutalDisclosure]s, each with its own
-/// [BrutalDisclosure.value]) stacked in one ruled box, a rule between each,
-/// as a [BrutalDisclosureGroup] stacks them. One or several open at once
-/// ([multiple]); the open one shuts again when [collapsible]. Which are open
-/// is the caller's ([expanded], told through [onExpansionChanged]) or the
-/// accordion's own from [initiallyExpanded].
+/// Several [BrutalDisclosure]s in one frame, which knows which are open by
+/// their [BrutalDisclosure.value].
 ///
-/// Each heading is a Tab stop; while one has the focus, Down and Up move to
-/// the next and the previous heading, round the ends, and Home and End to
-/// the first and the last. Each is a heading to a screen reader.
-///
-/// Reads [style] as [BrutalDisclosureGroup] does.
+/// With [multiple] false only one is open at a time, and with [collapsible]
+/// false it can't be closed. It keeps its own state, starting with
+/// [initiallyExpanded], unless [expanded] is set. The arrow keys, Home and End
+/// move between the headings.
 ///
 /// ```dart
 /// BrutalAccordion<String>(multiple: false, initiallyExpanded: const {'refunds'}, children: const [BrutalDisclosure(value: 'refunds', title: Text('Refunds'), child: Text('Up to a day before.')), BrutalDisclosure(value: 'access', title: Text('Access'), child: Text('Step-free from the side door.'))])
 /// ```
 class BrutalAccordion<T> extends StatelessWidget {
-  /// An accordion of [children].
+  /// An accordion with [children].
   const BrutalAccordion({
     super.key,
     required this.children,
@@ -364,30 +339,28 @@ class BrutalAccordion<T> extends StatelessWidget {
          'every part of a multiple accordion can shut',
        );
 
-  /// The disclosures, top to bottom, each with a value.
+  /// The disclosures, from the top, each with a value.
   final List<BrutalDisclosure> children;
 
-  /// The open disclosures' values, the caller's; null: its own, from
-  /// [initiallyExpanded].
+  /// The values of the open ones; null keeps its own state.
   final Set<T>? expanded;
 
-  /// The disclosures open at first, by value.
+  /// The values of those that are open at first.
   final Set<T> initiallyExpanded;
 
-  /// Called with the open disclosures' values after a press.
+  /// Called with the values of the open ones on a tap.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether more than one may stand open.
+  /// Whether several can be open.
   final bool multiple;
 
-  /// Whether the open one may be shut again (with none open after).
+  /// Whether the open one can be closed, so that none is open.
   final bool collapsible;
 
-  /// Its style, over [BrutalThemeData.disclosureStyle].
+  /// The style of the frame, over [BrutalThemeData.disclosureStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -472,42 +445,34 @@ class _DisclosureBox extends StatelessWidget {
   }
 }
 
-/// One column of a [BrutalTable].
+/// A column of a [BrutalTable].
 @immutable
 class BrutalTableColumn {
-  /// A column headed [label]; [numeric] sets it to the end in even
-  /// figures, [flex] is its share of the width.
+  /// A column with the heading [label].
   const BrutalTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
   /// The heading.
   final String label;
 
-  /// Whether its cells are numbers: set to the end, in tabular figures.
+  /// Whether the cells are numbers, which stand at the end in digits of the
+  /// same width.
   final bool numeric;
 
-  /// Its share of the table's width.
+  /// Its share of the width of the table.
   final double flex;
 }
 
-/// A plain table on a full grid of 2 px rules, its header row in the text colour.
-/// Narrower than [minColumnWidth] a column, it scrolls sideways. A column
-/// is never narrower than its widest figure (a numeric cell, whole) or
-/// word, at the reader's text size: a time or a price never breaks, and
-/// where they don't fit the table scrolls sideways, as Material's data
-/// table does.
+/// A table with lines between all cells.
 ///
-/// For sorting, selecting and pages, use [BrutalDataTable].
-///
-/// Reads [style]'s `fill` (the body), `edge` (the grid), `foreground` (the
-/// body's words), `padding` (each cell's) and `textStyle` (the body's
-/// words), then [BrutalThemeData.dataTableStyle]'s. The header row stays
-/// text colour with paper words.
+/// No column is narrower than [minColumnWidth], its longest word or its longest
+/// number; when they don't all fit, the table scrolls sideways. To sort, select
+/// or show pages, use a [BrutalDataTable].
 ///
 /// ```dart
 /// BrutalTable(columns: [BrutalTableColumn('Night'), BrutalTableColumn('Sold', numeric: true)], rows: [['Friday', '212'], ['Saturday', '340']])
 /// ```
 class BrutalTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table of [rows] with [columns].
   const BrutalTable({
     super.key,
     required this.columns,
@@ -519,18 +484,17 @@ class BrutalTable extends StatelessWidget {
   /// The columns.
   final List<BrutalTableColumn> columns;
 
-  /// The rows, a string per column.
+  /// The rows, with a text for each column.
   final List<List<String>> rows;
 
-  /// The width under which a column stops shrinking and the table scrolls.
+  /// The least width of a column.
   final double minColumnWidth;
 
   /// Its style, over [BrutalThemeData.dataTableStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `foregroundColor`, `padding` and `textStyle` for
+  /// the cells, and `sideColor` for the lines. The row with the headings keeps
+  /// its colours.
   final BrutalStyle? style;
 
   @override
@@ -683,25 +647,24 @@ class BrutalTable extends StatelessWidget {
   }
 }
 
-/// One term of a [BrutalDescriptionList] and what it says.
+/// A term in a [BrutalDescriptionList] with its value.
 @immutable
 class BrutalDescription {
-  /// [term] described by [detail].
+  /// A [term] with its value [detail].
   const BrutalDescription(this.term, this.detail);
 
-  /// The term, in the muted label.
+  /// The term, in the colour of secondary text.
   final Widget term;
 
-  /// What it says.
+  /// The value.
   final Widget detail;
 }
 
-/// Terms and their details on rules: side by side from 400 wide, the term
-/// over its detail below that.
+/// Terms and their values with lines between them, such as the details of an
+/// order.
 ///
-/// Reads [style]'s `edge` (the rules), `foreground` (the details),
-/// `padding` (each entry's) and `textStyle` (the details), then
-/// [BrutalThemeData.descriptionListStyle]'s.
+/// They stand beside each other from a width of 400, and below each other in
+/// less.
 ///
 /// ```dart
 /// BrutalDescriptionList(entries: [BrutalDescription(Text('Doors'), Text('19:30'))])
@@ -710,13 +673,14 @@ class BrutalDescriptionList extends StatelessWidget {
   /// A list of [entries].
   const BrutalDescriptionList({super.key, required this.entries, this.style});
 
-  /// The terms, top to bottom.
+  /// The terms, from the top.
   final List<BrutalDescription> entries;
 
   /// Its style, over [BrutalThemeData.descriptionListStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle` for the values, `sideColor`
+  /// and `side` for the lines, `padding`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -798,10 +762,10 @@ class BrutalDescriptionList extends StatelessWidget {
   }
 }
 
-/// One stop on a [BrutalTimeline].
+/// An entry of a [BrutalTimeline].
 @immutable
 class BrutalTimelineEntry {
-  /// A stop called [title], at [time], with [body] under it.
+  /// An entry with a [title], a [time] and a [body].
   const BrutalTimelineEntry({
     required this.title,
     this.time,
@@ -810,45 +774,42 @@ class BrutalTimelineEntry {
     this.mark,
   });
 
-  /// What happened, or will.
+  /// The title.
   final Widget title;
 
-  /// When, in the caption over the title.
+  /// The time, above the title.
   final Widget? time;
 
-  /// More words under the title.
+  /// More text below the title.
   final Widget? body;
 
-  /// Whether it has happened: its square filled with text colour.
+  /// Whether it is done. Its square is then filled.
   final bool done;
 
-  /// A small mark in the square's place, 20 across at the reader's normal text
-  /// size: a `BrutalWorkMark`. [done] isn't shown then.
+  /// A small mark instead of the square, such as a `BrutalWorkMark`, 20 wide at
+  /// the normal text size. [done] isn't shown then.
   final Widget? mark;
 }
 
-/// Stops down a 2 px rule, each on a square: text colour once done, open while to
-/// come, and the first one to come in the signal colour.
-///
-/// Reads [style]'s `edge` (the rule and the squares'), `fill` (a done
-/// square), `foreground` (the titles) and `textStyle` (the titles), then
-/// [BrutalThemeData.timelineStyle]'s.
+/// Entries along a line, each with a square: filled when it is done, and in the
+/// accent colour for the next one.
 ///
 /// ```dart
 /// BrutalTimeline(entries: [BrutalTimelineEntry(title: Text('Doors'), time: Text('19:30'), done: true)])
 /// ```
 class BrutalTimeline extends StatelessWidget {
-  /// A timeline of [entries], first to last.
+  /// A timeline of [entries], from first to last.
   const BrutalTimeline({super.key, required this.entries, this.style});
 
-  /// The stops.
+  /// The entries.
   final List<BrutalTimelineEntry> entries;
 
   /// Its style, over [BrutalThemeData.timelineStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Uses `sideColor` for the line and the squares, `backgroundColor` for those
+  /// that are done, `foregroundColor` and `textStyle` for the titles, and
+  /// `padding`. Doesn't use `iconColor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1001,19 +962,14 @@ TextStyle _avatarLetters(
     .text(theme.textTheme.label)
     .copyWith(fontSize: (side * 0.38).clamp(10, 56), height: 1);
 
-/// A person as a square: their picture, or their initials on a block
-/// colour picked from their name (the same name, the same colour), in a
-/// 2 px rule.
-///
-/// Reads [style]'s `fill` (in place of the block picked from the name; the
-/// initials then take black or white by contrast), `edge`, `foreground`
-/// and `textStyle` (the initials), then [BrutalThemeData.avatarStyle]'s.
+/// A person: a square picture, or the initials on a colour that belongs to the
+/// name.
 ///
 /// ```dart
 /// BrutalAvatar(name: 'Ines Okafor')
 /// ```
 class BrutalAvatar extends StatelessWidget {
-  /// [name]'s square, [size] on a side.
+  /// The picture or the initials of [name].
   const BrutalAvatar({
     super.key,
     required this.name,
@@ -1022,26 +978,25 @@ class BrutalAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Whose it is: read by a screen reader, and the initials.
+  /// The name, for the initials and a screen reader.
   final String name;
 
-  /// Their picture; null, or one that fails, shows the initials.
+  /// The picture; null, or one that can't be loaded, shows the initials.
   final ImageProvider? image;
 
-  /// The side at the reader's text size; larger text grows it, up to
-  /// twice, its letters with it.
+  /// The width and height. It grows with the user's text size, up to twice
+  /// this.
   final double size;
 
   /// Its style, over [BrutalThemeData.avatarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Uses `backgroundColor` instead of the colour for the name,
+  /// `foregroundColor` and `textStyle` for the initials, and `sideColor`.
+  /// Doesn't use `padding`.
   final BrutalStyle? style;
 
-  /// The initials of [name]: the first letters of its first and last words.
-  /// In capitals, [locale]'s ([upperCaseFor]).
+  /// The initials of [name]: the first letters of the first and the last word,
+  /// in capitals as in the language of [locale].
   static String initialsOf(String name, {Locale? locale}) {
     final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
     if (words.isEmpty) return '?';
@@ -1114,19 +1069,14 @@ class BrutalAvatar extends StatelessWidget {
   }
 }
 
-/// A pile of [avatars], each over the last by a quarter, less where it would
-/// cover a letter; past [max] the rest counted on a text-coloured square.
-///
-/// Its avatars read [BrutalThemeData.avatarStyle] as each does; the count
-/// square reads [style]'s `fill`, `edge` and `foreground`, then
-/// [BrutalThemeData.avatarStyle]'s, text colour with paper words when neither
-/// gives them.
+/// Several avatars that overlap a little. More than [max] are counted in a last
+/// square.
 ///
 /// ```dart
 /// BrutalAvatarGroup(avatars: [for (final n in names) BrutalAvatar(name: n)])
 /// ```
 class BrutalAvatarGroup extends StatelessWidget {
-  /// A pile of [avatars].
+  /// A group of [avatars].
   const BrutalAvatarGroup({
     super.key,
     required this.avatars,
@@ -1135,21 +1085,20 @@ class BrutalAvatarGroup extends StatelessWidget {
     this.style,
   }) : assert(max > 0);
 
-  /// The people.
+  /// The avatars.
   final List<BrutalAvatar> avatars;
 
-  /// How many show before the count.
+  /// How many are shown.
   final int max;
 
-  /// Each square's side.
+  /// The width and height of each.
   final double size;
 
-  /// The count square's style, over [BrutalThemeData.avatarStyle].
+  /// The style of the square with the number, over
+  /// [BrutalThemeData.avatarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Uses `backgroundColor`, `foregroundColor` and `sideColor`. Doesn't use
+  /// `padding`.
   final BrutalStyle? style;
 
   @override
@@ -1265,19 +1214,15 @@ class BrutalAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A count on a ruled signal square: on its own, or pinned over the top
-/// end corner of [child]. Zero shows no square; past [maxCount] it reads
-/// `99+`.
+/// A number in a small square, alone or at the corner of a [child].
 ///
-/// Reads [style]'s `fill` (the count then takes black or white by
-/// contrast), `edge`, `foreground`, `padding`, `minimumSize` and
-/// `textStyle`, then [BrutalThemeData.badgeStyle]'s.
+/// Zero shows nothing, and a number over [maxCount] is shown as `99+`.
 ///
 /// ```dart
 /// BrutalBadge(count: 3, child: Icon(LucideIcons.bell))
 /// ```
 class BrutalBadge extends StatelessWidget {
-  /// A badge counting [count].
+  /// A badge with the number [count].
   const BrutalBadge({
     super.key,
     required this.count,
@@ -1287,25 +1232,22 @@ class BrutalBadge extends StatelessWidget {
     this.style,
   });
 
-  /// The count.
+  /// The number.
   final int count;
 
-  /// What it sits on; null stands it alone.
+  /// What the badge is on; null shows the badge alone.
   final Widget? child;
 
-  /// The highest count it shows.
+  /// The greatest number that is shown.
   final int maxCount;
 
-  /// What a screen reader hears for it, `3 new`, say; null reads the
-  /// count.
+  /// The name for a screen reader, such as "3 new"; null reads the number.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.badgeStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `foregroundColor`, `sideColor`, `padding`,
+  /// `minimumSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -1383,12 +1325,8 @@ class BrutalBadge extends StatelessWidget {
   }
 }
 
-/// A picture in a 2 px rule at [aspectRatio]; while it loads, and if it
-/// fails, a ruled cross with an icon stands in its place.
-///
-/// Reads [style]'s `fill` (the background), `edge` (the frame), `foreground`
-/// (the stand-in's cross and icon) and `iconSize`, then
-/// [BrutalThemeData.mediaStyle]'s.
+/// A picture in a frame with a fixed [aspectRatio]. While it loads, or when it
+/// can't be loaded, a cross with an icon stands there.
 ///
 /// ```dart
 /// BrutalMedia(image: NetworkImage(url), semanticLabel: 'The stage at night')
@@ -1404,13 +1342,13 @@ class BrutalMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture; null shows the stand-in.
+  /// The picture; null shows the cross.
   final ImageProvider? image;
 
   /// What the picture shows, for a screen reader.
   final String semanticLabel;
 
-  /// Width over height.
+  /// The width divided by the height.
   final double aspectRatio;
 
   /// How the picture fills the frame.
@@ -1418,9 +1356,9 @@ class BrutalMedia extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.mediaStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `iconSize`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `sideColor`, `padding`, and `foregroundColor` and
+  /// `iconSize` for the cross and its icon. Doesn't use `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -1518,32 +1456,30 @@ class _CrossPainter extends CustomPainter {
       old.color != color || old.width != width;
 }
 
-/// A flat block in the disabled grey standing where content will come,
-/// its tone breathing slowly (still when motion is reduced). Screen
-/// readers skip it; label the region that holds it instead.
+/// A grey block where something is still loading, which gets slowly lighter and
+/// darker, but not with Reduce Motion.
 ///
-/// Reads [style]'s `fill`, then [BrutalThemeData.skeletonStyle]'s.
+/// A screen reader skips it, so give the area around it a name.
 ///
 /// ```dart
 /// BrutalSkeleton(height: 16, width: 180)
 /// ```
 class BrutalSkeleton extends StatefulWidget {
-  /// A block [width] by [height]; a null width fills the row.
+  /// A block of this [width] and [height].
   const BrutalSkeleton({super.key, this.width, this.height = 16, this.style});
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the space, or is 160 in a [Row].
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
   /// Its style, over [BrutalThemeData.skeletonStyle].
   ///
-  /// Reads only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `backgroundColor`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
-  /// Lines of text yet to come: [lines] blocks, the last one shorter.
+  /// Blocks for [lines] lines of text, the last one shorter.
   static Widget lines(int lines, {double height = 14}) => LimitedBox(
     maxWidth: 160,
     child: Column(
@@ -1626,21 +1562,17 @@ class _BrutalSkeletonState extends State<BrutalSkeleton>
   }
 }
 
-/// A measure on a known scale, a row of ruled cells filled with text colour up to
-/// [value]; past [high] they fill with the danger colour. Unlike a
-/// progress bar, it says how much, not how far along. What it measures in several
-/// parts, each a block of its own colour, is a [BrutalMeter.parts].
+/// How much of something there is, such as storage, as a row of cells that are
+/// filled up to [value]. From [high] on they have the danger colour.
 ///
-/// Reads [style]'s `fill` (the empty cells), `edge` (the rules),
-/// `foreground` (the full cells under [high]), `minimumSize` (the scale's
-/// height) and `textStyle` (the label), then
-/// [BrutalThemeData.meterStyle]'s.
+/// For how far something has got, use a [BrutalProgressBar]. For several parts,
+/// use [BrutalMeter.parts].
 ///
 /// ```dart
 /// BrutalMeter(value: 0.82, label: Text('Capacity'), valueText: '410 of 500', high: 0.9)
 /// ```
 class BrutalMeter extends StatelessWidget {
-  /// A meter at [value] of 0 to [max].
+  /// A meter that shows [value], from 0 to [max].
   const BrutalMeter({
     super.key,
     required this.value,
@@ -1659,11 +1591,11 @@ class BrutalMeter extends StatelessWidget {
        legend = false,
        onActivePartChanged = null;
 
-  /// A meter of several [parts]: flat blocks in the chart's colours in one ruled
-  /// row, and under it each one's name and amount.
+  /// A meter with several [parts], each in its own colour and with its name and
+  /// value below.
   ///
-  /// The pointer, a tap or the arrow keys pick a part: it stays a full block, and
-  /// the others thin out to lines.
+  /// The pointer, a tap or the arrow keys select a part. It stays filled, and
+  /// the others become lines.
   ///
   /// ```dart
   /// BrutalMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB', valueText: '145 GB of 256 GB')
@@ -1684,51 +1616,51 @@ class BrutalMeter extends StatelessWidget {
        high = null,
        cells = 1;
 
-  /// The parts, in order ([BrutalMeter.parts]); null: it measures one thing.
+  /// The parts of [BrutalMeter.parts], in their order; null for a single value.
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
+  /// What the [parts] are a part of; null, or less than their sum, uses their
   /// sum.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty row.
+  /// The label for what is left of [total], such as "Free", which can then be
+  /// selected too; null shows only the empty space.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes the value for each of the [parts], such as "84.2 GB"; null writes
+  /// the number alone.
   final String Function(double value)? formatValue;
 
-  /// Whether each part's name and value stand under the row.
+  /// Whether the names and values of the [parts] are shown below.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the selected part, or with the number of [parts]
+  /// for what is left, or with null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The measure.
+  /// The value.
   final double value;
 
-  /// What it measures.
+  /// What is measured.
   final Widget label;
 
-  /// The top of the scale.
+  /// The greatest value.
   final double max;
 
-  /// From this value up, the cells fill with the danger colour.
+  /// From this value on, the cells have the danger colour; null for never.
   final double? high;
 
-  /// The value in words; null shows the percent, or of [parts] nothing.
+  /// The value as text; null shows a percentage, or nothing with [parts].
   final String? valueText;
 
-  /// How many cells the scale has.
+  /// The number of cells.
   final int cells;
 
   /// Its style, over [BrutalThemeData.meterStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Uses `backgroundColor` for the empty cells, `foregroundColor` for the
+  /// filled ones, `sideColor`, the height of `minimumSize`, and `textStyle` for
+  /// the label. Doesn't use `padding`.
   final BrutalStyle? style;
 
   @override

@@ -14,19 +14,20 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 import 'field.dart';
+import 'in_field.dart';
 import 'menus.dart';
 import 'rim_scroll.dart';
 
-/// Builds [builder] with whether focus is anywhere inside it, and the
-/// keyboard (or the caret, with [typing]) is what put it there.
+/// Tells [builder] whether the focus is anywhere inside it and came by the
+/// keyboard, or, with [typing], by a press into its text.
 class FocusWithin extends StatefulWidget {
-  /// Builds [builder] with focus within it.
+  /// Builds [builder] with the focus inside it.
   const FocusWithin({super.key, required this.builder, this.typing = false});
 
-  /// Builds the child with whether the keyboard put focus within it.
+  /// Builds the child, with whether the focus inside it should show.
   final Widget Function(BuildContext context, bool focused) builder;
 
-  /// Whether focus a caret brought counts too.
+  /// Whether the focus also shows when a press into the text brought it.
   final bool typing;
 
   @override
@@ -65,11 +66,11 @@ class _FocusWithinState extends State<FocusWithin> {
   );
 }
 
-/// A field's window round [child]: the dial behind glass in a chrome
-/// bezel (or a seat), lit from below while anything in it has focus, a red
-/// jewel at its end for an error.
+/// The box of a field round [child]: glass over its background, in a chrome
+/// edge or a recess. It is lit from below while anything in it has the focus,
+/// and an error lights a red mark at its end.
 class FieldWindow extends StatelessWidget {
-  /// A window round [child].
+  /// The box round [child].
   const FieldWindow({
     required this.kind,
     super.key,
@@ -80,21 +81,21 @@ class FieldWindow extends StatelessWidget {
     this.height,
   });
 
-  /// Its least height; a field's at the theme's density when null.
+  /// The least height; null uses a field's, with the theme's density.
   final double? height;
 
-  /// The kind of part it is drawn for, whose choice to sit in a seat it
-  /// follows ([StreamlineMerges.byKind]).
+  /// The kind of component it is drawn for, which decides whether it stands in
+  /// a recess ([StreamlineMerges.byKind]).
   final Type kind;
 
-  /// What the window holds.
+  /// The content.
   final Widget child;
 
-  /// Called on a press on the window beside, above or below its line: the
-  /// field takes focus, as a press on its words would give it.
+  /// Called when the box is pressed beside its text, so that the field can take
+  /// the focus.
   final VoidCallback? onTap;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether it shows an error.
@@ -151,9 +152,9 @@ class FieldWindow extends StatelessWidget {
         );
 }
 
-/// A bare line of text for a window: no frame of its own.
+/// One line to type in, for the box of a field. It has no edge of its own.
 class FieldPane extends StatelessWidget {
-  /// A line of text edited through [controller].
+  /// A line that edits the text of [controller].
   const FieldPane({
     super.key,
     required this.controller,
@@ -168,34 +169,34 @@ class FieldPane extends StatelessWidget {
     this.air = fieldAir,
   });
 
-  /// Holds its words.
+  /// The text.
   final TextEditingController controller;
 
-  /// Its focus node.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The keyboard it asks for.
+  /// The keyboard to show.
   final TextInputType keyboardType;
 
-  /// What it lets through.
+  /// Formatters that change or limit what is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called when editing ends with the action key.
+  /// Called when the action button of the keyboard is pressed.
   final VoidCallback? onEditingComplete;
 
-  /// Called on Enter.
+  /// Called with Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Its words' style; the field's body style when null.
+  /// The style of the text; null uses a field's.
   final TextStyle? style;
 
-  /// The room over and under the line: a tap there reaches it too.
+  /// The space above and below the text, which takes a press too.
   final double air;
 
   @override
@@ -244,8 +245,8 @@ class FieldPane extends StatelessWidget {
   }
 }
 
-/// A small catalin key seated in a field's window: clear, reveal, step. It
-/// travels into its seat when pressed; held ([selected]) it stays in.
+/// A small button inside a field, as to clear or copy its text. With [selected]
+/// true it stays down.
 ///
 /// ```dart
 /// StreamlineTextField(
@@ -260,7 +261,7 @@ class FieldPane extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineFieldButton extends StatelessWidget {
-  /// A key showing [icon].
+  /// A button with [icon].
   const StreamlineFieldButton({
     super.key,
     required this.icon,
@@ -269,17 +270,17 @@ class StreamlineFieldButton extends StatelessWidget {
     this.selected,
   });
 
-  /// Its icon, usually a [StreamlineIcon].
+  /// The icon, usually a [StreamlineIcon].
   final Widget icon;
 
-  /// What a screen reader says.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// What it does; null turns it off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Whether it is held in, for a key that toggles; null for one that
-  /// doesn't.
+  /// Whether it is down, for a button that switches something on and off; null
+  /// for any other.
   final bool? selected;
 
   @override
@@ -330,8 +331,8 @@ class StreamlineFieldButton extends StatelessWidget {
   }
 }
 
-/// A field for a search: a window with a lens engraved at its start and a
-/// key that clears it once it holds words. Enter runs [onSubmitted].
+/// A field to search with. It has a search icon at the start and, once it has
+/// text, a button that clears it. Enter calls [onSubmitted].
 ///
 /// ```dart
 /// StreamlineSearchField(
@@ -358,38 +359,39 @@ class StreamlineSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Holds its words; one of its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A label above it.
+  /// The label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// What a screen reader calls it: [label] when null, and the app
-  /// language's word for search with no label either.
+  /// The name for a screen reader. Null uses [label] or, without one, "Search"
+  /// in the user's language.
   final String? semanticLabel;
 
-  /// Called as the words change.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on Enter, before [onSubmitted]; given, the field keeps the focus.
+  /// Called with Enter, before [onSubmitted]. When given, the field keeps the
+  /// focus.
   final VoidCallback? onEditingComplete;
 
-  /// Called on Enter.
+  /// Called with Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [StreamlineThemeData.textFieldStyle]: as
+  /// Its style, over [StreamlineThemeData.textFieldStyle]. Uses the same as
   /// [StreamlineTextField.style].
   final StreamlineStyle? style;
 
@@ -466,9 +468,9 @@ class _SearchFieldState extends State<StreamlineSearchField> {
   }
 }
 
-/// A field for a password: its letters hidden, with an eye key that shows
-/// them while it is held in. They hide again when the field loses focus,
-/// unless [hideOnBlur] is false.
+/// A field for a password. Its text is hidden, and a button with an eye shows
+/// it. It is hidden again when the field loses the focus, unless [hideOnBlur]
+/// is false.
 ///
 /// ```dart
 /// StreamlinePasswordField(
@@ -498,46 +500,46 @@ class StreamlinePasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// Holds the password.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A label above it.
+  /// The label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Called as it changes.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on Enter.
+  /// Called with Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether the letters hide again when the field loses focus.
+  /// Whether the text is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// The keyboard's action key.
+  /// The action button of the keyboard.
   final TextInputAction? textInputAction;
 
-  /// What a password manager may fill it with.
+  /// What a password manager may fill in.
   final Iterable<String> autofillHints;
 
-  /// Its style over [StreamlineThemeData.textFieldStyle]: as
+  /// Its style, over [StreamlineThemeData.textFieldStyle]. Uses the same as
   /// [StreamlineTextField.style].
   final StreamlineStyle? style;
 
@@ -587,10 +589,9 @@ class _PasswordFieldState extends State<StreamlinePasswordField> {
   );
 }
 
-/// A number field: figures in a window, with two small catalin keys at its
-/// end that step the value down and up. Arrow keys step it too, Page Up and
-/// Page Down by [pageStep]; typing a number past [min] or [max] holds it
-/// there.
+/// A field for a number, with two buttons that lower and raise it. The arrow
+/// keys change it too, and Page Up and Page Down by [pageStep]. A number typed
+/// below [min] or above [max] becomes [min] or [max].
 ///
 /// ```dart
 /// StreamlineNumberField(
@@ -604,7 +605,7 @@ class _PasswordFieldState extends State<StreamlinePasswordField> {
 ///
 /// {@category Inputs}
 class StreamlineNumberField extends StatelessWidget {
-  /// A number field showing [value].
+  /// A number field with [value].
   const StreamlineNumberField({
     super.key,
     required this.value,
@@ -626,57 +627,58 @@ class StreamlineNumberField extends StatelessWidget {
     this.style,
   });
 
-  /// The value, or null for none.
+  /// The number; null when it is empty.
   final double? value;
 
-  /// Called with the new value; null turns the field off.
+  /// Called with the new number, or with null when it is cleared; null disables
+  /// the field.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it takes.
+  /// The least number.
   final double? min;
 
-  /// The most it takes.
+  /// The largest number.
   final double? max;
 
-  /// What a key or an arrow steps it by.
+  /// How much a button or an arrow key changes it.
   final double step;
 
-  /// What Page Up and Page Down step it by.
+  /// How much Page Up and Page Down change it.
   final double? pageStep;
 
-  /// The figures after the point it shows; as [step] needs when null.
+  /// The number of decimals; null shows as many as [step] needs.
   final int? fractionDigits;
 
-  /// Holds its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// A label above it.
+  /// The label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// How a screen reader says the value.
+  /// Writes the number for a screen reader.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its style over [StreamlineThemeData.numberFieldStyle]: `backgroundColor`
-  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light
+  /// Its style, over [StreamlineThemeData.numberFieldStyle]. Uses
+  /// `backgroundColor` for the field, `foregroundColor`, `textStyle`,
+  /// `borderRadius`, `minimumSize` for the height, and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -772,7 +774,7 @@ class StreamlineNumberField extends StatelessWidget {
   }
 }
 
-/// A step key of a number field: a small catalin key seated in the window.
+/// One of the two buttons that lower and raise the number.
 class _StepKey extends StatelessWidget {
   const _StepKey({required this.states, required this.up});
 
@@ -814,9 +816,9 @@ class _StepKey extends StatelessWidget {
   }
 }
 
-/// A field for a one-time code: a row of small windows, one figure in
-/// each, filled as the code is typed or pasted. [onCompleted] runs once
-/// every window holds a figure.
+/// A field for a one-time code: a row of boxes, one for each digit, which fill
+/// while the code is typed or pasted. [onCompleted] is called when all are
+/// full.
 ///
 /// ```dart
 /// StreamlineOtpField(
@@ -827,7 +829,7 @@ class _StepKey extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineOtpField extends StatelessWidget {
-  /// A code field of [length] windows.
+  /// A field for a code of [length] digits.
   const StreamlineOtpField({
     super.key,
     this.length = 6,
@@ -845,45 +847,45 @@ class StreamlineOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many figures the code has.
+  /// The number of digits.
   final int length;
 
-  /// Holds the code.
+  /// The code; null creates a controller.
   final RawOtpController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called as the code changes.
+  /// Called when the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the whole code.
+  /// Called with the complete code.
   final ValueChanged<String>? onCompleted;
 
-  /// A label above it.
+  /// The label above it.
   final String? label;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether the figures show as dots.
+  /// Whether the digits show as dots.
   final bool obscureText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.otpFieldStyle]: `backgroundColor` (its
-  /// dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `minimumSize` (its height), and its own light
+  /// Its style, over [StreamlineThemeData.otpFieldStyle]. Uses
+  /// `backgroundColor` for the boxes, `foregroundColor`, `textStyle`,
+  /// `borderRadius`, `minimumSize` for the height, and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -994,10 +996,10 @@ class StreamlineOtpField extends StatelessWidget {
   }
 }
 
-/// A field that suggests as it is typed in: a window, and below it a menu
-/// plate of the [options] that match. Arrows walk the rows; Enter takes
-/// one. The key at the window's end, a select's, opens the list and shuts
-/// it. With [requireSelection], words that match no option are not kept.
+/// A field that suggests [options] in a list below it while the user types. The
+/// arrow keys move through the list, and Enter takes an option. The button at
+/// the end opens and closes the list. With [requireSelection], text that
+/// matches no option isn't kept.
 ///
 /// ```dart
 /// StreamlineCombobox<String>(
@@ -1010,7 +1012,7 @@ class StreamlineOtpField extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineCombobox<T extends Object> extends StatelessWidget {
-  /// A combobox over [options].
+  /// A combobox with [options].
   const StreamlineCombobox({
     super.key,
     required this.options,
@@ -1030,50 +1032,50 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// What it suggests.
+  /// The options it suggests.
   final Iterable<T> options;
 
-  /// An option's words.
+  /// The text of an option.
   final String Function(T option) displayStringForOption;
 
-  /// Called with the option taken.
+  /// Called with the option the user took.
   final ValueChanged<T>? onSelected;
 
-  /// The option taken, if any.
+  /// The chosen option; null when none is.
   final T? value;
 
-  /// A label above it.
+  /// The label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether only an option may be kept.
+  /// Whether only an option is kept, not other text.
   final bool requireSelection;
 
-  /// Whether an option may be taken; all may when null.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Holds its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [StreamlineThemeData.textFieldStyle]: as
+  /// Its style, over [StreamlineThemeData.textFieldStyle]. Uses the same as
   /// [StreamlineTextField.style].
   final StreamlineStyle? style;
 
-  /// The list's style over [StreamlineThemeData.menuStyle].
+  /// The style of the list, over [StreamlineThemeData.menuStyle].
   final StreamlineStyle? menuStyle;
 
   @override
@@ -1155,10 +1157,9 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A line of text with fixed nameplates in one window: a currency before
-/// it, a unit after it, a key at its end. The plates are plain chrome,
-/// screwed to the dial, with their words engraved: they never travel. A
-/// press anywhere on the window puts the caret in the line.
+/// A text field with a fixed text before it, as a currency, one after it, as a
+/// unit, and a widget at its end, as a button. A press anywhere in the box puts
+/// the cursor into the text.
 ///
 /// ```dart
 /// StreamlineInputGroup(
@@ -1171,7 +1172,7 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineInputGroup extends StatefulWidget {
-  /// A line of text with [prefix] and [suffix] plates.
+  /// A field with [prefix] before the text and [suffix] after it.
   const StreamlineInputGroup({
     super.key,
     this.controller,
@@ -1192,55 +1193,56 @@ class StreamlineInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// Holds its words; one of its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; one of its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The engraved label above it.
+  /// The label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, below it in the error ink, with the red jewel lit.
+  /// The error text under it, shown instead of [helperText]. It also lights a
+  /// red mark in the field.
   final String? errorText;
 
-  /// What a screen reader calls it, when it has no [label].
+  /// The name for a screen reader, when it has no [label].
   final String? semanticLabel;
 
-  /// The plate before the line: a currency, a scheme.
+  /// The fixed text before it, as a currency.
   final String? prefix;
 
-  /// The plate after the line: a unit, a domain.
+  /// The fixed text after it, as a unit.
   final String? suffix;
 
-  /// A key at the window's end, such as a [StreamlineFieldButton].
+  /// A widget at the end of the field, as a [StreamlineFieldButton].
   final Widget? trailing;
 
-  /// Called as its words change.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called on Enter.
+  /// Called with Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// The keyboard it asks for.
+  /// The keyboard to show.
   final TextInputType keyboardType;
 
-  /// What it lets through.
+  /// Formatters that change or limit what is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its style over [StreamlineThemeData.inputGroupStyle]: `backgroundColor`
-  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.inputGroupStyle]. Uses
+  /// `backgroundColor` for the field, `foregroundColor`, `textStyle`,
+  /// `borderRadius` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1376,7 +1378,10 @@ class _InputGroupState extends State<StreamlineInputGroup> {
               ],
               if (w.trailing case final t?) ...[
                 const Gap(6),
-                AppContent.orWords(t, key: t is StreamlineFieldButton),
+                StreamlineInField(
+                  most: m.theme.density.height(fieldHeight, least: 24) - 16,
+                  child: AppContent.orWords(t, key: t is StreamlineFieldButton),
+                ),
               ],
               if (w.suffix == null && w.trailing == null) const Gap(9),
             ],
@@ -1387,7 +1392,7 @@ class _InputGroupState extends State<StreamlineInputGroup> {
   }
 }
 
-/// A fixed chrome plate screwed to a window's dial, its words engraved.
+/// The fixed text before or after a field, on a small chrome plate.
 class _Nameplate extends StatelessWidget {
   const _Nameplate(this.words, {required this.enabled});
 
@@ -1398,7 +1403,7 @@ class _Nameplate extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _NameplatePainter(m),
       child: ConstrainedBox(
         constraints: BoxConstraints(

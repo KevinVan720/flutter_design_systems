@@ -21,8 +21,8 @@ A description list sets labels and their values in pairs.
 
 `NothingDescription(…)`
 
-- `required Widget term`: What it is about.
-- `required Widget details`: What there is to say.
+- `required Widget term`: The name, such as "Seat".
+- `required Widget details`: What belongs to it, such as "14A".
 
 Used with it: [`NothingButton`](button.md).
 

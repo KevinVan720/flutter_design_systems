@@ -19,13 +19,13 @@ A timeline lists events in the order they happened.
 
 `HologramTimelineEntry(…)`
 
-- `required String title`: Its words.
-- `String? subtitle`: Words under the title.
-- `String? time`: When, at the title's end, or under the title where both do not fit on its line.
-- `HologramTimelineStatus status = HologramTimelineStatus.done`: How far it has come.
-- `HologramTone? tone`: A status its node speaks in (a failed step, a warning).
-- `Widget? child`: More under its words (a card, a picture).
-- `Widget? mark`: A small mark in the point's place, 20 across at the reader's normal text size: a `HologramWorkMark`.
+- `required String title`: The title.
+- `String? subtitle`: The text below the title.
+- `String? time`: The time, at the end of the title, or below it when there is no room.
+- `HologramTimelineStatus status = HologramTimelineStatus.done`: The state of the entry.
+- `HologramTone? tone`: The status whose colour the dot has.
+- `Widget? child`: More content below the text.
+- `Widget? mark`: A small widget instead of the dot, 20 wide, such as a `HologramWorkMark`.
 
 `HologramTimelineStatus`: `done`, `current`, `upcoming`
 

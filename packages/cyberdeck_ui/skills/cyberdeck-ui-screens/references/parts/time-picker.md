@@ -16,9 +16,9 @@ A time picker takes a time of day.
 - `required RawTimeOfDay? value`: Current time of day, or null.
 - `required ValueChanged<RawTimeOfDay?>? onChanged`: Called when the time updates; null disables input.
 - `String? labelText`: Optional label above the field.
-- `Widget? label`: The label above the field, any widget, in place of `labelText`.
+- `Widget? label`: A widget above it, in place of `labelText`.
 - `bool? alwaysUse24HourFormat`: Overrides 12/24-hour clock display.
-- `String? errorText`: What is wrong, under the field; it draws the field in error and says it is invalid.
+- `String? errorText`: The error text under it.
 
 ## Set a reminder time
 

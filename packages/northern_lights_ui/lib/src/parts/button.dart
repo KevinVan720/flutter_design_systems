@@ -7,27 +7,19 @@ import '../light/lights.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'in_field.dart';
 
 enum _Kind { neutral, primary, text }
 
-/// The light of a main action: it grows under a pointer and leans toward it.
+/// The light of a main button.
 const AuroraFlare auroraPrimaryFlare = AuroraFlare(
   width: 0.74,
   height: 19,
   followsPointer: true,
 );
 
-/// A button: a round grey face whose edge shows its colours under the
-/// pointer.
-///
-/// [AuroraButton.primary] is the page's main action, lit from below: one on a
-/// page. [AuroraButton.text] shows a face only when it is used. While
-/// [loading] is true, light runs round the edge, the button keeps its width
-/// and its focus, and a press does nothing.
-///
-/// Without light ([AuroraEffects.light] 0) the main action is a solid face in
-/// the ink, a press brightens the others, and a white line runs round one that
-/// is loading.
+/// A button. Use [AuroraButton.primary] once on a page, for its main action,
+/// and [AuroraButton.text] for a quieter one.
 ///
 /// ```dart
 /// AuroraButton.primary(
@@ -55,7 +47,7 @@ class AuroraButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.neutral;
 
-  /// The main action, lit from below.
+  /// The main button of a page, with light at its lower edge.
   const AuroraButton.primary({
     super.key,
     required this.onPressed,
@@ -71,7 +63,7 @@ class AuroraButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// Words alone, with a face under a pointer, a press or the keyboard.
+  /// A button without a background until it is used.
   const AuroraButton.text({
     super.key,
     required this.onPressed,
@@ -89,44 +81,45 @@ class AuroraButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Whether it is drawn round, out to its own edge, where [AuroraButton.text]
-  /// keeps clear room round its words.
+  /// Whether it has a background, which is not so for [AuroraButton.text].
   @internal
   bool get isDrawnRound => _kind != _Kind.text;
 
-  /// Called on a press; null turns the button off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The words.
+  /// The label.
   final Widget child;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: warm words, or a warm light on the main
-  /// action.
+  /// Whether it deletes something: the label or, on a main button, the light is
+  /// red.
   final bool isDestructiveAction;
 
-  /// Whether its work goes on.
+  /// Whether it is working. It keeps its width and the focus, and can't be
+  /// pressed.
   final bool loading;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; null reads the label.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AuroraThemeData.buttonStyle]: the light, the face, the
-  /// words, the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [AuroraThemeData.buttonStyle]: the light, the background,
+  /// the text, the icon, the corners, the space inside, the smallest size and
+  /// the mouse cursor.
   final AuroraStyle? style;
 
   @override
@@ -162,6 +155,7 @@ class AuroraButton extends StatelessWidget {
               : c.ink,
         );
         final least = part.look.minimumSize;
+        final height = AuroraInField.heightOf(context, part.height);
         final glyph = icon;
         return AuroraPressable(
           child: part.surface(
@@ -169,8 +163,8 @@ class AuroraButton extends StatelessWidget {
             busy: loading,
             child: ConstrainedBox(
               constraints: BoxConstraints(
-                minWidth: least?.width ?? part.height,
-                minHeight: least?.height ?? part.height,
+                minWidth: least?.width ?? height,
+                minHeight: least?.height ?? height,
               ),
               child: Padding(
                 padding: part.padding(
@@ -245,8 +239,8 @@ class AuroraButton extends StatelessWidget {
   }
 }
 
-/// The face of a main action: lit from below, or without light solid in
-/// [solid], the ink when it is null.
+/// The surface of a main button. Without light it is filled with [solid], or
+/// with the text colour.
 AuroraFace auroraPrimaryFace(
   AuroraPart part,
   AuroraFlare flare, {
@@ -276,23 +270,20 @@ AuroraFace auroraPrimaryFace(
   );
 }
 
-/// The hairline of a raised face: white on a white page needs a darker one.
+/// How much the outline of a raised surface differs from it.
 double auroraRaisedEdge(AuroraPart part) => part.colors.isDark ? 0.055 : 0.12;
 
-/// The grey of a raised face in a part's states: without light a press is a
-/// step brighter still.
+/// The grey of a raised surface in the states of [part].
 Color auroraRaised(AuroraPart part) {
   final c = part.colors;
   if (part.isPlain && part.isPressed && !part.isDisabled) return c.chosen;
   return part.isOver ? part.raisedOver : c.raised;
 }
 
-/// A round button that holds one icon.
+/// A round button with an icon. With [isSelected] it can be on or off.
 ///
-/// With [isSelected] it is a toggle: lit from below while it is on, or a
-/// brighter face without light. [AuroraIconButton.primary] is a main action
-/// (send, add) and [AuroraIconButton.plain] shows no face until it is used, as
-/// in a bar or a row.
+/// Use [AuroraIconButton.primary] for a main action, such as sending, and
+/// [AuroraIconButton.plain] in a bar or a row.
 ///
 /// ```dart
 /// AuroraIconButton(
@@ -304,7 +295,7 @@ Color auroraRaised(AuroraPart part) {
 ///
 /// {@category Actions}
 class AuroraIconButton extends StatelessWidget {
-  /// A grey round button.
+  /// A round grey button.
   const AuroraIconButton({
     super.key,
     required this.icon,
@@ -318,7 +309,7 @@ class AuroraIconButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.neutral;
 
-  /// The main action, lit from below.
+  /// A main button, with light at its lower edge.
   const AuroraIconButton.primary({
     super.key,
     required this.icon,
@@ -332,7 +323,7 @@ class AuroraIconButton extends StatelessWidget {
   }) : _kind = _Kind.primary,
        isSelected = null;
 
-  /// The icon alone, with a face under a pointer, a press or the keyboard.
+  /// A button without a background until it is used.
   const AuroraIconButton.plain({
     super.key,
     required this.icon,
@@ -351,29 +342,30 @@ class AuroraIconButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on; null for a button that is never on or off.
   final bool? isSelected;
 
-  /// Whether its work goes on.
+  /// Whether it is working.
   final bool loading;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AuroraThemeData.iconButtonStyle]: the light, the face,
-  /// the icon and its size, the corner, the least size and the cursor.
+  /// Its style, over [AuroraThemeData.iconButtonStyle]: the light, the
+  /// background, the icon and its size, the corners, the smallest size and the
+  /// mouse cursor.
   final AuroraStyle? style;
 
   @override
@@ -447,7 +439,9 @@ class AuroraIconButton extends StatelessWidget {
               ? c.inkMuted
               : c.ink,
         );
-        final size = part.look.minimumSize ?? Size.square(part.height);
+        final size =
+            part.look.minimumSize ??
+            Size.square(AuroraInField.heightOf(context, part.height));
         return AuroraPressable(
           child: part.surface(
             face,

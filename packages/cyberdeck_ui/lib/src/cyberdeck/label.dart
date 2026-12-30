@@ -6,14 +6,8 @@ import 'package:ui_core/ui_core.dart';
 import 'theme.dart';
 import 'words_room.dart';
 
-/// [child] in capitals when it is a [Text] and the theme's lettering sets
-/// capitals ([CyberdeckLettering.capitals]), in either reading direction (a
-/// script without capitals, as Arabic and Hebrew, keeps its letters); a
-/// screen reader still hears the text as written. The capitals are those of
-/// the text's own locale, else the app's ([upperCaseFor]). A [Text.rich]'s
-/// words are set in capitals span by span, its widgets (a badge after a
-/// tab's name) as given, so a name reads in one case with or without one.
-/// Any other widget is laid out as given.
+/// [child] in the capitals of its language, if it is a [Text] and the theme has
+/// [CyberdeckLettering.capitals]. A screen reader reads it as it was given.
 Widget cyberdeckCaps(BuildContext context, Widget child) {
   if (child is! Text) return child;
   if (!CyberdeckTheme.of(context).textTheme.lettering.capitals) return child;
@@ -68,9 +62,7 @@ InlineSpan _capsOf(InlineSpan span, Locale? locale) => switch (span) {
   _ => span,
 };
 
-/// An entry's words ([label]) in [style], or its own widget ([own], a
-/// ui_core entry's `labelWidget`) with [style] the default for any [Text]
-/// inside it.
+/// The text [label] of an entry in [style], or its own widget [own].
 ///
 /// ```dart
 /// cyberdeckEntryLabel(entry.label, entry.labelWidget, style: theme.textTheme.body)
@@ -80,17 +72,13 @@ Widget cyberdeckEntryLabel(String label, Widget? own, {TextStyle? style}) =>
     ? Text(label, style: style)
     : DefaultTextStyle.merge(style: style, child: own);
 
-/// A menu row's [own] icon. Where it has none and another of its menu's [icons]
-/// is there, an empty place as wide, so that the words of a menu start at one
-/// edge.
+/// The icon [own] of a row in a menu. If it has none and another row has one,
+/// the space is kept.
 Widget? cyberdeckIconColumn(Widget? own, Iterable<Widget?> icons) =>
     own ?? (icons.any((icon) => icon != null) ? const Icon(null) : null);
 
-/// [child] set in [style]: a [Text] of a string in the look's lettering
-/// (capitals when [caps] and [CyberdeckLettering.capitals]); any other widget
-/// laid out as given, [style] the default for any [Text] inside it. The
-/// other values are the text's defaults, as a [DefaultTextStyle]'s: over
-/// the ones around when [inherit], in their place when not.
+/// [child] in [style], and with [caps] in capitals if the theme has them. A
+/// widget that isn't a [Text] has the style as its default.
 Widget cyberdeckText(
   BuildContext context,
   Widget child, {
@@ -123,25 +111,25 @@ Widget cyberdeckText(
   );
 }
 
-/// The text of [slot] when it is a [Text], for a screen reader's label.
+/// The text of [slot], if it is a [Text], for a screen reader.
 String? cyberdeckSemanticLabelOf(Widget? slot) => slot is Text
     ? (slot.data ?? slot.textSpan?.toPlainText(includeSemanticsLabels: false))
     : null;
 
-/// [base] with a part's own text style over it ([RawStyle.textStyle]).
+/// [base] with [own] over it.
 TextStyle cyberdeckTextOf(TextStyle base, TextStyle? own) =>
     own == null ? base : base.merge(own);
 
-/// [style] as a label in [context]: right to left, its tracking dropped.
+/// [style] for a label: from right to left it has no letter spacing.
 TextStyle cyberdeckLabelStyle(BuildContext context, TextStyle style) =>
     Directionality.of(context) == TextDirection.rtl
     ? style.copyWith(letterSpacing: 0)
     : style;
 
-/// The lines a button's words may take: two before an ellipsis, and three in
-/// the large text a reader asked for.
+/// How many lines the label of a button can have: two, or three with a large
+/// text size.
 class CyberdeckLabelRoom {
-  /// The room of words in [type].
+  /// The lines of a label in [type].
   factory CyberdeckLabelRoom(BuildContext context, TextStyle type) {
     final scaler = MediaQuery.textScalerOf(context);
     return CyberdeckLabelRoom._(
@@ -152,21 +140,20 @@ class CyberdeckLabelRoom {
 
   const CyberdeckLabelRoom._(this.line, this.lines);
 
-  /// One line's height.
+  /// The height of a line.
   final double line;
 
-  /// How many lines there may be.
+  /// How many lines there can be.
   final int lines;
 
-  /// What one line leaves over and under it in a button [height] tall, 6 at
-  /// the most: the room more lines keep to the rim.
+  /// The space above and below several lines in a button that is [height] high,
+  /// at most 6.
   double spare(double height) => ((height - line) / 2).clamp(0, 6);
 }
 
-/// A glyph and words in [color], set in [style] (in capitals when [caps]),
-/// centred on the text's capitals.
+/// A label with an icon before or after it.
 class CyberdeckLabel extends StatelessWidget {
-  /// [child] in [color] and [style].
+  /// The label [child] in [color] and [style].
   const CyberdeckLabel({
     super.key,
     required this.color,
@@ -182,38 +169,37 @@ class CyberdeckLabel extends StatelessWidget {
     this.air = 0,
   });
 
-  /// The lines the text may take before it is cut; null: one.
+  /// How many lines it can have; null is one.
   final CyberdeckLabelRoom? room;
 
-  /// The room over and under the text of more lines than one, which gives way
-  /// in a part held lower than it would stand.
+  /// The space above and below several lines.
   final double air;
 
-  /// The text's and glyph's text colour.
+  /// The colour.
   final Color color;
 
-  /// The text's style.
+  /// The style of the text.
   final TextStyle style;
 
   /// The text.
   final Widget child;
 
-  /// A glyph before them.
+  /// The icon before the text.
   final Widget? icon;
 
-  /// A glyph after them.
+  /// The icon after the text.
   final Widget? trailing;
 
-  /// The glyphs' size.
+  /// The size of the icons.
   final double iconSize;
 
-  /// The glyphs' text colour; null: [color].
+  /// The colour of the icons; null takes [color].
   final Color? iconColor;
 
-  /// The space between glyph and words.
+  /// The space between the icon and the text.
   final double gap;
 
-  /// Whether the text is set in capitals.
+  /// Whether the text is in capitals.
   final bool caps;
 
   @override

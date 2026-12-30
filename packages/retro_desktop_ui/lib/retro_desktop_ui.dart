@@ -1,4 +1,8 @@
-/// Classic Mac and PC controls, menus, windows, and themes for Flutter.
+/// Retro Desktop, a design system that looks like the computers of the 1990s,
+/// with windows, menu bars and grey buttons.
+///
+/// Begin with [RetroDesktopApp], or put a [RetroDesktopHost] into the `builder`
+/// of another app. [RetroDesktopThemeData] is the theme.
 library;
 
 export 'package:flutter/services.dart'

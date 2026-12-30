@@ -12,13 +12,13 @@ A file upload takes a file from someone’s device.
 - `required VoidCallback? onBrowse`: Opens the browser’s file chooser.
 - `ValueChanged<int>? onRemoved`: Removes the chosen file from this example.
 - `String? labelText`: Identifies the attachment field.
-- `String? hintText`: What it says with no file.
-- `String? helperText`: Help, dim, under the box.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text (see `TermTextField.label`).
-- `Widget? hint`: The hint as a widget, in place of `hintText`.
-- `Widget? helper`: The help as a widget, in place of `helperText`.
-- `String? errorText`: What is wrong, under the box after a `✗` in place of the help, the box in the danger colour, as a field's error; a screen reader hears the field as invalid.
-- `bool dragging = false`: Whether a dragged file is over the box: its frame doubles in the accent, as a field's does with focus, until the file leaves or is let go.
+- `String? hintText`: Shown while there is no file; null takes `TermLocalizations.noFileLabel`.
+- `String? helperText`: The help text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `bool dragging = false`: Whether a file is being dragged over it.
 
 ## Attach a file
 

@@ -1,7 +1,5 @@
-/// A slider, headless: one value along a track, set by a press or a drag on
-/// the track, by the keyboard or by a screen reader. It holds the behaviour;
-/// the design system paints the track, the thumb, the marks and the value
-/// bubble through builders, and owns their layout inside the slider's box.
+/// A slider for one value, which the user drags, presses or changes with the
+/// keyboard.
 library;
 
 import 'dart:async';
@@ -14,46 +12,43 @@ import 'internal/slider_track.dart';
 import 'range_slider.dart' show RawRangeSlider;
 import 'value_handle.dart';
 
-/// Which presses and drags move a [RawSlider], as Material's
-/// `SliderInteraction`.
+/// Which presses and drags move a [RawSlider].
 ///
 /// {@category Forms & fields}
 enum RawSliderInteraction {
-  /// A press anywhere on the track sends the thumb there, and a drag from
-  /// anywhere moves it under the pointer.
+  /// A press on the track moves the thumb there, and so does a drag from
+  /// anywhere on it.
   tapAndSlide,
 
-  /// A press sends the thumb there; a drag does nothing.
+  /// A press moves the thumb there; a drag does nothing.
   tapOnly,
 
-  /// A drag from anywhere on the track moves the thumb by as far as the
-  /// pointer goes, from where it was; a press alone does nothing.
+  /// A drag from anywhere on the track moves the thumb as far as the pointer
+  /// moves; a press does nothing.
   slideOnly,
 
-  /// Only a drag that starts on the thumb moves it, by as far as the pointer
-  /// goes; a press or a drag on the track does nothing.
+  /// Only a drag on the thumb moves it.
   slideThumb,
 }
 
-/// When a [RawSlider] shows its value bubble
-/// ([RawSlider.valueIndicatorBuilder]).
+/// When a [RawSlider] shows its value ([RawSlider.valueIndicatorBuilder]).
 ///
 /// {@category Forms & fields}
 enum RawSliderValueIndicator {
-  /// While a pointer holds the slider, and while the keyboard's focus shows
-  /// on it, as Material's `Slider` shows its value indicator.
+  /// While it is pressed or dragged, or has the keyboard focus.
   whileActive,
 
   /// Always.
   always,
 }
 
-/// What a [RawSlider]'s builders paint from.
+/// What a [RawSlider]'s builders get to draw the track, the thumb and the
+/// value.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawSliderDetails {
-  /// A slider's details; the slider makes them.
+  /// Made by the slider.
   const RawSliderDetails({
     required this.value,
     required this.min,
@@ -66,47 +61,44 @@ class RawSliderDetails {
     this.thumbHovered = false,
   });
 
-  /// The current value, between [min] and [max].
+  /// The value, between [min] and [max].
   final double value;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// Where [value] stands, 0 at [min] to 1 at [max], from the track's start:
-  /// its left (its right in right to left), or the bottom of a vertical
-  /// track that grows up ([RawSlider.growsToward]).
+  /// Where the value is on the track, from 0 at [min] to 1 at [max]. The track
+  /// starts at the left (at the right in right-to-left text), or at the bottom
+  /// when it is vertical ([RawSlider.growsToward]).
   final double fraction;
 
-  /// The steps the value snaps to; null: none.
+  /// The number of steps; null when every value is allowed.
   final int? divisions;
 
-  /// The slider's states: [WidgetState.disabled]; [WidgetState.hovered]
-  /// while a pointer is over the slider; [WidgetState.focused] while the
-  /// keyboard's focus shows on it; [WidgetState.pressed] and
-  /// [WidgetState.dragged] while a pointer holds it; [WidgetState.error]
-  /// while a field round it is in error (RawInputDecorator.isErrorOf).
+  /// The slider's states: hovered, focused (by the keyboard), pressed and
+  /// dragged, disabled, and error while a `RawInputDecorator` round it has an
+  /// error.
   final Set<WidgetState> states;
 
-  /// Whether a pointer is over the thumb's box.
+  /// Whether the pointer is over the thumb.
   final bool thumbHovered;
 
-  /// Which way the track runs.
+  /// The direction of the track.
   final Axis axis;
 
-  /// How far in from each end of the slider's box the thumb's centre stops:
-  /// half the thumb's length along the track ([RawSlider.thumbSize]). A
-  /// rail that runs between the thumb's two ends of travel stands this far
-  /// in.
+  /// Half the length of the thumb ([RawSlider.thumbSize]): how far its centre
+  /// stays from the ends of the slider. Leave this much space at both ends of a
+  /// track that should end under the thumb.
   final double inset;
 
-  /// Whether the slider takes input.
+  /// Whether it can be used.
   bool get enabled => !states.contains(WidgetState.disabled);
 
-  /// The thumb's states: [states], hovered only while a pointer is over the
-  /// thumb itself, as Material's slider shows its thumb's hover.
+  /// The thumb's states: [states], but with [WidgetState.hovered] only while
+  /// the pointer is over the thumb.
   Set<WidgetState> get thumbStates => {
     for (final s in states)
       if (s != WidgetState.hovered) s,
@@ -114,13 +106,13 @@ class RawSliderDetails {
   };
 }
 
-/// A mark along a [RawSlider]'s track: one of its divisions, or a value
-/// [RawSlider.marks] names.
+/// A mark on the track of a [RawSlider]: one of its steps, or one of
+/// [RawSlider.marks].
 ///
 /// {@category Forms & fields}
 @immutable
 class RawSliderMark {
-  /// A mark; the slider makes it.
+  /// Made by the slider.
   const RawSliderMark({
     required this.index,
     required this.value,
@@ -128,22 +120,21 @@ class RawSliderMark {
     required this.active,
   });
 
-  /// Its place among the marks, from the least value.
+  /// The place of the mark, from 0 at the smallest value.
   final int index;
 
   /// The value it marks.
   final double value;
 
-  /// Where it stands, 0 to 1 from the track's start
-  /// ([RawSliderDetails.fraction]).
+  /// Where it is on the track, from 0 to 1.
   final double fraction;
 
-  /// Whether it is on the filled part of the track, from the start to the
-  /// value, as Material's active tick marks.
+  /// Whether it is on the filled part of the track, between the start and the
+  /// value.
   final bool active;
 }
 
-/// Paints a part of a [RawSlider] (its track, thumb or value bubble).
+/// Builds the track, the thumb or the value of a [RawSlider].
 ///
 /// {@category Forms & fields}
 typedef RawSliderPartBuilder = Widget Function(
@@ -151,7 +142,7 @@ typedef RawSliderPartBuilder = Widget Function(
   RawSliderDetails details,
 );
 
-/// Paints one mark of a [RawSlider].
+/// Builds a mark on the track of a [RawSlider].
 ///
 /// {@category Forms & fields}
 typedef RawSliderMarkBuilder = Widget Function(
@@ -160,58 +151,15 @@ typedef RawSliderMarkBuilder = Widget Function(
   RawSliderDetails details,
 );
 
-/// A slider of one [value] between [min] and [max].
+/// A slider for one [value] between [min] and [max].
 ///
-/// ## Anatomy
+/// [trackBuilder] draws the track and [thumbBuilder] the thumb. The slider is
+/// as long as the space it gets and as thick as its [thumbSize]. The user can
+/// drag the thumb, press the track ([interaction]), or use the arrow keys, Page
+/// Up, Page Down, Home and End.
 ///
-/// The slider's box is as long as the room it is given along
-/// [axis] (144 where that is unbounded) and as thick as [thumbSize] across
-/// it. Four builders paint it, each from the [RawSliderDetails]:
-/// [trackBuilder] fills the box (under the rest); [markBuilder], when
-/// given, paints each of [marks] (else each of the [divisions]), centred on
-/// where it stands; [thumbBuilder], when given, paints the thumb, centred
-/// in its [thumbSize] box at the value; [valueIndicatorBuilder], when given,
-/// paints the value bubble, beside the thumb in the app's [Overlay] (above
-/// it, or before it on a vertical track) so no scroll view clips it. The
-/// thumb's centre runs from [RawSliderDetails.inset] in from one end to the
-/// same in from the other. A design system that paints everything in one
-/// painter leaves the thumb out and draws it in the track.
-///
-/// ## States
-///
-/// Disabled while [onChanged] is null; hovered while a pointer
-/// is over the slider (the thumb's own hover in
-/// [RawSliderDetails.thumbStates]); focused while the keyboard's focus shows
-/// on it (a press focuses it without showing focus, as a browser's range
-/// input takes keyboard input after a click); pressed and dragged while a
-/// pointer holds it, from the press to the release.
-///
-/// ## Pointer
-///
-/// By [interaction]: a press sends the thumb under the pointer
-/// and a drag moves it there (the default), as Material's `Slider`. Values
-/// snap to [divisions]; a drag across one plays the haptic table's step.
-/// [onChangeStart] is called as a press or a drag starts, with the value
-/// before it, and [onChangeEnd] as it ends, with the last value set. The
-/// cursor is a click over the track, a grab over the thumb, grabbing while
-/// it is dragged and the basic arrow while it is off ([mouseCursor]).
-///
-/// ## Keyboard
-///
-/// The arrows step it by [step] (along the track: Right
-/// raises it, Left in right to left; Up raises it too), Page Up and Page
-/// Down by [pageStep], Home and End to the ends, each change a whole
-/// start-change-end, as Material's.
-///
-/// ## Screen reader
-///
-/// One slider node over the whole box, with
-/// [semanticLabel], the value as a whole percentage (or
-/// [semanticFormatterCallback]'s text), and the values Increase and
-/// Decrease reach. Nothing the builders paint is read.
-///
-/// For two values on one track see [RawRangeSlider]; for a thumb of your
-/// own on a track you lay out yourself, [RawValueHandle].
+/// For two values on one track, use a [RawRangeSlider]. For a thumb in a layout
+/// of your own, use a [RawValueHandle].
 ///
 /// ```dart
 /// RawSlider(
@@ -272,101 +220,93 @@ class RawSlider extends StatefulWidget {
        assert(step == null || step > 0),
        assert(pageStep == null || pageStep > 0);
 
-  /// The current value, between [min] and [max].
+  /// The value, between [min] and [max].
   final double value;
 
-  /// A press's, a drag's, a key's or a screen reader's new value.
+  /// Called with the new value.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<double>? onChanged;
 
-  /// Paints the track: it fills the slider's box, under the marks and the
-  /// thumb.
+  /// Builds the track, which fills the slider behind the marks and the thumb.
   final RawSliderPartBuilder trackBuilder;
 
-  /// Paints the thumb, centred in a [thumbSize] box at the value (from
-  /// [RawSliderDetails.thumbStates]); null: no thumb of its own (the track
-  /// draws it), though its box still takes the grab cursor.
+  /// Builds the thumb, centred in a box of [thumbSize]. Null when
+  /// [trackBuilder] draws the thumb.
   final RawSliderPartBuilder? thumbBuilder;
 
-  /// Paints each mark, centred on where it stands along the track and
-  /// across it; null: no marks.
+  /// Builds a mark on the track; null for none.
   final RawSliderMarkBuilder? markBuilder;
 
-  /// The values [markBuilder] marks, between [min] and [max]; null: each of
-  /// the [divisions], ends included (none without divisions).
+  /// The values to mark; null marks the steps of [divisions] and both ends.
   final List<double>? marks;
 
-  /// Paints the value bubble, beside the thumb in the [Overlay] (in the
-  /// slider itself when there is none), while [showValueIndicator] says;
-  /// null: no bubble. It takes no pointer and no screen reader node.
+  /// Builds the value beside the thumb, such as a bubble; null for none. It
+  /// stands above the thumb, or before it on a vertical slider, and a scroll
+  /// view doesn't cut it off.
   final RawSliderPartBuilder? valueIndicatorBuilder;
 
-  /// When [valueIndicatorBuilder]'s bubble shows.
+  /// When the value of [valueIndicatorBuilder] shows.
   final RawSliderValueIndicator showValueIndicator;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// How many steps the value snaps to; null: none.
+  /// The number of steps between [min] and [max]; null allows every value.
   final int? divisions;
 
-  /// An arrow's change; null: a division, else a hundredth of the range.
+  /// How much an arrow key changes the value; null is one of the [divisions],
+  /// or a hundredth of the range.
   final double? step;
 
-  /// A page key's change; null: a tenth of the range (at least a [step]).
+  /// How much Page Up and Page Down change the value; null is a tenth of the
+  /// range, but at least a [step].
   final double? pageStep;
 
-  /// Which way the track runs.
+  /// The direction of the track.
   final Axis axis;
 
-  /// Which way the value grows along a vertical track.
+  /// Where a vertical slider has its largest value: at the top by default.
   final VerticalDirection growsToward;
 
-  /// The thumb's box: its length along the track sets where the thumb stops
-  /// at each end ([RawSliderDetails.inset]); its thickness across the track
-  /// is the slider's.
+  /// The size of the thumb. It also decides how thick the slider is, and how
+  /// near the thumb gets to its ends.
   final Size thumbSize;
 
   /// Which presses and drags move it.
   final RawSliderInteraction interaction;
 
-  /// Called as a press, a drag or a key starts a change, with the value
-  /// before it.
+  /// Called with the value before a change, when a press, a drag or a key
+  /// starts one.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a press, a drag or a key ends a change, with the last value
-  /// it set.
+  /// Called with the new value when the change ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader hears for a value, as
-  /// `Slider.semanticFormatterCallback`; null: a whole percentage of the
-  /// range, formatted in the reader's locale.
+  /// How a screen reader says a value; null says the percentage of the range.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its focus node.
+  /// The focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged). Null: a click over the track,
-  /// a grab over the thumb, grabbing over both while it is dragged and the
-  /// basic arrow while it is off, as [RawRangeSlider].
+  /// The mouse cursor over the track and the thumb; a [WidgetStateMouseCursor]
+  /// can differ by state. Null uses a grabbing hand over the thumb and the
+  /// click cursor over the track.
   final MouseCursor? mouseCursor;
 
-  /// The states, when the caller watches or drives them itself, as
-  /// [RawValueHandle.statesController]. The caller's, who disposes it; null:
-  /// the slider makes its own.
+  /// Holds the slider's states, for you to listen to. You dispose the one you
+  /// give; null creates one.
   final WidgetStatesController? statesController;
 
   @override

@@ -1,4 +1,5 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -12,22 +13,19 @@ import '../../parts/style_slots.dart';
 import '../../parts/underline.dart';
 import '../../theme.dart';
 
-/// One tab of a [CivicTabBar]: its [label], most often a [Text], with an
-/// [icon] before it.
+/// A tab of a [CivicTabBar].
 @immutable
 class CivicTab {
-  /// A tab saying [label].
+  /// A tab with [label].
   const CivicTab({required this.label, this.icon, this.semanticLabel});
 
-  /// Its name. A [Text] is set in the tab's lettering: in bold once chosen,
-  /// underlined as a link while not; any other widget is laid out under the
-  /// same style.
+  /// The label.
   final Widget label;
 
-  /// A glyph before [label]: any widget.
+  /// An icon before [label].
   final Widget? icon;
 
-  /// What a screen reader calls the tab; null: [label]'s words.
+  /// The name for a screen reader; [label] when null.
   final String? semanticLabel;
 
   @override
@@ -41,18 +39,10 @@ class CivicTab {
   int get hashCode => Object.hash(label, icon, semanticLabel);
 }
 
-/// A row of tabs with an underline beneath each unselected label and a solid
-/// bar beneath the selected tab. When the row scrolls, chevrons show which
-/// ends have more tabs. The chevrons follow the reading direction.
+/// Tabs to switch between the sections of a page.
 ///
-/// The arrow keys select a tab. Home and End select the first and last tabs.
-/// Each tab announces its position to screen readers.
-///
-/// Reads [CivicStyle]'s foreground (a tab's name, by state: selected,
-/// focused) and textStyle (the names): its `style:`, then
-/// [CivicThemeData.tabStyle]; boxed ([CivicThemeData.tabForm]), its fill,
-/// side and corners (or shape) too. The selected tab's edges and the focus
-/// plate are the look's.
+/// It only shows the tabs; build the content for [selectedIndex] yourself. Tabs
+/// that don't fit scroll.
 ///
 /// ```dart
 /// CivicTabBar(
@@ -66,7 +56,7 @@ class CivicTab {
 /// )
 /// ```
 class CivicTabBar extends StatefulWidget {
-  /// A tab bar.
+  /// A row of [tabs].
   const CivicTabBar({
     super.key,
     required this.tabs,
@@ -75,21 +65,19 @@ class CivicTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// The tabs.
+  /// The tabs, in order.
   final List<CivicTab> tabs;
 
-  /// The current tab.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with a tab's index when it is chosen (pressed, or reached with
-  /// the arrow keys); null disables the bar.
+  /// Called with the index of the new tab; null disables all of them.
   final ValueChanged<int>? onTap;
 
-  /// Overrides for the tabs' look.
+  /// The style of the tabs, over [CivicThemeData.tabStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `edge`, and uses `fill` only when [CivicThemeData.tabForm] is
+  /// [CivicTabForm.boxed].
   final CivicStyle? style;
 
   @override
@@ -274,6 +262,13 @@ class _EdgeCueState extends State<_EdgeCue> {
 
   bool _metrics(ScrollMetrics metrics) {
     if (metrics.axis != Axis.horizontal || !metrics.hasContentDimensions) {
+      return false;
+    }
+    // A scroll can end while the strip is laid out, as when its tabs go in the
+    // middle of a fling: no build may be asked for then, and the notice of its
+    // new size, which follows, says the same.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
       return false;
     }
     final rooms = metrics.maxScrollExtent - metrics.minScrollExtent > 0.5;
@@ -484,7 +479,7 @@ class _Tab extends StatelessWidget {
           width: CivicMetrics.edge,
         );
     return DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         color:
             so.backgroundColor ?? Color.lerp(t.background, t.action, selection),
         shape: civicShape(t, so, RawCorner.small, side: side),

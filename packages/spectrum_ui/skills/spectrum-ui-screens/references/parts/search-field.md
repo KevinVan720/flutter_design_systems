@@ -18,9 +18,9 @@ A search field narrows a list to what matches the words typed into it.
 - `FocusNode? focusNode`: The focus node of the field.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The hint in an empty field.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text, shown instead of `helperText`; null when there is no error.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `String? semanticLabel`: The name of the field for a screen reader. Without a label it is "Search".
 - `ValueChanged<String>? onChanged`: Called with the text as it changes. The text is empty when it is cleared.
 - `ValueChanged<String>? onSubmitted`: Called when the search key on the keyboard is pressed.

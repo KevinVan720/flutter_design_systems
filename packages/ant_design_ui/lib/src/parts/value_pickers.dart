@@ -41,8 +41,9 @@ class _Faded extends StatelessWidget {
   );
 }
 
-/// A number set by drawing a ruler under a line, for a value that is felt more
-/// than typed: a weight, a height.
+/// Sets a value by moving a ruler under a mark, such as a weight.
+///
+/// When people need an exact number, use an [AntInputNumber].
 ///
 /// ```dart
 /// AntRulerPicker(
@@ -57,7 +58,7 @@ class _Faded extends StatelessWidget {
 ///
 /// {@category Inputs}
 class AntRulerPicker extends StatelessWidget {
-  /// A ruler from [min] to [max] with [value] under the line.
+  /// A ruler at [value].
   const AntRulerPicker({
     super.key,
     required this.value,
@@ -75,45 +76,48 @@ class AntRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number under the line.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each number the line passes; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest value.
   final double min;
 
-  /// The greatest number.
+  /// The highest value.
   final double max;
 
-  /// The number from one mark to the next.
+  /// How much one step changes the value.
   final double step;
 
-  /// Every how many marks one is long and has its number.
+  /// How many steps are between two numbers on the ruler.
   final int majorEvery;
 
-  /// The words of a number, such as "62.5 kg".
+  /// Writes a value, such as "62.5 kg", also for a screen reader; the number
+  /// when null.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AntThemeData.valuePickerStyle]: the line in the
-  /// middle ([AntStyle.iconColor]), the figures and the corner.
+  /// Its style, over [AntThemeData.valuePickerStyle]. `iconColor` is for the
+  /// line in the middle.
+  ///
+  /// Doesn't use `iconSize`, `padding`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -251,7 +255,9 @@ class AntRulerPicker extends StatelessWidget {
   }
 }
 
-/// A number set by turning the handle of a dial round its ring.
+/// A round slider with its value in the middle, such as for a temperature.
+///
+/// When people need an exact number, use an [AntInputNumber].
 ///
 /// ```dart
 /// AntDialPicker(
@@ -267,7 +273,7 @@ class AntRulerPicker extends StatelessWidget {
 ///
 /// {@category Inputs}
 class AntDialPicker extends StatelessWidget {
-  /// A dial from [min] to [max] turned to [value].
+  /// A dial at [value].
   const AntDialPicker({
     super.key,
     required this.value,
@@ -286,48 +292,51 @@ class AntDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The number it is turned to.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each number it is turned to; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least number.
+  /// The lowest value.
   final double min;
 
-  /// The greatest number.
+  /// The highest value.
   final double max;
 
-  /// The number from one stop to the next.
+  /// How much one step changes the value.
   final double step;
 
-  /// How many marks stand inside its ring; none when 0.
+  /// The number of marks inside the ring; 0 for none.
   final int tickCount;
 
-  /// How wide it is.
+  /// The width and height.
   final double size;
 
-  /// The words of a number, such as "21.5°".
+  /// Writes a value, such as "21.5°", also for a screen reader; the number when
+  /// null.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag begins.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AntThemeData.valuePickerStyle]: the ring
-  /// ([AntStyle.iconColor]) and the figures.
+  /// Its style, over [AntThemeData.valuePickerStyle]. `iconColor` is for the
+  /// filled part of the ring.
+  ///
+  /// Doesn't use `iconSize`, `padding`, `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override

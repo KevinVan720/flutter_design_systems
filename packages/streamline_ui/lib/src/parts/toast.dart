@@ -12,22 +12,21 @@ import '../theme/style.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// Shows Streamline toasts over [child]: ui_core's toaster (a queue, timers
-/// that pause on hover and focus, swipe and Escape to dismiss, a screen
-/// reader's announcement) painting each toast as an indicator panel: dark
-/// glass in a chrome bezel, a lamp and a line.
+/// Shows toasts over [child], one after the other. They wait while the pointer
+/// or the focus is on them, a swipe or Escape closes them, and a screen reader
+/// reads them.
 ///
-/// [StreamlineHost] puts one over every app.
+/// [StreamlineHost] already has one for the whole app.
 ///
 /// {@category Feedback}
 class StreamlineToaster extends StatelessWidget {
-  /// Shows toasts over [child].
+  /// A toaster for [child].
   const StreamlineToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
 
-  /// Its style over [StreamlineThemeData.toastStyle]: its own light
+  /// Its style, over [StreamlineThemeData.toastStyle]. Uses only its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -72,7 +71,7 @@ class _Toast extends StatelessWidget {
         container: true,
         child: StreamlineTheme(
           data: theme,
-          child: InkPaint(
+          child: StreamlinePaint(
             painter: _Panel(m, focus),
             child: ConstrainedBox(
               constraints: const BoxConstraints(minHeight: 56),
@@ -82,7 +81,7 @@ class _Toast extends StatelessWidget {
                   // As wide as its words need, up to the toaster's greatest width.
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    InkPaint(
+                    StreamlinePaint(
                       size: const Size.square(20),
                       painter: _Lamp(m, c.teal),
                     ),
@@ -150,8 +149,8 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// The words of a toast, on whose line its action stands. The line of several is
-/// in their middle, where the toast's sign stands.
+/// The text of a toast, which its action lines up with. Of several lines, the
+/// middle counts.
 class _MidLine extends SingleChildRenderObjectWidget {
   const _MidLine({required Widget super.child});
 
@@ -160,7 +159,7 @@ class _MidLine extends SingleChildRenderObjectWidget {
 }
 
 class _RenderMidLine extends RenderProxyBox {
-  /// How far the middle of words [height] high is under the one of a line.
+  /// How far the middle of a text of [height] is below that of its first line.
   double _down(double height) =>
       (height - child!.getMinIntrinsicHeight(double.infinity)) / 2;
 
@@ -215,7 +214,7 @@ class _Lamp extends CustomPainter {
   bool shouldRepaint(_Lamp old) => old.m != m || old.color != color;
 }
 
-/// Shows a toast reading [message] from the nearest [StreamlineToaster].
+/// Shows a toast with [message] in the nearest [StreamlineToaster].
 ///
 /// ```dart
 /// showStreamlineToast(context, const Text('Seat booked'))

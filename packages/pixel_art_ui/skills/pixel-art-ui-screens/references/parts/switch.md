@@ -16,9 +16,9 @@ A switch turns one setting on or off, at once.
 - `required bool value`: On or off.
 - `required ValueChanged<bool>? onChanged`: Called with the new value; null turns the switch off.
 - `String? semanticLabel`: What it switches, for a screen reader.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 Used with it: [`PixelGapY`](page.md).
 

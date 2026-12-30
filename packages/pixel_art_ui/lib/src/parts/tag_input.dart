@@ -1,11 +1,9 @@
 part of 'text_field.dart';
 
-/// A tag input: the chosen values as tags in a well, the words being typed
-/// on a line under them. Enter or a separator (a comma) makes the words a
-/// tag: one of the [options] it suggests in a menu window under the well,
-/// or, with [onCreate], the words themselves. Backspace on empty words
-/// moves to the last tag; Backspace or Delete on a tag, or its cross,
-/// removes it.
+/// A text field for several values, each shown as a tag.
+///
+/// Enter or one of the [separators] adds a value. Backspace in the empty field
+/// goes to the last tag, and deletes it when it is pressed again.
 ///
 /// ```dart
 /// PixelTagInput<String>(labelText: 'Genres', values: genres, options: allGenres, onChanged: (v) => setState(() => genres = v))
@@ -13,7 +11,7 @@ part of 'text_field.dart';
 ///
 /// {@category Forms}
 class PixelTagInput<T extends Object> extends StatefulWidget {
-  /// A tag input holding [values].
+  /// A field with [values].
   const PixelTagInput({
     super.key,
     required this.values,
@@ -36,60 +34,57 @@ class PixelTagInput<T extends Object> extends StatefulWidget {
 
   static String _words(Object value) => value.toString();
 
-  /// The chosen values, in order.
+  /// The values, in order.
   final List<T> values;
 
-  /// Called with the new list when a tag is added or removed.
+  /// Called with the new tags.
   final ValueChanged<List<T>> onChanged;
 
-  /// What typing suggests (less what is chosen).
+  /// The options it suggests while the user types.
   final Iterable<T> options;
 
-  /// A value's words.
+  /// The text of a value.
   final String Function(T value) displayStringForOption;
 
-  /// Makes a value of typed words, or null to refuse them; null takes only
-  /// the [options].
+  /// Makes a value from the typed text, or returns null to refuse it. When this
+  /// is null, only [options] can be added.
   final T? Function(String words)? onCreate;
 
-  /// The most tags it takes; null, no limit.
+  /// The most tags; null for any number.
   final int? maxTags;
 
-  /// Typed text that ends a tag.
+  /// The characters that end a tag, besides Enter.
   final List<String> separators;
 
-  /// The words being typed; null, its own.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// The typing line's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The words over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// The words on an empty typing line while no tag is chosen.
+  /// Shown while there are no values.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides, over [PixelThemeData.tagInputStyle] (then
-  /// [PixelThemeData.textFieldStyle]), for the well in each state: its face
-  /// (`backgroundColor`), outline (`sideColor`) and room inside
-  /// (`padding`, 5, 3, 4, 3 art pixels of its own); and the tags' face
-  /// (a whole `PixelStyleSlots.ramp`).
+  /// Its style, over [PixelThemeData.tagInputStyle], then
+  /// [PixelThemeData.textFieldStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor`, `padding` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor`, `padding` and `slots` for the
+  /// box, and `foregroundColor` and `textStyle` for the typed text.
   final PixelStyle? style;
 
-  /// Overrides, over [PixelThemeData.menuStyle], for the suggestions, as
-  /// [PixelMenuWindow.style] and [PixelMenuRow.style] read them.
+  /// The style of the list of options, over [PixelThemeData.menuStyle].
   final PixelStyle? menuStyle;
 
   @override
@@ -137,6 +132,8 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
         maxTags: widget.maxTags,
         separators: widget.separators,
         controller: widget.controller,
+        highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         focusNode: _focus,
         semanticLabel: widget.labelText,
         fieldBuilder: (context, field) => PixelTextField._bare(
@@ -158,9 +155,9 @@ class _PixelTagInputState<T extends Object> extends State<PixelTagInput<T>> {
           states: states,
           style: widget.menuStyle,
         ),
-        // Two art pixels under the well, clear of its focus brackets.
+        // Two art pixels off the well, clear of its focus brackets.
         surfaceBuilder: (context, list) => Padding(
-          padding: EdgeInsets.only(top: grid.art(2)),
+          padding: EdgeInsets.symmetric(vertical: grid.art(2)),
           child: PixelMenuWindow(
             style: widget.menuStyle,
             child: Padding(

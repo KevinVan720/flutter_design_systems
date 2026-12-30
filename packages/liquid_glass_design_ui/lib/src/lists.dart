@@ -397,7 +397,7 @@ class GlassList extends StatelessWidget {
   /// the form on it.
   final bool shrinkWrap;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -485,7 +485,7 @@ class GlassListSection extends StatelessWidget {
   /// Mac's, 10. Within a page that has its own room, less.
   final EdgeInsetsGeometry? margin;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The room a phone keeps beside a section's card, a large title and the bar's buttons, for a page's other parts to stand in line with
@@ -611,7 +611,7 @@ class GlassSliverListSection<T extends Object> extends StatelessWidget {
   /// The room beside the rows, as a [GlassListSection]'s.
   final EdgeInsetsGeometry? margin;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -712,7 +712,7 @@ class GlassReorderableSection<T extends Object> extends StatelessWidget {
   /// The room beside the card, as a [GlassListSection]'s.
   final EdgeInsetsGeometry? margin;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -2576,10 +2576,10 @@ class GlassListRow extends StatefulWidget {
   /// Whether it can be used: at half its strength when not, as Apple's.
   final bool enabled;
 
-  /// What a screen reader says for it, in place of its words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -3669,7 +3669,7 @@ class GlassDisclosure extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   // Apple's: critically damped with a response of 0.30 s (four runs, open and shut, light and dark; rms 0.005 to 0.02).
@@ -3954,7 +3954,7 @@ class GlassTable extends StatelessWidget {
   /// Scrolls the rows from outside.
   final ScrollController? controller;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -4945,7 +4945,7 @@ class GlassBadge extends StatelessWidget {
   /// Where it stands on [child].
   final GlassBadgePlace place;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// What it marks.
@@ -5337,7 +5337,7 @@ class GlassEmptyState extends StatelessWidget {
   /// What can be done about it, under the words, one under the other: [GlassEmptyStateAction]s, mostly.
   final List<Widget> actions;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   final bool _search;
@@ -5466,7 +5466,7 @@ class GlassEmptyStateAction extends StatefulWidget {
   /// What a tap, Enter or Space does; null: it can't be used.
   final VoidCallback? onPressed;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   @override
@@ -5652,7 +5652,7 @@ class TreeListRow extends StatefulWidget {
   /// As its button gives them: pressed and focused.
   final Set<WidgetState> states;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

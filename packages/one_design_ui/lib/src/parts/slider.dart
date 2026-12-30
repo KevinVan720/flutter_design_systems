@@ -71,7 +71,7 @@ class OneSlider extends StatelessWidget {
   /// The value in words, over the knob while it moves.
   final String? label;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader says for a value; its share of the whole when null.
@@ -83,10 +83,10 @@ class OneSlider extends StatelessWidget {
   /// Called with the value as it ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.

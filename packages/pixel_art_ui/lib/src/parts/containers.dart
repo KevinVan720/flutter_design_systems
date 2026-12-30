@@ -14,10 +14,7 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
 
-/// A card: a window with a stepped frame, its light falling from the top, on
-/// a drop. With [onTap] it is pressable: a hover lifts its face a step, a
-/// press sinks it into its drop. [selected] doubles its frame in the fill
-/// colour and sets a gem in its top end corner.
+/// A card. With [onTap] it can be pressed.
 ///
 /// ```dart
 /// PixelCard(child: Text('3 books this month'))
@@ -25,7 +22,7 @@ import 'focus.dart';
 ///
 /// {@category Containers}
 class PixelCard extends StatelessWidget {
-  /// A card round [child].
+  /// A card with [child].
   const PixelCard({
     super.key,
     required this.child,
@@ -40,29 +37,25 @@ class PixelCard extends StatelessWidget {
   /// The content.
   final Widget child;
 
-  /// Called when pressed; null for a card that is no button.
+  /// Called when pressed; null for a card that can't be pressed.
   final VoidCallback? onTap;
 
-  /// Whether it is the chosen one of a set.
+  /// Whether it is the selected one of several.
   final bool selected;
 
-  /// The art pixels of room inside its frame, the same on every side.
+  /// The padding on every side, in art pixels.
   final int padding;
 
-  /// What a screen reader calls it, when pressable.
+  /// What a screen reader reads for a card that can be pressed.
   final String? semanticLabel;
 
-  /// Its states, to read them or hold one on.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Overrides, over [PixelThemeData.cardStyle], for each state: the face
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the frame
-  /// (`sideColor`), the corners (`corners`), the room inside (`padding`,
-  /// over [padding]), the drop under it (`depth`) and the cursor
-  /// (`mouseCursor`).
+  /// Its style, over [PixelThemeData.cardStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor`, `corners`, `padding`,
-  /// `depth`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor`, `corners`, `padding`, `depth`,
+  /// `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
@@ -161,9 +154,7 @@ class PixelCard extends StatelessWidget {
   }
 }
 
-/// A list row: [leading], [title] over [subtitle], [trailing], with the
-/// same room on every side. Pressable with [onTap]: a hover lifts it a step,
-/// a press sinks it into a well; [selected] lights it in the fill colour.
+/// A row of a list. With [onTap] it can be pressed.
 ///
 /// ```dart
 /// PixelListTile(title: const Text('Piranesi'), subtitle: const Text('Susanna Clarke'), onTap: open)
@@ -171,7 +162,7 @@ class PixelCard extends StatelessWidget {
 ///
 /// {@category Containers}
 class PixelListTile extends StatelessWidget {
-  /// A row reading [title].
+  /// A row with [title].
   const PixelListTile({
     super.key,
     required this.title,
@@ -185,42 +176,37 @@ class PixelListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Its main words.
+  /// The title.
   final Widget title;
 
-  /// Words under the title.
+  /// A second line.
   final Widget? subtitle;
 
-  /// A glyph, an avatar or a control at the start.
+  /// Something before the title, such as an icon or an avatar.
   final Widget? leading;
 
-  /// A glyph, words or a control at the end, or under the title where it
-  /// leaves the title no room for its longest word.
-  /// On a row that presses, a control there keeps a node of its own: a screen
-  /// reader reaches it apart from the row, and its press runs it, not the row.
+  /// Something at the end, such as an icon, a text or a switch. When there is
+  /// no space for it beside the title, it is below.
+  ///
+  /// On a row with [onTap], a control here still has its own press.
   final Widget? trailing;
 
-  /// Called when pressed; null for a row that is no button.
+  /// Called when pressed; null for a row that can't be pressed.
   final VoidCallback? onTap;
 
-  /// Whether it is the chosen row.
+  /// Whether it is the selected row.
   final bool selected;
 
-  /// Whether it is on.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its states, to read them or hold one on.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Overrides, over [PixelThemeData.listTileStyle], for each state (chosen
-  /// is `WidgetState.selected`): the face when chosen (`backgroundColor`,
-  /// or a whole `PixelStyleSlots.ramp`), the title and the words under it
-  /// (`foregroundColor`, `iconColor`), the corners (`corners`), the room
-  /// inside (`padding`, 3 art pixels a side of its own), the least size
-  /// (`minimumSize`) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.listTileStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `corners`, `padding`, `minimumSize`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `corners`,
+  /// `padding`, `minimumSize`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   // The ink of a chosen row's words on its fill.
@@ -376,11 +362,9 @@ class PixelListTile extends StatelessWidget {
   }
 }
 
-/// A round avatar: [initials] on a pixel disc of a palette colour, or a
-/// [child] (an image) inside it. Avatars of one [size] are one size, whatever
-/// their letters: the disc grows only with the reader's text size. One too
-/// small for the widest two letters shows one, whoever it is, so that initials
-/// never cross its edge and a row of faces has one letter each or two each.
+/// A person's picture, or their initials.
+///
+/// An avatar that is too small for two letters shows one.
 ///
 /// ```dart
 /// PixelAvatar(initials: 'MR', semanticLabel: 'Maya Ruiz')
@@ -388,7 +372,7 @@ class PixelListTile extends StatelessWidget {
 ///
 /// {@category Containers}
 class PixelAvatar extends StatelessWidget {
-  /// An avatar of [initials] or [child].
+  /// An avatar with [initials] or with a picture in [child].
   const PixelAvatar({
     super.key,
     this.initials,
@@ -402,26 +386,24 @@ class PixelAvatar extends StatelessWidget {
   /// One or two letters.
   final String? initials;
 
-  /// An image inside the disc, in place of [initials].
+  /// The picture, which fills the circle.
   final Widget? child;
 
-  /// Its width in art pixels. A disc of 20 or less grows with its letters at
-  /// a reader's larger text size; a bigger one has the room for them.
+  /// The width and height in art pixels. Up to 20 it grows with the user's text
+  /// size.
   final int size;
 
-  /// Which palette colour it takes: fill, info, success, warning, danger.
+  /// The colour, as a number: 0 is the main colour, then come those of
+  /// information, success, warning and danger.
   final int tone;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.avatarStyle]: the disc
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`, over [tone]),
-  /// its rim (`sideColor`) and the initials (`foregroundColor`,
-  /// `textStyle`).
+  /// Its style, over [PixelThemeData.avatarStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `textStyle` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`
+  /// and `slots`.
   final PixelStyle? style;
 
   @override
@@ -499,21 +481,19 @@ class _Disc extends CustomClipper<Path> {
       oldClipper.n != n || oldClipper.grid != grid;
 }
 
-/// A dotted rule across the box (every other art pixel), [indent] art
-/// pixels in from the start.
+/// A dotted line between rows.
 ///
 /// {@category Containers}
 class PixelDivider extends StatelessWidget {
-  /// A rule [indent] pixels in.
+  /// A line.
   const PixelDivider({super.key, this.indent = 0, this.style});
 
-  /// Art pixels in from the start.
+  /// The space before the line, in art pixels.
   final int indent;
 
-  /// Overrides, over [PixelThemeData.dividerStyle]: the dots' colour
-  /// (`sideColor`).
+  /// Its style, over [PixelThemeData.dividerStyle].
   ///
-  /// Reads only `sideColor`.
+  /// Uses only `sideColor`.
   final PixelStyle? style;
 
   @override

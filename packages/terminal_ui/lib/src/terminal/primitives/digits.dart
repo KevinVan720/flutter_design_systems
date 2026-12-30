@@ -1,11 +1,9 @@
-/// Figures in the reader's digits: what Terminal's dates, times and
-/// counters write, in the same script as the text around them.
+/// Numbers with the digits of the app's language.
 library;
 
 import 'package:ui_core/ui_core.dart';
 
-/// [value] in [l]'s digits, ungrouped and padded with zeros to [width]
-/// ("2026", "07"; Arabic's "٢٠٢٦", "٠٧").
+/// [value] with the digits of [l], with zeros before it up to [width] digits.
 String termDigits(RawWidgetsLocalizations l, int value, {int width = 1}) {
   final zero = l.formatDecimal(0).runes.first;
   final ascii = value.abs().toString().padLeft(width, '0');
@@ -15,8 +13,7 @@ String termDigits(RawWidgetsLocalizations l, int value, {int width = 1}) {
   return value < 0 ? '-$digits' : digits;
 }
 
-/// [text] with [l]'s digits written as ASCII ones, so a figure typed in
-/// either reads the same.
+/// [text] with the digits 0 to 9 in place of those of [l].
 String termAsciiDigits(RawWidgetsLocalizations l, String text) {
   final zero = l.formatDecimal(0).runes.first;
   if (zero == 0x30) return text;
@@ -25,8 +22,7 @@ String termAsciiDigits(RawWidgetsLocalizations l, String text) {
   );
 }
 
-/// The characters a figure in [l] is typed with: ASCII digits and the
-/// reader's, for an input's filter.
+/// The digits that can be typed in [l], for a filter.
 String termDigitClass(RawWidgetsLocalizations l) {
   final zero = l.formatDecimal(0).runes.first;
   return zero == 0x30

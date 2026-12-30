@@ -1,5 +1,4 @@
-/// Where a reader is in a run of pages or steps: pagination, page dots and
-/// a step progress.
+/// Page numbers, page dots and steps.
 library;
 
 import 'dart:math' as math;
@@ -24,9 +23,7 @@ import '../theme.dart';
 import 'icon_button.dart';
 import 'pressable.dart';
 
-/// The page numbers a pagination shows for [page] of [count] (both from
-/// 0): the first, the last, [page] and [siblings] either side, with null
-/// for every gap the ellipsis stands in.
+/// The page numbers to show, from 0; null stands for a gap.
 List<int?> _pages(int page, int count, int siblings) {
   final shown = <int>{0, count - 1};
   for (var i = page - siblings; i <= page + siblings; i++) {
@@ -48,21 +45,14 @@ List<int?> _pages(int page, int count, int siblings) {
   return out;
 }
 
-/// The way through a long list split into pages — a table's rows, search
-/// results: Previous, the page numbers (the first, the last and the
-/// current one's neighbours, an ellipsis for each gap) and Next. Each
-/// number is a 32 px square on the `shapes.small` step in mono; the current
-/// page stands on the surface inside the control edge, the rest are bare.
-/// Under 360 px it folds to "Page 3 of 12" between the two arrows.
-///
-/// [page] counts from 0, the page shown as 1. Each control keeps the minimum tap target, and its press
-/// overlay and focus ring take its own square.
+/// The page numbers of a long list, with a button for the page before and the
+/// next one. In a narrow space it says "Page 3 of 12".
 ///
 /// ```dart
 /// MinimalPagination(page: page, pageCount: 12, onPageChanged: (p) => setState(() => page = p))
 /// ```
 class MinimalPagination extends StatelessWidget {
-  /// A pager over [pageCount] pages.
+  /// The page numbers for [pageCount] pages.
   const MinimalPagination({
     super.key,
     required this.page,
@@ -77,28 +67,23 @@ class MinimalPagination extends StatelessWidget {
        ),
        assert(siblings >= 0, 'siblings is never negative');
 
-  /// The current page, from 0.
+  /// The current page, counted from 0. It is shown as 1.
   final int page;
 
   /// How many pages there are.
   final int pageCount;
 
-  /// Null shows the place without letting it move.
+  /// Called with the page that is pressed, counted from 0; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// The pages shown either side of the current one.
+  /// How many numbers show on each side of the current one.
   final int siblings;
 
-  /// The pager's style, over `components.pagination`. For each page
-  /// cell's state (`selected` is the current page, `disabled` a pager that
-  /// doesn't move), `fill` is its surface (the surface under the current page
-  /// unless given), `side` (or `edge`) its border, `shape`, `borderRadius`
-  /// and `corners` its outline, `shadows` and `depth` a lift, `padding`
-  /// its space, `minimumSize`, `maximumSize` and `fixedSize` its size (the
-  /// control height square unless given), `foreground` and `textStyle`
-  /// the number's colour and text style (and the narrow form's words), and
-  /// `tapTargetSize` raises its press target; `iconColor` and `iconSize`
-  /// set the arrows' and the gap's glyphs.
+  /// The style of a page number, over [MinimalComponentThemes.pagination];
+  /// [WidgetState.selected] is the current one. `iconSize` and `iconColor` are
+  /// for the arrows.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -301,23 +286,15 @@ class _PageCell extends StatelessWidget {
   }
 }
 
-/// Which of a few pages a carousel or an onboarding run stands on: a dot
-/// for each, the current one drawn long in the text colour, the rest small on the
-/// control edge's colour (3:1 on the background) — a capsule role, so the dots
-/// follow `shapes.pill`. The
-/// current dot grows into place in [MinimalMotion.base].
-///
-/// With [onPageChanged] the dots are one control, as iOS's page control is: a
-/// tap before the current dot goes back a page, a tap after it on a page,
-/// the arrow keys step it, and a screen reader adjusts it (swipe up or
-/// down). The dots are too small to tap one by one; the control is laid
-/// out at the minimum tap target round them.
+/// A dot for each page of a carousel or an introduction, with the current one
+/// longer. With [onPageChanged], a tap before or after it goes one page back or
+/// on.
 ///
 /// ```dart
 /// MinimalPageDots(pageCount: 4, page: page, onPageChanged: controller.jumpToPage)
 /// ```
 class MinimalPageDots extends StatefulWidget {
-  /// A dot for each of [pageCount] pages.
+  /// Dots for [pageCount] pages.
   const MinimalPageDots({
     super.key,
     required this.pageCount,
@@ -334,32 +311,30 @@ class MinimalPageDots extends StatefulWidget {
   /// How many pages there are.
   final int pageCount;
 
-  /// The current page, from 0.
+  /// The current page, counted from 0.
   final int page;
 
-  /// Reports the page the control steps to; null leaves the dots still.
+  /// Called with the page before or after the current one; null shows only the
+  /// dots.
   final ValueChanged<int>? onPageChanged;
 
-  /// Where the pages are while they move, in pages (1.5 is half way from the
-  /// second to the third; past the last it runs on toward the first), so the
-  /// long dot travels with a swipe instead of jumping when it ends. Null: the
-  /// dots ease to [page] when it changes.
+  /// Where a swipe is, in pages: 1.5 is half way from the second to the third.
+  /// Null moves the dot when [page] changes.
   final double? position;
 
-  /// The dots' style, over `components.pageDots`. For each dot's state
-  /// (`selected` is the current page's), `fill` is its colour (the text colour
-  /// for the current page, the control edge's for the rest, unless given),
-  /// `shape`, `borderRadius` and `corners` its outline (and the focus
-  /// ring's), `side` (or `edge`) a border round it, `minimumSize`,
-  /// `maximumSize` and `fixedSize` a dot's size (the current one 12 longer)
-  /// and `padding` the space either side of it.
+  /// The style of a dot, over [MinimalComponentThemes.pageDots]. The
+  /// `backgroundColor` for [WidgetState.selected] is the current one's; the
+  /// rest is the same for all.
+  ///
+  /// Doesn't use `foregroundColor`, `textStyle`, `iconSize`, `depth`,
+  /// `shadows`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   static const double _dot = 6;
   static const double _long = 18;
   static const double _cell = 16;
 
-  /// A dot's cell across: the dot and its space either side.
+  /// The width of a dot with the space around it.
   static const double _pitch = _dot + 2 * MinimalSpacing.s4;
 
   @override
@@ -578,23 +553,15 @@ class _MinimalPageDotsState extends State<MinimalPageDots> {
   }
 }
 
-/// A short run of steps toward one goal — an onboarding, a checkout, an
-/// import: a numbered circle for each step joined by hairlines, its name
-/// under it. A finished step is the text colour circle with a tick and an colour line
-/// on to the next; the current one is said in colour and weight, its circle
-/// an colour border round its number and its name at medium weight in the text colour;
-/// the steps ahead stay on the control edge in the faint text colour. The circles are round by
-/// meaning in every corner family. Too narrow for every name, it prints
-/// the current step's alone ("Step 2 of 4 · Plan").
-///
-/// With [onStepPressed] each finished step is a control that goes back to
-/// it; steps ahead never are.
+/// The steps of something longer, such as a checkout: which are done, which is
+/// the current one and what follows. In a narrow space only the name of the
+/// current one shows.
 ///
 /// ```dart
 /// MinimalStepProgress(steps: const ['Account', 'Plan', 'Pay'], current: 1)
 /// ```
 class MinimalStepProgress extends StatelessWidget {
-  /// The progress through [steps].
+  /// The steps in [steps].
   const MinimalStepProgress({
     super.key,
     required this.steps,
@@ -604,31 +571,25 @@ class MinimalStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// The steps' names, in order: what a screen reader hears, and the
-  /// narrow form's words.
+  /// The names of the steps.
   final List<String> steps;
 
-  /// Draws step `index`'s name under its circle in place of its text (a
-  /// `Text` takes the step's type and colour; any widget sits under them);
-  /// null prints [steps].
+  /// Builds something in place of a step's name. A screen reader still reads
+  /// the one in [steps].
   final Widget Function(BuildContext context, int index)? labelBuilder;
 
-  /// The step being worked on, from 0; `steps.length` once all are done.
+  /// The index of the current step; the length of [steps] when all are done.
   final int current;
 
-  /// Reports the step pressed; null leaves the steps still.
+  /// Called with the index of a finished step that is pressed, to go back to
+  /// it; null for steps that can't be pressed.
   final ValueChanged<int>? onStepPressed;
 
-  /// The run's style, over `components.stepProgress`. For each step's state
-  /// (`selected` is the current step, `disabled` a step ahead, neither a
-  /// finished one), `fill` is its circle's surface, `side` (or `edge`) the
-  /// circle's border, `shape`, `borderRadius` and `corners` an outline in
-  /// place of the circle, `shadows` and `depth` a lift, `minimumSize`,
-  /// `maximumSize` and `fixedSize` the mark's size (22 square unless
-  /// given), `padding` the space between a circle and its lines,
-  /// `foreground` and `textStyle` the number's and the name's colour
-  /// and type, `iconColor` and `iconSize` a finished step's tick, and
-  /// `tapTargetSize` raises a finished step's press target.
+  /// The style of a step, over [MinimalComponentThemes.stepProgress];
+  /// [WidgetState.selected] is the current one, [WidgetState.disabled] one that
+  /// follows. `padding` is the space between a circle and its lines.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
   static const double _mark = 22;

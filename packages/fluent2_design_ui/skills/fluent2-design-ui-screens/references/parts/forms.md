@@ -6,7 +6,7 @@ The fields of a form, checked together.
 
 `Fluent2Form(…)`
 
-- `required Widget child`: The fields, laid out as the screen likes.
+- `required Widget child`: The fields.
 - `VoidCallback? onSubmitted`: Called by `submit` when every field is fine, after each field's `onSaved`.
 
 ## `Fluent2TextFormField`
@@ -15,29 +15,29 @@ A field with its name, checked by its form.
 
 `Fluent2TextFormField(…)`
 
-- `TextEditingController? controller`: The text; null keeps its own, starting at `initialValue`.
-- `String? initialValue`: The first text of a field with no `controller`.
-- `FocusNode? focusNode`: Its focus, which a failed submit moves here when this field is the first that is wrong; null keeps its own.
-- `FormFieldValidator<String>? validator`: Says what is wrong with the text, or null when it is fine.
-- `FormFieldSetter<String>? onSaved`: Gets the text when the form submits and every field is fine.
-- `ValueChanged<String>? onChanged`: Reports each edit.
-- `ValueChanged<String>? onFieldSubmitted`: Reports the text when the keyboard's action is pressed.
-- `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field checks itself before a submit does; after a failed submit the form checks every field as it is edited whatever this says.
-- `String? labelText`: What it holds, over the box.
-- `Widget? label`: `labelText` as a widget of the app's own (`Fluent2FormField.label`).
-- `String? hintText`: What an empty field says.
-- `Widget? hint`: `hintText` as a widget of the app's own (`Fluent2TextField.hint`).
-- `String? helperText`: A quiet line under the field.
-- `Widget? helper`: `helperText` as a widget of the app's own (`Fluent2FormField.helper`).
-- `bool required = false`: Whether it must be filled: the asterisk and "required" said after the name.
-- `Widget? prefixIcon`: A glyph at the field's start.
+- `TextEditingController? controller`: The controller of the text; null creates one with `initialValue`.
+- `String? initialValue`: The first text, without a `controller`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `FormFieldValidator<String>? validator`: Returns what is wrong with the text, or null when it is fine.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is submitted and every field is fine.
+- `ValueChanged<String>? onChanged`: Called with the text whenever it changes.
+- `ValueChanged<String>? onFieldSubmitted`: Called with the text when the user submits it with the keyboard.
+- `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field checks itself before the form is submitted.
+- `String? labelText`: The label above it.
+- `Widget? label`: Shown instead of `labelText`; see `Fluent2FormField.label`.
+- `String? hintText`: Shown while it is empty.
+- `Widget? hint`: Shown instead of `hintText`; see `Fluent2TextField.hint`.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: Shown instead of `helperText`; see `Fluent2FormField.helper`.
+- `bool required = false`: Whether a red asterisk shows that the field is required.
+- `Widget? prefixIcon`: An icon at the start.
 - `bool password = false`: Whether it hides what is typed, with a button that shows it.
 - `bool readOnly = false`: Whether the text can be selected and copied but not changed.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
-- `TextInputType? keyboardType`: The keyboard it asks for.
-- `TextInputAction? textInputAction`: The action the keyboard's enter key names.
-- `List<TextInputFormatter>? inputFormatters`: What the field lets through as it is typed.
-- `Fluent2InputSize size = Fluent2InputSize.medium`: Its height: small 24, medium 32, large 40.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `TextInputType? keyboardType`: The keyboard to show.
+- `TextInputAction? textInputAction`: The action of the keyboard's enter key.
+- `List<TextInputFormatter>? inputFormatters`: Limits or changes what is typed.
+- `Fluent2InputSize size = Fluent2InputSize.medium`: The height: 24, 32 or 40.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How its box is drawn.
 
 ## `Fluent2FormSection`
@@ -46,10 +46,10 @@ A titled group of fields.
 
 `Fluent2FormSection(…)`
 
-- `required List<Widget> children`: The section's fields, in order.
-- `Widget? title`: The section's heading; null shows none.
-- `Widget? description`: A line under the heading; null shows none.
-- `Widget? footnote`: A quiet line under the fields; null shows none.
+- `required List<Widget> children`: The fields, in order.
+- `Widget? title`: The heading.
+- `Widget? description`: A line under the heading.
+- `Widget? footnote`: A small line under the last field.
 
 ## `Fluent2HoldToConfirm`
 
@@ -57,14 +57,14 @@ A button that has to be held, for a step that should never happen by accident.
 
 `Fluent2HoldToConfirm(…)`
 
-- `required String label`: The words on the button: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
-- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The icon before the words; null: none.
-- `bool isDestructiveAction = false`: Whether it deletes something: its words, and what fills it, are in the danger colour.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: The label, such as "Hold to delete".
+- `required RawConfirmCallback? onConfirm`: Called when the user has confirmed; null disables it.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it has to be held.
+- `String? workingLabel`: The text while the Future of `onConfirm` runs; "Working" in the app's language when null.
+- `String? doneLabel`: The text when it is done; "Done" in the app's language when null.
+- `Widget? icon`: An icon before `label`.
+- `bool isDestructiveAction = false`: Whether it deletes something, which makes it red.
+- `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; when null, the error goes to Flutter's error report.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

@@ -18,7 +18,7 @@ Chips are small labels that each turn a filter on or off.
 - `required bool selected`: Whether it is chosen.
 - `required ValueChanged<bool>? onSelected`: Called with the next value; null turns it off.
 - `Widget? icon`: An icon before the label.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

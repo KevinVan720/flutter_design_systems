@@ -4,68 +4,68 @@
 
 ## `GlossTextTheme`: `theme.textTheme.secondary`
 
-- `display`: The one big thing on a screen: a recipe's name on its page.
-- `headline`: A page's object, a section's lead.
-- `title`: Bars, dialogs, cards' names.
-- `body`: Reading: steps, notes, a row's words.
-- `label`: Controls' words: keys, tabs, rows' names.
-- `secondary`: Supporting lines: a row's second line, a value, help under a field.
-- `caption`: Section heads letterpressed on the page, tags, small counts.
+- `display`: The largest text on a screen: a recipe's name on its page.
+- `headline`: A section's introduction or an object's name.
+- `title`: The title of a bar, a dialog or a card.
+- `body`: Text to read, and the text of a row.
+- `label`: The text of buttons, tabs and other controls.
+- `secondary`: Supporting text: a row's second line, a value, help under a field.
+- `caption`: Section headers, tags and small counts.
 
 ## `GlossColors`: `theme.colors.textSecondary`
 
 - `brightness`: Light or dark.
-- `page`: The porcelain page: level, smooth, the background everything sits on.
-- `barTop`: A chrome bar's glaze at its top edge.
-- `barMiddle`: A chrome bar's glaze at its middle.
-- `barBottom`: A chrome bar's glaze at its foot.
-- `barEdge`: The line under a chrome bar where it meets the page.
-- `well`: A well's base: where rows, fields and readings sit.
-- `wellShade`: The shade a well's border casts on its base, from the light above.
-- `hairline`: The engraved line between a well's rows.
-- `lip`: The light caught along a sunken part's lower border, and under an engraved line.
-- `pearlTop`: A pearl part's glaze at its top.
-- `pearlBottom`: A pearl part's glaze at its foot.
-- `pearlEdge`: The border round a pearl part.
-- `jadeTop`: The jade gel at its top.
-- `jade`: The jade gel at its middle, where a label sits: words on it are `onJade`, at 4.5:1 or more.
-- `jadeBottom`: The jade gel at its foot.
-- `jadeEdge`: The border round a jade part.
-- `jadeGlow`: The light inside the jade gel, glowing up from its foot.
-- `onJade`: Words and glyphs on jade.
-- `jadeText`: Jade for text and icons on a well or the page: a selected row's icon, a link, the current destination.
-- `text`: The colour of text and icons on the page and on wells.
-- `textSecondary`: The colour of supporting text: a row's second line, a value, a caption.
-- `textDisabled`: The colour of text and icons on a disabled part.
-- `danger`: Words of what destroys or is wrong.
-- `dangerTop`: The ruby gel of a destructive confirm, at its top.
-- `dangerFill`: The ruby gel at its middle, where its label sits.
-- `dangerBottom`: The ruby gel at its foot.
-- `dangerEdge`: The border round the ruby gel.
-- `onDanger`: Words on the ruby gel.
-- `focus`: The tint used when a glazed part catches the light.
-- `shadow`: The colour of every drop shadow (its strength is the part's).
-- `scrim`: The page behind a dialog or a sheet.
-- `letterpress`: The letterpress line: light under pressed words in light mode, dark over them in dark mode.
-- `letterpressBelow`: Whether pressed words carry their line below (light mode) or above (dark mode).
+- `page`: The page background.
+- `barTop`: The top of a navigation bar's surface.
+- `barMiddle`: The middle of a navigation bar's surface.
+- `barBottom`: The bottom of a navigation bar's surface.
+- `barEdge`: The line between a bar and the page.
+- `well`: The background of recessed surfaces: lists, fields and charts.
+- `wellShade`: The shadow along the top of a recessed surface.
+- `hairline`: The line between the rows of a list.
+- `lip`: The light line along the bottom of a recessed surface and under a divider.
+- `pearlTop`: The top of a plain (pearl) control.
+- `pearlBottom`: The bottom of a plain (pearl) control.
+- `pearlEdge`: The border of a plain (pearl) control.
+- `jadeTop`: The top of a surface in the accent colour, jade by default.
+- `jade`: The accent colour, at the middle of a filled surface.
+- `jadeBottom`: The bottom of a surface in the accent colour.
+- `jadeEdge`: The border of a surface in the accent colour.
+- `jadeGlow`: The light at the bottom of a surface in the accent colour.
+- `onJade`: Text and icons on the accent colour.
+- `jadeText`: The accent colour for text and icons: a link, the selected row's icon, the current destination.
+- `text`: Text and icons.
+- `textSecondary`: Supporting text: a row's second line, a value, a caption.
+- `textDisabled`: Text and icons of a disabled control.
+- `danger`: Text and icons of a destructive action or an error.
+- `dangerTop`: The top of a destructive button.
+- `dangerFill`: The middle of a destructive button, behind its label.
+- `dangerBottom`: The bottom of a destructive button.
+- `dangerEdge`: The border of a destructive button.
+- `onDanger`: Text on a destructive button.
+- `focus`: The light on a focused control.
+- `shadow`: The colour of shadows; each component sets how strong.
+- `scrim`: What covers the page behind a dialog or a sheet.
+- `letterpress`: The thin line that makes text look pressed in: light in light mode, dark in dark mode.
+- `letterpressBelow`: Whether that line is below the text (light mode) or above it (dark mode).
 
 ## `GlossSpacing`: `GlossSpacing.large`
 
-- `grid`: The grid every gap, inset and offset stands on.
-- `tight`: Inside a control: an icon and its text.
-- `small`: Between a label and its field, between lines of one item.
-- `medium`: A short gap in a row; a key's space round its text, vertically.
-- `regular`: A row's inset in its well, and the page margin on a phone.
+- `grid`: The grid that every gap and margin follows.
+- `tight`: Inside a control: between an icon and its text.
+- `small`: Between a label and its field, or the lines of one item.
+- `medium`: A short gap in a row, and a button's padding above and below its text.
+- `regular`: A row's inset, and the page margin on a phone.
 - `large`: Between groups, and the page margin on a tablet.
 - `extraLarge`: Between sections, and the page margin on a desktop.
 - `huge`: Above a page's first heading on a wide screen.
-- `pageMeasure`: The widest a page's words stand on a wide screen: a `GlossScreen`'s column, inside its margins.
+- `pageMeasure`: The widest a `GlossScreen`'s content gets, inside its margins.
 - `pageMargin(width)`: The page margin for a window `width` wide: 16 on a phone, 24 on a tablet, 32 on a desktop.
-- `pageInset(width, extent)`: How far in from its sides a page's words start in a space `extent` wide, in a window `width` wide: the page margin, or on a wide screen the space either side of `pageMeasure`, whichever is more.
+- `pageInset(width, extent)`: How far from the sides a page's content starts, in a space `extent` wide of a window `width` wide: the page margin, or more where `pageMeasure` leaves room.
 
 ## `GlossTagTone`: `GlossTagTone.success`
 
-- `neutral`: Pearl, second text colour: a plain fact.
-- `accent`: The palette's gel, pale: something good or chosen.
-- `danger`: Pale ruby: something to watch.
-- `success`: Pale jade: something done or well.
+- `neutral`: Off-white: a plain fact.
+- `accent`: The accent colour, pale: something good or chosen.
+- `danger`: Pale red: something to watch.
+- `success`: Pale green: something done or going well.

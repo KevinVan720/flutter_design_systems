@@ -1,6 +1,4 @@
-/// Lists that do more than show: put in order by a drag, refreshed by a
-/// pull, and opened level by level as a tree, painted on ui_core's
-/// reorderable list, pull to refresh and tree.
+/// Lists that can be reordered, refreshed by pulling, or opened as a tree.
 library;
 
 import 'dart:math' as math;
@@ -21,23 +19,14 @@ import '../theme.dart';
 import 'feedback.dart';
 import 'tag.dart';
 
-/// A list the reader puts in order: a playlist, priorities, a checklist's
-/// steps. Each row is a 44 px line on a hairline with a grip at its start;
-/// a press on the grip drags at once, a long press anywhere drags on touch,
-/// and the row under the finger lifts onto the surface with the menu's
-/// shadow, its outline `shapes.small`.
-///
-/// Alt with Up or Down moves the row the keyboard is in (focus stays with
-/// it); a screen reader gets Move up, Move down, Move to start and Move to
-/// end on each row and hears each move. [itemBuilder] paints a row's
-/// content after the grip. The behaviour is ui_core's
-/// ([RawReorderableList]); Minimal paints it.
+/// A list whose rows can be moved: by the grip at their start, with a long
+/// press on a touch screen, or with Alt and the Up and Down keys.
 ///
 /// ```dart
 /// MinimalReorderableListView<String>(items: steps, labelOf: (s) => s, onReorder: move, itemBuilder: (context, s) => Text(s))
 /// ```
 class MinimalReorderableListView<T extends Object> extends StatelessWidget {
-  /// A reorderable list of [items].
+  /// A list of [items].
   const MinimalReorderableListView({
     super.key,
     required this.items,
@@ -49,25 +38,27 @@ class MinimalReorderableListView<T extends Object> extends StatelessWidget {
     this.controller,
   });
 
-  /// The items, in order.
+  /// The items, in their order.
   final List<T> items;
 
-  /// Moves the item at `from` to `to` (counted after it left).
+  /// Called with the old and the new index of an item. The new one counts
+  /// without the item: remove it first, then insert it there.
   final void Function(int from, int to) onReorder;
 
-  /// What a screen reader calls an item.
+  /// The name of an item for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Paints a row's content, after the grip.
+  /// Builds a row, after its grip.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Tells items apart across moves; the item itself unstated.
+  /// What tells the items apart, such as an id; null uses the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Whether the list is only as tall as its rows (in a page that scrolls).
+  /// Whether it is as tall as its rows, for a page that scrolls. Otherwise it
+  /// scrolls itself.
   final bool shrinkWrap;
 
-  /// Its scroll position, when it scrolls itself.
+  /// The scroll controller, when it scrolls itself.
   final ScrollController? controller;
 
   @override
@@ -230,29 +221,20 @@ class _ReorderGripState extends State<_ReorderGrip> {
   }
 }
 
-/// A list refreshed by a pull past its top: an inbox, a feed. While the
-/// pull is short a small arrow fades in, bare in the band the pull opens
-/// above the list, and turns up once the pull is far enough to refresh;
-/// letting go there shows Minimal's spinner in the same place until
-/// [onRefresh] completes, then a check as the band closes. Nothing floats:
-/// no disc, no shadow, the mark only ever stands in the list's own space.
-///
-/// [child] is the scroll view. A screen reader gets a Refresh action on the
-/// list and hears when it starts and ends. The behaviour is ui_core's
-/// ([RawRefreshIndicator]); Minimal paints it.
+/// Refreshes a list when it is pulled down.
 ///
 /// ```dart
 /// MinimalRefreshIndicator(onRefresh: reload, child: ListView(children: rows))
 /// ```
 class MinimalRefreshIndicator extends StatelessWidget {
-  /// A refresher around [child].
+  /// Pulling to refresh for [child].
   const MinimalRefreshIndicator({
     super.key,
     required this.onRefresh,
     required this.child,
   });
 
-  /// Refreshes; the spinner stays until it completes.
+  /// Called to refresh; a spinner shows until it completes.
   final Future<void> Function() onRefresh;
 
   /// The scroll view.
@@ -317,28 +299,19 @@ class MinimalRefreshIndicator extends StatelessWidget {
   }
 }
 
-/// A tree row's height at a pointer.
+/// The height of a row.
 const double _treeRow = 32;
 
-/// Nested things opened level by level: folders and files, a project's
-/// areas, a document's outline. Each row is 32 px: indented 16 px a level,
-/// a chevron that turns as its node opens, a 16 px glyph ([iconBuilder]) and
-/// the text. The selected row is said in type alone, as the sidebar's
-/// current page is: its glyph and words in the full text colour, the text at
-/// medium weight, the rest in the muted text colour; nothing behind it. Until a
-/// row is selected every row stands in the text colour, as a list's rows do.
+/// A tree of rows that open to show others, such as folders with files.
 ///
-/// One tab stop: Up and Down move, Right opens a node or steps into it,
-/// Left closes it or steps out (mirrored right to left), Home and End go to
-/// the ends, Enter activates ([onActivate]), Space selects, `*` opens every
-/// sibling; a screen reader hears each row's level and whether it is open.
-/// The behaviour is ui_core's ([RawTree]); Minimal paints it.
+/// It is one Tab stop: Up and Down move, Right opens a row, Left closes it,
+/// Space selects it and Enter calls [onActivate].
 ///
 /// ```dart
 /// MinimalTreeView<String>(roots: const ['lib', 'test'], childrenOf: (path) => folders[path] ?? const <String>[], labelOf: (path) => path, onActivate: open)
 /// ```
 class MinimalTreeView<T extends Object> extends StatefulWidget {
-  /// A tree from [roots].
+  /// A tree with [roots] at the top.
   const MinimalTreeView({
     super.key,
     required this.roots,
@@ -353,45 +326,39 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
     this.style,
   });
 
-  /// The top nodes.
+  /// The items at the top.
   final List<T> roots;
 
-  /// A node's children (empty: a leaf).
+  /// The items inside an item; an empty list when there are none.
   final List<T> Function(T node) childrenOf;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// A node's glyph, given whether it is open (an `Icon`, drawn at the
-  /// theme's stroke, or any widget), in the row's colour at 16; null draws none.
+  /// The icon of an item, which can be another one while it is open; null for
+  /// none.
   final Widget? Function(BuildContext context, T node, bool expanded)?
   iconBuilder;
 
-  /// The nodes open at first.
+  /// The items that are open at first.
   final List<T> initiallyExpanded;
 
-  /// The node selected, for an app that keeps the choice itself (the page
-  /// open beside the tree). The tree selects it and follows it when it
-  /// changes; [onSelected] hears only the reader's own choices.
+  /// The selected item, for an app that selects one itself. [onSelected] isn't
+  /// called for it.
   final T? selected;
 
-  /// Called with the node selected (a press, or Space).
+  /// Called with the item that is selected.
   final ValueChanged<T>? onSelected;
 
-  /// A node's Enter, or a press on a leaf.
+  /// Called with an item on Enter, or when one with nothing inside is pressed.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The rows' style, over `components.tree`. For each row's state
-  /// (`selected`, `hovered`, `focused`, `pressed`), `fill` is its surface
-  /// (none unless given), `shape`, `borderRadius` and `corners` the surface's
-  /// and the pressed overlay's outline, `side` (or `edge`) a border, `shadows` and
-  /// `depth` a lift, `padding` its space (the level's indent is added to
-  /// the start), `minimumSize`, `maximumSize` and `fixedSize` its height,
-  /// `foreground` and `textStyle` the text's colour and text style, and `iconColor`
-  /// and `iconSize` the node's glyph.
+  /// The style of its rows, over [MinimalComponentThemes.tree].
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override

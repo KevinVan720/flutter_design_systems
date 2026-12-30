@@ -1,4 +1,5 @@
-// Checks that the examples in a package's doc comments, README and guides compile, and that the names in them exist.
+// Checks that the examples in a package's doc comments, README, guides and page on the site compile, and that the names
+// in them exist.
 //
 //   dart tool/doc_examples.dart [--count] [<package directory>...]
 //
@@ -103,7 +104,16 @@ final _member = RegExp(r'[`[]([A-Z]\w*[a-z]\w*)\.([a-z]\w*)');
   return (examples: examples, calls: calls, members: members);
 }
 
-/// The texts of the package in [directory]: its doc comments, its guides and its READMEs.
+/// The page of each design system on the documentation site, by its package.
+final _pages = {
+  for (final MapEntry(key: id, value: look) in (jsonDecode(
+    File('site/looks.json').readAsStringSync(),
+  ) as Map).entries)
+    look['package']: File('site/look_pages/$id.md'),
+};
+
+/// The texts of the package in [directory]: its doc comments, its guides, its READMEs and its page on the documentation
+/// site.
 Iterable<File> textsOf(String directory) sync* {
   for (final (folder, ending) in const [('lib', '.dart'), ('doc', '.md')]) {
     final within = Directory('$directory/$folder');
@@ -119,6 +129,8 @@ Iterable<File> textsOf(String directory) sync* {
     final file = File('$directory/$page');
     if (file.existsSync()) yield file;
   }
+  final page = _pages[directory.split('/').last];
+  if (page != null && page.existsSync()) yield page;
 }
 
 final _import = RegExp("^import '", multiLine: true);
@@ -354,11 +366,14 @@ void main(List<String> args) {
         }
       }
       // An example may show what only the package itself uses.
-      final itself =
-          "import 'package:${package.name}/${file.path.substring(directory.length + 5)}';";
+      final itself = inComments
+          ? "import 'package:${package.name}/${file.path.substring(directory.length + 5)}';"
+          : null;
       final imports = [
         ...package.imports,
-        if (inComments && !package.imports.contains(itself) && !_isPart(text))
+        if (itself != null &&
+            !package.imports.contains(itself) &&
+            !_isPart(text))
           itself,
       ];
       for (final (example, isCall) in [

@@ -17,21 +17,21 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: Labels already on the draft.
 - `required ValueChanged<List<T>>? onChanged`: Receives the updated collection after an addition or removal.
 - `List<T> options = const []`: Labels available to attach.
-- `RawOptionSearch<T>? search`: Looks the text up instead of filtering `options`.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `T? Function(String)? onCreate`: Makes a choice of words typed that match no option; null: only options.
-- `String Function(T)? displayStringForOption`: An option's words; `toString` otherwise.
+- `RawOptionSearch<T>? search`: Finds the options for the text, in place of a filter over `options`.
+- `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
+- `T? Function(String)? onCreate`: Makes an option from a text that isn't one of `options`; null allows only those.
+- `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: What the well says while it is empty.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
-- `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
-- `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
-- `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
-- `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
-- `String? semanticLabel`: The field's name for a screen reader, when `labelText` is not shown.
-- `String? deleteLabel`: A remove key's name for a screen reader; null says the reader's word (`RawWidgetsLocalizations.tagInputDeleteLabel`, "Remove").
-- `int? maxTags`: The most choices.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`; with one the field has an error.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `String? deleteLabel`: The name of the button that removes an option, for a screen reader; null says "Remove" in the user's language.
+- `int? maxTags`: The largest number of options; null has no limit.
 
 ## Tag a draft
 

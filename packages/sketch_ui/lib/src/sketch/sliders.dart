@@ -1,5 +1,4 @@
-/// Sketch's slider: a pencil line with the part chosen drawn over it in
-/// thick colour, a round inked thumb riding it.
+/// Sketch's sliders.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,17 +13,14 @@ import 'parts/styled.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
-/// A value as a screen reader hears it, in the reader's digits.
+/// Writes a value in the user's language, for a screen reader.
 String Function(double value) _plain(BuildContext context) {
   final words = RawWidgetsLocalizations.of(context);
   return (v) =>
       words.formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
 }
 
-/// A slider: a pencil line from the least value to the most, the stretch
-/// up to the value drawn over it in thick colour, a round inked thumb on it.
-/// Focus after a key: the hatched patch round the thumb. The arrows step
-/// it; with [divisions] it snaps, and the steps are marked on the line.
+/// A slider to choose a value from [min] to [max]. The arrow keys move it too.
 ///
 /// ```dart
 /// SketchSlider(value: goal, min: 5, max: 60, divisions: 11, onChanged: (v) => setState(() => goal = v), semanticLabel: 'Daily goal')
@@ -49,53 +45,45 @@ class SketchSlider extends StatefulWidget {
     this.style,
   }) : assert(min < max, 'min is less than max');
 
-  /// Where the thumb is.
+  /// The value.
   final double value;
 
-  /// Called as it moves; null turns the slider off.
+  /// Called as the value changes; null disables the slider.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The most.
+  /// The largest value.
   final double max;
 
-  /// How many steps the line has; smooth when null.
+  /// How many steps it has, each with a mark; null moves freely.
   final int? divisions;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The value as text, for a screen reader ("20 minutes").
+  /// Writes the value for a screen reader, such as "20 minutes"; null reads the number.
   final String Function(double value)? valueText;
 
-  /// Called as a drag starts.
+  /// Called when a drag begins.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as it ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The thumb's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [SketchThemeData.sliderStyle]: [RawStyle.backgroundColor] the
-  /// colour of the stretch chosen and the thumb, [RawStyle.sideColor] the line; for each thumb's
-  /// state, its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]; round of its own), [RawStyle.shadows], its size
-  /// ([RawStyle.fixedSize], [RawStyle.minimumSize], [RawStyle.maximumSize])
-  /// and the overlay round it ([RawStyle.overlayColor]); the pointer over it
-  /// ([RawStyle.mouseCursor], at the state: disabled, dragged; else a click
-  /// over the track, a grab over the thumb, grabbing over both while it is
-  /// dragged, as ui_core's `RawRangeSlider`). The spring the
-  /// thumb follows a key on ([RawStyle.motion]).
+  /// The style; it overrides [SketchThemeData.sliderStyle]. `backgroundColor` is for the knob and the line up to it,
+  /// and `sideColor` for the rest of the line. The outline, `shadows`, the size and `overlayColor` are for the knob, in
+  /// each state.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `side`, `padding`, `textStyle`, `iconSize`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -429,16 +417,13 @@ class _LinePainter extends CustomPainter {
       old.roughness != roughness;
 }
 
-/// A range slider's two values, the lower first.
+/// The two values of a [SketchRangeSlider].
 ///
 /// {@category Forms}
 typedef SketchRangeValues = RawRangeValues;
 
-/// A range slider: the pencil line, the stretch between its two values in
-/// thick colour, a round inked thumb at each end. Each thumb is a slider of
-/// its own to the keys and a screen reader ("Minimum", "Maximum" in the
-/// app's text, or [startLabel] and [endLabel]); a press on the line moves
-/// the nearer thumb.
+/// A slider with two knobs, for a range. A press on the line moves the nearer knob, and the arrow keys move the one
+/// with the focus.
 ///
 /// ```dart
 /// SketchRangeSlider(values: const RawRangeValues(20, 45), min: 5, max: 60, onChanged: setSpan)
@@ -466,46 +451,42 @@ class SketchRangeSlider extends StatelessWidget {
   /// The two values.
   final SketchRangeValues values;
 
-  /// Called as a thumb moves; null turns it off.
+  /// Called when a knob moves; null disables the slider.
   final ValueChanged<SketchRangeValues>? onChanged;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The most.
+  /// The largest value.
   final double max;
 
-  /// How many steps the line has; smooth when null.
+  /// How many steps it has; null moves freely.
   final int? divisions;
 
-  /// The least space kept between the two values.
+  /// The smallest distance between the two values.
   final double minGap;
 
-  /// The lower thumb's name for a screen reader.
+  /// The name of the lower knob for a screen reader; null says "Minimum" in the user's language.
   final String? startLabel;
 
-  /// The upper thumb's name.
+  /// The name of the upper knob for a screen reader; null says "Maximum" in the user's language.
   final String? endLabel;
 
-  /// A value as text, for a screen reader.
+  /// Writes a value for a screen reader; null reads the number.
   final String Function(double value)? valueText;
 
-  /// Called as a drag starts.
+  /// Called with the values when a drag begins, not for a press or a key.
   final ValueChanged<RawRangeValues>? onChangeStart;
 
-  /// Called as it ends.
+  /// Called with the values when a drag ends, not for a press or a key.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// Overrides, over [SketchThemeData.sliderStyle]: [RawStyle.backgroundColor] the
-  /// colour of the stretch and the thumbs, [RawStyle.sideColor] the line; for each thumb's
-  /// state, its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]; round of its own), [RawStyle.shadows], its size
-  /// ([RawStyle.fixedSize], [RawStyle.minimumSize], [RawStyle.maximumSize])
-  /// and the overlay round it ([RawStyle.overlayColor]); the pointer over it
-  /// ([RawStyle.mouseCursor]).
+  /// The style; it overrides [SketchThemeData.sliderStyle]. `backgroundColor` is for the knobs and the line between
+  /// them, and `sideColor` for the rest of the line. The outline, `shadows`, the size and `overlayColor` are for the
+  /// knobs, in each state.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor` and `shadows`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `side`, `padding`, `textStyle`, `iconSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

@@ -14,37 +14,37 @@ A text field takes an answer of a few words on one line.
 `SpectrumTextField(…)`
 
 - `TextEditingController? controller`: The controller of the text. By default the field has its own.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The hint in an empty field.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The outline turns red.
-- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
-- `Widget? prefix`: What stands before the text and is not part of it: an icon, or words such as a currency.
-- `Widget? suffix`: What stands after the text and is not part of it: a unit, an icon, a `SpectrumFieldButton`.
-- `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `Widget? prefix`: Something before the text, such as an icon or a currency.
+- `Widget? suffix`: Something after the text, such as a unit, an icon or a `SpectrumFieldButton`.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `ValueChanged<String>? onChanged`: Called with the text as it changes.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
-- `VoidCallback? onEditingComplete`: Called as `onSubmitted`, in place of moving the focus on.
-- `TextInputType? keyboardType`: The keyboard a phone shows.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: What the keyboard capitalises.
-- `bool obscureText = false`: Whether the text is hidden, as a password's.
-- `Iterable<String>? autofillHints`: What the platform can fill in.
-- `List<TextInputFormatter>? inputFormatters`: What may be typed.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter, or the button for done on an on-screen keyboard.
+- `VoidCallback? onEditingComplete`: Called when the user presses Enter, or the button for done on an on-screen keyboard.
+- `TextInputType? keyboardType`: The type of the on-screen keyboard, such as one for numbers.
+- `TextInputAction? textInputAction`: What the button for done on an on-screen keyboard says.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the on-screen keyboard writes as capitals.
+- `bool obscureText = false`: Whether the text is hidden, for a password.
+- `Iterable<String>? autofillHints`: What the device can fill in, such as an e-mail address.
+- `List<TextInputFormatter>? inputFormatters`: Change or limit the text while it is typed.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether it can be read and copied but not changed.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `int? maxLines = 1`: The most lines it shows; null grows with the text.
+- `bool readOnly = false`: Whether the text can only be read and copied.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `int? maxLines = 1`: The most lines it shows before it scrolls; null grows with the text.
 - `int? minLines`: The least lines it shows.
-- `int? maxLength`: The most characters it takes.
+- `int? maxLength`: The most characters; null for no limit.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows fainter.
-- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: The menu over a selection.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
-- `FormFieldValidator<String>? validator`: Says what is wrong with the text, or null, in a `Form`.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu for selected text, with actions such as copy and paste.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
+- `FormFieldValidator<String>? validator`: Checks the text in a Flutter `Form` and returns the error, or null when it is good.
 - `FormFieldSetter<String>? onSaved`: Called with the text when the `Form` is saved.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs by itself.
-- `bool required = false`: Whether it has to be filled in.
+- `AutovalidateMode? autovalidateMode`: When `validator` checks the text without being asked.
+- `bool required = false`: Whether it must be filled in.
 
 ## Its pieces
 

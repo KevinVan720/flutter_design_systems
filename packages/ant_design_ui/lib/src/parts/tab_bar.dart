@@ -7,12 +7,12 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// One place of an [AntTabBar].
+/// A tab of an [AntTabBar].
 ///
 /// {@category Navigation}
 @immutable
 class AntTabBarItem {
-  /// The place [label] with its [icon].
+  /// A tab with [label].
   const AntTabBarItem({
     required this.label,
     this.icon,
@@ -22,30 +22,29 @@ class AntTabBarItem {
     this.enabled = true,
   });
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// Its icon over the name.
+  /// The icon above the label.
   final Widget? icon;
 
-  /// The icon while it shows; [icon] when null.
+  /// The icon when it is selected; [icon] when null.
   final Widget? activeIcon;
 
-  /// What stands on the icon's corner, usually an [AntBadge].
+  /// What is at the corner of the icon, usually an [AntBadge].
   final Widget? badge;
 
-  /// What a screen reader calls it, with what the [badge] says: "Today, 3
-  /// questions". The badge and the [label] when null.
+  /// The name for a screen reader, such as "Today, 3 questions"; the [badge]
+  /// and the [label] when null.
   final String? semanticLabel;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// The places of an app at a phone's foot: an icon over a small name each, the
-/// one that shows in the main colour.
+/// The bar at the bottom of a phone, with a tab for each main page of an app.
 ///
-/// It keeps clear of the window's foot. On a computer take an [AntMenu].
+/// On a desktop, use an [AntMenu].
 ///
 /// ```dart
 /// AntTabBar(
@@ -60,7 +59,7 @@ class AntTabBarItem {
 ///
 /// {@category Navigation}
 class AntTabBar extends StatelessWidget {
-  /// A bar of [items] at [selectedIndex].
+  /// A bar with [items].
   const AntTabBar({
     super.key,
     required this.items,
@@ -71,23 +70,24 @@ class AntTabBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The tabs, in order.
   final List<AntTabBarItem> items;
 
-  /// Which one shows.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the index of the pressed tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// Whether a line is over it.
+  /// Whether there is a line above it.
   final bool line;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.tabBarStyle]: the ground, the line over it, the
-  /// names and the icons.
+  /// Its style, over [AntThemeData.tabBarStyle].
+  ///
+  /// Doesn't use `borderRadius`, `padding` and `minimumSize`.
   final AntStyle? style;
 
   @override
@@ -138,9 +138,9 @@ class AntTabBar extends StatelessWidget {
   }
 }
 
-/// What the places of a bar stand on, clear of the window's foot. Not exported.
+/// The background of an [AntTabBar].
 class AntTabBarGround extends StatelessWidget {
-  /// The ground under [child], a row of places.
+  /// A background for [child].
   const AntTabBarGround({
     super.key,
     required this.layers,
@@ -148,13 +148,13 @@ class AntTabBarGround extends StatelessWidget {
     required this.child,
   });
 
-  /// The bar's styles, the nearest first.
+  /// The styles, the most important first.
   final List<AntStyle?> layers;
 
-  /// Whether a line is over it.
+  /// Whether there is a line above it.
   final bool line;
 
-  /// The places.
+  /// The row of tabs.
   final Widget child;
 
   @override
@@ -178,9 +178,9 @@ class AntTabBarGround extends StatelessWidget {
   }
 }
 
-/// One place of a bar as it is drawn. Not exported.
+/// A tab as it is shown in a bar.
 class AntTabBarPlace extends StatelessWidget {
-  /// The place [item] at [states].
+  /// The tab [item].
   const AntTabBarPlace({
     super.key,
     required this.item,
@@ -188,13 +188,13 @@ class AntTabBarPlace extends StatelessWidget {
     required this.states,
   });
 
-  /// The place.
+  /// The tab.
   final AntTabBarItem item;
 
-  /// The bar's styles, the nearest first.
+  /// The styles of the bar, the most important first.
   final List<AntStyle?> layers;
 
-  /// Its states, [WidgetState.selected] for the one that shows.
+  /// Its states; [WidgetState.selected] for the selected tab.
   final Set<WidgetState> states;
 
   @override

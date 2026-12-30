@@ -11,43 +11,37 @@ import '../../styled.dart';
 import '../../theme.dart';
 import 'arrow_placement.dart';
 
-/// A tooltip's space round its text: Fluent's padding (4 11 6 11) inside
-/// its 1 px stroke, deeper under the text so the caption's capitals stand
-/// on the bubble's middle; off the 4-pt grid on purpose.
+/// The space around a tooltip's text.
 const EdgeInsets _bubbleInsets = EdgeInsets.fromLTRB(12, 5, 12, 7);
 
-/// A tooltip's surface, Fluent's `appearance`: [normal] the surface (the
-/// default), [inverted] the dark static plane.
+/// A tooltip's background.
 enum Fluent2TooltipAppearance {
-  /// Fluent's normal tooltip: the neutral surface.
+  /// The surface colour, the default.
   normal,
 
-  /// Fluent's inverted tooltip: dark on light, light on dark.
+  /// Dark, with light text, also in dark mode.
   inverted,
 }
 
-/// Where a tooltip sits from its control, Fluent's `positioning`: [above]
-/// (the default), [below], or [after] at its end side for a rail; each flips
-/// when the window has no space.
+/// Where a tooltip opens. When there is no room, it opens on the opposite side.
 enum Fluent2TooltipPosition {
-  /// Above its control.
+  /// Above, the default.
   above,
 
-  /// Below its control.
+  /// Below.
   below,
 
-  /// After its control, on the reading side's end.
+  /// At the end side, as for a navigation rail.
   after,
 }
 
-/// The bubble displayed by [Fluent2Tooltip]. Set [placement] to draw an
-/// arrow toward the control that owns the tooltip.
+/// Only the bubble of a [Fluent2Tooltip], drawn in place.
 ///
 /// ```dart
 /// Fluent2TooltipBubble(message: 'Share', appearance: Fluent2TooltipAppearance.inverted)
 /// ```
 class Fluent2TooltipBubble extends StatelessWidget {
-  /// A tooltip's bubble showing [message].
+  /// A bubble with [message].
   const Fluent2TooltipBubble({
     required this.message,
     this.appearance = Fluent2TooltipAppearance.normal,
@@ -56,24 +50,22 @@ class Fluent2TooltipBubble extends StatelessWidget {
     super.key,
   });
 
-  /// This tooltip's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.tooltipTheme]): the slots its doc names.
+  /// Its style, over [Fluent2ThemeData.tooltipTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
-  /// The tip's words.
+  /// The text.
   final String message;
 
-  /// Fluent's `appearance`: normal or inverted.
+  /// The background.
   final Fluent2TooltipAppearance appearance;
 
-  /// Where the arrow points; null draws none.
+  /// Where the arrow is; null draws none.
   final Fluent2ArrowPlacement? placement;
 
-  /// The arrow's height (Fluent's `arrowHeight`).
+  /// The height of the arrow.
   static const double arrow = 6;
 
   @override
@@ -159,9 +151,7 @@ class Fluent2TooltipBubble extends StatelessWidget {
   }
 }
 
-/// Paints the arrow of a bubble laid with space for one at its top and
-/// foot: a triangle of [height] in the bubble's [fill] on the side its
-/// [placement] says, at its offset. Plumbing of the tooltip and the popover.
+/// Paints the arrow.
 class _ArrowPainter extends CustomPainter {
   _ArrowPainter({
     required this.placement,
@@ -194,26 +184,17 @@ class _ArrowPainter extends CustomPainter {
   bool shouldRepaint(_ArrowPainter old) => true;
 }
 
-/// Fluent 2's Tooltip: a short [message] naming or explaining its [child] (an
-/// icon-only command, a truncated name), shown in a bubble above it (or
-/// [Fluent2TooltipPosition.below]) after the pointer rests on it for 250 ms, on
-/// a long press on a touch screen, and while the keyboard's focus is inside it;
-/// hidden 250 ms after the pointer leaves it and the bubble. The pointer may
-/// move onto the bubble, Escape hides it, and one shows at a time. [withArrow] adds the 6 arrow pointing at the
-/// control (Fluent draws none by default), aimed where the bubble landed. The
-/// message is the control's tooltip to a screen reader, unless it repeats
-/// the control's name, so a screen reader hears "Share" once, as Material's
-/// `IconButton` says it, not "Share, Share"; [excludeFromSemantics] keeps
-/// any message from it. It is Flutter's
-/// [RawTooltip] in Fluent's bubble, with ui_core's [RawTooltipFocusTrigger]
-/// (the keyboard's focus shows it) and [RawTooltipPlacement] (where it
-/// goes). Never put an act or the only copy of something needed inside one.
+/// A short text about a control, shown when the pointer stays on it, on a long
+/// press or when it gets the keyboard's focus. An icon button shows its own.
+///
+/// Don't put a button or anything important in it: not everybody gets to see
+/// it.
 ///
 /// ```dart
 /// Fluent2Tooltip(message: 'Share', child: Fluent2IconButton(Fluent2Icon(Fluent2Icons.share), semanticLabel: 'Share', onPressed: share))
 /// ```
 class Fluent2Tooltip extends StatelessWidget {
-  /// A tooltip that names [child] with [message] on hover, long press or focus.
+  /// A tooltip with [message] for [child].
   const Fluent2Tooltip({
     required this.message,
     required this.child,
@@ -225,36 +206,32 @@ class Fluent2Tooltip extends StatelessWidget {
     super.key,
   });
 
-  /// This tooltip's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.tooltipTheme]): the slots its doc names.
+  /// Its style, over [Fluent2ThemeData.tooltipTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
-  /// The tip's words.
+  /// The text.
   final String message;
 
-  /// The control the tip names.
+  /// The control.
   final Widget child;
 
-  /// Whether a screen reader leaves [message] out, as Material's
-  /// `Tooltip.excludeFromSemantics` does: for words the control already
-  /// says. A message that repeats the control's name is left out without it.
+  /// Whether a screen reader leaves [message] out. A message that is the same
+  /// as the control's name is always left out.
   final bool excludeFromSemantics;
 
-  /// Fluent's `appearance`: normal or inverted.
+  /// The background.
   final Fluent2TooltipAppearance appearance;
 
-  /// Where the tip stands against [child].
+  /// Where it opens.
   final Fluent2TooltipPosition position;
 
-  /// Whether the bubble points at [child].
+  /// Whether an arrow points at [child].
   final bool withArrow;
 
-  /// Fluent's 4 between the control and the bubble (with the arrow, its
-  /// space is inside the bubble's box) and 8 from the window's edges.
+  /// Where the bubble goes.
   RawPopoverPlacement get _placement => RawPopoverPlacement(
     side: switch (position) {
       Fluent2TooltipPosition.above => RawPopoverSide.above,
@@ -359,10 +336,9 @@ class Fluent2Tooltip extends StatelessWidget {
   }
 }
 
-/// The arrow's place read from where the bubble landed, when it paints: on
-/// the side of the control it took, at the control's centre.
+/// The arrow's place, from where the bubble is.
 class _Aim extends Fluent2ArrowPlacement {
-  /// Where the control and the bubble build.
+  /// The control and the bubble.
   BuildContext? anchor;
   BuildContext? bubble;
 

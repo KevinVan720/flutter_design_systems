@@ -19,19 +19,19 @@ A segmented control is a row of short options, one of which is always on.
 - `required ValueChanged<T>? onChanged`: Receives the answer chosen.
 - `String? labelText`: Asks the question.
 - `String? helperText`: Says more under the question.
-- `String? errorText`: What to fix; null while the answer is fine.
-- `bool isQuestion = false`: Whether the label is a question of its own on a page that asks a few (Which days suit you?): it stands at a fieldset's legend size, as a question's does; else in the body's weight, as every field's label.
+- `String? errorText`: The error text; null when there is no error.
+- `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
 
 ## Its pieces
 
 `CivicSegment<T>(…)`
 
-- `required T value`: What choosing it gives the group.
-- `required String label`: Its text.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? icon`: A glyph before the text.
-- `bool enabled = true`: Whether it can be chosen.
-- `String? semanticLabel`: What a screen reader says for it where its text says less ("Small" for "S"); null says `label`.
+- `required T value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before the label.
+- `bool enabled = true`: Whether it can be selected.
+- `String? semanticLabel`: The name for a screen reader; `label` when null.
 
 ## Choose a reporting period
 

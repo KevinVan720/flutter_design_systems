@@ -20,32 +20,30 @@ import '../icon/icon.dart';
 import '../../parts/words.dart';
 import '../../parts/subtle.dart';
 
-/// A tag's fill, Fluent's Tag `appearance`: [filled] the quiet grey (the
-/// default), [outline] a stroke on the page, [brand] the brand's tint.
+/// A tag's background.
 enum Fluent2TagAppearance {
-  /// The neutral fill.
+  /// Grey, the default.
   filled,
 
-  /// An outline on no fill.
+  /// A border without a background.
   outline,
 
-  /// The brand tint.
+  /// A pale brand colour.
   brand,
 }
 
-/// A tag's size, Fluent's `size`: [medium] 32 tall in body1 (the default),
-/// [small] 24 in caption1, [extraSmall] 20 in caption1.
+/// A tag's size.
 enum Fluent2TagSize {
-  /// 32 tall in body1.
+  /// 32 tall, the default.
   medium(32, 7, 20, 28, 4, 8, Fluent2Spacing.s),
 
-  /// 24 tall in caption1.
+  /// 24 tall.
   small(24, 5, 16, 20, 2, 6, Fluent2Spacing.sNudge),
 
-  /// 20 tall in caption1.
+  /// 20 tall.
   extraSmall(20, 5, 12, 16, 2, 6, Fluent2Spacing.xs);
 
-  /// A size of these measures.
+  /// A size from its measures.
   const Fluent2TagSize(
     this.height,
     this.side,
@@ -56,47 +54,45 @@ enum Fluent2TagSize {
     this.groupGap,
   );
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// The space at a side with nothing at it (7, 5, 5).
+  /// The space at a side without an icon.
   final double side;
 
-  /// A glyph's and the dismiss mark's size (20, 16, 12).
+  /// The size of the icon and of the remove mark.
   final double glyph;
 
-  /// The avatar's side (Fluent's `tagAvatarSizeMap`: 28, 20, 16).
+  /// The size of the avatar.
   final double avatar;
 
-  /// The space after a glyph and before the dismiss mark (4, 2, 2).
+  /// The space after the icon and before the remove mark.
   final double glyphGap;
 
-  /// The space after an avatar (8, 6, 6).
+  /// The space after the avatar.
   final double mediaGap;
 
-  /// The gap between the tags of a [Fluent2TagGroup] (8, 6, 4).
+  /// The space between the tags of a [Fluent2TagGroup].
   final double groupGap;
 }
 
-/// A tag's corners, Fluent's `shape`: [rounded] at 4 (the default) or a
-/// [circular] pill; an avatar in a rounded tag is square.
+/// A tag's corners.
 enum Fluent2TagShape {
-  /// Rounded corners.
+  /// The theme's corners, 4 by default.
   rounded,
 
-  /// A pill.
+  /// Fully round ends.
   circular,
 }
 
-/// The colours of one Fluent Tag in one state: its [fill], its [stroke], its
-/// words' [foreground] and its glyph's [glyph]. Plumbing of the tags.
+/// The colours of a tag in one state.
 ///
 /// ```dart
 /// Fluent2TagColors.of(context.fluent2Theme, Fluent2TagAppearance.brand, Fluent2Press.hover)
 /// ```
 @immutable
 final class Fluent2TagColors with Diagnosticable {
-  /// A typeface of [fill], [stroke], [foreground] and [glyph].
+  /// The five colours.
   const Fluent2TagColors({
     required this.fill,
     required this.stroke,
@@ -105,23 +101,22 @@ final class Fluent2TagColors with Diagnosticable {
     required this.divider,
   });
 
-  /// The surface's fill.
+  /// The background.
   final Color fill;
 
-  /// The surface's stroke.
+  /// The border.
   final Color stroke;
 
-  /// The text colour.
+  /// The text.
   final Color foreground;
 
-  /// The glyph's text colour.
+  /// The icon.
   final Color glyph;
 
-  /// The hairline before an interaction tag's dismiss part.
+  /// The line before the remove button of a [Fluent2InteractionTag].
   final Color divider;
 
-  /// The surface a share [t] of the way from [a] to [b]: what a tag wears while
-  /// it eases from one state to the next.
+  /// Between [a] and [b], for the animation from one state to the next.
   static Fluent2TagColors lerp(
     Fluent2TagColors a,
     Fluent2TagColors b,
@@ -146,11 +141,7 @@ final class Fluent2TagColors with Diagnosticable {
   @override
   int get hashCode => Object.hash(fill, stroke, foreground, glyph, divider);
 
-  /// Fluent's `useTagStyles` / `useInteractionTagPrimaryStyles` surface of
-  /// [appearance] in [press], [selected] or not. The brand tag's hover and
-  /// pressed words keep `brandForeground2Hover` / `Pressed`: Fluent's
-  /// `compoundBrandForeground1` steps read faintly on the pressed brand
-  /// tint in the generated presets.
+  /// The colours of [appearance] in the state [press], [selected] or not.
   static Fluent2TagColors of(
     Fluent2ThemeData t,
     Fluent2TagAppearance appearance,
@@ -244,8 +235,7 @@ final class Fluent2TagColors with Diagnosticable {
     }
   }
 
-  /// The dismiss mark's text colour in [press] (Fluent's `dismissIcon` styles:
-  /// the compound brand under the pointer, on brand when selected).
+  /// The colour of the remove mark in the state [press].
   static Color dismissOf(
     Fluent2ThemeData t,
     Fluent2TagColors face,
@@ -273,9 +263,7 @@ final class Fluent2TagColors with Diagnosticable {
   }
 }
 
-/// The text and the leading part of a tag, laid as Fluent's Tag grid
-/// lays them. Plumbing of the tags.
-/// What a tag says: its [label], then its [secondary] words.
+/// The name for a screen reader: [label], then [secondary].
 String _tagSaid(Widget label, Widget? secondary) => [
   fluent2PlainText(label) ?? '',
   if (secondary != null) fluent2PlainText(secondary) ?? '',
@@ -303,14 +291,14 @@ class _TagContent extends StatelessWidget {
   final Fluent2TagShape shape;
   final Fluent2TagColors face;
 
-  /// The space after the text (none where a dismiss mark follows).
+  /// The space after the text.
   final double endRoom;
 
-  /// Whether the tag keeps its own space at its start (false where a style's
-  /// padding stands round it instead).
+  /// Whether the tag adds its own space at the start; false when a style sets a
+  /// padding.
   final bool ownRoom;
 
-  /// The glyph's size; null is the size's own.
+  /// The icon's size; when null, that of [size].
   final double? glyph;
 
   @override
@@ -401,20 +389,15 @@ class _TagContent extends StatelessWidget {
   }
 }
 
-/// Fluent 2's Tag: a compact label for a category, a person or a picked
-/// value: [label] (over a [secondary] line in caption2 at the medium
-/// size) after an [icon] or a person's [avatar], on the [appearance]'s
-/// surface at Fluent's three sizes. Static, it states (a file's labels, a
-/// task's project); with [onDeleted] it is a removable token (a picked
-/// recipient) whose whole surface is one button ending in the dismiss mark.
-/// [enabled] false draws the disabled surface. Read as its
-/// label (and "remove" with [onDeleted]).
+/// A small label for a category, a person or a value. With [onDeleted] it can
+/// be removed. For a tag that can be pressed or selected, use
+/// [Fluent2InteractionTag].
 ///
 /// ```dart
 /// Fluent2Tag(Text('Launch'), icon: Fluent2Icon(Fluent2Icons.folder), appearance: Fluent2TagAppearance.brand)
 /// ```
 class Fluent2Tag extends StatelessWidget {
-  /// A tag showing [label].
+  /// A tag with [label].
   const Fluent2Tag(
     this.label, {
     this.secondary,
@@ -432,45 +415,41 @@ class Fluent2Tag extends StatelessWidget {
     super.key,
   });
 
-  /// This tag's own look over the chip theme: `fill`, `edge`, `side`,
-  /// `foreground` and `shape` (its corner radius, at most half its height)
-  /// in its states.
+  /// Its style, over [Fluent2ThemeData.tagTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`.
   final Fluent2Style? style;
 
-  /// The tag's words.
+  /// The label.
   final Widget label;
 
-  /// A second line under the label (the medium size only).
+  /// A second line under the label, only at [Fluent2TagSize.medium].
   final Widget? secondary;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A person's name: their colourful avatar before the text (square in a
-  /// rounded tag); wins over [icon].
+  /// A person's name, to show their avatar before the label. It wins over
+  /// [icon].
   final String? avatar;
 
   /// {@macro fluent2.appearance}
   final Fluent2TagAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2TagSize size;
 
-  /// Fluent's `shape`: its corners.
+  /// The corners.
   final Fluent2TagShape shape;
 
-  /// Removes the tag; null draws no dismiss mark.
+  /// Called when the tag is pressed to remove it; null shows no remove mark.
   final VoidCallback? onDeleted;
 
-  /// False draws the disabled surface (a dismissible tag goes inert).
+  /// Whether it can be used; false shows it as disabled.
   final bool enabled;
 
-  /// What a screen reader says for the dismiss; null says "[label],
-  /// remove".
+  /// The name of the remove action for a screen reader; when null, made from
+  /// the label.
   final String? deleteLabel;
 
   /// {@macro fluent2.focusNode}
@@ -695,19 +674,14 @@ IconData _dismissGlyph(Fluent2TagSize size) => switch (size) {
   Fluent2TagSize.extraSmall => Fluent2Icons.dismiss12,
 };
 
-/// Fluent 2's InteractionTag: a tag that acts. Its primary part ([onPressed])
-/// opens what it names, or, with [selected] set, toggles the tag in and
-/// out of a choice (the brand fill while chosen: a filter, a topic, a
-/// day); an [onDeleted] adds its secondary part past a hairline, the
-/// dismiss mark as its own button. Both parts take the minimum tap target (Fluent's
-/// 24 under a finger and a pointer, unless an app raises it). Null [onPressed] and [onDeleted] draw it disabled.
-/// Read as a button named [label], selected or not, and "Remove [label]".
+/// A tag that can be pressed, or selected with [selected], as for a filter.
+/// With [onDeleted] it gets a second, small button to remove it.
 ///
 /// ```dart
 /// Fluent2InteractionTag(Text('Design'), selected: true, onPressed: () => toggle('design'))
 /// ```
 class Fluent2InteractionTag extends StatelessWidget {
-  /// An interaction tag showing [label], pressed as one control.
+  /// A tag with [label] that calls [onPressed].
   const Fluent2InteractionTag(
     this.label, {
     required this.onPressed,
@@ -726,48 +700,45 @@ class Fluent2InteractionTag extends StatelessWidget {
     super.key,
   });
 
-  /// This chip's own look over the chip theme: `fill`, `edge`, `side`,
-  /// `foreground` and `shape` (its corner radius, at most half its height)
-  /// in its states (selected while chosen).
+  /// Its style, over [Fluent2ThemeData.tagTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`.
   final Fluent2Style? style;
 
-  /// The tag's words.
+  /// The label.
   final Widget label;
 
-  /// What a press on the primary part does; null makes it inert.
+  /// Called when pressed. When it and [onDeleted] are both null, the tag is
+  /// disabled.
   final VoidCallback? onPressed;
 
-  /// Set for a choosable tag: chosen (the brand fill) or not; null is a
-  /// plain act.
+  /// Whether it is selected; null when it can't be selected.
   final bool? selected;
 
-  /// What the secondary part does (remove the tag); null draws none.
+  /// Called when the remove button is pressed; null shows none.
   final VoidCallback? onDeleted;
 
-  /// A second line under the label (the medium size only).
+  /// A second line under the label, only at [Fluent2TagSize.medium].
   final Widget? secondary;
 
-  /// The glyph before [label]; null shows none.
+  /// An icon before [label].
   final Widget? icon;
 
-  /// A person's name: their avatar before the text.
+  /// A person's name, to show their avatar before the label. It wins over
+  /// [icon].
   final String? avatar;
 
   /// {@macro fluent2.appearance}
   final Fluent2TagAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2TagSize size;
 
-  /// Fluent's `shape`: its corners.
+  /// The corners.
   final Fluent2TagShape shape;
 
-  /// What a screen reader says for the secondary part; null says "Remove
-  /// [label]".
+  /// The name of the remove action for a screen reader; when null, made from
+  /// the label.
   final String? deleteLabel;
 
   /// {@macro fluent2.focusNode}
@@ -1103,16 +1074,14 @@ class Fluent2InteractionTag extends StatelessWidget {
   }
 }
 
-/// One tag of a [Fluent2TagGroup]: its [value], its [label] and what leads
-/// it ([icon] or a person's [avatar]); [dismissible] false keeps it in a
-/// group that removes the others.
+/// A tag in a [Fluent2TagGroup].
 ///
 /// ```dart
 /// Fluent2TagItem('docs', 'Documents', icon: Fluent2Icon(Fluent2Icons.document))
 /// ```
 @immutable
 class Fluent2TagItem<T> {
-  /// A tag for [value], labelled [label].
+  /// A tag for [value] with [label].
   const Fluent2TagItem(
     this.value,
     this.label, {
@@ -1124,42 +1093,36 @@ class Fluent2TagItem<T> {
     this.enabled = true,
   });
 
-  /// The value the tag stands for.
+  /// The value it stands for.
   final T value;
 
-  /// The tag's words.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// A quieter word after [label]; null shows none.
+  /// A second line under the label, only at [Fluent2TagSize.medium].
   final String? secondary;
 
-  /// The glyph before [label]; null shows none.
+  /// An icon before [label].
   final Widget? icon;
 
-  /// A person's name, whose avatar leads the tag; null shows none.
+  /// A person's name, to show their avatar before the label.
   final String? avatar;
 
-  /// Whether the tag can be removed from its group.
+  /// Whether it can be removed from its group.
   final bool dismissible;
 
-  /// False puts it out of use: drawn disabled and deaf to input.
+  /// Whether it can be used.
   final bool enabled;
 }
 
-/// Fluent 2's TagGroup: [items] in one wrapping row at the size's gap (8,
-/// 6, 4), sharing a size, an appearance and a shape. With [selected] and
-/// [onSelectionChanged] each is a choosable [Fluent2InteractionTag] (one at
-/// a time unless [multiple]): the filters over a list, the topics of a
-/// post. With [onDeleted] each is removable (the recipients picked, the
-/// labels set). Neither: static [Fluent2Tag]s. Null [onSelectionChanged]
-/// draws a choosable group inert. Read as a group named [semanticLabel]; a
-/// one-choice group's tags as radios, the chosen one checked (as ui_core's
-/// `RawSegmentedButton` reads a one-choice set), a [multiple] group's as
-/// buttons, selected or not.
+/// Several tags in a row that wraps.
+///
+/// With [selected] they can be selected: one at a time, or several with
+/// [multiple]. With [onDeleted] they can be removed. Without either they are
+/// plain labels.
 ///
 /// ```dart
 /// Fluent2TagGroup<String>(items: const [Fluent2TagItem('all', 'All'), Fluent2TagItem('docs', 'Documents')], selected: {'all'}, onSelectionChanged: (v) => setState(() => picked = v))
@@ -1183,29 +1146,29 @@ class Fluent2TagGroup<T> extends StatelessWidget {
   /// The tags, in order.
   final List<Fluent2TagItem<T>> items;
 
-  /// The chosen values; null makes the tags not choosable.
+  /// The selected values; null when the tags can't be selected.
   final Set<T>? selected;
 
-  /// Told the new choice; null draws a choosable group inert.
+  /// Called with the new selection. Pressing the selected tag clears it. Null
+  /// disables the tags.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether more than one may be chosen (else choosing one drops the
-  /// other).
+  /// Whether several can be selected at once.
   final bool multiple;
 
-  /// Told which tag to remove; null draws no dismiss marks.
+  /// Called with the value of the tag to remove; null shows no remove marks.
   final ValueChanged<T>? onDeleted;
 
   /// {@macro fluent2.appearance}
   final Fluent2TagAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2TagSize size;
 
-  /// Fluent's `shape`: its corners.
+  /// The corners.
   final Fluent2TagShape shape;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   // A one-choice group's tags are one choice of a set, as a segmented
@@ -1213,14 +1176,8 @@ class Fluent2TagGroup<T> extends StatelessWidget {
   Widget _oneChoice(Widget group) =>
       selected != null && !multiple ? Fluent2OneChoice(child: group) : group;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.tag].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.tag].
   final Fluent2Style? style;
 
   @override

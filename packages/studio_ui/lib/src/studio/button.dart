@@ -1,5 +1,5 @@
-/// Studio's keys: [StudioButton] (a key, `.lit` for a screen's main action,
-/// `.text` for a legend with no cap) and [StudioIconButton].
+/// Studio's buttons: [StudioButton], with a main and a text variant,
+/// [StudioIconButton] and [StudioTransportKey].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,6 +8,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'component_themes.dart';
 import 'parts/control_light.dart';
+import 'parts/in_field.dart';
 import 'parts/named_key.dart';
 
 import 'surface.dart';
@@ -17,35 +18,19 @@ import 'pointer_light.dart';
 
 enum _KeyKind { plain, lit, text }
 
-/// A button.
-/// A key. It stands proud of the metal, lit from the top; a press sinks it
-/// and its shadow closes, and it springs back when let go.
+/// A button. [StudioButton.lit] is for the main action of a page, dark grey
+/// with a light and its label in the accent colour. [StudioButton.text] is a
+/// label without a surface. [isDestructiveAction] puts each in the danger
+/// colour.
 ///
-/// The unnamed constructor is the ordinary key; [StudioButton.lit] is a
-/// screen's one main action, a brushed graphite key whose legend and lamp
-/// are lit in the indicator light (amber means on: the key is not filled
-/// with it); [StudioButton.text] is a legend with no cap, whose recess shows
-/// only under a press. [isDestructiveAction] lights any of them in the danger
-/// colour, and warms a main key's graphite with it, so a destructive main
-/// key stands apart from the main key and from the key beside it.
-///
-/// A null [onPressed] disables it: its legend dims and a lit key's legend
-/// and lamp go out.
-/// It takes the width it is given when that is tight, and its content's
+/// It takes the width it is given when that is fixed, and that of its label
 /// otherwise.
-///
-/// Reads [style]'s `fill`, `foreground`, `padding`, `minimumSize`,
-/// `textStyle` and `iconSize`, then its kind's theme slot
-/// ([StudioComponentThemes.button], [StudioComponentThemes.litButton] or
-/// [StudioComponentThemes.textButton]), with
-/// [StudioComponentThemes.destructiveButton] between them for a destructive
-/// one. The light, the depth and the corners stay the look's.
 ///
 /// ```dart
 /// StudioButton.lit(Text('Publish'), onPressed: () => publish())
 /// ```
 class StudioButton extends StatelessWidget {
-  /// An ordinary key.
+  /// A button with [label].
   const StudioButton(
     this.label, {
     super.key,
@@ -58,7 +43,8 @@ class StudioButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = _KeyKind.plain;
 
-  /// A screen's one main action: a graphite key, its legend and lamp lit.
+  /// A button for the main action of a page: dark grey, with a light and its
+  /// label in the accent colour.
   const StudioButton.lit(
     this.label, {
     super.key,
@@ -71,8 +57,7 @@ class StudioButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = _KeyKind.lit;
 
-  /// A quiet action: its legend on the metal with no cap; a press shows the
-  /// recess under it. Its text stands on the line its neighbours start on.
+  /// A button without a surface, for less important actions.
   const StudioButton.text(
     this.label, {
     super.key,
@@ -85,31 +70,26 @@ class StudioButton extends StatelessWidget {
     this.onLongPress,
   }) : _kind = _KeyKind.text;
 
-  /// The legend: one line, sentence case, cut short with an ellipsis when
-  /// the key is narrower.
+  /// The label, in one line. It ends with an ellipsis when there is too little
+  /// space.
   final Widget label;
 
-  /// What a press does; null disables the key.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// What a long press does, when anything.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// A glyph before the legend, 20 px.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the action destroys something (discards a take, deletes an
-  /// episode): lit in the danger colour, as `CupertinoDialogAction` names
-  /// it.
+  /// Whether the action destroys something, as deleting; the button is then in
+  /// the danger colour.
   final bool isDestructiveAction;
 
-  /// This key's style, over its kind's theme slot.
+  /// Its style, over the one in the theme for its kind of button.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   /// {@macro design.focusNode}
@@ -184,7 +164,7 @@ class StudioButton extends StatelessWidget {
           child: ConstrainedBox(
             constraints: layered.grownBox(
               context,
-              Size(0, theme.controlHeight),
+              Size(0, StudioInField.heightOf(context, theme.controlHeight)),
             ),
             child: AnimatedStudioSurface(
               seated: true,
@@ -338,21 +318,14 @@ class StudioButton extends StatelessWidget {
   }
 }
 
-/// An icon button.
-/// A square key with a glyph: the bar's back key, a toolbar's action.
-/// [selected] latches it down with its glyph lit, as a key that stays in.
-///
-/// A null [onPressed] disables it. [tooltip] names it: a readout over the key
-/// while a pointer rests on it or the keyboard is on it, and to a screen reader.
-///
-/// Reads [style]'s `fill`, `foreground`, `minimumSize` (its side) and
-/// `iconSize`, then [StudioComponentThemes.iconButton].
+/// A button with only an icon. With [selected] true it stays pressed, with its
+/// icon in the accent colour.
 ///
 /// ```dart
 /// StudioIconButton(icon: const Icon(LucideIcons.chevronLeft), tooltip: 'Back', onPressed: () => Navigator.pop(context))
 /// ```
 class StudioIconButton extends StatelessWidget {
-  /// A key showing [icon].
+  /// A button with [icon].
   const StudioIconButton({
     super.key,
     required this.icon,
@@ -364,25 +337,22 @@ class StudioIconButton extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The glyph, 20 px.
+  /// The icon.
   final Widget icon;
 
-  /// What a press does; null disables the key.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// What it is called: shown in a [StudioTooltip] over the key, and its name
-  /// to a screen reader.
+  /// What it does, for its [StudioTooltip] and a screen reader.
   final String tooltip;
 
-  /// Whether it is latched in; null for a key that does not latch.
+  /// Whether it stays pressed; null for a button that can't.
   final bool? selected;
 
-  /// This key's style, over [StudioComponentThemes.iconButton].
+  /// Its style, over [StudioComponentThemes.iconButton].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize` and
+  /// `motion`.
   final StudioStyle? style;
 
   /// {@macro design.focusNode}
@@ -437,7 +407,9 @@ class StudioIconButton extends StatelessWidget {
                 focused: states.contains(WidgetState.focused),
               ),
         );
-        final side = layered.minimumSize?.height ?? theme.controlHeight;
+        final side =
+            layered.minimumSize?.height ??
+            StudioInField.heightOf(context, theme.controlHeight);
         return RawTapTargetPadding(
           minSize: studioMinTapTargetSize(context, layered.tapTargetSize),
           child: SizedBox.fromSize(
@@ -477,19 +449,15 @@ class StudioIconButton extends StatelessWidget {
   }
 }
 
-/// A transport key: a large round key for play, pause and record. [lit]
-/// turns it to the graphite main key with its glyph and lamp lit (playing);
-/// [record] gives it a red lamp, lit while [lit] (recording). A press sinks
-/// it.
-///
-/// A null [onPressed] disables it. [tooltip] names it, over the key and to a
-/// screen reader.
+/// A large round button to play, pause or record. With [lit] it looks as the
+/// main button does, as while it plays. With [record] it has a red light, which
+/// is on while [lit].
 ///
 /// ```dart
 /// StudioTransportKey(icon: const Icon(LucideIcons.play), tooltip: 'Play', onPressed: play)
 /// ```
 class StudioTransportKey extends StatelessWidget {
-  /// A round key showing [icon].
+  /// A round button with [icon].
   const StudioTransportKey({
     super.key,
     required this.icon,
@@ -505,29 +473,25 @@ class StudioTransportKey extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.transportKey].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final StudioStyle? style;
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What it does: shown in a [StudioTooltip] over the key, and its name to a
-  /// screen reader.
+  /// What it does, for its [StudioTooltip] and a screen reader.
   final String tooltip;
 
-  /// What a press does; null disables it.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Whether it is lit: playing, or recording.
+  /// Whether it is on, as while it plays or records.
   final bool lit;
 
-  /// Whether it is the record key, with its red lamp.
+  /// Whether it is a button to record, with a red light.
   final bool record;
 
-  /// Its diameter.
+  /// The diameter.
   final double size;
 
   /// {@macro design.focusNode}

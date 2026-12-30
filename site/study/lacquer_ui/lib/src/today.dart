@@ -266,7 +266,7 @@ class _LiftedLine extends StatelessWidget {
           child: FadeTransition(
             opacity: lift,
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 color: c.raised,
                 border: Border.all(color: c.metal),
                 boxShadow: [

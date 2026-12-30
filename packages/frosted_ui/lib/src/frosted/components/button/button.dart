@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart' show RawCorner, RawPaintsNothing;
 
 import '../../chrome_metrics.dart';
 import '../../parts/act_row.dart';
@@ -193,9 +193,7 @@ class FrostedButton extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -667,7 +665,7 @@ double _overhang(
   return math.max(0.0, (width(heavy) - width(own)) / 2);
 }
 
-class _RenderSpill extends RenderShiftedBox {
+class _RenderSpill extends RenderShiftedBox implements RawPaintsNothing {
   _RenderSpill(this._inset, this._round, this._faceHeight, this._overhang)
     : super(null);
 
@@ -851,10 +849,6 @@ class FrostedButtonRow extends StatelessWidget {
 
   /// This part's style, over the theme's `components.buttonGroup`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -914,7 +908,8 @@ class _RowData extends ContainerBoxParentData<RenderBox> {}
 class _RenderButtonRow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _RowData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _RowData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _RowData>
+    implements RawPaintsNothing {
   _RenderButtonRow(
     this._direction,
     this._gap,
@@ -1150,10 +1145,6 @@ class FrostedLink extends StatelessWidget {
 
   /// This part's style, over the theme's `components.link`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1332,7 +1323,8 @@ class _SetAsWide extends SingleChildRenderObjectWidget {
 }
 
 class _RenderSetAsWide extends RenderShiftedBox
-    with RelayoutWhenSystemFontsChangeMixin {
+    with RelayoutWhenSystemFontsChangeMixin
+    implements RawPaintsNothing {
   _RenderSetAsWide(this._measure) : super(null);
 
   @override

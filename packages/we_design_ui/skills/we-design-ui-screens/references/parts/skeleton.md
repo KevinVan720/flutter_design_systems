@@ -18,9 +18,9 @@ A skeleton shows the shape of content that is still loading.
 - `double height = 96`: How high it is.
 - `String? semanticLabel`: What a screen reader says for it; null, nothing.
 
-`WeSkeleton.text(…)`: The place of a line of words, as high as they are at the reader's text size. Without `height`.
+`WeSkeleton.text(…)`: A shape for a line of text. Without `height`.
 
-`WeSkeleton.avatar(…)`: The place of an avatar. Also takes `double size = 40`. Without `width`, `height`.
+`WeSkeleton.avatar(…)`: A shape for an avatar. Also takes `double size = 40`. Without `width`, `height`.
 
 Used with it: [`WeButton`](button.md).
 

@@ -26,9 +26,9 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `StreamlineToggleOption<T>(…)`
 
-- `required T value`: The value it stands for.
-- `required String label`: Its name, engraved on its key.
-- `Widget? icon`: An icon before the name.
+- `required T value`: The value.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a layout

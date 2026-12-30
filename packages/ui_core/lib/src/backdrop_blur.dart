@@ -1,5 +1,4 @@
-/// Glass in a browser: no blur where nothing behind it has changed, and a small
-/// one where something has.
+/// Blurs what is behind a widget, like glass, in a way that is fast in a browser.
 library;
 
 import 'dart:async';
@@ -8,58 +7,39 @@ import 'dart:ui' as ui;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
+import 'internal/drawn_ahead.dart';
 import 'internal/flutter_portal.dart';
 
-/// Round a whole app whose parts blur what lies behind them
-/// ([RawBackdropBlur]): on the web they cost far less under it.
+/// Put this round your app to make the glass in it ([RawBackdropBlur]) much faster on the web.
 ///
-/// Flutter's web engine blurs for each [BackdropFilter] by itself, in every
-/// frame, also under a [BackdropGroup], and draws the whole window anew in every
-/// frame. A page of twenty cards of glass costs a phone twenty blurs for each
-/// step it scrolls, and as many while only the caret blinks.
+/// There, Flutter blurs every [BackdropFilter] again in each frame. In this scope a blur is kept while nothing behind
+/// it changes.
 ///
-/// Under this scope a frame is read before it is drawn, and every pane of glass
-/// knows from it what was painted behind it. What stays the same is blurred
-/// once and kept, for all panes that see it: cards that scroll over a page's
-/// still background need no blur at all, and nor does a bar while the page under
-/// it stands still. Where something behind it moves, a pane is blurred from a
-/// drawing a few pixels across, which costs a phone little.
-///
-/// What lies behind is never guessed. Where something can't be read (a platform
-/// view, a video's texture, a layer of an app's own), the glass over it blurs
-/// for itself, as a [BackdropFilter] does.
-///
-/// A design system puts it into the widget its apps start from. [color] is what
-/// the app stands on; the glass sees nothing under it, so it is opaque. In a
-/// scope within a scope the outer one does the work.
-///
-/// Everywhere but on the web this is a [ColoredBox]: there the engine shares the
-/// blurs of a [BackdropGroup] itself.
+/// [color] is the background of the app and must be opaque. On other platforms this only paints that color.
 ///
 /// {@category Shapes & painting}
 class RawBackdropScope extends StatelessWidget {
   /// Shares the blurs of the glass in [child].
   const RawBackdropScope({required this.color, required this.child, super.key});
 
-  /// What the app stands on, opaque.
+  /// The background of the app, which must be opaque.
   final Color color;
 
   /// The app.
   final Widget child;
 
-  /// Whether glass draws from what a scope knows: on the web.
+  /// Whether blurs are shared: only on the web.
   static bool get shares => kDebugMode ? debugShares ?? kIsWeb : kIsWeb;
 
-  /// Set in a test: [shares], in debug mode. Set it back to null at its end.
+  /// Replaces [shares] in a test, in debug mode. Set it back to null at the end.
   @visibleForTesting
   static bool? debugShares;
 
-  /// What the glass in the last frame cost, for tests: the `blurs` that were
-  /// made, the panes that blurred `alone` as a [BackdropFilter] does, and those
-  /// that drew a `kept` picture; and how many pictures were `made` to be kept
-  /// since the app began.
+  /// What the glass cost in the last frame, for tests: how many `blurs` were made, and how many areas of glass were
+  /// blurred `alone` or used a `kept` picture. `made` is the number of pictures kept since the app started.
   @visibleForTesting
   static ({int blurs, int alone, int kept, int made}) get debugFrame => (
     blurs: _ScopeLayer._blurs,
@@ -84,24 +64,19 @@ class RawBackdropScope extends StatelessWidget {
   }
 }
 
-/// Round one part that has glass: the glass and all that stands on it.
+/// Put this round a widget with glass, such as a card or a bar, together with all that is on the glass.
 ///
-/// On the web, under a [RawBackdropScope], glass beside this part doesn't see
-/// it, as the panes of a [BackdropGroup] don't see each other, and what changes
-/// on the part (a caret, a press) paints nothing anew behind it. Elsewhere this
-/// is [child].
+/// On the web, in a [RawBackdropScope], a change on the glass then doesn't blur the background again. On other
+/// platforms it does nothing.
 ///
-/// Glass that isn't [RawBackdropBlur.grouped], a bar say, does see the parts
-/// under it and near it, and blurs them with the page. Parts that float beside
-/// each other, a bar and the button beside it, have a [BackdropGroup] round them
-/// and grouped glass: none of them sees another.
+/// Put a [BackdropGroup] round bars and buttons that float side by side, so that they don't blur each other.
 ///
 /// {@category Shapes & painting}
 class RawBackdropSurface extends StatelessWidget {
-  /// Marks [child] as one part with glass.
+  /// Marks [child] as one widget with glass.
   const RawBackdropSurface({required this.child, super.key});
 
-  /// The glass and what stands on it.
+  /// The glass with all that is on it.
   final Widget child;
 
   @override
@@ -110,12 +85,10 @@ class RawBackdropSurface extends StatelessWidget {
       : child;
 }
 
-/// A pane of glass: what lies behind it, blurred by [sigma] and recoloured by
-/// [colors], within [shape].
+/// Glass: blurs what is behind it by [sigma], with [shape] as its edge and [child] on top.
 ///
-/// It fills the room it is given, and [child] lies on it, cut to [shape]. On the
-/// web, under a [RawBackdropScope], it costs no blur of its own. Elsewhere it is
-/// a [BackdropFilter] in a clip.
+/// It fills the space it gets. On the web, put a [RawBackdropScope] round the app to make it fast; on other platforms
+/// it is a [BackdropFilter].
 ///
 /// ```dart
 /// const RawBackdropSurface(
@@ -132,7 +105,7 @@ class RawBackdropSurface extends StatelessWidget {
 ///
 /// {@category Shapes & painting}
 class RawBackdropBlur extends StatelessWidget {
-  /// Blurs what lies behind it.
+  /// Blurs what is behind it by [sigma].
   const RawBackdropBlur({
     required this.sigma,
     this.colors,
@@ -143,32 +116,26 @@ class RawBackdropBlur extends StatelessWidget {
     super.key,
   });
 
-  /// How far it blurs, as [ui.ImageFilter.blur]'s sigma.
+  /// How much it blurs, as in [ui.ImageFilter.blur].
   final double sigma;
 
-  /// The twenty numbers of a [ColorFilter.matrix] that recolours what is
-  /// blurred, or null.
+  /// The 20 numbers of a [ColorFilter.matrix] that changes the colours of the blur; null changes nothing.
   final List<double>? colors;
 
-  /// The glass's outline.
+  /// The shape of the glass.
   final ShapeBorder shape;
 
-  /// Whether it is one of many panes that lie beside each other on a page, a
-  /// card in a list say: it doesn't see what lies only near it. On the web that
-  /// is what lets cards on a still background scroll without a blur; elsewhere
-  /// it takes part in the [BackdropGroup] round it ([BackdropFilter.grouped]).
+  /// Whether it is one of many side by side, such as cards in a list. It then ignores what is only near it and not
+  /// behind it, which is faster.
   ///
-  /// A bar that a page scrolls under sees all of it, also what is about to go
-  /// under it.
+  /// Leave it false for a bar with a page that scrolls behind it.
   final bool grouped;
 
-  /// How much of the glass and of [child] is there, by the gradient's alpha, for
-  /// a veil that gets thinner towards one end; null is all of it. Not a
-  /// [ShaderMask] or an [Opacity] round it: under one a backdrop filter sees
-  /// nothing.
+  /// Fades the glass and [child] by the alpha of a gradient; null doesn't. Use this and not a [ShaderMask] or an
+  /// [Opacity] round the glass, which would stop the blur.
   final Gradient? mask;
 
-  /// What lies on the glass, cut to [shape].
+  /// The content on the glass, cut to [shape].
   final Widget? child;
 
   @override
@@ -300,7 +267,7 @@ class _Scope extends SingleChildRenderObjectWidget {
 
   @override
   RenderObject createRenderObject(BuildContext context) =>
-      _RenderScope(color, pixels);
+      _RenderScope(color, pixels, ahead: DrawnAhead.of(context));
 
   @override
   void updateRenderObject(BuildContext context, _RenderScope renderObject) =>
@@ -310,7 +277,9 @@ class _Scope extends SingleChildRenderObjectWidget {
 }
 
 class _RenderScope extends RenderProxyBox {
-  _RenderScope(this._color, this._pixels);
+  _RenderScope(this._color, this._pixels, {required this.ahead});
+
+  final bool ahead;
 
   Color _color;
   set color(Color to) {
@@ -352,6 +321,7 @@ class _RenderScope extends RenderProxyBox {
     layer
       ..area = offset & size
       ..pixels = _pixels
+      ..ahead = ahead
       ..covers = _color.a == 1;
     context.pushLayer(layer, (context, offset) {
       context.addLayer(_groundOf(offset & size));
@@ -367,13 +337,10 @@ class _RenderScope extends RenderProxyBox {
   }
 }
 
-/// What a render object says of itself that only places its children: it paints
-/// nothing of its own round, under or over them.
+/// Implement this in a render object that only lays out its children and paints nothing itself.
 ///
-/// A [RawBackdropBlur] that is [RawBackdropBlur.grouped] asks the boxes round it
-/// whether anything lies under it, and a box it doesn't know may have painted
-/// something. Flutter's own layouts are known. An app's or a package's own,
-/// where it stands round cards of glass, implements this.
+/// Without it, a [RawBackdropBlur] that is [RawBackdropBlur.grouped] takes the render object for something behind the
+/// glass, and blurs more often.
 ///
 /// {@category Shapes & painting}
 abstract interface class RawPaintsNothing {}
@@ -609,36 +576,30 @@ class _RenderBlur extends RenderProxyBox {
   }
 }
 
-/// The layer of a [RawBackdropBlur], for a render object that paints its glass
-/// itself: push it with [PaintingContext.pushLayer], and what is painted in it
-/// lies on the glass, cut to its [outline].
+/// The layer of a [RawBackdropBlur], for a render object that paints its glass itself with [PaintingContext.pushLayer].
 ///
-/// The render object keeps one in a [LayerHandle], says
-/// [RenderObject.alwaysNeedsCompositing] and has a [RawBackdropSurface] round
-/// it. Only where [RawBackdropScope.shares]; elsewhere it uses a
-/// [BackdropFilterLayer] in a clip.
+/// Keep it in a [LayerHandle], return true from [RenderObject.alwaysNeedsCompositing], and put a [RawBackdropSurface]
+/// round the render object. Use it only when [RawBackdropScope.shares] is true, and otherwise a [BackdropFilterLayer].
 ///
 /// {@category Shapes & painting}
 class RawBackdropBlurLayer extends ContainerLayer {
-  /// The glass's outline: a [Rect], an [RRect], an [RSuperellipse] or a [Path].
+  /// The shape of the glass: a [Rect], an [RRect], an [RSuperellipse] or a [Path].
   Object outline = Rect.zero;
 
-  /// How far it blurs, as [ui.ImageFilter.blur]'s sigma.
+  /// How much it blurs, as in [ui.ImageFilter.blur].
   double sigma = 0;
 
-  /// The twenty numbers of a [ColorFilter.matrix] for what is blurred, or null.
+  /// The 20 numbers of a [ColorFilter.matrix] that changes the colours of the blur; null changes nothing.
   List<double>? colors;
 
-  /// Whether it doesn't see what lies only near it
-  /// ([RawBackdropBlur.grouped]).
+  /// Whether it ignores what is only near it ([RawBackdropBlur.grouped]).
   bool grouped = false;
 
-  /// How much of the glass and of what lies on it is there, by the shader's
-  /// alpha, or null: all of it. Reckoned from the top left corner of the
-  /// [outline], as [ui.SceneBuilder.pushShaderMask]'s is.
+  /// Fades the glass and its content by the alpha of a shader; null doesn't. It starts at the top left corner of the
+  /// [outline].
   ui.Shader? mask;
 
-  /// How far it has come in, with what lies on it: 1 is all the way.
+  /// The opacity of the glass and its content, from 0 to 1.
   double opacity = 1;
 
   Rect get _bounds => switch (outline) {
@@ -687,12 +648,21 @@ class RawBackdropBlurLayer extends ContainerLayer {
   int _seen = -1, _stood = 0;
   List<_Op> _behind = const [];
 
+  // Whether that has moved or changed on the page since it is there, as under a bar
+  // of a page that scrolls, and when it did so last.
+  bool _slid = false;
+  Duration _since = Duration.zero;
+
   // Whether it is in a layer of its own ([_Wrap.apart]).
   bool _apart = false;
 
+  // Those of its group that show the same blur in this frame: the first draws them
+  // all, and the others have an empty list. Null for one by itself.
+  List<RawBackdropBlurLayer>? _strip;
+
   // Holds the pictures of the frame: the engine's layers free only those right
   // in them.
-  ui.EngineLayer? _inner;
+  ui.EngineLayer? _inner, _under;
 
   @override
   bool get alwaysNeedsAddToScene => true;
@@ -700,7 +670,8 @@ class RawBackdropBlurLayer extends ContainerLayer {
   @override
   void dispose() {
     _inner?.dispose();
-    _inner = null;
+    _under?.dispose();
+    _inner = _under = null;
     super.dispose();
   }
 
@@ -708,12 +679,25 @@ class RawBackdropBlurLayer extends ContainerLayer {
   void addToScene(ui.SceneBuilder builder) {
     final scope = _scope,
         look = scope != null && _turn == scope._turn ? _look : null;
-    final old = _inner;
-    _inner = null;
+    final old = _inner, oldUnder = _under;
+    _inner = _under = null;
     if (look is _Out) {
       engineLayer = null;
       old?.dispose();
+      oldUnder?.dispose();
       return;
+    }
+    final strip = look is _Fresh ? _strip : null;
+    if (strip != null && strip.isNotEmpty) {
+      _under = _space.undo(builder);
+      final recorder = ui.PictureRecorder();
+      final box = _boxOf(strip);
+      scope!._together(Canvas(recorder, box), strip, box);
+      final picture = recorder.endRecording();
+      builder
+        ..addPicture(Offset.zero, picture)
+        ..pop();
+      picture.dispose();
     }
     final alpha = (opacity.clamp(0.0, 1.0) * 255).round();
     engineLayer = switch (outline) {
@@ -778,7 +762,7 @@ class RawBackdropBlurLayer extends ContainerLayer {
       _inner = _space.undo(builder);
       if (look is _Kept) {
         builder.addPicture(Offset.zero, look.picture!);
-      } else if (look is _Fresh) {
+      } else if (look is _Fresh && strip == null) {
         final recorder = ui.PictureRecorder();
         look.draw(Canvas(recorder, _box), _box, look.scope.pixels);
         final picture = recorder.endRecording();
@@ -792,6 +776,23 @@ class RawBackdropBlurLayer extends ContainerLayer {
     }
     builder.pop();
     old?.dispose();
+    oldUnder?.dispose();
+  }
+
+  static Rect _boxOf(List<RawBackdropBlurLayer> panes) =>
+      [for (final p in panes) p._box].reduce((a, b) => a.expandToInclude(b));
+
+  void _fill(Canvas c, Paint paint) {
+    switch (outline) {
+      case final Rect r:
+        c.drawRect(r, paint);
+      case final RRect r:
+        c.drawRRect(r, paint);
+      case final RSuperellipse r:
+        c.drawRSuperellipse(r, paint);
+      case final Path p:
+        c.drawPath(p, paint);
+    }
   }
 }
 
@@ -940,13 +941,18 @@ class _Op {
 
   bool get known => picture != null || look != null;
 
-  bool same(_Op o) =>
+  bool same(_Op o) => identical(look, o.look) && known && _stands(o);
+
+  bool _stands(_Op o) =>
       identical(picture, o.picture) &&
-      identical(look, o.look) &&
+      identical(pane, o.pane) &&
       _pane == o._pane &&
-      known &&
       space.near(o.space) &&
       _sameWraps(wraps, o.wraps);
+
+  // Whether it lies where [o] lay, a frame before. A pane under which nothing
+  // moves may have got its picture since.
+  bool rests(_Op o) => same(o) || pane != null && !pane!._slid && _stands(o);
 }
 
 bool _sameOps(List<_Op> a, List<_Op> b) {
@@ -980,6 +986,15 @@ class _Part {
     return i >= 0 && i < _clear;
   }
 }
+
+// A pane that is blurred for this frame alone, with its place in the page.
+typedef _Drawn = ({
+  RawBackdropBlurLayer pane,
+  int at,
+  List<_Wrap> wraps,
+  _SurfaceLayer? part,
+  BackdropKey group,
+});
 
 // What a pane shows.
 sealed class _Look {}
@@ -1059,6 +1074,11 @@ class _ScopeLayer extends ContainerLayer {
   double pixels = 1;
   bool covers = true;
 
+  // Whether it is drawn ahead, unseen: each pane is blurred in the first frame and
+  // gets its picture in the second. The engine draws that in a second place, with
+  // programs of its own, for which the page would wait later.
+  bool ahead = false;
+
   static int _blurs = 0, _alone = 0, _drawn = 0, _made = 0;
 
   int _turn = 0;
@@ -1070,6 +1090,7 @@ class _ScopeLayer extends ContainerLayer {
   final List<_Op> _all = [], _page = [];
   final List<_Part> _parts = [];
   final Map<LeaderLayer, _Space> _leaders = {};
+  final List<_Drawn> _fresh = [];
 
   @override
   bool get alwaysNeedsAddToScene => true;
@@ -1103,6 +1124,7 @@ class _ScopeLayer extends ContainerLayer {
     _making = false;
     _moving.clear();
     if (covers) _visit(this, this, _Space.none, const [], null, true);
+    _share();
     _all.clear();
     _page.clear();
     _parts.clear();
@@ -1331,7 +1353,8 @@ class _ScopeLayer extends ContainerLayer {
       .._turn = _turn
       .._scope = this
       .._space = at
-      .._look = null;
+      .._look = null
+      .._strip = null;
     // A pixel more than its outline, whose edge is soft.
     final box = at.rect(p._bounds);
     p._box = box.inflate(1);
@@ -1341,7 +1364,86 @@ class _ScopeLayer extends ContainerLayer {
     }
     if (known) _find(p, box, wraps, part);
     if (p._look == null) _alone++;
+    final group = part?.layer.group;
+    if (p._look is _Fresh &&
+        p.grouped &&
+        !p._apart &&
+        p.mask == null &&
+        group != null) {
+      _fresh.add((
+        pane: p,
+        at: _count,
+        wraps: wraps,
+        part: part?.layer,
+        group: group,
+      ));
+    }
     _add(_Op.glass(_count++, at, wraps, box, p), part);
+  }
+
+  // The panes of a group with the same blur have it once: small, then cut to all
+  // their outlines. That needs one more drawing as large as they are together, so
+  // only for what lies close to each other.
+  void _share() {
+    while (_fresh.length > 1) {
+      final first = _fresh.removeAt(0), a = first.pane;
+      final near = [first];
+      for (final o in _fresh) {
+        final b = o.pane;
+        if (o.group == first.group &&
+            b.sigma == a.sigma &&
+            listEquals(b.colors, a.colors) &&
+            _sameWraps(o.wraps, first.wraps) &&
+            // Nothing that it shows was painted since but its own shadow.
+            b._behind.every((op) => op.at < first.at || op.part == o.part)) {
+          near.add(o);
+        }
+      }
+      if (near.length == 1) continue;
+      final panes = [for (final o in near) o.pane];
+      final box = RawBackdropBlurLayer._boxOf(panes).intersect(area);
+      double size(Rect r) => r.width * r.height;
+      if (size(box) > panes.fold(0.0, (sum, p) => sum + size(p._box)) * 1.5 ||
+          size(box) > size(area) / 4) {
+        continue;
+      }
+      for (final o in near) {
+        o.pane._strip = const [];
+        _fresh.remove(o);
+      }
+      a._strip = panes;
+      _blurs -= panes.length - 1;
+    }
+    _fresh.clear();
+  }
+
+  // Draws the glass of [panes] on the page's canvas, within [box].
+  void _together(Canvas c, List<RawBackdropBlurLayer> panes, Rect box) {
+    final seen = {for (final p in panes) ...p._behind}.toList()
+      ..sort((a, b) => a.at - b.at);
+    c
+      ..clipRect(box, doAntiAlias: false)
+      ..saveLayer(box, Paint());
+    for (final p in panes) {
+      c.save();
+      p._space.apply(c);
+      p._fill(
+        c,
+        Paint()..color = Color.fromRGBO(0, 0, 0, p.opacity.clamp(0.0, 1.0)),
+      );
+      c.restore();
+    }
+    final first = panes.first;
+    _blurred(
+      c,
+      seen,
+      first.sigma,
+      first.colors,
+      pixels,
+      apart: false,
+      blend: BlendMode.srcIn,
+    );
+    c.restore();
   }
 
   // What lies behind [p], and what it shows of it.
@@ -1399,6 +1501,13 @@ class _ScopeLayer extends ContainerLayer {
       if (!o.known) return;
     }
     final stands = p._seen == _turn - 1 && _sameOps(behind, p._behind);
+    final now = SchedulerBinding.instance.currentSystemFrameTimeStamp;
+    if (!stands) {
+      p._since = now;
+      // Not so for a card that itself moves over what stands still.
+      p._slid =
+          p._slid || p._behind.any((was) => !_all.any((o) => o.rests(was)));
+    }
     p
       .._seen = _turn
       .._stood = stands ? p._stood + 1 : 0
@@ -1412,8 +1521,11 @@ class _ScopeLayer extends ContainerLayer {
       }
     }
     // Nothing moved for a few frames: cards get their picture now, as they may
-    // be about to scroll over what stands still; one in a frame at most.
-    if (p.grouped && !_making && p._stood >= _still) {
+    // be about to scroll over what stands still; one in a frame at most. Where the
+    // page moves under the pane it may only have stopped for a moment, and the
+    // picture would be made for nothing, in the middle of a scroll.
+    final rests = p._slid ? now - p._since >= _long : p.grouped;
+    if (ahead ? _turn > 1 : rests && !_making && p._stood >= _still) {
       _making = true;
       p._look = _keep(p, behind, box);
       _drawn++;
@@ -1421,10 +1533,11 @@ class _ScopeLayer extends ContainerLayer {
     }
     p._look = _Fresh(this, behind, p.sigma, p.colors, apart: p._apart);
     _blurs++;
-    _moving.add((p, box));
+    if (!p._slid) _moving.add((p, box));
   }
 
   static const int _still = 3;
+  static const Duration _long = Duration(seconds: 5);
 
   // The panes that were blurred for the last frame alone. Once the page rests
   // they get a picture too, one at a time and between the frames: the engine
@@ -1477,6 +1590,7 @@ class _ScopeLayer extends ContainerLayer {
     List<double>? colors,
     double fine, {
     required bool apart,
+    BlendMode blend = BlendMode.srcOver,
   }) {
     final small = _small(sigma, fine);
     final all = Offset.zero & _full(area.size, small * fine) * small;
@@ -1487,6 +1601,7 @@ class _ScopeLayer extends ContainerLayer {
       ..saveLayer(
         all,
         Paint()
+          ..blendMode = blend
           ..imageFilter = small == 1
               ? filter
               : ui.ImageFilter.compose(

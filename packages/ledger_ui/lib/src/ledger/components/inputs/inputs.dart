@@ -30,16 +30,7 @@ import '../slider/slider.dart' show LedgerSlider;
 import '../text-field/text_field.dart';
 import '../../parts/content.dart';
 
-/// A segmented set of text: the range of a chart (1M 3M 1Y
-/// All), Today or Later. The chosen one is set in the text colour, the rest in
-/// the mono's secondary text colour, all in one ring of the light paper; [onChanged]
-/// null shows the set without letting it change. The chips are radios of
-/// one group: one Tab stop, on the chosen one; the arrows move and choose,
-/// round the ends. The ring is as wide as its chips, at the start of a
-/// wider slot.
-/// Keyboard focus rules the double rule under the focused chip, as wide
-/// as the chip and touching it. The options are any values: [labelOf]
-/// text each (its `toString()` when null), so a range can be an enum.
+/// A choice of one option from a few, side by side.
 ///
 /// ```dart
 /// LedgerSegmentedControl(options: const ['1M', '3M', '1Y', 'All'], value: '1Y', onChanged: (r) {})
@@ -49,7 +40,7 @@ import '../../parts/content.dart';
 /// LedgerSegmentedControl<({String short, int months})>(options: ranges, value: ranges.last, labelOf: (r) => r.short, onChanged: (r) {})
 /// ```
 class LedgerSegmentedControl<T> extends StatelessWidget {
-  /// A strip of [options], [value] the chosen one.
+  /// A choice of [value] from [options].
   const LedgerSegmentedControl({
     required this.options,
     required this.value,
@@ -59,25 +50,22 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The segments' values, in order.
+  /// The options.
   final List<T> options;
 
-  /// The chosen segment's value.
+  /// The chosen option.
   final T value;
 
-  /// Called with the segment chosen; null shows the set without letting it
-  /// change.
+  /// Called with the option that is chosen; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The text of each segment; null: the value's `toString()`.
+  /// The label of an option; null takes its `toString`.
   final String Function(T option)? labelOf;
 
-  /// Each segment's look, over `components.segmentedControl`. The chosen
-  /// segment is `selected`.
+  /// Its style, over [LedgerComponentThemes.segmentedControl]. It is that of each segment; the chosen one has the state
+  /// `selected`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   String _say(T option) => labelOf?.call(option) ?? '$option';
@@ -270,12 +258,9 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
   static const double _chipPad = 12;
 }
 
-/// Filter pills: each its own ring of the light paper, the
-/// chosen one in the text colour, wrapping 6 apart; [value] null chooses none, and a
-/// press on the chosen pill clears it. Read as a radio group named
-/// [semanticLabel], each pill checked or not. [onChanged] null shows them without letting
-/// them change. [optionKeys] keys each pill by its value. The options are
-/// any values: [labelOf] text each (its `toString()` when null).
+/// Filters of which one or none is chosen, as chips.
+///
+/// Pressing the chosen one clears it.
 ///
 /// ```dart
 /// LedgerFilters(semanticLabel: 'Direction', options: const ['All', 'Money in', 'Money out'], value: 'All', onChanged: (f) {})
@@ -285,7 +270,7 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
 /// LedgerFilters<({String words, bool? incoming})>(semanticLabel: 'Direction', options: directions, value: directions.first, labelOf: (d) => d.words, onChanged: (d) {})
 /// ```
 class LedgerFilters<T> extends StatelessWidget {
-  /// Pills for each of [options], the [value] chosen, named [semanticLabel].
+  /// A filter for each of [options].
   const LedgerFilters({
     required this.options,
     required this.value,
@@ -297,34 +282,31 @@ class LedgerFilters<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The pills' values, in order.
+  /// The options.
   final List<T> options;
 
-  /// The chosen pill's value; null chooses none.
+  /// The chosen option; null for none.
   final T? value;
 
-  /// What the set filters, for a screen reader.
+  /// What is filtered, as the name for a screen reader.
   final String semanticLabel;
 
-  /// Called with the pill chosen; null shows them without letting them change.
+  /// Called with the option that is chosen, or with null when it is cleared; null disables them.
   final ValueChanged<T?>? onChanged;
 
-  /// A key for each option's pill, by its value (a test's or a walk's
-  /// target); an option it leaves out stands unkeyed.
+  /// A key for the chip of an option.
   final Map<T, Key>? optionKeys;
 
-  /// The text of each pill; null: the value's `toString()`.
+  /// The label of an option; null takes its `toString`.
   final String Function(T option)? labelOf;
 
-  /// Each pill's look, over `components.toggleGroup` (the same pill). The
-  /// chosen pill is `selected`.
+  /// Its style, over [LedgerComponentThemes.toggleGroup]. It is that of each chip; the chosen one has the state
+  /// `selected`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
-  /// The text of [option].
+  /// The label of [option].
   String textStyleOf(T option) => labelOf?.call(option) ?? '$option';
 
   @override
@@ -458,16 +440,15 @@ class LedgerFilters<T> extends StatelessWidget {
   static const double _gap = 6;
 }
 
-/// The switch: 44 by 26, its knob of the light paper on the
-/// darker paper, at the end on the text colour when on; a null [onChanged] dims it
-/// to .45. It lays out at the minimum tap target round its surface. Says its [semanticLabel] and whether it
-/// is on.
+/// A switch, for a setting that takes effect at once.
+///
+/// For one with a title, use a [LedgerToggleRow].
 ///
 /// ```dart
 /// LedgerSwitch(value: true, semanticLabel: 'Bills', onChanged: (on) {})
 /// ```
 class LedgerSwitch extends StatelessWidget {
-  /// A switch at [value], flipped by [onChanged].
+  /// A switch, on if [value].
   const LedgerSwitch({
     required this.value,
     required this.onChanged,
@@ -478,8 +459,7 @@ class LedgerSwitch extends StatelessWidget {
     super.key,
   }) : _drawn = false;
 
-  /// The switch drawn in a row that is the one control (a toggle row): no
-  /// target or focus of its own.
+  /// Only the picture of a switch, for a row that is pressed as a whole.
   const LedgerSwitch._drawn({required this.value, this.semanticLabel})
     : onChanged = null,
       focusNode = null,
@@ -489,28 +469,26 @@ class LedgerSwitch extends StatelessWidget {
 
   final bool _drawn;
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the flipped value; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The spoken name: the switch draws no text of its own.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The switch's focus; the switch makes its own when none is given, and never
-  /// disposes one it was given.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the switch takes the focus when it first stands.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// This switch's look, over `components.switchTheme`. Its `fill` is the
-  /// track, `foreground` the knob and `edge` the track's ring, each for its
-  /// off and its `selected` (on) states.
+  /// Its style, over [LedgerComponentThemes.switchTheme]. `foregroundColor` is the knob's and `sideColor` the border's.
+  /// On, it has the state
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `tapTargetSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `tapTargetSize`. `selected`.
   final LedgerStyle? style;
 
   @override
@@ -590,7 +568,7 @@ class LedgerSwitch extends StatelessWidget {
   static const double _off = .45;
 }
 
-/// A switch's colours, off and on: its track, its ring and its knob.
+/// The colours of a switch, off and on.
 @immutable
 class _SwitchInks {
   const _SwitchInks({
@@ -622,7 +600,7 @@ class _SwitchInks {
 class _SwitchPainter extends CustomPainter {
   _SwitchPainter(this.at, this.t);
 
-  /// 0 off, 1 on, between on the way.
+  /// How far it is switched on, from 0 to 1.
   final double at;
   final _SwitchInks t;
 
@@ -672,18 +650,13 @@ class _SwitchPainter extends CustomPainter {
   bool shouldRepaint(_SwitchPainter old) => old.at != at || old.t != t;
 }
 
-/// A switch's row: its glyph, its [title] and [subtitle],
-/// the [LedgerSwitch] at the end; the whole row flips it. A null
-/// [onChanged] dims it (the tertiary text colour). Says its title and whether it is on.
-/// [LedgerToggleRow.check] is its twin for a thing ticked off: the same row
-/// with a [LedgerCheck] at the end, so the two stand in one list as one
-/// form.
+/// A row with a title and a switch; pressing anywhere on it switches it.
 ///
 /// ```dart
 /// LedgerToggleRow(icon: Icon(LucideIcons.receipt), title: Text('Bills'), subtitle: Text('A reminder before each bill is due'), value: true, onChanged: (on) {})
 /// ```
 class LedgerToggleRow extends StatelessWidget {
-  /// A row that flips [value] with [onChanged].
+  /// A row with a switch, on if [value].
   const LedgerToggleRow({
     required this.title,
     required this.value,
@@ -697,10 +670,7 @@ class LedgerToggleRow extends StatelessWidget {
     super.key,
   }) : _check = false;
 
-  /// A row that ticks [value] off with [onChanged]: the same row, its title
-  /// on the same start, with a [LedgerCheck] at the end in the switch's
-  /// place (a task's Done over its switch rows); the whole row ticks it. Says
-  /// its title and whether it is checked.
+  /// A row with a check mark in place of the switch, as for a task that is done.
   ///
   /// ```dart
   /// LedgerToggleRow.check(title: Text('Done'), value: done, onChanged: (v) => setState(() => done = v))
@@ -721,22 +691,22 @@ class LedgerToggleRow extends StatelessWidget {
   // A check at the end in the switch's place.
   final bool _check;
 
-  /// The setting's name.
+  /// The title.
   final Widget title;
 
-  /// On or off.
+  /// Whether it is on, or checked.
   final bool value;
 
-  /// A line under the title that says what the setting does.
+  /// The text below the title.
   final Widget? subtitle;
 
-  /// The row's glyph.
+  /// The icon at the start.
   final Widget? icon;
 
-  /// The switch's spoken name when the label repeats on the page.
+  /// The name for a screen reader; null reads the [title].
   final String? semanticLabel;
 
-  /// Called with the flipped value; null disables the row.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   /// {@macro ledger.focusNode}
@@ -745,11 +715,9 @@ class LedgerToggleRow extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.row`.
+  /// Its style, over [LedgerComponentThemes.row].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `sideColor` and `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -806,7 +774,7 @@ class LedgerToggleRow extends StatelessWidget {
                 so.shadows == null &&
                 !ledgerGivesCorners(so)
             ? null
-            : BoxDecoration(
+            : RawBoxDecoration(
                 color: so.backgroundColor,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)
@@ -886,13 +854,7 @@ class LedgerToggleRow extends StatelessWidget {
   static const double _ownLine = 20;
 }
 
-/// A setting's row: its glyph, its [title] on the dot leader
-/// (6 clear, 8 at the least) to its [value], its [subtitle] under it, a
-/// faint chevron at the end. With [onTap] it opens its setting. With none
-/// it opens nothing and stands in the primary text colour, read as its text rather
-/// than as a control. [enabled] false holds it in the tertiary text colour, a control
-/// that cannot be used now (a frozen card's limit). Says its title and
-/// value.
+/// A row with a setting and its value; with [onTap] it opens the setting.
 ///
 /// ```dart
 /// LedgerSettingRow(icon: Icon(LucideIcons.gauge), title: Text('Monthly limit'), value: Text('\$2,000'), onTap: () {})
@@ -902,7 +864,7 @@ class LedgerToggleRow extends StatelessWidget {
 /// LedgerSettingRow(icon: Icon(LucideIcons.circleDollarSign), title: Text('Currency'), value: Text('USD'), subtitle: Text('US dollar'))
 /// ```
 class LedgerSettingRow extends StatelessWidget {
-  /// A setting named [title] showing its [value].
+  /// A row with [title] and [value].
   const LedgerSettingRow({
     required this.title,
     this.value,
@@ -917,23 +879,22 @@ class LedgerSettingRow extends StatelessWidget {
     super.key,
   });
 
-  /// The setting's name.
+  /// The title.
   final Widget title;
 
-  /// What the setting is set to, at the leader's end, or under the title
-  /// where it has no room beside it.
+  /// What the setting is set to.
   final Widget? value;
 
-  /// A line under the title.
+  /// The text below the title.
   final Widget? subtitle;
 
-  /// The row's glyph.
+  /// The icon at the start.
   final Widget? icon;
 
-  /// What a screen reader says; null says the title and value.
+  /// The name for a screen reader; null reads the title and the value.
   final String? semanticLabel;
 
-  /// Opens the setting; null makes the row text, not a control.
+  /// Called when pressed; null makes the row only text.
   final VoidCallback? onTap;
 
   /// {@macro ledger.focusNode}
@@ -942,15 +903,12 @@ class LedgerSettingRow extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Whether it can be used now; false holds it in the tertiary text colour, a button
-  /// that says it is not enabled.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its look, over `components.row`.
+  /// Its style, over [LedgerComponentThemes.row].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -1006,7 +964,7 @@ class LedgerSettingRow extends StatelessWidget {
               so.shadows == null &&
               !ledgerGivesCorners(so)
           ? null
-          : BoxDecoration(
+          : RawBoxDecoration(
               color: so.backgroundColor,
               borderRadius: ledgerGivesCorners(so)
                   ? ledgerRadius(t, so, RawCorner.none)
@@ -1079,17 +1037,13 @@ class LedgerSettingRow extends StatelessWidget {
   static const double _chevron = 16;
 }
 
-/// The search field, a round field of the light paper 46
-/// tall: as a link ([onTap]: Activity's, leading to the search) its glyph
-/// and [hintText]; live (no onTap) ringed in the text colour, the text typed
-/// in the medium, a round clear at its end when [onCleared] is set and it
-/// holds text ([clearKey] keys it). Says its [semanticLabel].
+/// A search field, or a button that looks like one and opens the search, with [onTap].
 ///
 /// ```dart
 /// LedgerSearchField(hintText: 'Search merchants and categories', onTap: () => open('/activity/search'))
 /// ```
 class LedgerSearchField extends StatelessWidget {
-  /// A link to the search with [onTap], else a live field.
+  /// A search field; with [onTap] a button that opens the search.
   const LedgerSearchField({
     this.hintText,
     this.semanticLabel,
@@ -1106,31 +1060,28 @@ class LedgerSearchField extends StatelessWidget {
     super.key,
   });
 
-  /// The text shown while it is empty; null is the shared text's Search
-  /// ([RawWidgetsLocalizations.searchFieldLabel]).
+  /// Shown while it is empty; null says "Search" in the app's language.
   final String? hintText;
 
-  /// What a screen reader says; null says the [hintText].
+  /// The name for a screen reader; null reads the [hintText].
   final String? semanticLabel;
 
-  /// Makes the field a link to the search.
+  /// Called when pressed. Nothing can be typed then.
   final VoidCallback? onTap;
 
-  /// The text typed; the field makes its own when none is given, and never
-  /// disposes one it was given.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// Called with the text as they are typed.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the keyboard submits them.
+  /// Called with the text when the keyboard's search button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the round clear empties it.
+  /// Called when the text is cleared; null shows no button for it.
   final VoidCallback? onCleared;
 
-  /// What a screen reader says the round clear is; null is the shared
-  /// text's Clear ([RawWidgetsLocalizations.clearButtonTooltip]).
+  /// The name of the clear button; null says "Clear" in the app's language.
   final String? clearLabel;
 
   /// {@macro ledger.focusNode}
@@ -1139,14 +1090,12 @@ class LedgerSearchField extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// A key for the round clear (a test's or a walk's target).
+  /// The key of the clear button.
   final Key? clearKey;
 
-  /// Its look, over `components.textField`.
+  /// Its style, over [LedgerComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `overlayColor`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -1216,7 +1165,7 @@ class LedgerSearchField extends StatelessWidget {
                 ? (LedgerChromeMetrics.searchHeight - _clear) / 2 - 1
                 : LedgerChromeMetrics.searchPad,
           ),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.surface,
         borderRadius: corners,
         border: Border.fromBorderSide(
@@ -1348,16 +1297,9 @@ class LedgerSearchField extends StatelessWidget {
   static const double _clearGlyph = 14;
 }
 
-/// A form's field: its [labelText] in the small capitals, then on
-/// the dark rule the text typed (the medium at 16; the [hintText] in
-/// the tertiary text colour) after an optional serif [prefix] ($), its [note] under
-/// it. 16 above it. Says its label. A [child] stands in the typed line's
-/// place, a control rather than text (a cheque's When and its chips: 4
-/// above it, 6 under it, at its start, no rule). A [value] stands there
-/// read only: the text as typed, which no one here types (a transfer's
-/// note shown on its cheque). On a cheque the rule is the faint text colour
-///, the text colour off one. A control that names itself in the label's text (a
-/// slider's `label`, a switch's `semanticLabel`) is heard saying them once.
+/// A label above a text field, a control of your own or a fixed text.
+///
+/// For a text field alone, [LedgerTextField] has more settings. Without [child] and [value] it can be typed in.
 ///
 /// ```dart
 /// LedgerField(labelText: 'Note', controller: note, hintText: 'What it is for')
@@ -1371,8 +1313,7 @@ class LedgerSearchField extends StatelessWidget {
 /// LedgerField(labelText: 'Note', value: 'November top-up')
 /// ```
 class LedgerField extends StatelessWidget {
-  /// A field named [labelText]: typed with a [controller], a [child] control, or a
-  /// read-only [value].
+  /// A field called [labelText], for a text, a [child] or a fixed [value].
   const LedgerField({
     required this.labelText,
     this.controller,
@@ -1393,45 +1334,42 @@ class LedgerField extends StatelessWidget {
          'a value is shown read only, with no controller or child',
        );
 
-  /// The field's name, in the small capitals over it.
+  /// The label above it.
   final String labelText;
 
-  /// The text typed; the field makes its own when none is given, and never
-  /// disposes one it was given.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// The text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Text in the serif before the typed ones (`$`).
+  /// A text before what is typed, such as "$".
   final String? prefix;
 
-  /// A line under the field.
+  /// A text under the field.
   final Widget? note;
 
-  /// Called with the text as they are typed.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// The keyboard the field asks for.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
 
-  /// A control in the typed line's place; it speaks for itself.
+  /// A control in place of the text field. It needs a name of its own for a screen reader.
   final Widget? child;
 
-  /// Text shown read only on the typed line, read as the field's value.
+  /// A text that can't be changed, in place of the text field.
   final String? value;
 
-  /// Its look, over `components.textField`.
+  /// Its style, over [LedgerComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -1495,10 +1433,7 @@ class LedgerField extends StatelessWidget {
         own == labelText.trim().toLowerCase();
   }
 
-  /// What is wrong, under the field in the danger ink in the [note]'s place,
-  /// as a text field writes its error: the rule turns to the danger red, a
-  /// [child] control shows its own error state, and a screen reader hears
-  /// the field as invalid, the error as its hint.
+  /// The error text under it, in place of [note].
   final String? errorText;
 
   @override
@@ -1606,7 +1541,7 @@ class LedgerField extends StatelessWidget {
     return Container(
       constraints: so.sized(const BoxConstraints()),
       padding: shown == null ? null : space,
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
@@ -1686,49 +1621,19 @@ class LedgerField extends StatelessWidget {
   }
 }
 
-/// How large a [LedgerStepper] stands.
+/// The form of a [LedgerStepper].
 enum LedgerStepperSize {
-  /// The budget's sum: the figure in the serif, 72 (88 on the
-  /// desktop), between two 48 rings. A display figure, stepped but not
-  /// typed: a budget, a balance to set.
+  /// A large number between two round buttons. It can't be typed in.
   figure,
 
-  /// A form's number: written on a field's rule at the text field's
-  /// height, its label in the small capitals over it, its help or error
-  /// under it, the − and + rings at the line's end. The number takes
-  /// typing.
+  /// A form field with the buttons at its end. The number can be typed.
   field,
 }
 
-/// A number stepped down and up by [step] between [min] and [max]; its
-/// ring at a bound is off, and [onChanged] null holds it.
+/// A number that is changed with a minus and a plus button.
 ///
-/// [size] [LedgerStepperSize.field] is a form's number (an estimate in
-/// minutes, a count of copies): written on the text field's rule, at its
-/// height, so it stands level with a field beside it; [labelText] in the small
-/// capitals over the line, [helperText] or [errorText] under it. The number takes
-/// typing in the reader's digits, read as Enter is pressed or the focus
-/// leaves and kept within [min] and [max]; while a typed number is outside
-/// them the field says so in its error ('From 5 to 480'; in another language
-/// the range in its digits, '٥–٤٨٠'; [errorText] given says that instead).
-/// Up and Down step it, Page Up and Page Down by ten steps; the rings step
-/// once on a press and repeat while held. A screen reader hears one
-/// adjustable number named [labelText]. [format] says the number to a screen
-/// reader ('45 minutes'); the line shows the plain number.
-///
-/// [LedgerStepperSize.figure], the default, is the budget's stepper
-///: the sum in the serif, 72 (88 on the desktop), between two
-/// 48 rings that lower and raise it by [step], read as an adjustable value:
-/// the plain number unless [format] says otherwise (a budget passes whole
-/// dollars, `format: (v) => LedgerFormat.money(context, v, showCents: false)`); each ring says
-/// its [lowerLabel] or [raiseLabel] whole ('Lower the budget'), or, left
-/// unset, Lower or Raise and the [labelText]. The sum stands on its input's
-/// own line, 1.05 of its size (75.6 at 72, 92.4 at 88, as the budget and
-/// add money sheets measure). [showRings]
-/// false shows the sum alone, chosen from elsewhere (the add sheet's
-/// amount under its chips: 4 above, 8 under),
-/// still an adjustable value with [onChanged]; centred on a phone, at its
-/// slot's start from 600, as the rings are.
+/// [LedgerStepperSize.figure] shows it large, for the one number of a page. [LedgerStepperSize.field] is a form field,
+/// which shows an error by itself when a typed number is outside [min] and [max].
 ///
 /// ```dart
 /// LedgerStepper(value: 250, labelText: 'Monthly budget', format: (v) => LedgerFormat.money(context, v, showCents: false), onChanged: (v) {})
@@ -1746,7 +1651,7 @@ enum LedgerStepperSize {
 /// LedgerStepper(size: LedgerStepperSize.field, labelText: 'Estimate (minutes)', value: 45, min: 5, max: 480, step: 5, format: (minutes) => '$minutes minutes', onChanged: (v) {})
 /// ```
 class LedgerStepper extends StatelessWidget {
-  /// A [value] named [labelText], lowered and raised by [step].
+  /// A stepper for [value].
   const LedgerStepper({
     required this.value,
     required this.labelText,
@@ -1766,58 +1671,48 @@ class LedgerStepper extends StatelessWidget {
   }) : assert(step > 0),
        assert(max == null || max >= min);
 
-  /// The sum.
+  /// The number.
   final num value;
 
-  /// What the sum is, for a screen reader.
+  /// The label of a form field, and the name for a screen reader.
   final String labelText;
 
-  /// How much a ring lowers or raises the sum.
+  /// How much a press changes it.
   final num step;
 
-  /// The lowest the sum goes.
+  /// The least number.
   final num min;
 
-  /// The highest the sum goes; null sets no bound.
+  /// The greatest number; null for no limit.
   final num? max;
 
-  /// How large it stands: the budget's [LedgerStepperSize.figure], or a
-  /// form's [LedgerStepperSize.field].
+  /// Its form.
   final LedgerStepperSize size;
 
-  /// Formats the value a screen reader hears, and the figure's text. Null
-  /// is the plain number in the reader's digits, on both sizes; money is
-  /// the caller's (`(value) => LedgerFormat.money(context, value, showCents: false)`
-  /// for a budget's whole dollars). A field shows the plain number either
-  /// way.
+  /// Writes the number, such as an amount; null writes only its digits.
+  ///
+  /// A form field always shows the digits; a screen reader reads what is written here.
   final String Function(num value)? format;
 
-  /// The lower ring's text; null reads 'Lower' and the [labelText].
+  /// The name of the minus button; null puts it together with [labelText].
   final String? lowerLabel;
 
-  /// The raise ring's text; null reads 'Raise' and the [labelText].
+  /// The name of the plus button; null puts it together with [labelText].
   final String? raiseLabel;
 
-  /// Called with the new sum; null holds it.
+  /// Called with the new number; null disables it.
   final ValueChanged<num>? onChanged;
 
-  /// A field's help under its rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the number: a field's under its rule in the danger
-  /// red (a typed number outside [min] and [max] says so itself); a figure's
-  /// under the sum, its rings in the danger red. Null while it is fine. Either
-  /// is heard as invalid, the error as its hint.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether a figure's lower and raise rings stand at its ends.
+  /// Whether [LedgerStepperSize.figure] has its two buttons.
   final bool showRings;
 
-  /// Its look, over `components.stepper`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over [LedgerComponentThemes.stepper].
   final LedgerStyle? style;
 
   @override
@@ -2023,8 +1918,7 @@ class LedgerStepper extends StatelessWidget {
   static const double _line = 1.05;
 }
 
-/// A [LedgerStepper] at [LedgerStepperSize.field]: ui_core's number field
-/// written on a Ledger field's rule.
+/// A stepper in the form of a form field.
 class _StepperField extends StatefulWidget {
   const _StepperField({required this.stepper});
 

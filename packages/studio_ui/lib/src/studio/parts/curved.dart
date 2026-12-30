@@ -3,7 +3,8 @@
 // reads its parent. (A CurvedAnimation made there is never disposed.)
 import 'package:flutter/animation.dart';
 
-/// [parent] through [curve], and through [reverseCurve] while it runs back.
+/// [parent] with [curve], and with [reverseCurve] while it runs back. Unlike a
+/// [CurvedAnimation] it needs no dispose.
 Animation<double> studioCurved(
   Animation<double> parent,
   Curve curve, {

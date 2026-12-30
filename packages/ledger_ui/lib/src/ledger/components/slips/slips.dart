@@ -19,24 +19,17 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// The serif at [px] on a [line], tracked [em]: the slips' text in the
-/// serif (`font: 400 <px>/<line> var(--serif)`).
+/// The serif font at [px].
 TextStyle _serif(LedgerThemeData t, double px, double line, double em) =>
     t.title.sized(px).line(line).tracked(em);
 
-/// A memo on its slip: a short verdict in the serif at 28 (its
-/// [text], then its [over] text in the vermilion italic, then
-/// [textAfter]) beside its [seal] (pressed at the memo's 92; under the text
-/// at a large text size), and under a
-/// hairline its foot: a [leading] (a monogram), the [note] (its [noteAmount]
-/// in the semibold mono text colour, then [noteAfter]) and a chevron. With [onTap]
-/// the foot is one link. Line breaks in the text is the caller's (\n).
+/// A card with a short message, a stamp beside it and a note below.
 ///
 /// ```dart
 /// LedgerMemo(text: Text('Dining out is\n'), over: Text('\$36.40 over'), textAfter: Text('\nbudget.'), seal: const LedgerSeal(kicker: Text('Dining'), value: Text('Over'), foot: Text('+\$36.40'), tone: LedgerSealTone.over), leading: const LedgerMonogram('Blue Fern Café', size: LedgerMonogramSize.dense), note: Text('13 visits to Blue Fern Café\ncame to '), noteAmount: Text('\$84.25'), noteAfter: Text('.'), onTap: () {})
 /// ```
 class LedgerMemo extends StatelessWidget {
-  /// A memo: its verdict's text beside its [seal], its [note] under them.
+  /// A card that says [text], with [seal] and [note].
   const LedgerMemo({
     required this.text,
     required this.seal,
@@ -53,31 +46,31 @@ class LedgerMemo extends StatelessWidget {
     super.key,
   });
 
-  /// The verdict's text before the over text.
+  /// The message.
   final Widget text;
 
-  /// The text sets in the vermilion italic: how far over.
+  /// What follows [text] in red, such as how much is over a budget.
   final Widget? over;
 
-  /// The verdict's text after them.
+  /// What follows [over].
   final Widget? textAfter;
 
-  /// The verdict, pressed at the memo's size.
+  /// The stamp; its size is set by the card.
   final LedgerSeal seal;
 
-  /// The foot's mark before its text (a dense [LedgerMonogram]).
+  /// What is before the note, usually a [LedgerMonogram].
   final Widget? leading;
 
-  /// The foot's text, then its amount and the text after it.
+  /// The note below the message.
   final Widget note;
 
-  /// The foot's amount, in the semibold mono text colour.
+  /// An amount after the note.
   final Widget? noteAmount;
 
-  /// The foot's text after its amount.
+  /// What follows [noteAmount].
   final Widget? noteAfter;
 
-  /// Opens what the foot names (the merchant).
+  /// Called when the note is pressed; null makes it only text.
   final VoidCallback? onTap;
 
   /// {@macro ledger.focusNode}
@@ -86,11 +79,9 @@ class LedgerMemo extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.slip`.
+  /// Its style, over [LedgerComponentThemes.slip].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -242,15 +233,13 @@ class LedgerMemo extends StatelessWidget {
   }
 }
 
-/// A memo slip: a goal's standing as its [label] (in the
-/// secondary text colour), the owner's own [note] in the serif at 22, and the
-/// [actions] it offers (buttons, 10 apart, wrapping), on the light paper.
+/// A card with a note of one's own and its buttons, such as below a goal.
 ///
 /// ```dart
 /// LedgerMemoSlip(label: Text('On track'), note: Text('Flights in March, the rest by May.'), actions: [LedgerButton(Text('Add money'), icon: Icon(LucideIcons.plus), onPressed: () {})])
 /// ```
 class LedgerMemoSlip extends StatelessWidget {
-  /// A goal's standing [label], the owner's [note] and its [actions].
+  /// A card with [label], [note] and [actions].
   const LedgerMemoSlip({
     required this.label,
     required this.note,
@@ -259,20 +248,18 @@ class LedgerMemoSlip extends StatelessWidget {
     super.key,
   });
 
-  /// The goal's standing (On track), in the secondary text colour.
+  /// The small text above the note.
   final Widget label;
 
-  /// The owner's own note, in the serif.
+  /// The note.
   final Widget note;
 
-  /// Its actions ([LedgerButton]s), in order.
+  /// Its buttons, usually [LedgerButton]s.
   final List<Widget> actions;
 
-  /// Its look, over `components.slip`.
+  /// Its style, over [LedgerComponentThemes.slip].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -329,24 +316,21 @@ class LedgerMemoSlip extends StatelessWidget {
   }
 }
 
-/// A dialog's lead: what the action does, said plainly in
-/// the serif at 22 before what it does in detail; 12 above, 4 under. Each
-/// line of [text] (split at \n) its own paragraph.
+/// The first sentence of a dialog, in large text.
 ///
 /// ```dart
 /// LedgerDialogLead(Text('Freezing stops the card, not the account.\nUnfreeze it any time.'))
 /// ```
 class LedgerDialogLead extends StatelessWidget {
-  /// A dialog's lead worded [text].
+  /// A sentence that says [text].
   const LedgerDialogLead(this.text, {this.style, super.key});
 
-  /// What the action does; each line (split at \
-  /// ) its own paragraph.
+  /// What it says; each line is a paragraph.
   final Widget text;
 
-  /// Its look, over `components.slip`.
+  /// Its style, over [LedgerComponentThemes.slip].
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -379,16 +363,14 @@ class LedgerDialogLead extends StatelessWidget {
   }
 }
 
-/// A done page's head: what happened and when in the green
-/// mono ([meta]), then the [title] in the serif at 32 (44 from 1024)
-/// ending in its [emphasis] in the green italic, kept on the title's last
-/// line by a no-break space. The page's heading.
+/// The title of a page that says something is done, such as a payment that was
+/// sent.
 ///
 /// ```dart
 /// LedgerDoneHead(meta: Text('Transfer sent · 9:41 AM'), title: Text('\$500.00 is on its way to'), emphasis: Text('Savings'))
 /// ```
 class LedgerDoneHead extends StatelessWidget {
-  /// A done page's head: its [meta] over its [title] and [emphasis].
+  /// A title with [meta] above it.
   const LedgerDoneHead({
     required this.meta,
     required this.title,
@@ -397,18 +379,18 @@ class LedgerDoneHead extends StatelessWidget {
     super.key,
   });
 
-  /// What happened and when, in the green mono.
+  /// The small green text above the title, such as what happened and when.
   final Widget meta;
 
-  /// The title, in the serif, before its [emphasis].
+  /// The title.
   final Widget title;
 
-  /// Where it went: set in the green italic.
+  /// The end of the title, in green.
   final Widget? emphasis;
 
-  /// Its look, over `components.slip`.
+  /// Its style, over [LedgerComponentThemes.slip].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
@@ -469,16 +451,14 @@ class LedgerDoneHead extends StatelessWidget {
   }
 }
 
-/// The row that sums what came before the rows shown: a
-/// dashed box with its [icon] (40 by 44, the faint text colour), the [title] in
-/// the secondary text colour on the dot leader to its [value], and its [subtitle] (how
-/// many) under them; 14 above and below, as a ledger row.
+/// A row that adds up what isn't in the list, such as everything before this
+/// month.
 ///
 /// ```dart
 /// LedgerBeforeRow(title: Text('Saved before Jun 1'), value: const LedgerAmount(790, tone: LedgerTone.moneyIn, showSign: true), subtitle: Text('3 contributions'))
 /// ```
 class LedgerBeforeRow extends StatelessWidget {
-  /// A row summing what came before: [title] and its [value].
+  /// A row with [title] and [value].
   const LedgerBeforeRow({
     required this.title,
     required this.value,
@@ -488,23 +468,21 @@ class LedgerBeforeRow extends StatelessWidget {
     super.key,
   });
 
-  /// The row's text, in the secondary text colour.
+  /// What it adds up.
   final Widget title;
 
-  /// The sum (a [LedgerAmount]).
+  /// The sum, usually a [LedgerAmount].
   final Widget value;
 
-  /// How many rows it sums, under the line (3 contributions).
+  /// The text below the title, such as how many there are.
   final Widget? subtitle;
 
-  /// The glyph in the dashed box.
+  /// Its icon.
   final Widget icon;
 
-  /// Its look, over `components.slip`.
+  /// Its style, over [LedgerComponentThemes.slip].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `backgroundColor`, `overlayColor`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

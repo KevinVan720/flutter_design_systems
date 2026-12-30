@@ -1,12 +1,11 @@
 import 'dart:math' as math;
 import 'dart:ui' show Color;
 
-/// The sRGB colour nearest OKLCH ([lightness] 0 to 1, [chroma], [hue] in
-/// degrees), the chroma reduced until it fits sRGB.
+/// The sRGB colour closest to an OKLCH one, with [lightness] from 0 to 1 and
+/// [hue] in degrees. The [chroma] gets smaller until the colour fits.
 ///
-/// Hologram's palettes are written in OKLCH so a hue keeps its lightness from
-/// palette to palette: a cyan, a violet and a rose at one lightness read as
-/// equally bright light.
+/// Hologram's colours are made this way, so that a cyan and a violet of the
+/// same lightness look equally bright.
 ///
 /// {@category Theme}
 Color hologramOklch(double lightness, double chroma, double hue) {
@@ -43,8 +42,8 @@ Color _encode(List<double> lin) {
   );
 }
 
-/// The light's lightness in dark mode for [hue] at [chroma]: 0.84, stepped down
-/// to as low as 0.76 while sRGB cannot hold most of the chroma there.
+/// The lightness of the accent colour in dark mode for a [hue] and a [chroma]:
+/// 0.84, or down to 0.76 where sRGB can't show the colour.
 double hologramDarkLightness(double hue, double chroma) {
   final hr = hue * math.pi / 180;
   bool fits(double l, double c) => _labToLinear(

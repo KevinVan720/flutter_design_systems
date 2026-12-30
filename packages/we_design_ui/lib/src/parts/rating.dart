@@ -9,8 +9,9 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Stars to give or to show: a press, a drag across them or a number key sets
-/// them.
+/// A rating with stars, to choose or only to show.
+///
+/// A press, a drag or a number key sets it.
 ///
 /// ```dart
 /// WeRating(
@@ -22,7 +23,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class WeRating extends StatelessWidget {
-  /// [value] of [count] stars.
+  /// A rating with [count] stars.
   const WeRating({
     super.key,
     required this.value,
@@ -37,36 +38,39 @@ class WeRating extends StatelessWidget {
     this.style,
   }) : assert(value >= 0 && value <= count, 'value is between 0 and count');
 
-  /// How many stars are filled; a part of one shows too, as in an average.
+  /// The number of filled stars. A part of a star is shown too, such as for an
+  /// average.
   final double value;
 
-  /// Called with the new number; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// How many stars there are.
+  /// The number of stars.
   final int count;
 
-  /// Whether half a star can be given.
+  /// Whether half stars can be chosen.
   final bool allowHalf;
 
-  /// Whether it only shows [value], as an average does.
+  /// Whether it only shows [value].
   final bool readOnly;
 
-  /// How wide a star is.
+  /// The width of a star.
   final double size;
 
-  /// Its name for a screen reader; "Rating" in the reader's language when
-  /// null.
+  /// The name for a screen reader; "Rating" in the app's language when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.ratingStyle]: the stars' colour as
-  /// [WeStyle.iconColor], and the ground under them.
+  /// Its style, over [WeThemeData.ratingStyle]. `iconColor` is for the filled
+  /// stars.
+  ///
+  /// Uses only this, and unless it is [readOnly] also `backgroundColor`,
+  /// `sideColor` and `borderRadius`.
   final WeStyle? style;
 
   @override

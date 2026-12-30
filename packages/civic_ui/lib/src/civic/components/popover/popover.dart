@@ -15,21 +15,10 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../link/link.dart';
 
-/// A little more about something, on a panel beside the control [builder]
-/// paints: an explanation ("What counts as a visitor?"), a short form (a
-/// filter of two answers). The page's surface (in dark mode the raised band)
-/// floating on a hairline and the soft shadow, as an open list does, [width]
-/// wide, with its [title] as a heading over [content]: ui_core's
-/// [RawPopover] as a popover, Civic's painting.
+/// A small panel that opens beside a button, such as with an explanation.
 ///
-/// A press on the control, Enter or Space opens it and the focus moves
-/// into it (Tab stays inside); Escape, a press outside and Android's back
-/// close it, and the focus goes back to the control. Nothing opens it on
-/// hover alone. What the reader must know to finish the page stands on the
-/// page, never only here.
-///
-/// Reads [CivicStyle]'s fill, edge, corners (or shape) and shadows of the panel,
-/// foreground, padding and textStyle (the title): its `style:`, then [CivicThemeData.popoverStyle].
+/// [builder] builds the button and opens the panel with `anchor.toggle`. What
+/// everybody has to read belongs on the page.
 ///
 /// ```dart
 /// CivicPopover(
@@ -42,7 +31,7 @@ import '../link/link.dart';
 /// )
 /// ```
 class CivicPopover extends StatelessWidget {
-  /// A popover of [content] opened from [builder]'s control.
+  /// A panel with [content].
   const CivicPopover({
     super.key,
     required this.builder,
@@ -57,39 +46,37 @@ class CivicPopover extends StatelessWidget {
     this.style,
   });
 
-  /// Paints the control that opens it: call the anchor's `toggle` on its
-  /// press.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What it holds.
+  /// The content.
   final Widget content;
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// What a screen reader calls it; null: [title].
+  /// The name for a screen reader; [title] when null.
   final String? semanticLabel;
 
-  /// Its width, narrowed to the screen's less its margins.
+  /// The width; less on a narrow screen.
   final double width;
 
-  /// Opens and closes it from outside; null: its own.
+  /// Opens and closes the panel; null creates one.
   final MenuController? controller;
 
-  /// Told when it opens (true) and closes (false).
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// The side of the control it prefers; the other where there is no space.
+  /// The side of the button where it opens; the opposite one when there is no
+  /// space.
   final RawPopoverSide side;
 
-  /// Which edge of the control it lines up with.
+  /// Which side of the button it is aligned with.
   final RawPopoverAlign align;
 
-  /// Overrides for this popover's look.
+  /// Its style, over [CivicThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -209,11 +196,10 @@ class CivicPopover extends StatelessWidget {
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [CivicTour]: the part it points at and what its card says.
+/// A step of a [CivicTour].
 @immutable
 class CivicTourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step that points at [target].
   const CivicTourStep({
     this.target,
     required this.title,
@@ -223,48 +209,38 @@ class CivicTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of the widget it points at; when null, the step is in the middle
+  /// of the screen.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The title.
   final String title;
 
-  /// What the card says.
+  /// The text.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// A picture above the title; null for none.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of the target where the step is; the opposite one when there is
+  /// no space.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether the target can be pressed during the step.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at lifted out of the dim
-/// in a spotlight with a panel's corners, and the popover's floating panel
-/// beside it with the step's place, its title and words, and Skip as a link,
-/// Back as a secondary button and Next as the button.
+/// Shows people a page in steps. Each step points at one widget and explains
+/// it.
 ///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [CivicTourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// Keep the current [step] in your state and change it in [onStepChanged]; null
+/// shows no step.
 ///
 /// ```dart
 /// CivicTour(steps: [CivicTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
 /// ```
 class CivicTour extends StatelessWidget {
-  /// A tour of [child] through [steps], at [step].
+  /// A tour with [steps] over [child].
   const CivicTour({
     super.key,
     required this.steps,
@@ -278,19 +254,19 @@ class CivicTour extends StatelessWidget {
   /// The steps, in order.
   final List<CivicTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The index of the current step; null when the tour isn't running.
   final int? step;
 
-  /// Called with the step to show next; null when the tour ends.
+  /// Called with the index of the step to show, and with null at the end.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when the last step is done.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when the user skips the rest.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The page.
   final Widget child;
 
   @override

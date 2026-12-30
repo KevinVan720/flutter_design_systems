@@ -40,9 +40,7 @@ void _bevel(
   if (!sunk) canvas.runs(shade, r.shade, dx: dx, dy: dy);
 }
 
-/// A check box: an empty well, or a key in the fill colour with a pixel
-/// check (a bar when mixed). In error (its own, or a [PixelCheckboxGroup]'s
-/// or a [PixelField]'s round it) its edge is the danger colour.
+/// A checkbox, with a label if you give one.
 ///
 /// ```dart
 /// PixelCheckbox(value: done, onChanged: (v) => setState(() => done = v!))
@@ -50,7 +48,7 @@ void _bevel(
 ///
 /// {@category Choices}
 class PixelCheckbox extends StatelessWidget {
-  /// A check box showing [value].
+  /// A checkbox.
   const PixelCheckbox({
     super.key,
     required this.value,
@@ -65,42 +63,38 @@ class PixelCheckbox extends StatelessWidget {
     this.label,
   }) : assert(tristate || value != null);
 
-  /// Whether it is checked; null for mixed when [tristate].
+  /// Whether it is checked; null is partly checked, with [tristate].
   final bool? value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether a press passes through mixed.
+  /// Whether it can be partly checked too, with the value null.
   final bool tristate;
 
-  /// Whether it is in error. Inside a [PixelCheckboxGroup] or a [PixelField]
-  /// in error it is in error too.
+  /// Whether it has an error. An error of a [PixelCheckboxGroup] or a
+  /// [PixelField] around it counts too.
   final bool isError;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its words, beside the box: the row is then the target, and its words
-  /// its name to a screen reader.
+  /// The label.
   final Widget? label;
 
-  /// Overrides, over [PixelThemeData.checkboxStyle], for each state: the
-  /// checked face (`backgroundColor`, or a whole `PixelStyleSlots.ramp`),
-  /// its outline (`sideColor`), the check (`foregroundColor`,
-  /// `iconColor`) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.checkboxStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   bool? get _next => switch (value) {
@@ -193,13 +187,9 @@ class PixelCheckbox extends StatelessWidget {
   }
 }
 
-/// A radio button: a round well, a pixel gem in the fill colour when chosen.
-/// Inside a [PixelField] in error, the well's edge and the gem take the
-/// danger colour.
+/// A radio button.
 ///
-/// Most screens want [PixelRadioGroup], whose radios are one Tab stop that
-/// the arrows choose through; this one stands alone, a key that chooses
-/// [value].
+/// For several, use a [PixelRadioGroup], in which the arrow keys choose.
 ///
 /// ```dart
 /// PixelRadio<String>(value: 'week', groupValue: span, onChanged: (v) => setState(() => span = v!))
@@ -207,7 +197,7 @@ class PixelCheckbox extends StatelessWidget {
 ///
 /// {@category Choices}
 class PixelRadio<T> extends StatelessWidget {
-  /// The radio for [value] in a group showing [groupValue].
+  /// A radio button for [value].
   const PixelRadio({
     super.key,
     required this.value,
@@ -224,33 +214,30 @@ class PixelRadio<T> extends StatelessWidget {
   /// The value it stands for.
   final T value;
 
-  /// The group's value.
+  /// The selected value of the group.
   final T? groupValue;
 
-  /// Called with [value] when chosen; null turns it off.
+  /// Called with [value] when chosen; null disables the button.
   final ValueChanged<T?>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its words, beside the gem: the row is then the target, and its words
-  /// its name to a screen reader.
+  /// The label.
   final Widget? label;
 
-  /// Overrides, over [PixelThemeData.radioStyle], for each state: the gem
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and the cursor
-  /// (`mouseCursor`).
+  /// Its style, over [PixelThemeData.radioStyle].
   ///
-  /// Reads only `backgroundColor`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -279,8 +266,7 @@ class PixelRadio<T> extends StatelessWidget {
   }
 }
 
-/// A switch: a track (a well when off, the fill colour when on) and a round
-/// thumb that steps across it in four frames.
+/// A switch, which is on or off.
 ///
 /// ```dart
 /// PixelSwitch(value: reminders, onChanged: (v) => setState(() => reminders = v))
@@ -288,7 +274,7 @@ class PixelRadio<T> extends StatelessWidget {
 ///
 /// {@category Choices}
 class PixelSwitch extends StatelessWidget {
-  /// A switch showing [value].
+  /// A switch that is on when [value] is true.
   const PixelSwitch({
     super.key,
     required this.value,
@@ -303,26 +289,24 @@ class PixelSwitch extends StatelessWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Overrides, over [PixelThemeData.switchStyle], for each state: the
-  /// track when on (`backgroundColor`, or a whole `PixelStyleSlots.ramp`;
-  /// `sideColor` its outline) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.switchStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -355,12 +339,12 @@ class PixelSwitch extends StatelessWidget {
   }
 }
 
-/// A switch drawn at [frame] of its travel (0 off, 4 on) in [states]: for
-/// motion strips and parts of an app's own.
+/// A switch as it looks at one moment of its animation, for components of your
+/// own.
 ///
 /// {@category Choices}
 class PixelSwitchFace extends StatelessWidget {
-  /// The switch at [frame].
+  /// A switch at [frame].
   const PixelSwitchFace({
     super.key,
     required this.frame,
@@ -368,14 +352,13 @@ class PixelSwitchFace extends StatelessWidget {
     this.style,
   });
 
-  /// Its travel, 0 (off) to 4 (on).
+  /// The moment, from 0 (off) to 4 (on).
   final int frame;
 
-  /// The states it is drawn in.
+  /// The states it shows.
   final Set<WidgetState> states;
 
-  /// Overrides, over [PixelThemeData.switchStyle], as [PixelSwitch.style]
-  /// reads them.
+  /// Its style, as in [PixelSwitch.style].
   final PixelStyle? style;
 
   @override
@@ -448,8 +431,8 @@ class PixelSwitchFace extends StatelessWidget {
   }
 }
 
-/// A chip: a small key with its words; chosen, it turns the fill colour with
-/// a pixel check before the words.
+/// A chip that can be on or off, such as a filter. When it is on, it has a
+/// check mark.
 ///
 /// ```dart
 /// PixelChip(label: const Text('Fiction'), selected: fiction, onSelected: (v) => setState(() => fiction = v))
@@ -457,7 +440,7 @@ class PixelSwitchFace extends StatelessWidget {
 ///
 /// {@category Choices}
 class PixelChip extends StatelessWidget {
-  /// A chip reading [label].
+  /// A chip with [label].
   const PixelChip({
     super.key,
     required this.label,
@@ -470,37 +453,31 @@ class PixelChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its words: usually a [Text].
+  /// The label.
   final Widget label;
 
-  /// Whether it is chosen.
+  /// Whether it is on.
   final bool selected;
 
-  /// Called with the next choice; null shows it as a plain tag.
+  /// Called with the new value; null makes it a label that can't be pressed.
   final ValueChanged<bool>? onSelected;
 
-  /// A glyph before the words when not chosen.
+  /// An icon before the label, shown while it is off.
   final Widget? icon;
 
-  /// Whether it can be pressed; a chip turned off is dithered back.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read them or hold one on.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Overrides, over [PixelThemeData.chipStyle], for each state (chosen is
-  /// `WidgetState.selected`): the face (`backgroundColor`, or a whole
-  /// `PixelStyleSlots.ramp`), the words and glyph (`foregroundColor`,
-  /// `iconColor`, `textStyle`), the outline (`sideColor`), the corners
-  /// (`corners`), the room inside (`padding`, 6, 2, 6, 2 art pixels of its
-  /// own) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.chipStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `corners`, `padding`, `textStyle`, `mouseCursor` and
-  /// `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `corners`, `padding`, `textStyle`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -696,12 +673,10 @@ Widget _labelled(
   );
 }
 
-/// A checkbox group: a [legendText] over its checkboxes (usually
-/// [PixelCheckbox]es with labels), 4 art pixels between them, a
-/// [helperText] or an [errorText] under the last. The legend names the
-/// group to a screen reader; its help or error is the group's hint. With an
-/// [errorText], every checkbox in it shows the error and is heard as
-/// invalid.
+/// A question with several checkboxes, and a label above them.
+///
+/// Put [PixelCheckbox]es with labels into it. An [errorText] marks every one of
+/// them.
 ///
 /// ```dart
 /// PixelCheckboxGroup(legendText: 'Remind me', children: [PixelCheckbox(value: mail, onChanged: setMail, label: const Text('By mail'))])
@@ -720,23 +695,24 @@ class PixelCheckboxGroup extends StatelessWidget {
     this.enabled = true,
   });
 
-  /// Its checkboxes.
+  /// The checkboxes.
   final List<Widget> children;
 
-  /// What the group is, over it.
+  /// The label above it.
   final String? legendText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText]; every checkbox in
-  /// the group shows the error.
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether a choice is required: a star after the legend, and said.
+  /// Whether at least one must be checked. The label then has a mark.
   final bool required;
 
-  /// Whether its words read as on; the checkboxes turn off on their own.
+  /// Whether its label and its help text look enabled. Disable the checkboxes
+  /// themselves.
   final bool enabled;
 
   @override
@@ -774,15 +750,9 @@ class PixelCheckboxGroup extends StatelessWidget {
   }
 }
 
-/// A group of radios: for each of [options], Pixel's gem with its words
-/// beside it, in a column, or in a row that wraps with [direction] at
-/// [Axis.horizontal]. Tab reaches the group once, at its choice (or its
-/// first option that is on); the arrows choose the next or the one before,
-/// wrap round, pass over options that are off and run the other way right
-/// to left. A screen reader hears each row as a radio named by its words,
-/// one of a group named [semanticLabel]. With an [errorText], it is written
-/// under the group as a [PixelField] writes it, and every gem shows the
-/// error.
+/// Radio buttons with labels, of which one can be chosen.
+///
+/// The Tab key goes to the chosen one, and the arrow keys choose another.
 ///
 /// ```dart
 /// PixelRadioGroup<String>(options: const ['Week', 'Month'], groupValue: span, labelOf: (s) => s, onChanged: (s) => setState(() => span = s))
@@ -790,7 +760,7 @@ class PixelCheckboxGroup extends StatelessWidget {
 ///
 /// {@category Choices}
 class PixelRadioGroup<T> extends StatelessWidget {
-  /// A group over [options].
+  /// A group with a radio button for each of [options].
   const PixelRadioGroup({
     super.key,
     required this.options,
@@ -805,42 +775,39 @@ class PixelRadioGroup<T> extends StatelessWidget {
     this.errorText,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<T> options;
 
-  /// The chosen one; null, none.
+  /// The chosen option; null for none.
   final T? groupValue;
 
-  /// A choice's words: what a screen reader hears, and what its row shows
-  /// unless [itemBuilder] gives a widget.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// Called with a new choice; null turns the group off.
+  /// Called with the option that is chosen; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// A choice's words as a widget, in place of [labelOf]'s [Text], set in
-  /// the row's type.
+  /// Builds the label of an option, in place of the text from [labelOf]. A
+  /// screen reader still reads that text.
   final Widget Function(BuildContext context, T value)? itemBuilder;
 
-  /// Whether a choice can be chosen; null, every one.
+  /// Whether an option can be chosen; all of them when null.
   final bool Function(T value)? isEnabled;
 
-  /// A column of choices, or a row that wraps.
+  /// Whether the options are below each other or side by side.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for the gems, over [PixelThemeData.radioStyle], as
-  /// [PixelRadio.style] reads them.
+  /// Its style, over [PixelThemeData.radioStyle].
   ///
-  /// Reads only `backgroundColor`, `mouseCursor` and `slots`.
+  /// Uses only `backgroundColor`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
-  /// What is wrong, under the choices after the error glyph, as a
-  /// [PixelField] writes it: every gem shows the error and each choice is
-  /// heard as invalid. Inside a [PixelField], leave it null and give the
-  /// field the error.
+  /// The error text under it; null when there is no error.
+  ///
+  /// Inside a [PixelField], give the error to the field instead.
   final String? errorText;
 
   @override

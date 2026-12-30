@@ -1,4 +1,4 @@
-/// Which page of a few a person is on, in Ledger's hand.
+/// Dots for the pages of a few.
 library;
 
 import 'dart:math' as math;
@@ -16,19 +16,13 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// Which of a few pages shows (a welcome's cards, a carousel's slips): a
-/// short rule for each page in the third text colour (3:1 at least on the
-/// paper and on a sheet), the page shown a longer one
-/// in the text colour that runs to the next in Ledger's one motion, as a ruler marks
-/// its place. With [onChanged] each mark is a key laid out at the minimum tap target
-/// that turns to its page, darkening under a pointer; without, the marks
-/// only show the place. A screen reader hears "Page 2 of 5".
+/// Marks that show which of a few pages is open, as below a carousel.
 ///
 /// ```dart
 /// LedgerPageDots(pageCount: 5, page: 1, onChanged: (i) {})
 /// ```
 class LedgerPageDots extends StatelessWidget {
-  /// [pageCount] marks, [page] the one shown (from 0).
+  /// A mark for each of [pageCount] pages.
   const LedgerPageDots({
     required this.pageCount,
     required this.page,
@@ -38,20 +32,18 @@ class LedgerPageDots extends StatelessWidget {
   }) : assert(pageCount > 0),
        assert(page >= 0 && page < pageCount);
 
-  /// How many pages.
+  /// How many pages there are.
   final int pageCount;
 
-  /// The page shown, from 0.
+  /// The current page, from 0.
   final int page;
 
-  /// Turns to a page; null: the marks only show the place.
+  /// Called with the page that is pressed; null makes them only marks.
   final ValueChanged<int>? onChanged;
 
-  /// Its look, over `components.pagination`.
+  /// Its style, over [LedgerComponentThemes.pagination].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Doesn't use `backgroundColor`, `overlayColor`, `textStyle` and `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -86,7 +78,7 @@ class LedgerPageDots extends StatelessWidget {
         );
         return Container(
           constraints: box,
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: Color.lerp(
               // A page not shown in the third text colour, at 3:1 at least
               // on the paper and on a sheet, light and dark mode: the rule's colour

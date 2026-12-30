@@ -23,7 +23,7 @@ import 'parts/glyph.dart';
 import 'parts/words.dart';
 import 'parts/face_bounds.dart';
 
-/// The style a joined strip was given: its frame's, and its segments' sizes, padding, text and glyphs.
+/// Gives the style of a group of buttons to each of them.
 class _StripStyle extends InheritedWidget {
   const _StripStyle({required this.style, required super.child});
 
@@ -36,16 +36,14 @@ class _StripStyle extends InheritedWidget {
   bool updateShouldNotify(_StripStyle old) => old.style != style;
 }
 
-/// A joined strip's frame height: a button's (beside one, the same top and bottom), or its style's sizes.
+/// The height of the frame around a group.
 double _stripFaceHeight(BuildContext context) => retroDesktopStyleBox(
   [_StripStyle.of(context), RetroDesktopTheme.of(context).buttonTheme],
   const {},
   Size(0, retroDesktopButtonSurfaceHeight(context)),
 ).height;
 
-/// How far a joined strip's frame stands in from its segments' reach, above
-/// and below: the strip shows its frame's height, while each segment keeps a
-/// finger's reach.
+/// How far the frame is inside the area that can be pressed.
 double _stripInset(BuildContext context) => math.max(
   0,
   (RetroDesktopReach.least(context) - _stripFaceHeight(context)) / 2,
@@ -64,14 +62,13 @@ Widget _cell(BuildContext context, Widget shown) => Padding(
   ),
 );
 
-/// A segment's reach: the look's minimum, raised by a style's tap target size, never lowered.
+/// The least size of a button in a group.
 Size _segmentReach(double least, Size? target) => Size(
   math.max(least, target?.width ?? 0),
   math.max(least, target?.height ?? 0),
 );
 
-/// The frame joined segments share: one raised surface, a rule between them,
-/// a button's height; the segments' reach runs past it above and below.
+/// The frame around a group of buttons.
 Widget _joined(BuildContext context, List<Widget> segments) {
   final t = RetroDesktopTheme.of(context);
   final c = t.colors;
@@ -230,8 +227,7 @@ Widget _joined(BuildContext context, List<Widget> segments) {
   );
 }
 
-/// One segment's text and glyph on its background: held or chosen, the appearance's
-/// press (Platinum's darker grey, Chisel's sunken surface).
+/// The label and the icon of a button in a group.
 Widget _segment(
   BuildContext context,
   Set<WidgetState> states, {
@@ -355,9 +351,7 @@ Widget _segment(
   );
 }
 
-/// Where a segment of a joined strip meets the frame's rounded ends: the
-/// frame's [outline] on its corners there, square elsewhere, and which sides
-/// (in painting order, left to right) are the strip's ends.
+/// Whether a button is at an end of its group, and the outline there.
 class _JoinedEnd extends InheritedWidget {
   const _JoinedEnd({
     required this.outline,
@@ -372,10 +366,10 @@ class _JoinedEnd extends InheritedWidget {
       old.outline != outline || old.left != left || old.right != right;
 }
 
-/// One action of a [RetroDesktopButtonGroup]: text, a glyph, or both.
+/// A button in a [RetroDesktopButtonGroup], with a label, an icon or both.
 @immutable
 class RetroDesktopButtonGroupItem {
-  /// Creates a [RetroDesktopButtonGroupItem].
+  /// A button for the group.
   const RetroDesktopButtonGroupItem({
     this.label,
     this.icon,
@@ -383,27 +377,28 @@ class RetroDesktopButtonGroupItem {
     this.tooltip,
   }) : assert(label != null || icon != null);
 
-  /// The text on the segment.
+  /// The label.
   final String? label;
 
-  /// The glyph on the segment.
+  /// The icon.
   final Widget? icon;
 
-  /// Called when the segment is pressed; null makes it unavailable.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The accessible name of a glyph-only segment.
+  /// The name for a screen reader, for a button with only an icon.
   final String? tooltip;
 }
 
-/// Actions joined edge to edge in one frame, as the period's toolbars joined back and forward, or bold, italic and
-/// underline. Each segment presses on its own; none stays chosen (that is a [RetroDesktopToggleGroup]).
+/// Buttons joined in one frame, such as back and forward.
+///
+/// For options that stay chosen, use a [RetroDesktopToggleGroup].
 ///
 /// ```dart
 /// RetroDesktopButtonGroup(items: [RetroDesktopButtonGroupItem(icon: Icon(RetroDesktopGlyphs.chevronLeft), tooltip: 'Back', onPressed: () {}), RetroDesktopButtonGroupItem(icon: Icon(RetroDesktopGlyphs.chevronRight), tooltip: 'Forward', onPressed: () {})])
 /// ```
 class RetroDesktopButtonGroup extends StatelessWidget {
-  /// Creates a [RetroDesktopButtonGroup].
+  /// A group with [items].
   const RetroDesktopButtonGroup({
     super.key,
     this.style,
@@ -411,19 +406,15 @@ class RetroDesktopButtonGroup extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The segments in reading order.
+  /// The buttons.
   final List<RetroDesktopButtonGroupItem> items;
 
-  /// The group's accessible name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _StripStyle(
@@ -478,14 +469,13 @@ class RetroDesktopButtonGroup extends StatelessWidget {
   }
 }
 
-/// Toggles joined in one frame: each chosen one stays held in, as a toolbar's bold or a view switch did. One or many
-/// ([multiple]); the arrow keys move along it. ui_core's toggle group carries the keys, focus and semantics.
+/// Options joined in one frame, of which one or, with [multiple], several can be on.
 ///
 /// ```dart
 /// RetroDesktopToggleGroup<String>(values: const ['b', 'i', 'u'], selected: const {'b'}, labelOf: (v) => v.toUpperCase(), multiple: true, onChanged: (_) {})
 /// ```
 class RetroDesktopToggleGroup<T> extends StatelessWidget {
-  /// Creates a [RetroDesktopToggleGroup].
+  /// A group with [values].
   const RetroDesktopToggleGroup({
     super.key,
     this.style,
@@ -502,48 +492,43 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The values in reading order.
+  /// The options.
   final List<T> values;
 
-  /// The values held in.
+  /// Those that are on.
   final Set<T> selected;
 
-  /// Reports the new set; null disables the group.
+  /// Called with the new set; null disables all.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Each value's text (its accessible name when [showLabels] is false).
+  /// The label of an option. A screen reader reads it also where [showLabels] is false.
   final String Function(T value) labelOf;
 
-  /// An item's label as a widget, drawn in its segment in [labelOf]'s place (a [Text] in the segment's capitals);
-  /// [labelOf] stays what a screen reader reads.
+  /// Builds a widget in place of the text of [labelOf].
   final Widget Function(BuildContext context, T value, Set<WidgetState> states)?
   labelBuilder;
 
-  /// Each value's glyph, if any.
+  /// The icon of an option; null for none.
   final Widget? Function(T value)? iconOf;
 
-  /// Whether the text stands on the segments; false shows glyphs alone.
+  /// Whether the labels are shown; if false, only the icons are.
   final bool showLabels;
 
-  /// Whether more than one can be held in at once.
+  /// Whether several can be on.
   final bool multiple;
 
-  /// Whether none may be held in.
+  /// Whether the last one can be turned off.
   final bool allowEmpty;
 
-  /// Whether a value can be toggled; null enables every one.
+  /// Whether an option can be used; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// The group's accessible name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _StripStyle(
@@ -626,14 +611,13 @@ class RetroDesktopToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// A button with its own menu: the main action on its surface, the others behind the arrow beside it. ui_core's split
-/// button carries the menu, its keys and focus.
+/// A button with a menu of other actions behind an arrow beside it.
 ///
 /// ```dart
 /// RetroDesktopSplitButton(label: Text('Save'), onPressed: () {}, actions: [RawSplitAction(label: 'Save as…', onPressed: () {})])
 /// ```
 class RetroDesktopSplitButton extends StatelessWidget {
-  /// Creates a [RetroDesktopSplitButton].
+  /// A button called [label], with [actions] in its menu.
   const RetroDesktopSplitButton({
     super.key,
     this.style,
@@ -644,28 +628,24 @@ class RetroDesktopSplitButton extends StatelessWidget {
     this.menuLabel,
   });
 
-  /// The main action's text.
+  /// The label.
   final Widget label;
 
-  /// The main action; null disables the button.
+  /// Called when the button is pressed; null disables it with its menu.
   final VoidCallback? onPressed;
 
-  /// The other actions, in the menu's order.
+  /// The actions in the menu.
   final List<RawSplitAction> actions;
 
-  /// The main action's glyph.
+  /// The icon beside the label.
   final Widget? icon;
 
-  /// The arrow's accessible name.
+  /// The name of the arrow for a screen reader; null takes one in the app's language.
   final String? menuLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _StripStyle(
@@ -763,8 +743,7 @@ class RetroDesktopSplitButton extends StatelessWidget {
   }
 }
 
-/// A menu's panel under its anchor, there at once as it opens and gone at once
-/// as it closes (the motion's raise and leave, zero by default).
+/// The panel of the menu.
 Widget _menuPanel(
   BuildContext context,
   RawPopoverInfo info,

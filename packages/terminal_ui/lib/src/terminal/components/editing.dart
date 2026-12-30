@@ -1,6 +1,5 @@
-/// What a Terminal field shows while you edit in it, in place of Material's
-/// and Cupertino's: the menu over a selection (a raised pane of rows), the
-/// selection handles (accent blocks under the line) and the lens.
+/// What a text field shows while a text is edited: the menu, the handles and
+/// the magnifier.
 library;
 
 import 'dart:math' as math;
@@ -17,33 +16,26 @@ import '../primitives/words.dart';
 import '../theme.dart';
 import 'pane.dart';
 
-/// The menu over a selection in a Terminal field: Cut, Copy, Paste, Select
-/// All and what else the platform offers, as a raised pane of menu rows. On a
-/// phone it stands as a row over the selection (under it where there is no
-/// room above); on a desktop it is a column at the pointer. ui_core's
-/// [RawTextSelectionMenu] places it and words its entries in the platform's
-/// words; English ones are lower case, as Terminal's own are.
+/// The menu of a selected text, with Cut, Copy and Paste.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: TermTextContextMenu.editable)
 /// ```
 class TermTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems].
   const TermTextContextMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is: the menu stands above it, or below where there
-  /// is no room above.
+  /// Where the selected text is.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The entries of the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection: a field's
-  /// `contextMenuBuilder`.
+  /// The menu of a text field, for its `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -134,10 +126,7 @@ class TermTextContextMenu extends StatelessWidget {
   }
 }
 
-/// A Terminal field's selection handles, in the accent: on Android a block
-/// a cell wide under each end of the selection (and under the caret), on iOS
-/// a bar the line's height with a square at its outer end, as iOS draws its
-/// own with a dot. A desktop has none: a pointer selects.
+/// The handles of a selected text, on a phone.
 ///
 /// ```dart
 /// RawTextField(selectionControls: TermTextSelectionControls.of(defaultTargetPlatform))
@@ -322,15 +311,13 @@ class _UntappedHandles extends RawTextSelectionControls {
   }
 }
 
-/// A Terminal field's lens on Android and iOS: square, outlined in the
-/// accent with no shade, as Terminal's raised panes are; placed and moved
-/// as the platform's own (ui_core's [RawTextMagnifier]). None on a desktop.
+/// The magnifier over a text on a phone, while the cursor is dragged.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: TermTextMagnifier.configuration)
 /// ```
 abstract final class TermTextMagnifier {
-  /// The lens for a field's `magnifierConfiguration`.
+  /// The magnifier, for the `magnifierConfiguration` of a text field.
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) =>

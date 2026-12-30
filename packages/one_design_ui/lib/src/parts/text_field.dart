@@ -10,8 +10,10 @@ import '../face/surface.dart';
 import '../theme/motion.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
+import 'button.dart';
 import 'common.dart';
 import 'field.dart';
+import 'in_field.dart';
 import 'screen.dart' show OneScreen;
 import 'well.dart' show OneFieldButton, OneFieldEnd, oneFieldKeyTarget;
 
@@ -74,25 +76,25 @@ class OneTextField extends StatefulWidget {
     this.required = false,
   });
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What stands in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it when it has no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// An icon before the text.
@@ -144,7 +146,7 @@ class OneTextField extends StatefulWidget {
   /// piece in place of over a line.
   final bool isFloating;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The most lines it shows; null grows with the text.
@@ -377,6 +379,8 @@ class _OneTextFieldState extends State<OneTextField> {
         : math.max(0.0, lowest - line - given.vertical) / 2;
     final room = given + EdgeInsets.symmetric(vertical: more);
     final tall = EdgeInsets.only(top: room.top, bottom: room.bottom);
+    // As high as one line of the field.
+    final high = math.max(size.minHeight, line + 2 * room.bottom);
     // Beside a line: in its middle. Beside several: at the first.
     Widget beside(Widget child) =>
         oneLine ? child : Padding(padding: tall, child: child);
@@ -424,14 +428,21 @@ class _OneTextFieldState extends State<OneTextField> {
           if (widget.trailing case final end?) ...[
             SizedBox(width: button ? 4 : 10),
             ConstrainedBox(
+              // As high as one line of the field at most, whatever it is itself.
               constraints: BoxConstraints(
                 minHeight: oneLine ? 0 : line + 2 * room.bottom,
+                maxHeight: high,
+                // An icon button is as wide as that, too.
+                maxWidth: end is OneIconButton ? high : double.infinity,
               ),
               child: Center(
                 widthFactor: 1,
                 heightFactor: 1,
                 child: !button
-                    ? IconTheme.merge(data: glyphs, child: end)
+                    ? OneInField(
+                        most: high - 8,
+                        child: IconTheme.merge(data: glyphs, child: end),
+                      )
                     : onLine
                     ? OneFieldEnd(child: end)
                     : end,

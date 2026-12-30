@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showRetroDesktopSnackBar(context, message, …)` gives `RetroDesktopRaised`: Shows a notice at the foot of the screen in the nearest `RetroDesktopToaster` (`RetroDesktopHost` installs one), replacing the one showing.
+`showRetroDesktopSnackBar(context, message, …)` gives `RetroDesktopRaised`: Shows a toast at the bottom of the screen, in place of the last one.
 
 - `BuildContext context`
 - `String message`: Text in the notice window.

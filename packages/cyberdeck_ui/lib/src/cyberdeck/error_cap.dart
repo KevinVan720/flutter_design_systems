@@ -3,12 +3,12 @@ import 'package:flutter/widgets.dart';
 import 'cut.dart';
 import 'theme.dart';
 
-/// How wide the hatched "!" tab is that a field in error carries at its end.
+/// The width of the mark at the end of a field with an error.
 const double cyberdeckErrorCapWidth = 26;
 
-/// The hatched "!" tab a field in error carries at its end edge, clipped to
-/// the field's [border]: a child of the field's [Stack], over the field's
-/// face. The field leaves [cyberdeckErrorCapWidth] free at its end for it.
+/// The mark with "!" at the end of a field with an error, cut to the field's
+/// [border]. Put it into a [Stack] above the field, and leave
+/// [cyberdeckErrorCapWidth] free there.
 Widget cyberdeckErrorCap(BuildContext context, ShapeBorder border) {
   final c = CyberdeckTheme.of(context).colors;
   final dir = Directionality.of(context);

@@ -10,28 +10,10 @@ import '../../theme.dart';
 import '../text-field/text_field.dart';
 import '../../parts/glyph_slot.dart';
 
-/// One answer from a long list, found by typing: a [CivicTextField] ending
-/// in the select's chevron, whose words narrow the [options] in a list
-/// under the box at its width, floating as a select's list does: the chosen row on
-/// the inset rule in the action colour, bold and ticked, a row under the
-/// pointer grey. The arrow keys walk the list, the row reached lies on the
-/// yellow plate, Enter or a press takes it, Escape closes the list; after
-/// Enter the box keeps the focus, and typing goes on in it. A screen reader
-/// hears the row reached and how many matched. When nothing
-/// matches the list says so ("No results").
+/// A text field that finds one option of a long list while the user types.
 ///
-/// Given a [search] in place of [options] (a register looked up as the
-/// reader types), the list says "Loading" while it looks, in words: nothing
-/// spins. When the search fails it says so, with "Try again" under it: Down
-/// reaches it, Enter or a press runs the search again. A screen reader
-/// hears each as it appears. ui_core's [RawCombobox] runs the search.
-///
-/// Use it where a select would hold too many answers to scan (a country,
-/// a street, a school); use [CivicRadioGroup] for a few.
-///
-/// The box reads [CivicStyle] as [CivicTextField] does: [style], then
-/// [CivicThemeData.textFieldStyle]. The list is the look's, as the
-/// select's is.
+/// Give the [options], or a [search] that loads them. For a few options use a
+/// [CivicSelect] or a [CivicRadioGroup].
 ///
 /// ```dart
 /// CivicCombobox<String>(
@@ -41,7 +23,7 @@ import '../../parts/glyph_slot.dart';
 /// )
 /// ```
 class CivicCombobox<T extends Object> extends StatelessWidget {
-  /// A box that finds an answer from [options].
+  /// A field that finds one of the [options].
   const CivicCombobox({
     super.key,
     this.options = const [],
@@ -59,49 +41,44 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The answers typing narrows, when there is no [search].
+  /// The options, in order. Not used with a [search].
   final Iterable<T> options;
 
-  /// Finds the answers for the text typed, in place of narrowing
-  /// [options]: a register looked up as the reader types.
+  /// Finds the options for the typed text, such as on a server. The list shows
+  /// "Loading" meanwhile, and a button to try again after an error.
   final RawOptionSearch<T>? search;
 
-  /// An answer's words; null says its `toString`.
+  /// The text of an option; its `toString` when null.
   final String Function(T option)? displayStringForOption;
 
-  /// The answer chosen, ticked in the list.
+  /// The selected option.
   final T? value;
 
-  /// Called with an answer as it is chosen.
+  /// Called with the option that was selected.
   final ValueChanged<T>? onSelected;
 
-  /// What the box asks.
+  /// The label.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the answer is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Shown in the box while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The text typed; the combobox's own when null, and never disposed
-  /// when given.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides for the box's look.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
+  /// Its style, over [CivicThemeData.textFieldStyle].
   final CivicStyle? style;
 
   String _say(T option) =>
@@ -213,8 +190,7 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
     );
   }
 
-  /// The tallest the list stands: five rows and a half, so a reader sees
-  /// there is more.
+  /// The greatest height of the list, five and a half rows.
   static const double _listMost = CivicMetrics.controlHeight * 5.5;
 
   @override

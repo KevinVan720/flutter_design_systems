@@ -18,9 +18,9 @@ A skeleton shows the shape of content that is still loading.
 - `double height = 96`: The height of the bar. `NothingSkeleton.circle` makes a round one.
 - `String? semanticLabel`: What is loading, for a screen reader.
 
-`NothingSkeleton.text(…)`: The place of a line of words, as high as they are at the reader's text size. Without `height`.
+`NothingSkeleton.text(…)`: A line of text, as high as the text would be. Without `height`.
 
-`NothingSkeleton.circle(…)`: The place of an avatar or a round button. Also takes `double size = 36`. Without `width`, `height`.
+`NothingSkeleton.circle(…)`: A circle, for an avatar or a round button. Also takes `double size = 36`. Without `width`, `height`.
 
 Used with it: [`NothingButton`](button.md).
 

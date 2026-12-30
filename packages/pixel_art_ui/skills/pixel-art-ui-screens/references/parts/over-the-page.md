@@ -4,7 +4,7 @@
 
 Opens a dialog and waits for its answer.
 
-`showPixelDialog<T>(…)` gives `Future<T?>`: Shows `builder`'s dialog over a dithered scrim (never a tinted veil), unrolling from a bar to its full height in four frames (at once under Reduce Motion).
+`showPixelDialog<T>(…)` gives `Future<T?>`: Shows the dialog that `builder` builds.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -44,4 +44,4 @@ Commands on a right click or a long press.
 
 - `required List<RawMenuEntry> entries`: Its rows, dividers and submenus.
 - `required Widget child`: The region that opens it.
-- `String? semanticLabel`: What a screen reader calls the region.
+- `String? semanticLabel`: The name for a screen reader.

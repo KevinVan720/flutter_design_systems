@@ -11,15 +11,13 @@ import 'button.dart';
 import 'common.dart';
 import 'select.dart';
 
-/// One action behind the arrow of an [AuroraSplitButton].
+/// An action in the menu of an [AuroraSplitButton].
 ///
 /// {@category Actions}
 typedef AuroraSplitAction = RawSplitAction;
 
-/// A button with an arrow beside it: the button does the usual thing, the
-/// arrow opens the others.
-///
-/// [AuroraSplitButton.primary] is the page's main action, lit from below.
+/// A button with an arrow beside it that opens a menu with more actions.
+/// [AuroraSplitButton.primary] is for the main action of a page.
 ///
 /// ```dart
 /// AuroraSplitButton(
@@ -33,7 +31,7 @@ typedef AuroraSplitAction = RawSplitAction;
 ///
 /// {@category Actions}
 class AuroraSplitButton extends StatefulWidget {
-  /// A grey one.
+  /// A grey button.
   const AuroraSplitButton({
     super.key,
     required this.label,
@@ -45,7 +43,7 @@ class AuroraSplitButton extends StatefulWidget {
     this.menuStyle,
   }) : _primary = false;
 
-  /// The main action, lit from below.
+  /// A main button, with light at its lower edge.
   const AuroraSplitButton.primary({
     super.key,
     required this.label,
@@ -59,26 +57,26 @@ class AuroraSplitButton extends StatefulWidget {
 
   final bool _primary;
 
-  /// The words.
+  /// The label.
   final String label;
 
-  /// Called on a press on the words; null turns them off.
+  /// Called when the label is pressed; null disables that side.
   final VoidCallback? onPressed;
 
-  /// What the arrow opens.
+  /// The actions in the menu.
   final List<AuroraSplitAction> actions;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says for the arrow.
+  /// The name of the arrow for a screen reader.
   final String? menuLabel;
 
-  /// Its look over [AuroraThemeData.buttonStyle]: the light, the face, the
-  /// words, the icon, the corner and the padding.
+  /// Its style, over [AuroraThemeData.buttonStyle]: the light, the background,
+  /// the text, the icon, the corners and the space inside.
   final AuroraStyle? style;
 
-  /// The menu's look over [AuroraThemeData.menuStyle].
+  /// The style of the menu, over [AuroraThemeData.menuStyle].
   final AuroraStyle? menuStyle;
 
   @override

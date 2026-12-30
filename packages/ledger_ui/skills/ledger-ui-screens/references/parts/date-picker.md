@@ -16,16 +16,16 @@ A date picker takes one day, chosen from a calendar or typed.
 
 - `required DateTime? value`: Selected due date.
 - `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `String? labelText`: What the day is of, over the line in the small capitals; its spoken name and its sheet's title.
-- `String? hintText`: Shown while no day is chosen; ui_core's `datePickerHelpText` ("Select date" in English) when null.
-- `String? helperText`: Help under the rule.
-- `String? errorText`: What is wrong, under the rule in the danger red.
+- `String? labelText`: The label above it, and the title of the sheet.
+- `String? hintText`: Shown while it is empty; null says "Select date" in the app's language.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool isRequired = false`: Whether a day must be chosen.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
-- `DateTime? currentDate`: The day the calendar rings; none when null.
-- `VoidCallback? onClear`: Called when the reader clears the day (an optional one): its sheet then offers Clear beside Done once a day is chosen.
-- `FocusNode? focusNode`: Its focus; the field's own when null.
+- `DateTime? currentDate`: The day marked as today; null marks none.
+- `VoidCallback? onClear`: Called when the day is cleared; null shows no button for it.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`
 
 ## Set a due date

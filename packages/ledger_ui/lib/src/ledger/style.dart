@@ -1,6 +1,4 @@
-/// How one part looks, set on the widget (`style:`) or theme-wide (the
-/// component themes on `LedgerThemeData.components`), as Material's
-/// `ButtonStyle` and its themes are.
+/// The style of a component, and the styles of all components in a theme.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,31 +7,13 @@ import 'package:ui_core/ui_core.dart';
 
 export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 
-/// How one part looks: ui_core's [RawStyle], under Ledger's name. Every
-/// slot resolves for the part's states ([WidgetState.disabled],
-/// [WidgetState.hovered], [WidgetState.focused], [WidgetState.pressed],
-/// [WidgetState.selected]).
+/// The style of a component: Ledger's name for ui_core's [RawStyle]. A property can have a value for each state, such
+/// as [WidgetState.hovered] or [WidgetState.disabled].
 ///
-/// A part reads each slot from its own `style:` first, then from its
-/// component theme on `LedgerThemeData.components`, then from the theme's
-/// own roles (its colours, papers, rules and corners). A slot that is null, or
-/// resolves to null for the states at hand, falls through to the next.
-///
-/// | slot | what it sets in Ledger |
-/// |---|---|
-/// | `fill` | the paper of the surface |
-/// | `foreground` | the text colour of its text and glyphs |
-/// | `edge` | the rule round it, at the surface's own width |
-/// | `overlay` | an overlay over the surface in the states it names |
-/// | `side` | the whole rule, text colour and width; it wins over `edge` |
-/// | `corners` | a step of the theme's corner scale at each corner, start and end as the text reads |
-/// | `shape` | the outline as drawn (a rounded rectangle, a stadium, a circle); it wins over `corners` |
-/// | `padding` | the space between the rule and what stands inside |
-/// | `minimumSize` | the least the surface stands; its tap target stays the minimum tap target round it |
-/// | `textStyle` | the text's style, merged over Ledger's (its text colour comes from `foreground`) |
-/// | `iconSize` | a glyph's size |
-///
-/// Each part's doc says which slots it reads.
+/// A component takes a property from its own `style`, then from [LedgerComponentThemes], then from the theme. It uses
+/// `backgroundColor`, `foregroundColor`, `sideColor`, `overlayColor`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`. Where that
+/// isn't so, its `style` says it.
 ///
 /// ```dart
 /// LedgerButton(
@@ -49,9 +29,8 @@ export 'package:ui_core/ui_core.dart' show RawStyle, RawStyleOf;
 /// ```
 typedef LedgerStyle = RawStyle;
 
-/// A part's style layers read at its states: its own `style:`, then its
-/// component theme (first wins). ui_core's [RawStyleOf] under Ledger's
-/// name.
+/// The styles of a component, put together for its states; the first one that has a property gives it. Ledger's name
+/// for ui_core's [RawStyleOf].
 ///
 /// ```dart
 /// final look = LedgerStyleOf([style, t.components.chip], states);
@@ -59,9 +38,7 @@ typedef LedgerStyle = RawStyle;
 /// ```
 typedef LedgerStyleOf = RawStyleOf;
 
-/// Every component theme in one, as `ThemeData` holds Material's: what
-/// `LedgerThemeData.components` carries and lerps. Each is null until an
-/// app sets it, and a null one leaves its parts as the book draws them.
+/// The styles of all components in a theme, for [LedgerThemeData.components]. One that is null changes nothing.
 ///
 /// ```dart
 /// final theme = LedgerThemeData.light().copyWith(
@@ -72,7 +49,7 @@ typedef LedgerStyleOf = RawStyleOf;
 /// ```
 @immutable
 class LedgerComponentThemes with Diagnosticable {
-  /// The named themes; every other null.
+  /// The given styles; the others are null.
   const LedgerComponentThemes({
     this.button,
     this.filledButton,
@@ -144,208 +121,208 @@ class LedgerComponentThemes with Diagnosticable {
     this.imageViewer,
   });
 
-  /// `LedgerButton`, the ringed action.
+  /// The style of every [LedgerButton], also under [filledButton], [inkButton] and [textButton].
   final LedgerStyle? button;
 
-  /// `LedgerButton.filled`, the page's one action.
+  /// The style of every [LedgerButton.filled].
   final LedgerStyle? filledButton;
 
-  /// `LedgerButton.ink`, the firm action on a raised surface.
+  /// The style of every [LedgerButton.ink].
   final LedgerStyle? inkButton;
 
-  /// `LedgerButton.text`, text alone.
+  /// The style of every [LedgerButton.text].
   final LedgerStyle? textButton;
 
-  /// `LedgerIconButton` and `LedgerBell`.
+  /// The style of every [LedgerIconButton] and [LedgerBell].
   final LedgerStyle? iconButton;
 
-  /// Every ruled field line: `LedgerTextField`, `LedgerPasswordField`, `LedgerTextArea`, `LedgerSearchField` and `LedgerCodeField`.
+  /// The style of every text field.
   final LedgerStyle? textField;
 
-  /// `LedgerChip`.
+  /// The style of every [LedgerChip].
   final LedgerStyle? chip;
 
-  /// `LedgerCheckbox`'s box.
+  /// The style of every [LedgerCheckbox].
   final LedgerStyle? checkbox;
 
-  /// `LedgerSwitch`'s track.
+  /// The style of every [LedgerSwitch].
   final LedgerStyle? switchTheme;
 
-  /// `LedgerSegmentedControl`'s chosen segment's surface.
+  /// The style of the selected segment of every [LedgerSegmentedControl].
   final LedgerStyle? segmentedControl;
 
-  /// Each pill of `LedgerToggleGroup` and `LedgerFilters`.
+  /// The style of each button in a [LedgerToggleGroup] or [LedgerFilters].
   final LedgerStyle? toggleGroup;
 
-  /// `LedgerBadge`.
+  /// The style of every [LedgerBadge].
   final LedgerStyle? badge;
 
-  /// `LedgerBanner`.
+  /// The style of every [LedgerBanner].
   final LedgerStyle? banner;
 
-  /// `LedgerTooltip`'s slip.
+  /// The style of every [LedgerTooltip].
   final LedgerStyle? tooltip;
 
-  /// `LedgerToastCard`, every toast `LedgerToast.show` raises.
+  /// The style of every toast.
   final LedgerStyle? toast;
 
-  /// `LedgerDialog`'s card.
+  /// The style of every [LedgerDialog].
   final LedgerStyle? dialog;
 
-  /// `LedgerSlip`, the paper slip a page's groups sit on, and the slips built on it.
+  /// The style of every [LedgerSlip] and of what is built on it.
   final LedgerStyle? slip;
 
-  /// `LedgerRadio`'s ring.
+  /// The style of every [LedgerRadio].
   final LedgerStyle? radio;
 
-  /// The line of `LedgerSelect`, `LedgerCombobox` and `LedgerMultiSelect`, over `textField`.
+  /// The style of every [LedgerSelect], [LedgerCombobox] and [LedgerMultiSelect], over [textField].
   final LedgerStyle? select;
 
-  /// The lists a select, a combobox, a menu and the command palette open, and their options.
+  /// The style of every menu, of the lists of a select and a combobox, and of the command palette.
   final LedgerStyle? menu;
 
-  /// `LedgerTabs`.
+  /// The style of every [LedgerTabs].
   final LedgerStyle? tabs;
 
-  /// A bottom sheet's card and head, and `LedgerActionSheet`.
+  /// The style of every bottom sheet and [LedgerActionSheet].
   final LedgerStyle? sheet;
 
-  /// `LedgerSideSheet`.
+  /// The style of every [LedgerSideSheet].
   final LedgerStyle? sideSheet;
 
-  /// `LedgerPopover`'s card.
+  /// The style of every [LedgerPopover].
   final LedgerStyle? popover;
 
-  /// `LedgerTag`.
+  /// The style of every [LedgerTag].
   final LedgerStyle? tag;
 
-  /// `LedgerPill` and `LedgerDateTab`.
+  /// The style of every [LedgerPill] and [LedgerDateTab].
   final LedgerStyle? pill;
 
-  /// `LedgerSeal`, the record's stamp.
+  /// The style of every [LedgerSeal].
   final LedgerStyle? seal;
 
-  /// `LedgerReceipt`, `LedgerCheque` and their heads and bands.
+  /// The style of every [LedgerReceipt], [LedgerSlipBand] and [LedgerSlipHead].
   final LedgerStyle? receipt;
 
-  /// `LedgerStub`.
+  /// The style of every [LedgerStub].
   final LedgerStyle? stub;
 
-  /// `LedgerFigure`, `LedgerAmount` and the total a statement closes on.
+  /// The style of every [LedgerFigure] and [LedgerAmount], and of a statement's total.
   final LedgerStyle? figure;
 
-  /// `LedgerLeaderLine` and `LedgerLeaderFill`.
+  /// The style of the line between a name and its value.
   final LedgerStyle? leader;
 
-  /// `LedgerAvatar`, `LedgerMonogram` and each surface of `LedgerAvatarStack`.
+  /// The style of every [LedgerAvatar], [LedgerMonogram] and [LedgerAvatarStack].
   final LedgerStyle? avatar;
 
-  /// `LedgerSlider` and `LedgerRangeSlider`.
+  /// The style of every [LedgerSlider] and [LedgerRangeSlider].
   final LedgerStyle? slider;
 
-  /// `LedgerProgressBar`, `LedgerProgressRing`, `LedgerStepProgress` and `LedgerSkeleton`.
+  /// The style of every progress bar, progress ring and [LedgerSkeleton].
   final LedgerStyle? progress;
 
-  /// `LedgerDataTable`.
+  /// The style of every [LedgerDataTable].
   final LedgerStyle? dataTable;
 
-  /// `LedgerDatePicker`, `LedgerDateRangePicker` and `LedgerWeekStrip`.
+  /// The style of every calendar and [LedgerWeekStrip].
   final LedgerStyle? calendar;
 
-  /// `LedgerTopBar`, `LedgerMasthead`, `LedgerBack` and `LedgerBreadcrumb`.
+  /// The style of every app bar, page header and [LedgerBreadcrumb].
   final LedgerStyle? topBar;
 
-  /// `LedgerNavBar`, `LedgerSideBar` and their destinations.
+  /// The style of every tab bar and sidebar, and of their destinations.
   final LedgerStyle? navBar;
 
-  /// `LedgerDisclosure`.
+  /// The style of every [LedgerDisclosure].
   final LedgerStyle? disclosure;
 
-  /// `LedgerTimeline`.
+  /// The style of every [LedgerTimeline].
   final LedgerStyle? timeline;
 
-  /// [LedgerSwap]'s.
+  /// The style of every [LedgerSwap].
   final LedgerStyle? swap;
 
-  /// [LedgerAnimatedRows]'s.
+  /// The style of every [LedgerAnimatedRows].
   final LedgerStyle? animatedRows;
 
-  /// [LedgerArrivingText]'s.
+  /// The style of every [LedgerArrivingText].
   final LedgerStyle? arrivingText;
 
-  /// [LedgerFollowEnd]'s.
+  /// The style of every [LedgerFollowEnd].
   final LedgerStyle? followEnd;
 
-  /// [LedgerWorkMark]'s.
+  /// The style of every [LedgerWorkMark].
   final LedgerStyle? workMark;
 
-  /// [LedgerCodeBlock]'s.
+  /// The style of every [LedgerCodeBlock].
   final LedgerStyle? codeBlock;
 
-  /// [LedgerSoundBars]'s.
+  /// The style of every [LedgerSoundBars].
   final LedgerStyle? soundBars;
 
-  /// Every chart: its plot, its marks and its key.
+  /// The style of every chart.
   final LedgerStyle? chart;
 
-  /// `LedgerEmptyState`, `LedgerErrorState` and `LedgerLoadingState`.
+  /// The style of every empty, error and loading state.
   final LedgerStyle? emptyState;
 
-  /// `LedgerCardFace`, `LedgerCardDetails` and the cards a page sets on its paper.
+  /// The style of every bank card.
   final LedgerStyle? card;
 
-  /// A section's head: `LedgerHead`, its `LedgerMoreLink`, `LedgerRecordHead` and `LedgerMonthRule`.
+  /// The style of the heading of every section, and of its link.
   final LedgerStyle? head;
 
-  /// A record's rows: `LedgerRow`, `LedgerKeyValue`, the register's and the settings' rows.
+  /// The style of every row.
   final LedgerStyle? row;
 
-  /// `LedgerQuickActions`: each way's ring, text and rules.
+  /// The style of every [LedgerQuickActions].
   final LedgerStyle? quickActions;
 
-  /// The notes and flags a page sets in its run: `LedgerNoteRow`, `LedgerFlag`, `LedgerFrozenBanner`.
+  /// The style of every note on a page, such as a [LedgerFlag].
   final LedgerStyle? notice;
 
-  /// `LedgerPagination` and `LedgerPageDots`.
+  /// The style of every [LedgerPagination] and [LedgerPageDots].
   final LedgerStyle? pagination;
 
-  /// `LedgerKbd`.
+  /// The style of every [LedgerKbd].
   final LedgerStyle? kbd;
 
-  /// `LedgerStepper`: its rings and its sum.
+  /// The style of every [LedgerStepper].
   final LedgerStyle? stepper;
 
-  /// `LedgerDivider`: its rule and its text.
+  /// The style of every [LedgerDivider].
   final LedgerStyle? divider;
 
-  /// `LedgerMedia`: its frame, its corners and its caption.
+  /// The style of every [LedgerMedia].
   final LedgerStyle? media;
 
-  /// `LedgerSwipeActions`: each action's paper, text colour, text, glyph and width.
+  /// The style of each action behind a row.
   final LedgerStyle? swipeActions;
 
-  /// `LedgerScrollArea`: its thumb's colour, thickness and corners, and the area's focus ring.
+  /// The style of every [LedgerScrollArea].
   final LedgerStyle? scrollbar;
 
-  /// `LedgerActionBar`: its band's or card's paper, rule, corners, lift, space and height, and its summary's text.
+  /// The style of every [LedgerActionBar].
   final LedgerStyle? actionBar;
 
-  /// `LedgerCarousel`: its slides' corners and space, its height, its focus rule and its arrows' glyphs.
+  /// The style of every [LedgerCarousel].
   final LedgerStyle? carousel;
 
-  /// `LedgerFileUpload`: its drop zone's dashed rule, text colour, paper, corners, space, height, text and glyph.
+  /// The style of every [LedgerFileUpload].
   final LedgerStyle? fileUpload;
 
-  /// A slide or a hold that confirms.
+  /// The style of every control that is slid or held to confirm.
   final LedgerStyle? confirm;
 
-  /// The list of mentions and commands, over [menu].
+  /// The style of the list of mentions and commands, over [menu].
   final LedgerStyle? mentions;
 
-  /// A board's cards.
+  /// The style of the cards on every [LedgerBoard].
   final LedgerStyle? board;
 
-  /// The image viewer.
+  /// The style of every image viewer.
   final LedgerStyle? imageViewer;
 
   List<LedgerStyle?> get _all => [
@@ -490,10 +467,10 @@ class LedgerComponentThemes with Diagnosticable {
     'imageViewer',
   ];
 
-  /// True when no component theme is set.
+  /// Whether none is given.
   bool get isEmpty => _all.every((s) => s == null);
 
-  /// This with the named themes changed.
+  /// A copy with the given styles replaced.
   LedgerComponentThemes copyWith({
     LedgerStyle? button,
     LedgerStyle? filledButton,
@@ -634,8 +611,7 @@ class LedgerComponentThemes with Diagnosticable {
     imageViewer: imageViewer ?? this.imageViewer,
   );
 
-  /// This with [other]'s themes over it, slot by slot: a slot [other] sets
-  /// wins, one it leaves null keeps this one's.
+  /// These styles with those of [other] over them, property by property.
   LedgerComponentThemes merge(LedgerComponentThemes? other) {
     if (other == null || other.isEmpty) return this;
     LedgerStyle? m(LedgerStyle? mine, LedgerStyle? theirs) =>
@@ -712,7 +688,7 @@ class LedgerComponentThemes with Diagnosticable {
     );
   }
 
-  /// Between [a] and [b], theme by theme.
+  /// Between [a] and [b] at [t].
   static LedgerComponentThemes lerp(
     LedgerComponentThemes a,
     LedgerComponentThemes b,

@@ -27,7 +27,7 @@ class HyperProgressBar extends StatefulWidget {
   /// How far it has come, 0 to 1; null when nobody knows.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.progressStyle]: the feel, the value's bar

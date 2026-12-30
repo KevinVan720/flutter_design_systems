@@ -23,9 +23,9 @@ A button group joins a few buttons that act on the same thing.
 
 `StreamlineButtonGroupItem(…)`
 
-- `required String label`: Its legend; with icons only, what a screen reader says.
-- `required VoidCallback? onPressed`: What it does; null turns this key off.
-- `Widget? icon`: An icon before the legend, or in its place.
+- `required String label`: The label, or, when only icons show, the name for a screen reader.
+- `required VoidCallback? onPressed`: Called when pressed; null disables this button.
+- `Widget? icon`: An icon before the label, or in its place.
 
 Used with it: [`StreamlineIcon`](instruments.md).
 

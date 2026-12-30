@@ -1,6 +1,4 @@
-/// A number field, headless: a number typed in the reader's digits and
-/// separators, stepped by the keyboard, a screen reader or two buttons that
-/// repeat while held, and kept within its bounds.
+/// A field for a number, with buttons that count up and down.
 library;
 
 import 'dart:async';
@@ -20,14 +18,13 @@ import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'tap_target.dart' show RawTapTargetPadding;
 
-/// The field, as [RawNumberField.fieldBuilder] gets it: wire [controller],
-/// [focusNode], [keyboardType], [inputFormatters] and [onEditingComplete] to
-/// the design system's text input.
+/// What [RawNumberField.fieldBuilder] gets to build the text field. Give it all
+/// of these, and make it read-only while [states] has [WidgetState.disabled].
 ///
 /// {@category Forms & fields}
 @immutable
 class RawNumberFieldDetails {
-  /// The field's wiring.
+  /// Made by the number field.
   const RawNumberFieldDetails({
     required this.controller,
     required this.focusNode,
@@ -37,55 +34,52 @@ class RawNumberFieldDetails {
     required this.states,
   });
 
-  /// The text the field edits: the caller's when it gave one, else the
-  /// field's own. The field never disposes a caller's.
+  /// The field's controller. You dispose it only if you gave it to the number
+  /// field.
   final TextEditingController controller;
 
-  /// The field's focus: the caller's when it gave one, else the field's.
+  /// The field's focus node. You dispose it only if you gave it to the number
+  /// field.
   final FocusNode focusNode;
 
-  /// A number pad: with a decimal key unless the step and the least value
-  /// are whole, with a minus unless the least value is 0 or more.
+  /// A number keyboard, with a decimal point or a minus only when the number
+  /// can have one.
   final TextInputType keyboardType;
 
-  /// Keep out what can't become a number: letters, a second decimal
-  /// separator, a decimal separator where only whole numbers go, a minus
-  /// where none can.
+  /// Let through only what can become a number.
   final List<TextInputFormatter> inputFormatters;
 
-  /// Takes the typed number: pass it to the input's `onEditingComplete`
-  /// (not `onSubmitted`: Enter takes the number and keeps the focus, as the
-  /// web's does). Focus leaving the field takes it too.
+  /// Takes the typed number. Give it to the text field as `onEditingComplete`,
+  /// not as `onSubmitted`, so that the field keeps the focus after Enter.
   final VoidCallback onEditingComplete;
 
   /// The field's states: [WidgetState.focused], [WidgetState.hovered],
-  /// [WidgetState.disabled] (a design system makes its input read-only), and
-  /// [WidgetState.error] while the text does not read as a number or a field
-  /// round it is in error (`RawInputDecorator.isErrorOf`). The field's node
-  /// says it is invalid while it holds [WidgetState.error].
+  /// [WidgetState.disabled], and [WidgetState.error] while the text isn't a
+  /// number or a `RawInputDecorator` round it has an error.
   final Set<WidgetState> states;
 }
 
-/// One of a number field's step buttons, as the design system paints it.
+/// What [RawNumberField.buttonBuilder] gets to draw a button.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawNumberFieldButtonDetails {
-  /// A button's details.
+  /// Made by the number field.
   const RawNumberFieldButtonDetails({
     required this.isIncrement,
     required this.states,
   });
 
-  /// Whether it steps up; false, down.
+  /// Whether the button counts up; false for the one that counts down.
   final bool isIncrement;
 
-  /// Its states: [WidgetState.pressed] while held, [WidgetState.hovered],
-  /// [WidgetState.disabled] at the limit or while the field is.
+  /// The button's states: [WidgetState.pressed] while it is held,
+  /// [WidgetState.hovered], and [WidgetState.disabled] at the limit or when the
+  /// field is disabled.
   final Set<WidgetState> states;
 }
 
-/// Paints the field's text input.
+/// Builds the text field.
 ///
 /// {@category Forms & fields}
 typedef RawNumberFieldBuilder = Widget Function(
@@ -93,8 +87,8 @@ typedef RawNumberFieldBuilder = Widget Function(
   RawNumberFieldDetails details,
 );
 
-/// Paints a step button: a design system gives it a minimum tap target for a
-/// finger ([RawTapTargetPadding]).
+/// Builds a button that counts up or down. Make its tap target large enough for
+/// a finger, such as with [RawTapTargetPadding].
 ///
 /// {@category Forms & fields}
 typedef RawNumberFieldButtonBuilder = Widget Function(
@@ -102,7 +96,7 @@ typedef RawNumberFieldButtonBuilder = Widget Function(
   RawNumberFieldButtonDetails details,
 );
 
-/// Lays out the [field] and its [decrement] and [increment] buttons.
+/// Lays out the text field and its two buttons.
 ///
 /// {@category Forms & fields}
 typedef RawNumberFieldLayoutBuilder = Widget Function(
@@ -112,38 +106,13 @@ typedef RawNumberFieldLayoutBuilder = Widget Function(
   Widget increment,
 );
 
-/// A number typed or stepped: [value] the number, null when empty;
-/// [onChanged] gets it as it is taken (Enter, the focus leaving, a step),
-/// not on each key typed.
+/// A field for a number that the user types, or changes with two buttons or the
+/// arrow keys.
 ///
-/// The text is the reader's ([RawWidgetsLocalizations.formatDecimal]: German's
-/// `1.234,5`; Arabic's in Arabic-Indic digits, U+0660 to U+0669, grouped
-/// by U+066C with U+066B for the point) and reads back in their digits or
-/// ASCII.
-/// A number typed is clamped to [min] and [max] and rounded to
-/// [fractionDigits]; one that does not read puts the last value back.
-///
-/// A step goes to the next multiple of [step] counted from [min] (or 0)
-/// that way, exactly in decimals (0.1 then 0.2 then 0.3), and takes typed
-/// text first. Keys in the field: Up and Down a step, Page Up and Page
-/// Down [pageStep]; Home and End stay the caret's. The two buttons step
-/// once on a press and repeat while held; they are no tab stops and no
-/// screen reader nodes: the field's own node steps, with the next and
-/// previous values. That node spans the field but its buttons: each button
-/// is cut away from the side of the entry (the box [fieldBuilder] builds)
-/// it stands on, so a tap through the semantics tree on a button (a click
-/// on the web with semantics on) reaches no node in the button's place.
-/// Inside a
-/// [RawInputDecorator] it takes the field's name, help and error, and the field
-/// adds no node of its own that says them. On the web Flutter writes the number
-/// into the page only while the field has the focus: a button pressed with a
-/// mouse leaves the old number there for a screen reader until it has it.
-///
-/// That node takes its value from the input's, merged into it. An input
-/// that says itself whether it is enabled (Material's `TextField`) merges
-/// too: the field's node leaves that word to it, as Flutter keeps apart two
-/// nodes that both say it, which would leave the input's text unnamed under
-/// the field's name and steps.
+/// [onChanged] is called at each step, and for a typed number after Enter or
+/// when the focus leaves, not at every key. A typed number is limited to [min]
+/// and [max]; text that isn't a number is replaced by the last value. Numbers
+/// are written as in the user's language.
 ///
 /// ```dart
 /// RawNumberField(
@@ -166,7 +135,7 @@ typedef RawNumberFieldLayoutBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawNumberField extends StatefulWidget {
-  /// A number field showing [value].
+  /// A number field with [value].
   const RawNumberField({
     super.key,
     required this.value,
@@ -190,69 +159,65 @@ class RawNumberField extends StatefulWidget {
   }) : assert(step > 0),
        assert(min == null || max == null || min <= max);
 
-  /// The number shown; null, empty.
+  /// The number; null for an empty field.
   final double? value;
 
-  /// Called with the number as it is taken, or null when the field is
-  /// cleared.
+  /// Called with the new number, or null when the user empties the field.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<double?>? onChanged;
 
-  /// Paints the text input, Material's `TextField` among others: its node
-  /// merges into the field's (see [RawNumberField]).
+  /// Builds the text field.
   final RawNumberFieldBuilder fieldBuilder;
 
-  /// The cursor over the step buttons; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over one that steps, the one under it over one at its limit.
+  /// The mouse cursor over the buttons; a [WidgetStateMouseCursor] can differ
+  /// by state. Null uses the click cursor, except at a limit.
   final MouseCursor? mouseCursor;
 
-  /// Paints a step button.
+  /// Builds a button.
   final RawNumberFieldButtonBuilder buttonBuilder;
 
-  /// Lays out the input and the buttons; null: a row of decrement, field,
-  /// increment, in reading order (mirrored right to left).
+  /// Lays out the text field and the buttons; null uses a row with the field in
+  /// the middle.
   final RawNumberFieldLayoutBuilder? layoutBuilder;
 
-  /// The least value; null, none.
+  /// The smallest number; null for no limit.
   final double? min;
 
-  /// The greatest value; null, none.
+  /// The largest number; null for no limit.
   final double? max;
 
-  /// What a step moves by, to the next multiple counted from [min] (or
-  /// 0). Defaults to 1: whole numbers, with no decimal key.
+  /// How much a step changes the number. It goes to the next multiple, counted
+  /// from [min] or 0. In an empty field the first step gives [min] or 0.
   final double step;
 
-  /// What Page Up and Page Down move by; null: ten steps.
+  /// How much Page Up and Page Down change the number; null is ten steps.
   final double? pageStep;
 
-  /// The decimals a typed number keeps; null: as many as [step] and [min]
-  /// have. The text shows as many as the number has, up to these.
+  /// The most decimals; null uses as many as [step] and [min] have.
   final int? fractionDigits;
 
-  /// The text the field edits; null: the field's own.
+  /// The text field's controller, which you dispose; null creates one.
   final TextEditingController? controller;
 
-  /// The field's focus; null: the field's own.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the field takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls the field ("Quantity"); null: the design
-  /// system's label, if it gives one. Inside a [RawInputDecorator] with a
-  /// label, the field's label names it.
+  /// The name for a screen reader, such as "Quantity". Not used in a
+  /// [RawInputDecorator] with a label.
   final String? semanticLabel;
 
-  /// How a screen reader says the next and previous values ("3 guests");
-  /// null: the number in the reader's digits.
+  /// How a screen reader says the next and the previous number, such as "3
+  /// guests"; null says only the number.
   final String Function(double value)? semanticFormatterCallback;
 
   /// How long a button is held before it repeats.
   final Duration repeatDelay;
 
-  /// How often a held button steps once it repeats.
+  /// The time between two steps while a button is held.
   final Duration repeatInterval;
 
   @override

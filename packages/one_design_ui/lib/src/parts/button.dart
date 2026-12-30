@@ -9,6 +9,7 @@ import '../face/ground.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'in_field.dart';
 import 'screen.dart' show OneScreen;
 
 enum _Kind { neutral, primary, text }
@@ -136,13 +137,13 @@ class OneButton extends StatelessWidget {
   /// How large it is.
   final OneButtonSize size;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of the words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
@@ -200,12 +201,15 @@ class OneButton extends StatelessWidget {
           _Kind.text => part.ink(red ? c.danger : c.ink),
         };
         final least = part.look.minimumSize;
-        final height = part.height(
-          floats
-              ? 52
-              : foot || white
-              ? 44
-              : size.height,
+        final height = OneInField.heightOf(
+          context,
+          part.height(
+            floats
+                ? 52
+                : foot || white
+                ? 44
+                : size.height,
+          ),
         );
         final type = theme.textTheme.label.copyWith(
           fontSize: floats
@@ -494,10 +498,10 @@ class OneIconButton extends StatelessWidget {
   /// Whether its work goes on.
   final bool loading;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
@@ -556,7 +560,7 @@ class OneIconButton extends StatelessWidget {
           );
           ink = part.iconInk(c.ink);
         }
-        final own = Size.square(part.height(40));
+        final own = Size.square(OneInField.heightOf(context, part.height(40)));
         final size = part.look.minimumSize ?? own;
         final button = part.surface(
           face,

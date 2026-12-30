@@ -10,26 +10,18 @@ import '../swap/swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([Fluent2CodeBlock.lines]). It lies on a quiet panel with
-/// Fluent's thin stroke, its name and a copy button over it.
+/// Code to read and to copy, such as a command or a file. With
+/// [Fluent2CodeBlock.lines] it also shows changes, with added and removed
+/// lines.
 ///
-/// It is set in Cascadia Mono, a monospaced typeface that the package brings
-/// along: the web has none. The theme's [Fluent2ThemeData.monoTypeface], its
-/// slot and [style] set another.
-///
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap].
-/// A line a change adds or
-/// takes away stands on its colour behind a `+` or a `−`, and a screen
-/// reader hears which. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
+/// It doesn't colour the code by itself; give coloured text with
 /// [RawCodeLine.span].
 ///
 /// ```dart
 /// Fluent2CodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class Fluent2CodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// Shows [code].
   Fluent2CodeBlock(
     String code, {
     super.key,
@@ -44,7 +36,7 @@ class Fluent2CodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// Shows [lines], which can be added, removed or coloured.
   const Fluent2CodeBlock.lines(
     this.lines, {
     super.key,
@@ -62,37 +54,33 @@ class Fluent2CodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// A title, such as the language or the name of the file.
   final String? label;
 
   /// Whether the lines are numbered.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap; otherwise they scroll sideways.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the text; left to right when null, as code is.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether there is a button to copy the code. Removed lines aren't copied.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the copy button; "Copy" in the app's language when null.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label just after copying; "Copied" in the app's language when null.
   final String? copiedLabel;
 
-  /// This part's style, over [Fluent2ComponentThemes.codeBlock]: the panel's
-  /// `backgroundColor` and `sideColor`, the code's `textStyle`.
+  /// Its style, over [Fluent2ComponentThemes.codeBlock].
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `textStyle`.
+  /// Uses only `backgroundColor`, `sideColor` and `textStyle`.
   final Fluent2Style? style;
 
   @override

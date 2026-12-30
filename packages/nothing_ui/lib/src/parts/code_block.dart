@@ -16,29 +16,23 @@ import 'edge_fade.dart';
 import 'kit.dart';
 import 'swap.dart';
 
-/// One line of a [NothingCodeBlock]: its words, its number, and whether a change
-/// added it or took it away.
+/// A line of a [NothingCodeBlock]: its text, its number, and whether it was
+/// added or removed.
 ///
 /// {@category Display}
 typedef NothingCodeLine = RawCodeLine;
 
-/// What a change did to a [NothingCodeLine].
+/// Whether a [NothingCodeLine] was added, removed or neither.
 ///
 /// {@category Display}
 typedef NothingLineChange = RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one
-/// ([NothingCodeBlock.lines]). It stands on a sunk piece, its name and a copy
-/// button over a hairline.
+/// Code with a copy button, such as a command, a key or a file. For a change to
+/// a file, use [NothingCodeBlock.lines].
 ///
-/// Long lines scroll sideways together, by the arrow keys as well, or [wrap]. A line a change adds or
-/// takes away stands on a faint band behind a `+` or a `−`, and a screen
-/// reader hears which. The copy leaves out the numbers, the signs and the
-/// lines taken away. Colouring the language is the app's, through
-/// [NothingCodeLine.span].
-///
-/// The code is set in Geist Mono, which comes with the package; a family
-/// named in [style] takes its place.
+/// Long lines scroll sideways, or [wrap]. Copying leaves out line numbers and
+/// removed lines. To colour the code, give [NothingCodeLine.span]. The font is
+/// Geist Mono; another one goes into [style].
 ///
 /// ```dart
 /// NothingCodeBlock('flutter pub add nothing_ui', label: 'Terminal')
@@ -46,7 +40,7 @@ typedef NothingLineChange = RawLineChange;
 ///
 /// {@category Display}
 class NothingCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block with [code].
   NothingCodeBlock(
     String code, {
     super.key,
@@ -61,7 +55,7 @@ class NothingCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], for a change to a file or for coloured code.
   const NothingCodeBlock.lines(
     this.lines, {
     super.key,
@@ -76,40 +70,40 @@ class NothingCodeBlock extends StatelessWidget {
     this.style,
   });
 
-  /// The lines, in order.
+  /// The lines in their order.
   final List<NothingCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// What the code is, such as its language or the name of a file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether a long line wraps, in place of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines; null is from left to right. Set it for a text
+  /// that isn't code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a copy button.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null:
-  /// [RawWidgetsLocalizations.copyButtonLabel], in the reader's language.
+  /// The label of the copy button; null takes
+  /// [RawWidgetsLocalizations.copyButtonLabel], in the app's language.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
+  /// The label of the copy button for a moment after copying; null takes
   /// [RawWidgetsLocalizations.copiedLabel].
   final String? copiedLabel;
 
-  /// Its look over [NothingThemeData.codeBlockStyle]:
-  /// [RawStyle.backgroundColor] and [RawStyle.borderRadius] the
-  /// piece, [RawStyle.textStyle] and [RawStyle.foregroundColor] the code,
-  /// [RawStyle.padding] the room round it.
+  /// Its style, over [NothingThemeData.codeBlockStyle].
+  /// [RawStyle.backgroundColor] and [RawStyle.borderRadius] are for the block,
+  /// [RawStyle.textStyle] and [RawStyle.foregroundColor] for the code, and
+  /// [RawStyle.padding] for the space around it.
   final NothingStyle? style;
 
   @override

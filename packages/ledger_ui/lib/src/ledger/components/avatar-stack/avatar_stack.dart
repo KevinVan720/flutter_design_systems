@@ -9,18 +9,14 @@ import '../../style.dart';
 import '../../parts/face.dart';
 import '../../parts/styled.dart';
 
-/// Several people as one line of marks: dark discs bearing their initials in
-/// the italic serif, side by side a little apart as signatures stand on a
-/// form (one never laid over another), then the rest as a count in the mono
-/// ("+3"). Up to [max] show; [total] says how many there are when [names]
-/// lists only the first few. It is one node for a screen reader: the first
-/// names and how many more.
+/// The avatars of several people in a row, with the number of those who aren't
+/// shown.
 ///
 /// ```dart
 /// LedgerAvatarStack(names: const ['Maren Holt', 'Jonas Ahn', 'Priya Rao', 'Lee Wong'], total: 9)
 /// ```
 class LedgerAvatarStack extends StatelessWidget {
-  /// The people in [names] as one mark.
+  /// The avatars of [names].
   const LedgerAvatarStack({
     required this.names,
     this.max = 4,
@@ -31,26 +27,24 @@ class LedgerAvatarStack extends StatelessWidget {
     super.key,
   }) : assert(max > 0, 'a stack shows at least one');
 
-  /// The people, in the order they stand.
+  /// The people's names; their initials are shown.
   final List<String> names;
 
-  /// The most discs shown before the count.
+  /// How many avatars are shown at most.
   final int max;
 
-  /// How many people there are in all; null counts [names].
+  /// How many people there are; null counts [names].
   final int? total;
 
-  /// Each disc's width.
+  /// The size of an avatar.
   final double size;
 
-  /// Its name for a screen reader; null lists the first names.
+  /// The name for a screen reader; null reads the first names.
   final String? semanticLabel;
 
-  /// Its look, over `components.avatar`.
+  /// Its style, over [LedgerComponentThemes.avatar].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override

@@ -1,4 +1,4 @@
-/// Terminal's gauge, heatmap and scatter chart: blocks, shades and braille on the screen's cells.
+/// A gauge, a heatmap and a scatter chart.
 library;
 
 import 'dart:math' as math;
@@ -26,18 +26,9 @@ export 'package:ui_core/ui_core.dart'
 
 part 'value_pickers.dart';
 
-/// A reading as a bar of blocks on the screen's cells, as Terminal draws a
-/// meter: what it measures in the dim ink, the reading in brackets (`[72 km/h]`)
-/// in the zone's ink, the bar filled to the eighth of a cell over a dim track,
-/// and the scale's ends under it. No dial: a terminal has none.
+/// A value on a scale, such as a speed, as a bar.
 ///
-/// The gauge is ui_core's [RawGauge]: a screen reader hears one node, its
-/// [semanticLabel] (else [label]) and the reading as [valueFormat] writes it
-/// ("72 km/h"), else a whole percentage of the scale. [low], [high] and
-/// [optimum] split the scale into zones as an HTML meter's do: the reading
-/// and the bar take the success ink in the best zone, the warning ink in the
-/// next and the danger ink in the worst. The bar fills from the reading
-/// start, from the right right to left.
+/// With [low], [high] and [optimum] its colour says whether the value is good.
 ///
 /// ```dart
 /// TermGauge(
@@ -49,7 +40,7 @@ part 'value_pickers.dart';
 /// )
 /// ```
 class TermGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge for [value].
   const TermGauge({
     super.key,
     required this.value,
@@ -66,41 +57,39 @@ class TermGauge extends StatelessWidget {
   }) : assert(min <= max, 'min passes max'),
        assert(cols > 0, 'a bar needs a cell');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value.
   final double value;
 
-  /// The scale's least value.
+  /// The start of the scale.
   final double min;
 
-  /// The scale's greatest value.
+  /// The end of the scale.
   final double max;
 
-  /// Where the low part of the scale ends; null, at [min].
+  /// Below it a value is low; null for no such limit.
   final double? low;
 
-  /// Where the high part of the scale starts; null, at [max].
+  /// Above it a value is high; null for no such limit.
   final double? high;
 
-  /// The best reading, which says which part of the scale is good; null,
+  /// The best value, which says whether low, middle or high is good; null takes
   /// the middle of the scale.
   final double? optimum;
 
-  /// What it measures, before the reading; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// What is measured, before the value.
   final String? label;
 
-  /// How the reading and the scale's ends are written, with their unit;
-  /// null, a whole percentage of the scale.
+  /// How the value and the ends of the scale are written, with their unit; null
+  /// writes a percentage.
   final RawChartValueFormat? valueFormat;
 
-  /// The bar's length in cells, or as many whole ones as the line leaves it.
+  /// The length of the bar in cells, if there is room.
   final int cols;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears as the reading; null, the reading as
-  /// [valueFormat] writes it.
+  /// The value for a screen reader; null reads it as it is written.
   final String? semanticValue;
 
   @override
@@ -231,22 +220,10 @@ class TermGauge extends StatelessWidget {
   }
 }
 
-/// A grid of values on the screen's cells: each cell one to four cells of a
-/// shade glyph, ░ ▒ ▓ █ by value in the text's ink, values below zero (on a
-/// scale that crosses it) in the danger ink, zero a dim dot; the picked cell,
-/// and the app's own ([highlight]), in the accent, its value in brackets.
-/// While its focus shows, the names down its start stand in inverse video, as
-/// a terminal selection does.
+/// A grid of cells that are darker the greater their value is, such as for the
+/// days of a year.
 ///
-/// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
-/// a tap holds one, a finger scrubs along a row; it is one Tab stop, the
-/// arrows move a cell at a time (passing over cells with no value), Home
-/// and End go to a row's ends and, with Control or Command, the grid's,
-/// Escape lets go. A screen reader hears [semanticLabel] and a sentence
-/// about the data, or the picked cell ("Mon, 9 AM: 4"), and "Show data
-/// table" when [onShowTable] is given. Colour is never the only channel:
-/// the readout and the table say every value. Its cells are square, filling
-/// the width.
+/// A mouse, a finger or the arrow keys pick a cell and show its value.
 ///
 /// ```dart
 /// TermHeatmap(
@@ -260,7 +237,7 @@ class TermGauge extends StatelessWidget {
 /// )
 /// ```
 class TermHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const TermHeatmap({
     super.key,
     required this.values,
@@ -282,61 +259,57 @@ class TermHeatmap extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The values, a list per row; null, a cell with no value (drawn empty).
+  /// The values, with a list for each row; null leaves a cell empty.
   final List<List<double?>> values;
 
-  /// Each row's name, at the row's start.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name, under the grid (as many as fit).
+  /// The names of the columns; those that don't fit are left out.
   final List<String> columnLabels;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The scale's least value; null, the least value given.
+  /// The value of the lightest cell; null takes the least one.
   final double? min;
 
-  /// The scale's greatest value; null, the greatest value given.
+  /// The value of the darkest cell; null takes the greatest one.
   final double? max;
 
-  /// How a value is written, with its unit, in the readout, the legend and
-  /// what a screen reader hears; null, the reader's numbers.
+  /// How a value is written, with its unit.
   final RawChartValueFormat? valueFormat;
 
-  /// Writes a value in place of [valueFormat].
+  /// Writes a value, in place of [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// The app's own cell to mark (today, the current hour), drawn as the
-  /// picked cell is.
+  /// A cell that is marked, such as today's.
   final RawHeatmapCell? highlight;
 
-  /// Show the scale's key, least to greatest, under the grid.
+  /// Whether there is a legend below it.
   final bool legend;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader says about the values; null makes a sentence of them.
   final String? semanticSummary;
 
-  /// The words a heatmap with no values shows; null, the look's own.
+  /// Shown when there are no values.
   final String? emptyLabel;
 
-  /// Called when the picked cell changes; null when none is picked.
+  /// Called with the cell that is picked, or with null when none is.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Offered to a screen reader as "Show data table": show the values as a
-  /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
+  /// Called when a screen reader asks for the values as a table; show them in
+  /// one yourself.
   final VoidCallback? onShowTable;
 
-  /// The grid's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the grid takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a cell (the default), or goes on to
-  /// a card holding the grid ([RawChartInteraction.dragOnly],
-  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
-  /// screen reader pick in every mode.
+  /// Whether a finger picks a cell by a tap, by dragging or not at all. Change
+  /// it where the grid is inside something that can be pressed or dragged.
   final RawChartInteraction interaction;
 
   @override
@@ -622,14 +595,14 @@ class _TermHeatmapPainter extends CustomPainter {
       !listEquals(old.columnLabels, columnLabels);
 }
 
-/// The scale's key: five cells from the least value to the greatest.
+/// Paints the legend.
 class _TermRampPainter extends CustomPainter {
   _TermRampPainter(this.ink, {required this.signed, required this.rtl});
 
   final _TermDataInk ink;
   final bool signed;
 
-  /// Whether the least value stands at the right, as the reader reads.
+  /// Whether the least value is at the right.
   final bool rtl;
 
   @override
@@ -651,22 +624,9 @@ class _TermRampPainter extends CustomPainter {
       old.ink != ink || old.signed != signed || old.rtl != rtl;
 }
 
-/// Points against two scales in braille, two dots across and four down a
-/// cell: a dot per point in its series' ink (one, two side by side, two
-/// stacked), on dim dotted rules; the picked one a block cell, a dotted line
-/// down to its place and its values in brackets. While its focus shows, the
-/// scale's column stands in inverse video, as a terminal selection does.
+/// Points on two scales, such as price and size.
 ///
-/// The chart is ui_core's [RawChart] picking the nearest point: a mouse
-/// shows the point nearest it, a tap holds one, a finger scrubs; it is one
-/// Tab stop, Left and Right step through a series' points in x order, Up and
-/// Down go to the next or previous series at the point nearest along x.
-/// A screen reader hears [semanticLabel] and a sentence about the data, or
-/// the picked point ("2.6, Cats: 4.4"), and "Show data table" when
-/// [onShowTable] is given. Each series has its own mark as well as its own
-/// ink, so colour is never the only channel. Points are taken in x order
-/// (the chart sorts them), and [RawChartPointRef.index] counts them in that
-/// order.
+/// A mouse, a finger or the arrow keys pick a point and show its values.
 ///
 /// ```dart
 /// TermScatterChart(
@@ -680,7 +640,7 @@ class _TermRampPainter extends CustomPainter {
 /// )
 /// ```
 class TermScatterChart extends StatelessWidget {
-  /// A scatter chart of [series].
+  /// A chart of [series].
   const TermScatterChart({
     super.key,
     required this.series,
@@ -698,48 +658,45 @@ class TermScatterChart extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The points, a series each.
+  /// The points, in groups with a name.
   final List<RawChartSeries> series;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The plot's height with its labels (the key, for more than one series,
-  /// goes under it).
+  /// The height with the labels, without the legend.
   final double height;
 
-  /// Writes an x value on the axis, in the readout and to a screen reader;
-  /// null, the reader's numbers.
+  /// Writes a value of the horizontal scale.
   final RawChartFormat? formatX;
 
-  /// Writes a y value in place of [valueFormat].
+  /// Writes a value of the vertical scale, in place of [valueFormat].
   final RawChartFormat? formatY;
 
-  /// How y values are written, with their unit; null, the reader's numbers.
+  /// How a value of the vertical scale is written, with its unit.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader says about the values; null makes a sentence of them.
   final String? semanticSummary;
 
-  /// The words a chart with no points shows; null, the look's own.
+  /// Shown when there are no points.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null when none is picked.
+  /// Called with the point that is picked, or with null when none is.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Offered to a screen reader as "Show data table".
+  /// Called when a screen reader asks for the values as a table; show them in
+  /// one yourself.
   final VoidCallback? onShowTable;
 
-  /// The chart's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the chart takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a point and a drag scrubs (the
-  /// default), or goes on to a card holding the chart
-  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
-  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  /// Whether a finger picks a point by a tap, by dragging or not at all. Change
+  /// it where the chart is inside something that can be pressed or dragged.
   final RawChartInteraction interaction;
 
   @override
@@ -999,7 +956,7 @@ class _TermScatterPainter extends CustomPainter {
       old.many != many;
 }
 
-/// A series' mark in the key.
+/// Paints a mark of the legend.
 class _TermKeyPainter extends CustomPainter {
   _TermKeyPainter(this.ink, this.series);
 
@@ -1015,8 +972,7 @@ class _TermKeyPainter extends CustomPainter {
       old.ink != ink || old.series != series;
 }
 
-/// Lays a readout over [anchor]: above it by [lift], below it when there is
-/// no room above, and inside the box.
+/// Shows the value of what is picked.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.anchor,
@@ -1028,8 +984,7 @@ class _Readout extends StatelessWidget {
   final Offset anchor;
   final double lift;
 
-  /// How far the mark reaches below [anchor]: a readout with no room above
-  /// stands that far lower, clear of it.
+  /// How far what is picked reaches down.
   final double extent;
   final Widget child;
 
@@ -1089,18 +1044,15 @@ TextPainter _text(
   maxLines: 1,
 )..layout();
 
-/// How many of [ticks] each named one stands for, so that names [line] high
-/// up a plot's side stay clear of each other.
+/// How many marks of the scale go without a label between two labels.
 int _tickStride(List<RawScaleTick> ticks, double line) {
   if (ticks.length < 2) return 1;
   final pitch = (ticks[1].position - ticks[0].position).abs();
   return pitch <= 0 ? ticks.length : math.max(1, (line / pitch).ceil());
 }
 
-/// Paints the (name, centre) pairs [names] along a plot's foot at [top], each
-/// centred on its mark and held between [from] and [to]: every one, or every
-/// second, third and so on from the reading start, the most that stand [gap]
-/// apart.
+/// Paints the labels below a chart, only every second or third where they don't
+/// fit.
 void _paintFoot(
   Canvas canvas,
   List<(String, double)> names, {
@@ -1167,9 +1119,7 @@ class _TermDataInk {
   final TextDirection direction;
   final TextScaler scaler;
 
-  /// Whether the keyboard's focus shows: the scale's column then stands in
-  /// inverse video, as a terminal selection does. Set by [focusFrame], read
-  /// when the chart paints.
+  /// Whether the chart has the keyboard's focus.
   bool focused = false;
 
   TextStyle get figure => theme.dimStyle;
@@ -1492,8 +1442,7 @@ class _TermDataInk {
       theme.boldStyle.copyWith(color: error ? theme.danger : theme.accent);
 }
 
-/// Lays a heatmap on whole cells of the screen: [columns] of one to four
-/// cells each after the [gutter], [rows] lines, and the [foot] under them.
+/// Lays a heatmap out on whole cells.
 class _TermCellBox extends StatelessWidget {
   const _TermCellBox({
     required this.columns,

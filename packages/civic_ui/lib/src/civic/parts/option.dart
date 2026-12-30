@@ -9,25 +9,22 @@ import 'paint.dart';
 import 'spring.dart';
 import 'style_slots.dart';
 
-/// What an option's box shows.
+/// The mark in a checkbox or a radio button.
 enum CivicMark {
-  /// Nothing: unchecked.
+  /// None.
   none,
 
-  /// A tick: checked.
+  /// A check mark.
   tick,
 
-  /// A bar: some of a group checked.
+  /// A dash, for a checkbox that is partly checked.
   dash,
 
-  /// A dot: the chosen radio.
+  /// A dot, for a selected radio button.
   dot,
 }
 
-/// One option of a group, a checkbox's or a radio's: the 24-point box (or
-/// circle) at the start, the text beside it with the first line on the
-/// box's middle, a hint under the text. The whole row is the target.
-/// Plumbing of [CivicCheckbox] and [CivicRadio]; pages never place one.
+/// A checkbox or a radio button with its label and help text.
 class CivicOptionRow extends StatelessWidget {
   /// An option.
   const CivicOptionRow({
@@ -45,27 +42,23 @@ class CivicOptionRow extends StatelessWidget {
     this.isError = false,
   });
 
-  /// What the box shows.
+  /// The mark.
   final CivicMark mark;
 
-  /// Whether the box is a circle (a radio).
+  /// Whether it is round, as a radio button.
   final bool round;
 
-  /// Called on a press; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The styles it reads, first first: the part's `style:`, then its
-  /// theme's. It reads fill (the box), foreground (the mark and the text),
-  /// edge and side (the box's edge), fixedSize, minimumSize and maximumSize
-  /// (the box), shape, borderRadius and corners (the box's outline; a
-  /// radio's is round until one is given), padding (the row's space) and
-  /// textStyle (the text).
+  /// The styles, the first one wins. Fill, border, corners and sizes are for
+  /// the box, padding for the row, and foreground and text style for the text.
   final List<CivicStyle?> styles;
 
-  /// The text; null stands the box alone (its caller names it).
+  /// The label; null shows only the box.
   final String? labelText;
 
-  /// A hint under the text.
+  /// The help text under the label.
   final String? helperText;
 
   /// {@macro civic.focusNode}
@@ -74,18 +67,19 @@ class CivicOptionRow extends StatelessWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Whether a screen reader hears it checked; null for mixed.
+  /// Whether it is checked, for a screen reader; null when partly checked.
   final bool? checked;
 
-  /// Whether it is one of a group only one of which is chosen.
+  /// Whether only one of its group can be selected.
   final bool inMutuallyExclusiveGroup;
 
-  /// Whether its group shows an error.
+  /// Whether its group has an error; a screen reader says so.
   final bool isError;
 
   @override
   Widget build(BuildContext context) => RawButton(
     onPressed: onPressed,
+    isError: isError,
     focusNode: focusNode,
     autofocus: autofocus,
     role: inMutuallyExclusiveGroup
@@ -120,11 +114,9 @@ class CivicOptionRow extends StatelessWidget {
   );
 }
 
-/// An option's surface for its [states]: the box (or circle) and its mark,
-/// the text, the hint, the row's background on a card. [CivicOptionRow] draws
-/// it in its pressable; a `CivicRadio`, in Flutter's `RawRadio`.
+/// What a checkbox or a radio button shows, without the pressing.
 class CivicOptionContent extends StatelessWidget {
-  /// The surface of an option in [states].
+  /// The content in [states].
   const CivicOptionContent({
     super.key,
     required this.states,
@@ -136,26 +128,25 @@ class CivicOptionContent extends StatelessWidget {
     this.leading,
   });
 
-  /// The states it is drawn for.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// What the box shows.
+  /// The mark.
   final CivicMark mark;
 
-  /// Whether the box is a circle (a radio).
+  /// Whether it is round, as a radio button.
   final bool round;
 
-  /// The styles it reads, first first (see [CivicOptionRow.styles]).
+  /// The styles, the first one wins; see [CivicOptionRow.styles].
   final List<CivicStyle?> styles;
 
-  /// The text; null stands the box alone.
+  /// The label; null shows only the box.
   final String? labelText;
 
-  /// A hint under the text.
+  /// The help text under the label.
   final String? helperText;
 
-  /// Drawn before the text, on the middle of their first line (a swatch, a
-  /// flag); the hint stands under the text, not under it.
+  /// Something before the label, such as a colour or a flag.
   final Widget? leading;
 
   @override
@@ -331,8 +322,7 @@ class CivicOptionContent extends StatelessWidget {
   }
 }
 
-/// [words] after [leading], which stands on the middle of their first line
-/// ([line] high), a gap of 12 between; [words] alone without one.
+/// [words] with [leading] before its first line.
 Widget _withLeading(Widget? leading, double line, Widget words) =>
     leading == null
     ? words
@@ -348,10 +338,9 @@ Widget _withLeading(Widget? leading, double line, Widget words) =>
         ],
       );
 
-/// Options (radios, checkboxes) as an app sets them: each a row on one card,
-/// white on the page's background, hairlines between, the whole row pressed.
+/// A card with options one below the other, as on a phone.
 class CivicOptionCard extends StatelessWidget {
-  /// A card of [children], each an option.
+  /// A card with [children].
   const CivicOptionCard({super.key, required this.children});
 
   /// The options.
@@ -443,20 +432,18 @@ class _CardRowsState extends State<_CardRows> {
   }
 }
 
-/// Marks what stands on a card already (a [CivicListGroup], a
-/// [CivicOptionCard], a summary card), so a part that stands its own card in
-/// an app (a radio group, a fieldset of checkboxes, a summary list) stands
-/// no second one inside it.
+/// Tells that something is already on a card, so that it doesn't get a second
+/// one.
 class CivicCardScope extends InheritedWidget {
-  /// [child] stands on a card.
+  /// [child] on a card.
   const CivicCardScope({super.key, required super.child});
 
-  /// Whether [context] stands on a card.
+  /// Whether [context] is on a card.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CivicCardScope>() != null;
 
-  /// Whether a part at [context] stands its own card: in an app
-  /// ([CivicLayout.isApp]), not on a card already.
+  /// Whether something at [context] needs a card of its own: in a window below
+  /// [CivicLayout.expanded], when it isn't on one already.
   static bool cards(BuildContext context) =>
       CivicLayout.isApp(MediaQuery.sizeOf(context).width) && !of(context);
 
@@ -559,8 +546,7 @@ class _MarkPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// The ring round a box a pointer is over or a press is on: 8 points wide,
-/// outside the box, behind it; gone while the focus's own ring shows.
+/// The ring around a checkbox while it is hovered or pressed.
 class _HaloPainter extends CustomPainter {
   _HaloPainter({
     required this.color,

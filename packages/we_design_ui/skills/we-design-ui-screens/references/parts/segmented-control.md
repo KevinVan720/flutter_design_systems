@@ -24,11 +24,11 @@ A segmented control is a row of short options, one of which is always on.
 
 `WeSegment<T>(…)`
 
-- `required T value`: What it stands for.
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
-- `String? semanticLabel`: What a screen reader says in place of `label`.
-- `bool enabled = true`: Whether it can be chosen.
+- `required T value`: The value.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a reporting period
 

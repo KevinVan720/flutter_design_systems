@@ -20,11 +20,11 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? label`: Custom label content.
 - `String? labelText`: Visible name of the selection field.
 - `Widget? hint`: Custom hint content.
-- `String? hintText`: What the field says while nothing is chosen.
+- `String? hintText`: Shown while nothing is chosen.
 - `Widget? helper`: Custom helper content.
-- `String? helperText`: Help under the field.
+- `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
-- `String? errorText`: What is wrong, under the field in ruby.
+- `String? errorText`: The error text under it.
 - `FocusNode? focusNode`
 
 ## Its pieces
@@ -33,8 +33,8 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 - `required T value`: The value it stands for.
 - `required Widget label`: Its text.
-- `String? semanticLabel`: Spoken name for content that has no plain text.
-- `Widget? leading`: Optional glyph beside this option.
+- `String? semanticLabel`: The name for a screen reader, where the label isn't text.
+- `Widget? leading`: An icon at the start.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

@@ -18,46 +18,24 @@ import '../../theme.dart';
 import '../pressable/pressable.dart';
 import '../../parts/content.dart';
 
-/// How tall a [LedgerButton] stands, at [LedgerDensity.standard] (each
-/// density step takes 4 off).
+/// The height of a [LedgerButton].
 enum LedgerButtonSize {
-  /// 32, its text 13: the small action at a section head's end or in a row.
+  /// 32, for a button in a row or beside a heading.
   small,
 
-  /// 40, its text 14: actions side by side under a slip.
+  /// 40, for buttons beside each other in a card.
   medium,
 
-  /// 48, its text 15: a page's or a sheet's action.
+  /// 48, for the button of a page or a sheet.
   large,
 }
 
 enum _Face { ringed, filled, ink, text }
 
-/// A round button: its [label] and an optional [icon] (before the text, or
-/// after with [iconAfter]; a left or right chevron or arrow turns the other
-/// way in a right-to-left page). [expand] stretches it across its space: its
-/// column on a phone; from 600 up to 320 (`LedgerLayout.fieldMeasure`),
-/// wider only for longer text, at the start of its slot; in a
-/// [LedgerButtonRow], its share of the row.
+/// A button with a [label]. This one has a border.
 ///
-/// - `LedgerButton(label)` is the ordinary action, ringed in the text colour (at
-///   [LedgerButtonSize.small], ringed in the rule on the raised paper).
-/// - `LedgerButton.filled` is the page's one action: the accent green printed
-///   on the page, its text in the raised paper.
-/// - `LedgerButton.ink` is a firm action on a raised surface (a sheet's or a
-///   dialog's confirm): filled with the text colour.
-/// - `LedgerButton.text` has no frame: its text alone.
-///
-/// [isDestructiveAction] draws any of them in the danger red. A null
-/// [onPressed] disables it: written in pencil, not text colour (no fill, the light
-/// rule round it, its text in the tertiary text colour). Held, the surface stays where
-/// it is and its text colour deepens a shade, as a stamp pressed harder leaves
-/// more ([LedgerImpression]); a ringed one's paper takes an overlay of the text colour,
-/// and a frameless one's text takes the text colour underline. The touch target is
-/// the minimum tap target (40 for a finger) at every size and density; what shrinks is
-/// the drawn surface.
-/// [semanticLabel] names it for a screen reader when its text says less
-/// than the action ("Change category" for a Change).
+/// [LedgerButton.filled] is for the main action of a page, [LedgerButton.ink] for that of a sheet or a dialog, and
+/// [LedgerButton.text] has no border.
 ///
 /// ```dart
 /// LedgerButton.filled(Text('Move money'), icon: Icon(LucideIcons.arrowRightLeft), onPressed: () {})
@@ -75,7 +53,7 @@ enum _Face { ringed, filled, ink, text }
 /// LedgerButton.text(Text('View all'), onPressed: () {})
 /// ```
 class LedgerButton extends StatelessWidget {
-  /// The ordinary action, ringed in the text colour.
+  /// A button with a border, for most actions.
   const LedgerButton(
     this.label, {
     required this.onPressed,
@@ -91,7 +69,7 @@ class LedgerButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.ringed;
 
-  /// The page's one action, filled in the accent green.
+  /// A green button, for the one main action of a page.
   const LedgerButton.filled(
     this.label, {
     required this.onPressed,
@@ -107,7 +85,7 @@ class LedgerButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.filled;
 
-  /// A firm action on a raised surface, filled with the text colour.
+  /// A dark button, for the main action of a sheet or a dialog.
   const LedgerButton.ink(
     this.label, {
     required this.onPressed,
@@ -123,7 +101,7 @@ class LedgerButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.ink;
 
-  /// An action with no frame: its text alone, in the text colour.
+  /// A button without a border or a background.
   const LedgerButton.text(
     this.label, {
     required this.onPressed,
@@ -139,45 +117,40 @@ class LedgerButton extends StatelessWidget {
     super.key,
   }) : _face = _Face.text;
 
-  /// Its text.
+  /// Its label.
   final Widget label;
 
-  /// What a press does; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A Lucide glyph beside the text.
+  /// Its icon. An arrow or a chevron is mirrored from right to left.
   final Widget? icon;
 
-  /// Whether the glyph follows the text.
+  /// Whether the icon is after the label.
   final bool iconAfter;
 
-  /// Whether it fills its space's width.
+  /// Whether it fills the width. From 600 wide it is at most 320, unless its label is longer.
   final bool expand;
 
-  /// Whether the action destroys or removes something: drawn in the danger
-  /// red.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// How tall it stands.
+  /// Its height.
   final LedgerButtonSize size;
 
-  /// The spoken name; null speaks the [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Its focus node, which the caller disposes; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// This button's look, over its kind's component theme
-  /// (`components.filledButton`, `.inkButton` or `.textButton`) and under
-  /// that the shared `components.button`, which reaches every kind.
+  /// Its style, over that of its kind, such as [LedgerComponentThemes.filledButton], and over
+  /// [LedgerComponentThemes.button].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   final _Face _face;
@@ -375,7 +348,7 @@ class LedgerButton extends StatelessWidget {
             LedgerSurfaceStyle(
               foregroundColor: ink,
               rule: frameless && (held || hovered) && live ? ink : null,
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 color: !live
                     ? fill
                     : held

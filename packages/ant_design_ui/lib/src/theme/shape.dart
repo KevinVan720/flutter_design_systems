@@ -6,12 +6,12 @@ import 'package:flutter/painting.dart';
 
 import 'metrics.dart';
 
-/// The corners of Ant Design's parts, which follow from one radius.
+/// The radii of the corners, all made from one.
 ///
 /// {@category Theme}
 @immutable
 class AntCorners with Diagnosticable {
-  /// Every radius given.
+  /// Corners with every radius given.
   const AntCorners({
     required this.xs,
     required this.sm,
@@ -20,7 +20,7 @@ class AntCorners with Diagnosticable {
     this.fullMaxRadius,
   });
 
-  /// The computer's, from the [radius] of a button.
+  /// The corners of a desktop, from the [radius] of a button there.
   factory AntCorners.desktop([double radius = 6]) => AntCorners(
     xs: radius >= 6
         ? 2
@@ -44,8 +44,7 @@ class AntCorners with Diagnosticable {
     },
   );
 
-  /// The phone's, as much rounder or squarer than usual as a computer's button
-  /// of [radius] is.
+  /// The corners of a phone, from the [radius] of a button on a desktop.
   factory AntCorners.mobile([double radius = 6]) => AntCorners(
     xs: radius / 3,
     sm: radius * 2 / 3,
@@ -53,24 +52,22 @@ class AntCorners with Diagnosticable {
     lg: radius * 4 / 3,
   );
 
-  /// The smallest: an arrow's tip, a phone's segments and tags. 2.
+  /// The smallest, 2: the tip of an arrow, and tags and segments on a phone.
   final double xs;
 
-  /// A small button, a check box, a row of a menu, a tag: 4.
+  /// A small button, a checkbox, a row in a menu or a tag: 4.
   final double sm;
 
-  /// A button, a field: 6, on a phone 4.
+  /// A button or a field: 6, on a phone 4.
   final double base;
 
-  /// A card, a menu, a dialog, a large button: 8.
+  /// A card, a menu, a dialog or a large button: 8.
   final double lg;
 
-  /// The most a round end's corner may be: a round button's, a floating
-  /// button's and a badge's. Null, as the makers have it: half their height,
-  /// however tall they are.
+  /// The largest radius of round ends, such as those of a round button, a
+  /// floating button and a badge; null for half their height.
   ///
-  /// Under 24 the corners with a number of their own, a key's cap, the ends of a
-  /// code's field, shrink alike: at 12 they have half of theirs, at 0 none.
+  /// Below 24, the corners of a key and of a field for a code shrink with it.
   final double? fullMaxRadius;
 
   /// These with the values given changed.
@@ -88,7 +85,7 @@ class AntCorners with Diagnosticable {
     fullMaxRadius: fullMaxRadius ?? this.fullMaxRadius,
   );
 
-  /// The corner of a control of [size].
+  /// The radius of a control of [size].
   double of(AntSize size) => switch (size) {
     AntSize.small => sm,
     AntSize.middle => base,
@@ -129,27 +126,26 @@ class AntCorners with Diagnosticable {
   }
 }
 
-/// How far a piece stands over the page.
+/// The height of a surface above the page, which its shadow shows.
 ///
 /// {@category Surfaces}
 enum AntElevation {
-  /// On the page: no shadow.
+  /// On the page, without a shadow.
   none([]),
 
-  /// Just off it: a card without a line, the chosen piece of a segmented
-  /// control.
+  /// A card without a border, and the selected segment.
   low([(1, 2, 0, 0.05), (1, 6, -1, 0.03), (2, 4, 0, 0.03)]),
 
-  /// A card under a pointer.
+  /// A hovered card.
   card([(1, 2, -2, 0.16), (3, 6, 0, 0.12), (5, 12, 4, 0.09)]),
 
-  /// A menu, a dialog, a message.
+  /// A menu, a dialog or a message.
   floating([(6, 16, 0, 0.08), (3, 6, -4, 0.12), (9, 28, 8, 0.05)]),
 
-  /// A phone's popover: the same on every side.
+  /// A popover on a phone.
   popover([(0, 30, 0, 0.2)]),
 
-  /// The chosen piece of a phone's segmented control.
+  /// The selected segment on a phone.
   thumb([(2, 8, -2, 0.05), (1, 4, -1, 0.07), (0, 1, 0, 0.08)]);
 
   const AntElevation(this._layers);
@@ -157,8 +153,7 @@ enum AntElevation {
   // How far down, how soft, how much wider than the piece, how strong.
   final List<(double, double, double, double)> _layers;
 
-  /// Its layers of shadow. On a dark page they are a faint light, so that the
-  /// piece's own ground does the work.
+  /// The shadows. In dark mode most are a faint light.
   List<BoxShadow> shadows({required bool isDark}) => [
     for (final (y, blur, spread, share) in _layers)
       BoxShadow(

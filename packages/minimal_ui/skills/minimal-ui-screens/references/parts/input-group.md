@@ -14,22 +14,22 @@ An input group is a field with something fixed beside the answer, such as a unit
 `MinimalInputGroup(…)`
 
 - `String? labelText`: Identifies the value and its unit.
-- `String? hintText`: What the empty field shows.
-- `String? helperText`: A quiet line under the box; the `errorText` replaces it.
-- `String? errorText`: The message under the box; also turns its rule to the destructive colour.
-- `TextEditingController? controller`: The field's text.
-- `FocusNode? focusNode`: The field's focus.
-- `String? prefixText`: A fixed text at the box's start, before the value.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it; the border turns red.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? prefixText`: Fixed text before the field's text.
 - `String? suffixText`: Fixed kilogram unit beside the editable value.
-- `Widget? leading`: A widget at the start, after `prefixText`: a 16 px glyph.
-- `Widget? trailing`: A widget at the end, before `suffixText`: a small ghost button.
-- `bool mono = false`: Set the value in Geist Mono with tabular figures.
-- `bool enabled = true`: Whether it takes input.
+- `Widget? leading`: Something before the text and after `prefixText`, such as an icon.
+- `Widget? trailing`: Something after the text and before `suffixText`, such as a small button.
+- `bool mono = false`: Whether the text is in Geist Mono, for a number, an id or a time.
+- `bool enabled = true`: Whether it can be used.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
 - `TextInputAction? textInputAction`
-- `List<TextInputFormatter>? inputFormatters`: What the field lets through as it is typed.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
-- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action submits the text.
+- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
 - `bool autofocus = false`
 
 ## Weigh a parcel

@@ -13,23 +13,17 @@ import 'swap.dart';
 
 export 'package:ui_core/ui_core.dart' show RawCodeLine, RawLineChange;
 
-/// Code to read and to copy: a command, a key, a file, or a change to one. It
-/// stands on a calm plate whose colours keep to its edge, its name and a copy
-/// button over it. A line that a change adds is tinted behind a `+`, one it
-/// takes away behind a `−`.
+/// Code to read and to copy: a command, a file, or a change to one, with an
+/// optional [label] and a copy button.
 ///
-/// It is set in Azeret Mono, a monospaced typeface that Polariscope brings
-/// along: the web has none. [style] and the theme's slot set another. Long
-/// lines scroll sideways together, by the arrow keys as well, or [wrap]. A
-/// screen reader hears which lines a change adds and takes away. The copy
-/// leaves out the numbers, the signs and the lines taken away. Colouring the
-/// language is the app's, through [RawCodeLine.span].
+/// An added line is marked with a `+`, a removed one with a `−`. To colour
+/// keywords, give a line a [RawCodeLine.span].
 ///
 /// ```dart
 /// PolariscopeCodeBlock('flutter pub add ui_core', label: 'Terminal')
 /// ```
 class PolariscopeCodeBlock extends StatelessWidget {
-  /// [code] as it stands.
+  /// A block with [code].
   PolariscopeCodeBlock(
     String code, {
     super.key,
@@ -44,7 +38,7 @@ class PolariscopeCodeBlock extends StatelessWidget {
     this.style,
   }) : lines = RawCodeLine.of(code);
 
-  /// [lines] one by one: a change, or lines in their colours.
+  /// A block with [lines], such as the changes to a file or lines with colours.
   const PolariscopeCodeBlock.lines(
     this.lines, {
     super.key,
@@ -62,38 +56,37 @@ class PolariscopeCodeBlock extends StatelessWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// What the code is: its language, a file's name.
+  /// A title, such as the language or the name of the file.
   final String? label;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers. They aren't copied.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap; when false, they scroll sideways.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. A changed
-  /// text that is no code takes its own.
+  /// The direction of the lines. Null is from left to right, as code runs; set
+  /// it for text that isn't code.
   final TextDirection? textDirection;
 
-  /// Whether it offers a copy.
+  /// Whether it has a button that copies the code. Removed lines aren't copied.
   final bool copyable;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// The copy button's word; null: `RawWidgetsLocalizations.copyButtonLabel`,
-  /// in the reader's language.
+  /// The label of the button; "Copy" in the app's language when null.
   final String? copyLabel;
 
-  /// The copy button's word for a moment after a copy; null:
-  /// `RawWidgetsLocalizations.copiedLabel`.
+  /// The label for a moment after copying; "Copied" in the app's language when
+  /// null.
   final String? copiedLabel;
 
-  /// This part's style, over [PolariscopeThemeData.codeBlockStyle]: the
-  /// plate's, `textStyle` and `foreground` the code's.
+  /// Its style, over [PolariscopeThemeData.codeBlockStyle], then
+  /// [PolariscopeThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `foreground`, `textStyle`, [PolariscopeBands.asStyle]
-  /// and [PolariscopeEffects.asStyle].
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

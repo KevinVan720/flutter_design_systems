@@ -1,5 +1,4 @@
-/// A form that validates its fields together, and a text field that takes
-/// part in it, on ui_core's form.
+/// A form that checks its fields together, and a text field for it.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,21 +14,12 @@ import '../input/input.dart';
 import '../../styled.dart';
 import '../../parts/words.dart';
 
-/// The fields of a form, validated together: a submit that finds a wrong
-/// field shows every error, moves focus to the first one (scrolling it into
-/// view) and tells a screen reader how many need attention; after that, the
-/// errors follow the edits. Fields take part through Flutter's `FormField`:
-/// a [Fluent2TextFormField] for text, and ui_core's `RawFormField` round any
-/// other control (given the control's focus node, its `errorText` passed to
-/// a [Fluent2FormField] round the control as its `validationMessage`);
-/// [Fluent2Form.submit] runs the check from a button.
+/// Checks its fields together. When something is wrong on [submit], every field
+/// shows its error and the first wrong one gets the focus.
 ///
-/// In it a select, a combobox and a date field take the column's width, as
-/// a text field does. Lay the fields in one column, 16 apart:
-/// `Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing:
-/// Fluent2Spacing.l, children: fields)`, the rhythm of Fluent's forms.
-///
-/// The behaviour is ui_core's (`RawForm`); it paints nothing.
+/// Use [Fluent2TextFormField] for text. Put any other control in a
+/// `RawFormField` and pass its `errorText` to a [Fluent2FormField]. The form
+/// draws nothing; lay the fields out in a column with 16 between them.
 ///
 /// ```dart
 /// Fluent2Form(onSubmitted: save, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, spacing: Fluent2Spacing.l, children: [Fluent2TextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null)]))
@@ -38,18 +28,18 @@ class Fluent2Form extends StatelessWidget {
   /// A form around [child].
   const Fluent2Form({super.key, required this.child, this.onSubmitted});
 
-  /// The fields, laid out as the screen likes.
+  /// The fields.
   final Widget child;
 
   /// Called by [submit] when every field is fine, after each field's
   /// `onSaved`.
   final VoidCallback? onSubmitted;
 
-  /// Validates the form around [context]: true, and [onSubmitted] called, when
-  /// every field is fine.
+  /// Checks the form around [context]. If every field is fine it calls
+  /// [onSubmitted] and returns true.
   static bool submit(BuildContext context) => RawForm.of(context).submit();
 
-  /// Puts the form around [context] back to its first values.
+  /// Sets the fields of the form around [context] back to their first values.
   static void reset(BuildContext context) => RawForm.of(context).reset();
 
   @override
@@ -67,27 +57,18 @@ class Fluent2Form extends StatelessWidget {
   }
 }
 
-/// A [Fluent2TextField] in its [Fluent2FormField] that takes part in a
-/// [Fluent2Form], as Flutter's `TextFormField` wraps its `TextField`:
-/// [validator] checks the text when the form submits (and after a failed
-/// submit, as the text is edited), its message shows as the field's error
-/// (the red stroke and the message under it, read as the field's hint), and
-/// [onSaved] gets the text when every field is fine. A failed submit moves
-/// focus to the first field that is wrong; [Fluent2Form.reset] puts the
-/// text back to its first value.
+/// A [Fluent2TextField] with a label and error text for a [Fluent2Form], like
+/// Flutter's `TextFormField`.
 ///
-/// The text is [controller]'s when given, else the field keeps its own,
-/// starting at [initialValue]. With a controller, the field's initial value
-/// is the controller's text when it was last built; reset() restores it. To
-/// empty a form, call reset() and then clear the controllers.
-/// [labelText], [required] and [helperText] are the field's words; the rest
-/// is the text field's own.
+/// [Fluent2Form.reset] brings back the first text: [initialValue], or what
+/// [controller] held when the field was built.
 ///
 /// ```dart
 /// Fluent2TextFormField(labelText: 'Title', required: true, validator: (value) => (value ?? '').trim().isEmpty ? 'Enter a title' : null, onSaved: (value) => title = value!)
 /// ```
 class Fluent2TextFormField extends StatefulWidget {
-  /// A text field that a [Fluent2Form] validates.
+  /// A text field for a form. Give it an [initialValue] or a [controller], not
+  /// both.
   const Fluent2TextFormField({
     this.style,
     super.key,
@@ -120,55 +101,55 @@ class Fluent2TextFormField extends StatefulWidget {
          'the text comes from initialValue or from controller, not both',
        );
 
-  /// The text; null keeps its own, starting at [initialValue].
+  /// The controller of the text; null creates one with [initialValue].
   final TextEditingController? controller;
 
-  /// The first text of a field with no [controller].
+  /// The first text, without a [controller].
   final String? initialValue;
 
-  /// Its focus, which a failed submit moves here when this field is the
-  /// first that is wrong; null keeps its own.
+  /// The focus node; null creates one. The form focuses the first field that is
+  /// wrong.
   final FocusNode? focusNode;
 
-  /// Says what is wrong with the text, or null when it is fine.
+  /// Returns what is wrong with the text, or null when it is fine.
   final FormFieldValidator<String>? validator;
 
-  /// Gets the text when the form submits and every field is fine.
+  /// Called with the text when the form is submitted and every field is fine.
   final FormFieldSetter<String>? onSaved;
 
-  /// Reports each edit.
+  /// Called with the text whenever it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Reports the text when the keyboard's action is pressed.
+  /// Called with the text when the user submits it with the keyboard.
   final ValueChanged<String>? onFieldSubmitted;
 
-  /// When the field checks itself before a submit does; after a failed
-  /// submit the form checks every field as it is edited whatever this says.
+  /// When the field checks itself before the form is submitted. After a failed
+  /// submit it is checked on every change.
   final AutovalidateMode autovalidateMode;
 
-  /// What it holds, over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own ([Fluent2FormField.label]).
+  /// Shown instead of [labelText]; see [Fluent2FormField.label].
   final Widget? label;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own ([Fluent2TextField.hint]).
+  /// Shown instead of [hintText]; see [Fluent2TextField.hint].
   final Widget? hint;
 
-  /// A quiet line under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own ([Fluent2FormField.helper]).
+  /// Shown instead of [helperText]; see [Fluent2FormField.helper].
   final Widget? helper;
 
-  /// Whether it must be filled: the asterisk and "required" said after the
-  /// name. The check itself is [validator]'s.
+  /// Whether a red asterisk shows that the field is required. The check itself
+  /// is up to [validator].
   final bool required;
 
-  /// A glyph at the field's start.
+  /// An icon at the start.
   final Widget? prefixIcon;
 
   /// Whether it hides what is typed, with a button that shows it.
@@ -177,32 +158,26 @@ class Fluent2TextFormField extends StatefulWidget {
   /// Whether the text can be selected and copied but not changed.
   final bool readOnly;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard it asks for.
+  /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The action the keyboard's enter key names.
+  /// The action of the keyboard's enter key.
   final TextInputAction? textInputAction;
 
-  /// What the field lets through as it is typed.
+  /// Limits or changes what is typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Its height: small 24, medium 32, large 40.
+  /// The height: 24, 32 or 40.
   final Fluent2InputSize size;
 
   /// How its box is drawn.
   final Fluent2InputAppearance appearance;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.textField].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.textField].
   final Fluent2Style? style;
 
   @override

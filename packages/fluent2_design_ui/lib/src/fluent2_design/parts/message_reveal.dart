@@ -1,6 +1,5 @@
-/// A line that comes and goes under a field (its error, its help): it grows
-/// open as it fades in, and fades out before it closes, so what stands under
-/// the field moves with it and never jumps. Under Reduce Motion it cuts.
+/// Shows and hides the line under a field, such as its error text, with an
+/// animation. With reduced motion the change is immediate.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,17 +8,17 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// Reveals [child] under a field; a new [id] fades the old words out and
-/// the new in.
+/// Animates [child] under a field; a new [id] fades from the old line to the
+/// new one.
 class Fluent2MessageReveal extends StatelessWidget {
-  /// Reveals [child], known by [id].
+  /// [child], recognised by [id].
   const Fluent2MessageReveal({
     super.key,
     required this.id,
     required this.child,
   });
 
-  /// What the line says: a new one fades over the old.
+  /// Tells one line from another; usually the text itself.
   final Object? id;
 
   /// The line, or an empty box when there is none.

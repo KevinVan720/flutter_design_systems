@@ -6,8 +6,7 @@ import '../surface/face.dart';
 import 'common.dart';
 import 'outset.dart';
 
-/// Controls joined into one: buttons, fields and selects side by side, with one
-/// line between two and corners only at the ends.
+/// Buttons, fields and selects joined in one row.
 ///
 /// ```dart
 /// AntCompact(
@@ -18,15 +17,15 @@ import 'outset.dart';
 /// )
 /// ```
 ///
-/// A button with more behind an arrow is an [AntButton] beside an
-/// [AntDropdown] whose own button is an [AntButton.icon].
+/// For a button with a menu beside it, put an [AntButton] beside an
+/// [AntDropdown] whose button is an [AntButton.icon].
 ///
 /// {@category Inputs}
 class AntCompact extends StatelessWidget {
-  /// The controls [children] in one.
+  /// A row of the joined [children].
   const AntCompact({super.key, required this.children});
 
-  /// The controls; one in an [Expanded] takes the room that is left.
+  /// The controls. One in an [Expanded] takes the space that is left.
   final List<Widget> children;
 
   @override
@@ -39,12 +38,11 @@ class AntCompact extends StatelessWidget {
   }
 }
 
-/// [children] as one row, each with the line it shares with the one before it;
-/// that of the one at [top] is seen whole. Not exported.
+/// [children] in one row with shared borders. The one with the index [top] is
+/// drawn over the others.
 Widget antJoined(List<Widget> children, {int? top}) => _Joined(children, top);
 
-/// Says which ends of a control are the ends of what it is joined into. Not
-/// exported.
+/// Tells a control whether it is the first or the last in a joined row.
 class AntJoint extends InheritedWidget {
   /// Tells [child].
   const AntJoint({
@@ -54,13 +52,13 @@ class AntJoint extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether it is the first.
+  /// Whether the control is the first.
   final bool start;
 
-  /// Whether it is the last.
+  /// Whether the control is the last.
   final bool end;
 
-  /// [own] with corners only at the ends of the row it is in.
+  /// [own] with round corners only at the ends of the row.
   static AntFace faceOf(AntPart part, AntFace own) {
     final joint = part.context.dependOnInheritedWidgetOfExactType<AntJoint>();
     if (joint == null || joint.start && joint.end) return own;
@@ -78,9 +76,8 @@ class AntJoint extends InheritedWidget {
     );
   }
 
-  /// The least width of a control in a row: what a finger or the pointer needs.
-  /// Its face is as wide as its target there, and no room shows between two of
-  /// them. 0 for a control by itself.
+  /// The smallest width of a control in a joined row, so that it is large
+  /// enough to press; 0 for one that isn't joined.
   static double leastOf(BuildContext context) {
     final joint = context.dependOnInheritedWidgetOfExactType<AntJoint>();
     if (joint == null || joint.start && joint.end) return 0;

@@ -1,6 +1,4 @@
-/// Fields beyond the text field: a password with its `[show]`, a one-time
-/// code in bracketed cells, a number with its `[-]` and `[+]`, a field that
-/// suggests as you type, and one that gathers tags.
+/// Fields for a password, a code, a number, a choice while typing, and tags.
 library;
 
 import 'dart:math' as math;
@@ -30,15 +28,13 @@ import 'chips.dart';
 import 'pane.dart';
 import 'text_field.dart';
 
-/// A password field: the text typed written `*`, a `[show]` at the end of
-/// the line that writes them out until pressed again, the field keeping
-/// its caret as it flips.
+/// A text field for a password, with a button that shows it.
 ///
 /// ```dart
 /// TermPasswordField(labelText: 'token', controller: token)
 /// ```
 class TermPasswordField extends StatelessWidget {
-  /// A password field.
+  /// A field for a password.
   const TermPasswordField({
     super.key,
     this.controller,
@@ -57,50 +53,45 @@ class TermPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for the field, over the theme's
-  /// [TermComponentThemes.textField], as a [TermTextField] reads them.
+  /// Its style, over [TermComponentThemes.textField].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `backgroundColor` and `alignment`.
   final TermStyle? style;
 
-  /// The text; one given is the caller's to dispose.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// {@macro term.focusNode}
   final FocusNode? focusNode;
 
-  /// What the field is.
+  /// The label, in the top of the frame.
   final String? labelText;
 
-  /// The dim text while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help, under the text.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of the help.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The label as a widget, in place of [labelText]'s text (see
-  /// [TermTextField.label]).
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in place of [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, in place of [errorText]: the field is in error
-  /// while it is given.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Called on Return.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro term.autofocus}
@@ -156,16 +147,16 @@ class TermPasswordField extends StatelessWidget {
   }
 }
 
-/// A one-time code: [length] cells, each in its own brackets, `[4][8][ ]`,
-/// the next one's caret a block in the accent; a dim `-` halves an even
-/// code. Paste fills it; a phone offers the code from its messages. A code
-/// that is wrong says so on the line under it, after a `✗`, as a field does.
+/// A field for a code that was sent to the user, with a cell for each
+/// character.
+///
+/// A phone can offer the code from its messages.
 ///
 /// ```dart
 /// TermOtpField(onCompleted: (code) => verify(code))
 /// ```
 class TermOtpField extends StatelessWidget {
-  /// A code of [length] characters.
+  /// A field for a code of [length] characters.
   const TermOtpField({
     super.key,
     this.length = 6,
@@ -181,47 +172,41 @@ class TermOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.otpField]:
-  /// `foreground` (the characters) and `edge` (the brackets).
+  /// Its style, over [TermComponentThemes.otpField]. `sideColor` is the colour
+  /// of the brackets.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `padding` and `alignment`.
   final TermStyle? style;
 
-  /// How many characters.
+  /// How many characters the code has.
   final int length;
 
-  /// The code; one given is the caller's to dispose.
+  /// The code; null creates one. Dispose one that you give.
   final RawOtpController? controller;
 
   /// {@macro term.focusNode}
   final FocusNode? focusNode;
 
-  /// Called on every edit.
+  /// Called with the new code.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the last cell fills.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
   /// {@macro term.autofocus}
   final bool autofocus;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// What is wrong with the code, said on the line under it after a `✗`
-  /// in the danger colour, every bracket in that colour while it is given; null:
-  /// nothing is.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether each character is written `*`.
+  /// Whether the characters are hidden.
   final bool obscureText;
 
-  /// What a screen reader calls it.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.oneTimeCodeLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// The name for a screen reader; null takes
+  /// [TermLocalizations.oneTimeCodeLabel].
   final String? semanticLabel;
 
   // The code grows with the reader's text to twice its size, and never
@@ -384,11 +369,7 @@ class TermOtpField extends StatelessWidget {
   }
 }
 
-/// A number and the two keys that step it: `[-]  3  [+]`, the number as
-/// wide as its widest value so nothing shifts as it counts, in the
-/// reader's digits. The number is the one stop for the keyboard: Up and
-/// Down step it, Home and End take it to [min] and [max]; the keys are the
-/// pointer's. A screen reader hears it as a value it can raise and lower.
+/// A whole number with a minus and a plus button.
 ///
 /// ```dart
 /// TermNumberField(
@@ -400,7 +381,7 @@ class TermOtpField extends StatelessWidget {
 /// )
 /// ```
 class TermNumberField extends StatelessWidget {
-  /// A number stepped by [step] between [min] and [max].
+  /// A number from [min] to [max].
   const TermNumberField({
     super.key,
     required this.value,
@@ -414,39 +395,32 @@ class TermNumberField extends StatelessWidget {
     this.errorText,
   });
 
-  /// Overrides for the two steppers, over the theme's
-  /// [TermComponentThemes.iconButton], as a [TermIconButton] reads them.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Its style, over [TermComponentThemes.iconButton]. It is that of the two
+  /// buttons.
   final TermStyle? style;
 
   /// The number.
   final int value;
 
-  /// Called with the stepped number; null disables it.
+  /// Called with the new number; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// What the number is.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The least it goes to.
+  /// The least number.
   final int min;
 
-  /// The most it goes to.
+  /// The greatest number.
   final int max;
 
-  /// How far a press steps it.
+  /// How much a button or an arrow key changes it.
   final int step;
 
-  /// Dim text after the number: `GB`, `min`.
+  /// The unit after the number, such as "GB".
   final String? unit;
 
-  /// What is wrong with the number, on the line under it after a `✗`, as a
-  /// field's error: the number turns to the danger colour and a screen
-  /// reader hears it as invalid. A field round it in error (a
-  /// `RawInputDecorator`) turns it the same, its message the field's.
+  /// The error text under it.
   final String? errorText;
 
   @override
@@ -635,14 +609,10 @@ class _TermNumberFocus extends StatelessWidget {
   );
 }
 
-/// A field that suggests as you type: the matches listed in a pane right
-/// under the frame, the one the arrows are on under the cursor, Return
-/// taking it.
+/// A text field with a list of options that match what is typed.
 ///
-/// With [search] the options are looked up rather than filtered: while
-/// the search runs the pane says [loadingText] by the spinner, and when it
-/// fails, [searchFailedText] over a [retryText] row (Down from the field reaches
-/// it, Return or a press runs the search again).
+/// It filters [options], or asks your [search]. To choose from a short list
+/// without typing, use a [TermSelect].
 ///
 /// ```dart
 /// TermCombobox<String>(
@@ -652,7 +622,7 @@ class _TermNumberFocus extends StatelessWidget {
 /// )
 /// ```
 class TermCombobox<T extends Object> extends StatelessWidget {
-  /// A combobox over [options].
+  /// A field with [options].
   const TermCombobox({
     super.key,
     required this.options,
@@ -679,93 +649,76 @@ class TermCombobox<T extends Object> extends StatelessWidget {
     this.errorText,
   });
 
-  /// Overrides for the field, over the theme's
-  /// [TermComponentThemes.textField]; the list's rows read
+  /// Its style, over [TermComponentThemes.textField]. The rows of the list take
   /// [TermComponentThemes.menu].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `backgroundColor` and `alignment`.
   final TermStyle? style;
 
-  /// The options it filters, when there is no [search].
+  /// The options, for a field without [search].
   final List<T> options;
 
-  /// Looks the options up for the text typed, in place of filtering
-  /// [options]; it may be async.
+  /// Finds the options for the typed text, such as on a server.
   final RawOptionSearch<T>? search;
 
-  /// How long the typing rests before [search] runs; null: at every change.
+  /// How long the typing must stop before [search] is called; null calls it
+  /// after every change.
   final Duration? debounceDuration;
 
-  /// What the list says while [search] runs.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.searchingLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// Shown while [search] runs; null takes [TermLocalizations.searchingLabel].
   final String? loadingText;
 
-  /// What the list says when [search] fails.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.searchFailedLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// Shown when [search] fails; null takes
+  /// [TermLocalizations.searchFailedLabel].
   final String? searchFailedText;
 
-  /// The row under [searchFailedText] that runs [search] again.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.retryLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// The label of the row that searches again; null takes
+  /// [TermLocalizations.retryLabel].
   final String? retryText;
 
-  /// The text for an option; null: its `toString`.
+  /// The text of an option; null takes its `toString`.
   final String Function(T option)? displayStringForOption;
 
-  /// Called with the option taken.
+  /// Called with the option that is chosen.
   final ValueChanged<T>? onSelected;
 
-  /// The option taken, if any.
+  /// The chosen option; null for none.
   final T? value;
 
-  /// Whether an option can be taken; null: every one. One that can't is
-  /// drawn dim, passed over by the arrows and taken by neither a tap nor
-  /// Return.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// What the field is.
+  /// The label, in the top of the frame.
   final String? labelText;
 
-  /// The dim text while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the text.
+  /// The help text under it.
   final String? helperText;
 
-  /// The label as a widget, in place of [labelText]'s text (see
-  /// [TermTextField.label]).
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in place of [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// A glyph before the text: `Text('>')`, an icon.
+  /// What is before the text, such as an icon.
   final Widget? prompt;
 
-  /// What the list says when nothing matches.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.noMatchLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// Shown when nothing matches; null takes [TermLocalizations.noMatchLabel].
   final String? emptyText;
 
-  /// The text typed; one given is the caller's to dispose.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// {@macro term.focusNode}
   final FocusNode? focusNode;
 
-  /// What is wrong, in the frame's bottom line after a `✗`, the frame in the
-  /// danger colour, as [TermTextField.errorText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   @override
@@ -896,14 +849,10 @@ class TermCombobox<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A field that gathers tags: each value chosen a [TermTag] with its `×`
-/// on the line over the frame, the field suggesting from [options] as you
-/// type, a comma or Return making the tag, Backspace in an empty field
-/// taking the last one back.
+/// A text field that collects several values as tags.
 ///
-/// With [search] the suggestions are looked up rather than filtered, and
-/// say so while they are, and when the search fails, as
-/// [TermCombobox]'s do.
+/// Enter or a comma adds a tag, Backspace in an empty field removes the last
+/// one. With [onCreate] one can add values that aren't in [options].
 ///
 /// ```dart
 /// TermTagInput<String>(
@@ -914,7 +863,7 @@ class TermCombobox<T extends Object> extends StatelessWidget {
 /// )
 /// ```
 class TermTagInput<T extends Object> extends StatelessWidget {
-  /// A tag input over [values].
+  /// A field with the tags [values].
   const TermTagInput({
     super.key,
     required this.values,
@@ -939,85 +888,72 @@ class TermTagInput<T extends Object> extends StatelessWidget {
     this.errorText,
   });
 
-  /// Looks the suggestions up for the text typed, in place of filtering
-  /// [options]; it may be async.
+  /// Finds the options for the typed text, such as on a server.
   final RawOptionSearch<T>? search;
 
-  /// How long the typing rests before [search] runs; null: at every change.
+  /// How long the typing must stop before [search] is called; null calls it
+  /// after every change.
   final Duration? debounceDuration;
 
-  /// What the list says while [search] runs.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.searchingLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// Shown while [search] runs; null takes [TermLocalizations.searchingLabel].
   final String? loadingText;
 
-  /// What the list says when [search] fails.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.searchFailedLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// Shown when [search] fails; null takes
+  /// [TermLocalizations.searchFailedLabel].
   final String? searchFailedText;
 
-  /// The row under [searchFailedText] that runs [search] again.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.retryLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// The label of the row that searches again; null takes
+  /// [TermLocalizations.retryLabel].
   final String? retryText;
 
-  /// Overrides for the field, over the theme's
-  /// [TermComponentThemes.textField]; the tags read
-  /// [TermComponentThemes.tag], the suggestions [TermComponentThemes.menu].
+  /// Its style, over [TermComponentThemes.textField]. The tags take
+  /// [TermComponentThemes.tag], the rows of the list
+  /// [TermComponentThemes.menu].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`.
   final TermStyle? style;
 
-  /// The tags.
+  /// The values.
   final List<T> values;
 
-  /// Called with the new tags.
+  /// Called with the new values.
   final ValueChanged<List<T>> onChanged;
 
-  /// What it suggests, when there is no [search].
+  /// The options, for a field without [search].
   final List<T> options;
 
-  /// The text for a value; null: its `toString`.
+  /// The text of a value; null takes its `toString`.
   final String Function(T value)? displayStringForOption;
 
-  /// Whether an option can be taken; null: every one. One that can't is
-  /// drawn dim, passed over by the arrows and taken by neither a tap nor
-  /// Return.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Makes a value from text typed that match no option; null: only
-  /// options become tags.
+  /// Makes a value from a text that isn't among the options; null allows only
+  /// [options].
   final T? Function(String text)? onCreate;
 
-  /// What the field is.
+  /// The label, in the top of the frame.
   final String? labelText;
 
-  /// The dim text while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the text.
+  /// The help text under it.
   final String? helperText;
 
-  /// The label as a widget, in place of [labelText]'s text (see
-  /// [TermTextField.label]).
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in place of [hintText].
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// The most tags it takes.
+  /// The greatest number of tags; null has no limit.
   final int? maxTags;
 
-  /// What is wrong, in the frame's bottom line after a `✗`, the frame in the
-  /// danger colour, as [TermTextField.errorText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   @override
@@ -1149,10 +1085,7 @@ class TermTagInput<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A tag input's frame: a field's three-line frame grown round its tags and
-/// its text, the label cut into the top line and the help into the bottom
-/// (under the frame when it does not fit there), the line heavy in the
-/// accent while anything in it has the keyboard.
+/// The frame around the tags and the text.
 class _TagFrame extends StatefulWidget {
   const _TagFrame({
     required this.label,

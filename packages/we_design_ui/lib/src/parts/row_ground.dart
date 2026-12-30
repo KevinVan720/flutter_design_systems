@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 import '../surface/surface.dart' show wePaintShadows;
 import 'common.dart';
 
-/// How the ground of a group's rows looks. Not exported.
+/// How the background of a group of rows looks.
 @immutable
 class WeRowsLook {
   /// Rows on [fill].
@@ -19,26 +19,26 @@ class WeRowsLook {
     this.shadows,
   });
 
-  /// The ground.
+  /// The background.
   final Color fill;
 
-  /// The lines between the rows.
+  /// The colour of the lines between the rows.
   final Color line;
 
-  /// The corners of the whole.
+  /// The corners of the group.
   final BorderRadius corners;
 
-  /// Whether it goes from edge to edge, with a line over the first row and
-  /// under the last.
+  /// Whether it is as wide as the page, with a line above the first row and
+  /// below the last.
   final bool edge;
 
-  /// Whether it stands in a row of another group, which has the ground.
+  /// Whether it is in a row of another group, which has the background.
   final bool nested;
 
-  /// The line a style puts round the whole.
+  /// The border that the style sets.
   final BorderSide? rim;
 
-  /// The shadows a style gives the whole.
+  /// The shadows that the style sets.
   final List<BoxShadow>? shadows;
 
   @override
@@ -56,11 +56,10 @@ class WeRowsLook {
   int get hashCode => Object.hash(fill, line, corners, edge, nested, rim);
 }
 
-/// The ground under the [WeRowSpot]s in [child], with a line between them. It is
-/// left out behind a [WeRowNote], so that the words stand on the page. Not
-/// exported.
+/// The background and the lines behind the [WeRowSpot]s in [child]. A
+/// [WeRowNote] has none.
 class WeRowsGround extends SingleChildRenderObjectWidget {
-  /// The ground of [child].
+  /// A background for [child].
   const WeRowsGround({
     super.key,
     required this.look,
@@ -71,7 +70,7 @@ class WeRowsGround extends SingleChildRenderObjectWidget {
   /// How it looks.
   final WeRowsLook look;
 
-  /// How far in the lines between the rows begin.
+  /// The space before the lines between the rows.
   final double indent;
 
   @override
@@ -87,9 +86,9 @@ class WeRowsGround extends SingleChildRenderObjectWidget {
       );
 }
 
-/// The place of one row on a [WeRowsGround]. Not exported.
+/// A row on a [WeRowsGround].
 class WeRowSpot extends SingleChildRenderObjectWidget {
-  /// The place of [child].
+  /// Marks [child].
   const WeRowSpot({super.key, required super.child});
 
   @override
@@ -97,10 +96,9 @@ class WeRowSpot extends SingleChildRenderObjectWidget {
       _RenderSpot(note: false);
 }
 
-/// Words under a row's field, which stand on the page and not on the group's
-/// ground. Not exported.
+/// A note below a row, without the background of the group.
 class WeRowNote extends SingleChildRenderObjectWidget {
-  /// The place of [child].
+  /// Marks [child].
   const WeRowNote({super.key, required super.child});
 
   @override

@@ -4,17 +4,10 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
-/// A row of controls that act on one thing (a document's text, a list's
-/// view): Civic's buttons, icon buttons and toggles 8 apart on the page, with
-/// no band of their own, as a public service sets its controls; down a column
-/// with [direction] [Axis.vertical]. A row too long for its line wraps.
+/// A group of buttons for one thing, such as the text of a document.
 ///
-/// The row is one Tab stop: Tab enters on the control last used, else the
-/// first, and the next Tab leaves. Left and Right (Up and Down down a column)
-/// move between the controls, round the ends, mirrored right to left; Home
-/// and End go to the first and the last; controls that are off are passed
-/// over. A screen reader hears a group named [semanticLabel]. Each control
-/// shows Civic's yellow focus.
+/// The Tab key reaches the group once, and the arrow keys move inside it.
+/// Buttons that don't fit go to the next line.
 ///
 /// ```dart
 /// CivicToolbar(
@@ -25,7 +18,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A toolbar with [children].
   const CivicToolbar({
     super.key,
     required this.children,
@@ -33,13 +26,13 @@ class CivicToolbar extends StatelessWidget {
     this.direction = Axis.horizontal,
   });
 
-  /// Its controls, in order.
+  /// The buttons, in order.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Along a row (the default) or down a column.
+  /// Whether the buttons are in a row or in a column.
   final Axis direction;
 
   @override

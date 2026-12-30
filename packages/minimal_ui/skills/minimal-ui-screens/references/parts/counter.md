@@ -14,7 +14,7 @@ A counter rolls from one number to the next, digit by digit.
 `MinimalCounter(value, …)`
 
 - `int value`: The number it goes to.
-- `TextStyle? textStyle`: The type the number prints in; null takes the style's `textStyle` over `MinimalThemeData.figure`.
+- `TextStyle? textStyle`: The text style; when null, the style's over `MinimalThemeData.figure`.
 - `String Function(int)? format`: Writes the number, with a currency or a unit.
 
 ## Its pieces

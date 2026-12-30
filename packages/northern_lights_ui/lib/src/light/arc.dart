@@ -4,9 +4,8 @@ import 'package:flutter/widgets.dart';
 
 import 'lights.dart';
 
-/// Lights the end of the arc that runs from [start] over [length] on [ring]:
-/// amber foremost, the other colours behind it, out into the grey. Not
-/// exported.
+/// Paints the light at the end of an arc that starts at [start] and is [length]
+/// long.
 void auroraPaintArcLight(
   Canvas canvas,
   Rect ring, {

@@ -13,15 +13,11 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'select.dart';
 
-/// The menu over a selection in a Pixel field: Cut, Copy, Paste, Select All
-/// and what else the platform offers, as menu rows ([PixelMenuRow]) in a
-/// menu window ([PixelMenuWindow]). On a phone it stands as one row over the
-/// selection (under it where there is no room above), further entries on
-/// pages turned by a chevron at its ends; on a desktop it is a column at the
-/// pointer. ui_core's [RawTextSelectionMenu] places it and words its entries
-/// in the platform's words.
+/// The menu for selected text in a field, with Cut, Copy, Paste, Select all and
+/// what else the platform has. On a phone it is a row above the text, on a
+/// desktop a list at the pointer.
 ///
-/// [PixelTextField] shows it; another field takes it as its
+/// [PixelTextField] already has it. For another field, give it as the
 /// `contextMenuBuilder`:
 ///
 /// ```dart
@@ -30,7 +26,7 @@ import 'select.dart';
 ///
 /// {@category Inputs}
 class PixelTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const PixelTextContextMenu({
     super.key,
     required this.anchors,
@@ -38,17 +34,17 @@ class PixelTextContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Where the selection is: the menu stands above it, or below where there
-  /// is no room above.
+  /// The position of the selection. The menu stands above it, or below when
+  /// there is too little space.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The entries of the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The window's and its rows' look; null: the theme's menu style.
+  /// Its style, over [PixelThemeData.menuStyle].
   final PixelStyle? style;
 
-  /// The menu for [editableTextState]'s selection: a field's
+  /// The menu for the selection of [editableTextState], for a field's
   /// `contextMenuBuilder`.
   static Widget editable(
     BuildContext context,
@@ -149,14 +145,9 @@ class PixelTextContextMenu extends StatelessWidget {
   }
 }
 
-/// A Pixel field's selection handles: a small key in the fill's colours.
-/// On Android it hangs from a short stem under each end of the selection
-/// (and under the caret); on iOS its stem runs the line's height with the
-/// key at its outer end, as iOS draws its own, and a tap on it does nothing.
-/// A desktop has none: a pointer selects. Each takes a finger over at least
-/// 48 by 48, as Material's do.
+/// The handles at the ends of selected text, on a phone or a tablet.
 ///
-/// [PixelTextField] uses them; another field takes them as its
+/// [PixelTextField] already has them. For another field, give them as the
 /// `selectionControls`:
 ///
 /// ```dart
@@ -170,11 +161,10 @@ abstract final class PixelTextSelectionControls {
       pixelSelectionControls(platform);
 }
 
-/// The handles for [platform], an art pixel [unit] logical pixels, on a
-/// field whose text is drawn [scale] times
-/// its layout size (a Pixel field's text is laid out in device pixels). The
-/// handles follow the text's transform, so each is laid out 1 / [scale]
-/// times as large and drawn back at its own size.
+/// The handles for [platform].
+///
+/// [unit] is the size of an art pixel in logical pixels, and [scale] says how
+/// many times larger than its layout the text is drawn.
 TextSelectionControls pixelSelectionControls(
   TargetPlatform platform, {
   double unit = PixelGrid.defaultArtPixel,
@@ -191,9 +181,8 @@ TextSelectionControls pixelSelectionControls(
   TargetPlatform.windows => RawTextSelectionControls.platform(platform),
 };
 
-/// [child], a field's selection menu, drawn at its own size and place over
-/// a field whose text is scaled: the menu follows the text's transform, and
-/// this undoes it, so the menu lays itself out in the screen's units.
+/// Shows [child], the menu for selected text, in its normal size over a field
+/// whose text is scaled.
 Widget pixelUnscaledMenu(EditableTextState state, Widget child) {
   final editable = state.renderEditable;
   if (!editable.attached) return child;
@@ -367,12 +356,9 @@ class _Handle extends StatelessWidget {
   }
 }
 
-/// A Pixel field's lens on Android and iOS: the text under the finger, twice
-/// its size (whole art pixels stay whole and sharp), in a square window with an edge
-/// round it and a hard shadow under it, placed and moved as the platform's
-/// own (ui_core's [RawTextMagnifier]). None on a desktop.
+/// The magnifier over the text while a finger drags in it, on Android and iOS.
 ///
-/// [PixelTextField] uses it; another field takes it as its
+/// [PixelTextField] already has it. For another field, give it as the
 /// `magnifierConfiguration`:
 ///
 /// ```dart
@@ -381,7 +367,7 @@ class _Handle extends StatelessWidget {
 ///
 /// {@category Inputs}
 abstract final class PixelTextMagnifier {
-  /// The lens for a field's `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static final TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(
         magnifierBuilder: (context, controller, magnifierInfo) {

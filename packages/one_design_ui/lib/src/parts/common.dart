@@ -1,3 +1,5 @@
+import 'dart:math' as math;
+
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -544,9 +546,16 @@ class _OneWordsState extends State<OneWords> {
 
 /// How high a field of one line on a page is: every one the same, with a button at
 /// its end and without. Not exported.
-double oneFieldHeight(BuildContext context, OnePart part) => part.height(
-  RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 36,
-);
+double oneFieldHeight(BuildContext context, OnePart part) {
+  final words = part.theme.textTheme.body;
+  return math.max(
+    part.height(
+      RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 36,
+    ),
+    MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height! +
+        12,
+  );
+}
 
 /// How high one line of words in [style] is at [context]'s text size.
 double oneLineHeight(BuildContext context, TextStyle style) {

@@ -2,8 +2,8 @@
 
 Thirteen controls most designs need, each built from ui_core's parts with a visible design of your own. Each recipe names its parts and
 says which of them paints, which takes taps, which sets the mouse cursor and which carries what a screen reader hears.
-Copy one into your design's folder and repaint it: the colours here are placeholders for your theme's (see "Your first
-screen" in the README for a theme of your own).
+Copy one into your design's folder and repaint it: the colours here are placeholders for your theme's (see [Start
+an app](app_setup.md) for a theme of your own).
 
 Every snippet compiles under the package's tests as written. For an AI coding agent building a whole design this way,
 the [ui_core_design_system skill](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/skills/ui_core_design_system)
@@ -926,7 +926,7 @@ Parts: `RawAdaptiveShell.branches` (the mode for the width, a navigator per dest
 | Sets the cursor | Each destination: the click cursor. |
 | Carries semantics | The shell: a bar or a header is a tab bar and its destinations tabs, a rail or a sidebar the navigation menu; the selected one says so. |
 
-It imports `ink_glyphs.dart`: save the README's glyphs sample (`InkGlyphs`, `inkDestinations` and `InkGlyph`, in
+It imports `ink_glyphs.dart`: save the glyphs sample (`InkGlyphs`, `inkDestinations` and `InkGlyph`, in
 [App shell](shell.md)) under that name beside it.
 
 ```dart

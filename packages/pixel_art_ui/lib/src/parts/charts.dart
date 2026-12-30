@@ -18,84 +18,81 @@ import 'common.dart';
 import 'focus.dart';
 import 'sliders.dart';
 
-/// How a chart takes touches and clicks: a tap that picks, a drag that
-/// scrubs, or neither (a chart in a list that scrolls, on a card that
-/// opens).
+/// Which touches and clicks pick a point of a chart.
 ///
 /// {@category Data display}
 typedef PixelChartInteraction = RawChartInteraction;
 
-/// How a chart writes its values: a prefix, a suffix, the decimals.
+/// How a chart writes its values, such as with a unit or with decimals.
 ///
 /// {@category Data display}
 typedef PixelChartValueFormat = RawChartValueFormat;
 
-/// A point of a chart, by its series and its place in it.
+/// A point in a chart, as the index of its series and its own.
 ///
 /// {@category Data display}
 typedef PixelChartPoint = RawChartPointRef;
 
-/// Which way a [PixelStat]'s figure moved.
+/// Whether a number went up, went down or stayed the same.
 ///
 /// {@category Data display}
 typedef PixelStatTrend = RawStatTrend;
 
-/// One series of a chart: its name and its values, one for each label (a
-/// null value is a gap).
+/// A series of a chart: a name and a value for each label.
 ///
 /// {@category Data display}
 @immutable
 class PixelChartSeries {
-  /// A series named [label] of [values].
+  /// A series called [label], with [values].
   const PixelChartSeries(this.label, this.values, {this.ramp});
 
-  /// Its name, in the legend and the readout.
+  /// The name, below the chart and beside a picked value.
   final String label;
 
-  /// Its values, in the labels' order; null, a gap.
+  /// The values, one for each label; null leaves a gap.
   final List<double?> values;
 
-  /// Its colour; the theme's series colours in turn when null.
+  /// The colours; when null, the next ones of the theme.
   final PixelRamp? ramp;
 }
 
-/// One series of a [PixelScatterChart]: its name and its points.
+/// A series of a [PixelScatterChart]: a name and its points.
 ///
 /// {@category Data display}
 @immutable
 class PixelScatterSeries {
-  /// A series named [label] of [points].
+  /// A series called [label], with [points].
   const PixelScatterSeries(this.label, this.points, {this.ramp});
 
-  /// Its name, in the legend and the readout.
+  /// The name, below the chart and beside a picked point.
   final String label;
 
-  /// Its points: an x and a y each.
+  /// The points, each with an x and a y.
   final List<(double x, double y)> points;
 
-  /// Its colour; the theme's series colours in turn when null.
+  /// The colours; when null, the next ones of the theme.
   final PixelRamp? ramp;
 }
 
-/// One share of a [PixelDonutChart].
+/// A slice of a [PixelDonutChart].
 ///
 /// {@category Data display}
 @immutable
 class PixelChartSlice {
-  /// A share named [label] of [value].
+  /// A slice labelled [label], worth [value].
   const PixelChartSlice(this.label, this.value, {this.ramp});
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// Its size; the chart draws it as a share of the total.
+  /// The value. The slice is as large as its share of all values.
   final double value;
 
-  /// Its colour; the theme's series colours in turn when null.
+  /// The colours; when null, the next ones of the theme.
   final PixelRamp? ramp;
 }
 
-/// The colours of a chart's series and of a meter's parts, in turn. Internal.
+/// The colours for the series of a chart, in order. Not exported.
 List<PixelRamp> pixelSeriesRamps(PixelColors c) => [
   c.fill,
   c.success,
@@ -110,9 +107,8 @@ double _contrast(Color a, Color b) {
   return (math.max(la, lb) + 0.05) / (math.min(la, lb) + 0.05);
 }
 
-/// The first of [ramp]'s face, shade and light that stands 3:1 on
-/// [ground]; [fallback] when none does. A mark with no outline of its own
-/// (a line, a dot) is drawn in it.
+/// The first of [ramp]'s face, shade and light that is easy to see on [ground];
+/// [fallback] when none is.
 Color _markInk(PixelRamp ramp, Color ground, Color fallback) {
   for (final colour in [ramp.face, ramp.shade, ramp.light]) {
     if (_contrast(colour, ground) >= 3) return colour;
@@ -146,7 +142,7 @@ Widget _words(
   ),
 );
 
-/// Every art pixel of the stepped line from one point to another.
+/// Calls [plot] for every art pixel of a line from one point to another.
 void _line(int x0, int y0, int x1, int y1, void Function(int x, int y) plot) {
   final dx = (x1 - x0).abs();
   final dy = -(y1 - y0).abs();
@@ -170,8 +166,7 @@ void _line(int x0, int y0, int x1, int y1, void Function(int x, int y) plot) {
   }
 }
 
-/// Paints the art pixels of a box, each in the colour [at] gives it (null,
-/// none), a run of one colour as one rect.
+/// Draws a box pixel by pixel. [at] gives the colour of each, or null for none.
 void _pixels(
   PixelCanvas canvas,
   int width,
@@ -192,8 +187,8 @@ void _pixels(
   }
 }
 
-/// A chart's box: as wide as its room in whole art pixels, [height] art
-/// pixels tall.
+/// The box of a chart: as wide as the space it has, and [height] art pixels
+/// high.
 Widget _chartBox(BuildContext context, int height, Widget child) {
   final grid = PixelGrid.of(context);
   return LayoutBuilder(
@@ -219,8 +214,8 @@ Widget _chartBox(BuildContext context, int height, Widget child) {
   );
 }
 
-/// The marks points are drawn with, one for each series in turn, so that series
-/// read apart without their colours.
+/// The marks for points, one for each series, so that a series can be told from
+/// another without its colour.
 final List<PixelBitmap> _points = [
   PixelBitmap(const ['###', '###', '###']),
   PixelBitmap(const ['#####', '#...#', '#...#', '#...#', '#####']),
@@ -229,7 +224,7 @@ final List<PixelBitmap> _points = [
   PixelBitmap(const ['..#..', '.###.', '#####', '.###.', '..#..']),
 ];
 
-/// How dense the dither under an area is, for each series in turn.
+/// How dense the dots of an area are, one value for each series.
 const List<int> _areaLevels = [5, 10, 2, 13];
 
 void _point(PixelCanvas canvas, int series, int x, int y, Color ink) {
@@ -237,21 +232,21 @@ void _point(PixelCanvas canvas, int series, int x, int y, Color ink) {
   canvas.bitmap(mark, x - mark.width ~/ 2, y - mark.height ~/ 2, ink);
 }
 
-/// What stands before a name in a legend, drawn as the plot draws the series.
+/// The mark before a name in a legend.
 class _Key {
-  /// A plain swatch of [colour].
+  /// A square in [colour].
   _Key.swatch(Color colour, Color edge)
     : size = (5, 5),
       painter = ((canvas) => canvas
         ..rect(0, 0, 5, 5, edge)
         ..rect(1, 1, 3, 3, colour));
 
-  /// The mark of the points of series [index].
+  /// The mark for the points of series [index].
   _Key.point(int index, Color ink)
     : size = (5, 5),
       painter = ((canvas) => _point(canvas, index, 2, 2, ink));
 
-  /// The dither under the area of series [index], on the plot's [ground].
+  /// The dots of the area of series [index].
   _Key.area(int index, Color ink, Color ground, Color edge)
     : size = (10, 7),
       painter = ((canvas) => canvas
@@ -295,7 +290,7 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// The picked point's words, on a small panel over the plot.
+/// The panel with the values of a picked point.
 class _Readout extends StatelessWidget {
   const _Readout(this.title, this.lines, this.style);
 
@@ -908,45 +903,47 @@ abstract class _SeriesChart extends StatelessWidget {
     this.style,
   });
 
-  /// The labels along the foot, one for each value.
+  /// The labels along the axis, one for each value.
   final List<String> labels;
 
-  /// The series; with more than one, a legend stands under the plot.
+  /// The series. With more than one, their names are below the chart.
   final List<PixelChartSeries> series;
 
-  /// What it shows, said first by a screen reader ("Hours by day").
+  /// The name for a screen reader, such as "Hours per day".
   final String semanticLabel;
 
-  /// Its height in art pixels, the labels included.
+  /// The height in art pixels, with the labels but without the names of the
+  /// series. Horizontal bars that need more space make it higher.
   final int height;
 
-  /// How its values are written, with their unit; the reader's numbers
-  /// alone when null.
+  /// How values are written, such as with a unit; null writes only the number.
   final PixelChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of its own.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// What touches and clicks do: [PixelChartInteraction.tapOnly] in a list
-  /// that scrolls, [PixelChartInteraction.hoverOnly] on a card that opens.
+  /// Which touches and clicks pick a point.
+  ///
+  /// Use [PixelChartInteraction.tapOnly] in a list that scrolls, and
+  /// [PixelChartInteraction.hoverOnly] on a card that can be pressed.
   final PixelChartInteraction interaction;
 
-  /// What the plot says with nothing to show; "No results" in the reader's
-  /// language when null.
+  /// Shown when there are no values; "No results" in the app's language when
+  /// null.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null, none.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<PixelChartPoint?>? onActivePointChanged;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.chartStyle].
+  /// Its style, over [PixelThemeData.chartStyle].
   ///
-  /// Reads only `foregroundColor` (the scale's words) and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`, for the text, and `slots`.
   final PixelStyle? style;
 
   _Mark get _mark;
@@ -991,10 +988,9 @@ abstract class _SeriesChart extends StatelessWidget {
   }
 }
 
-/// A line chart: each series a stepped line across a sunken plot, a square
-/// at each point, the scale's rules dotted behind. Arrow keys walk the
-/// points; the picked one turns the focus colour and its values show on a
-/// small panel.
+/// A line chart.
+///
+/// A pointer, a finger or the arrow keys show the values of a point.
 ///
 /// ```dart
 /// PixelLineChart(semanticLabel: 'Words by week', labels: const ['W1', 'W2', 'W3'], series: const [PixelChartSeries('Words', [1200, 1800, 1500])])
@@ -1023,8 +1019,7 @@ class PixelLineChart extends _SeriesChart {
   _Mark get _mark => _Mark.line;
 }
 
-/// An area chart: a [PixelLineChart] with a dither of each series' colour
-/// under its line, down to the floor.
+/// A line chart with the area below each line filled, for amounts.
 ///
 /// ```dart
 /// PixelAreaChart(semanticLabel: 'Visits by day', labels: const ['Mon', 'Tue', 'Wed'], series: const [PixelChartSeries('Visits', [40, 65, 52])])
@@ -1053,10 +1048,7 @@ class PixelAreaChart extends _SeriesChart {
   _Mark get _mark => _Mark.area;
 }
 
-/// A bar chart: each value a square block of its series' colour inside the
-/// theme's outline, standing on the floor; a zero is a pixel-high stub, a
-/// missing value nothing. [horizontal] lays the bars as rows, their names
-/// at the reading start. The picked bar turns the focus colour.
+/// A bar chart, with [horizontal] bars for many categories or long names.
 ///
 /// ```dart
 /// PixelBarChart(semanticLabel: 'Hours by day', labels: const ['Mon', 'Tue', 'Wed'], series: const [PixelChartSeries('Hours', [4, 6.5, 0])])
@@ -1082,8 +1074,7 @@ class PixelBarChart extends _SeriesChart {
     super.style,
   });
 
-  /// Whether the bars lie as rows, the values running across from the
-  /// reading start: for long names, or many of them.
+  /// Whether the bars are horizontal.
   final bool horizontal;
 
   @override
@@ -1093,11 +1084,7 @@ class PixelBarChart extends _SeriesChart {
   bool get _horizontal => horizontal;
 }
 
-/// A scatter chart: each point a small mark in its series' colour on a sunken
-/// plot, both scales from the data. Each series has a mark of its own (a
-/// square, a hollow square, a plus, a cross, a diamond), which the legend
-/// shows. A pointer picks the nearest point; the
-/// arrow keys walk them.
+/// A chart of points with two numbers each, such as weight and height.
 ///
 /// ```dart
 /// PixelScatterChart(semanticLabel: 'Height by age', series: const [PixelScatterSeries('Trees', [(2, 1.5), (5, 4.2), (9, 6.8)])])
@@ -1122,42 +1109,45 @@ class PixelScatterChart extends StatelessWidget {
     this.style,
   });
 
-  /// The series; with more than one, a legend stands under the plot.
+  /// The series. With more than one, their names are below the chart.
   final List<PixelScatterSeries> series;
 
-  /// What it shows, said first by a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its height in art pixels, the labels included.
+  /// The height in art pixels, with the labels but without the names of the
+  /// series.
   final int height;
 
-  /// How its y values are written, with their unit.
+  /// How `y` values are written, such as with a unit; null writes only the
+  /// number.
   final PixelChartValueFormat? valueFormat;
 
-  /// How its x values are written, along the foot and for the picked point.
+  /// Writes a value of x; when null, a number in the app's language.
   final String Function(double value)? formatX;
 
-  /// The data in a sentence for a screen reader, in place of its own.
+  /// What a screen reader reads about the data; null builds a sentence from it.
   final String? semanticSummary;
 
-  /// What touches and clicks do.
+  /// Which touches and clicks pick a point.
   final PixelChartInteraction interaction;
 
-  /// What the plot says with nothing to show.
+  /// Shown when there are no points; "No results" in the app's language when
+  /// null.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null, none.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<PixelChartPoint?>? onActivePointChanged;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.chartStyle].
+  /// Its style, over [PixelThemeData.chartStyle].
   ///
-  /// Reads only `foregroundColor` (the scale's words) and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`, for the text, and `slots`.
   final PixelStyle? style;
 
   @override
@@ -1193,8 +1183,7 @@ class PixelScatterChart extends StatelessWidget {
   }
 }
 
-/// A sparkline's art: [values] as a stepped line in [ink], a square on the
-/// last.
+/// Draws [values] as a line in [ink], with a square at the last one.
 class _Spark extends StatelessWidget {
   const _Spark(this.values, this.ink, this.width, this.height);
 
@@ -1238,8 +1227,7 @@ class _Spark extends StatelessWidget {
   );
 }
 
-/// A sparkline: a small stepped line with no scale, for a trend beside a
-/// figure. Its last point is a square. It says [semanticLabel], or nothing.
+/// A small line chart without axes and names, beside a number or in a table.
 ///
 /// ```dart
 /// const PixelSparkline(values: [3, 5, 4, 8, 7], semanticLabel: 'Up over five days')
@@ -1247,7 +1235,7 @@ class _Spark extends StatelessWidget {
 ///
 /// {@category Data display}
 class PixelSparkline extends StatelessWidget {
-  /// A sparkline of [values], [width] by [height] art pixels.
+  /// A line through [values], [width] by [height] art pixels large.
   const PixelSparkline({
     super.key,
     required this.values,
@@ -1257,21 +1245,21 @@ class PixelSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// Its values, oldest first.
+  /// The values, with the oldest first.
   final List<double> values;
 
-  /// Its width in art pixels.
+  /// The width in art pixels.
   final int width;
 
-  /// Its height in art pixels.
+  /// The height in art pixels.
   final int height;
 
-  /// What a screen reader says for it; nothing when null.
+  /// The name for a screen reader; null when a text beside it says the same.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.chartStyle].
+  /// Its style, over [PixelThemeData.chartStyle].
   ///
-  /// Reads only `backgroundColor` (the line's colour).
+  /// Uses only `backgroundColor` and `slots`, for the colour of the line.
   final PixelStyle? style;
 
   @override
@@ -1298,8 +1286,8 @@ class PixelSparkline extends StatelessWidget {
   }
 }
 
-/// How many art pixels a font pixel of [style] takes: what its words can step
-/// down by. 1 in a font that isn't Pixel's.
+/// How many steps smaller text in [style] can become; 1 when its typeface isn't
+/// one of Pixel's.
 int _stepsOf(BuildContext context, TextStyle style) {
   final face = PixelFace.ofFamily(style.fontFamily);
   final size = style.fontSize;
@@ -1308,11 +1296,11 @@ int _stepsOf(BuildContext context, TextStyle style) {
       : math.max(1, (size / (face.em * PixelGrid.of(context).unit)).round());
 }
 
-/// [figure] as a round middle [room] art pixels across holds it: on one line,
-/// stepped down to fit, or on the lines its words need at the smallest step.
-/// Null when neither stands whole in it: a word wider than the middle, or
-/// lines that would run into the ring. [height] is the height it takes,
-/// [wraps] whether it takes more than one line.
+/// How [figure] fits into the middle of a ring, [room] art pixels wide; null
+/// when it doesn't.
+///
+/// [height] is the height it takes, and [wraps] says whether it needs more than
+/// one line.
 ({double height, bool wraps})? _ringFigure(
   BuildContext context,
   int room,
@@ -1345,8 +1333,7 @@ int _stepsOf(BuildContext context, TextStyle style) {
   return whole && reach <= radius ? (height: block.height, wraps: true) : null;
 }
 
-/// A ring's middle: [figure], fitted to [room] art pixels across as
-/// [_ringFigure] fits it, over [label] when both fit.
+/// The middle of a ring: [figure], with [label] below it when there is space.
 Widget _ringWords(
   BuildContext context,
   int room,
@@ -1382,9 +1369,8 @@ Widget _ringWords(
   );
 }
 
-/// The colour of one art pixel of a ring about ([cx], [cy]) from [inner]
-/// to [outer]: the theme's edge along both rims, [inside] between them,
-/// none outside.
+/// The colour of one pixel of a ring: [edge] on its outlines, the colour from
+/// [inside] between them, and null outside.
 Color? _ringAt(
   int x,
   int y, {
@@ -1403,10 +1389,11 @@ Color? _ringAt(
   return inside(dx, dy);
 }
 
-/// A donut chart: each share a run of a stepped ring in its colour, the
-/// shares parted and the ring outlined in the theme's edge, the total (or
-/// the picked share) in its middle, the shares listed under it. The picked
-/// share turns the focus colour.
+/// A chart that shows the shares of a whole as a ring, with the total in the
+/// middle.
+///
+/// A pointer, a finger or the arrow keys show the name and the share of a slice
+/// there instead.
 ///
 /// ```dart
 /// PixelDonutChart(semanticLabel: 'Notes by folder', slices: const [PixelChartSlice('Work', 14), PixelChartSlice('Home', 9)])
@@ -1414,7 +1401,7 @@ Color? _ringAt(
 ///
 /// {@category Data display}
 class PixelDonutChart extends StatelessWidget {
-  /// A donut of [slices], [size] art pixels across.
+  /// A chart with [slices], [size] art pixels wide.
   const PixelDonutChart({
     super.key,
     required this.slices,
@@ -1431,42 +1418,46 @@ class PixelDonutChart extends StatelessWidget {
     this.style,
   });
 
-  /// The shares.
+  /// The slices, in order. Start with the largest unless another order says
+  /// more.
   final List<PixelChartSlice> slices;
 
-  /// What it shows, said first by a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The ring's width in art pixels.
+  /// The width in art pixels.
   final int size;
 
-  /// The words under the total in its middle ("Notes").
+  /// The label under the total in the middle.
   final String? centerLabel;
 
-  /// How its values are written, with their unit.
+  /// How a value is written; as a plain number when null.
   final PixelChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of its own.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// What touches and clicks do.
+  /// Which touches and clicks pick a slice.
   final PixelChartInteraction interaction;
 
-  /// What its middle says with nothing to show.
+  /// Shown when there are no values; "No results" in the app's language when
+  /// null.
   final String? emptyLabel;
 
-  /// Whether the shares are listed under the ring.
+  /// Whether the names and values of the slices are below the ring.
   final bool legend;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.chartStyle].
+  /// Its style, over [PixelThemeData.chartStyle].
   ///
-  /// Reads only `foregroundColor` (its words) and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`, for the text, but not for the
+  /// number in the middle.
   final PixelStyle? style;
 
   @override
@@ -1631,10 +1622,9 @@ class PixelDonutChart extends StatelessWidget {
   }
 }
 
-/// A gauge: a reading on a stepped arc, the track sunken and the run up to
-/// [value] in the fill colour, its figure in the middle. With [low] and
-/// [high] the run takes the colour of how good the value is, as a
-/// [PixelMeter]'s does. It mirrors right to left.
+/// A value on an arc, such as a speed.
+///
+/// With [low] or [high] the colour shows whether the value is good.
 ///
 /// ```dart
 /// PixelGauge(value: 72, max: 100, label: 'CPU', semanticLabel: 'Processor load')
@@ -1642,7 +1632,7 @@ class PixelDonutChart extends StatelessWidget {
 ///
 /// {@category Data display}
 class PixelGauge extends StatelessWidget {
-  /// A gauge at [value] between [min] and [max], [size] art pixels across.
+  /// A gauge for [value], [size] art pixels wide.
   const PixelGauge({
     super.key,
     required this.value,
@@ -1659,43 +1649,44 @@ class PixelGauge extends StatelessWidget {
     this.style,
   });
 
-  /// The reading.
+  /// The value; outside [min] and [max] it is shown at the end.
   final double value;
 
-  /// The least it can be.
+  /// The lowest value.
   final double min;
 
-  /// The most it can be.
+  /// The highest value.
   final double max;
 
-  /// Below this the value is in the low band.
+  /// Below this the value is low; null for no such limit.
   final double? low;
 
-  /// Above this the value is in the high band.
+  /// Above this the value is high; null for no such limit.
   final double? high;
 
-  /// The best value: its band is the good one.
+  /// The best value. It decides whether low or high is good; the middle when
+  /// null.
   final double? optimum;
 
-  /// Its width and height in art pixels.
+  /// The width in art pixels.
   final int size;
 
-  /// The words under its figure ("CPU").
+  /// The label under the value.
   final String? label;
 
-  /// How its value is written, with its unit.
+  /// How the value is written, such as with a unit.
   final PixelChartValueFormat? valueFormat;
 
   /// What it measures, for a screen reader.
   final String? semanticLabel;
 
-  /// Its value as said, in place of the written one.
+  /// What a screen reader reads as the value; null uses the text that is shown.
   final String? semanticValue;
 
-  /// Overrides, over [PixelThemeData.chartStyle].
+  /// Its style, over [PixelThemeData.chartStyle].
   ///
-  /// Reads only `backgroundColor` (the run), `foregroundColor` (its words)
-  /// and `textStyle`.
+  /// Uses only `backgroundColor` and `slots` for the arc, and `foregroundColor`
+  /// and `textStyle` for the value.
   final PixelStyle? style;
 
   @override
@@ -1806,11 +1797,9 @@ class PixelGauge extends StatelessWidget {
   }
 }
 
-/// A heatmap: a grid of square cells, each a step of one colour by its
-/// value (an empty track, three dithers, the full colour), a missing value
-/// no cell at all. Rows and columns carry their labels; the picked cell
-/// turns the focus colour and its value is written under the grid, so
-/// colour is never the only way to read it.
+/// A chart that shows each value of a table as a colour, such as hours by days.
+///
+/// A pointer, a finger or the arrow keys show one value.
 ///
 /// ```dart
 /// PixelHeatmap(semanticLabel: 'Commits', rowLabels: const ['Mon', 'Tue'], columnLabels: const ['9', '10', '11'], values: const [[1, 0, 4], [2, 6, null]])
@@ -1818,7 +1807,7 @@ class PixelGauge extends StatelessWidget {
 ///
 /// {@category Data display}
 class PixelHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a row for each of [rowLabels].
+  /// A chart of [values].
   const PixelHeatmap({
     super.key,
     required this.values,
@@ -1838,54 +1827,52 @@ class PixelHeatmap extends StatelessWidget {
     this.style,
   });
 
-  /// The values, row by row; null, no value.
+  /// The values, a list for each row; null for a missing one.
   final List<List<double?>> values;
 
-  /// The rows' names.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// The columns' names.
+  /// The names of the columns.
   final List<String> columnLabels;
 
-  /// What it shows, said first by a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The value drawn as the empty track; the least value when null.
+  /// The value of the lightest cell; null uses the lowest value.
   final double? min;
 
-  /// The value drawn in the full colour; the greatest when null.
+  /// The value of the strongest colour; the highest value when null.
   final double? max;
 
-  /// A cell's side in art pixels, its one-pixel gap included; smaller when
-  /// the room is narrower.
+  /// The size of a cell in art pixels. It is smaller when not all of them fit.
   final int cell;
 
-  /// Its colour; the fill's when null.
+  /// The colours; the theme's main colour when null.
   final PixelRamp? ramp;
 
-  /// How its values are written, with their unit.
+  /// How a value is written; as a plain number when null.
   final PixelChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of its own.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// Whether the scale's key stands under the cells: its steps, with the least
-  /// and the greatest value at their ends. It gives its place to the picked
-  /// cell's reading where the two have no room side by side.
+  /// Whether the colours are explained under the chart.
   final bool showLegend;
 
-  /// What touches and clicks do.
+  /// Which touches and clicks pick a cell.
   final PixelChartInteraction interaction;
 
-  /// Its focus, to move it from outside.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.chartStyle].
+  /// Its style, over [PixelThemeData.chartStyle].
   ///
-  /// Reads only `foregroundColor` (its words) and `textStyle`.
+  /// Uses only `foregroundColor` and `textStyle`, for the text.
   final PixelStyle? style;
 
   @override
@@ -2194,11 +2181,40 @@ class PixelHeatmap extends StatelessWidget {
   }
 }
 
-/// A stat tile: one figure a dashboard leads with, on a window. Its label
-/// above, the figure large (it steps down a whole pixel size at a time to
-/// fit a narrow tile, never by a fraction), then how it moved: an arrow and
-/// the change in the colour of good or bad news, what it is compared with,
-/// and a sparkline of its [history].
+/// Shows the numbers of the [PixelStat]s in it in one size, that of the number
+/// that has to be smallest.
+///
+/// Put it around stats that stand side by side. Without it each number takes the
+/// largest size that fits its own tile.
+///
+/// ```dart
+/// const PixelStatGroup(
+///   child: Row(
+///     children: [
+///       Expanded(child: PixelStat(label: 'Revenue', value: r'$12,400')),
+///       Expanded(child: PixelStat(label: 'Refunds', value: r'$310')),
+///     ],
+///   ),
+/// )
+/// ```
+///
+/// {@category Data display}
+class PixelStatGroup extends StatelessWidget {
+  /// Shows the numbers of the stats in [child] in one size.
+  const PixelStatGroup({super.key, required this.child});
+
+  /// The stats, such as a [Row] of them.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => PixelFitGroup(child: child);
+}
+
+/// A number with a label, as on a dashboard. It can also show its change and a
+/// small chart.
+///
+/// A number that is too wide is shown smaller. Put stats that stand side by side
+/// in a [PixelStatGroup], so that their numbers have one size.
 ///
 /// ```dart
 /// const PixelStat(label: 'Revenue', value: r'$12,400', change: '8%', trend: PixelStatTrend.up, comparison: 'vs last week')
@@ -2206,7 +2222,7 @@ class PixelHeatmap extends StatelessWidget {
 ///
 /// {@category Data display}
 class PixelStat extends StatelessWidget {
-  /// A tile reading [value] under [label].
+  /// The number [value] with [label].
   const PixelStat({
     super.key,
     required this.label,
@@ -2221,37 +2237,39 @@ class PixelStat extends StatelessWidget {
     this.style,
   });
 
-  /// What the figure measures.
+  /// The label.
   final String label;
 
-  /// The figure, as written.
+  /// The number as text.
   final String value;
 
-  /// How far it moved ("8%"), with [trend].
+  /// How much it changed, without a sign. It needs a [trend], which gives the
+  /// sign and the arrow.
   final String? change;
 
-  /// Which way it moved; needed with [change].
+  /// Whether it went up, went down or stayed the same.
   final PixelStatTrend? trend;
 
-  /// Whether a rise is good news; false for costs and errors.
+  /// Whether more is good; false for costs or errors. It sets the colour of the
+  /// [change].
   final bool increaseIsPositive;
 
-  /// What the change is against ("vs last week").
+  /// What the [change] is compared with, such as "than last week".
   final String? comparison;
 
-  /// Small print under it.
+  /// A note below it.
   final String? footnote;
 
-  /// Its past values, oldest first, drawn as a sparkline.
+  /// The earlier values, with the oldest first, for a small chart.
   final List<double>? history;
 
-  /// The history in words, for a screen reader ("rising for five days").
+  /// A sentence about the [history], for a screen reader.
   final String? historySummary;
 
-  /// Overrides, over [PixelThemeData.statStyle].
+  /// Its style, over [PixelThemeData.statStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor`, `foregroundColor` (the
-  /// figure), `textStyle` (the figure), `padding` and `corners`.
+  /// Uses only `backgroundColor`, `sideColor`, `corners`, `padding` and
+  /// `slots`, and `foregroundColor` and `textStyle` for the number.
   final PixelStyle? style;
 
   @override

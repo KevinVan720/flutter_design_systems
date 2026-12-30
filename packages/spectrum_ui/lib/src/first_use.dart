@@ -7,18 +7,17 @@ import 'surface/surface.dart';
 
 // Not exported.
 
-/// What the web draws once ahead, unseen: pieces on their way in over a dimmed
-/// page. Without them the first menu, dialog or page would open late.
+/// What the web version draws once at the start, invisible, so that the first
+/// menu, dialog or page opens without a delay.
 ///
-/// Each piece here and in [spectrumDrawnAheadOnWindow] brings one new thing for
-/// the graphics card, so that none makes the page wait for several at once.
+/// Each widget here and in [spectrumDrawnAheadOnWindow] makes the graphics card
+/// load one new thing.
 final List<WidgetBuilder> spectrumDrawnAhead = [
   (_) => const _Dialog(),
   (_) => const _Menu(),
 ];
 
-/// The same right on the window, in the first swipe: what a page fades into at
-/// its edge, between two pixels.
+/// The same as [spectrumDrawnAhead], but drawn directly on the window.
 final List<WidgetBuilder> spectrumDrawnAheadOnWindow = [(_) => const _Fade()];
 
 const Color _faint = Color(0x01808080);

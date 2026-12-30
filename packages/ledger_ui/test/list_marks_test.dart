@@ -103,12 +103,7 @@ final List<_List> _lists = [
       options: const ['Corner Market', 'Cedar Books', 'Blue Fern Café'],
       onSelected: (_) {},
     ),
-    (t) async {
-      final entry = find.byType(EditableText).first;
-      await t.tap(entry);
-      await t.pump();
-      await t.enterText(entry, 'C');
-    },
+    (t) => t.tap(find.byType(EditableText).first),
     // The list opens on the field's value, with the chosen one's mark alone; the last stands for the others.
     'Cedar Books',
     'Blue Fern Café',

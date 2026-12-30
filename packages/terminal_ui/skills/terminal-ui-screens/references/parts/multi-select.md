@@ -17,22 +17,22 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: Labels already on the draft.
 - `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
 - `List<T> options = const []`: Labels available to attach.
-- `String Function(T)? displayStringForOption`: The text for a value; null: its `toString`.
-- `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: every one.
-- `T? Function(String)? onCreate`: Makes a value from text typed that match no option; null: only options become tags.
+- `String Function(T)? displayStringForOption`: The text of a value; null takes its `toString`.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `T? Function(String)? onCreate`: Makes a value from a text that isn't among the options; null allows only `options`.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: The dim text while it is empty.
-- `String? helperText`: Help under the text.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text (see `TermTextField.label`).
-- `Widget? hint`: The hint as a widget, in place of `hintText`.
-- `Widget? helper`: The help as a widget, in place of `helperText`.
-- `int? maxTags`: The most tags it takes.
-- `RawOptionSearch<T>? search`: Looks the suggestions up for the text typed, in place of filtering `options`; it may be async.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null: at every change.
-- `String? loadingText`: What the list says while `search` runs.
-- `String? searchFailedText`: What the list says when `search` fails.
-- `String? retryText`: The row under `searchFailedText` that runs `search` again.
-- `String? errorText`: What is wrong, in the frame's bottom line after a `✗`, the frame in the danger colour, as `TermTextField.errorText`.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `int? maxTags`: The greatest number of tags; null has no limit.
+- `RawOptionSearch<T>? search`: Finds the options for the typed text, such as on a server.
+- `Duration? debounceDuration`: How long the typing must stop before `search` is called; null calls it after every change.
+- `String? loadingText`: Shown while `search` runs; null takes `TermLocalizations.searchingLabel`.
+- `String? searchFailedText`: Shown when `search` fails; null takes `TermLocalizations.searchFailedLabel`.
+- `String? retryText`: The label of the row that searches again; null takes `TermLocalizations.retryLabel`.
+- `String? errorText`: The error text under it, in place of `helperText`.
 
 ## Tag a draft
 

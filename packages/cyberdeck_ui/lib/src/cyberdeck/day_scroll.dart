@@ -1,4 +1,4 @@
-/// The scroll round a calendar that a field opens. Not exported.
+/// The scroll view around a calendar that a field opens. Not exported.
 library;
 
 import 'dart:math' as math;
@@ -6,20 +6,19 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Scrolls [child], a calendar beside its field, and opens with the
-/// [CyberdeckOpeningDay]'s week in view.
+/// Scrolls a calendar, and starts with the week of the [CyberdeckOpeningDay].
 class CyberdeckDayScroll extends StatefulWidget {
-  /// A scroll round [child], [padding] inside it.
+  /// Scrolls [child], with [padding] around it.
   const CyberdeckDayScroll({
     required this.padding,
     required this.child,
     super.key,
   });
 
-  /// The space between the scroll's edges and the calendar.
+  /// The space around the calendar.
   final EdgeInsets padding;
 
-  /// The calendar, alone or with what its panel holds under it.
+  /// The calendar, with what is below it.
   final Widget child;
 
   @override
@@ -81,7 +80,7 @@ class _CyberdeckDayScrollState extends State<CyberdeckDayScroll> {
   );
 }
 
-/// The day a calendar opens at: the chosen one, a range's start, else today.
+/// The day a calendar opens at: the chosen one, the start of a range, or today.
 class CyberdeckOpeningDay extends StatelessWidget {
   /// Marks [child] as the day to open at.
   const CyberdeckOpeningDay({required this.child, super.key});

@@ -14,19 +14,19 @@ A text area takes an answer of several lines.
 
 `NeumorphicTextArea(…)`
 
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
-- `TextEditingController? controller`: An optional externally owned text controller.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `String? initialValue`: The initial text when no controller is supplied.
 - `String? labelText`: Name that stays with the note.
-- `String? hintText`: Placeholder text shown when the input is empty.
-- `String? helperText`: Supporting text beneath the input.
-- `String? errorText`: An error message displayed beneath the input.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `int maxLines = 4`: Height of the editing area in lines.
 - `String? suggestion`: How the text could go on, whole, from its first letter (`NeumorphicTextField.suggestion`); null: none.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
 - `ValueChanged<String>? onSubmitted`: Called when the user submits the current text.
-- `FocusNode? focusNode`: An optional externally owned focus node.
-- `bool enabled = true`: Whether the control accepts user interaction.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool enabled = true`: Whether it can be used.
 - `int? maxLength`: The maximum number of input characters, when specified.
 
 ## Write a note

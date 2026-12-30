@@ -1,8 +1,4 @@
-/// Pagination: [RawPageWindow], which pages a bar shows around the current
-/// one and where it folds the rest into gaps, and [RawPagination], the bar's
-/// behaviour: a key per page, the current one marked, a step either way.
-/// The design system paints every key, gap and step through builders and
-/// lays them out.
+/// Buttons for the pages of a list.
 library;
 
 import 'dart:math' as math;
@@ -14,33 +10,33 @@ import 'package:flutter/widgets.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 
-/// One place in a page bar: a page, or a gap standing for the pages it
-/// hides. Pages count from 0.
+/// One place in a [RawPagination]: a page, or a gap for pages that don't show.
+/// Pages count from 0.
 ///
 /// {@category Navigation & shell}
 @immutable
 class RawPageItem {
-  /// The key for [page].
+  /// The place of [page].
   const RawPageItem.page(int page) : first = page, last = page, isGap = false;
 
-  /// A gap hiding the pages from [first] to [last].
+  /// A gap for the pages from [first] to [last].
   const RawPageItem.gap(this.first, this.last)
     : assert(first <= last, 'a gap hides at least one page'),
       isGap = true;
 
-  /// The page, or the first page a gap hides.
+  /// The page, or the first page in the gap.
   final int first;
 
-  /// The page, or the last page a gap hides.
+  /// The page, or the last page in the gap.
   final int last;
 
-  /// Whether this is a gap rather than a page.
+  /// Whether it is a gap.
   final bool isGap;
 
   /// The page; null for a gap.
   int? get page => isGap ? null : first;
 
-  /// How many pages a gap hides; 0 for a page.
+  /// The number of pages in the gap; 0 for a page.
   int get hidden => isGap ? last - first + 1 : 0;
 
   @override
@@ -57,38 +53,30 @@ class RawPageItem {
   String toString() => isGap ? 'gap $first-$last' : 'page $first';
 }
 
-/// How a [RawPageWindow] shapes its window.
+/// Which pages a [RawPageWindow] shows near the first and the last page.
 ///
 /// {@category Navigation & shell}
 enum RawPageWindowShape {
-  /// The boundary pages, the current page and its siblings, nothing more:
-  /// the bar is shortest, and grows and shrinks as the current page moves.
+  /// Only the pages at the ends, the current page and those beside it. The
+  /// number of buttons changes with the page.
   compact,
 
-  /// As [compact], and near an end the pages after the boundary pages run
-  /// on to 2 × siblings + 1, so the first gap stands that far in; up to
-  /// 2 × boundaries + 2 × siblings + 3 pages, all show.
+  /// As [compact], but with more pages while the current one is near an end.
   endRuns,
 
-  /// The same number of places at every page, 2 × boundaries + 2 ×
-  /// siblings + 3, a gap counting as one (MUI's `usePagination`): near an
-  /// end the run there grows to fill the place a gap would take, so the
-  /// keys don't shift as the current page moves. Up to that many pages, all
-  /// show.
+  /// The same number of places at every page, so that the buttons don't move.
   stable,
 }
 
-/// Builds a page window: the [RawPageItem]s for a current page of a count.
+/// Returns the pages and gaps to show for the current [page] of [count].
 ///
 /// {@category Navigation & shell}
 typedef RawPageItemsBuilder = List<RawPageItem> Function(int page, int count);
 
-/// Which pages a page bar shows around the current one, and where it folds the
-/// rest into gaps: the [boundaries] pages at each end, the [siblings] on either
-/// side of the current page, shaped by [shape]; with [fillSingleGaps], a gap
-/// that would hide a single page shows that page instead. [RawPageWindow.from]
-/// takes a design system's own window. For page 4 of 12, a compact window gives
-/// 0, a gap over 1 and 2, then 3, 4 and 5, a gap over 6 to 10, and 11.
+/// Which pages a [RawPagination] shows: [boundaries] at each end, and
+/// [siblings] on both sides of the current page. Gaps stand for the others.
+///
+/// To choose the pages yourself, use [RawPageWindow.from].
 ///
 /// ```dart
 /// const RawPageWindow(shape: RawPageWindowShape.compact).itemsFor(4, 12)
@@ -97,8 +85,8 @@ typedef RawPageItemsBuilder = List<RawPageItem> Function(int page, int count);
 /// {@category Navigation & shell}
 @immutable
 class RawPageWindow {
-  /// A window of [shape] with [siblings] either side of the current page and
-  /// [boundaries] at each end.
+  /// Shows [boundaries] pages at each end, and [siblings] on both sides of the
+  /// current page.
   const RawPageWindow({
     this.siblings = 1,
     this.boundaries = 1,
@@ -108,7 +96,7 @@ class RawPageWindow {
        assert(boundaries >= 0, 'boundaries is not negative'),
        _items = null;
 
-  /// A design system's own window, built by [items].
+  /// Shows the pages and gaps that [items] returns.
   const RawPageWindow.from(RawPageItemsBuilder items)
     : _items = items,
       siblings = 1,
@@ -116,22 +104,21 @@ class RawPageWindow {
       shape = RawPageWindowShape.stable,
       fillSingleGaps = true;
 
-  /// How many pages show on either side of the current page.
+  /// How many pages show on each side of the current page.
   final int siblings;
 
   /// How many pages show at each end.
   final int boundaries;
 
-  /// How the window grows near the ends.
+  /// Which pages show near the first and the last page.
   final RawPageWindowShape shape;
 
-  /// Whether a gap that would hide a single page shows that page instead.
+  /// Whether a gap for a single page shows that page.
   final bool fillSingleGaps;
 
   final RawPageItemsBuilder? _items;
 
-  /// The places a bar shows for [page] of [count] pages, in order, from
-  /// page 0.
+  /// The pages and gaps for the current [page] of [count], in order.
   List<RawPageItem> itemsFor(int page, int count) {
     final own = _items;
     if (own != null) return own(page, count);
@@ -201,12 +188,12 @@ class RawPageWindow {
             'shape: ${shape.name}, fillSingleGaps: $fillSingleGaps)';
 }
 
-/// What a [RawPagination]'s item builder paints from: a page's key or a gap.
+/// What [RawPagination.itemBuilder] gets to draw a page or a gap.
 ///
 /// {@category Navigation & shell}
 @immutable
 class RawPageItemDetails {
-  /// An item's details; the bar makes them.
+  /// Made by the [RawPagination].
   const RawPageItemDetails({
     required this.item,
     required this.current,
@@ -214,26 +201,24 @@ class RawPageItemDetails {
     required this.states,
   });
 
-  /// The page, or the gap.
+  /// The page or the gap.
   final RawPageItem item;
 
-  /// Whether this is the current page's key.
+  /// Whether it is the current page.
   final bool current;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int count;
 
-  /// The key's states: [WidgetState.selected] on the current page;
-  /// [WidgetState.disabled] while the bar is off; hovered, focused and
-  /// pressed as a [RawButton]'s. A gap's are only selected (never) and
-  /// disabled.
+  /// The button's states, with [WidgetState.selected] for the current page. A
+  /// gap has only [WidgetState.disabled].
   final Set<WidgetState> states;
 
-  /// Whether the key takes presses.
+  /// Whether it can be used.
   bool get enabled => !states.contains(WidgetState.disabled);
 }
 
-/// A step key in a [RawPagination].
+/// A button that goes to the page before or after.
 ///
 /// {@category Navigation & shell}
 enum RawPageStep {
@@ -244,38 +229,38 @@ enum RawPageStep {
   next,
 }
 
-/// What a [RawPagination]'s step builder paints from.
+/// What [RawPagination.stepBuilder] gets to draw a button.
 ///
 /// {@category Navigation & shell}
 @immutable
 class RawPageStepDetails {
-  /// A step's details; the bar makes them.
+  /// Made by the [RawPagination].
   const RawPageStepDetails({
     required this.step,
     required this.target,
     required this.states,
   });
 
-  /// Which step.
+  /// Which of the two buttons it is.
   final RawPageStep step;
 
-  /// The page it goes to; null at the end it can't pass.
+  /// The page it goes to; null when there is none.
   final int? target;
 
-  /// Its states, as a [RawButton]'s: [WidgetState.disabled] at the end it
-  /// can't pass and while the bar is off.
+  /// The button's states, with [WidgetState.disabled] when there is no page to
+  /// go to.
   final Set<WidgetState> states;
 
-  /// Whether it takes presses.
+  /// Whether it can be used.
   bool get enabled => !states.contains(WidgetState.disabled);
 }
 
-/// The built parts of a [RawPagination], for its layout builder.
+/// What [RawPagination.layoutBuilder] gets to lay out.
 ///
 /// {@category Navigation & shell}
 @immutable
 class RawPaginationParts {
-  /// A bar's parts; the bar makes them.
+  /// Made by the [RawPagination].
   const RawPaginationParts({
     required this.items,
     required this.places,
@@ -285,27 +270,27 @@ class RawPaginationParts {
     this.next,
   });
 
-  /// The page keys and gaps, in order.
+  /// The pages and gaps, in order.
   final List<Widget> items;
 
-  /// What each of [items] stands for, in the same order: a page's key or a
-  /// gap.
+  /// What each of [items] is, in the same order.
   final List<RawPageItem> places;
 
-  /// The previous step; null without a step builder.
+  /// The button for the page before; null without a
+  /// [RawPagination.stepBuilder].
   final Widget? previous;
 
-  /// The next step; null without a step builder.
+  /// The button for the page after; null without a [RawPagination.stepBuilder].
   final Widget? next;
 
-  /// The current page.
+  /// The current page, from 0.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int count;
 }
 
-/// Paints a page key or a gap of a [RawPagination].
+/// Builds the button of a page, or a gap.
 ///
 /// {@category Navigation & shell}
 typedef RawPageItemBuilder = Widget Function(
@@ -313,7 +298,7 @@ typedef RawPageItemBuilder = Widget Function(
   RawPageItemDetails details,
 );
 
-/// Paints a step of a [RawPagination].
+/// Builds the button for the page before or after.
 ///
 /// {@category Navigation & shell}
 typedef RawPageStepBuilder = Widget Function(
@@ -321,7 +306,7 @@ typedef RawPageStepBuilder = Widget Function(
   RawPageStepDetails details,
 );
 
-/// Lays out a [RawPagination]'s parts.
+/// Lays out the buttons of a [RawPagination].
 ///
 /// {@category Navigation & shell}
 typedef RawPaginationLayoutBuilder = Widget Function(
@@ -329,51 +314,16 @@ typedef RawPaginationLayoutBuilder = Widget Function(
   RawPaginationParts parts,
 );
 
-/// What a screen reader calls a page's key.
+/// The name of a page for a screen reader.
 ///
 /// {@category Navigation & shell}
 typedef RawPageLabel = String Function(int page);
 
-/// A bar of page keys: the pages [window] shows around the current [page]
-/// of [count], gaps for the rest, and a step either way.
+/// Buttons for the pages of a list, and for the page before and after.
 ///
-/// ## Anatomy
-///
-/// [itemBuilder] paints each page's key and each gap
-/// ([RawPageItemDetails.item] says which); [stepBuilder], when given,
-/// paints the previous and next steps. [layoutBuilder] lays the parts out
-/// (by default a row: previous, the items, next); a narrow bar may lay out
-/// only its steps and a "3 of 12" of its own. Pages count from 0; a design
-/// system shows page + 1.
-///
-/// ## States
-///
-/// The current page's key is selected; it stays an enabled
-/// key, and a press on it does nothing (it is where you are). A step is
-/// disabled at the end it can't pass. While [onChanged] is null every key
-/// and step is disabled. Keys are hovered, focused and pressed as
-/// [RawButton]s.
-///
-/// ## Pointer
-///
-/// A press on a page's key calls [onChanged] with its page; a
-/// step, with the page before or after. The cursor is a click over a key
-/// that takes presses (the current page's too) and the basic arrow over
-/// one that doesn't ([mouseCursor]).
-///
-/// ## Keyboard
-///
-/// Each key and step is a button in the focus order: Tab
-/// reaches it, Space and Enter press it. A key keeps its focus as the
-/// window moves while its page still shows.
-///
-/// ## Screen reader
-///
-/// Each page's key is a button named by
-/// [semanticPageLabel] (by default the localized "3 of 12"), the current
-/// one selected; the steps are buttons named "Previous page" and "Next
-/// page", localized; gaps, and anything else the builders paint, are not
-/// read. With [semanticLabel] the bar is a navigation region of that name.
+/// [window] decides which pages show; gaps stand for the others. [itemBuilder]
+/// draws the pages and gaps, and [stepBuilder] the two buttons beside them.
+/// Pages count from 0, so show 1 for page 0.
 ///
 /// ```dart
 /// RawPagination(
@@ -399,7 +349,7 @@ typedef RawPageLabel = String Function(int page);
 ///
 /// {@category Navigation & shell}
 class RawPagination extends StatelessWidget {
-  /// A bar for [page] of [count] pages.
+  /// Buttons for [count] pages, of which [page] is the current one.
   const RawPagination({
     required this.page,
     required this.count,
@@ -421,33 +371,34 @@ class RawPagination extends StatelessWidget {
   /// The current page, from 0.
   final int page;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int count;
 
-  /// Called with the page a key or a step goes to; null: the bar is off.
+  /// Called with the page the user goes to; null disables the buttons.
   final ValueChanged<int>? onChanged;
 
-  /// Paints each page's key and each gap.
+  /// Builds the button of a page, or a gap.
   final RawPageItemBuilder itemBuilder;
 
-  /// Paints the previous and next steps; null: no steps.
+  /// Builds the buttons for the page before and after; null for none.
   final RawPageStepBuilder? stepBuilder;
 
-  /// Lays the parts out; null: a row of previous, the items and next.
+  /// Lays out the buttons; null uses a row.
   final RawPaginationLayoutBuilder? layoutBuilder;
 
-  /// Which pages show, and where gaps fold the rest.
+  /// Which pages show.
   final RawPageWindow window;
 
-  /// The bar's name, which makes it a navigation region; null: no region.
+  /// The name for a screen reader, which then finds the buttons as navigation;
+  /// null doesn't group them.
   final String? semanticLabel;
 
-  /// What a screen reader calls a page's key; null: the localized
-  /// position ("3 of 12").
+  /// The name of a page for a screen reader; null uses "3 of 12", in the user's
+  /// language.
   final RawPageLabel? semanticPageLabel;
 
-  /// The cursor over a key or step, resolved at its states; null: a click
-  /// over one that takes presses, the basic arrow over one that doesn't.
+  /// The mouse cursor over a button; a [WidgetStateMouseCursor] can differ by
+  /// state. Null uses the click cursor over buttons that can be used.
   final MouseCursor? mouseCursor;
 
   @override

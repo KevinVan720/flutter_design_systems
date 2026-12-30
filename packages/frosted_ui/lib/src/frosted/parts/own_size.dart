@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 /// A small control of a fixed size (a switch, a check) that keeps that size
 /// whatever its parent asks: in a column that stretches its children (a
@@ -49,7 +50,7 @@ class FrostedOwnSize extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderOwnSize extends RenderShiftedBox {
+class _RenderOwnSize extends RenderShiftedBox implements RawPaintsNothing {
   _RenderOwnSize(this._direction, this._maxWidth, this._along) : super(null);
 
   TextDirection _direction;

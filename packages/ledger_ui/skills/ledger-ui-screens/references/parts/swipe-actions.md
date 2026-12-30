@@ -22,10 +22,10 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 `LedgerSwipeAction(label, …)`
 
-- `String label`: The word on the square, and the name of its custom action.
-- `required VoidCallback onPressed`: Called when the action is taken; the row closes as it actions.
-- `Widget? icon`: The action's glyph, over its label.
-- `LedgerSwipeTone tone = LedgerSwipeTone.plain`: The action's colour.
+- `String label`: Its label.
+- `required VoidCallback onPressed`: Called when pressed; the row closes by itself.
+- `Widget? icon`: The icon above the label.
+- `LedgerSwipeTone tone = LedgerSwipeTone.plain`: What it does, which sets its colour.
 
 Used with it: [`LedgerButton`](button.md), [`LedgerRow`](list-row.md).
 

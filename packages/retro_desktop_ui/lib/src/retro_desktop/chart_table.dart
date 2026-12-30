@@ -8,11 +8,9 @@ import 'frames.dart' show RetroDesktopWell;
 import 'theme.dart';
 import 'tokens.dart';
 
-/// A chart and, on request, its values as a table under it: a screen reader's
-/// "Show data table" opens it, and with [toggle] a disclosure under the chart
-/// opens and closes it for anyone. Once open, the disclosure stays to close it.
+/// A chart that can show its values as a table below it.
 class RetroDesktopChartWithTable extends StatefulWidget {
-  /// A chart with its table under it on request.
+  /// A chart with its table.
   const RetroDesktopChartWithTable({
     super.key,
     required this.chart,
@@ -20,13 +18,14 @@ class RetroDesktopChartWithTable extends StatefulWidget {
     required this.toggle,
   });
 
-  /// The chart, given what opens the table (its `onShowTable`).
+  /// Builds the chart; it is given what opens the table.
   final Widget Function(VoidCallback showTable) chart;
 
-  /// The table, built while it is open.
+  /// Builds the table.
   final Widget Function() table;
 
-  /// Whether a disclosure under the chart opens the table for anyone.
+  /// Whether everyone gets a button that shows the table; a screen reader
+  /// always has it.
   final bool toggle;
 
   @override
@@ -83,9 +82,7 @@ class _RetroDesktopChartWithTableState
   }
 }
 
-/// A cell of a chart's table, as `RetroDesktopTable` sets one: heads in the
-/// system typeface over a rule, the first column heavier, figures in the
-/// mono face at the column's end, rows on dotted-grey dividers.
+/// A cell of that table.
 Widget retroDesktopChartTableCell(
   BuildContext context,
   RawChartTableCellDetails cell,

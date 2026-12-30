@@ -1,22 +1,18 @@
 import 'package:flutter/widgets.dart';
 
-/// The destinations ui_core's shell built (its navigation builder's), for a
-/// Ledger bar to lay out in place of presses of its own: [LedgerNavBar] and
-/// [LedgerSideBar] under [LedgerAppShell]. Each paints its surface
-/// through the bar's [LedgerDestinationFaces].
+/// The pages of a [LedgerAppShell], as buttons for the bar that shows them.
 class LedgerShellDestinations extends InheritedWidget {
-  /// Publishes the shell's [destinations] to the bar in [child].
+  /// Gives the bar in [child] the [destinations].
   const LedgerShellDestinations({
     required this.destinations,
     required super.child,
     super.key,
   });
 
-  /// The shell's destinations, built: each presses, takes the keys and
-  /// speaks round the surface its bar paints.
+  /// The buttons; the bar draws what is on them.
   final List<Widget> destinations;
 
-  /// The shell's destinations over [context]; null outside the frame.
+  /// The buttons at [context]; null outside a [LedgerAppShell].
   static List<Widget>? maybeOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<LedgerShellDestinations>()
       ?.destinations;
@@ -26,23 +22,23 @@ class LedgerShellDestinations extends InheritedWidget {
       !identical(destinations, oldWidget.destinations);
 }
 
-/// Paints the surface of the shell's destination [index] in [states].
+/// Draws the button of the page at [index] in [states].
 typedef LedgerDestinationPainter = Widget Function(
   BuildContext context,
   int index,
   Set<WidgetState> states,
 );
 
-/// What a bar paints the shell's destinations with, set round them.
+/// Tells the buttons of a bar how the bar draws them.
 class LedgerDestinationFaces extends InheritedWidget {
-  /// The bar's [paint] for the destinations in [child].
+  /// Draws the buttons in [child] with [paint].
   const LedgerDestinationFaces({
     required this.paint,
     required super.child,
     super.key,
   });
 
-  /// The bar's painter.
+  /// What draws a button.
   final LedgerDestinationPainter paint;
 
   @override
@@ -50,20 +46,20 @@ class LedgerDestinationFaces extends InheritedWidget {
       paint != oldWidget.paint;
 }
 
-/// A destination's surface in ui_core's shell: whatever the bar it stands in
-/// paints for it.
+/// What is on a button of a [LedgerShellDestinations]: the bar around it draws
+/// it.
 class LedgerShellDestination extends StatelessWidget {
-  /// The surface of destination [index] in [states].
+  /// The button of the page at [index] in [states].
   const LedgerShellDestination({
     required this.index,
     required this.states,
     super.key,
   });
 
-  /// The destination's place.
+  /// The index of the page.
   final int index;
 
-  /// Its states, as the shell's press reports them.
+  /// The states of the button.
   final Set<WidgetState> states;
 
   @override

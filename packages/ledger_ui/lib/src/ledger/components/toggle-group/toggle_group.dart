@@ -1,5 +1,4 @@
-/// A toggle group in Ledger's hand: the filter pills' surface over ui_core's
-/// [RawSegmentedButton], or over Flutter's RadioGroup for one choice.
+/// A row of buttons to choose from.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,25 +16,13 @@ import '../../parts/styled.dart';
 import '../../style.dart';
 import '../../theme.dart';
 
-/// A row of pills over [options] (`.filters`' surface), one tab stop for the
-/// row: each its own ring of the light paper, a chosen one in the text colour. One
-/// choice is a group of radios: the Tab stop is the chosen pill, and all
-/// four arrows move and choose, round the ends and past one turned off;
-/// with [multiSelectionEnabled] each pill toggles on its own (a register's columns
-/// shown), the arrows moving along it, mirrored right to left. Home and End
-/// go to its ends; Space and Enter press. A hover takes the ring to the
-/// strong rule, a press sinks the pill, the keyboard's focus rules the
-/// double rule under it. Each pill lays out at the minimum tap target round its 32 surface
-/// (40 for a finger, 24 for a pointer), so a tap anywhere in that space
-/// reaches it. [labelOf] names
-/// each option (its text and its spoken name); [onSelectionChanged] null shows the
-/// row without letting it change.
+/// A row of buttons that stay pressed, to choose one option or, with [multiSelectionEnabled], several.
 ///
 /// ```dart
 /// LedgerToggleGroup<String>(semanticLabel: 'Show', options: const ['day', 'week', 'month'], labelOf: (v) => v, selected: const {'week'}, onSelectionChanged: (next) {})
 /// ```
 class LedgerToggleGroup<T> extends StatelessWidget {
-  /// Pills for [options], [selected] chosen.
+  /// A button for each of [options].
   const LedgerToggleGroup({
     required this.options,
     required this.selected,
@@ -49,38 +36,34 @@ class LedgerToggleGroup<T> extends StatelessWidget {
     super.key,
   });
 
-  /// The values, in order.
+  /// The options.
   final List<T> options;
 
-  /// The chosen values.
+  /// The chosen options.
   final Set<T> selected;
 
-  /// What the row chooses, for a screen reader.
+  /// What is chosen, as the name for a screen reader.
   final String semanticLabel;
 
-  /// Each value's text.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// Called with the new choice; null shows the row without letting it
-  /// change.
+  /// Called with the new choice; null disables them.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether any number may be chosen (each pill a toggle).
+  /// Whether several can be chosen.
   final bool multiSelectionEnabled;
 
-  /// Whether one choice may be left with none (a press on the chosen pill
-  /// clears it).
+  /// Whether pressing the only chosen one clears it.
   final bool emptySelectionAllowed;
 
-  /// Whether a value can be pressed; null: every one.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// Each pill's look, over `components.toggleGroup`. A chosen pill is
+  /// Its style, over [LedgerComponentThemes.toggleGroup]. It is that of each button; a chosen one has the state
   /// `selected`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

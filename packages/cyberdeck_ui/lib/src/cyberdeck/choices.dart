@@ -1,9 +1,4 @@
-/// Cyberdeck's choices: a cut [CyberdeckCheckbox] (and
-/// [CyberdeckCheckboxGroup]), a diamond
-/// [CyberdeckRadio] (and [CyberdeckRadioGroup]), a cut [CyberdeckSwitch]
-/// whose thumb carries grip ticks, a [CyberdeckChip] that inverts when
-/// chosen, and a [CyberdeckSegmentedButton] whose chosen cell is an inverted
-/// block that slides; with the rows a switch or a checkbox ends.
+/// Checkboxes, radio buttons, switches, chips and segmented buttons.
 library;
 
 import 'dart:math' as math;
@@ -88,17 +83,13 @@ Widget _small(
   );
 }
 
-/// A checkbox: a 22 px block with its corners cut. Checked, it fills with
-/// the fill text colour and carries a square-capped tick; [tristate] adds a dash
-/// for a mixed value. The keyboard's focus puts pips on two opposite
-/// corners. Reads [CyberdeckThemeData.checkboxStyle] (`fill`, `edge`,
-/// `foreground` for the tick, `shape`).
+/// A checkbox. With [tristate] it has a third value, null, for "some of them".
 ///
 /// ```dart
 /// CyberdeckCheckbox(value: lent, onChanged: (v) => setState(() => lent = v!), semanticLabel: 'Lent out')
 /// ```
 class CyberdeckCheckbox extends StatelessWidget {
-  /// A checkbox showing [value].
+  /// A checkbox with the value [value].
   const CyberdeckCheckbox({
     super.key,
     required this.value,
@@ -112,36 +103,33 @@ class CyberdeckCheckbox extends StatelessWidget {
     this.statesController,
   }) : assert(tristate || value != null);
 
-  /// Whether it is checked; null for a mixed value when [tristate].
+  /// Whether it is on; null is the third value of [tristate].
   final bool? value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether a press passes through a mixed value.
+  /// Whether it can be null.
   final bool tristate;
 
-  /// Whether it is in error: its line in the danger text colour.
+  /// Whether it is marked as an error.
   final bool isError;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.checkboxStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.checkboxStyle]. Doesn't use `padding`
+  /// and `textStyle`. Also uses `overlayColor`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   bool? get _next => switch (value) {
@@ -184,26 +172,14 @@ class CyberdeckCheckbox extends StatelessWidget {
   }
 }
 
-/// Checkboxes for one question, under one label: a [CyberdeckFormField]'s
-/// [labelText] over a box per one of [options], each beside its words with
-/// the whole row one target, and the help or the error under them. The
-/// set's value is one [Set]. [selectAllLabel] adds a box over the options,
-/// a dash while only some are checked, the options set in under it.
-/// [direction] [Axis.horizontal] lays them along a row, wrapping.
-///
-/// Each box is its own Tab stop and Space checks it. The label names the
-/// group to a screen reader and the error (else the help) is its hint; in
-/// error each box's line turns the danger colour and says it is invalid. A
-/// null [onChanged] disables them.
-///
-/// Reads [style] as [CyberdeckCheckbox] does, over
-/// [CyberdeckThemeData.checkboxStyle]; its `textStyle` is the words'.
+/// Several checkboxes with one title, one help text and one error. With
+/// [selectAllLabel] a first one turns all of them on or off.
 ///
 /// ```dart
 /// CyberdeckCheckboxGroup<String>(labelText: 'Formats', options: const ['Print', 'Audio'], labelOf: (v) => v, value: formats, onChanged: (next) => setState(() => formats = next))
 /// ```
 class CyberdeckCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox per one of [options], under one label.
+  /// A checkbox for each of [options].
   const CyberdeckCheckboxGroup({
     super.key,
     required this.options,
@@ -221,52 +197,45 @@ class CyberdeckCheckboxGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The options, in order.
+  /// The options in their order.
   final List<T> options;
 
-  /// Each option's words, beside its box, which a screen reader says too.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The checked options, the caller's; null: its own, from [initialValue].
+  /// The options that are on; null lets it keep its own state.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options that are on at first, if you don't give [value].
   final Set<T> initialValue;
 
-  /// Called with the checked options after a press; null disables the
-  /// group.
+  /// Called with the options that are on; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under the select-all box's press.
+  /// Whether an option can be used; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// The question the boxes answer, over them.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under the boxes.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the boxes in the danger colour; null while the
-  /// answer is fine.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether it must be answered.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// The words of a box over the options that checks or clears them all;
-  /// null: none.
+  /// The label of a checkbox that turns all on or off; null shows none.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along a row.
+  /// Whether they are below each other or beside each other.
   final Axis direction;
 
-  /// Overrides for the boxes, over [CyberdeckThemeData.checkboxStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// The style of the checkboxes, over [CyberdeckThemeData.checkboxStyle].
+  /// Doesn't use `padding`. Also uses `overlayColor`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -428,10 +397,9 @@ class _GroupCheckRow extends StatelessWidget {
   }
 }
 
-/// A checkbox's surface for [states], for a row that is a checkbox (a list
-/// row, a table's row) to draw at its end.
+/// Only the drawing of a checkbox, for a row that is a checkbox itself.
 class CyberdeckCheckIndicator extends StatelessWidget {
-  /// The surface of a checkbox showing [value].
+  /// A checkbox with the value [value].
   const CyberdeckCheckIndicator({
     super.key,
     required this.value,
@@ -439,17 +407,15 @@ class CyberdeckCheckIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Checked, unchecked or mixed (null).
+  /// Whether it is on; null for some of them.
   final bool? value;
 
   /// The states it is drawn in.
   final Set<WidgetState> states;
 
-  /// Overrides, over [CyberdeckThemeData.checkboxStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.checkboxStyle]. Doesn't use `padding`
+  /// and `textStyle`. Also uses `overlayColor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -638,21 +604,14 @@ class _TickPainter extends CustomPainter {
       old.mixed != mixed;
 }
 
-/// A radio: a diamond, a 24 px box's corners cut to its middle. Chosen, its
-/// line takes the fill text colour and a smaller diamond stands in it. The
-/// keyboard's focus puts four pips round it, one facing each side. Reads
-/// [CyberdeckThemeData.radioStyle] (`fill`, `edge`, `foreground` for the
-/// stone). Its diamond has fixed corners, outside the theme's corner freedom.
-///
-/// Most screens want [CyberdeckRadioGroup], whose radios are one Tab stop
-/// that the arrows move through; this one stands alone, a button that
-/// chooses [value].
+/// A radio button, for one option of several. For a whole group with a label
+/// and the arrow keys, use a [CyberdeckRadioGroup].
 ///
 /// ```dart
 /// CyberdeckRadio<String>(value: 'paper', groupValue: format, onChanged: setFormat, semanticLabel: 'Paper')
 /// ```
 class CyberdeckRadio<T> extends StatelessWidget {
-  /// A radio for [value].
+  /// A radio button for [value].
   const CyberdeckRadio({
     super.key,
     required this.value,
@@ -665,33 +624,30 @@ class CyberdeckRadio<T> extends StatelessWidget {
     this.statesController,
   });
 
-  /// What choosing it chooses.
+  /// The option it stands for.
   final T value;
 
-  /// The chosen value.
+  /// The chosen option of the group.
   final T? groupValue;
 
-  /// Called with [value] when it is chosen; null turns it off.
+  /// Called with [value] when pressed; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.radioStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.radioStyle]. Doesn't use `padding` and
+  /// `textStyle`. Also uses `overlayColor`, `mouseCursor`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   @override
@@ -720,20 +676,18 @@ class CyberdeckRadio<T> extends StatelessWidget {
   }
 }
 
-/// A radio's surface for [states] (chosen when they hold
-/// [WidgetState.selected]), for a row that is a radio to draw.
+/// Only the drawing of a radio button, for a row that is a radio button itself.
+/// It is on with [WidgetState.selected].
 class CyberdeckRadioIndicator extends StatelessWidget {
-  /// A radio's surface.
+  /// A radio button in [states].
   const CyberdeckRadioIndicator({super.key, required this.states, this.style});
 
   /// The states it is drawn in.
   final Set<WidgetState> states;
 
-  /// Overrides, over [CyberdeckThemeData.radioStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.radioStyle]. Doesn't use `padding` and
+  /// `textStyle`. Also uses `overlayColor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -854,16 +808,14 @@ class CyberdeckRadioIndicator extends StatelessWidget {
   }
 }
 
-/// A group of radios, each a diamond with its text beside it. Tab reaches
-/// the group once, at its choice; the arrows choose the next or the
-/// previous. A screen reader hears each row as a radio named by its text.
-/// Built on Flutter's `RadioGroup`.
+/// Several radio buttons with their labels, of which one is chosen. With a
+/// keyboard, the arrow keys change it.
 ///
 /// ```dart
 /// CyberdeckRadioGroup<String>(options: const ['Paper', 'Ebook', 'Audio'], groupValue: format, labelOf: (f) => f, onChanged: setFormat)
 /// ```
 class CyberdeckRadioGroup<T> extends StatelessWidget {
-  /// A group over [options].
+  /// Radio buttons for [options].
   const CyberdeckRadioGroup({
     super.key,
     required this.options,
@@ -879,30 +831,27 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The options in their order.
   final List<T> options;
 
-  /// The chosen one.
+  /// The chosen option.
   final T? groupValue;
 
-  /// A choice's words: what a screen reader says and, without
-  /// [itemBuilder], what the row shows.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// Builds a choice's content beside its radio in its states; [labelOf]'s
-  /// words in the body style when null.
+  /// Builds what is beside the radio button; null shows the [labelOf] text.
   final Widget Function(BuildContext context, T value, Set<WidgetState> states)?
   itemBuilder;
 
-  /// Called with a new choice; null turns the group off.
+  /// Called with the new option; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// Whether a choice can be chosen.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// What shows after an option's words, as `RadioListTile.secondary` does
-  /// (a palette's [CyberdeckPaletteSwatch]); null, or null for an option,
-  /// shows nothing. A screen reader hears the text alone.
+  /// What is after the label of an option, such as a [CyberdeckPaletteSwatch];
+  /// null for nothing. A screen reader doesn't read it.
   ///
   /// ```dart
   /// CyberdeckRadioGroup<RawNamedPalette>(
@@ -915,24 +864,18 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
   /// ```
   final Widget? Function(T value)? secondaryOf;
 
-  /// A column of choices, or a row that wraps.
+  /// Whether they are below each other or beside each other.
   final Axis direction;
 
-  /// The group's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What is wrong, under the group; it draws each radio in error and each
-  /// says it is invalid. A [CyberdeckFormField] in error round it does the
-  /// same.
+  /// The error text under it.
   final String? errorText;
 
-  /// Overrides for the radios, over [CyberdeckThemeData.radioStyle]:
-  /// `textStyle` is the text's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// The style of the radio buttons, over [CyberdeckThemeData.radioStyle].
+  /// `textStyle` is for the labels. Also uses `overlayColor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1032,18 +975,13 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// A switch: a cut track 54 by 28 holding a cut thumb with three grip
-/// ticks. On, the track fills with the fill text colour and the thumb takes its
-/// words' text colour, its grip the fill's; the thumb slides in 90 ms. The
-/// keyboard's focus puts pips on the track's corners. Reads
-/// [CyberdeckThemeData.switchStyle] (`fill` for the track, `foreground` for
-/// the thumb, `edge`).
+/// A switch, for a setting that changes at once.
 ///
 /// ```dart
 /// CyberdeckSwitch(value: sync, onChanged: (v) => setState(() => sync = v), semanticLabel: 'Sync')
 /// ```
 class CyberdeckSwitch extends StatelessWidget {
-  /// A switch showing [value].
+  /// A switch with the value [value].
   const CyberdeckSwitch({
     super.key,
     required this.value,
@@ -1058,27 +996,24 @@ class CyberdeckSwitch extends StatelessWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the new value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.switchStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// Its style, over [CyberdeckThemeData.switchStyle]. Doesn't use `textStyle`.
+  /// Also uses `overlayColor`, `mouseCursor`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   @override
@@ -1110,21 +1045,18 @@ class CyberdeckSwitch extends StatelessWidget {
   }
 }
 
-/// A switch's surface for [states] (on when they hold [WidgetState.selected]),
-/// for a row that is a switch to draw at its end.
+/// Only the drawing of a switch, for a row that is a switch itself. It is on
+/// with [WidgetState.selected].
 class CyberdeckSwitchIndicator extends StatelessWidget {
-  /// A switch's surface.
+  /// A switch in [states].
   const CyberdeckSwitchIndicator({super.key, required this.states, this.style});
 
   /// The states it is drawn in.
   final Set<WidgetState> states;
 
-  /// Overrides, over [CyberdeckThemeData.switchStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.switchStyle]. Doesn't use `textStyle`.
+  /// Also uses `overlayColor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1297,15 +1229,14 @@ class _GripPainter extends CustomPainter {
   bool shouldRepaint(_GripPainter old) => old.color != color;
 }
 
-/// A row that is a switch: its [title] (and [subtitle]) and a switch at its
-/// end, the whole row taking the press, as Material's SwitchListTile. A screen
-/// reader hears one switch named by the row's words.
+/// A switch with its label, as Material's `SwitchListTile`. The whole row can
+/// be pressed.
 ///
 /// ```dart
 /// CyberdeckSwitchListTile(title: const Text('Sync to the cloud'), value: sync, onChanged: (v) => setState(() => sync = v))
 /// ```
 class CyberdeckSwitchListTile extends StatelessWidget {
-  /// A switch row reading [title].
+  /// A switch with [title].
   const CyberdeckSwitchListTile({
     super.key,
     required this.title,
@@ -1317,36 +1248,29 @@ class CyberdeckSwitchListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for the row, over [CyberdeckThemeData.listTileStyle]: its
-  /// fill, `overlay` by state, minimum size, padding and words. The switch
-  /// reads [CyberdeckThemeData.switchStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `mouseCursor` and `motion`.
+  /// The style of the row, over [CyberdeckThemeData.listTileStyle]. The switch
+  /// takes [CyberdeckThemeData.switchStyle]. Doesn't use `sideColor`, `side`,
+  /// `shape`, `borderRadius` and `corners`. Also uses `iconColor`,
+  /// `overlayColor`, `iconSize`, `mouseCursor` and `motion`.
   final CyberdeckStyle? style;
 
-  /// The row's words, usually a [Text]: the switch's name. Drawn in the row's
-  /// strong body style.
+  /// The label.
   final Widget title;
 
-  /// A supporting line under [title], usually a [Text], in the secondary surface.
+  /// The second line.
   final Widget? subtitle;
 
-  /// A glyph at its start.
+  /// The icon before the label.
   final Widget? leading;
 
-  /// The row's padding. Null keeps 8 above and below its text and, in a
-  /// `CyberdeckDataFrame`, a list row's 16 in from both sides, clear of the
-  /// frame's corner clamps; elsewhere, as among a form's fields, its text
-  /// stand on the labels' edge and its control on the fields' end. As
-  /// Material's `ListTile.contentPadding`.
+  /// The space around it. Null is 8 above and below, and in a
+  /// `CyberdeckDataFrame` also 16 at the sides.
   final EdgeInsetsGeometry? contentPadding;
 
   /// Whether it is on.
   final bool value;
 
-  /// Called with the new value; null turns the row off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   @override
@@ -1374,15 +1298,14 @@ class CyberdeckSwitchListTile extends StatelessWidget {
   }
 }
 
-/// A row that is a checkbox: its [title] (and [subtitle]) and a checkbox at
-/// its end, the whole row taking the press, as Material's CheckboxListTile. A
-/// screen reader hears one checkbox named by the row's words.
+/// A checkbox with its label, as Material's `CheckboxListTile`. The whole row
+/// can be pressed.
 ///
 /// ```dart
 /// CyberdeckCheckboxListTile(title: const Text('Lent out'), value: lent, onChanged: (v) => setState(() => lent = v!))
 /// ```
 class CyberdeckCheckboxListTile extends StatelessWidget {
-  /// A checkbox row reading [title].
+  /// A checkbox with [title].
   const CyberdeckCheckboxListTile({
     super.key,
     required this.title,
@@ -1394,36 +1317,29 @@ class CyberdeckCheckboxListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for the row, over [CyberdeckThemeData.listTileStyle]: its
-  /// fill, `overlay` by state, minimum size, padding and words. The
-  /// checkbox reads [CyberdeckThemeData.checkboxStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `mouseCursor` and `motion`.
+  /// The style of the row, over [CyberdeckThemeData.listTileStyle]. The
+  /// checkbox takes [CyberdeckThemeData.checkboxStyle]. Doesn't use
+  /// `sideColor`, `side`, `shape`, `borderRadius` and `corners`. Also uses
+  /// `iconColor`, `overlayColor`, `iconSize`, `mouseCursor` and `motion`.
   final CyberdeckStyle? style;
 
-  /// The row's words, usually a [Text]: the checkbox's name. Drawn in the
-  /// row's strong body style.
+  /// The label.
   final Widget title;
 
-  /// A supporting line under [title], usually a [Text], in the secondary surface.
+  /// The second line.
   final Widget? subtitle;
 
-  /// A glyph at its start.
+  /// The icon before the label.
   final Widget? leading;
 
-  /// The row's padding. Null keeps 8 above and below its text and, in a
-  /// `CyberdeckDataFrame`, a list row's 16 in from both sides, clear of the
-  /// frame's corner clamps; elsewhere, as among a form's fields, its text
-  /// stand on the labels' edge and its control on the fields' end. As
-  /// Material's `ListTile.contentPadding`.
+  /// The space around it. Null is 8 above and below, and in a
+  /// `CyberdeckDataFrame` also 16 at the sides.
   final EdgeInsetsGeometry? contentPadding;
 
-  /// Whether it is checked.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the new value; null turns the row off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
   @override
@@ -1548,16 +1464,13 @@ class _ToggleRow extends StatelessWidget {
   }
 }
 
-/// A chip: a 32 high cut block in the line's outline that, when [selected],
-/// is marked as [CyberdeckThemeData.selection] says (inverted into the fill
-/// text colour by default). A filter or a choice among few. Its tap target is the
-/// theme's touch target. Reads [CyberdeckThemeData.chipStyle].
+/// A small choice or filter that can be on or off.
 ///
 /// ```dart
 /// CyberdeckChip(label: const Text('Unread'), selected: unread, onSelected: (v) => setState(() => unread = v))
 /// ```
 class CyberdeckChip extends StatelessWidget {
-  /// A chip reading [label].
+  /// A chip called [label].
   const CyberdeckChip({
     super.key,
     required this.label,
@@ -1569,30 +1482,27 @@ class CyberdeckChip extends StatelessWidget {
     this.statesController,
   });
 
-  /// Its text: usually a `Text`, set in capitals.
+  /// The label. A [Text] is written in capitals.
   final Widget label;
 
-  /// Whether it is chosen.
+  /// Whether it is on.
   final bool selected;
 
-  /// Called with the new choice; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onSelected;
 
-  /// A glyph before the text.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Overrides, over [CyberdeckThemeData.chipStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [CyberdeckThemeData.chipStyle]. Also uses `iconColor`,
+  /// `overlayColor`, `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   @override
@@ -1777,10 +1687,10 @@ class CyberdeckChip extends StatelessWidget {
   }
 }
 
-/// One choice of a [CyberdeckSegmentedButton].
+/// A segment of a [CyberdeckSegmentedButton].
 @immutable
 class CyberdeckSegment<T> {
-  /// A choice standing for [value], reading [label].
+  /// A segment for [value], called [label].
   const CyberdeckSegment({
     required this.value,
     required this.label,
@@ -1789,39 +1699,32 @@ class CyberdeckSegment<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it chooses.
+  /// The value it stands for.
   final T value;
 
-  /// Its text: a [Text] is set in capitals; any other widget is laid out as
-  /// given.
+  /// Its label. A [Text] is written in capitals.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when null.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// A glyph before the text.
+  /// The icon before the label.
   final Widget? icon;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A segmented control: a cut frame of equal cells, the chosen one marked as
-/// [CyberdeckThemeData.selection] says (by default an inverted block in the
-/// fill text colour) that slides to a new choice in 110 ms. One Tab stop; the arrows
-/// choose. Reads [CyberdeckThemeData.segmentedButtonStyle]: `fill`, `edge`
-/// and `side` are the frame's, `foreground` and `textStyle` the text's,
-/// `minimumSize`'s height the control's.
+/// A few options beside each other, of which one is chosen. With a keyboard,
+/// the arrow keys change it.
 ///
-/// It carries no label of its own: in a form, put it in a
-/// `CyberdeckFormField` (`CyberdeckFormField(labelText: 'Status', child: ...)`)
-/// so its label stands as a text field's does.
+/// It has no label: in a form, put it into a `CyberdeckFormField`.
 ///
 /// ```dart
 /// CyberdeckSegmentedButton<String>(segments: const [CyberdeckSegment(value: 'all', label: Text('All')), CyberdeckSegment(value: 'unread', label: Text('Unread'))], value: filter, onChanged: setFilter)
 /// ```
 class CyberdeckSegmentedButton<T> extends StatelessWidget {
-  /// A control over [segments].
+  /// A control with [segments].
   const CyberdeckSegmentedButton({
     super.key,
     required this.segments,
@@ -1831,23 +1734,20 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, two to five.
+  /// The segments, two to five of them.
   final List<CyberdeckSegment<T>> segments;
 
   /// The chosen value.
   final T value;
 
-  /// Called with a new choice; null turns the control off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The control's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.segmentedButtonStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `motion`.
+  /// Its style, over [CyberdeckThemeData.segmentedButtonStyle]. Also uses
+  /// `iconColor`, `iconSize` and `motion`.
   final CyberdeckStyle? style;
 
   @override
@@ -2176,19 +2076,15 @@ class _ChipDiamondPainter extends CustomPainter {
       old.filled != filled || old.color != color;
 }
 
-/// A palette as a settings choice shows it: a small cut plate holding the
-/// palette's text colours in dark mode or in light mode (the fill text colour first and widest, then the
-/// line and the mark), edged and ruled in the text colour of the text around it, so
-/// every text colour shows on any background those words read on: a screen in dark mode or
-/// in light mode, a chosen row's fill block. Sized for a radio group's
-/// [CyberdeckRadioGroup.secondaryOf], a menu row or a segment ([size], 40 by
-/// 16). Silent to a screen reader: the row names the palette.
+/// A small picture of a palette's colours, for a setting where somebody chooses
+/// one, such as in [CyberdeckRadioGroup.secondaryOf]. A screen reader doesn't
+/// read it.
 ///
 /// ```dart
 /// CyberdeckRadioGroup<RawNamedPalette>(options: [CyberdeckThemeData.defaultPalette, ownPalette], groupValue: palette, labelOf: (p) => p.label, secondaryOf: (p) => CyberdeckPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
 /// ```
 class CyberdeckPaletteSwatch extends StatelessWidget {
-  /// A swatch of [palette]'s text colours.
+  /// The colours of [palette].
   const CyberdeckPaletteSwatch({
     super.key,
     required this.palette,
@@ -2196,24 +2092,18 @@ class CyberdeckPaletteSwatch extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides: `edge` or `side` is the outline and the rules between
-  /// text colours, `shape` and `corners` the outline's, `minimumSize` its size.
-  ///
-  /// `textStyle` doesn't apply: a swatch shows no words; its edge takes the text colour
-  /// of the text beside it.
-  ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style: `sideColor` or `side` is for its lines, and `minimumSize` is
+  /// its size. Doesn't use `backgroundColor`, `foregroundColor` and `padding`.
   final CyberdeckStyle? style;
 
-  /// The palette shown.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Which surface of [palette] to show; null for the theme's (the one the app
-  /// shows now).
+  /// Whether its light or its dark colours are shown; null takes those of the
+  /// theme.
   final Brightness? brightness;
 
-  /// The swatch's size: 40 by 16, a line of a row's words high.
+  /// Its size.
   static const Size size = Size(40, 16);
 
   @override

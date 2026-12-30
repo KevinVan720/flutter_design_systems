@@ -15,12 +15,12 @@ An app bar names the current page and holds its main actions.
 `MinimalAppBar(…)`
 
 - `String? title`: Identifies the current screen.
-- `String? subtitle`: One secondary line: the root's mono meta (a date, a count), a pushed page's id beside its title, or the sheet's context pill.
-- `String? parent`: Where a pushed page was reached from (`Habits`), printed as the breadcrumb before the title in the compact register.
-- `Widget? leading`: What stands before the title: a back button.
+- `String? subtitle`: A second text, such as a date or an id.
+- `String? parent`: The page this one was opened from, shown before the title.
+- `Widget? leading`: What stands before the title, in place of the back or close button.
 - `List<Widget> actions = const <Widget>[]`: Widgets at the action end of the bar.
-- `bool? large`: The root register (leading title plus meta) pinned on or off; null derives it from the route.
-- `Widget? titleTrailing`: A control beside the root title (a range or scope menu), before the meta; ignored by the compact and sheet registers.
+- `bool? large`: Whether the title is large; when null, on a first page only.
+- `Widget? titleTrailing`: Something after a large title, such as a menu button.
 
 Used with it: [`MinimalButton`](button.md).
 

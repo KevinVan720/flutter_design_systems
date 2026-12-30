@@ -1,9 +1,5 @@
-/// Studio's display parts: [StudioDisclosure] (a row that opens to show
-/// more), [StudioTable] (rows of text on glass), [StudioDescriptionList]
-/// (terms printed as legends, their values beside them), [StudioTimeline]
-/// (lamps down an engraved line), [StudioAvatar] and [StudioAvatarGroup]
-/// (portholes), [StudioBadge] (a count in a small readout), [StudioTag] (a
-/// small engraved plate) and [StudioMedia] (a picture behind glass).
+/// Components that show content: sections that open, tables, lists of terms,
+/// timelines, avatars, badges, tags and pictures.
 library;
 
 import 'dart:math' as math;
@@ -21,20 +17,16 @@ import 'glyphs.dart';
 import 'pointer_light.dart';
 import 'state_bleed.dart';
 import 'words.dart';
+import 'parts/on_glass.dart';
 
-/// A row that opens to show more: its title, a wedge at its end that
-/// turns as it opens, and [child] sliding out under it. A press, Space or
-/// Enter opens and closes it; a screen reader hears it expanded or not, and
-/// the open body as a region named by the title. In a [StudioAccordion] its
-/// [value] makes it one of the accordion's sections.
-///
-/// Built on ui_core's RawDisclosure.
+/// A section that opens and closes with a press on its title. In a
+/// [StudioAccordion] it is one of its sections, named by its [value].
 ///
 /// ```dart
 /// StudioDisclosure(title: Text('Show notes'), child: Text(notes))
 /// ```
 class StudioDisclosure extends StatefulWidget {
-  /// A disclosure titled [title].
+  /// A section with [title] and [child].
   const StudioDisclosure({
     super.key,
     required this.title,
@@ -46,34 +38,30 @@ class StudioDisclosure extends StatefulWidget {
     this.headingLevel,
   });
 
-  /// Which section of a [StudioAccordion] it is: the accordion keeps its
-  /// open state by this value. Null: it keeps its own, and still joins the
-  /// accordion's arrow keys.
+  /// What stands for it in a [StudioAccordion]. When null, it keeps by itself
+  /// whether it is open.
   final Object? value;
 
-  /// The title's level as a heading (1 to 6), as the page's outline places
-  /// it; a [StudioAccordion]'s sections take the accordion's. Given, or in an
-  /// accordion, a screen reader hears the title as a heading too.
+  /// The level of the title as a heading, from 1 to 6, for a screen reader.
+  /// Null uses that of the [StudioAccordion]; without one the title is no
+  /// heading.
   final int? headingLevel;
 
   /// Its style, over [StudioComponentThemes.disclosure].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
-  /// What it is about.
+  /// The title, which is always shown.
   final Widget title;
 
-  /// What it shows open.
+  /// The content shown while it is open.
   final Widget child;
 
-  /// Whether it starts open.
+  /// Whether it is open at first.
   final bool initiallyExpanded;
 
-  /// Called as it opens or closes.
+  /// Called when it opens or closes.
   final ValueChanged<bool>? onExpansionChanged;
 
   @override
@@ -218,18 +206,12 @@ class _StudioDisclosureState extends State<StudioDisclosure> {
   Widget build(BuildContext context) => widget._styled(context);
 }
 
-/// Disclosures stacked under one set of headings, a small gap between their
-/// recessed rows. Several may be open at once ([multiple], the default) or
-/// one ([multiple] false), the open one shutting on its own press unless
-/// [collapsible] is false.
+/// Sections that open and close, several at once or, when [multiple] is false,
+/// one at a time. The up and down arrow keys, Home and End move between the
+/// titles.
 ///
-/// Give each [StudioDisclosure] a `value`: the accordion keeps which are
-/// open, from [initiallyExpanded], or the page does with [expanded] and
-/// [onExpansionChanged]. Each row is a tab stop; with one focused, Up and
-/// Down move to the previous and next row, Home and End to the first and
-/// last, wrapping at the ends. A screen reader hears each row as a heading
-/// (at [headingLevel]), expanded or collapsed. Built on ui_core's
-/// RawAccordion.
+/// It keeps by itself which ones are open, by the `value` of each
+/// [StudioDisclosure], unless you give [expanded].
 ///
 /// ```dart
 /// StudioAccordion<String>(multiple: false, children: const [StudioDisclosure(value: 'notes', title: Text('Show notes'), child: Text('Recorded live.')), StudioDisclosure(value: 'credits', title: Text('Credits'), child: Text('Mixed by Ana.'))])
@@ -247,28 +229,26 @@ class StudioAccordion<T> extends StatelessWidget {
     this.headingLevel,
   });
 
-  /// The sections, top to bottom.
+  /// The sections, in order.
   final List<Widget> children;
 
-  /// The values of the open sections, when the page holds them; null keeps
-  /// them here, from [initiallyExpanded].
+  /// The values of the open sections; null keeps them inside.
   final Set<T>? expanded;
 
-  /// The sections open on first build, when the page does not hold them.
+  /// The values of the sections open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or shuts one.
+  /// Called with the values of the open sections.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true.
+  /// Whether several sections can be open at once.
   final bool multiple;
 
-  /// Whether the open section of a one-open accordion ([multiple] false)
-  /// shuts on its own press. Defaults to true.
+  /// Whether the open section can be closed when [multiple] is false.
   final bool collapsible;
 
-  /// The sections' level as headings, 1 to 6; a disclosure's own
-  /// `headingLevel` wins.
+  /// The level of the titles as headings, from 1 to 6. A section's own
+  /// `headingLevel` comes first.
   final int? headingLevel;
 
   @override
@@ -340,28 +320,28 @@ class _StudioAccordionScope extends InheritedWidget {
 /// A column of a [StudioTable].
 @immutable
 class StudioTableColumn {
-  /// A column [label]led.
+  /// A column with [label].
   const StudioTableColumn(this.label, {this.numeric = false, this.flex = 1});
 
-  /// Its name, printed at its head.
+  /// Its name, at the top.
   final Widget label;
 
-  /// Whether it holds figures (set to the end, tabular).
+  /// Whether it holds numbers, which then stand at the end and have equal
+  /// width.
   final bool numeric;
 
   /// Its share of the width.
   final int flex;
 }
 
-/// Rows of text on a glass panel: the columns' names printed small along
-/// the top, the rows parted by fine lines, figures to the end. It only
-/// shows; [StudioDataTable] sorts and chooses.
+/// A table that only shows text. For one whose rows can be sorted and selected,
+/// use [StudioDataTable].
 ///
 /// ```dart
 /// StudioTable(columns: const [StudioTableColumn(Text('Episode')), StudioTableColumn(Text('Plays'), numeric: true)], rows: const [['Pilot', '1,204']])
 /// ```
 class StudioTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table with [columns] and [rows].
   const StudioTable({
     super.key,
     required this.columns,
@@ -370,17 +350,12 @@ class StudioTable extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.table].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// The columns.
+  /// The columns, in order.
   final List<StudioTableColumn> columns;
 
-  /// Each row's text, one per column.
+  /// The rows, each with a text for every column.
   final List<List<String>> rows;
 
   @override
@@ -473,22 +448,21 @@ class StudioTable extends StatelessWidget {
   }
 }
 
-/// A term and its value in a [StudioDescriptionList].
+/// A term with its value in a [StudioDescriptionList].
 @immutable
 class StudioDescription {
-  /// [term] described by [detail].
+  /// [term] with [detail].
   const StudioDescription(this.term, this.detail);
 
-  /// What it is.
+  /// The term.
   final Widget term;
 
   /// Its value.
   final Widget detail;
 }
 
-/// Terms and their values, as a spec plate: each term printed small as a
-/// legend, its value in the body's text beside it (under it on a narrow
-/// column), the pairs parted by fine grooves.
+/// A list of terms with their values beside them, or below them when there is
+/// too little space.
 ///
 /// ```dart
 /// StudioDescriptionList(entries: const [StudioDescription(Text('Length'), Text('42 min')), StudioDescription(Text('Format'), Text('Stereo, 48 kHz'))])
@@ -499,13 +473,10 @@ class StudioDescriptionList extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.descriptionList].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// The pairs, in order.
+  /// The terms and values, in order.
   final List<StudioDescription> entries;
 
   @override
@@ -579,10 +550,10 @@ class StudioDescriptionList extends StatelessWidget {
   }
 }
 
-/// One event on a [StudioTimeline].
+/// One entry of a [StudioTimeline].
 @immutable
 class StudioTimelineEntry {
-  /// An event [title]d, at [time].
+  /// An entry with [title].
   const StudioTimelineEntry({
     required this.title,
     this.time,
@@ -591,45 +562,40 @@ class StudioTimelineEntry {
     this.mark,
   });
 
-  /// What happened.
+  /// What happens.
   final Widget title;
 
-  /// When, as it reads.
+  /// The time.
   final Widget? time;
 
-  /// More on it.
+  /// More about it, below the title.
   final Widget? detail;
 
-  /// Whether it has happened: its lamp lit.
+  /// Whether it is done, with its light on.
   final bool done;
 
-  /// A small mark on the line in the lamp's place, 20 across at the reader's normal text size: a `StudioWorkMark`. Its
-  /// words say how far it is then, in place of [done]'s.
+  /// A small widget in place of the light, as a `StudioWorkMark`. It should be
+  /// 20 wide at the normal text size. A screen reader reads its state then, not
+  /// [done].
   final Widget? mark;
 }
 
-/// Events down an engraved line, each a lamp with its title and time beside
-/// it: the ones that have happened lit, the line lit down to the last of
-/// them.
+/// Events in order along a line, each with a light that is on when it is done.
+/// The line is lit down to the last of these.
 ///
 /// ```dart
 /// StudioTimeline(entries: const [StudioTimelineEntry(title: Text('Recorded'), time: Text('Mon 14:00'), done: true), StudioTimelineEntry(title: Text('Published'), time: Text('Thu 09:00'))])
 /// ```
 class StudioTimeline extends StatelessWidget {
-  /// A timeline of [entries].
+  /// A timeline with [entries], the first at the top.
   const StudioTimeline({super.key, required this.entries, this.style});
 
   /// Its style, over [StudioComponentThemes.timeline].
   ///
-  /// `depth` doesn't apply: a timeline stands on no surface of its own, and its lit line glows rather than stands.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// The events, first to last.
+  /// The entries, in order.
   final List<StudioTimelineEntry> entries;
 
   @override
@@ -791,15 +757,14 @@ TextStyle _avatarLetters(StudioThemeData theme, double size) => theme
     .label
     .copyWith(fontSize: size * 0.36, height: 1, fontWeight: FontWeight.w600);
 
-/// A person: a round porthole of readout glass (pale and lit from behind in
-/// light mode, dark in dark mode) set in a metal bezel, their picture in it or, without
-/// one, their initials in it.
+/// The picture of a person in a round metal edge, or their initials when there
+/// is none.
 ///
 /// ```dart
 /// const StudioAvatar(name: 'Noor Haddad')
 /// ```
 class StudioAvatar extends StatelessWidget {
-  /// [name]'s avatar.
+  /// An avatar for [name].
   const StudioAvatar({
     super.key,
     required this.name,
@@ -809,21 +774,15 @@ class StudioAvatar extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.avatar].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// Their name: the initials, and what a screen reader says.
+  /// The person's name, for the initials and for a screen reader.
   final String name;
 
-  /// Their picture.
+  /// The picture; null shows the initials.
   final ImageProvider? image;
 
-  /// Its diameter. One under 40 grows with the reader's text, as the text
-  /// beside it do, up to 40.
+  /// The diameter. One below 40 grows with the user's text size, up to 40.
   final double size;
 
   @override
@@ -893,14 +852,14 @@ class StudioAvatar extends StatelessWidget {
   }
 }
 
-/// People together: their portholes overlapping, the first on top, and a
-/// readout porthole of how many more past [max].
+/// The avatars of several people, one partly over the other, with the number of
+/// those that don't show.
 ///
 /// ```dart
 /// StudioAvatarGroup(names: const ['Noor Haddad', 'Teo Park', 'Ama Boateng'])
 /// ```
 class StudioAvatarGroup extends StatelessWidget {
-  /// A group of [names].
+  /// A group of avatars for [names].
   const StudioAvatarGroup({
     super.key,
     required this.names,
@@ -910,20 +869,15 @@ class StudioAvatarGroup extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.avatar].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// The people.
+  /// The people's names.
   final List<String> names;
 
-  /// The most portholes shown.
+  /// How many avatars show at most.
   final int max;
 
-  /// A porthole's diameter.
+  /// The diameter of an avatar.
   final double size;
 
   @override
@@ -1023,15 +977,14 @@ class StudioAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A count at the top trailing corner of [child], or a lamp when [count]
-/// is null. The badge reserves space for its readout. Counts above 99 show
-/// `99+` visually and retain their full value for screen readers.
+/// A badge: a small number, or a light when [count] is null, at the top corner
+/// of [child]. Above 99 it shows `99+`, while a screen reader reads the number.
 ///
 /// ```dart
 /// StudioBadge(count: 3, child: const Icon(LucideIcons.bell))
 /// ```
 class StudioBadge extends StatelessWidget {
-  /// [child] badged with [count]; with no [child], the badge alone.
+  /// A badge with [count] on [child], or on its own.
   const StudioBadge({
     super.key,
     this.child,
@@ -1043,24 +996,20 @@ class StudioBadge extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.badge].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// What it is on, its badge at its top end; null for the badge alone, as
-  /// beside a tab's words. A child narrower than the badge is better left
-  /// out, the badge beside it: the badge stands over its corner.
+  /// What it marks; null shows the badge on its own. It covers a corner of the
+  /// child, so put it beside one that is smaller than itself.
   final Widget? child;
 
-  /// The count; null for a lamp alone.
+  /// The number; null shows a light.
   final int? count;
 
   /// Whether it shows.
   final bool show;
 
-  /// What a screen reader adds ("3 new").
+  /// What a screen reader reads for it, as "3 new"; null reads the number.
   final String? semanticLabel;
 
   @override
@@ -1147,33 +1096,25 @@ class StudioBadge extends StatelessWidget {
   }
 }
 
-/// How a [StudioTag] reads.
+/// What a [StudioTag] means.
 enum StudioTagTone {
-  /// Unlit: neutral text on the display's glass.
+  /// Nothing special, without a light.
   plain,
 
-  /// Its lamp lit: something live (new, on space).
+  /// Something active or new, with its light on.
   lit,
 
-  /// Its lamp red: something wrong.
+  /// Something wrong, with a red light.
   danger,
 }
 
-/// A small legend window: a few words behind glass, a state or a kind. A
-/// plain tag is unlit, its text neutral on the display's glass; a
-/// [StudioTagTone.lit] one glows, its lamp on and its text in the palette's
-/// lit legend on the readout's backlit glass; a [StudioTagTone.danger] one
-/// shows a red lamp and red text. Each reads on its glass. It is
-/// not a key.
-///
-/// Reads [style]'s `fill`, `foreground` and `textStyle`, then
-/// [StudioComponentThemes.tag].
+/// A short label behind glass, for a state or a category. It can't be pressed.
 ///
 /// ```dart
 /// const StudioTag(Text('On air'), tone: StudioTagTone.lit)
 /// ```
 class StudioTag extends StatelessWidget {
-  /// A tag reading [label].
+  /// A tag with [label].
   const StudioTag(
     this.label, {
     super.key,
@@ -1184,14 +1125,13 @@ class StudioTag extends StatelessWidget {
   /// Its text.
   final Widget label;
 
-  /// How it reads.
+  /// What it means, which gives it its colour and light.
   final StudioTagTone tone;
 
   /// Its style, over [StudioComponentThemes.tag].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -1203,16 +1143,9 @@ class StudioTag extends StatelessWidget {
         layered.foregroundColor ??
         switch (tone) {
           StudioTagTone.plain => c.onDisplay,
-          // The palette's lit legend.
-          StudioTagTone.lit => c.litLegend,
-          // The failure's red: deepened on the lit glass, lifted until it
-          // reads on the dark glass.
-          StudioTagTone.danger =>
-            c.litReadout
-                ? c.dangerLegend
-                : c.brightness == Brightness.dark
-                ? c.danger
-                : Color.lerp(c.danger, const Color(0xFFFFFFFF), 0.35)!,
+          // The palette's lit legend, or a display's own dark or bright figures.
+          StudioTagTone.lit => c.litOnGlass,
+          StudioTagTone.danger => c.redOnGlass(ratio: 4.5),
         };
     final glass = tone == StudioTagTone.plain
         ? c.displayDecoration
@@ -1237,7 +1170,11 @@ class StudioTag extends StatelessWidget {
               StudioLamp(
                 on: true,
                 size: 6,
-                color: tone == StudioTagTone.danger ? c.danger : null,
+                color: tone != StudioTagTone.danger
+                    ? null
+                    : c.litReadout
+                    ? c.danger
+                    : c.redOnGlass(),
               ),
               const SizedBox(width: StudioSpacing.tight + 2),
             ],
@@ -1270,15 +1207,14 @@ class StudioTag extends StatelessWidget {
   }
 }
 
-/// A picture behind glass: [image] in a readout window set into the metal at
-/// [aspectRatio], a faint reflection across its top. While it loads (or
-/// with none) the window shows an engraved picture glyph.
+/// A picture behind glass. While it loads, or without an [image], an icon
+/// stands in its place.
 ///
 /// ```dart
 /// StudioMedia(image: const AssetImage('assets/cover.jpg'), semanticLabel: 'The cover: a microphone in a dark room')
 /// ```
 class StudioMedia extends StatelessWidget {
-  /// [image] in a window.
+  /// The picture [image].
   const StudioMedia({
     super.key,
     required this.image,
@@ -1289,23 +1225,18 @@ class StudioMedia extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.media].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// The picture; null shows the stand-in.
+  /// The picture; null shows an icon.
   final ImageProvider? image;
 
   /// What the picture shows, for a screen reader.
   final String semanticLabel;
 
-  /// The window's shape.
+  /// The width divided by the height.
   final double aspectRatio;
 
-  /// How the picture fills it.
+  /// How the picture fills the space.
   final BoxFit fit;
 
   @override

@@ -7,30 +7,28 @@ import '../helpers/styled.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// Minimal's menu over a selection: Cut, Copy, Paste, Select all and what
-/// else the platform offers, in the app's language. On a phone or a tablet a
-/// bar of words above the selection, on a desktop a column of 32 px rows at
-/// the pointer, both on Minimal's menu card.
+/// The menu over selected text, with Cut, Copy, Paste and what else the
+/// platform offers. Minimal's text fields have it already; pass it to a field
+/// of your own.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: MinimalTextSelectionMenu.editable)
 /// ```
 class MinimalTextSelectionMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const MinimalTextSelectionMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is ([EditableTextState.contextMenuAnchors]).
+  /// Where the selection is, from [EditableTextState.contextMenuAnchors].
   final TextSelectionToolbarAnchors anchors;
 
-  /// The entries ([EditableTextState.contextMenuButtonItems]).
+  /// The items, from [EditableTextState.contextMenuButtonItems].
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection, for a field's
-  /// `contextMenuBuilder`.
+  /// The menu for [editableTextState], as the `contextMenuBuilder` of a field.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -87,8 +85,7 @@ class MinimalTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// One entry: a menu row on a desktop, a word in the bar on a phone, each
-/// taking the muted fill while the pointer or the keys are on it.
+/// An item: a row on a desktop, a word in a bar on a phone.
 class _Entry extends StatelessWidget {
   const _Entry({required this.item, required this.bar});
 
@@ -136,8 +133,8 @@ class _Entry extends StatelessWidget {
   }
 }
 
-/// A control to the next or the previous page of a bar too wide for the
-/// screen: a word of the bar's own with a chevron for its text.
+/// A button to the next or the previous part of a bar that is wider than the
+/// screen.
 class _PageControl extends StatelessWidget {
   const _PageControl({required this.forward, required this.onPressed});
 
@@ -178,16 +175,14 @@ class _PageControl extends StatelessWidget {
   }
 }
 
-/// Minimal's selection handles: a pin in the primary colour hanging from the
-/// line under each end of the selection, ringed in the background colour so
-/// it reads over any text. On a desktop there are none, as a pointer selects
-/// by dragging.
+/// The handles at both ends of selected text. Minimal's text fields have them
+/// already; pass them to a field of your own.
 ///
 /// ```dart
 /// RawTextField(selectionControls: MinimalTextSelectionControls.forPlatform(RawPlatformScope.of(context)))
 /// ```
 abstract final class MinimalTextSelectionControls {
-  /// The handles for a phone or a tablet.
+  /// The handles on a phone or a tablet.
   static final TextSelectionControls touch = RawTextSelectionControls(
     handleSize: (lineHeight) => const Size(_side, _side),
     handleBuilder: (context, type, lineHeight) => CustomPaint(
@@ -198,8 +193,7 @@ abstract final class MinimalTextSelectionControls {
     ),
   );
 
-  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, none on
-  /// macOS, Windows and Linux.
+  /// The handles for [platform]; none on a desktop.
   static TextSelectionControls forPlatform(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.android ||
@@ -233,22 +227,22 @@ class _PinPainter extends CustomPainter {
       oldDelegate.pin != pin || oldDelegate.ring != ring;
 }
 
-/// Minimal's lens over the text under a drag on Android and iOS: the menu
-/// card's corners, border and shadow, placed and moved as the platform's own.
+/// The magnifier over the text while a finger moves in it, on Android and iOS.
+/// Minimal's text fields have it already; pass its [configuration] to a field
+/// of your own.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: MinimalTextMagnifier.configuration)
 /// ```
 class MinimalTextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier for the place in [magnifierInfo].
   const MinimalTextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// The magnifier for the `magnifierConfiguration` of a field.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -264,10 +258,10 @@ class MinimalTextMagnifier extends StatelessWidget {
     _ => null,
   };
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the finger is, from the builder of [configuration].
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// What shows and hides it, from the builder of [configuration].
   final MagnifierController? controller;
 
   @override

@@ -12,21 +12,10 @@ import '../../parts/words.dart';
 import '../../theme.dart';
 import '../menu/menu.dart';
 
-/// A list a reader puts in order (the order to visit offices, the
-/// documents to send first): [items] on a card, rules between them, each
-/// with a grip at its end.
+/// A list whose rows can be put in another order.
 ///
-/// A row moves by its grip: drag it. A press on the grip, or Enter or Space,
-/// opens a small menu for whoever can't drag, "Move up" and "Move down"; Alt
-/// with Up or Down on the grip moves the row at once; and a finger held on a
-/// row lifts it. A pointer over the grip darkens it, a keyboard focus lays it
-/// on the yellow plate over the text colour bar, and the row being dragged
-/// stands on a text-coloured edge. A screen reader hears where it landed
-/// ("Proof of address, 2 of 4"). ui_core's [RawReorderableList], Civic's
-/// painting.
-///
-/// Reads [CivicStyle]'s fill (the card), foreground (the grip, by state)
-/// and corners (or shape, the card's): its `style:`, then [CivicThemeData.reorderableListStyle].
+/// A row is dragged by the handle at its end. A press on the handle opens a menu to move the row up or down, for people
+/// who can't drag.
 ///
 /// ```dart
 /// CivicReorderableList<String>(
@@ -38,7 +27,7 @@ import '../menu/menu.dart';
 /// )
 /// ```
 class CivicReorderableList<T extends Object> extends StatefulWidget {
-  /// [items] in the reader's order.
+  /// A list of [items].
   const CivicReorderableList({
     super.key,
     required this.items,
@@ -54,34 +43,27 @@ class CivicReorderableList<T extends Object> extends StatefulWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Called with an item's place `from` and its new place `to` (counted
-  /// after it left).
+  /// Called when a row was moved, with its old index and its new one in the list without the row.
   final void Function(int from, int to) onReorder;
 
-  /// An item's words, for its row and for a screen reader.
+  /// The text of an item, for its row and for a screen reader.
   final String Function(T item) labelOf;
 
-  /// An item's row content; null: its text.
+  /// Builds the content of a row; the text when null.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// An item's identity; null: the item.
+  /// The key of an item; the item itself when null.
   final Object Function(T item)? keyOf;
 
-  /// The menu's words for moving an item up one.
-  ///
-  /// Null says "Move up" in English, Flutter's `reorderItemUp` in another language.
+  /// The label of the menu for moving a row up; "Move up" in the app's language when null.
   final String? moveUpLabel;
 
-  /// The menu's words for moving an item down one.
-  ///
-  /// Null says "Move down" in English, Flutter's `reorderItemDown` in another language.
+  /// The label of the menu for moving a row down; "Move down" in the app's language when null.
   final String? moveDownLabel;
 
-  /// Overrides for this list's look.
+  /// Its style, over [CivicThemeData.reorderableListStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `edge`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -241,8 +223,7 @@ class _CivicReorderableListState<T extends Object>
   }
 }
 
-/// The drag grip: six squares on a 48 by 48 target, dark under a pointer and
-/// while its menu is open, on the yellow plate while the keyboard is on it.
+/// The handle of a row.
 class _Grip extends StatefulWidget {
   const _Grip({
     required this.label,
@@ -258,7 +239,7 @@ class _Grip extends StatefulWidget {
   /// Whether its menu is open.
   final bool isOpen;
 
-  /// Whether it takes the focus as it is built, its row just moved.
+  /// Whether it takes the focus, after its row was moved.
   final bool takesFocus;
 
   /// Opens and closes its menu.

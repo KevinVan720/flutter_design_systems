@@ -11,8 +11,8 @@ import 'field.dart' show streamlineFieldSpacing;
 import 'field_room.dart';
 import 'route_theme.dart';
 
-/// A card: an enamel panel in a chrome bezel. The parts on it are set into
-/// its enamel, each in a seat, rather than each in a bezel of its own.
+/// A card: an enamel surface in a chrome edge. Components on it stand in
+/// recesses instead of chrome edges of their own.
 ///
 /// ```dart
 /// StreamlineCard(
@@ -25,7 +25,7 @@ import 'route_theme.dart';
 ///
 /// {@category Layout}
 class StreamlineCard extends StatelessWidget {
-  /// A card holding [child].
+  /// A card with [child].
   const StreamlineCard({
     super.key,
     required this.child,
@@ -33,21 +33,20 @@ class StreamlineCard extends StatelessWidget {
     this.style,
   });
 
-  /// What the card holds.
+  /// The content.
   final Widget child;
 
-  /// Room between the card's edge and [child]. With [EdgeInsets.zero] a
-  /// picture or rows fill the card: they stand inside its bezel and take its
-  /// corners.
+  /// The space between the card's edge and [child]. With [EdgeInsets.zero] a
+  /// picture or rows fill the card and take its corners.
   EdgeInsetsGeometry get padding =>
       _padding ?? const EdgeInsets.fromLTRB(22, 18, 22, 20);
 
   final EdgeInsetsGeometry? _padding;
 
-  /// Its style over [StreamlineThemeData.cardStyle]: `backgroundColor` (its
-  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.cardStyle]. Uses `backgroundColor`
+  /// for the surface, `foregroundColor`, `textStyle`, `borderRadius`, `padding`
+  /// and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -67,7 +66,7 @@ class StreamlineCard extends StatelessWidget {
         .add(_padding ?? look.padding(direction) ?? padding);
     final face = _CardFace(m, m.theme.shapes.card);
     final flush = face.cuts(room.resolve(direction));
-    return InkPaint(
+    return StreamlinePaint(
       painter: _CardPainter(m, m.theme.shapes.card),
       child: StreamlineSeat(
         child: ClipRRect(
@@ -124,11 +123,7 @@ class _CardPainter extends CustomPainter {
   bool shouldRepaint(_CardPainter old) => old.m != m || old.radius != radius;
 }
 
-/// A dialog: an enamel panel in a heavy chrome bezel, a chrome crest
-/// standing on its top edge. It rises into place; with Reduce Motion it is
-/// simply there.
-///
-/// Show one with [showStreamlineDialog].
+/// A dialog. Show one with [showStreamlineDialog].
 ///
 /// {@category Overlays}
 class StreamlineDialog extends StatelessWidget {
@@ -142,23 +137,23 @@ class StreamlineDialog extends StatelessWidget {
     this.style,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// What it says, scrolling when long.
+  /// The content, which scrolls when it is long.
   final Widget? content;
 
-  /// Its buttons, the leading action last.
+  /// The buttons, the main action last.
   final List<Widget> actions;
 
-  /// Its widest: 440, a message's measure. A dialog that shows a picture or
-  /// a wide form takes more; the window still bounds it.
+  /// The largest width. 440 suits a message; give a dialog with a picture or a
+  /// wide form more. It is never wider than the window.
   final double maxWidth;
 
-  /// Its style over [StreamlineThemeData.dialogStyle]: `backgroundColor` (its
-  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.dialogStyle]. Uses `backgroundColor`
+  /// for the surface, `foregroundColor`, `textStyle`, `borderRadius`, `padding`
+  /// and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -175,7 +170,7 @@ class StreamlineDialog extends StatelessWidget {
     final c = theme.colors;
     return ConstrainedBox(
       constraints: BoxConstraints(maxWidth: maxWidth),
-      child: InkPaint(
+      child: StreamlinePaint(
         painter: _DialogPainter(m, theme.shapes.dialog),
         child: StreamlineSeat(
           child: RawScrollingBody(
@@ -209,7 +204,7 @@ class StreamlineDialog extends StatelessWidget {
                         _LinesPainter.top +
                         _LinesPainter.height +
                         streamlineFieldSpacing,
-                    child: InkPaint(painter: _LinesPainter(m)),
+                    child: StreamlinePaint(painter: _LinesPainter(m)),
                   ),
               ],
             ),
@@ -277,10 +272,10 @@ class _LinesPainter extends CustomPainter {
   bool shouldRepaint(_LinesPainter old) => old.m != m;
 }
 
-/// Shows a [StreamlineDialog] (or whatever [builder] builds) over a dark
-/// scrim, as ui_core's modal dialog: focus held inside, Escape and a tap
-/// on the scrim close it unless [barrierDismissible] is false, and a screen
-/// reader hears it as a dialog ([isAlert] for an alert).
+/// Shows a [StreamlineDialog], or whatever [builder] builds, over the darkened
+/// page. The focus stays in it. Escape closes it, and so does a press outside
+/// it, except for an alert. [barrierDismissible] says for both whether the
+/// press does. [isAlert] tells a screen reader that it is an alert.
 ///
 /// {@category Overlays}
 Future<T?> showStreamlineDialog<T>({
@@ -321,8 +316,8 @@ Future<T?> showStreamlineDialog<T>({
   );
 }
 
-/// A dialog rising into place: up from below with one small overshoot, and
-/// fading only as it leaves.
+/// Moves a dialog up into place, a little past it and back. It fades only when
+/// it leaves.
 class _Rise extends StatelessWidget {
   const _Rise({required this.animation, required this.child});
 
@@ -350,10 +345,9 @@ class _Rise extends StatelessWidget {
   );
 }
 
-/// A progress bar as a strip of square lamps behind glass: they light in
-/// turn up to the value; when the length of the work is unknown ([value]
-/// null) a run of lit lamps chases along the strip. With Reduce Motion the
-/// chase stands still at its middle.
+/// A progress bar of small square lights behind glass, which go on up to
+/// [value]. When [value] is null, as when the length of the work isn't known,
+/// some lights run along the bar; with Reduce Motion they stand still.
 ///
 /// ```dart
 /// StreamlineProgressBar(value: 0.6, semanticLabel: 'Boarding')
@@ -361,7 +355,7 @@ class _Rise extends StatelessWidget {
 ///
 /// {@category Feedback}
 class StreamlineProgressBar extends StatefulWidget {
-  /// A strip at [value], 0 to 1, or chasing when null.
+  /// A progress bar at [value], or with running lights when it is null.
   const StreamlineProgressBar({
     super.key,
     this.value,
@@ -369,13 +363,13 @@ class StreamlineProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How far the work is, 0 to 1; null when it is not known.
+  /// How much is done, 0 to 1; null when it isn't known.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.progressStyle]: its own light
+  /// Its style, over [StreamlineThemeData.progressStyle]. Uses only its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -445,7 +439,7 @@ class _ProgressState extends State<StreamlineProgressBar>
                       ? Duration.zero
                       : const Duration(milliseconds: 600),
                   curve: Curves.easeOut,
-                  builder: (context, t, _) => InkPaint(
+                  builder: (context, t, _) => StreamlinePaint(
                     painter: _Strip(m, seated, rtl, (i, n) {
                       return (t * n - i).clamp(0.0, 1.0);
                     }),
@@ -453,7 +447,7 @@ class _ProgressState extends State<StreamlineProgressBar>
                 )
               : AnimatedBuilder(
                   animation: _chase,
-                  builder: (context, _) => InkPaint(
+                  builder: (context, _) => StreamlinePaint(
                     painter: _Strip(m, seated, rtl, (i, n) {
                       final d = _chase.value * (n + 8) - 4 - i;
                       if (d < 0) return 0;

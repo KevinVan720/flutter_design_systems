@@ -11,15 +11,14 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'field.dart';
 
-/// The code of an [AntOtp], to read or to set.
+/// The controller of the code in an [AntOtp].
 ///
 /// {@category Inputs}
 typedef AntOtpController = RawOtpController;
 
-/// A field for a code that was sent: a box for each character. On a phone they
-/// are the cells of one box.
+/// A field for a code that was sent to the user, with a box for each character.
 ///
-/// The keyboard's code from a message fills it at once, and so does a paste.
+/// A code from a message or from the clipboard fills all of them.
 ///
 /// ```dart
 /// AntOtp(labelText: 'Code from your mail', onCompleted: check)
@@ -47,51 +46,54 @@ class AntOtp extends StatelessWidget {
     this.style,
   });
 
-  /// How many characters the code has.
+  /// The number of characters.
   final int length;
 
-  /// Its text; its own when null.
+  /// The controller of the code; null creates one.
   final AntOtpController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called with the code so far as it changes.
+  /// Called with the code so far when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code once it is whole.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// What a screen reader calls it, where no [labelText] shows a name.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Whether dots stand for the characters.
+  /// Whether the characters are shown as dots.
   final bool obscureText;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// How large it is on a computer; its form's size when null, and the middle
-  /// one outside one.
+  /// The size on a desktop; when null, that of its form, or [AntSize.middle]
+  /// without one.
   final AntSize? size;
 
-  /// How its boxes look; as its form says when null.
+  /// How the boxes look on a desktop; when null, as in the form.
   final AntFieldVariant? variant;
 
-  /// Its look over [AntThemeData.inputStyle]: the boxes, their lines, the
-  /// characters and the corner.
+  /// The style of the boxes, over [AntThemeData.inputStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize`, `padding`, `minimumSize` and
+  /// `mouseCursor`.
   final AntStyle? style;
 
   @override

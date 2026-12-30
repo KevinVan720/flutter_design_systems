@@ -10,13 +10,12 @@ import 'merge.dart';
 import 'motion.dart';
 import 'style.dart';
 
-/// Streamline's type: Jost, a geometric sans of the period's posters and
-/// dials, printed on enamel and engraved in chrome.
+/// Streamline's text styles, in Jost, a geometric sans serif.
 ///
 /// {@category Theme}
 @immutable
 class StreamlineTextTheme with Diagnosticable {
-  /// A type scale with every style given.
+  /// Text styles with each one given.
   const StreamlineTextTheme({
     required this.display,
     required this.title,
@@ -29,9 +28,8 @@ class StreamlineTextTheme with Diagnosticable {
     this.capitals = true,
   });
 
-  /// Streamline's type scale in [colors]' inks, set in [fontFamily] (from
-  /// [fontPackage]) when given: a geometric sans of your own keeps the
-  /// period.
+  /// Streamline's text styles in the text colours of [colors]. [fontFamily] sets your own typeface, from [fontPackage]
+  /// when it comes with a package.
   factory StreamlineTextTheme.from(
     StreamlineColors colors, {
     String? fontFamily,
@@ -101,10 +99,10 @@ class StreamlineTextTheme with Diagnosticable {
     );
   }
 
-  /// Hero numbers and page names, in capitals.
+  /// Large numbers and page titles, in capitals.
   final TextStyle display;
 
-  /// Screen and dialog titles.
+  /// Titles of screens and dialogs.
   final TextStyle title;
 
   /// Section headings.
@@ -113,26 +111,25 @@ class StreamlineTextTheme with Diagnosticable {
   /// Running text.
   final TextStyle body;
 
-  /// Field labels, list rows, menu rows.
+  /// Field labels and the rows of lists and menus.
   final TextStyle label;
 
-  /// Help, captions and secondary text.
+  /// Help texts, captions and other secondary text.
   final TextStyle small;
 
   /// Small headings over a group, in capitals.
   final TextStyle overline;
 
-  /// The words on keys, in capitals.
+  /// The labels of buttons, in capitals.
   final TextStyle legend;
 
-  /// Whether [legend], [overline] and [display] words print in capitals.
+  /// Whether [legend], [overline] and [display] text is in capitals.
   ///
-  /// Capitals follow the language, as [upperCaseFor] prints them: a Turkish
-  /// `i` keeps its dot, and Greek drops its accents.
+  /// The capitals follow the language, as [upperCaseFor] makes them: a Turkish `i` keeps its dot, and Greek loses its
+  /// accents.
   final bool capitals;
 
-  /// [text] as a legend, overline or display line prints it: in capitals
-  /// for [locale] when [capitals] is on.
+  /// [text] in capitals for [locale] when [capitals] is true, else unchanged.
   String caps(String text, Locale? locale) =>
       capitals ? upperCaseFor(text, locale) : text;
 
@@ -159,9 +156,8 @@ class StreamlineTextTheme with Diagnosticable {
     capitals: capitals ?? this.capitals,
   );
 
-  /// These styles moved from [from]'s colours to [to]'s: a style in one of
-  /// [from]'s two text colours takes [to]'s; its size, weight, family and any
-  /// other colour stay.
+  /// These styles for other colours: a style in one of [from]'s two text colours takes [to]'s. Everything else about it
+  /// stays.
   StreamlineTextTheme _recoloured(StreamlineColors from, StreamlineColors to) {
     TextStyle on(TextStyle style, {bool quiet = false}) =>
         switch (style.color) {
@@ -210,13 +206,13 @@ class StreamlineTextTheme with Diagnosticable {
   );
 }
 
-/// The corner radii and bezel widths of Streamline's parts. Keys and chips
-/// have round ends unless [key] or [fullMaxRadius] says otherwise.
+/// The corner radii and the width of the chrome edge. Buttons and chips have fully round ends unless [key] or
+/// [fullMaxRadius] says otherwise.
 ///
 /// {@category Theme}
 @immutable
 class StreamlineShapes with Diagnosticable {
-  /// Shapes with the given radii and widths; the defaults are Streamline's.
+  /// Shapes with the given values; the defaults are Streamline's.
   const StreamlineShapes({
     this.field = 14,
     this.card = 22,
@@ -228,40 +224,34 @@ class StreamlineShapes with Diagnosticable {
     this.fullMaxRadius,
   });
 
-  /// A text field's window.
+  /// The corner radius of a text field.
   final double field;
 
-  /// A card's chrome frame.
+  /// The corner radius of a card.
   final double card;
 
-  /// A menu's plate.
+  /// The corner radius of a menu.
   final double menu;
 
-  /// A highlighted row in a menu or list.
+  /// The corner radius of a highlighted row in a menu or list.
   final double row;
 
-  /// A dialog's chrome frame.
+  /// The corner radius of a dialog.
   final double dialog;
 
-  /// The width of a card's chrome bezel. Every other rim scales from it: a
-  /// dialog's, a key's, a field's, a picture's. What a card, a menu or a dialog
-  /// holds moves in with a wider one, and a small part keeps at least half its
-  /// width for its face. A part set in a seat has no bezel of its own.
+  /// The width of a card's chrome edge. The edges of all other components change in proportion, and what a card, a menu
+  /// or a dialog holds moves in with a wider one. A component in a recess has no chrome edge.
   final double bezel;
 
-  /// The corner of what is pressed as a key: a button, an icon button, a chip, a
-  /// button group, a floating action button, a field's keys, a hold to confirm,
-  /// and a navigation's places. Null, the look's own: round ends.
+  /// The corner radius of buttons, chips, the places in a navigation and the buttons in a field. Null gives fully round
+  /// ends.
   final double? key;
 
-  /// The most a round end's corner may be: a key's, a chip's, a tag's, a
-  /// badge's, a floating action button's, a navigation bar's place's and a
-  /// calendar's day's. Null, the look's own: half their height, however tall
-  /// they are.
+  /// The largest corner radius of what has fully round ends: buttons, chips, tags, badges, the places in a navigation
+  /// bar and the days of a calendar. Null sets no limit.
   ///
-  /// Under 24, half of a tall key's height, the corners of the small parts, a
-  /// tick box, a segment, a key's cap, a page's number, shrink alike: at 12
-  /// they have half of theirs, at 0 none.
+  /// Below 24 the corners of small components, as a checkbox or a segment, shrink in proportion: half as round at 12,
+  /// square at 0.
   final double? fullMaxRadius;
 
   /// A copy with the given values replaced.
@@ -302,13 +292,13 @@ class StreamlineShapes with Diagnosticable {
       Object.hash(field, card, menu, row, dialog, bezel, key, fullMaxRadius);
 }
 
-/// How compact Streamline's controls stand: ui_core's density.
+/// How compact the controls are. It is ui_core's [RawDensity].
 ///
 /// {@category Theme}
 typedef StreamlineDensity = RawDensity;
 
-/// Everything a Streamline part reads: palette, type, shapes, effects and
-/// the glyphs ui_core's parts draw.
+/// Streamline's theme: the colours, text styles, shapes, effects and icons of its components, and a style for each kind
+/// of component.
 ///
 /// ```dart
 /// StreamlineApp(
@@ -321,8 +311,7 @@ typedef StreamlineDensity = RawDensity;
 /// {@category Theme}
 @immutable
 class StreamlineThemeData with Diagnosticable {
-  /// A theme of the given parts; Streamline's own in light mode where one is
-  /// null.
+  /// A theme with the given values; what is null is Streamline's own in light mode.
   StreamlineThemeData({
     StreamlineColors? colors,
     StreamlineTextTheme? textTheme,
@@ -439,7 +428,7 @@ class StreamlineThemeData with Diagnosticable {
            StreamlineTextTheme.from(colors ?? const StreamlineColors.light()),
        glyphs = glyphs ?? streamlineGlyphs;
 
-  /// Cream enamel and silver chrome.
+  /// The theme in light mode: cream enamel and silver chrome.
   factory StreamlineThemeData.light({
     StreamlineEffects effects = StreamlineEffects.standard,
   }) => StreamlineThemeData(
@@ -447,7 +436,7 @@ class StreamlineThemeData with Diagnosticable {
     effects: effects,
   );
 
-  /// Dark mode: navy enamel, chrome reflecting a dark sky and warm lamps.
+  /// The theme in dark mode: navy enamel, darker chrome and warm lamps.
   factory StreamlineThemeData.dark({
     StreamlineEffects effects = StreamlineEffects.standard,
   }) => StreamlineThemeData(
@@ -488,24 +477,23 @@ class StreamlineThemeData with Diagnosticable {
     effects: effects,
   );
 
-  /// The palette.
+  /// The colours.
   final StreamlineColors colors;
 
-  /// The type.
+  /// The text styles.
   final StreamlineTextTheme textTheme;
 
-  /// Radii and bezel widths.
+  /// The corner radii and the width of the chrome edge.
   final StreamlineShapes shapes;
 
-  /// Finish, reflections, ornament and lamp glow.
+  /// How strongly the chrome, plastic and enamel shine.
   final StreamlineEffects effects;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons ui_core's components use.
   final RawGlyphs glyphs;
 
-  /// How each kind of part relates to the surface it stands on
-  /// ([StreamlineMerge]): every part sits in a seat on a card, a dialog or a
-  /// bar unless given. A [StreamlineMergeScope] stands over it.
+  /// How each kind of component stands on a card, a dialog or a bar ([StreamlineMerge]): in a recess unless given. A
+  /// [StreamlineMergeScope] wins over it.
   ///
   /// ```dart
   /// StreamlineThemeData.light().copyWith(
@@ -516,12 +504,11 @@ class StreamlineThemeData with Diagnosticable {
   /// ```
   final StreamlineMerges merges;
 
-  /// How compact the controls stand: a step down takes 4 from a height and 2
-  /// from the room at either end. A size or a padding in a part's style is
-  /// taken as it is, and tap targets stay.
+  /// How compact the controls are: each step takes 4 from the height and 2 from the padding at either end. A
+  /// `minimumSize` or `padding` in a style is used as given, and tap targets stay as large.
   final StreamlineDensity density;
 
-  /// How fast the keys answer a touch.
+  /// How fast buttons go down and come back.
   final StreamlineMotion motion;
 
   /// Every [StreamlineButton]'s style, under its own.
@@ -554,7 +541,8 @@ class StreamlineThemeData with Diagnosticable {
   /// The style of every [StreamlineProgressBar], under its own.
   final StreamlineStyle? progressStyle;
 
-  /// The style of every [StreamlineLineChart] and [StreamlineAreaChart] and [StreamlineBarChart], under its own.
+  /// The style of every [StreamlineLineChart], [StreamlineAreaChart], [StreamlineBarChart], [StreamlineScatterChart]
+  /// and [StreamlineSparkline], under its own.
   final StreamlineStyle? chartStyle;
 
   /// The style of every [StreamlineChatBubble], under its own.
@@ -581,10 +569,11 @@ class StreamlineThemeData with Diagnosticable {
   /// The style of every [StreamlineColorPicker], under its own.
   final StreamlineStyle? colorPickerStyle;
 
-  /// The style of every [StreamlineDatePicker] and [StreamlineDateRangePicker] and [StreamlineDateTimePicker], under its own.
+  /// The style of every [StreamlineDatePicker], [StreamlineDateRangePicker] and [StreamlineDateTimePicker], under its
+  /// own.
   final StreamlineStyle? datePickerStyle;
 
-  /// The style of every [StreamlineTimePicker] and [StreamlineTimeField] and [StreamlineDateField], under its own.
+  /// The style of every [StreamlineTimePicker], [StreamlineTimeField] and [StreamlineDateField], under its own.
   final StreamlineStyle? timeFieldStyle;
 
   /// The style of every [StreamlineCalendar], under its own.
@@ -620,7 +609,8 @@ class StreamlineThemeData with Diagnosticable {
   /// The style of every [StreamlineHeatmap], under its own.
   final StreamlineStyle? heatmapStyle;
 
-  /// The style of every [StreamlineSearchField] and [StreamlinePasswordField] and [StreamlineCombobox], under its own.
+  /// The style of every [StreamlineTextField], [StreamlineSearchField], [StreamlinePasswordField] and
+  /// [StreamlineCombobox], under its own.
   final StreamlineStyle? textFieldStyle;
 
   /// The style of every [StreamlineNumberField], under its own.
@@ -686,7 +676,7 @@ class StreamlineThemeData with Diagnosticable {
   /// The style of every [StreamlineTree], under its own.
   final StreamlineStyle? treeViewStyle;
 
-  /// The style of every [StreamlineMenuSurface] and [StreamlineMenu] and [StreamlineContextMenu], under its own.
+  /// The style of every [StreamlineMenuSurface], [StreamlineMenu] and [StreamlineContextMenu], under its own.
   final StreamlineStyle? menuStyle;
 
   /// The style of every [StreamlineSelect] and [StreamlineMultiSelect], under its own.
@@ -788,52 +778,51 @@ class StreamlineThemeData with Diagnosticable {
   /// The style of every [StreamlineTimeline], under its own.
   final StreamlineStyle? timelineStyle;
 
-  /// [StreamlineSwap].
+  /// The style of every [StreamlineSwap], under its own.
   final StreamlineStyle? swapStyle;
 
-  /// [StreamlineAnimatedRows].
+  /// The style of every [StreamlineAnimatedRows], under its own.
   final StreamlineStyle? animatedRowsStyle;
 
-  /// [StreamlineCounter].
+  /// The style of every [StreamlineCounter], under its own.
   final StreamlineStyle? counterStyle;
 
-  /// [StreamlineArrivingText].
+  /// The style of every [StreamlineArrivingText], under its own.
   final StreamlineStyle? arrivingTextStyle;
 
-  /// [StreamlineFollowEnd].
+  /// The style of every [StreamlineFollowEnd], under its own.
   final StreamlineStyle? followEndStyle;
 
-  /// [StreamlineWorkMark].
+  /// The style of every [StreamlineWorkMark], under its own.
   final StreamlineStyle? workMarkStyle;
 
-  /// [StreamlineCodeBlock].
+  /// The style of every [StreamlineCodeBlock], under its own.
   final StreamlineStyle? codeBlockStyle;
 
-  /// [StreamlineSoundBars].
+  /// The style of every [StreamlineSoundBars], under its own.
   final StreamlineStyle? soundBarsStyle;
 
   /// The style of every [StreamlineSlideToConfirm] and
   /// [StreamlineHoldToConfirm], under its own.
   final StreamlineStyle? confirmStyle;
 
-  /// The style of every [StreamlineMentions]' list, under its own and over
-  /// [menuStyle].
+  /// The style of the list in every [StreamlineMentions], under its own and over [menuStyle].
   final StreamlineStyle? mentionsStyle;
 
-  /// The style of the keys in [showStreamlineImageViewer].
+  /// The style of the buttons in [showStreamlineImageViewer].
   final StreamlineStyle? imageViewerStyle;
 
-  /// The style of every [StreamlineBoard]'s cards, under its own.
+  /// The style of the cards in every [StreamlineBoard], under its own.
   final StreamlineStyle? boardStyle;
 
   /// The style of every [StreamlineToaster], under its own.
   final StreamlineStyle? toastStyle;
 
-  /// Light or dark.
+  /// Whether the theme is light or dark.
   Brightness get brightness => colors.brightness;
 
-  /// A copy with the given parts replaced. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface.
+  /// A copy with the given values replaced. New [colors] without a [textTheme] recolour the text styles and keep the
+  /// rest of them.
   StreamlineThemeData copyWith({
     StreamlineColors? colors,
     StreamlineTextTheme? textTheme,
@@ -1316,15 +1305,14 @@ class StreamlineThemeData with Diagnosticable {
   }
 }
 
-/// [child] in [data], what a part makes of the theme round it. Not exported.
+/// Shows [child] with [data], the theme a component makes from the one round it. Not exported.
 Widget streamlinePartTheme({
   required StreamlineThemeData data,
   required Widget child,
 }) => StreamlineTheme._ofPart(data: data, child: child);
 
-/// Where a route opened from [context] takes its themes: outside the part of the
-/// look [context] stands in. What a part makes of the theme round it, as for the
-/// words on a plate, stays in the part. Not exported.
+/// The context from which a route opened at [context] takes its themes: outside the component that [context] is in, so
+/// that the theme a component made for its own content stays in it. Not exported.
 BuildContext streamlineThemesFrom(BuildContext context) {
   var from = context;
   context.visitAncestorElements((element) {
@@ -1336,7 +1324,7 @@ BuildContext streamlineThemesFrom(BuildContext context) {
   return from;
 }
 
-/// Gives the parts below it a [StreamlineThemeData].
+/// Gives the components below it a [StreamlineThemeData].
 ///
 /// {@category Theme}
 class StreamlineTheme extends InheritedTheme
@@ -1354,13 +1342,11 @@ class StreamlineTheme extends InheritedTheme
   // Whether a part put it round what is in it.
   final bool _ofPart;
 
-  /// Streamline's minimum tap targets: 36 by 36 for a finger, the height of its small button and its chips, and
-  /// 24 by 24 for a pointer. A part drawn smaller (a checkbox's box, a page
-  /// dot, a field's key, a wheel's column) takes a tap over that much round
-  /// its face; a part drawn at least that size keeps its size and spacing.
-  /// [StreamlineHost] (in [StreamlineApp]) declares them round the app unless a `RawTapTargetScope` above it
-  /// declares the app's own, so an app raises them to a platform's
-  /// guideline round its app:
+  /// Streamline's least tap targets: 36 by 36 for a finger, 24 by 24 for a mouse. A component drawn smaller, as a
+  /// checkbox, takes taps in that much space round it.
+  ///
+  /// [StreamlineHost], which is in [StreamlineApp], sets them unless there is a `RawTapTargetScope` above it. For the
+  /// larger targets of a platform put one round the app:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: StreamlineApp(home: home))

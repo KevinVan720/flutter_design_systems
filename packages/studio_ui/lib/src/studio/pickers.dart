@@ -1,10 +1,5 @@
-/// Studio's pickers, each read off glass or set with metal: [StudioCalendar]
-/// (a month on a glass panel, the chosen day lit in a slot),
-/// [StudioDatePicker] and [StudioDateRangePicker] (a window that opens one),
-/// [StudioWheelPicker] and [StudioTimePicker] (thumbwheel drums behind a
-/// readout window), [StudioColorPicker], [StudioRangeFader] (a fader with two
-/// caps), [StudioChip], [StudioRating] (a row of lamps) and [StudioFileDrop]
-/// (a tray to drop files on).
+/// Pickers for dates, times, numbers, colours and files, with
+/// [StudioRangeFader], [StudioChip] and [StudioRating].
 library;
 
 import 'dart:math' as math;
@@ -41,7 +36,7 @@ Color _ring(StudioColors c, Set<WidgetState> states) =>
 List<Shadow>? _glow(Color light, bool on) =>
     on ? [Shadow(color: light.withValues(alpha: 0.5), blurRadius: 6)] : null;
 
-/// A span of days, [start] to [end], both in it.
+/// The days from [start] to [end], with both of them.
 ///
 /// ```dart
 /// StudioDateRange(start: DateTime(2026, 11, 14), end: DateTime(2026, 11, 16))
@@ -51,10 +46,10 @@ class StudioDateRange {
   /// The days from [start] to [end].
   const StudioDateRange({required this.start, required this.end});
 
-  /// Its first day.
+  /// The first day.
   final DateTime start;
 
-  /// Its last day.
+  /// The last day.
   final DateTime end;
 
   @override
@@ -68,25 +63,25 @@ class StudioDateRange {
   String toString() => 'StudioDateRange($start – $end)';
 }
 
-/// A time of day, on a 24-hour clock.
+/// A time of day.
 ///
 /// ```dart
 /// const StudioTime(hour: 19, minute: 30)
 /// ```
 @immutable
 class StudioTime {
-  /// [hour]:[minute].
+  /// The time [hour]:[minute].
   const StudioTime({required this.hour, required this.minute})
     : assert(hour >= 0 && hour < 24),
       assert(minute >= 0 && minute < 60);
 
-  /// 0 to 23.
+  /// The hour, from 0 to 23.
   final int hour;
 
-  /// 0 to 59.
+  /// The minute, from 0 to 59.
   final int minute;
 
-  /// As a readout shows it: `19:30`.
+  /// The time as text, as `19:30`.
   String get readout =>
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 
@@ -103,22 +98,17 @@ class StudioTime {
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A month on a glass panel: the month's name and two small keys to turn
-/// it over the weekdays' print, the days' figures under them. The chosen
-/// day sits in a slot pressed into the glass with its figure lit; today
-/// has a small lamp under its figure. [StudioCalendar.range] takes a first
-/// and a last day, the days between lit dimmer on one band.
+/// A calendar to choose a day in, or with [StudioCalendar.range] several days
+/// in a row. Today has a small light.
 ///
-/// Built on ui_core's RawCalendarDatePicker: the arrows walk the days, Page Up and
-/// Page Down the months, Enter takes a day. A null callback disables it.
-///
-/// Reads [style]'s `fill` (the glass), then [StudioComponentThemes.calendar].
+/// The arrow keys move between the days, Page Up and Page Down between the
+/// months, and Enter chooses.
 ///
 /// ```dart
 /// StudioCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
 /// ```
 class StudioCalendar extends StatefulWidget {
-  /// A calendar that takes one day.
+  /// A calendar to choose one day in.
   const StudioCalendar({
     super.key,
     required this.firstDate,
@@ -135,8 +125,8 @@ class StudioCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar that takes a span of days, over [months] months side by
-  /// side.
+  /// A calendar to choose the first and the last day of a range in, with
+  /// [months] months side by side.
   const StudioCalendar.range({
     super.key,
     required this.firstDate,
@@ -153,36 +143,35 @@ class StudioCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day taken; null disables it.
+  /// Called with the day the user chose; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The chosen span.
+  /// The chosen range.
   final StudioDateRange? selectedRange;
 
-  /// Called with a span once its last day is taken; null disables it.
+  /// Called with the range when its last day is chosen; null disables it.
   final ValueChanged<StudioDateRange>? onRangeChanged;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// Whether a day may be taken.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
   /// How many months show side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, as "Last 7 days", beside the months or in a row
+  /// above them.
   final List<RawNamedDateRange> namedRanges;
 
   /// {@macro design.autofocus}
@@ -190,10 +179,7 @@ class StudioCalendar extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.calendar].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   final bool _range;
@@ -944,20 +930,14 @@ _segmentWindow(
   );
 }
 
-/// A day and a time typed in one glass window, a calendar key at its end:
-/// the date's figures, then the time's; the figure the keys are on glows
-/// as a readout's digit. The key opens the calendar and the time under it;
-/// OK sets both at once, Cancel or Escape leaves the value as it was.
-///
-/// [onChanged] gets the moment once every figure is set, and null when one
-/// is cleared. [initialTime] is the time the calendar offers before one is
-/// set (null makes it typed). A null [onChanged] disables it.
+/// A field to type a date and a time in, with a button that opens a calendar.
+/// There "OK" sets both, and "Cancel" or Escape keeps the old value.
 ///
 /// ```dart
 /// StudioDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class StudioDateTimePicker extends StatelessWidget {
-  /// A date-time field at [value].
+  /// A field with [value].
   const StudioDateTimePicker({
     super.key,
     required this.value,
@@ -976,41 +956,42 @@ class StudioDateTimePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The moment; null while a part is empty.
+  /// The date and time; null while a part of it is missing.
   final DateTime? value;
 
-  /// Called with the moment typed or chosen; null disables it.
+  /// Called with the new date and time, or with null when a part of it is
+  /// cleared; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The time the calendar offers while [value] is null; null leaves it to
+  /// The time the calendar begins with while [value] is null; null leaves it to
   /// be typed.
   final RawTimeOfDay? initialTime;
 
-  /// The label stamped over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: all between the bounds.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   /// {@macro design.autofocus}
@@ -1018,10 +999,8 @@ class StudioDateTimePicker extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `alignment`, `iconSize` and `mouseCursor`. Also
+  /// uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1225,19 +1204,14 @@ class StudioDateTimePicker extends StatelessWidget {
   }
 }
 
-/// A date field: a glass window showing the chosen day (or [hintText]) with a
-/// calendar glyph at its end; a press opens a [StudioCalendar] under it,
-/// and taking a day closes it. While a day is chosen, a Clear key under the
-/// calendar empties the field: [onChanged] is called with null. A day the
-/// form must have sets [clearable] false.
-///
-/// A null [onChanged] disables it.
+/// A field that opens a [StudioCalendar] to choose a day in. A button below the
+/// calendar clears the field, unless [clearable] is false.
 ///
 /// ```dart
 /// StudioDatePicker(labelText: 'Release date', value: day, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => day = d))
 /// ```
 class StudioDatePicker extends StatelessWidget {
-  /// A date field at [value].
+  /// A field with [value].
   const StudioDatePicker({
     super.key,
     required this.value,
@@ -1260,57 +1234,49 @@ class StudioDatePicker extends StatelessWidget {
   /// The chosen day.
   final DateTime? value;
 
-  /// Called with the day taken, or null when the field is cleared; null
-  /// disables it.
+  /// Called with the day the user chose, or with null when the field is
+  /// cleared; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// Whether a Clear key under the calendar empties a field that holds a
-  /// day; false for a day the form must have.
+  /// Whether the field can be cleared.
   final bool clearable;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty; when null, the localized
-  /// [StudioLocalizations.datePickerHintText] ("Choose a day").
+  /// Shown while it is empty; null says "Choose a day" in the user's language.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// The calendar's style.
+  /// The style of the calendar.
   ///
-  /// `iconSize` doesn't apply: the style is the calendar's, whose days are figures; the field's glyph is the text field's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1399,19 +1365,15 @@ class StudioDatePicker extends StatelessWidget {
   }
 }
 
-/// A span field: a glass window showing the first and last days (or
-/// [hintText]); a press opens a range [StudioCalendar] under it, which closes
-/// once the last day is taken. While a span is chosen, a Clear key under the
-/// calendar empties the field: [onChanged] is called with null. A span the
-/// form must have sets [clearable] false.
-///
-/// A null [onChanged] disables it.
+/// A field that opens a [StudioCalendar] to choose the first and the last day
+/// of a range in. A button below the calendar clears the field, unless
+/// [clearable] is false.
 ///
 /// ```dart
 /// StudioDateRangePicker(labelText: 'Recording days', value: span, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (r) => setState(() => span = r))
 /// ```
 class StudioDateRangePicker extends StatelessWidget {
-  /// A span field at [value].
+  /// A field with [value].
   const StudioDateRangePicker({
     super.key,
     required this.value,
@@ -1432,65 +1394,57 @@ class StudioDateRangePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The chosen span.
+  /// The chosen range.
   final StudioDateRange? value;
 
-  /// Called with the span taken, or null when the field is cleared; null
-  /// disables it.
+  /// Called with the range the user chose, or with null when the field is
+  /// cleared; null disables it.
   final ValueChanged<StudioDateRange?>? onChanged;
 
-  /// Whether a Clear key under the calendar empties a field that holds a
-  /// span; false for a span the form must have.
+  /// Whether the field can be cleared.
   final bool clearable;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty; when null, the localized
-  /// [StudioLocalizations.dateRangePickerHintText] ("Choose the days").
+  /// Shown while it is empty; null says "Choose the days" in the user's
+  /// language.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, as "Last 7 days", beside the calendar or in a
+  /// row above it.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The calendar's style.
+  /// The style of the calendar.
   ///
-  /// `iconSize` doesn't apply: the style is the calendar's, whose days are figures; the field's glyph is the text field's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1740,18 +1694,13 @@ Widget _housing(
   ),
 );
 
-/// A thumbwheel: a drum of [items] turning behind a dark readout window,
-/// the one in the window lit in the indicator. Drag or flick it; it
-/// settles on a row. The arrows step it while it has the keyboard; a screen
-/// reader steps it as a value.
-///
-/// A null [onChanged] disables it.
+/// A wheel to choose one of [items] with. Drag it or use the arrow keys.
 ///
 /// ```dart
 /// StudioWheelPicker<int>(items: const [1, 2, 3, 4], value: takes, labelOf: (n) => '$n', semanticLabel: 'Takes', onChanged: (n) => setState(() => takes = n))
 /// ```
 class StudioWheelPicker<T> extends StatelessWidget {
-  /// A wheel at [value].
+  /// A wheel with [items], of which [value] is chosen.
   const StudioWheelPicker({
     super.key,
     required this.items,
@@ -1764,30 +1713,24 @@ class StudioWheelPicker<T> extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.wheelPicker].
-
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// What it offers, in order.
+  /// The items, in order.
   final List<T> items;
 
-  /// The one in the window.
+  /// The chosen item.
   final T value;
 
-  /// Called as it settles; null disables it.
+  /// Called with the item when the wheel stops; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Each item's text.
+  /// The text of an item.
   final String Function(T item) labelOf;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its width.
+  /// The width.
   final double width;
 
   @override
@@ -1833,12 +1776,8 @@ class StudioWheelPicker<T> extends StatelessWidget {
   }
 }
 
-/// A time: two thumbwheels, the hours and the minutes, in one dark housing
-/// with a lit colon between them, on a 24-hour clock. [minuteInterval]
-/// steps the minutes. The hours stand on the left in either direction, as a
-/// clock reads, and the arrows and Tab follow them.
-///
-/// A null [onChanged] disables it.
+/// Two wheels to choose a time with, on a 24-hour clock. The hours stand on the
+/// left in every language.
 ///
 /// ```dart
 /// StudioTimePicker(value: const StudioTime(hour: 19, minute: 30), onChanged: (t) => setState(() => start = t))
@@ -1857,33 +1796,24 @@ class StudioTimePicker extends StatelessWidget {
   }) : assert(minuteInterval > 0 && 60 % minuteInterval == 0);
 
   /// Its style, over [StudioComponentThemes.timePicker].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The time.
   final StudioTime value;
 
-  /// Called as either wheel settles; null disables it.
+  /// Called with the time when a wheel stops; null disables it.
   final ValueChanged<StudioTime>? onChanged;
 
-  /// The minutes' step.
+  /// The step between the minutes.
   final int minuteInterval;
 
-  /// What a screen reader calls it; each drum adds its own word, "Hour" or
-  /// "Minute" in the reader's language.
+  /// The name for a screen reader, which reads "Hour" or "Minute" after it.
   final String? semanticLabel;
 
-  /// What is wrong, under the picker beside a lit lamp, as under a text
-  /// field; the window's rim lights in the danger colour and the picker is
-  /// heard as invalid. Empty marks it invalid with the lamp alone.
+  /// The error text under it. An empty one shows the error without a text.
   final String? errorText;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it
-  /// marks the picker invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   @override
@@ -1988,12 +1918,9 @@ class StudioTimePicker extends StatelessWidget {
   }
 }
 
-/// A colour: a glass window of its brightness and saturation for the hue,
-/// a slot of hues under it (and of opacity, with [showAlpha]), and a lens
-/// of the colour beside its code in a readout. Each thumb is a small metal
-/// ring. The arrows move the thumbs.
-///
-/// Built on ui_core's RawColorPicker.
+/// A colour picker: an area for brightness and saturation, a slider for the hue
+/// and, with [showAlpha], one for the opacity. The chosen colour shows below
+/// with its code. The arrow keys move the knobs.
 ///
 /// ```dart
 /// StudioColorPicker(value: tint, onChanged: (c) => setState(() => tint = c))
@@ -2009,20 +1936,15 @@ class StudioColorPicker extends StatefulWidget {
   });
 
   /// Its style, over [StudioComponentThemes.colorPicker].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The colour.
   final Color value;
 
-  /// Called as it changes.
+  /// Called as the colour changes.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it has an opacity slot.
+  /// Whether it has a slider for the opacity.
   final bool showAlpha;
 
   @override
@@ -2276,20 +2198,20 @@ class _TrackPainter extends CustomPainter {
       old.checkLow != checkLow;
 }
 
-/// The two ends of a [StudioRangeFader].
+/// The two values of a [StudioRangeFader].
 ///
 /// ```dart
 /// const StudioRangeValues(10, 40)
 /// ```
 @immutable
 class StudioRangeValues {
-  /// [start] to [end].
+  /// The values from [start] to [end].
   const StudioRangeValues(this.start, this.end);
 
-  /// The lower end.
+  /// The lower value.
   final double start;
 
-  /// The upper end.
+  /// The upper value.
   final double end;
 
   @override
@@ -2303,18 +2225,14 @@ class StudioRangeValues {
   String toString() => 'StudioRangeValues($start, $end)';
 }
 
-/// A fader with two caps on one slot, the slot lit between them: a span
-/// (a clip's in and out, a range of lengths). Drag either cap; the arrows
-/// step the one with the keyboard. [startLabel] and [endLabel] name the
-/// caps to a screen reader.
-///
-/// Built on ui_core's RawRangeSlider. A null [onChanged] disables it.
+/// A slider with two knobs, for a range. The arrow keys move the knob with the
+/// focus.
 ///
 /// ```dart
 /// StudioRangeFader(values: const StudioRangeValues(10, 40), max: 60, startLabel: 'Shortest', endLabel: 'Longest', onChanged: (v) => setState(() => lengths = v))
 /// ```
 class StudioRangeFader extends StatelessWidget {
-  /// A range fader at [values].
+  /// A slider at [values].
   const StudioRangeFader({
     super.key,
     required this.values,
@@ -2328,34 +2246,35 @@ class StudioRangeFader extends StatelessWidget {
     this.style,
   });
 
-  /// The span.
+  /// The two values.
   final StudioRangeValues values;
 
-  /// Called as a cap moves; null disables it.
+  /// Called as a knob moves; null disables it.
   final ValueChanged<StudioRangeValues>? onChanged;
 
-  /// Its least value.
+  /// The least value.
   final double min;
 
-  /// Its greatest value.
+  /// The largest value.
   final double max;
 
-  /// How many steps it moves in.
+  /// How many steps it has; null moves freely.
   final int? divisions;
 
-  /// The lower cap's name.
+  /// The name of the lower knob, for a screen reader.
   final String? startLabel;
 
-  /// The upper cap's name.
+  /// The name of the upper knob, for a screen reader.
   final String? endLabel;
 
-  /// How a screen reader says a value.
+  /// The value as a screen reader says it.
   final String Function(double value)? semanticFormatter;
 
   /// Its style, over [StudioComponentThemes.fader].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `padding`, `alignment`,
+  /// `textStyle`, `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -2569,23 +2488,14 @@ class _RangeSlotPainter extends CustomPainter {
       !listEquals(old.shadows, shadows);
 }
 
-/// A chip: a small latching key with its lamp. Pressed in, it stays down
-/// with its lamp lit (a filter that is on); pressed again, it comes up.
-/// Given [onDeleted], it carries a cross at its end that removes it (a
-/// value you chose).
-///
-/// A null [onSelected] makes it a plain plate, not a key; with
-/// [enabled] false it dims.
-///
-/// Reads [style]'s `fill`, `foreground`, `minimumSize` (its height) and
-/// `textStyle` in its states, selected among them, then
-/// [StudioComponentThemes.chip].
+/// A chip that a press selects or deselects, as for a filter. With [onDeleted]
+/// it has a button to remove it. Without [onSelected] it only shows its label.
 ///
 /// ```dart
 /// StudioChip(label: Text('Interviews'), selected: interviews, onSelected: (on) => setState(() => interviews = on))
 /// ```
 class StudioChip extends StatelessWidget {
-  /// A chip reading [label].
+  /// A chip with [label].
   const StudioChip({
     super.key,
     required this.label,
@@ -2599,42 +2509,37 @@ class StudioChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its legend.
+  /// The label.
   final Widget label;
 
-  /// Whether it is latched in.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Called with its next state; null for a chip that does not latch.
+  /// Called with the new state; null for a chip that can't be selected.
   final ValueChanged<bool>? onSelected;
 
-  /// Removes it; null for no cross.
+  /// Called by the button to remove it; null has no such button.
   final VoidCallback? onDeleted;
 
-  /// A glyph before the legend.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The cross's name, before the chip's text ("Remove Interviews"); when
-  /// null, the localized [RawWidgetsLocalizations.tagInputDeleteLabel]
-  /// ("Remove").
+  /// The name of the button to remove it, for a screen reader, which reads the
+  /// label after it; null says "Remove" in the user's language.
   final String? deleteLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style, over [StudioComponentThemes.chip].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
-  /// Its height.
+  /// The height.
   static const double height = 32;
 
   // The cross's width on the face.
@@ -2846,19 +2751,15 @@ class StudioChip extends StatelessWidget {
   }
 }
 
-/// A score out of [max]: a row of star lenses, the ones up to [value]
-/// lit in the indicator, the rest dark glass. Each lens is a key that
-/// sets the score; the arrows step it. A null [onChanged] makes it a
-/// readout only.
-///
-/// Reads [style]'s `fill` (a lit lens) and `minimumSize` (a lens's side),
-/// then [StudioComponentThemes.rating].
+/// A rating with stars. A press on a star sets it, and one on the last lit star
+/// takes that star away; the arrow keys work too. Without [onChanged] it only
+/// shows the rating.
 ///
 /// ```dart
 /// StudioRating(value: stars, semanticLabel: 'Your rating', onChanged: (v) => setState(() => stars = v))
 /// ```
 class StudioRating extends StatefulWidget {
-  /// A rating at [value].
+  /// A rating of [value].
   const StudioRating({
     super.key,
     required this.value,
@@ -2868,23 +2769,23 @@ class StudioRating extends StatefulWidget {
     this.style,
   });
 
-  /// The score, 0 to [max].
+  /// The number of lit stars, from 0 to [max].
   final int value;
 
-  /// Called with the score a lens sets; null makes it read only.
+  /// Called with the new rating; null only shows it.
   final ValueChanged<int>? onChanged;
 
-  /// The most it can be.
+  /// How many stars there are.
   final int max;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [StudioComponentThemes.rating].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `alignment`, `textStyle`,
+  /// `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -3039,28 +2940,27 @@ String _sizeOf(BuildContext context, StudioFile file) =>
     ? file.size
     : RawWidgetsLocalizations.of(context).formatFileSize(file.bytes);
 
-/// A file a [StudioFileDrop] holds.
+/// A file in a [StudioFileDrop].
 ///
 /// ```dart
 /// const StudioFile(name: 'take-3.wav', bytes: 48200000, progress: 0.4)
 /// ```
 @immutable
 class StudioFile {
-  /// A file called [name], [bytes] long.
+  /// A file called [name] with a size of [bytes].
   const StudioFile({required this.name, required this.bytes, this.progress});
 
-  /// Its name.
+  /// The name.
   final String name;
 
-  /// Its size.
+  /// The size in bytes.
   final int bytes;
 
-  /// How much of it has gone up, 0 to 1; null once it is up (or before it
-  /// starts).
+  /// How much of it is uploaded, from 0 to 1; null before and after the upload.
   final double? progress;
 
-  /// Its size as a person reads it in English: `48.2 MB`. A [StudioFileDrop]
-  /// writes it in the app's language.
+  /// The size as text in English, as `48.2 MB`. A [StudioFileDrop] writes it in
+  /// the user's language.
   String get size {
     if (bytes < 1000) return '$bytes B';
     if (bytes < 1000000) return '${(bytes / 1000).toStringAsFixed(0)} kB';
@@ -3069,23 +2969,18 @@ class StudioFile {
   }
 }
 
-/// A tray to put files in: a recess in the metal with an engraved dashed
-/// edge, what it takes printed in it and a key that opens the chooser.
-/// The files below it each show a row with its size, a fine meter while it
-/// goes up, and a key that takes it out.
+/// An area for files, with a button to choose them and a row for each one
+/// below.
 ///
-/// Studio does not read the platform's files: [onChoose] does (with
-/// `file_selector` or the like) and hands them back in [files]. A null
-/// [onChoose] disables it. An app that takes drops sets [dragging] while a
-/// file is over the tray, and its engraved edge lights in the indicator.
-///
-/// Reads [style]'s `fill` (the tray), then [StudioComponentThemes.fileDrop].
+/// It doesn't open files itself: do that in [onChoose], as with the package
+/// `file_selector`, and give them back in [files]. When your app takes dropped
+/// files, set [dragging] while one is over the area.
 ///
 /// ```dart
 /// StudioFileDrop(labelText: 'Audio', hintText: 'WAV or MP3, up to 500 MB', files: files, onChoose: pick, onRemove: (f) => setState(() => files.remove(f)))
 /// ```
 class StudioFileDrop extends StatelessWidget {
-  /// A tray holding [files].
+  /// An area with [files].
   const StudioFileDrop({
     super.key,
     required this.onChoose,
@@ -3104,57 +2999,52 @@ class StudioFileDrop extends StatelessWidget {
     this.style,
   });
 
-  /// Whether it takes more than one file. Taking one (a cover, an avatar),
-  /// the file in it stands in the tray's place until it is taken out.
+  /// Whether it takes several files. With only one, the file stands in place of
+  /// the area until it is removed.
   final bool multiple;
 
-  /// Opens the chooser; null disables it.
+  /// Called by the button to choose files; null disables it.
   final VoidCallback? onChoose;
 
-  /// The files in it.
+  /// The files, in order.
   final List<StudioFile> files;
 
-  /// Takes one out; null keeps them.
+  /// Called by a file's button to remove it; null has no such button.
   final ValueChanged<StudioFile>? onRemove;
 
   /// The label above it.
   final String? labelText;
 
-  /// What it takes, printed in the tray.
+  /// The text in the area, as which files it takes.
   final String? hintText;
 
-  /// What is wrong (it would not go up), under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// The chooser key's legend; when null, the localized
-  /// [StudioLocalizations.fileDropChooseLabel] ("Choose a file").
+  /// The label of the button to choose files; null uses
+  /// [StudioLocalizations.fileDropChooseLabel], "Choose a file".
   final String? chooseLabel;
 
-  /// A remove key's name, before the file's name ("Remove take-3.wav");
-  /// when null, the localized [RawWidgetsLocalizations.tagInputDeleteLabel]
-  /// ("Remove").
+  /// The name of the button to remove a file, for a screen reader, which reads
+  /// the file's name after it; null says "Remove" in the user's language.
   final String? removeLabel;
 
-  /// Whether a dragged file is over the tray: its engraved dashed edge
-  /// lights in the indicator, as a lit legend does, until the file leaves or
-  /// is let go. A tray that is off, or wrong, keeps its edge.
+  /// Whether a dragged file is over the area, whose edge is then lit.
   final bool dragging;
 
   /// Its style, over [StudioComponentThemes.fileDrop].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `alignment`, `mouseCursor`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -3474,7 +3364,7 @@ class _StarPainter extends CustomPainter {
   final Color color;
   final bool glow;
 
-  /// The outline drawn round the glass, if any.
+  /// The colour of the edge; null draws none.
   final Color? edge;
 
   @override

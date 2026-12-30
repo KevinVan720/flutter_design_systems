@@ -15,32 +15,29 @@ import 'common.dart';
 import 'field.dart';
 import 'focus.dart';
 
-/// One choice of a [PixelSelect]: its [value] and the [label] shown for it.
+/// An option of a [PixelSelect].
 ///
 /// {@category Forms}
 @immutable
 class PixelSelectItem<T> {
-  /// A choice of [value] reading [label].
+  /// The option [value], labelled [label].
   const PixelSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// The value chosen.
+  /// The value.
   final T value;
 
-  /// Its words.
+  /// The label.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A select: a well that reads the choice, with a down arrow, opening a
-/// window of rows under it in three steps. The highlighted row is lit
-/// between two cursor bars; the chosen one carries a check. Arrows move,
-/// letters jump, Enter chooses, Escape closes.
+/// A field that opens a list of options, for about 5 to 15 of them.
 ///
 /// ```dart
 /// PixelSelect<String>(
@@ -53,7 +50,7 @@ class PixelSelectItem<T> {
 ///
 /// {@category Forms}
 class PixelSelect<T extends Object> extends StatelessWidget {
-  /// A select of [items] showing [value].
+  /// A select with [items] and [value] chosen.
   const PixelSelect({
     super.key,
     required this.items,
@@ -70,52 +67,45 @@ class PixelSelect<T extends Object> extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// The choices.
+  /// The options, in order.
   final List<PixelSelectItem<T>> items;
 
   /// The chosen value.
   final T? value;
 
-  /// Called with the choice; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The words over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// The words in the well when nothing is chosen.
+  /// Shown while nothing is selected.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether a choice is required: a star after the label, and said.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The field's states, to read them or hold one on.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Overrides, over [PixelThemeData.selectStyle], for the field in each
-  /// state: the well (`backgroundColor`), the words and arrow
-  /// (`foregroundColor`, `iconColor`, `textStyle`), the room inside
-  /// (`padding`, 5, 3, 4, 3 art pixels of its own), the least size
-  /// (`minimumSize`) and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.selectStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `padding`, `minimumSize`, `textStyle` and `mouseCursor`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `padding`,
+  /// `minimumSize`, `textStyle`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
-  /// Overrides, over [PixelThemeData.menuStyle], for the menu's window
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; `sideColor`
-  /// its frame) and each row in its states (`foregroundColor` the words,
-  /// `overlayColor` the lit row's face).
+  /// The style of its menu, over [PixelThemeData.menuStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`,
   /// `overlayColor` and `slots`.
   final PixelStyle? menuStyle;
 
@@ -148,7 +138,8 @@ class PixelSelect<T extends Object> extends StatelessWidget {
           items.firstWhere((i) => i.value == option).enabled,
       presentation: RawSelectPopover<T>(
         motion: theme.motion.travel(3),
-        placement: RawPopoverPlacement(gap: grid.art(1)),
+        // Two art pixels off the well, clear of its focus brackets.
+        placement: RawPopoverPlacement(gap: grid.art(2)),
         surfaceBuilder: (context, info, menu) => PixelMenuWindow(
           animation: info.animation,
           style: menuStyle,
@@ -250,13 +241,11 @@ class PixelSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A menu's window: the surface, framed, its light from the top, unrolling
-/// in three steps with [animation] (at once without one). The select's and
-/// the combobox's, and a menu of an app's own.
+/// The box of a menu, such as that of a select, for menus of your own.
 ///
 /// {@category Overlays}
 class PixelMenuWindow extends StatelessWidget {
-  /// A window round [child].
+  /// A box for [child].
   const PixelMenuWindow({
     super.key,
     required this.child,
@@ -267,14 +256,12 @@ class PixelMenuWindow extends StatelessWidget {
   /// The rows.
   final Widget child;
 
-  /// The menu's travel, 0 to 1; null, open.
+  /// The animation that opens it, from 0 to 1; null when it is always open.
   final Animation<double>? animation;
 
-  /// Overrides, over [PixelThemeData.menuStyle]: the window
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and its frame
-  /// (`sideColor`).
+  /// Its style, over [PixelThemeData.menuStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -315,12 +302,11 @@ class PixelMenuWindow extends StatelessWidget {
   }
 }
 
-/// A menu's row in [states]: lit between two cursor bars when highlighted
-/// (focused or hovered), faint when off, a check at its end when [chosen].
+/// A row of a menu, for menus of your own.
 ///
 /// {@category Overlays}
 class PixelMenuRow extends StatelessWidget {
-  /// A row reading [label].
+  /// A row with [label].
   const PixelMenuRow({
     super.key,
     required this.label,
@@ -333,32 +319,30 @@ class PixelMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// Its words: usually a [Text].
+  /// The label.
   final Widget label;
 
-  /// The states it is drawn in.
+  /// The states it shows.
   final Set<WidgetState> states;
 
-  /// Whether it is the chosen one.
+  /// Whether it has a check mark.
   final bool chosen;
 
-  /// A glyph at its start.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// What stands at its end: a shortcut, a submenu's arrow.
+  /// Something at the end, such as a shortcut.
   final Widget? trailing;
 
-  /// Whether it destroys something: its words take the danger colour.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// The most lines its label takes, cut short past them; null, as many as
-  /// it needs (an action sheet's commands wrap rather than lose words).
+  /// The most lines of the label; null for no limit.
   final int? maxLines;
 
-  /// Overrides, over [PixelThemeData.menuStyle], for the row in its states:
-  /// the words (`foregroundColor`) and the lit row's face (`overlayColor`).
+  /// Its style, over [PixelThemeData.menuStyle].
   ///
-  /// Reads only `foregroundColor` and `overlayColor`.
+  /// Uses only `foregroundColor` and `overlayColor`.
   final PixelStyle? style;
 
   @override

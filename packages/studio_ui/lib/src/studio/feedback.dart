@@ -1,9 +1,5 @@
-/// Studio's feedback, all light behind glass: [StudioProgressBar] (a row of
-/// lit segments in a readout), [StudioSpinner] (lamps chasing round a
-/// ring), [StudioLampRing] (a ring lit as far as a fraction),
-/// [StudioSkeleton] (glass breathing where content will be), [StudioStatusView]
-/// (an empty or failed pane, with its way on) and [StudioBanner] (a notice
-/// across the page, its lamp lit).
+/// Progress, waiting and messages: [StudioProgressBar], [StudioSpinner],
+/// [StudioLampRing], [StudioSkeleton], [StudioStatusView] and [StudioBanner].
 library;
 
 import 'dart:math' as math;
@@ -19,18 +15,18 @@ import 'surface.dart';
 import 'theme.dart';
 import 'lettering.dart';
 import 'glyphs.dart';
+import 'parts/on_glass.dart';
 
 bool _still(BuildContext context) => rawReduceMotionOf(context);
 
-/// How far something has got: a dark readout window with a row of
-/// segments, lit from the start as far as [value]. With no [value] it
-/// waits: a short lit run sweeps back and forth.
+/// A progress bar made of small lights. Without a [value] a short run of them
+/// moves to and fro.
 ///
 /// ```dart
 /// StudioProgressBar(value: 0.4, semanticLabel: 'Uploading')
 /// ```
 class StudioProgressBar extends StatefulWidget {
-  /// A bar at [value] (0 to 1), or waiting when null.
+  /// A progress bar at [value], from 0 to 1.
   const StudioProgressBar({
     super.key,
     this.value,
@@ -41,23 +37,18 @@ class StudioProgressBar extends StatefulWidget {
   });
 
   /// Its style, over [StudioComponentThemes.progressBar].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// How far, 0 to 1; null while it cannot say.
+  /// How far it is, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many segments.
+  /// How many lights it has.
   final int segments;
 
-  /// The segments' light; the indicator when null.
+  /// The colour of the lights; null uses the theme's.
   final Color? color;
 
   @override
@@ -215,14 +206,14 @@ class _SegmentsPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A ring of small lamps lit as far round as [lit] (0 to 1): a fraction
-/// shown as a ring, or a pull's progress.
+/// A ring of small lights that are on up to [lit], as for progress in little
+/// space.
 ///
 /// ```dart
 /// StudioLampRing(lit: 0.6, size: 32, semanticLabel: 'Exported')
 /// ```
 class StudioLampRing extends StatelessWidget {
-  /// A ring lit to [lit].
+  /// A ring that is lit up to [lit], from 0 to 1.
   const StudioLampRing({
     super.key,
     required this.lit,
@@ -234,22 +225,19 @@ class StudioLampRing extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.lampRing].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// How far round it is lit, 0 to 1.
+  /// How far it is lit, from 0 to 1.
   final double lit;
 
-  /// Its diameter.
+  /// The diameter.
   final double size;
 
-  /// How many lamps round it.
+  /// How many lights it has.
   final int lamps;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -285,14 +273,14 @@ class StudioLampRing extends StatelessWidget {
   }
 }
 
-/// Waiting: a ring of small lamps with the light chasing round it, a
-/// fading trail behind. With motion reduced, the ring holds one lamp lit.
+/// A light that goes round a ring while something loads. With Reduce Motion it
+/// stands still.
 ///
 /// ```dart
 /// const StudioSpinner(size: 24, semanticLabel: 'Loading')
 /// ```
 class StudioSpinner extends StatefulWidget {
-  /// A spinner [size] across.
+  /// A spinner with a diameter of [size].
   const StudioSpinner({
     super.key,
     this.size = 32,
@@ -302,16 +290,13 @@ class StudioSpinner extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.spinner].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// Its diameter.
+  /// The diameter.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -407,12 +392,15 @@ class _RingPainter extends CustomPainter {
         strength = i < head ? 1 : 0;
       }
       if (strength > 0) {
-        canvas.drawCircle(
-          p,
-          dot * 1.6,
-          Paint()
-            ..color = lit.withValues(alpha: 0.35 * strength)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+        paintSoftShadow(
+          canvas,
+          RRect.fromRectXY(
+            Rect.fromCircle(center: p, radius: dot * 1.6),
+            dot * 1.6,
+            dot * 1.6,
+          ),
+          color: lit.withValues(alpha: 0.35 * strength),
+          sigma: 2,
         );
       }
       canvas.drawCircle(
@@ -433,14 +421,14 @@ class _RingPainter extends CustomPainter {
       old.chase != chase;
 }
 
-/// Where content will be: dark unlit glass in its shape, its light slowly
-/// rising and falling while it waits. With motion reduced it stays still.
+/// A placeholder in the shape of content that still loads, which slowly gets
+/// brighter and darker. With Reduce Motion it stays the same.
 ///
 /// ```dart
 /// const StudioSkeleton(width: 200, height: 16)
 /// ```
 class StudioSkeleton extends StatefulWidget {
-  /// A [width] × [height] block (a line of text, a cover).
+  /// A placeholder of [width] by [height], as for a line of text or a picture.
   const StudioSkeleton({
     super.key,
     this.width,
@@ -451,21 +439,17 @@ class StudioSkeleton extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.skeleton].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the available width, or is 160 in a [Row], which
+  /// sets no limit.
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Its corners; null, the theme's small window's
-  /// ([StudioThemeData.radiusSmall]).
+  /// The radius of its corners; null uses [StudioThemeData.radiusSmall].
   final double? radius;
 
   @override
@@ -537,17 +521,15 @@ class _StudioSkeletonState extends State<StudioSkeleton>
 
 enum _StatusKind { empty, error, loading }
 
-/// A pane of glass with nothing to show, or that failed: the state's glyph
-/// lit in a round readout window, a title, a line on why, and the way on as
-/// a key. [StudioStatusView.error]
-/// lights a red lamp beside the title; [StudioStatusView.loading] shows a
-/// spinner and no key.
+/// A message in place of content: that there is nothing yet, that it failed
+/// ([StudioStatusView.error]) or that it is loading
+/// ([StudioStatusView.loading]). It has an icon, a title, a text and a button.
 ///
 /// ```dart
 /// StudioStatusView.error(title: Text('Upload failed'), message: Text('The connection dropped at 64%.'), actionLabel: Text('Try again'), onAction: retry)
 /// ```
 class StudioStatusView extends StatelessWidget {
-  /// Nothing here yet.
+  /// A message that there is nothing yet.
   const StudioStatusView({
     super.key,
     required this.title,
@@ -559,14 +541,9 @@ class StudioStatusView extends StatelessWidget {
   }) : _kind = _StatusKind.empty;
 
   /// Its style, over [StudioComponentThemes.statusView].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// Something failed.
+  /// A message that something failed.
   const StudioStatusView.error({
     super.key,
     required this.title,
@@ -577,7 +554,7 @@ class StudioStatusView extends StatelessWidget {
     this.style,
   }) : _kind = _StatusKind.error;
 
-  /// Still coming.
+  /// A message that something is loading, with a spinner in place of the icon.
   const StudioStatusView.loading({
     super.key,
     required this.title,
@@ -588,19 +565,19 @@ class StudioStatusView extends StatelessWidget {
        onAction = null,
        _kind = _StatusKind.loading;
 
-  /// What it says first.
+  /// The title.
   final Widget title;
 
-  /// A line on why, or what to do.
+  /// A text below the title, as the reason or what to do.
   final Widget? message;
 
-  /// The glyph in the dish.
+  /// The icon; null uses Studio's own.
   final Widget? icon;
 
-  /// The way on's legend.
+  /// The label of the button. It only shows with an [onAction].
   final Widget? actionLabel;
 
-  /// The way on.
+  /// Called when the button is pressed.
   final VoidCallback? onAction;
 
   final _StatusKind _kind;
@@ -659,15 +636,7 @@ class StudioStatusView extends StatelessWidget {
                             data: IconThemeData(
                               size: StudioIconSizes.huge,
                               color: error
-                                  ? (c.litReadout
-                                        ? c.dangerLegend
-                                        : c.brightness == Brightness.dark
-                                        ? c.danger
-                                        : Color.lerp(
-                                            c.danger,
-                                            const Color(0xFFFFFFFF),
-                                            0.3,
-                                          )!)
+                                  ? c.redOnGlass()
                                   : c.onReadout.withValues(alpha: 0.8),
                             ),
                             child:
@@ -733,15 +702,14 @@ class StudioStatusView extends StatelessWidget {
   }
 }
 
-/// A notice across the page: a strip of glass with a lamp at its start
-/// (the indicator for news, red with [danger]), its text, and an action
-/// and a close key at its end.
+/// A message across the page, with a light at its start that is red with
+/// [danger], and optional buttons for an action and to close it.
 ///
 /// ```dart
 /// StudioBanner(message: Text('A new version of the mix is ready.'), actionLabel: Text('Listen'), onAction: listen, onClose: dismiss)
 /// ```
 class StudioBanner extends StatelessWidget {
-  /// A banner saying [message].
+  /// A banner with [message].
   const StudioBanner({
     super.key,
     required this.message,
@@ -755,33 +723,28 @@ class StudioBanner extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.banner].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// What it says.
+  /// The message.
   final Widget message;
 
-  /// A heavier line before it.
+  /// A bold text before the message.
   final Widget? title;
 
-  /// Its action's legend.
+  /// The label of the action's button. It only shows with an [onAction].
   final Widget? actionLabel;
 
-  /// Its action.
+  /// Called when the action's button is pressed.
   final VoidCallback? onAction;
 
-  /// Puts it away; null for no close key.
+  /// Called when the button to close is pressed; null has no such button.
   final VoidCallback? onClose;
 
-  /// Whether it warns.
+  /// Whether it is a warning, with a red light.
   final bool danger;
 
-  /// The close key's name; when null, the localized
-  /// [RawWidgetsLocalizations.closeButtonLabel] ("Close").
+  /// The name of the button to close, for a screen reader; null says "Close" in
+  /// the user's language.
   final String? closeLabel;
 
   @override

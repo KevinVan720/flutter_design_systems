@@ -15,21 +15,21 @@ A text area takes an answer of several lines.
 `MinimalTextArea(…)`
 
 - `String? labelText`: Name that stays with the note.
-- `Widget? label`: The label as a widget, in `labelText`'s place (as `MinimalTextField.label`).
-- `String? hintText`: What an empty field says.
-- `Widget? hint`: The hint as a widget, in `hintText`'s place (as `MinimalTextField.hint`).
-- `String? helperText`: A quiet line under the box, when there is no `errorText`.
-- `Widget? helper`: The help as a widget, in `helperText`'s place (as `MinimalTextField.helper`).
-- `String? errorText`: The message under the box; also turns its rule to the destructive colour.
-- `Widget? error`: The error as a widget, in `errorText`'s place (as `MinimalTextField.error`).
-- `TextEditingController? controller`: The text; null keeps its own.
+- `Widget? label`: Custom label content, as `MinimalTextField.label`.
+- `String? hintText`: Shown while it is empty.
+- `Widget? hint`: Custom hint content, as `MinimalTextField.hint`.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: Custom helper content, as `MinimalTextField.helper`.
+- `String? errorText`: The error text under it; the border turns red.
+- `Widget? error`: Custom error content, as `MinimalTextField.error`.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
 - `int minLines = 3`: Height of the empty editing area, in lines.
 - `int maxLines = 8`: Maximum visible lines before the text scrolls.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`
-- `FocusNode? focusNode`: Its focus; null keeps its own.
-- `String? suggestion`: How the text could go on, whole (as `MinimalTextField.suggestion`).
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? suggestion`: How the text could go on, as `MinimalTextField.suggestion`.
 - `bool autofocus = false`
 
 ## Write a note

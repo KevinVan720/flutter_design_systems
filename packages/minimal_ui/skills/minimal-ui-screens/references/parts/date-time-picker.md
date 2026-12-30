@@ -16,15 +16,15 @@ A date-time picker takes a day and a time as one answer.
 - `required String labelText`: The field's name: Call starts.
 - `required DateTime? value`: The day and time, or null while none is set.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
-- `String? helperText`: Help under the box.
-- `String? errorText`: What is wrong, under the box in the destructive colour; its rim turns destructive too.
-- `DateTime? currentDate`: The day the calendar marks as today; none when null.
-- `bool Function(DateTime)? selectable`: Which days can be chosen, beside the bounds; null for all.
-- `bool use24HourFormat = true`: Whether it prints the 24-hour clock.
-- `bool autofocus = false`: Whether it takes the focus as it first shows, on its first figure.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it; the border turns red.
+- `DateTime? currentDate`: The day marked as today; null marks none.
+- `bool Function(DateTime)? selectable`: Which days between `firstDate` and `lastDate` can be chosen in the calendar; null for all.
+- `bool use24HourFormat = true`: Whether it shows 24 hours instead of AM and PM.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Schedule a call
 

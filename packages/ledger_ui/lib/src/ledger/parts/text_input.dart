@@ -7,11 +7,9 @@ import '../editing.dart';
 import '../theme.dart';
 import 'take_key.dart';
 
-/// A text input in Ledger's type, its [hintText] shown while it is
-/// empty, one line unless [maxLines] says it may grow. Plumbing of the
-/// fields and the composer; pages never place one.
+/// What is typed in, inside a text field.
 class LedgerTextInput extends StatefulWidget {
-  /// A text input set in [style].
+  /// An input in [style].
   const LedgerTextInput({
     required this.style,
     required this.hintStyle,
@@ -30,55 +28,48 @@ class LedgerTextInput extends StatefulWidget {
     super.key,
   });
 
-  /// The text's style.
+  /// The text style.
   final TextStyle style;
 
-  /// The placeholder's style.
+  /// The text style of [hintText].
   final TextStyle hintStyle;
 
-  /// The text typed; the input makes its own when none is given, and never
-  /// disposes one it was given.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// What stands while the input is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text as it could go on; see [LedgerTextField.suggestion].
   final String? suggestion;
 
-  /// Called with the text as they are typed.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the keyboard submits them; the input gives
-  /// up the focus.
+  /// Called with the text when the keyboard's action button is pressed. The
+  /// input then loses the focus.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called on the keyboard's action key in place of the input giving up the
-  /// focus. An input that keeps the focus takes the action here, never in
-  /// [onSubmitted] too: told of a submit while it keeps the focus, it
-  /// restarts its text input, and a browser's then takes no typing.
+  /// Called when the keyboard's action button is pressed. The input keeps the
+  /// focus then.
   final VoidCallback? onEditingComplete;
 
-  /// The input's focus; never disposed when given.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the input takes the focus when it first stands.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard the input asks for.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// The space round the text that takes a tap as the text does.
+  /// The space around the text; pressing it is pressing the text.
   final EdgeInsets padding;
 
-  /// How many lines it grows to; 1 keeps it to one.
+  /// The number of lines it grows to.
   final int maxLines;
 
   @override

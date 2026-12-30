@@ -9,23 +9,23 @@ A file upload takes a file from someone’s device.
 `MinimalFileUpload(…)`
 
 - `required String title`: Identifies the attachment field.
-- `String? link`: The text in `title` that open the picker (`browse`), marked as a link's while `onBrowse` is set; null, or words `title` does not hold, mark nothing.
-- `String? hint`: A line under the title: the types and the size allowed.
+- `String? link`: The text in `title` that looks like a link, such as "browse".
+- `String? hint`: A second line, such as the kinds of files and the largest size.
 - `VoidCallback? onBrowse`: Opens the browser’s file chooser.
-- `bool dragOver = false`: A drag carrying files hovers over the zone.
+- `bool dragOver = false`: Whether files are being dragged over it, which your app has to find out.
 - `List<MinimalUploadFile> files = const []`: Files already selected.
 - `ValueChanged<MinimalUploadFile>? onRemove`: Removes the chosen file from this example.
-- `String? errorText`: What is wrong, under the zone in the destructive colour, as a `MinimalFormField` prints it; the zone's dash and focus ring turn destructive and it is heard as invalid.
-- `bool invalid = false`: Whether the value is wrong with no message of its own (shadcn/ui's `aria-invalid`): the zone's dash and focus ring in the destructive colour, heard as invalid.
+- `String? errorText`: The error text under it.
+- `bool invalid = false`: Whether the files are wrong: the border is red, without an error text.
 
 ## Its pieces
 
 `MinimalUploadFile(…)`
 
 - `required String name`: Its name.
-- `int? bytes`: Its size, printed beside the name.
-- `double? progress`: 0..1 while it uploads; null once it is up (or before it starts).
-- `Widget? error`: Why it failed, printed in the destructive colour.
+- `int? bytes`: Its size in bytes; null doesn't show it.
+- `double? progress`: How much is uploaded, from 0 to 1; null shows no progress.
+- `Widget? error`: What went wrong, shown in red in place of the progress.
 
 ## Attach a file
 

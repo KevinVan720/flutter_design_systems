@@ -16,13 +16,13 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `required double value`: The weight: 68.
 - `required ValueChanged<double>? onChanged`: Called as the scale moves, with each step it reaches; null turns it off.
 - `double min = 0`: The least value.
-- `double max = 100`: The greatest value.
+- `double max = 100`: The largest value.
 - `double step = 1`: The step between ticks: 1 kg.
 - `int majorEvery = 10`: How many steps between numbered ticks: 10.
 - `String Function(double, RawWidgetsLocalizations)? format`: How the value is written over the scale and under its numbered ticks: '68 kg'.
 - `String? semanticLabel`: Its name, for a screen reader: Weight.
-- `ValueChanged<double>? onChangeStart`: Called when a drag starts.
-- `ValueChanged<double>? onChangeEnd`: Called when a drag ends.
+- `ValueChanged<double>? onChangeStart`: Called with the value when the user starts to change it.
+- `ValueChanged<double>? onChangeEnd`: Called with the value when the user is done.
 
 ## Set your weight
 

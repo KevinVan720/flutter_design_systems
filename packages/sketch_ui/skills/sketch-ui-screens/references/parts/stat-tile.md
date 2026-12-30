@@ -22,58 +22,70 @@ A stat tile shows one figure with its name, and often its change.
 - `bool increaseIsPositive = true`: Whether a rise is good; false where lower is better (refunds, errors).
 - `String? footnote`: A line under it ("Updated 5 min ago").
 - `List<double>? history`: Earlier values, drawn as a sparkline and heard as historySummary.
-- `String? historySummary`: What a screen reader hears for `history` ("rising all week"); null leaves the line unsaid.
-- `String? semanticLabel`: The figure's name for a screen reader, when `label` is not a `Text`.
-- `String? semanticValue`: The figure as a screen reader says it, when `value` is not a `Text`.
-- `List<RawStatValuePart>? valueParts`: The figure in runs of numbers and units, drawn in place of `value`: `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`.
+- `String? historySummary`: What the line chart shows, for a screen reader, such as "rising all week"; null says nothing.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: The number for a screen reader.
+- `List<RawStatValuePart>? valueParts`: The number in pieces, so that its units can be smaller, such as `[RawStatValuePart('15'), RawStatValuePart.unit('h')]`; null shows `value`.
 
 ## Read the week's figures
 
-Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. The figures share one baseline even where a name wraps.
+Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. Side by side the tiles are equally high and their numbers have one size; where there is no room, they go under each other.
 
 ```dart
 import 'package:sketch_ui/sketch_ui.dart';
 
-// Three tiles on one baseline: a row lines the figures up even where a name
-// wraps.
+// Side by side the tiles are equally high and their numbers have one size.
+// Where there is no room, they stand one under another.
 class ReadWeeklyFigures extends StatelessWidget {
   const ReadWeeklyFigures({super.key});
 
+  static const _stats = [
+    SketchStat(
+      label: Text('Revenue'),
+      value: Text(r'$12,400'),
+      change: '12%',
+      trend: RawStatTrend.up,
+      note: Text('vs last month'),
+    ),
+    SketchStat(
+      label: Text('Refunds'),
+      value: Text(r'$310'),
+      change: '25%',
+      trend: RawStatTrend.down,
+      increaseIsPositive: false,
+      note: Text('vs last month'),
+    ),
+    SketchStat(
+      label: Text('Focus time'),
+      value: Text('15h 45m'),
+      note: Text('this week'),
+    ),
+  ];
+
   @override
-  Widget build(BuildContext context) => ConstrainedBox(
-    constraints: const BoxConstraints(maxWidth: 640),
-    child: const Row(
-      crossAxisAlignment: CrossAxisAlignment.baseline,
-      textBaseline: TextBaseline.alphabetic,
-      spacing: 16,
-      children: [
-        Expanded(
-          child: SketchStat(
-            label: Text('Revenue'),
-            value: Text(r'$12,400'),
-            change: '12%',
-            trend: RawStatTrend.up,
-            note: Text('vs last month'),
-          ),
-        ),
-        Expanded(
-          child: SketchStat(
-            label: Text('Refunds'),
-            value: Text(r'$310'),
-            change: '25%',
-            trend: RawStatTrend.down,
-            increaseIsPositive: false,
-            note: Text('vs last month'),
-          ),
-        ),
-        Expanded(
-          child: SketchStat(
-            label: Text('Focus time'),
-            value: Text('15h 45m'),
-            note: Text('this week'),
-          ),
-        ),
-      ],
+  Widget build(BuildContext context) => SingleChildScrollView(
+    child: ConstrainedBox(
+      constraints: const BoxConstraints(maxWidth: 720),
+      child: LayoutBuilder(
+        builder: (context, box) => box.maxWidth < 520
+            ? const Column(
+                mainAxisSize: MainAxisSize.min,
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                spacing: 12,
+                children: _stats,
+              )
+            : RawStatGroup(
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    spacing: 12,
+                    children: [
+                      for (final stat in _stats) Expanded(child: stat),
+                    ],
+                  ),
+                ),
+              ),
+      ),
     ),
   );
 }

@@ -9,16 +9,15 @@ import 'name_beside.dart';
 import 'row_ground.dart';
 import 'row_place.dart';
 
-/// A control with its name over it in small grey words, and a line of help or
-/// what is wrong under it.
+/// A label, a help text and an error text for a control that has none, such as
+/// a slider or your own.
 ///
-/// [WeTextField] and [WeSelect] bring their own; use this round
-/// anything else, such as a group of checkboxes. A control inside one with an
-/// [errorText] shows itself as wrong.
+/// Text fields and pickers have their own. With an [errorText], the control in
+/// it is red too.
 ///
 /// {@category Inputs}
 class WeField extends StatelessWidget {
-  /// [child] with its words.
+  /// A label and texts for [child].
   const WeField({
     super.key,
     this.labelText,
@@ -31,27 +30,28 @@ class WeField extends StatelessWidget {
     required this.child,
   });
 
-  /// Its name.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText]; an empty string marks the
-  /// control without words.
+  /// The error text, shown instead of [helperText]. An empty text makes only
+  /// the control red.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus: a tap on the name gives it.
+  /// The focus node of the control. A press on the label then gives it the
+  /// focus.
   final FocusNode? focusNode;
 
-  /// Whether the name, the control and the help are read as one; decided by
-  /// the control when null.
+  /// Whether a screen reader reads the label, the control and the help text as
+  /// one; when null, the control decides.
   final bool? mergeSemantics;
 
   /// The control.
@@ -80,9 +80,10 @@ class WeField extends StatelessWidget {
   }
 }
 
-/// [child] with a field's words. With [showsLabel] off the name is only heard;
-/// with [inside] the control draws it on its own ground, with [weNamed]. Not
-/// exported.
+/// [child] with the label and the texts of a field.
+///
+/// Without [showsLabel] only a screen reader reads the label. With [inside],
+/// [child] shows the label itself with [weNamed].
 Widget weField({
   String? labelText,
   String? helperText,
@@ -199,9 +200,8 @@ class _FieldName extends InheritedWidget {
       name != old.name || text != old.text || isError != old.isError;
 }
 
-/// Whether the name of the field round [context] stands over what is in it: with
-/// [over], where the words are large, and where it needs more than two lines or
-/// has a word longer than the column. Not exported.
+/// Whether the label of the field around [context] is above its content: with
+/// [over], with large text, or when the label is too long.
 bool weNameIsOver(BuildContext context, {bool over = false}) {
   final field = context.dependOnInheritedWidgetOfExactType<_FieldName>();
   return field?.name != null &&
@@ -210,13 +210,12 @@ bool weNameIsOver(BuildContext context, {bool over = false}) {
           !_fitsBeside(context, field!.text));
 }
 
-/// [child] with the name of its field before it, in a column as wide as every
-/// other field's, or over it, [top] under the edge. [child] begins [lead] before
-/// its words. With [whole] it stays on one line: where it has no room beside the
-/// name it goes under it, [tuck] into its own room over the words. A [child] of
-/// several rows, the first [firstRow] high, has the name beside that one. A name
-/// on two lines beside it has the room [beside] over and under it, [top] when
-/// that is null. Not exported.
+/// [child] with the label of its field before it, or above it when there is no
+/// space.
+///
+/// [lead] is the space before the text of [child]; [top] and [beside] are the
+/// space above and below the label. With [whole], [child] stays on one line.
+/// [firstRow] is the height of its first row.
 Widget weNamed(
   BuildContext context, {
   bool over = false,
@@ -292,8 +291,7 @@ Widget weNamed(
         );
 }
 
-/// How wide the column of the fields' names is, with the room after them:
-/// WeUI's, five letters of its own script, 8 and 16. Not exported.
+/// The width of the column with the labels of the fields.
 const double weNameWidth = 109;
 
 // Whether [name] stands in that column on two lines at most, its words whole.

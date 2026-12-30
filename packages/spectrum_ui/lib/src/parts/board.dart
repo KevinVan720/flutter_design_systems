@@ -19,19 +19,13 @@ const double _inset = 8, _corner = 8;
 // there. The heading over it gives it up.
 const double _ringRoom = 4;
 
-/// A board: columns of cards that move within a column and from one to another,
-/// like the steps of a job. Each column is a grey field with white cards on it.
-/// The one in the hand is lifted, and where it will lie a blue line waits.
+/// Cards in columns that can be dragged within a column and to another.
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there.
+/// The board doesn't change your lists: move the card in [columns] when
+/// [onMove] is called, or it goes back. A finger holds a card for a moment to
+/// drag it.
 ///
-/// A mouse drags a card at once, a finger after a short rest. With the keyboard
-/// the arrow keys go from card to card, Space picks one up and puts it down,
-/// Escape puts it back. On a phone a column takes most of the width.
-///
-/// It needs a height: put it in an [Expanded] or a [SizedBox].
+/// It needs a height, such as from an [Expanded] or a [SizedBox].
 ///
 /// ```dart
 /// SizedBox(
@@ -50,7 +44,7 @@ const double _ringRoom = 4;
 ///
 /// {@category Containers}
 class SpectrumBoard<T extends Object> extends StatelessWidget {
-  /// A board of [columns].
+  /// A board with [columns].
   const SpectrumBoard({
     super.key,
     required this.columns,
@@ -67,44 +61,43 @@ class SpectrumBoard<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, in order.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// The name of a card, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Builds what is on a card.
+  /// Builds the content of a card.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called when a card was moved; null means cards can't be moved.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; anywhere when null.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself.
+  /// The key of a card, different for each; the item itself when null.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called when a card is pressed; null does nothing.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width.
+  /// The width of a column when they don't all fit; else they share the width.
   final double columnWidth;
 
-  /// The space round the columns, which scrolls with them.
+  /// The space around the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// The controller for scrolling sideways; null creates one.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A card's look over [SpectrumThemeData.boardStyle]: the face, the words, the
-  /// corner and the padding.
+  /// The style of a card, over [SpectrumThemeData.boardStyle]; its state is
+  /// `dragged` while it is moved.
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final SpectrumStyle? style;
 
   @override

@@ -21,38 +21,38 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `Widget? tabBar`: What stands under it on a phone: an `AntTabBar`.
 - `required Widget child`: The page.
 
-`AntLayout.branches(…)`: A frame whose places each keep pages of their own open, one on another. Also takes `required List<AntTabBarItem> items`, `required int selectedIndex`, `required ValueChanged<int>? onChanged`, `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `AntBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`, `bool showBack = true`. Without `navBar`, `tabBar`, `child`.
+`AntLayout.branches(…)`: A frame in which each destination keeps its own open pages. Also takes `required List<AntTabBarItem> items`, `required int selectedIndex`, `required ValueChanged<int>? onChanged`, `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `AntBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`, `bool showBack = true`. Without `navBar`, `tabBar`, `child`.
 
 ## Its pieces
 
 `AntIcon(icon, …)`
 
 - `AntIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `String? semanticLabel`: What a screen reader hears.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Ant Design's own theme, it does).
+- `double? size`: The size; that of the `IconTheme` when null.
+- `Color? color`: The colour; that of the `IconTheme` when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
 `AntMenuItem<T>(…)`
 
-- `required T? value`: What it stands for.
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
-- `Widget? extra`: What stands at the row's end, usually how many things are there.
-- `bool danger = false`: Whether it destroys something.
-- `bool enabled = true`: Whether it can be chosen.
-- `List<AntMenuItem<T>>? children`: The places under it.
+- `required T? value`: The value it stands for.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
+- `Widget? extra`: What is at the end of the row, usually a number.
+- `bool danger = false`: Whether the item is destructive, such as deleting.
+- `bool enabled = true`: Whether it can be selected.
+- `List<AntMenuItem<T>>? children`: The items in the submenu or the group.
 
-`AntMenuItem<T>.group(…)`: A quiet name over the `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
+`AntMenuItem<T>.group(…)`: A title above `children`. Without `value`, `icon`, `extra`, `danger`, `enabled`.
 
 `AntTabBarItem(…)`
 
-- `required String label`: Its name.
-- `Widget? icon`: Its icon over the name.
-- `Widget? activeIcon`: The icon while it shows; `icon` when null.
-- `Widget? badge`: What stands on the icon's corner, usually an `AntBadge`.
-- `String? semanticLabel`: What a screen reader calls it, with what the `badge` says: "Today, 3 questions".
-- `bool enabled = true`: Whether it can be chosen.
+- `required String label`: The label.
+- `Widget? icon`: The icon above the label.
+- `Widget? activeIcon`: The icon when it is selected; `icon` when null.
+- `Widget? badge`: What is at the corner of the icon, usually an `AntBadge`.
+- `String? semanticLabel`: The name for a screen reader, such as "Today, 3 questions"; the `badge` and the `label` when null.
+- `bool enabled = true`: Whether it can be selected.
 
 Used with it: [`AntMenu`](page.md), [`AntNavBar`](app-bar.md), [`AntSider`](navigation-drawer.md), [`AntTabBar`](navigation-bar.md).
 

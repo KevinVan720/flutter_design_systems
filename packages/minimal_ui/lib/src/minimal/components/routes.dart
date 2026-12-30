@@ -4,17 +4,10 @@ import 'package:ui_core/ui_core.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// Page transitions shared by [MinimalPage], [MinimalFadeRoute] and
-/// [minimalPageTransitions]. Durations come from [MinimalChromeMetrics].
-/// Reduced motion presents the destination in place.
+/// Minimal's page transitions.
 
-/// Minimal's push for every platform, for a `PageTransitionsTheme`: a page
-/// fades in over [MinimalChromeMetrics.pushSlide] and a pop reverses it, where
-/// the platform's own would slide or zoom it in.
-///
-/// [MinimalApp]'s routes and [MinimalPageRoute] play it. An app on
-/// Flutter's own `MaterialApp` puts it in its `ThemeData` too, since a
-/// `MaterialPageRoute` plays the push its own Material theme names:
+/// Minimal's page transition for every platform. A [MinimalApp] already has it;
+/// in a `MaterialApp`, put it in the `ThemeData`:
 ///
 /// ```dart
 /// MaterialApp(
@@ -38,19 +31,10 @@ const Map<TargetPlatform, PageTransitionsBuilder> minimalPageTransitions = {
   TargetPlatform.windows: MinimalPageTransitions(),
 };
 
-/// Minimal's push, as a [PageTransitionsBuilder]: the incoming page fades
-/// in over [MinimalChromeMetrics.push] while travelling
-/// [MinimalChromeMetrics.pushSlide] from the trailing side, and leaves the
-/// same way over [MinimalChromeMetrics.pop]. The page underneath stays
-/// exactly where it is — no parallax, no dim. [minimalPageTransitions] maps
-/// it to every platform.
-///
-/// Minimal's push replaces the platform's, and with it iOS's swipe back from
-/// the screen's edge: iOS's entry in [minimalPageTransitions] wraps it in
-/// ui_core's [SwipeBackPageTransitionsBuilder], which puts the swipe
-/// back round it.
+/// Minimal's page transition. Usually take [minimalPageTransitions], which also
+/// has the swipe back of iOS.
 class MinimalPageTransitions extends PageTransitionsBuilder {
-  /// Minimal's push and pop.
+  /// Minimal's page transition.
   const MinimalPageTransitions();
 
   @override
@@ -90,17 +74,15 @@ class MinimalPageTransitions extends PageTransitionsBuilder {
   }
 }
 
-/// A destination that cross-fades in over the page it covers — the peer
-/// register: no slide, the outgoing page staying exactly where it is
-/// beneath. A switched view (a workspace, a filter's saved page) rather
-/// than a step deeper. Timings are [MinimalChromeMetrics.fadeIn] and
-/// [MinimalChromeMetrics.fadeOut].
+/// A route that fades in, for another view beside the current one, such as
+/// another workspace. For a page opened from this one use a `MinimalPageRoute`,
+/// which has the swipe back of iOS.
 ///
 /// ```dart
 /// Navigator.of(context).push(MinimalFadeRoute<void>(builder: (_) => const InboxPage()))
 /// ```
 class MinimalFadeRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route that cross-fades to the page [builder] makes.
+  /// A route to the page of [builder].
   MinimalFadeRoute({required this.builder, super.settings});
 
   /// Builds the page.

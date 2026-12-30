@@ -9,12 +9,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'glide_row.dart';
 
-/// One choice of a [SpectrumSegmentedControl]: words, an icon, or both.
+/// An option of a [SpectrumSegmentedControl].
 ///
 /// {@category Inputs}
 @immutable
 class SpectrumSegment<T> {
-  /// The choice [value], called [label].
+  /// An option with [label] that stands for [value].
   const SpectrumSegment({
     required this.value,
     required this.label,
@@ -23,24 +23,26 @@ class SpectrumSegment<T> {
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words; what a screen reader says where only the [icon] shows.
+  /// The label. When only the [icon] is shown, it is the name for a screen
+  /// reader.
   final String label;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the words show beside the [icon].
+  /// Whether the label is shown beside the [icon].
   final bool showLabel;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A few ways to see the same thing beside each other on a grey track; a white
-/// piece with a black edge lies under the one in use and slides to the next.
+/// A few options side by side, of which one is selected, such as list or grid.
+///
+/// For several at the same time, use a [SpectrumToggleButtonGroup].
 ///
 /// ```dart
 /// SpectrumSegmentedControl<Span>(
@@ -55,7 +57,7 @@ class SpectrumSegment<T> {
 ///
 /// {@category Inputs}
 class SpectrumSegmentedControl<T> extends StatelessWidget {
-  /// The [segments], at [value].
+  /// A control with [segments].
   const SpectrumSegmentedControl({
     super.key,
     required this.segments,
@@ -66,23 +68,26 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<SpectrumSegment<T>> segments;
 
-  /// The one in use.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether they share the whole width.
+  /// Whether the options share the whole width.
   final bool expand;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.segmentedStyle]: the track, the words and
-  /// the icons; in [WidgetState.selected] the piece and its edge.
+  /// Its style, over [SpectrumThemeData.segmentedStyle]. In the state
+  /// `selected`, `backgroundColor`, the border, `borderRadius` and `shadows`
+  /// are those of the marker behind the selected option.
+  ///
+  /// Doesn't use `padding` and `minimumSize`.
   final SpectrumStyle? style;
 
   @override

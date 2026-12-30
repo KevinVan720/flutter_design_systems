@@ -14,39 +14,39 @@ import '../theme/theme.dart';
 
 // What every part shares. Not exported.
 
-/// How sheets, masks and pages move: CSS's own `ease`.
+/// The curve of most changes.
 const Curve weEase = Curves.ease;
 
-/// 300 ms: a sheet, a mask, a toast.
+/// 300 ms, for a sheet or a toast.
 const Duration weSlow = Duration(milliseconds: 300);
 
-/// 200 ms: a page, a small piece.
+/// 200 ms, for a page or something small.
 const Duration weQuick = Duration(milliseconds: 200);
 
-/// The room at both sides of a row and of a page.
+/// The space at both sides of a row and of a page.
 const double weSide = 16;
 
-/// How wide the thin lines are.
+/// The thickness of a line.
 const double weLine = 0.5;
 
-/// How much of a tick or a slider is left once it is off.
+/// The opacity of a disabled check mark or slider.
 const double weOffShare = 0.3;
 
-/// One part at its states: its style and what its states say.
+/// Reads the theme, the style and the states for one component.
 class WePart {
-  /// The part whose styles are [layers] (the first wins), in [states].
+  /// Reads [layers] in [states]; the first style wins.
   WePart(BuildContext context, List<WeStyle?> layers, this.states)
     : theme = WeTheme.of(context),
       look = RawStyleOf(layers, states),
       direction = Directionality.of(context);
 
-  /// Its states.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// The theme round it.
+  /// The theme.
   final WeThemeData theme;
 
-  /// Its style read at [states].
+  /// The style for the current states.
   final RawStyleOf look;
 
   /// The reading direction.
@@ -55,44 +55,44 @@ class WePart {
   /// The colours.
   WeColors get colors => theme.colors;
 
-  /// The type.
+  /// The text styles.
   WeTextTheme get type => theme.textTheme;
 
-  /// The corners.
+  /// The corners of the theme.
   WeCorners get corners => theme.corners;
 
-  /// Under a pointer.
+  /// Whether the pointer is over it.
   bool get isHovered => states.contains(WidgetState.hovered);
 
-  /// Under a press.
+  /// Whether it is pressed.
   bool get isPressed => states.contains(WidgetState.pressed);
 
-  /// Under a pointer or a press.
+  /// Whether the pointer is over it or it is pressed, unless it is disabled.
   bool get isOver => !isDisabled && (isHovered || isPressed);
 
-  /// Keyboard focus on it.
+  /// Whether it has the keyboard's focus.
   bool get isFocused => states.contains(WidgetState.focused);
 
-  /// Off.
+  /// Whether it is disabled.
   bool get isDisabled => states.contains(WidgetState.disabled);
 
-  /// Wrong.
+  /// Whether it has an error.
   bool get isError => states.contains(WidgetState.error);
 
   /// The height of a button.
   double get height => 48;
 
-  /// The height of a small button, of a chip and of segments.
+  /// The height of a small button, a chip and a segmented button.
   double get smallHeight => 32;
 
-  /// The height of a row with one line, of a field and of a menu's row.
+  /// The height of a row with one line, a field and a row of a menu.
   double get rowHeight => 56;
 
-  /// How large an icon in a row is.
+  /// The size of an icon in a row.
   double get iconSize => 24;
 
-  /// What lies over a part under a pointer or while it is held: a quiet tone,
-  /// then the grey of WeUI's rows. Null at rest.
+  /// The colour over it under the pointer or while it is pressed; otherwise
+  /// null.
   Color? get veil => isDisabled
       ? null
       : isPressed
@@ -101,7 +101,7 @@ class WePart {
       ? colors.hover
       : null;
 
-  /// The same for a filled button: a fifth of black while it is held.
+  /// The same for a filled button.
   Color? get mask => isDisabled
       ? null
       : isPressed
@@ -110,19 +110,18 @@ class WePart {
       ? colors.hover
       : null;
 
-  /// [color] with [veil] over it, for a piece whose words are not under it.
+  /// [color] with [veil] over it.
   Color over(Color color) => switch (veil) {
     final veil? => Color.alphaBlend(veil, color),
     _ => color,
   };
 
-  /// [own] with the side and the shadows of the style alone, where a part puts
-  /// the rest of it on by itself.
+  /// [own] with only the `side` and the `shadows` of the style.
   WeFace rimmed(WeFace own) =>
       own.copyWith(rim: look.side, shadows: look.shadows);
 
-  /// [own] with what the style gives, with [rim] its side and shadows too, and
-  /// the line of focus.
+  /// [own] with the values of the style. With [rim] also its `side` and
+  /// `shadows`.
   WeFace face(WeFace own, {bool rim = true}) {
     final face = own.copyWith(
       fill: look.backgroundColor,
@@ -133,30 +132,32 @@ class WePart {
     return rim ? rimmed(face) : face;
   }
 
-  /// The words' colour: the style's, or [own]; faint for a part that is off.
+  /// The colour of the text: the one of the style, or [own], or a pale one when
+  /// it is disabled.
   Color ink(Color own) =>
       look.foregroundColor ?? (isDisabled ? colors.inkOff : own);
 
-  /// An icon's colour: the style's, or [own]; faint for a part that is off.
+  /// The colour of an icon: the one of the style, or [own], or a pale one when
+  /// it is disabled.
   Color iconInk(Color own) =>
       look.iconColor ??
       look.foregroundColor ??
       (isDisabled ? colors.inkOff : own);
 
-  /// The words' style: [own] with the style's over it, in [ink].
+  /// The text style: [own] with the one of the style over it, in [ink].
   TextStyle text(TextStyle own, Color ink) =>
       own.merge(look.textStyle).copyWith(color: ink);
 
-  /// The room inside: the style's, or [own].
+  /// The padding: the one of the style, or [own].
   EdgeInsets padding(EdgeInsetsGeometry own) =>
       look.padding(direction) ?? own.resolve(direction);
 
-  /// The pointer's shape over it.
+  /// The mouse cursor of the style; null for the default one.
   static MouseCursor? cursor(List<WeStyle?> layers, {bool enabled = true}) =>
       RawStyleOf(layers, {if (!enabled) WidgetState.disabled}).mouseCursor;
 
-  /// A piece with [own] as this part's face; without the [rim] of the style on
-  /// what is no box of its own.
+  /// A box that looks like [own] with the values of the style over it. [rim] is
+  /// as in [face].
   Widget surface(
     WeFace own, {
     Duration duration = Duration.zero,
@@ -169,11 +170,11 @@ class WePart {
   );
 }
 
-/// The ground of what is chosen among tabs. BG-COLOR-ACTIVE.
+/// The background of the selected tab.
 Color weActive(WeColors colors) =>
     colors.isDark ? const Color(0xFF373737) : const Color(0xFFECECEC);
 
-/// A thin line between two things, as thin as a device can still show.
+/// A thin line between two things.
 class WeHairline extends StatelessWidget {
   /// A line in [color].
   const WeHairline({
@@ -183,13 +184,13 @@ class WeHairline extends StatelessWidget {
     this.inset = EdgeInsetsDirectional.zero,
   });
 
-  /// Its colour; [WeColors.line] when null.
+  /// The colour; [WeColors.line] when null.
   final Color? color;
 
-  /// Along the page or down it.
+  /// Whether the line is horizontal or vertical.
   final Axis direction;
 
-  /// How far it stops before the sides.
+  /// The space before and after the line.
   final EdgeInsetsGeometry inset;
 
   @override
@@ -212,7 +213,7 @@ class WeHairline extends StatelessWidget {
   );
 }
 
-/// Words and icons in one colour.
+/// [child] with text in [style], and icons in [icon] or the colour of the text.
 Widget weWords(
   Widget child, {
   required TextStyle style,
@@ -231,9 +232,9 @@ Widget weWords(
   ),
 );
 
-/// A pressable part: its target at least what a finger or a pointer needs.
+/// Gives a component the least area that can be pressed.
 class WePressable extends StatelessWidget {
-  /// A target round [child].
+  /// Gives [child] an area that is large enough to press.
   const WePressable({
     super.key,
     this.minSize,
@@ -241,13 +242,13 @@ class WePressable extends StatelessWidget {
     required this.child,
   });
 
-  /// The least target; the app's when null.
+  /// The least size of the area; the app's when null.
   final Size? minSize;
 
-  /// Where the face stands in a larger target.
+  /// Where [child] is in a larger area.
   final AlignmentGeometry alignment;
 
-  /// The face.
+  /// The component.
   final Widget child;
 
   @override
@@ -255,10 +256,10 @@ class WePressable extends StatelessWidget {
       RawTapTargetPadding(minSize: minSize, alignment: alignment, child: child);
 }
 
-/// Gives a low part the room a finger needs over and under it. A press there is
-/// one on the nearest place of the part. Not exported.
+/// Makes the area taller in which a low component can be pressed. A press above
+/// or below it counts as one on its edge.
 class WeReach extends SingleChildRenderObjectWidget {
-  /// Room round [child].
+  /// Makes [child] easier to press.
   const WeReach({super.key, required Widget super.child});
 
   @override
@@ -326,18 +327,18 @@ class _RenderReach extends RenderShiftedBox {
   }
 }
 
-/// The least height a dialog's or a sheet's content scrolls in by itself: a
-/// field with its name, at the reader's text size.
+/// The least height of the content of a dialog or a sheet, so that a field in
+/// it stays visible.
 double weFieldRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(40) + 40;
 
-/// [layers] of a part as the one style of a part inside it, without the face
-/// and the corner: the nearest value wins.
+/// [layers] as one style for something inside the component, without
+/// background, border, corners, shadows, padding and `minimumSize`.
 WeStyle weInnerStyle(List<WeStyle?> layers) =>
     weItemStyle(RawStyle.layered(layers))!;
 
-/// [style] without its face and its corner, which are the whole part's: for
-/// the rows and items on it.
+/// [style] for the rows or items of a component, without background, border,
+/// corners, shadows, padding and `minimumSize`.
 WeStyle? weItemStyle(WeStyle? style) => style?.copyWith(
   backgroundColor: const WidgetStatePropertyAll(null),
   sideColor: const WidgetStatePropertyAll(null),
@@ -348,9 +349,19 @@ WeStyle? weItemStyle(WeStyle? style) => style?.copyWith(
   shadows: const WidgetStatePropertyAll(null),
 );
 
-/// [style], a theme's, without its line and its shadows: for what has no box to
-/// put them round, such as a button of words alone. Not exported.
+/// [style], from a theme, without `side` and `shadows`, for a button without a
+/// box.
 WeStyle? weBoxlessStyle(WeStyle? style) => style?.copyWith(
   side: const WidgetStatePropertyAll(null),
   shadows: const WidgetStatePropertyAll(null),
 );
+
+/// The height of a field with one line.
+double weFieldHeight(BuildContext context, WePart part) {
+  final words = part.theme.textTheme.body;
+  return math.max(
+    part.rowHeight,
+    MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height! +
+        32,
+  );
+}

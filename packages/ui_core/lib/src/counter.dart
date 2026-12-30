@@ -1,4 +1,4 @@
-/// A number whose digits change places as its value changes.
+/// A number whose digits move when it changes.
 library;
 
 import 'dart:math' as math;
@@ -11,13 +11,12 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'swap.dart';
 
-/// One piece of a [RawCounter] on its way, as a transition draws it: a digit, a
-/// mark between them, a sign, or a whole word such as a unit.
+/// What [RawCounter.transitionBuilder] gets to draw a digit, a sign or a word
+/// that changes.
 ///
 /// {@category Motion & haptics}
 class RawCounterDetails extends RawSwapDetails {
-  /// A piece's details, those of the [swap] it changes in; the counter makes
-  /// them.
+  /// Made by the counter.
   RawCounterDetails(RawSwapDetails swap, {required this.place})
     : super(
         value: swap.value,
@@ -28,20 +27,16 @@ class RawCounterDetails extends RawSwapDetails {
         room: () => swap.room,
       );
 
-  /// Which place of the number it stands in, counted from the end of what
-  /// [RawCounter.format] writes: 0 is the last piece. Each digit, mark and
-  /// space has a place, and so has a whole word. In "1,284" the 4 is in place 0
-  /// and the comma in place 3; in "45 min" the word is in place 0 and the 5 in
-  /// place 2.
+  /// The place in the number, counted from the end: 0 is the last. A whole word
+  /// counts as one, so in "45 min" the 5 is in place 2.
   final int place;
 
-  /// What is written there, the old piece while it leaves: a digit, a mark or a
-  /// word; empty where a place comes or goes.
+  /// The digit, sign or word. It is empty where a place appears or disappears.
   String get letter => value! as String;
 }
 
-/// Draws a piece of a [RawCounter] on its way in or out; [isUp] is whether
-/// the number grew.
+/// Builds a digit, sign or word of a [RawCounter] while it changes. [isUp] is
+/// true when the number got larger.
 ///
 /// {@category Motion & haptics}
 typedef RawCounterTransitionBuilder = Widget Function(
@@ -51,22 +46,11 @@ typedef RawCounterTransitionBuilder = Widget Function(
   Widget child,
 );
 
-/// A number that rolls to its new value: a balance, a score, the items in a
-/// basket. Only the places that change move, told apart from the end, so the
-/// ones stay the ones as the number grows.
+/// A number whose digits move when it changes, such as a balance or a score.
+/// Only the digits that differ move, as [transitionBuilder] draws them.
 ///
-/// Each place is a [RawSwap] drawn on its way by [transitionBuilder]; a place
-/// that comes or goes opens or closes its width. A word, such as a unit, is one
-/// piece and changes as a whole.
-///
-/// The pieces stand in the order a sentence of the reader's direction puts them
-/// in: "15 h 45 m" in Arabic begins at the right, and a time such as 09:45
-/// reads as it does everywhere. A number with no [format] stands from left to
-/// right.
-///
-/// A screen reader hears the value once, as [format] writes it, never the
-/// digits on their way. Under Reduce Motion the new number fades in where it
-/// stands.
+/// A screen reader reads the new number once. With Reduce Motion the digits
+/// only fade.
 ///
 /// ```dart
 /// RawCounter(
@@ -94,37 +78,29 @@ class RawCounter extends StatefulWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, as with a unit; null:
-  /// [RawWidgetsLocalizations.formatDecimal], in the reader's digits.
+  /// Writes the number, such as with a unit; null uses
+  /// [RawWidgetsLocalizations.formatDecimal].
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The text style, added to the [DefaultTextStyle].
   final TextStyle? style;
 
-  /// How a piece comes and leaves.
+  /// How a digit comes and goes.
   final RawMotion motion;
 
-  /// How a place opens and closes its width, on a spring
-  /// ([RawMotionPolicy.springOf]); null: as [motion].
+  /// How the number gets wider and narrower; null uses [motion]. A timed motion
+  /// runs as a spring.
   final RawMotion? widthMotion;
 
-  /// How long each piece that changes waits after the one before it, from the
-  /// start of the number; zero: all change together. Each then takes the time
-  /// of its own [motion].
-  ///
-  /// The number's width and what a screen reader hears don't wait, and under
-  /// Reduce Motion nothing does. Values that follow each other fast don't
-  /// queue up: a piece on its way turns to the new value at once, and one that
-  /// still waits goes to the new value when its turn comes.
+  /// How long each digit that changes waits after the one before it. With zero,
+  /// all change together.
   final Duration stagger;
 
-  /// Whether every digit is as wide as the widest, so that a number of as many
-  /// digits keeps its width. For a typeface with no tabular figures of its own;
-  /// one that has them takes them from [style]
-  /// ([FontFeature.tabularFigures]).
+  /// Whether all digits are equally wide, so that the number doesn't change its
+  /// width. Only needed for a typeface without [FontFeature.tabularFigures].
   final bool tabular;
 
-  /// Draws a piece on its way.
+  /// Builds a digit, sign or word while it changes.
   final RawCounterTransitionBuilder transitionBuilder;
 
   @override

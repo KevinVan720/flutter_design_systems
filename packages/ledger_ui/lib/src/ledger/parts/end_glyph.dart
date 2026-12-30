@@ -5,17 +5,11 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../theme.dart';
 
-/// A Lucide glyph at the end of a line with its text colour, not its box, on the
-/// line's end. Lucide draws on a 24 grid inside a margin, so a 16 chevron's
-/// box runs 5.3 past its text colour, and a row ending in one would end short of the
-/// rule and the switch above it. Laid out at its box; painted moved toward
-/// the end by the glyph's margin (its tap box, the row, is unchanged).
-/// In a right-to-left page a left or right chevron or arrow turns the other
-/// way ([ledgerDirectional]). Where the theme's glyphs draw [role]
-/// (`LedgerThemeData.glyphs`), the app's glyph stands at its box instead.
-/// Plumbing of the parts.
+/// An icon at the end of a row, moved so that its lines end where the row does.
+///
+/// An arrow or a chevron is mirrored from right to left.
 class LedgerEndGlyph extends StatelessWidget {
-  /// The glyph [icon] at a line's end.
+  /// The icon [icon] at the end of a row.
   const LedgerEndGlyph(
     this.icon, {
     required this.size,
@@ -24,20 +18,20 @@ class LedgerEndGlyph extends StatelessWidget {
     super.key,
   });
 
-  /// The Lucide glyph.
+  /// The icon.
   final IconData icon;
 
-  /// The role it stands for, which an app's glyphs may draw instead.
+  /// What it stands for, so that the app's own icon can replace it.
   final RawGlyph? role;
 
-  /// The glyph's size.
+  /// Its size.
   final double size;
 
-  /// The glyph's colour.
+  /// Its colour.
   final Color color;
 
-  /// The empty part of the 24 grid after [icon]'s colour, its stroke's half
-  /// counted as text colour; 0 for a glyph not listed.
+  /// The empty space after [icon] on its grid of 24; 0 for one that isn't
+  /// listed.
   static double marginOf(IconData icon) => _margins[icon] ?? 0;
 
   static final Map<IconData, double> _margins = {
@@ -74,13 +68,11 @@ class LedgerEndGlyph extends StatelessWidget {
   }
 }
 
-/// Whether the theme above [context] draws [role] with an app's glyph
-/// (`LedgerThemeData.glyphs`) rather than Ledger's own.
+/// Whether the app has an icon of its own for [role].
 bool ledgerDrawsRole(BuildContext context, RawGlyph role) =>
     LedgerTheme.maybeOf(context)?.glyphs.has(role) ?? false;
 
-/// The app's glyph for [role] (`LedgerThemeData.glyphs`) at [size] in
-/// [color]: mirrored right to left when the role is directional.
+/// The app's own icon for [role].
 Widget ledgerAppGlyph(
   BuildContext context,
   RawGlyph role, {
@@ -91,13 +83,11 @@ Widget ledgerAppGlyph(
   child: LedgerTheme.of(context).glyphs.build(context, role),
 );
 
-/// A part's glyph for [role]: Ledger's own [icon] (a Lucide glyph, a left or
-/// right chevron or arrow turned in a right-to-left page as
-/// [ledgerDirectional] turns it) at [size] in [color], or the app's glyph
-/// for the role where the theme's glyphs draw one (`LedgerThemeData.glyphs`),
-/// in the same size and colour. Plumbing of the parts.
+/// Ledger's icon for a [role], or the app's own one if it has one.
+///
+/// An arrow or a chevron is mirrored from right to left.
 class LedgerRoleGlyph extends StatelessWidget {
-  /// [role], drawn as [icon] unless the app's glyphs draw it.
+  /// The icon for [role].
   const LedgerRoleGlyph(
     this.role,
     this.icon, {
@@ -106,16 +96,16 @@ class LedgerRoleGlyph extends StatelessWidget {
     super.key,
   });
 
-  /// What the glyph stands for.
+  /// What it stands for.
   final RawGlyph role;
 
-  /// Ledger's own glyph for it.
+  /// Ledger's icon.
   final IconData icon;
 
-  /// Its size; null: the [IconTheme]'s.
+  /// Its size; null takes the [IconTheme]'s.
   final double? size;
 
-  /// Its text colour; null: the [IconTheme]'s.
+  /// Its colour; null takes the [IconTheme]'s.
   final Color? color;
 
   @override
@@ -134,18 +124,14 @@ class LedgerRoleGlyph extends StatelessWidget {
       : Icon(ledgerDirectional(context, icon), size: size, color: color);
 }
 
-/// [icon] as it points at [context]: a left or right chevron or arrow turns
-/// the other way in a right-to-left page, so a disclosure points to the
-/// reading end and a back to its start. Any other glyph is drawn as it is.
+/// [icon], mirrored from right to left if it is an arrow or a chevron.
 IconData ledgerDirectional(BuildContext context, IconData icon) =>
     Directionality.of(context) == TextDirection.rtl
     ? (_mirrored[icon] ?? icon)
     : icon;
 
-/// [icon] drawn at [size] in [color] as it points at [context]: a chevron or
-/// an arrow turns ([ledgerDirectional]), and a glyph with a heading of its
-/// own (send's paper plane) is drawn mirrored in a right-to-left page, so it
-/// flies to the reading end as Continue's arrow points there.
+/// An icon with [size] and [color], mirrored from right to left if it points
+/// somewhere.
 Widget ledgerGlyph(
   BuildContext context,
   IconData icon, {
@@ -163,12 +149,9 @@ Widget ledgerGlyph(
       : drawn;
 }
 
-/// An app's [icon] drawn as a part's glyph: at [size] in [color] through
-/// [IconTheme.merge], so an [Icon] with no size or colour of its own takes
-/// the part's. An [Icon] of a left or right chevron or arrow turns in a
-/// right-to-left page, and send's paper plane flies to the reading end, as
-/// Ledger's own glyphs do ([ledgerGlyph]); any other widget is drawn as it
-/// is.
+/// An icon of the app with [size] and [color], unless it has its own.
+///
+/// An arrow or a chevron is mirrored from right to left.
 Widget ledgerIcon(
   BuildContext context,
   Widget icon, {

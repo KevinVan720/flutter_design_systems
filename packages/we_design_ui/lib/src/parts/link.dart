@@ -8,8 +8,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Words that lead somewhere, in WeUI's blue-grey: in a line of text or alone.
-/// They are half as strong while they are held, and underlined under a pointer.
+/// A text that opens another page or a website. In a sentence it has the size
+/// of the text around it:
 ///
 /// ```dart
 /// WeLink(onPressed: openTerms, child: const Text('Terms'))
@@ -17,7 +17,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class WeLink extends StatelessWidget {
-  /// A link that reads [child].
+  /// A link with [child].
   const WeLink({
     super.key,
     required this.onPressed,
@@ -29,26 +29,27 @@ class WeLink extends StatelessWidget {
     required this.child,
   });
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; the text when null.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.linkStyle]: the words, the
-  /// padding and the cursor.
+  /// Its style, over [WeThemeData.linkStyle].
+  ///
+  /// Doesn't use `side`, `shadows`, `iconColor`, `iconSize` and `minimumSize`.
   final WeStyle? style;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -110,5 +111,5 @@ class WeLink extends StatelessWidget {
   }
 }
 
-/// The face under a link's words: nothing but the line of focus. Not exported.
+/// How a link looks: only its focus ring.
 WeFace weLinkFace(WePart part) => WeFace(radius: part.corners.tag);

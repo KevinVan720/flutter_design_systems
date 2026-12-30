@@ -23,7 +23,7 @@ A meter shows how much of a limited amount is in use.
 - `Widget? caption`: What the level means, under the bar, smaller and grey: "Plenty of room", "Almost full".
 - `String? semanticLabel`: What a screen reader says for it, before the words.
 - `String? semanticValue`: What a screen reader hears as its level; the share of the scale when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassMeter.parts(…)`: A meter whose level has several `parts`, each in a colour of its own: what fills a phone, where a budget goes. Also takes `required List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `RawChartFormat? formatValue`, `GlassMeterLegend legend`, `ValueChanged<int?>? onActivePartChanged`, `FocusNode? focusNode`, `bool autofocus`. Without `value`, `min`, `max`, `warningValue`, `criticalValue`, `semanticValue`.
 

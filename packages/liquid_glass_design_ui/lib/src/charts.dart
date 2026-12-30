@@ -322,7 +322,7 @@ class GlassBarChart extends StatelessWidget {
   /// Whether a finger, a mouse or the keyboard picks a bar. A chart that can't be used looks the same, as Apple's does.
   final bool enabled;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -423,7 +423,7 @@ class GlassLineChart extends StatelessWidget {
   /// Whether a finger, a mouse or the keyboard picks a value.
   final bool enabled;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -538,7 +538,7 @@ class GlassScatterChart extends StatelessWidget {
   /// Whether a finger, a mouse or the keyboard picks a point.
   final bool enabled;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -678,7 +678,7 @@ class GlassPieChart extends StatefulWidget {
   /// Whether a finger, a mouse or the keyboard picks a slice.
   final bool enabled;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -797,7 +797,7 @@ class GlassHeatmap extends StatefulWidget {
   /// Whether a finger, a mouse or the keyboard picks a cell.
   final bool enabled;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -862,7 +862,7 @@ class GlassSparkline extends StatelessWidget {
   /// Whether a fade of its colour lies under it.
   final bool showArea;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -931,7 +931,7 @@ class GlassChartCallout extends StatelessWidget {
   /// Its value ("6,100 steps").
   final String value;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

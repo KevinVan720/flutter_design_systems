@@ -14,14 +14,14 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `RetroDesktopBreadcrumb(…)`
 
 - `required List<RetroDesktopBreadcrumbItem> items`: Path from the outermost folder to the current location.
-- `String? semanticLabel`: The trail's accessible name; defaults to the localized "Breadcrumbs".
+- `String? semanticLabel`: The name for a screen reader; null says "Breadcrumbs" in the app's language.
 
 ## Its pieces
 
 `RetroDesktopBreadcrumbItem(label, …)`
 
-- `String label`: The place's name.
-- `VoidCallback? onPressed`: Goes to this place; null leaves it as text.
+- `String label`: Its label.
+- `VoidCallback? onPressed`: Called when pressed; null makes it a text.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

@@ -2,114 +2,114 @@
 
 ## `TermApp`
 
-The app itself: the look in light and dark mode, screen change, toasts.
+The app itself: light and dark theme, page transitions, toasts.
 
 `TermApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`: The key of the app's `Navigator`, to push from outside the tree.
-- `Widget? home`: The first page, at `/`.
-- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages by name; each is pushed with Terminal's screen change.
-- `String? initialRoute`: The name of the first page shown.
-- `RouteFactory? onGenerateRoute`: Makes the route for a name `routes` does not hold.
-- `InitialRouteListFactory? onGenerateInitialRoutes`: Makes the first routes from `initialRoute`.
-- `RouteFactory? onUnknownRoute`: Makes the route for a name nothing else knows.
-- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: Called when the app's navigator reports a change, before the platform is told whether it can pop.
-- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`: Watch the app's navigator.
-- `TransitionBuilder? builder`: Builds over the app's pages, under Terminal: read `TermTheme` here.
-- `String? title`: The app's name for the platform's task switcher.
-- `GenerateAppTitle? onGenerateTitle`: The app's name in the reader's language, read under the app's localizations.
-- `Color? color`: The app's colour in the platform's task switcher; null is the theme's accent.
-- `TermThemeData? theme`: The theme in light mode; null is `palette`'s in light mode.
-- `TermThemeData? darkTheme`: The theme in dark mode; null is `palette`'s in dark mode.
-- `RawNamedPalette? palette`: The palette in light and dark mode where `theme` or `darkTheme` is null (`TermThemeData.fromPalette`); null is Terminal's own.
-- `Brightness? brightness`: Light or dark; null follows the platform.
-- `Locale? locale`: The app's language; null is the device's, resolved against `supportedLocales`.
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own localizations, before Terminal's: the first delegate of a type wins.
-- `LocaleListResolutionCallback? localeListResolutionCallback`: Chooses the app's language from the device's list.
-- `LocaleResolutionCallback? localeResolutionCallback`: Chooses the app's language from the device's first.
-- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages the app speaks.
-- `bool showPerformanceOverlay = false`: Shows the performance overlay.
-- `bool showSemanticsDebugger = false`: Shows the semantics tree in place of the app.
-- `bool debugShowCheckedModeBanner = true`: Shows the debug banner in a debug build.
-- `Map<ShortcutActivator, Intent>? shortcuts`: The app's keyboard shortcuts, in place of `WidgetsApp.defaultShortcuts`.
-- `Map<Type, Action<Intent>>? actions`: The app's actions, in place of `WidgetsApp.defaultActions`.
-- `String? restorationScopeId`: The id that restores the app's state.
-- `ScrollBehavior? scrollBehavior`: How the app's lists scroll; null stretches at the end on Android, with no glow, and gives each scroll view Terminal's bar on a desktop.
+- `GlobalKey<NavigatorState>? navigatorKey`: The key of the app's navigator.
+- `Widget? home`: The first page.
+- `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`: The pages by name.
+- `String? initialRoute`: The name of the first page to show.
+- `RouteFactory? onGenerateRoute`: Builds a route that isn't in `routes`.
+- `InitialRouteListFactory? onGenerateInitialRoutes`: Builds the first routes from `initialRoute`.
+- `RouteFactory? onUnknownRoute`: Builds the route for a name that nothing else knows.
+- `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
+- `List<NavigatorObserver> navigatorObservers = const <NavigatorObserver>[]`: What is told about every change of page.
+- `TransitionBuilder? builder`: Builds what goes around all pages, such as a provider; it can read the theme.
+- `String? title`: The name of the app for the task switcher and the browser's tab.
+- `GenerateAppTitle? onGenerateTitle`: The name of the app in its language, in place of `title`.
+- `Color? color`: The app's colour in the task switcher; null takes the theme's accent colour.
+- `TermThemeData? theme`: The light theme; null makes it from `palette`.
+- `TermThemeData? darkTheme`: The dark theme; null makes it from `palette`.
+- `RawNamedPalette? palette`: The palette of the themes you don't give; null takes Terminal's own.
+- `Brightness? brightness`: Whether the app is light or dark; null follows the device.
+- `Locale? locale`: The language; null follows the device.
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app and of other packages.
+- `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
+- `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
+- `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`: The languages of the app; the first is used when the device's isn't among them.
+- `bool showPerformanceOverlay = false`: Whether to show Flutter's performance overlay.
+- `bool showSemanticsDebugger = false`: Whether to show what a screen reader reads.
+- `bool debugShowCheckedModeBanner = true`: Whether to show the banner of a debug build.
+- `Map<ShortcutActivator, Intent>? shortcuts`: As `WidgetsApp.shortcuts`.
+- `Map<Type, Action<Intent>>? actions`: As `WidgetsApp.actions`.
+- `String? restorationScopeId`: The id under which the state of the app is restored; null restores nothing.
+- `ScrollBehavior? scrollBehavior`: How the app scrolls; null takes Terminal's behaviour, with its own scroll bar on a desktop.
 
-`TermApp.router(…)`: An app whose `Router` shows its pages, from `routerConfig` or from `routerDelegate` and its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`TermApp.router(…)`: An app with a router, such as go_router: `routerConfig`, or `routerDelegate` with its parser and provider. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `TermScreen`
 
-One screen: its title line and its scrolling body.
+Every page: its top bar and its scrolling body.
 
 `TermScreen(…)`
 
-- `required Widget title`: The screen's name, read as its heading.
-- `Widget? subtitle`: Where it stands, dim after the title: `books › Middlemarch`.
-- `Widget? leading`: Before the title; null: the back key, where the route can go back and `automaticallyImplyLeading` allows.
-- `bool automaticallyImplyLeading = true`: Whether a pushed screen with no `leading` shows the back key: `←` (`→` right to left), heard as the platform's word for back, popping the route.
-- `List<Widget> actions = const []`: Buttons at the title line's end.
-- `int? maxCols`: The cells the body's column takes at most; null: the whole width.
-- `AlignmentGeometry alignment = Alignment.topCenter`: Where that column stands in a wider screen, on whole cells, the title line's words and buttons with it: in the middle by default, `AlignmentDirectional.topStart` at the start.
-- `required Widget body`: What the screen shows, scrolling under its title line.
+- `required Widget title`: The title.
+- `Widget? subtitle`: A second text after the title, such as a path.
+- `Widget? leading`: What is before the title; null shows a back button where one can go back.
+- `bool automaticallyImplyLeading = true`: Whether there is a back button where one can go back.
+- `List<Widget> actions = const []`: The buttons at the end of the top bar.
+- `int? maxCols`: The greatest width of the page's content, in cells; null takes the whole width.
+- `AlignmentGeometry alignment = Alignment.topCenter`: Where the content is on a wider window, for a page with `maxCols`.
+- `required Widget body`: The content.
 
 ## `TermPageRoute`
 
-Pushes a screen.
+Pushes a page.
 
 `TermPageRoute<T>(…)`
 
-- `required WidgetBuilder builder`: Builds the screen.
+- `required WidgetBuilder builder`: Builds the page.
 - `RouteSettings? settings`
 - `bool maintainState = true`
 - `bool fullscreenDialog = false`: Whether this page route is a full-screen dialog.
 
 ## `TermNavigationDestination`
 
-One place of the app shell, with the key that goes there.
+A page of the app in a TermScaffold, with its shortcut.
 
 `TermNavigationDestination(…)`
 
-- `required Widget label`: Its name.
-- `Widget? glyph`: A glyph before the name in the side pane and on the rail: `Text('~')`, `Text('▶')`, an icon.
-- `SingleActivator? shortcut`: The key that goes there, written beside it.
-- `String? badge`: A short count after the name (`3`), or null.
-- `String? semanticLabel`: What a screen reader calls it; null: `label`'s text.
+- `required Widget label`: Its label.
+- `Widget? glyph`: Its icon in a side bar or a rail; null shows the first letter in a rail.
+- `SingleActivator? shortcut`: A shortcut that is shown beside it.
+- `String? badge`: A short text after the label, such as a number.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 
 ## `TermStatusLine`
 
-The line at the foot: where you are, what counts, which keys work.
+The line at the bottom: what is going on, and the shortcuts.
 
 `TermStatusLine(…)`
 
-- `Widget? mode`: The mode or the screen, in a block of the accent.
-- `List<TermStatusSegment> segments = const []`: What is going on.
-- `List<({String keys, String label})> keys = const []`: The keys that work here and what they do.
+- `Widget? mode`: A short text on the accent colour at its start, such as the name of the page.
+- `List<TermStatusSegment> segments = const []`: What is going on, such as the project and the branch.
+- `List<({String keys, String label})> keys = const []`: The shortcuts and what they do, at its end.
 
 ## `TermStatusSegment`
 
-One stretch of the status line.
+A text in the status line.
 
 `TermStatusSegment(text, …)`
 
 - `String text`: Its text.
-- `Color? color`: Its text colour; null: dim.
-- `String? semanticLabel`: What a screen reader hears in place of `text`.
+- `Color? color`: Its colour; null takes that of secondary text.
+- `String? semanticLabel`: The name for a screen reader; null reads the `text`.
 
 ## `TermGrid`
 
-The size of a cell, for every distance.
+The size of a cell, for all widths and heights.
 
 `TermGrid(…)`
 
-- `double fontSize = 15`: The size of every word, in logical pixels.
-- `double lineHeight = 24`: The height of one line, in logical pixels.
+- `double fontSize = 15`: The font size of all text.
+- `double lineHeight = 24`: The height of a line.
 
 ## Its pieces
 
 `TermFont(…)`
 
-- `required String family`: The family, as the app registers it.
-- `required double advance`: One character's width, as a fraction of the font size.
-- `String? package`: The package that bundles it, or null when the app does.
-- `List<String> fallback = const []`: Families a character the font lacks falls back to, in order: each should share its advance.
+- `required String family`: The name of the font family in the app.
+- `required double advance`: The width of a character, as a share of the font size.
+- `String? package`: The package that has the font; null for one of the app's own.
+- `List<String> fallback = const []`: The font families for characters it doesn't have.

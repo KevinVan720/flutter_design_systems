@@ -6,30 +6,29 @@ import 'menus.dart';
 import 'select.dart' show ApplianceMenuPlate;
 import 'theme.dart';
 
-/// Appliance's menu over a selection: Cut, Copy, Paste, Select all and what
-/// else the platform offers, in the app's language. On a phone or a tablet a
-/// row of keys above the selection, on a desktop a column of menu rows at the
-/// pointer, both on Appliance's menu plate.
+/// The menu for selected text, with Cut, Copy, Paste and what else the platform
+/// offers, in the user's language: a row above the text on a phone or a tablet,
+/// and a list at the pointer on a desktop.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: ApplianceTextSelectionMenu.editable)
 /// ```
 class ApplianceTextSelectionMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const ApplianceTextSelectionMenu({
     super.key,
     required this.anchors,
     required this.buttonItems,
   });
 
-  /// Where the selection is ([EditableTextState.contextMenuAnchors]).
+  /// Where the selected text is, from [EditableTextState.contextMenuAnchors].
   final TextSelectionToolbarAnchors anchors;
 
-  /// The entries ([EditableTextState.contextMenuButtonItems]).
+  /// The actions, from [EditableTextState.contextMenuButtonItems].
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [editableTextState]'s selection, for a field's
-  /// `contextMenuBuilder`.
+  /// The menu for the text in [editableTextState], as the `contextMenuBuilder`
+  /// of a field.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState,
@@ -110,9 +109,8 @@ class ApplianceTextSelectionMenu extends StatelessWidget {
   }
 }
 
-/// Appliance's selection handles: a knob in the signal colour on a stem under
-/// each end of the selection, ringed in dark metal. On a desktop there are
-/// none, as a pointer selects by dragging.
+/// The handles at both ends of selected text, in the accent colour. A desktop
+/// has none.
 ///
 /// ```dart
 /// RawTextField(selectionControls: ApplianceTextSelectionControls.forPlatform(defaultTargetPlatform))
@@ -133,8 +131,8 @@ abstract final class ApplianceTextSelectionControls {
     },
   );
 
-  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, none on
-  /// macOS, Windows and Linux.
+  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, and none
+  /// on a desktop.
   static TextSelectionControls forPlatform(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.android ||
@@ -170,23 +168,21 @@ class _HandlePainter extends CustomPainter {
       oldDelegate.glint != glint;
 }
 
-/// Appliance's lens over the text under a drag on Android and iOS: the menu
-/// plate's corners, a dark metal bezel and the plate's shade, placed and moved
-/// as the platform's own.
+/// The magnifier that shows the text under the finger on Android and iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: ApplianceTextMagnifier.configuration)
 /// ```
 class ApplianceTextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier for the place in [magnifierInfo].
   const ApplianceTextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// The `magnifierConfiguration` for a field: the magnifier on Android and
+  /// iOS, and none elsewhere.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -202,10 +198,10 @@ class ApplianceTextMagnifier extends StatelessWidget {
     _ => null,
   };
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the finger is.
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// Shows and hides the magnifier.
   final MagnifierController? controller;
 
   @override

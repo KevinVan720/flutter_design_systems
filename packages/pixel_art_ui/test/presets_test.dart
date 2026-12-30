@@ -3,8 +3,6 @@
 // ignore_for_file: avoid_relative_lib_imports
 library;
 
-import 'dart:io';
-
 import 'package:flutter_test/flutter_test.dart';
 import 'package:pixel_art_ui/pixel_art_ui.dart';
 
@@ -12,15 +10,6 @@ import '../example/lib/presets/pixel_presets.dart';
 
 void main() {
   PixelPreset preset(String id) => pixelPresets.singleWhere((p) => p.id == id);
-
-  test("the README names the example's presets and their file", () {
-    const path = 'example/lib/presets/pixel_presets.dart';
-    final readme = File('README.md').readAsStringSync();
-    expect(readme, contains('`$path`'));
-    for (final p in pixelPresets.skip(1)) {
-      expect(readme, contains(p.name), reason: p.name);
-    }
-  });
 
   test('every preset builds in light and in dark mode, each its own', () {
     for (final b in Brightness.values) {

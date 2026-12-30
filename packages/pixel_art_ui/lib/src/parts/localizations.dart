@@ -1,42 +1,38 @@
-/// Pixel's own words, the few that ui_core's RawWidgetsLocalizations has no
-/// entry for, and one it has. English by default; an app in another language
-/// gives its own through Flutter's localizations.
+/// The texts that Pixel's components have by themselves, in English.
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The strings Pixel's parts say on their own.
-///
-/// The class is English. An app in another language subclasses it and gives
-/// it to [Localizations] with a `LocalizationsDelegate<PixelLocalizations>` in
-/// its `localizationsDelegates`. With none, Pixel says these in English, and
-/// in another language says ui_core's word where ui_core has one (a data
-/// table's Select all: Alle auswählen in German).
+/// The strings that ui_core's `RawWidgetsLocalizations` doesn't have, in
+/// English. For another language, subclass it and add a
+/// `LocalizationsDelegate<PixelLocalizations>` to the app's
+/// `localizationsDelegates`.
 ///
 /// ```dart
 /// Text(PixelLocalizations.of(context).playLabel)
 /// ```
 @immutable
 class PixelLocalizations {
-  /// English.
+  /// The English texts.
   const PixelLocalizations();
 
-  /// The app's [PixelLocalizations] for [context]'s locale, else English,
-  /// with ui_core's words where it has them in another language.
+  /// The texts for [context].
   static PixelLocalizations of(BuildContext context) =>
       Localizations.of<PixelLocalizations>(context, PixelLocalizations) ??
       ((Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en'
           ? const PixelLocalizations()
           : _PixelLocalizationsShared(RawWidgetsLocalizations.of(context)));
 
-  /// A carousel's key that starts it turning (English: Play).
+  /// The name of the button that lets a carousel turn by itself: "Play" in
+  /// English.
   String get playLabel => 'Play';
 
-  /// A carousel's key that stops it turning (English: Pause).
+  /// The name of the button that stops a carousel: "Pause" in English.
   String get pauseLabel => 'Pause';
 
-  /// A data table's box that selects every row (English: Select all).
+  /// The name of the checkbox that selects every row on a page of a data table:
+  /// "Select all" in English.
   String get selectAllLabel => 'Select all';
 }
 

@@ -18,8 +18,8 @@ A search field narrows a list to what matches the words typed into it.
 - `FocusNode? focusNode`: Optional external focus node.
 - `String? labelText`: Optional label above the field.
 - `String? hintText`: Placeholder text; defaults to localized search hint.
-- `Widget? label`: The label above the field, any widget, in place of `labelText`.
-- `Widget? hint`: The placeholder, any widget, in place of `hintText`.
+- `Widget? label`: A widget above it, in place of `labelText`.
+- `Widget? hint`: A widget that is shown while it is empty, in place of `hintText`.
 - `ValueChanged<String>? onChanged`: Called as the query changes.
 - `ValueChanged<String>? onSubmitted`: Called when the user submits.
 - `bool enabled = true`: Whether input is enabled.

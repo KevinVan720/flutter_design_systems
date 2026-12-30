@@ -25,39 +25,39 @@ import 'theme.dart';
 import 'ink.dart';
 import 'parts/field_label.dart';
 
-/// A press's states read by name, for a part that draws its own: `states.hovered`, `states.pressed` and so on.
+/// Reads a control's states by name.
 extension ComicPressStates on Set<WidgetState> {
-  /// Under the pointer.
+  /// Whether the mouse is over it.
   bool get hovered => contains(WidgetState.hovered);
 
-  /// Holding the keyboard's focus.
+  /// Whether it shows the keyboard focus.
   bool get focused => contains(WidgetState.focused);
 
-  /// Under a press.
+  /// Whether it is pressed.
   bool get pressed => contains(WidgetState.pressed);
 
-  /// Taking presses: not disabled.
+  /// Whether it can be used.
   bool get enabled => !contains(WidgetState.disabled);
 
-  /// Chosen, or on.
+  /// Whether it is selected, checked or on.
   bool get selected => contains(WidgetState.selected);
 
-  /// Holding something wrong.
+  /// Whether its value is wrong.
   bool get error => contains(WidgetState.error);
 }
 
-/// Comic's smallest targets: ui_core's smallest for a finger (40), under a pointer too, since Comic's surfaces are drawn for a thumb
-/// on every platform. [ComicTheme] stands every control on them unless [ComicThemeData.tapTargets] or an enclosing
-/// [RawTapTargetScope] gives others.
+/// The smallest area to press in Comic, 40 by 40 for a finger and for a mouse.
+///
+/// Change it with [ComicThemeData.tapTargets].
 const RawTapTargets comicTapTargets = RawTapTargets(pointer: Size.square(40));
 
-/// The least target at [context]: the smallest target in force for what reaches the controls there (40 under Comic's own
-/// smallest targets). None inside a row that takes the press itself (a check row's box).
+/// The smallest height to press at [context]; 0 inside a row that is pressed as
+/// a whole.
 double comicTargetOf(BuildContext context) =>
     ComicRowMark.inRow(context) ? 0 : RawTapTargets.of(context).sizeOn().height;
 
-/// The least target [look] asks at [context]: its `tapTargetSize`, never under the smallest target in force there
-/// ([comicTargetOf]): an app's size can raise it, not lower it.
+/// The smallest area to press at [context], or the `tapTargetSize` of [look]
+/// where that is larger.
 Size comicTargetSizeOf(BuildContext context, RawStyleOf? look) {
   final floor = ComicRowMark.inRow(context)
       ? Size.zero
@@ -71,12 +71,11 @@ Size comicTargetSizeOf(BuildContext context, RawStyleOf? look) {
         );
 }
 
-/// The curve every change of a part's state moves on: a quick cut that lands without a drift.
+/// The curve of all changes between the states of a component.
 const Curve comicStateCurve = Curves.easeOutCubic;
 
-/// The look's one state motion. A part resolves what it draws (its decoration, its colour) for its current states, and
-/// this carries [value] from where the part is to where those states now put it, by [lerp], on [ComicMotion.state];
-/// under Reduce Motion it changes at once. A change that comes mid-way turns from where the part is, with no jump back.
+/// Animates [value] when it changes, such as a colour that is different on
+/// hover. With Reduce Motion on, it changes at once.
 ///
 /// ```dart
 /// ComicStateLerp<Color?>(value: colour, lerp: Color.lerp, builder: (context, colour, _) => Icon(icon, color: colour))
@@ -91,16 +90,16 @@ class ComicStateLerp<T> extends StatelessWidget {
     this.child,
   });
 
-  /// What the part's states resolve to now: the value the animation moves to.
+  /// The value for the current states.
   final T value;
 
-  /// Interpolates two values: the class's own `lerp`, such as [Color.lerp] or [Decoration.lerp].
+  /// Gives the value between two others, such as [Color.lerp].
   final T? Function(T? a, T? b, double t) lerp;
 
-  /// Builds the part from the value as it moves.
+  /// Builds the widget with the value at this moment.
   final ValueWidgetBuilder<T> builder;
 
-  /// A subtree that does not depend on the value, built once.
+  /// A widget that doesn't depend on the value; [builder] gets it.
   final Widget? child;
 
   @override
@@ -133,8 +132,8 @@ class _LerpTween<T> extends Tween<T> {
   T lerp(double t) => by(begin, end, t.clamp(0, 1)) as T;
 }
 
-/// A part's decoration, moving from one state's to the next with [ComicStateLerp]: what a part draws its fill, border
-/// and print with in place of a [DecoratedBox], or, with [ComicStateDecoration.box], of a [Container] that decorates.
+/// A decoration that animates when it changes with the states of a component,
+/// in place of a [DecoratedBox].
 ///
 /// ```dart
 /// ComicStateDecoration(decoration: ShapeDecoration(color: fill, shape: shape), child: label)
@@ -152,8 +151,7 @@ class ComicStateDecoration extends StatelessWidget {
        height = null,
        _box = false;
 
-  /// Creates one that lays out as a [Container] does: [padding] round the child with the decoration's own padding
-  /// added (a border's width), inside [constraints], [width] and [height].
+  /// One with [padding] and a size, in place of a [Container].
   const ComicStateDecoration.box({
     super.key,
     required this.decoration,
@@ -167,25 +165,25 @@ class ComicStateDecoration extends StatelessWidget {
 
   final bool _box;
 
-  /// The decoration the part's states resolve to now.
+  /// The decoration for the current states.
   final Decoration decoration;
 
-  /// Whether the decoration is painted behind the child or in front of it.
+  /// Whether it is painted behind the child or in front of it.
   final DecorationPosition position;
 
-  /// Space inside the decoration round the child, as a [Container]'s ([ComicStateDecoration.box]).
+  /// The space around the child, as in a [Container].
   final EdgeInsetsGeometry? padding;
 
-  /// Constraints round the decorated box, as a [Container]'s.
+  /// The limits of its size, as in a [Container].
   final BoxConstraints? constraints;
 
-  /// A fixed width, as a [Container]'s.
+  /// The width, as in a [Container].
   final double? width;
 
-  /// A fixed height, as a [Container]'s.
+  /// The height, as in a [Container].
   final double? height;
 
-  /// The part's content.
+  /// The content.
   final Widget? child;
 
   @override
@@ -286,21 +284,19 @@ class ComicStateDecoration extends StatelessWidget {
   }
 }
 
-/// An accessible press target for a custom control.
+/// Something to press, for a control of your own: it handles a tap, Enter and
+/// Space, and shows hover, press and the keyboard focus.
 ///
-/// [builder] receives the current widget states. Hover and press animate a
-/// plain tint across the part. [plate] gives the part a hard shadow and
-/// lets it sink when pressed. Keyboard focus draws an outline around the part.
-/// Enter and Space activate it. A null [onPressed] disables it.
+/// Give it a [child], or a [builder] that gets the states. A null [onPressed]
+/// disables it.
 ///
-/// Supply [semanticLabel] to name the control or omit it to merge the child's semantics.
-/// [busy] temporarily suspends activation while retaining focus.
+/// The name for a screen reader is [semanticLabel], or the text of the child.
 ///
 /// ```dart
 /// ComicPressable(onPressed: open, semanticLabel: 'Issue 12', child: tile)
 /// ```
 class ComicPressable extends StatelessWidget {
-  /// Creates a [ComicPressable].
+  /// Something to press.
   const ComicPressable({
     super.key,
     this.child,
@@ -338,108 +334,114 @@ class ComicPressable extends StatelessWidget {
     this.look,
   }) : assert(child != null || builder != null);
 
-  /// The part. Give this or [builder].
+  /// The content. Give this or [builder].
   final Widget? child;
 
-  /// A part that draws its own states.
+  /// Builds the content for the current states, in place of [child].
   final Widget Function(BuildContext context, Set<WidgetState> states)? builder;
 
-  /// Called on a press: a tap, Enter or Space. Null is disabled.
+  /// Called when pressed, also with Enter or Space; null disables it.
   final VoidCallback? onPressed;
 
-  /// Called on a long press. Null: none.
+  /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The control's one name. Null: its own words are its name.
+  /// The name for a screen reader, when the child has no text.
   final String? semanticLabel;
 
-  /// What a press does, read after the name: 'Opens the menu'. Null: none.
+  /// A hint for a screen reader.
   final String? hint;
 
-  /// Its value, read after the name: '3 new'. Null: none.
+  /// The value for a screen reader.
   final String? value;
 
-  /// Read as a button. False for a part that is no button: a tile, a row.
+  /// Whether a screen reader reads it as a button. Set it to false for a row or
+  /// a tile.
   final bool button;
 
-  /// Read as a link: it goes somewhere.
+  /// Whether it is a link, not a button.
   final bool link;
 
-  /// A checkbox partly ticked.
+  /// Whether a checkbox is partly checked, as for "Select all" with some
+  /// selected. Leave [checked] false.
   final bool mixed;
 
-  /// One of a set where only one is selected: a radio.
+  /// Whether it is a radio button, one of several of which one is selected.
   final bool inGroup;
 
-  /// Chosen, for a tab or an option. Null: it is no choice.
+  /// Whether it is the current one of several, such as a tab; null when it
+  /// isn't one of several.
   final bool? selected;
 
-  /// Ticked, for a checkbox or a radio. Null: it is neither.
+  /// Whether a checkbox or a radio is checked; null when it isn't one.
   final bool? checked;
 
-  /// On, for a switch. Null: it is no switch.
+  /// Whether a switch is on; null when it isn't a switch.
   final bool? toggled;
 
-  /// Open, for a disclosure. Null: it opens nothing.
+  /// Whether it is open, for something that opens and closes; otherwise null.
   final bool? expanded;
 
-  /// What it holds is wrong: the part is told ([WidgetState.error]).
+  /// Whether its value is wrong, which gives it the state [WidgetState.error].
   final bool error;
 
-  /// An optional focus node to use as the focus node for this widget.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The states, when the caller watches or drives them.
+  /// The controller of its states.
   final WidgetStatesController? statesController;
 
-  /// A corner its pop and tint follow when [outline] is null; 0 takes the theme's control step (`shapes.small`).
+  /// The corner radius of the marks for hover and focus without an [outline]; 0
+  /// for the theme's.
   final double radius;
 
-  /// False when the part draws its focus itself.
+  /// Whether it shows the keyboard focus. Set it to false when the content
+  /// shows it itself.
   final bool ring;
 
-  /// Whether hover and press tint the part.
+  /// Whether it is darker on hover and press.
   final bool tint;
 
-  /// The tint on a part that isn't paper: the letters' colour.
+  /// The colour of hover and press on a coloured background; that of the text
+  /// when null.
   final Color? tintColor;
 
-  /// The part lands a pixel under the finger.
+  /// Whether it moves down a little when pressed.
   final bool sink;
 
-  /// Whether the part rises on a hard shadow and sinks when pressed.
+  /// Whether it is on a print and moves onto it when pressed.
   final bool plate;
 
-  /// A part under the smallest target: its target is the smallest target round it, inside a row too ([comicTargetOf]).
+  /// Whether it is at least as large as the smallest area to press, also inside
+  /// a row.
   final bool target;
 
-  /// Where the part stands in its target when the target is larger: centred, or on the edges named
-  /// ([AlignmentDirectional.centerStart] keeps a bare part on its column's start keyline), the target growing away
-  /// from them. A tap anywhere in the target reaches the part.
+  /// Where the content is when the area to press is larger.
   final AlignmentGeometry targetAlignment;
 
-  /// Waiting: takes no press, keeps its focus and its surface.
+  /// Whether it is waiting. It then can't be pressed, but keeps its focus and
+  /// its look.
   final bool busy;
 
-  /// More keys, on top of Enter and Space: arrows on a radio group, a slider.
+  /// Handles other keys than Enter and Space, such as the arrow keys.
   final KeyEventResult Function(FocusNode node, KeyEvent event)? keys;
 
-  /// A styled part's outline, for its states: the pop and the tint follow it in place of [radius]. Null keeps [radius].
+  /// The shape of the marks for hover and focus, for each state; [radius] when
+  /// null.
   final WidgetStateProperty<OutlinedBorder?>? outline;
 
-  /// A styled part's tint for its states, as `ButtonStyle.overlayColor`: drawn as given in place of the look's colour at
-  /// 10% under the press (and nothing under the pointer). Null for a state keeps the look's.
+  /// The colour over the content for each state, such as on hover; Comic's own
+  /// when null.
   final WidgetStateProperty<Color?>? overlay;
 
-  /// The pointer over the part. Null: [SystemMouseCursors.click] while it takes presses,
-  /// [SystemMouseCursors.basic] while it is disabled or busy.
+  /// The mouse cursor; a hand when null, while it can be pressed.
   final MouseCursor? mouseCursor;
 
-  /// The part's style, read for each state: its `mouseCursor` over [mouseCursor], its `depth` and `shadows` for the
-  /// print under a [plate], its `tapTargetSize` for the target round the part. Null: the part's own.
+  /// The style of the component: its `mouseCursor`, `depth`, `shadows` and
+  /// `tapTargetSize` are used here.
   final RawStyleOf? look;
 
   // What a screen reader hears it as: a link, a switch, one of a group, a
@@ -675,16 +677,15 @@ class ComicPressable extends StatelessWidget {
   }
 }
 
-/// A press's own outline when none is given: its [ComicPressable.radius] when set, the control step otherwise.
+/// The shape of a control that gives none.
 OutlinedBorder _defaultOutline(double radius, ComicThemeData t) => radius > 0
     ? RoundedRectangleBorder(borderRadius: BorderRadius.circular(radius))
     : t.shapes.small;
 
-/// What [ComicPressable] draws round a part for its [states]: the screen while it is disabled, the tint, the keys' pop
-/// and the print, the sink under a press, and its target. A radio drawn on Flutter's `RawRadio` draws its surface with it
-/// too, so a radio and a pressable look and move alike.
+/// The marks of [ComicPressable] for [states], without handling a press. Use it
+/// for a control that handles the press itself.
 class ComicPressMarks extends StatelessWidget {
-  /// Draws [child] (or what [builder] draws) for [states].
+  /// Draws the marks for [states] around [child].
   const ComicPressMarks({
     super.key,
     required this.states,
@@ -705,13 +706,13 @@ class ComicPressMarks extends StatelessWidget {
     this.look,
   }) : assert(child != null || builder != null);
 
-  /// The press's states.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// Whether it has a press to take (busy or not): false screens it back.
+  /// Whether it can be used. If not, it is pale.
   final bool holds;
 
-  /// Whether it takes a press now: false leaves it inactive by a pointer.
+  /// Whether it can be pressed now.
   final bool live;
 
   /// See [ComicPressable.child].
@@ -897,12 +898,11 @@ class ComicPressMarks extends StatelessWidget {
   }
 }
 
-/// A plain tint under the pointer or a press, and the keyboard's pop: under the focus the part lifts up and to the
-/// start off a hard print of its outline, down and to the end, its text on a plain fill. The tint is uniform across the
-/// lettering.
+/// The marks of [ComicPressable] for hover, press and the keyboard focus around
+/// a part of a control.
 ///
-/// [ComicPressable] draws it over its whole surface. A part whose pressable part is smaller than its target (a tab bar's
-/// indicator above its word) turns the press's own marks off and puts this around that part.
+/// Turn off those of the control with [ComicPressable.tint] and
+/// [ComicPressable.ring].
 ///
 /// ```dart
 /// ComicHighlight(states: states, shape: theme.shapes.small, child: indicator)
@@ -922,33 +922,33 @@ class ComicHighlight extends StatelessWidget {
     this.printed = false,
   });
 
-  /// Whether the part stands on its print ([ComicPlated]): lifted, that print shows wider, and no second one is drawn.
+  /// Whether the child is already on a print ([ComicPlated]). With the focus,
+  /// that print gets wider.
   final bool printed;
 
-  /// The press's states: hovered and pressed shade it, focused pops it.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// The plain fill a part with no fill of its own stands on while it pops: the part its text was written on (a
-  /// split button's half on the act surface, a trough's cell on the trough). Null: the card. Where the part pops inside
-  /// its row ([ComicPopInside]), the band laid inside its print.
+  /// The background of the child while it has the focus, when it has none of
+  /// its own; [ComicColors.card] when null.
   final Color? ringGap;
 
-  /// The part's outline, from the look's shape theme.
+  /// The shape of the marks.
   final OutlinedBorder shape;
 
-  /// The part.
+  /// The content.
   final Widget child;
 
-  /// Shades under the pointer and the press.
+  /// Whether it is darker on hover and press.
   final bool tint;
 
-  /// The tint on a part that isn't paper: the letters' colour. Null: the text colour.
+  /// The colour of hover and press; that of the text when null.
   final Color? tintColor;
 
-  /// A styled part's tint for these states, drawn as given.
+  /// The colour over the content, in place of Comic's own.
   final Color? overlay;
 
-  /// Pops under the keyboard's focus.
+  /// Whether it shows the keyboard focus.
   final bool ring;
 
   @override
@@ -1098,7 +1098,7 @@ class ComicHighlight extends StatelessWidget {
 const double _pressTint = .2;
 const double _hoverShade = .65;
 
-/// The pointer's and the press's tint, filling the part's outline.
+/// Paints the colour of hover and press.
 class _WashPainter extends CustomPainter {
   _WashPainter(this.wash, this.drawn, this.direction);
 
@@ -1117,9 +1117,8 @@ class _WashPainter extends CustomPainter {
       o.wash != wash || o.drawn != drawn || o.direction != direction;
 }
 
-/// The print a focused part pops off where it cannot lift (a row edge to edge in its list, [ComicPopInside]): a band
-/// [step] deep inside its outline along the bottom and the end, as its shadow would show, with a band of [gap] inside
-/// it to keep it apart from a fill near its colour.
+/// Paints the focus of something that can't rise, such as a row in a list: a
+/// band inside its bottom and its end.
 class _InsetPrint extends CustomPainter {
   const _InsetPrint(
     this.outline,
@@ -1171,23 +1170,21 @@ class _InsetPrint extends CustomPainter {
       o.direction != direction;
 }
 
-/// The distance between a raised control and its hard shadow, in logical pixels, at a theme's depth of 1.
+/// The depth of the print under a control, in logical pixels, for a theme with
+/// a depth of 1.
 const double comicPressPlate = 3;
 
-/// How far a disabled part is screened back toward its paper: half way, opaque.
+/// How much paler a disabled control is, from 0 to 1.
 const double comicDisabledScreen = .5;
 
-/// Amount of paper in a screened solid fill.
+/// How much paler the background of a disabled filled button is, from 0 to 1.
 const double comicDisabledFillScreen = .85;
 
-/// The ink a disabled part on paper is drawn in, its rim and its words: the
-/// text screened half way to the card, as a disabled filled button's words
-/// are. Hidden from the barrel.
+/// The colour of the outline and the text of a disabled control.
 Color comicDisabledInk(ComicColors colors) =>
     Color.lerp(colors.text, colors.card, comicDisabledScreen)!;
 
-/// A raised part with a fixed shadow. When [down] is true, the part moves
-/// toward the shadow. [shape] defines both outlines.
+/// A widget on a print. While [down] is true, it is moved onto the print.
 ///
 /// ```dart
 /// ComicPlated(down: states.pressed, shape: theme.shapes.small, child: part)
@@ -1203,19 +1200,20 @@ class ComicPlated extends StatelessWidget {
     required this.child,
   });
 
-  /// Pressed: the part stands on its print.
+  /// Whether it is pressed.
   final bool down;
 
-  /// The part's outline, which the print repeats.
+  /// The shape of the widget and of the print.
   final OutlinedBorder shape;
 
-  /// The print's depth, in the theme's units (1: a 3 px plate, 0: none); null: the theme's.
+  /// The depth of the print as a multiple of Comic's own, 0 for none; the
+  /// theme's when null.
   final double? depth;
 
-  /// Shadows drawn in place of the print, as given; the part stays put when pressed. Null: the print.
+  /// Shadows in place of the print. The widget then doesn't move when pressed.
   final List<BoxShadow>? shadows;
 
-  /// The part.
+  /// The content.
   final Widget child;
 
   @override
@@ -1273,10 +1271,7 @@ class ComicPlated extends StatelessWidget {
   }
 }
 
-/// The print a focused part pops off: its outline [step] down and to the end in [color], and the part lifted by [lift]
-/// laid on a plain [background], so a part with no fill of its own (a link, a quiet button, a row) pops as a panel with its
-/// words on a plain fill. A part with a fill covers the background with its own; with no [background] the fill under the part
-/// (a lamp, a chosen row) stays behind it.
+/// Paints the print under something with the keyboard focus.
 class _PopPainter extends CustomPainter {
   const _PopPainter(
     this.outline,
@@ -1334,8 +1329,7 @@ class _PopPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// The focus as a ring ([ComicFocusForm.ring]): [width] of [color] round the part's outline, a gap away, or just inside
-/// it for a part that can't draw past its edge ([inside]).
+/// Paints the ring around something with the keyboard focus.
 class _RingPainter extends CustomPainter {
   const _RingPainter(
     this.outline,
@@ -1405,8 +1399,7 @@ class _PrintPainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// Softens an unavailable control's colour while keeping its text distinct on a
-/// flat, lightly drawn background.
+/// Makes a control that can't be used paler.
 ///
 /// ```dart
 /// ComicScreened(on: !enabled, child: field)
@@ -1421,17 +1414,17 @@ class ComicScreened extends StatelessWidget {
     required this.child,
   });
 
-  /// Screened back.
+  /// Whether it is paler.
   final bool on;
 
-  /// How far toward the paper, from 0 (the part as it is) to 1 (paper).
+  /// How much paler, from 0 to 1.
   final double amount;
 
-  /// Gives disabled controls a muted fill and separate readable colour. An avatar
-  /// outside a group instead softens its portrait as a whole.
+  /// Whether the background and the text get paler separately, so that the text
+  /// can still be read. Set it to false for a picture.
   final bool muteFill;
 
-  /// The part.
+  /// The content.
   final Widget child;
 
   @override
@@ -1491,7 +1484,7 @@ class _ScreenScope extends InheritedWidget {
   bool updateShouldNotify(_ScreenScope old) => old.ground != ground;
 }
 
-/// A focus print's colour on a filled [background] (a lamp, a chosen row): of the comic's colours, the one that shows most there.
+/// The colour of the focus print that shows most on [background].
 Color _printInk(ComicThemeData t, Color background) {
   double on(Color color) => RawPalette.contrastRatio(color, background);
   return [

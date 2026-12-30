@@ -111,7 +111,7 @@ class FrostedComposer extends StatefulWidget {
   /// A reply is streaming: the send seat becomes stop.
   final bool busy;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// How it stands.
@@ -120,10 +120,6 @@ class FrostedComposer extends StatefulWidget {
   /// This part's style, over the theme's `components.composer`: its own surface's
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

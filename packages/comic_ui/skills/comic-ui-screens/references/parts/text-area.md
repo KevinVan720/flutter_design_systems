@@ -15,17 +15,17 @@ A text area takes an answer of several lines.
 `ComicTextArea(…)`
 
 - `String? labelText`: Name that stays with the note.
-- `String? hintText`: The placeholder while the field is empty.
-- `String? helperText`: Supporting text under the field; an error takes its place.
-- `String? errorText`: What is wrong, in the help's place, with the field said as invalid.
-- `TextEditingController? controller`: The caller's controller, if any.
-- `String? initialValue`: The starting text when no controller is given.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `String? initialValue`: The text at the start, when there is no `controller`.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
-- `bool enabled = true`: Whether the field is editable.
+- `bool enabled = true`: Whether it can be used.
 - `int maxLines = 4`: Maximum visible lines before the text scrolls.
 - `int? minLines`: Height of the empty editing area, in lines.
-- `FocusNode? focusNode`: The caller's focus node, if any.
-- `bool autofocus = false`: Whether the area asks for the focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Write a note
 

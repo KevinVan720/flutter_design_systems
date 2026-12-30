@@ -19,8 +19,8 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 
 `PixelCrumb(…)`
 
-- `required String label`: Its name.
-- `VoidCallback? onPressed`: Goes there.
+- `required String label`: Its label.
+- `VoidCallback? onPressed`: Called when pressed; null for a page without a link.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

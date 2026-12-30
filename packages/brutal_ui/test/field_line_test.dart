@@ -1,6 +1,7 @@
 // The words of every field stand in its middle, and what stands beside them on the same line does too.
 import 'package:brutal_ui/brutal_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -50,4 +51,100 @@ void _test(BrutalThemeData Function() theme) {
       ),
     },
   );
+  testFieldHeight(
+    loadFonts: () => loadFontManifest(package: 'brutal_ui'),
+    app: (child) => BrutalApp(theme: theme(), home: child),
+    // A button is the field's end piece, as high as the field inside its edge.
+    onEdge: const {'text field with a button', 'message field with a button'},
+    fields: {
+      'text field': () => BrutalTextField(controller: _words('')),
+      'text field with a sign': () =>
+          BrutalTextField(controller: _words('Hall'), suffix: _sign),
+      'text field with a button': () => BrutalTextField(
+        controller: _words('Hall'),
+        suffix: BrutalIconButton(
+          icon: _sign,
+          tooltip: 'Send',
+          onPressed: () {},
+        ),
+      ),
+      'message field': () =>
+          BrutalTextField(controller: _words('Hall'), minLines: 1, maxLines: 6),
+      'message field with a button': () => BrutalTextField(
+        controller: _words('Hall'),
+        minLines: 1,
+        maxLines: 6,
+        suffix: BrutalIconButton(
+          icon: _sign,
+          tooltip: 'Send',
+          onPressed: () {},
+        ),
+      ),
+      'search field': () => BrutalSearchField(controller: _words('')),
+      'search field with words': () =>
+          BrutalSearchField(controller: _words('Hall')),
+      'password field': () => BrutalPasswordField(controller: _words('Hall')),
+      'input group': () => BrutalInputGroup(controller: _words('Hall')),
+      'date picker': () => BrutalDatePicker(
+        value: DateTime(2026, 6, 18),
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'date range picker': () => BrutalDateRangePicker(
+        value: null,
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'date and time field': () => BrutalDateTimePicker(
+        value: DateTime(2026, 6, 18),
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'tag input': () => BrutalTagInput<String>(
+        values: const [],
+        onChanged: (_) {},
+        displayStringForOption: (o) => o,
+      ),
+      'tag input with a tag': () => BrutalTagInput<String>(
+        values: const ['Hall'],
+        onChanged: (_) {},
+        displayStringForOption: (o) => o,
+      ),
+      'combobox': () => BrutalCombobox<String>(
+        options: const ['Hall'],
+        onSelected: (_) {},
+        displayStringForOption: (o) => o,
+      ),
+      'combobox with a value': () => BrutalCombobox<String>(
+        options: const ['Hall'],
+        value: 'Hall',
+        onSelected: (_) {},
+        displayStringForOption: (o) => o,
+      ),
+      'select': () => BrutalSelect<int>(
+        items: [const BrutalSelectItem(value: 0, label: Text('Hall'))],
+        value: 0,
+        onChanged: (_) {},
+      ),
+      'text field with a field\'s button': () => BrutalTextField(
+        controller: _words('Hall'),
+        suffix: BrutalFieldButton(
+          icon: _sign,
+          semanticLabel: 'Send',
+          onPressed: () {},
+        ),
+      ),
+    },
+  );
 }
+
+TextEditingController _words(String text) {
+  final words = TextEditingController(text: text);
+  addTearDown(words.dispose);
+  return words;
+}
+
+const Widget _sign = SizedBox.square(dimension: 16);

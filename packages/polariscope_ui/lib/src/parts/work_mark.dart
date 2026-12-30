@@ -16,22 +16,14 @@ import 'common.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A ring of clear plastic with three dots in it waits, and with two
-/// bars it is a pause; at work a load runs round it with its bands of colour. A
-/// full disc says what came of it: a check is done, a cross has failed, and in
-/// the key's ink with a question mark it needs its reader.
-///
-/// Under Reduce Motion the load stands still in the ring and the states fade
-/// into each other. A screen reader hears the state in words, or
-/// [semanticLabel]; beside words that say it already, give an empty one and the
-/// mark is silent.
+/// A small icon for the state of a task: waiting, running, paused, done, failed
+/// or waiting for the user.
 ///
 /// ```dart
 /// const PolariscopeWorkMark(state: RawWorkState.working)
 /// ```
 class PolariscopeWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const PolariscopeWorkMark({
     super.key,
     required this.state,
@@ -40,21 +32,23 @@ class PolariscopeWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height. It grows with the user's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; the state in the app's language when null.
+  /// Use an empty one when a text beside it says the same.
   final String? semanticLabel;
 
-  /// This part's style, over [PolariscopeThemeData.workMarkStyle]: `foreground`
-  /// the dots and the bars, `fill` the disc that asks.
+  /// Its style, over [PolariscopeThemeData.workMarkStyle].
   ///
-  /// Reads only `fill`, `foreground`, `motion`, [PolariscopeBands.asStyle] and
-  /// [PolariscopeEffects.asStyle].
+  /// Uses `backgroundColor`, `foregroundColor` and `motion`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `foregroundColor` is the colour of the icon, and `backgroundColor` that of
+  /// waiting for the user.
   final PolariscopeStyle? style;
 
   @override

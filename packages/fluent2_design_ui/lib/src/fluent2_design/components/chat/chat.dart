@@ -1,5 +1,4 @@
-/// Fluent 2's chat bubble: [Fluent2MessageBubble], one message on a card
-/// surface.
+/// A message in a chat: [Fluent2MessageBubble].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,31 +13,16 @@ import '../button/button.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatMessage, RawChatRunPosition, RawChatSide, RawChatStatus;
 
-/// One chat message as Fluent's chat sets it (derived: Fluent 2 has no
-/// chat bubble; this one is composed from its card surface and type ramp):
-/// an incoming message on the first layer at the reading start, the app
-/// user's own on the brand's second background at the end, both 4 round,
-/// `shadow2` in light and a hairline in dark, at most four fifths of the
-/// width, the words in body1.
+/// A message in a chat, with its sender, its time and whether it was read.
 ///
-/// A run of one sender's messages ([position]; work it out from a list with
-/// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
-/// name over the first incoming one in caption1, the time and the [status]
-/// (its glyph and words) under the last, and a step of space after it. A
-/// message that could not be sent is edged in the danger stroke and says
-/// "Not sent" in the danger text colour, with a Try again button when
-/// [onRetry] is given.
-///
-/// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
-/// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
-/// again action. Wrap it in a [Fluent2ContextMenu] for Copy, Reply and
-/// Delete on a long press, a right click or the menu key.
+/// For a list of messages, set [position] with [RawChatMessage.runPositionsOf],
+/// so that several from one sender stay together.
 ///
 /// ```dart
 /// Fluent2MessageBubble(side: RawChatSide.outgoing, text: 'See you at six', time: sentAt, status: RawChatStatus.read)
 /// ```
 class Fluent2MessageBubble extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message with [text], from the user or from somebody else.
   const Fluent2MessageBubble({
     super.key,
     required this.side,
@@ -52,35 +36,36 @@ class Fluent2MessageBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Who sent it: [RawChatSide.outgoing] is the app user's.
+  /// Who sent it: [RawChatSide.outgoing] for the user of the app.
   final RawChatSide side;
 
-  /// The message's words: drawn, and read.
+  /// The text.
   final String text;
 
-  /// What the message holds, in [text]'s place (a photo); [text] still
-  /// names it for a screen reader.
+  /// Shown instead of [text], such as a photo; [text] still names it for a
+  /// screen reader.
   final Widget? child;
 
-  /// Where it sits in its sender's run.
+  /// Whether it is the first or the last of several from the same sender.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of a run; an outgoing
-  /// one is the user's ("You").
+  /// The name of the sender, shown above the first of their messages. Not shown
+  /// for the user's own.
   final String? sender;
 
-  /// When it was sent, under the last of a run on the reader's clock.
+  /// When it was sent, shown under the last message of a sender.
   final DateTime? time;
 
-  /// What became of an outgoing message.
+  /// Whether it is being sent, was sent, was read or failed.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again button under it.
+  /// Called by a "Try again" button under a message that failed; null shows
+  /// none.
   final VoidCallback? onRetry;
 
-  /// The bubble's style.
+  /// Its style.
   ///
-  /// Reads only `fill`, `foreground`, `side` and `padding`.
+  /// Uses only `fill`, `foreground`, `side` and `padding`.
   final Fluent2Style? style;
 
   @override
@@ -133,7 +118,7 @@ class Fluent2MessageBubble extends StatelessWidget {
                         : double.infinity,
                   ),
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
+                    decoration: RawBoxDecoration(
                       color: fill,
                       borderRadius: BorderRadius.circular(t.radiusMedium),
                       border: Border.fromBorderSide(edge),

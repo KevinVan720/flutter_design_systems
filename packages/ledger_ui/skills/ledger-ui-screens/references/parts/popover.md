@@ -17,9 +17,9 @@ A popover is a small panel beside the thing that opened it.
 - `required Widget Function(BuildContext, RawOverlayAnchor) anchor`: Builds the control that opens the popover.
 - `required Widget child`: Supplies the note inside the open panel.
 - `required String semanticLabel`: Names the panel for assistive technology.
-- `Widget? title`: The slip's head, in the medium.
+- `Widget? title`: The title of the card.
 - `double width = 320`: Sets the preferred width of the open panel.
-- `bool alignEnd = false`: Whether it lines up with the control's end rather than its start: for a control at the end of a page.
+- `bool alignEnd = false`: Whether it is aligned with the end of the button instead of the start.
 
 Used with it: [`LedgerButton`](button.md).
 

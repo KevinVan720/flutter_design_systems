@@ -16,8 +16,7 @@ import 'groups.dart';
 import 'kit.dart';
 import 'lists.dart';
 
-/// The words over a section of a screen or a list: small capitals in the
-/// soft ink, with an optional action at the end.
+/// A heading above a list or a section, shown in capitals.
 ///
 /// ```dart
 /// PolariscopeSectionHeader('This week')
@@ -25,7 +24,7 @@ import 'lists.dart';
 ///
 /// {@category Containers}
 class PolariscopeSectionHeader extends StatelessWidget {
-  /// A header reading [text].
+  /// A heading with [text].
   const PolariscopeSectionHeader(
     this.text, {
     super.key,
@@ -33,15 +32,16 @@ class PolariscopeSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The text. A screen reader reads it as you write it.
   final String text;
 
-  /// An action at the end (a link, a text button).
+  /// Something at the end, such as a link.
   final Widget? trailing;
 
-  /// Its style over [PolariscopeThemeData.sectionHeaderStyle]:
-  /// `foregroundColor` and `textStyle` (its words), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.sectionHeaderStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -81,8 +81,8 @@ class PolariscopeSectionHeader extends StatelessWidget {
   }
 }
 
-/// Rows on one plate: list tiles, separated by hairlines, with a header
-/// above and a footer below. A press on any row runs on across the plate.
+/// Rows on one card with lines between them, and an optional title above and
+/// text below.
 ///
 /// ```dart
 /// PolariscopeListGroup(
@@ -96,7 +96,7 @@ class PolariscopeSectionHeader extends StatelessWidget {
 ///
 /// {@category Containers}
 class PolariscopeListGroup extends StatelessWidget {
-  /// A plate of [children].
+  /// A group of [children].
   const PolariscopeListGroup({
     super.key,
     required this.children,
@@ -106,22 +106,22 @@ class PolariscopeListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, usually [PolariscopeListTile]s.
+  /// The rows, usually each a [PolariscopeListTile].
   final List<Widget> children;
 
-  /// The section's name, above the plate.
+  /// The title above the rows.
   final String? header;
 
-  /// A note under the plate.
+  /// A small text below the rows.
   final String? footer;
 
-  /// How far in from the start the hairlines between rows begin.
+  /// The space before and after the lines between the rows.
   final double dividerIndent;
 
-  /// Its style over [PolariscopeThemeData.listGroupStyle]: `backgroundColor`
-  /// (its plate), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.listGroupStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -195,11 +195,9 @@ class _AccordionScope extends InheritedWidget {
       onFocusRect != old.onFocusRect;
 }
 
-/// A heading that shows or hides what it covers: a plate whose header row
-/// presses, its chevron turning as the body opens beneath it, on the same
-/// plate.
+/// A title that shows or hides what is below it.
 ///
-/// Inside a [PolariscopeAccordion] it is a row of the accordion's plate.
+/// Inside a [PolariscopeAccordion] it is one of the rows.
 ///
 /// ```dart
 /// PolariscopeDisclosure(
@@ -210,7 +208,7 @@ class _AccordionScope extends InheritedWidget {
 ///
 /// {@category Containers}
 class PolariscopeDisclosure extends StatelessWidget {
-  /// A disclosure titled [title] over [child].
+  /// A row titled [title] that opens to show [child].
   const PolariscopeDisclosure({
     super.key,
     required this.title,
@@ -226,40 +224,43 @@ class PolariscopeDisclosure extends StatelessWidget {
     this.style,
   });
 
-  /// The heading, usually a [Text].
+  /// The title.
   final Widget title;
 
-  /// What it shows when open.
+  /// What it shows when it is open.
   final Widget child;
 
-  /// Before the heading: an icon.
+  /// What is before the title, such as an icon.
   final Widget? leading;
 
-  /// After the heading: a count, a status.
+  /// Something at the end of the title, such as a count or a status.
   final Widget? trailing;
 
-  /// Its value inside a [PolariscopeAccordion].
+  /// Its value in a [PolariscopeAccordion], different for each row.
   final Object? value;
 
-  /// Whether it is open, for a caller that keeps it; null: it keeps its own.
+  /// Whether it is open; when null, it keeps this itself.
   final bool? expanded;
 
-  /// Whether it starts open, when it keeps its own.
+  /// Whether it is open at first, when [expanded] is null.
   final bool initiallyExpanded;
 
-  /// Called with whether it is open after a press.
+  /// Called when it opens or closes.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Whether the header takes presses.
+  /// Whether it can be opened and closed.
   final bool enabled;
 
-  /// Whether the body stays built while closed.
+  /// Whether [child] keeps its state while it is hidden.
   final bool maintainState;
 
-  /// Its style over [PolariscopeThemeData.disclosureStyle]: `backgroundColor`
-  /// (its plate), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, `padding` and `minimumSize` (of its heading), and its own
-  /// light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.disclosureStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius`,
+  /// `padding` and `minimumSize`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
+  ///
+  /// `padding` and `minimumSize` are those of the title.
   final PolariscopeStyle? style;
 
   @override
@@ -312,6 +313,11 @@ class _DisclosurePlateState extends State<_DisclosurePlate> {
   }
 }
 
+// The room at the sides of a disclosure in every density: its heading, what it
+// shows and the lines between several stand on one edge.
+double _disclosureSide(PolariscopeThemeData theme) =>
+    theme.density.padding(const EdgeInsets.symmetric(horizontal: 16)).left;
+
 class _DisclosureBody extends StatelessWidget {
   const _DisclosureBody({required this.disclosure, required this.onFocusRect});
 
@@ -325,6 +331,7 @@ class _DisclosureBody extends StatelessWidget {
     final d = disclosure;
     final look = RawStyleOf([d.style, theme.disclosureStyle], const {});
     final reduce = rawReduceMotionOf(context);
+    final side = _disclosureSide(theme);
     return RawDisclosure(
       value: d.value,
       expanded: d.expanded,
@@ -439,9 +446,9 @@ class _DisclosureBody extends StatelessWidget {
         ),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
-            d.leading == null ? 16 : 48,
+            d.leading == null ? side : side + 32,
             0,
-            16,
+            side,
             14,
           ),
           child: DefaultTextStyle.merge(
@@ -454,8 +461,8 @@ class _DisclosureBody extends StatelessWidget {
   }
 }
 
-/// Disclosures on one plate, hairlines between them: one open at a time, or
-/// any number with [multiple]. The arrows move between the headers.
+/// Disclosures on one plate, hairlines between them: one open at a time, or any
+/// number with [multiple]. The arrows move between the headers.
 ///
 /// ```dart
 /// PolariscopeAccordion<String>(
@@ -526,6 +533,7 @@ class _AccordionState<T> extends State<PolariscopeAccordion<T>> {
   Widget _build(BuildContext context) {
     final theme = PolariscopeTheme.of(context);
     final c = theme.colors;
+    final side = _disclosureSide(theme);
     return RawAccordion<T>(
       expanded: widget.expanded,
       initiallyExpanded: widget.initiallyExpanded,
@@ -544,7 +552,7 @@ class _AccordionState<T> extends State<PolariscopeAccordion<T>> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               for (final (i, child) in widget.children.indexed) ...[
-                if (i > 0) const PolariscopeDivider(indent: 16, endIndent: 16),
+                if (i > 0) PolariscopeDivider(indent: side, endIndent: side),
                 child,
               ],
             ],
@@ -576,8 +584,7 @@ TextStyle _avatarLetters(PolariscopeThemeData theme, double size) =>
       fontVariations: const [FontVariation.weight(620)],
     );
 
-/// A person or a team as a round plastic disc: their picture, or their
-/// initials in the ink.
+/// A person's picture, or their initials.
 ///
 /// ```dart
 /// PolariscopeAvatar(initials: 'AL', semanticLabel: 'Ada Lovelace')
@@ -585,7 +592,7 @@ TextStyle _avatarLetters(PolariscopeThemeData theme, double size) =>
 ///
 /// {@category Display}
 class PolariscopeAvatar extends StatelessWidget {
-  /// A disc of [size] showing [child] or [initials].
+  /// An avatar with [child] or [initials].
   const PolariscopeAvatar({
     super.key,
     this.initials,
@@ -595,22 +602,23 @@ class PolariscopeAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Up to three characters (two letters, or a count such as `+12`), shown
-  /// when there is no [child].
+  /// Up to three letters, or a number such as "+12", shown when there is no
+  /// [child].
   final String? initials;
 
-  /// A picture, usually an [Image]: shown inside the disc's rim.
+  /// The picture, which fills the circle.
   final Widget? child;
 
-  /// Its diameter.
+  /// The diameter.
   final double size;
 
-  /// Who it is, for a screen reader.
+  /// The person's name, for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.avatarStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
-  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.avatarStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -673,12 +681,12 @@ class PolariscopeAvatar extends StatelessWidget {
   }
 }
 
-/// Avatars overlapping in a row, the first on top, and a disc counting
-/// those past [max].
+/// The avatars of several people, partly on top of each other, with "+3" for
+/// the rest.
 ///
 /// {@category Display}
 class PolariscopeAvatarGroup extends StatelessWidget {
-  /// A row of [children] (usually [PolariscopeAvatar]s of [size]).
+  /// A group of [children], usually each a [PolariscopeAvatar] of [size].
   const PolariscopeAvatarGroup({
     super.key,
     required this.children,
@@ -691,17 +699,16 @@ class PolariscopeAvatarGroup extends StatelessWidget {
   /// The avatars.
   final List<Widget> children;
 
-  /// How many show before a "+n" disc; all when null.
+  /// How many are shown before the rest are counted; all when null.
   final int? max;
 
-  /// Each disc's diameter.
+  /// The width and height of an avatar.
   final double size;
 
-  /// How far each disc covers the next: up to about a sixth of [size]
-  /// leaves the next disc's initials whole.
+  /// How far each covers the next; less where it would cover the initials.
   final double overlap;
 
-  /// What a screen reader hears for the group ("4 people").
+  /// The name for a screen reader, instead of those of the avatars.
   final String? semanticLabel;
 
   @override
@@ -764,7 +771,7 @@ class PolariscopeAvatarGroup extends StatelessWidget {
   }
 }
 
-/// A keyboard key, as a shortcut names it: a small moulded cap.
+/// A key on the keyboard, such as ⌘ or Esc, beside a menu row or in help.
 ///
 /// ```dart
 /// Row(children: [PolariscopeKbd('Ctrl'), PolariscopeKbd('K')])
@@ -772,18 +779,19 @@ class PolariscopeAvatarGroup extends StatelessWidget {
 ///
 /// {@category Display}
 class PolariscopeKbd extends StatelessWidget {
-  /// A cap reading [label].
+  /// A key with [label].
   const PolariscopeKbd(this.label, {super.key, this.semanticLabel, this.style});
 
-  /// What the cap reads.
+  /// The name of the key.
   final String label;
 
-  /// What a screen reader hears ("Control").
+  /// The name for a screen reader, as "Control"; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.kbdStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
-  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.kbdStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -826,23 +834,22 @@ class PolariscopeKbd extends StatelessWidget {
   }
 }
 
-/// A term and what it says of a [PolariscopeDescriptionList].
+/// An entry of a [PolariscopeDescriptionList].
 ///
 /// {@category Display}
 @immutable
 class PolariscopeDescription {
-  /// [term] described by [details].
+  /// [term] with its [details].
   const PolariscopeDescription(this.term, this.details);
 
-  /// The name.
+  /// What is described.
   final String term;
 
-  /// What it says, usually a [Text].
+  /// The value.
   final Widget details;
 }
 
-/// Terms and their descriptions: side by side where there is room, the
-/// description under its term where there is not.
+/// Terms with their details, beside or below each other.
 ///
 /// {@category Display}
 class PolariscopeDescriptionList extends StatelessWidget {
@@ -856,22 +863,23 @@ class PolariscopeDescriptionList extends StatelessWidget {
     this.style,
   });
 
-  /// The terms and descriptions.
+  /// The entries, in order.
   final List<PolariscopeDescription> items;
 
-  /// Whether each description goes under its term; by the width when null
-  /// (under it below 360 wide or at large text).
+  /// Whether the details are below their terms; when null, only in a narrow
+  /// space or with large text.
   final bool? stacked;
 
-  /// The term column's share of the width, side by side.
+  /// The terms' share of the width, when side by side.
   final int termFlex;
 
-  /// The description column's share of the width, side by side.
+  /// The details' share of the width, when side by side.
   final int detailsFlex;
 
-  /// Its style over [PolariscopeThemeData.descriptionListStyle]:
-  /// `foregroundColor` and `textStyle` (its words), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.descriptionListStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -936,26 +944,26 @@ class PolariscopeDescriptionList extends StatelessWidget {
   }
 }
 
-/// Where an entry of a [PolariscopeTimeline] stands.
+/// The state of an entry in a [PolariscopeTimeline].
 ///
 /// {@category Display}
 enum PolariscopeTimelineStatus {
-  /// Done: its marker is printed.
+  /// It is done, and its circle is filled.
   done,
 
-  /// Under way: a dot is printed in its marker.
+  /// It is happening now, and its circle has a dot.
   current,
 
-  /// Still to come: a clear marker.
+  /// It is still to come, and its circle is empty.
   upcoming,
 }
 
-/// One entry of a [PolariscopeTimeline].
+/// An entry of a [PolariscopeTimeline].
 ///
 /// {@category Display}
 @immutable
 class PolariscopeTimelineEntry {
-  /// An entry titled [title].
+  /// An event titled [title].
   const PolariscopeTimelineEntry({
     required this.title,
     this.subtitle,
@@ -968,39 +976,39 @@ class PolariscopeTimelineEntry {
   /// What happened.
   final String title;
 
-  /// A line under it.
+  /// A line under the title.
   final String? subtitle;
 
-  /// When, as words ("09:40", "Yesterday"): at the title's end, or under the
-  /// title where both do not fit on its line.
+  /// The time or the date, as text.
   final String? time;
 
-  /// Where it stands.
+  /// Its state.
   final PolariscopeTimelineStatus status;
 
-  /// More under it (a card, a note).
+  /// Something below the text, such as a card.
   final Widget? child;
 
-  /// A small mark in the marker's place, 20 across at the reader's normal
-  /// text size: a `PolariscopeWorkMark`. [status] draws no marker then.
+  /// A mark of your own in place of the circle, 20 across at the normal text
+  /// size, such as a `PolariscopeWorkMark`.
   final Widget? mark;
 }
 
-/// Events in order down a rail: a moulded marker each, printed when done,
-/// pinned while under way, clear while still to come.
+/// A list of events in the order of time, such as the history of an order.
 ///
 /// {@category Display}
 class PolariscopeTimeline extends StatelessWidget {
-  /// A timeline of [entries], first at the top.
+  /// A list of [entries].
   const PolariscopeTimeline({super.key, required this.entries, this.style});
 
-  /// The entries.
+  /// The entries, in order.
   final List<PolariscopeTimelineEntry> entries;
 
-  /// Its style over [PolariscopeThemeData.timelineStyle]: `backgroundColor`
-  /// (the ink of its marks), `foregroundColor` and `textStyle` (its words),
-  /// `sideColor` (its hairlines), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.timelineStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `sideColor`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the filled circles.
   final PolariscopeStyle? style;
 
   @override
@@ -1183,12 +1191,12 @@ class _Marker extends StatelessWidget {
   }
 }
 
-/// A picture or a video's frame set in a plate, with a caption under it;
-/// a placeholder icon while there is none.
+/// A picture or a frame of a video, with a caption. While there is none, it
+/// shows an icon.
 ///
 /// {@category Display}
 class PolariscopeMedia extends StatelessWidget {
-  /// A frame of [child] at [aspectRatio].
+  /// A frame for [child].
   const PolariscopeMedia({
     super.key,
     this.child,
@@ -1199,24 +1207,26 @@ class PolariscopeMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture, usually an [Image] with `fit: BoxFit.cover`.
+  /// The picture, usually an [Image] with `fit: BoxFit.cover`; null while there
+  /// is none.
   final Widget? child;
 
-  /// Width over height; the child's own when null.
+  /// The width divided by the height; that of [child] when null.
   final double? aspectRatio;
 
-  /// Words under the frame.
+  /// A text under the picture.
   final String? caption;
 
-  /// Shown while there is no [child].
+  /// The icon while there is no picture.
   final PolariscopeIconData placeholderIcon;
 
-  /// What the picture shows, for a screen reader.
+  /// A description of the picture for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.mediaStyle]: `backgroundColor` (its
-  /// plate), `borderRadius`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.mediaStyle].
+  ///
+  /// Uses `backgroundColor` and `borderRadius`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -1280,11 +1290,11 @@ class PolariscopeMedia extends StatelessWidget {
   }
 }
 
-/// How a [PolariscopeStat]'s figure moved.
+/// Whether a number went up, went down or stayed the same.
 typedef PolariscopeStatTrend = RawStatTrend;
 
-/// Stats beside each other whose figures are drawn in one size: as small as
-/// the one that needs it most.
+/// Shows the numbers of several stats side by side in one size, the one that
+/// suits the longest.
 ///
 /// ```dart
 /// PolariscopeStatGroup(
@@ -1297,11 +1307,11 @@ typedef PolariscopeStatTrend = RawStatTrend;
 /// {@category Display}
 typedef PolariscopeStatGroup = RawStatGroup;
 
-/// One figure that matters: its name, the figure, how it moved and what
-/// against, and a line of its history.
+/// A number with a label, as on a dashboard. It can also show its change and a
+/// small chart.
 ///
-/// Stats beside each other go in a [PolariscopeStatGroup]: their figures are
-/// drawn in one size, where each alone shrinks to its own tile.
+/// Put several in a [PolariscopeStatGroup], so that their numbers have the same
+/// size.
 ///
 /// ```dart
 /// PolariscopeStat(
@@ -1315,7 +1325,7 @@ typedef PolariscopeStatGroup = RawStatGroup;
 ///
 /// {@category Display}
 class PolariscopeStat extends StatelessWidget {
-  /// The figure [value] named [label].
+  /// The number [value] with [label].
   const PolariscopeStat({
     super.key,
     required this.label,
@@ -1330,36 +1340,39 @@ class PolariscopeStat extends StatelessWidget {
     this.style,
   });
 
-  /// What it counts.
+  /// The label.
   final String label;
 
-  /// The figure, as words.
+  /// The number, as text.
   final String value;
 
-  /// How much it moved, as words, unsigned.
+  /// How much it changed, without a sign. It needs a [trend], which gives the
+  /// sign and the arrow.
   final String? change;
 
-  /// Which way it moved.
+  /// Whether it went up, went down or stayed the same.
   final PolariscopeStatTrend? trend;
 
-  /// Whether a rise is good news (time billed) or bad (time lost).
+  /// Whether more is good; false for costs or errors. It sets the colour of the
+  /// [change].
   final bool increaseIsPositive;
 
-  /// What it moved against ("vs last week").
+  /// What the change is compared with, as "vs last week".
   final String? comparison;
 
-  /// A note under it.
+  /// A note below it.
   final String? footnote;
 
-  /// Its recent values, oldest first, drawn as a line.
+  /// The earlier values, with the oldest first, for a small chart.
   final List<double>? history;
 
-  /// What the line says, for a screen reader.
+  /// A sentence about the [history], for a screen reader.
   final String? historySummary;
 
-  /// Its style over [PolariscopeThemeData.statStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.statStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -1468,26 +1481,27 @@ class PolariscopeStat extends StatelessWidget {
   );
 }
 
-/// Which side of a thread a [PolariscopeChatBubble] is on.
+/// Whether the user or somebody else wrote a message.
 typedef PolariscopeChatSide = RawChatSide;
 
-/// Where a bubble falls in a run from one sender.
+/// The place of a message among those that one person wrote in a row.
 typedef PolariscopeChatRunPosition = RawChatRunPosition;
 
-/// Where a sent message stands.
+/// The state of a message the user sent.
 typedef PolariscopeChatStatus = RawChatStatus;
 
 // A chat bubble's text inset from its edge, which its sender's name and its
 // time keep too.
 const double _textInset = 15;
 
-/// A message of a conversation, moulded as a plate: yours printed in the
-/// key ink at the end of the thread, theirs clear at the start. A failed
-/// one has a notch cut into its edge and offers to send again.
+/// A message in a chat, with its sender, time and status.
+///
+/// Several messages of one person in a row are closer together, with the name
+/// above the first and the time below the last. Set [position] for this.
 ///
 /// {@category Display}
 class PolariscopeChatBubble extends StatelessWidget {
-  /// A bubble of [text] on [side].
+  /// A message with [text].
   const PolariscopeChatBubble({
     super.key,
     required this.side,
@@ -1504,31 +1518,34 @@ class PolariscopeChatBubble extends StatelessWidget {
   /// Whose message it is.
   final PolariscopeChatSide side;
 
-  /// The message.
+  /// The text.
   final String text;
 
-  /// Where it falls in a run from one sender.
+  /// Its place among the messages of one person in a row.
+  /// [RawChatMessage.runPositionsOf] finds it for a whole list.
   final PolariscopeChatRunPosition position;
 
-  /// Who sent it, over the first of their run.
+  /// The name of the other person, above the first message in a row.
   final String? sender;
 
-  /// When it was sent, under the last of a run.
+  /// The time, below the last message in a row.
   final DateTime? time;
 
-  /// Where a message you sent stands.
+  /// The state of the user's own message.
   final PolariscopeChatStatus? status;
 
   /// Sends a failed message again.
   final VoidCallback? onRetry;
 
-  /// Whether times read 24-hour; the platform's way when null.
+  /// Whether the time uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its style over [PolariscopeThemeData.chatBubbleStyle]: `backgroundColor`
-  /// (the ink of the reader's own words), `foregroundColor` and `textStyle`
-  /// (its words), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.chatBubbleStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the user's own messages.
   final PolariscopeStyle? style;
 
   @override
@@ -1661,13 +1678,14 @@ class PolariscopeChatBubble extends StatelessWidget {
   );
 }
 
-/// A scroll view with a plastic thumb a pointer can drag, the keyboard's
-/// arrows and page keys scrolling it once it has focus (the thumb then
-/// turns the analyser).
+/// A scroll view with a scroll bar that can be dragged.
+///
+/// The arrow keys, Page Up, Page Down, Home and End scroll it while it has the
+/// focus.
 ///
 /// {@category Containers}
 class PolariscopeScrollArea extends StatefulWidget {
-  /// A scroll area round [child], a scroll view driven by [controller].
+  /// A scroll bar for [child].
   const PolariscopeScrollArea({
     super.key,
     required this.controller,
@@ -1679,26 +1697,27 @@ class PolariscopeScrollArea extends StatefulWidget {
     this.style,
   });
 
-  /// The controller of the scroll view in [child].
+  /// The controller of the scroll view in [child]. Give it the same one.
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// The direction it scrolls in.
   final Axis axis;
 
-  /// Whether the thumb shows at rest, not only while scrolling or hovered.
+  /// Whether the bar is always shown, not only while it scrolls.
   final bool alwaysShown;
 
-  /// Whether the area takes focus, for the keyboard.
+  /// Whether it can get the keyboard's focus.
   final bool focusable;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.scrollAreaStyle]: its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.scrollAreaStyle].
+  ///
+  /// Uses [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

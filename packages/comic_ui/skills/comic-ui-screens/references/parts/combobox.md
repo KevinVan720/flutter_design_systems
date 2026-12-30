@@ -18,8 +18,8 @@ A combobox is a field that suggests matching items from a list as people type.
 - `String Function(T)? displayStringForOption`: An option's words in the field and in the list; `toString` when absent.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `String? labelText`: Names the field.
-- `String? hintText`: Its placeholder.
-- `String? helperText`: A line under it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What is wrong, under the field, as a text field shows it: its field takes the danger ink and says it is invalid.
 - `String? initialValue`: Its starting text; the text of one of `options` start it on that option, taken.
 - `int maxOptions = 6`: How many matches typed words show at most.

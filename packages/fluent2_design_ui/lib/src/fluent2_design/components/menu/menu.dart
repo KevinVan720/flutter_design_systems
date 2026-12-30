@@ -23,18 +23,14 @@ import '../icon/icon.dart';
 import '../pressable/pressable.dart';
 import '../pressable/cursor.dart';
 
-/// One choice of a [Fluent2Menu] (Fluent's `MenuItem`): its [label], a
-/// glyph before it ([icon]), its [secondary] words at the end (a shortcut,
-/// a count), the check before it while [checked] (a `MenuItemRadio` or
-/// `MenuItemCheckbox`), the danger text colour when [danger] (Delete), and the
-/// [value] the menu returns. A [divider] draws a hairline above it.
+/// An entry of a [Fluent2Menu].
 ///
 /// ```dart
 /// Fluent2MenuItem('rename', 'Rename', icon: Fluent2Icon(Fluent2Icons.edit), secondary: 'F2')
 /// ```
 @immutable
 class Fluent2MenuItem<T> {
-  /// A menu item for [value], labelled [label].
+  /// An entry for [value] with [label].
   const Fluent2MenuItem(
     this.value,
     this.label, {
@@ -48,61 +44,44 @@ class Fluent2MenuItem<T> {
     this.key,
   });
 
-  /// The value [Fluent2Menu.onSelected] is told when the item is chosen.
+  /// The value that [Fluent2Menu.onSelected] gets.
   final T value;
 
-  /// The item's words.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The glyph before [label]; null shows none.
+  /// An icon before [label].
   final Widget? icon;
 
-  /// Quieter words at the item's end (a shortcut); null shows none.
+  /// A second, grey text at the end, such as a keyboard shortcut.
   final String? secondary;
 
-  /// Null draws no check column; true or false a checkable item.
+  /// Whether it has a check mark; null when it can't have one.
   final bool? checked;
 
-  /// Whether the item destroys something, drawn in the danger colour.
+  /// Whether it deletes something, which makes it red.
   final bool danger;
 
-  /// Whether a divider stands over the item.
+  /// Whether there is a line above it.
   final bool divider;
 
-  /// False draws the item disabled; it cannot be chosen.
+  /// Whether it can be chosen.
   final bool enabled;
 
-  /// The item's key, for tests and tours.
+  /// The key, as for a test.
   final Key? key;
 }
 
-/// Fluent 2's Menu, its popover drawn in place: the surface in
-/// `shadow16`, its corners 4, 4 round its items, at least 138 and at most
-/// 300 wide; an optional [title] (Fluent's `MenuGroupHeader`, caption1
-/// strong in the third text colour); one row per item, 32 tall (under a finger the
-/// minimum where an app raises it past that), 6 round its parts, the glyph 20 in the second text colour, the
-/// words in body1, a subtle fill under the pointer. A choice calls
-/// [onSelected] with its value. Open one from a control with [show]: the
-/// focus goes to its checked item, else its first; Down and Up move round
-/// it, Home and End go to its ends, a typed letter to the next item it
-/// starts, Enter chooses and Escape closes it, the focus back on the
-/// control. One row is current, as in Fluent's menus: opened by a key, the
-/// focused row in the focus ring; opened by a pointer, none until the
-/// pointer or a key moves; the pointer's row takes the focus, so the keys
-/// go on from it, and a key puts the pointer's fill out until it moves.
-/// Its surface reads [style], then the menu theme
-/// ([Fluent2ThemeData.menuTheme]), then Fluent's own: `fill`, `edge` or
-/// `side`, `shape` and `padding`.
+/// A menu with a list of entries. Open it from a button with [show], or place it in a surface of your own.
 ///
 /// ```dart
 /// Builder(builder: (anchor) => Fluent2IconButton(Fluent2Icon(Fluent2Icons.moreHorizontal), semanticLabel: 'More options', onPressed: () async { final picked = await Fluent2Menu.show<String>(anchor, items: actions); if (picked != null) run(picked); }))
 /// ```
 class Fluent2Menu<T> extends StatefulWidget {
-  /// A menu of [items].
+  /// A menu with [items], drawn in place.
   const Fluent2Menu({
     required this.items,
     required this.onSelected,
@@ -112,31 +91,27 @@ class Fluent2Menu<T> extends StatefulWidget {
     super.key,
   });
 
-  /// The menu's items, in order.
+  /// The entries, in order.
   final List<Fluent2MenuItem<T>> items;
 
-  /// Called with the value of the item chosen.
+  /// Called with the value of the chosen entry.
   final ValueChanged<T> onSelected;
 
-  /// The group header over the items.
+  /// A heading above the entries.
   final Widget? title;
 
-  /// What a screen reader calls the menu; null says [title].
+  /// The name for a screen reader; [title] when null.
   final String? semanticLabel;
 
-  /// This menu's own look, slot by slot, over the menu theme
-  /// ([Fluent2ThemeData.menuTheme]): the slots this class's doc names.
+  /// Its style, over [Fluent2ThemeData.menuTheme].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground`, `iconSize` and `tapTargetSize`. Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
-  /// Opens a menu under the control [context] belongs to, over the whole
-  /// app: the context of a [Builder] round that control, never the page's.
-  /// [anchor] widens the box it drops from, and [align] says which of its
-  /// edges the menu keeps to: the end for a control at the end of a page.
-  /// Completes with the value chosen, or null when it is dismissed.
+  /// Opens a menu under the button and returns the chosen value, or null when it is closed without a choice.
+  ///
+  /// [context] must belong to the button, as from a [Builder] around it, not to the page. [anchor] is another widget to
+  /// open under, and [align] the edge to line up with.
   static Future<T?> show<T>(
     BuildContext context, {
     required List<Fluent2MenuItem<T>> items,
@@ -415,19 +390,9 @@ class _MenuRow<T> extends StatelessWidget {
   }
 }
 
-/// A menu row's surface, Fluent's `MenuItem`: 32 tall under a pointer and 44
-/// under a finger, the check column when [checks], the glyph 20 in the second text colour,
-/// the text in body1, [secondary] in the third text colour at the end, a chevron
-/// when [submenu]. Hover and press step the fill and turn the glyph brand; a
-/// [checked] row in the check column stands out as the chosen option of an
-/// open list does (the brand's fill, its pill, the check in the brand); a
-/// surface a behaviour drives by key draws its ring from [ring] with the focused
-/// state. In an open menu it draws what the menu's lead shows
-/// ([Fluent2MenuLead]: one current row), and the pointer moving over it
-/// takes the focus there. The rows of the menu, the command palette and the
-/// menu bar are this one surface.
+/// How an entry in a menu looks.
 class Fluent2MenuRowSurface extends StatelessWidget {
-  /// A row saying [label], drawn for [states].
+  /// An entry with [label] in [states].
   const Fluent2MenuRowSurface({
     this.content,
     super.key,
@@ -445,46 +410,43 @@ class Fluent2MenuRowSurface extends StatelessWidget {
     this.textStyle,
   });
 
-  /// Its text.
+  /// The label.
   final String label;
 
-  /// Merged over the text's own type (a menu style's `textStyle`); null
-  /// keeps Fluent's.
+  /// Changes to the text style.
   final TextStyle? textStyle;
 
-  /// Drawn in place of [label] (an app's own widget); [label] still names
-  /// it.
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? content;
 
-  /// The press's states.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// The glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The text at its end: a shortcut, a count.
+  /// A second, grey text at the end.
   final String? secondary;
 
-  /// Keep the check column, for a menu with something to tick.
+  /// Whether it leaves room for a check mark, for a menu in which some entries have one.
   final bool checks;
 
-  /// Keep the glyph column when it has no [icon], for a menu where another
-  /// row has one.
+  /// Whether it leaves room for an icon, for a menu in which other entries have one.
   final bool icons;
 
-  /// Ticked.
+  /// Whether it has a check mark.
   final bool checked;
 
-  /// A loss: the danger text colour.
+  /// Whether it deletes something, which makes it red.
   final bool danger;
 
-  /// Opens a menu of its own.
+  /// Whether it opens another menu, shown by an arrow.
   final bool submenu;
 
-  /// Draw the focus ring here, for a row the keyboard walks without a press.
+  /// Whether it shows a focus ring while it has the focus.
   final bool ring;
 
-  /// The text in body1 strong (an action sheet's way out).
+  /// Whether the label is bold.
   final bool emphasis;
 
   @override
@@ -687,8 +649,7 @@ class Fluent2MenuRowSurface extends StatelessWidget {
   }
 }
 
-/// The route a menu rides: no overlay, dismissed by a tap outside, laid
-/// out under its anchor.
+/// The route of a menu.
 class _MenuRoute<T> extends PopupRoute<T> {
   _MenuRoute({
     required this.anchor,

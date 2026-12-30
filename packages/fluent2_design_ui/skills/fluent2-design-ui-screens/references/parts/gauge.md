@@ -15,15 +15,15 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 `Fluent2Gauge(…)`
 
 - `required double value`: The reading, held between min and max: 72.
-- `double min = 0`: The scale's least value.
-- `double max = 1`: The scale's greatest value.
-- `double? low`: Where the low zone ends; null: none.
-- `double? high`: Where the high zone starts; null: none.
-- `double? optimum`: The best value, which sets which zone is good; null: the middle.
+- `double min = 0`: The lowest value.
+- `double max = 1`: The highest value.
+- `double? low`: Values below this are low; null for no low part.
+- `double? high`: Values above this are high; null for no high part.
+- `double? optimum`: The best value, which decides whether the low, the middle or the high part is the good one.
 - `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
 - `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `String? semanticLabel`: What a screen reader calls it; null: `label`.
-- `String? semanticValue`: What a screen reader hears in place of the reading.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
+- `String? semanticValue`: What a screen reader says instead of the number.
 - `double size = 168`: The gauge's width. Drawn as Fluent's gauge chart and progress bar: a flat track in the neutral background and the fill over it, the reading in figures of one width.
 
 Used with it: [`Fluent2Button`](button.md).

@@ -1,49 +1,46 @@
-/// The box drawing a frame is drawn in: [TermBoxSet], its line ([TermBoxLine]), its corners ([TermCorners]) and, for a
-/// set drawn in characters, its glyphs ([TermBoxGlyphs]).
+/// The lines that borders are drawn with.
 library;
 
 import 'package:flutter/foundation.dart';
 
-/// The corners of the box frames: box drawing's square corners (`┌ ┐ └ ┘`) or its arcs (`╭ ╮ ╰ ╯`). Both turn on a
-/// cell's middle, so a frame keeps its whole cells either way.
+/// The corners of a border.
 enum TermCorners {
-  /// Square corners: Terminal's own.
+  /// Square, as in `┌ ┐ └ ┘`.
   square,
 
-  /// Arcs half a cell across, as a terminal draws `╭`.
+  /// Round, as in `╭ ╮ ╰ ╯`.
   rounded,
 }
 
-/// How a box line runs: one line (`─`), two (`═`), or broken (`┄`).
+/// The kind of line of a border.
 enum TermBoxLine {
-  /// One line: Terminal's own.
+  /// One line, as in `─`.
   single,
 
-  /// Two lines a third of a cell apart, as a font's `═` draws them.
+  /// Two lines, as in `═`.
   doubled,
 
-  /// One line broken into dashes, as `┄ ┆` draw it.
+  /// A dashed line, as in `┄`.
   dashed,
 }
 
-/// A frame set in characters, cell by cell, in place of painted lines: ASCII's `+ - |`, or any an app picks.
+/// Characters for a border, in place of drawn lines.
 @immutable
 class TermBoxGlyphs with Diagnosticable {
-  /// Each corner cell shows [corner], each cell along the top and bottom [horizontal], each line down the sides
-  /// [vertical].
+  /// A border of [corner], [horizontal] and [vertical].
   const TermBoxGlyphs({
     required this.corner,
     required this.horizontal,
     required this.vertical,
   });
 
-  /// What each corner cell shows.
+  /// The character at each corner.
   final String corner;
 
-  /// What each cell along the top and the bottom shows.
+  /// The character of the top and the bottom.
   final String horizontal;
 
-  /// What each line down the sides shows.
+  /// The character of the sides.
   final String vertical;
 
   @override
@@ -66,9 +63,7 @@ class TermBoxGlyphs with Diagnosticable {
   }
 }
 
-/// The box drawing every frame and rule is drawn in: its line's [weight], whether it runs single, doubled or dashed
-/// ([line]), its [corners], or [glyphs] in place of lines. Painted on the grid, so the lines join exactly whatever the
-/// set.
+/// How all borders and lines are drawn: how thick, as which kind of line, with which corners, or as characters.
 ///
 /// ```dart
 /// final theme = TermThemeData.dark(box: TermBoxSet.rounded);
@@ -76,7 +71,7 @@ class TermBoxGlyphs with Diagnosticable {
 /// ```
 @immutable
 class TermBoxSet with Diagnosticable {
-  /// A set of your own.
+  /// Lines of your own.
   const TermBoxSet({
     this.weight = 1,
     this.line = TermBoxLine.single,
@@ -84,42 +79,42 @@ class TermBoxSet with Diagnosticable {
     this.glyphs,
   });
 
-  /// Light lines (`─ │ ┌`): Terminal's own.
+  /// Thin lines, which Terminal uses without another set.
   static const light = TermBoxSet();
 
-  /// Heavy lines (`━ ┃ ┏`), two logical pixels at the normal size.
+  /// Thick lines.
   static const heavy = TermBoxSet(weight: 2);
 
-  /// Double lines (`═ ║ ╔`).
+  /// Double lines.
   static const doubled = TermBoxSet(line: TermBoxLine.doubled);
 
-  /// Light lines with arcs at the corners (`╭ ╮ ╰ ╯`).
+  /// Thin lines with round corners.
   static const rounded = TermBoxSet(corners: TermCorners.rounded);
 
-  /// Dashed light lines (`┄ ┆`).
+  /// Dashed lines.
   static const dashed = TermBoxSet(line: TermBoxLine.dashed);
 
-  /// ASCII's characters: `+` at the corners, `-` along, `|` down.
+  /// The characters `+`, `-` and `|`.
   static const ascii = TermBoxSet(
     glyphs: TermBoxGlyphs(corner: '+', horizontal: '-', vertical: '|'),
   );
 
-  /// A line's width at the normal text size, in logical pixels: 1 light, 2 heavy, or any other.
+  /// How thick a line is at the normal text size.
   final double weight;
 
-  /// Whether the lines run single, doubled or dashed.
+  /// The kind of line.
   final TermBoxLine line;
 
-  /// The frames' corners: square or arcs.
+  /// The corners.
   final TermCorners corners;
 
-  /// Characters set cell by cell in place of the lines; null, lines.
+  /// Characters in place of the lines; null draws lines.
   final TermBoxGlyphs? glyphs;
 
-  /// Whether the frames' corners are arcs.
+  /// Whether the corners are round.
   bool get isRounded => corners == TermCorners.rounded;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   TermBoxSet copyWith({
     double? weight,
     TermBoxLine? line,

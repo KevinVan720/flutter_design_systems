@@ -145,10 +145,10 @@ class GlassBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

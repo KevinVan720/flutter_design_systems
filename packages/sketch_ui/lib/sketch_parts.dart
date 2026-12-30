@@ -1,6 +1,4 @@
-/// Helpers for customizing components copied from `sketch_ui`.
-///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Helpers for changing components that you have copied from `sketch_ui` into your app.
 ///
 /// ```dart
 /// import 'package:sketch_ui/sketch_parts.dart';

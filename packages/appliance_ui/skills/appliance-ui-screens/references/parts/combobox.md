@@ -15,24 +15,24 @@ A combobox is a field that suggests matching items from a list as people type.
 `ApplianceCombobox<T>(…)`
 
 - `List<T> options = const []`: The three city suggestions.
-- `RawOptionSearch<T>? search`: Looks the text up instead of filtering `options`.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `T? value`: The option chosen, its lamp lit in the list.
+- `RawOptionSearch<T>? search`: Finds the options for the text, in place of a filter over `options`.
+- `Duration? debounceDuration`: How long the user must stop typing before `search` runs; null runs it at once.
+- `T? value`: The chosen option, which has its light on in the list.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `String Function(T)? displayStringForOption`: An option's words; `toString` otherwise.
+- `String Function(T)? displayStringForOption`: The text of an option; null uses its `toString`.
 - `String? labelText`: Names the field.
-- `String? hintText`: What the well says while it is empty.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
-- `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
-- `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
-- `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
-- `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
-- `String? semanticLabel`: The field's name for a screen reader, when `labelText` is not shown.
-- `String? emptyLabel`: What the list says when nothing fits the text; null reads the reader's words ("No results").
-- `bool requireSelection = false`: Whether leaving the field puts back the chosen option's words.
-- `bool enabled = true`: Whether the field takes words.
-- `TextEditingController? controller`: The text's controller; one you give is yours to dispose.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`; with one the field has an error.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `String? emptyLabel`: The text of the list when nothing fits; null says "No results" in the user's language.
+- `bool requireSelection = false`: Whether the text goes back to that of the chosen option when the user leaves the field.
+- `bool enabled = true`: Whether it can be used.
+- `TextEditingController? controller`: The controller for the text; null creates one.
 - `FocusNode? focusNode`
 
 ## Find a city

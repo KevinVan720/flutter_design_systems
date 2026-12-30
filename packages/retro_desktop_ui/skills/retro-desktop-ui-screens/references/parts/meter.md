@@ -15,10 +15,10 @@ A meter shows how much of a limited amount is in use.
 
 - `required Widget label`: Names the measured quantity.
 - `required double value`: Current number of occupants.
-- `double min = 0`: The lower bound of the supported range.
+- `double min = 0`: The least value.
 - `double max = 1`: The maximum value.
 
-`RetroDesktopMeter.parts(…)`: A meter of several `parts`: bars one after the other in a trough, each in a colour and a hatch of its own, and under it each one's name and amount. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `Widget? valueText`. Without `value`, `min`, `max`.
+`RetroDesktopMeter.parts(…)`: A bar of several values, each with a colour and, below the bar, its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`, `Widget? valueText`. Without `value`, `min`, `max`.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

@@ -1,8 +1,6 @@
-/// Appliance's page change: a faceplate sliding home along its track. The
-/// new page runs in a short way from the end side, its leading parting line
-/// casting a soft shade over the page it covers, and stops dead at its
-/// detent; the page beneath slides back a little and dims. A pop runs it
-/// back out.
+/// Appliance's page transition: the new page slides in a short way from the
+/// end, and the one below moves back a little and gets darker. With it are
+/// [AppliancePageRoute] and [AppliancePage].
 library;
 
 import 'dart:math' as math;
@@ -12,21 +10,20 @@ import 'package:ui_core/ui_core.dart';
 
 import 'material.dart';
 
-/// Appliance's page change, as a widgets-level [PageTransitionsBuilder], so
-/// one map ([appliancePageTransitions]) fits the `PageTransitionsTheme` of
-/// Flutter's material library and of the one the look is built on.
+/// Appliance's page transition as a [PageTransitionsBuilder], for a
+/// `PageTransitionsTheme`. For all platforms, use [appliancePageTransitions].
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: appliancePageTransitions))
 /// ```
 class AppliancePageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Appliance's page change.
+  /// Appliance's page transition.
   const AppliancePageTransitionsBuilder();
 
-  /// How far a page runs in: a short slide, as a faceplate seats.
+  /// How far a new page slides in.
   static const double travel = 48;
 
-  /// How far the page beneath slides back.
+  /// How far the page below moves back.
   static const double recede = 16;
 
   @override
@@ -50,11 +47,9 @@ class AppliancePageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// Appliance's page change on every platform, with iOS's swipe back from the
-/// screen's leading edge round it there (ui_core's
-/// [SwipeBackPageTransitionsBuilder]). Appliance's own routes play it; an app
-/// that pushes Material's `MaterialPageRoute` puts it in its `ThemeData`,
-/// which that route reads.
+/// Appliance's page transition for each platform, on iOS with the swipe back
+/// from the edge. [AppliancePageRoute] has it already; for `MaterialPageRoute`,
+/// put it in the app's `ThemeData`.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: appliancePageTransitions)), home: const Home())
@@ -71,12 +66,11 @@ const Map<TargetPlatform, PageTransitionsBuilder> appliancePageTransitions = {
   TargetPlatform.windows: AppliancePageTransitionsBuilder(),
 };
 
-/// A critically damped spring's travel (ζ = 1) over a transition's time:
-/// fast away, settling dead on its detent with no overshoot.
+/// The curve of a spring that doesn't bounce.
 class _SpringCurve extends Curve {
   const _SpringCurve(this.omega);
 
-  /// The spring's natural frequency times the transition's duration.
+  /// The frequency of the spring times the duration of the transition.
   final double omega;
 
   double _x(double t) => 1 - (1 + omega * t) * math.exp(-omega * t);
@@ -178,14 +172,14 @@ class _PageSlideState extends State<_PageSlide> {
   }
 }
 
-/// The router's page for a route pushed off a place: on the housing, with
-/// Appliance's page change (and iOS's swipe back there).
+/// A page of a [Router] or a [Navigator], with Appliance's background and page
+/// transition.
 ///
 /// ```dart
 /// Navigator(pages: const [AppliancePage<void>(key: ValueKey('order'), child: OrderPage())], onDidRemovePage: (page) {})
 /// ```
 class AppliancePage<T> extends Page<T> {
-  /// A page of [child].
+  /// A page with [child].
   const AppliancePage({required this.child, super.key, super.name});
 
   /// The page.
@@ -204,17 +198,15 @@ class AppliancePage<T> extends Page<T> {
   }
 }
 
-/// An Appliance page pushed with `Navigator.push`, as `MaterialPageRoute` is a
-/// Material app's: an opaque page on the housing, changed by Appliance's page
-/// change (with iOS's swipe back from the leading edge on iOS). `ApplianceApp`
-/// raises its home and its named routes in it, and an [AppliancePage] is its
-/// page in a router's list.
+/// A route with Appliance's background and page transition, as
+/// `MaterialPageRoute` is in Material. On iOS a swipe from the edge goes back.
+/// `ApplianceApp` uses it for its home and its named routes.
 ///
 /// ```dart
 /// Navigator.of(context).push(AppliancePageRoute<void>(builder: (context) => const ApplianceScreen(topBar: ApplianceAppBar(title: Text('Kettle')), body: Text('In stock'))))
 /// ```
 class AppliancePageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route whose page [builder] builds.
+  /// A route to the page of [builder].
   AppliancePageRoute({
     required this.builder,
     super.settings,

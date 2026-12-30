@@ -2,30 +2,13 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// How one part of Ant Design looks: ui_core's [RawStyle], as every part's `style`
-/// and the theme's slot for it (such as [AntThemeData.buttonStyle]) take
-/// it. A part reads its own `style` first, then its theme slot, then the
-/// look's own values.
+/// The style of a component, for its `style` or, for all of its kind, for the
+/// theme, such as [AntThemeData.buttonStyle]. The component's own `style` wins.
 ///
-/// * [RawStyle.backgroundColor] is the face, [RawStyle.sideColor] the line on
-///   its edge, [RawStyle.foregroundColor] the words and [RawStyle.iconColor]
-///   the icons on it.
-/// * [RawStyle.side] is that line with a width of its own, and
-///   [RawStyle.shadows] the shadows in place of the part's. They go round the
-///   box of a part; what has no box, such as a text button, takes none
-///   from the theme, and the lines inside a part keep their width.
-/// * [RawStyle.borderRadius] is each corner's radius.
-/// * [RawStyle.padding], [RawStyle.minimumSize], [RawStyle.textStyle] (merged
-///   over the part's own), [RawStyle.iconSize] and [RawStyle.mouseCursor].
-/// * [RawStyle.motion] is how a part moves that has a movement of its own.
-///
-/// Each part's `style` says which of these it reads. The others change
-/// nothing: [RawStyle.borderRadius] rounds a part, not `shape` or `corners`;
-/// [RawStyle.minimumSize] sizes it, not `fixedSize` or `maximumSize`;
-/// [RawStyle.backgroundColor] answers a pointer and a press, not
-/// `overlayColor`; the app's [RawTapTargetScope] sets the target of a finger,
-/// not `tapTargetSize`; and no part reads `alignment`, `depth`,
-/// `backgroundBuilder` or `foregroundBuilder`.
+/// A component uses `backgroundColor`, `sideColor` and `side` for the border,
+/// `borderRadius`, `shadows`, `foregroundColor` and `textStyle` for the text,
+/// `iconColor`, `iconSize`, `padding` and `minimumSize`, and `mouseCursor` if
+/// it can be pressed. Its `style` says when it uses less or more.
 ///
 /// ```dart
 /// AntThemeData.light(

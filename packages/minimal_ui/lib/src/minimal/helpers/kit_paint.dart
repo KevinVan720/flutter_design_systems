@@ -14,39 +14,33 @@ import 'package:ui_core/ui_core.dart';
 import '../component_themes.dart';
 import '../glyphs.dart';
 import '../shapes.dart';
+import 'cap_label.dart';
 import 'slots.dart';
 import '../theme.dart';
 import 'styled.dart';
 
-/// The states a ui_core builder hands over, read the way Minimal paints
-/// them: pressed and focused count only while the part is enabled. This file
-/// applies it by name (`MinimalKitStates(states).down`), so a copy of the file
-/// in an app, beside the package's own, reads its own copy unambiguously.
+/// What the states of a control mean for how it is drawn.
 extension MinimalKitStates on Set<WidgetState> {
-  /// A finger or a button is down on it.
+  /// Whether it is pressed, and enabled.
   bool get down =>
       contains(WidgetState.pressed) && !contains(WidgetState.disabled);
 
-  /// The keyboard is on it (ui_core sets focused for the keyboard only).
+  /// Whether it has the focus from the keyboard, and is enabled.
   bool get ring =>
       contains(WidgetState.focused) && !contains(WidgetState.disabled);
 
-  /// It is chosen, on, or its menu is open.
+  /// Whether it is selected.
   bool get chosen => contains(WidgetState.selected);
 
-  /// It cannot be used.
+  /// Whether it is disabled.
   bool get off => contains(WidgetState.disabled);
 
-  /// It is wrong.
+  /// Whether its value is wrong.
   bool get wrong => contains(WidgetState.error);
 }
 
-/// The colour a press lays over a part at 8%: of the page's text colour and
-/// the part's own [foregroundColor], the darker on a light or mid
-/// [backgroundColor] and the lighter on a dark one, so a press always
-/// deepens or lifts the part it lands on (the dark appearance's pale accent
-/// deepens; a black solid button lifts). No [backgroundColor] reads the
-/// page's background.
+/// The colour of the highlight on [backgroundColor]: dark on a light one, light
+/// on a dark one. When null, the page's background.
 Color minimalPressColor(
   MinimalThemeData t, {
   Color? backgroundColor,
@@ -62,19 +56,12 @@ Color minimalPressColor(
       : light;
 }
 
-/// The press overlay and the keyboard focus ring over a part on [shape]: the
-/// press colour at 8% while pressed ([minimalPressColor]), the focus ring
-/// while the keyboard is on it: [minimalRingFrame]'s, outside the edge past a
-/// gap of [gapColor] (the page's background when null), or inside the edge
-/// with [inside]. Under a hovering pointer the press colour lies under that
-/// at shadcn's hover tint (the accent fill under a bare part, a filled one at
-/// 90%). Always a decoration, so a container that wears it never re-parents
-/// its child as the states change.
+/// The highlight and the focus ring of a control of [shape] for its [states];
+/// [inside] draws the ring inside the edge.
 ///
-/// The ring is the theme's [MinimalThemeData.ring] as given, at
-/// [MinimalThemeData.focusWidth] (none at 0); [backgroundColor] and
-/// [foregroundColor] (the part's own fill and text colour) set the press
-/// colour. [overlay] replaces the press overlay.
+/// [overlay] replaces the highlight. [backgroundColor] and [foregroundColor]
+/// are the control's own colours, and [gapColor] is the colour behind it; null
+/// takes the page's.
 Decoration minimalStateLayer(
   MinimalThemeData t,
   OutlinedBorder shape,
@@ -121,17 +108,11 @@ Decoration minimalStateLayer(
   );
 }
 
-/// The gap left between a part's edge and its focus ring.
+/// The gap between a control and its focus ring.
 const double _focusGap = 2;
 
-/// A part's press [overlayColor] and keyboard [ring] on [shape], as one
-/// foreground decoration: the overlay over the part; with a ring, 2 px of
-/// [gapColor] outside the edge, opaque, and the ring at [width] outside that,
-/// concentric with the part. The gap is what lets a ring read on a part
-/// filled in its own colour (an accent button's accent ring), and on an
-/// outlined or quiet part it is only a clean margin. With no ring the
-/// shape's own side, if it has one, paints as [minimalFrame] would. It
-/// animates between states (the ring and the gap fade in together).
+/// The highlight [overlayColor] over [shape], and a focus [ring] around it,
+/// with a gap in [gapColor].
 Decoration minimalRingFrame(
   OutlinedBorder shape, {
   Color? overlayColor,
@@ -146,25 +127,23 @@ Decoration minimalRingFrame(
   width: width,
 );
 
-/// The background under the parts at [context]: the fill of the card, dialog,
-/// sheet, panel, toast or banner they stand in ([MinimalBackgroundFill]), made
-/// opaque over the background around it; else the page's background. What a
-/// focus ring's gap paints.
+/// The background at [context]: that of the card, dialog or menu around it, or
+/// else the page's.
 Color minimalBackgroundColor(BuildContext context) =>
     context.dependOnInheritedWidgetOfExactType<_GroundMark>()?.fill ??
     context.minimalTheme.background;
 
-/// Publishes [fill] as the background the parts in [child] stand on (see
-/// [minimalBackgroundColor]). A translucent fill is laid over the background around it.
+/// Tells what is in [child] that it stands on [fill], as for
+/// [minimalBackgroundColor].
 class MinimalBackgroundFill extends StatelessWidget {
-  /// Stands [child] on [fill].
+  /// Puts [child] on [fill].
   const MinimalBackgroundFill({
     super.key,
     required this.fill,
     required this.child,
   });
 
-  /// The surface's fill; null publishes nothing.
+  /// The background; null changes nothing.
   final Color? fill;
 
   /// What stands on it.
@@ -327,11 +306,9 @@ class _RingFramePainter extends BoxPainter {
   }
 }
 
-/// A floating panel (a popover, a menu, a list of options): the surface on
-/// `shapes.medium` with its hairline border and the menu's shadow, clipped to
-/// the outline. [style]'s fill, edge or side and shape win.
+/// The panel of a menu, a popover or a list of options.
 class MinimalKitPanel extends StatelessWidget {
-  /// A floating panel around [child].
+  /// A panel around [child].
   const MinimalKitPanel({
     super.key,
     required this.child,
@@ -341,22 +318,22 @@ class MinimalKitPanel extends StatelessWidget {
     this.maxHeight,
   });
 
-  /// The panel's content.
+  /// What it holds.
   final Widget child;
 
-  /// Its style, over `components.menu`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Its style, over [MinimalComponentThemes.menu].
+  ///
+  /// Doesn't use `foregroundColor`, `iconSize`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// Space inside its border.
+  /// The padding inside its border.
   final EdgeInsetsGeometry padding;
 
-  /// Its width; null sizes it to its content.
+  /// Its width; as wide as its content when null.
   final double? width;
 
-  /// The tallest it grows before its content scrolls.
+  /// The tallest it gets.
   final double? maxHeight;
 
   @override
@@ -402,16 +379,14 @@ class MinimalKitPanel extends StatelessWidget {
   }
 }
 
-/// A surface arriving from its anchor: it fades in and slides 4 px from the
-/// side it opens on, on the overlay's spring; still under Reduce Motion
-/// (the spring is then critically damped and the slide nothing).
+/// Fades a popover in and moves it 4 px from the side it opens on.
 Widget minimalKitPresence(
   BuildContext context,
   RawPopoverInfo info,
   Widget child,
 ) => minimalKitArrival(context, info.animation, info.side, child);
 
-/// [child] coming in by [animation] on [side] of what it belongs to.
+/// Fades [child] in with [animation] and moves it 4 px from [side].
 Widget minimalKitArrival(
   BuildContext context,
   Animation<double> animation,
@@ -440,10 +415,8 @@ Widget minimalKitArrival(
   );
 }
 
-/// The outline of a row inside a panel: the panel's own, moved in by the
-/// panel's 4 px padding so the two stay concentric.
-/// Its style reads `shape`, `borderRadius`, `corners` and `padding` (the
-/// panel's space, which the row's corners shrink by).
+/// The shape of a row in a menu's panel, which fits the panel's corners.
+/// [style] is the panel's.
 OutlinedBorder minimalKitRowShape(MinimalThemeData t, [MinimalStyle? style]) {
   final so = RawStyleOf([style, t.components.menu], const {});
   // Moved in by the panel's padding (a style's own, else 4 px), so a row's
@@ -454,16 +427,9 @@ OutlinedBorder minimalKitRowShape(MinimalThemeData t, [MinimalStyle? style]) {
   );
 }
 
-/// One 32 px row of an open list or menu (an option, a menu item, an
-/// action). A chosen value is said as Minimal says a choice: its text in
-/// the full text colour at medium weight, with the accent check; in a list that
-/// picks one ([choosing]) the other options stay in the muted text colour. The
-/// active row (the keyboard's, or the pointer's: an open list follows the
-/// pointer) takes the muted fill, a place and not a choice, so it never
-/// reads as a second chosen row; a destructive action the destructive
-/// colour. In a menu ([ring]) the keyboard's row adds the accent focus ring.
+/// One row of an open menu or list of options.
 class MinimalKitRow extends StatelessWidget {
-  /// A row of a list a ui_core behaviour drives.
+  /// A row that says [label].
   const MinimalKitRow({
     super.key,
     required this.states,
@@ -476,58 +442,57 @@ class MinimalKitRow extends StatelessWidget {
     this.destructive = false,
     this.start = MinimalSpacing.s8,
     this.style,
+    this.shape,
     this.ring = false,
   });
 
-  /// The row's states from its behaviour: focused (the active row), selected,
-  /// disabled.
+  /// The shape of its highlight; [minimalKitRowShape] when null.
+  final OutlinedBorder? shape;
+
+  /// Its states: focused, hovered, pressed or disabled.
   final Set<WidgetState> states;
 
-  /// Whether the row the keyboard is on wears Minimal's accent focus ring,
-  /// drawn inside its edge so it fits between the rows above and below: a
-  /// menu's commands. The pointer's row keeps the muted fill alone. A list
-  /// whose keys stay in a text field (a combobox's, a multi-select's) leaves
-  /// the ring on the field.
+  /// Whether it has a focus ring when the keyboard is on it.
   final bool ring;
 
-  /// What the row says.
+  /// The text.
   final Widget label;
 
-  /// A glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A widget before the label, in place of [icon].
+  /// Something before the label, in place of [icon].
   final Widget? leading;
 
-  /// A widget after the label: a shortcut, a count, a chevron.
+  /// Something at the end: a shortcut, a count or an arrow.
   final Widget? trailing;
 
-  /// Whether it is chosen: its check, and its text in the full text colour at
-  /// medium weight.
+  /// Whether it is the selected one, with a check mark.
   final bool checked;
 
-  /// Whether it is one option of a list that picks one: unchosen, its text
-  /// stay in the muted text colour, so the chosen one reads at a glance.
+  /// Whether the list picks one: the text of the others is grey.
   final bool choosing;
 
-  /// Whether it is destructive, in the destructive colour.
+  /// Whether it destroys something, which makes its text red.
   final bool destructive;
 
-  /// The space before its glyph or words: 8, or what a select's list sets so
-  /// an option's words start where the field's value does.
+  /// The padding before its icon or text.
   final double start;
 
-  /// Its style, over `components.menu`.
-  /// It reads `shape`, `borderRadius`, `corners`, `textStyle` and `iconSize`.
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize` don't apply: they
-  /// hold the menu's panel (`MinimalKitPanel`), and a row keeps the list's 32
-  /// px rhythm.
+  /// The style of its menu, over [MinimalComponentThemes.menu].
+  ///
+  /// Uses only `shape`, `borderRadius`, `corners`, `padding`, `textStyle` and
+  /// `iconSize`; `padding` is the panel's, and rounds the row's corners less.
   final MinimalStyle? style;
+
+  // A label that is a line of words stands by its capitals.
+  Widget _capitals(Widget words) =>
+      label is Text ? minimalCapLabel(words) : words;
 
   @override
   Widget build(BuildContext context) {
     final t = context.minimalTheme;
-    final shape = minimalKitRowShape(t, style);
+    final shape = this.shape ?? minimalKitRowShape(t, style);
     final active =
         !MinimalKitStates(states).off &&
         (states.contains(WidgetState.focused) ||
@@ -580,11 +545,13 @@ class MinimalKitRow extends StatelessWidget {
             const SizedBox.square(dimension: MinimalSpacing.s8),
           ],
           Expanded(
-            child: minimalText(
-              label,
-              style: so.text(checked ? t.bodySmall.medium : t.bodySmall, ink),
-              maxLines: 1,
-              overflow: TextOverflow.ellipsis,
+            child: _capitals(
+              minimalText(
+                label,
+                style: so.text(checked ? t.bodySmall.medium : t.bodySmall, ink),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+              ),
             ),
           ),
           if (end != null) ...[

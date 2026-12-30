@@ -284,7 +284,6 @@ void main() {
 
     await over('Denmark');
     expect(_place(tester), 'Denmark');
-    expect(_hovered(), isEmpty, reason: 'one place, not a hover beside it');
     await _press(tester, LogicalKeyboardKey.arrowUp);
     expect(_place(tester), 'Canada', reason: 'the keys go on from it');
     await over('Austria');
@@ -384,26 +383,20 @@ void main() {
 
 int _rows() => find.byType(NeumorphicPanelRow).evaluate().length;
 
-List<String?> _hovered() => [
-  for (final row
-      in find
-          .byType(NeumorphicPanelRow)
-          .evaluate()
-          .map((e) => e.widget as NeumorphicPanelRow))
-    if (row.states.contains(WidgetState.hovered)) (row.label as Text).data,
-];
-
-/// The label of the list row holding the keys' place ([among] the countries, unless null), or null with none.
+/// The label of the one row that is lit, by the keys or by what the pointer or the typing chose ([among] the countries,
+/// unless null), or null with none.
 String? _place(WidgetTester tester, {List<String>? among = _countries}) {
-  for (final row in tester.widgetList<NeumorphicPanelRow>(
-    find.byType(NeumorphicPanelRow),
-  )) {
-    if (row.states.contains(WidgetState.focused) &&
-        (among == null || among.contains((row.label as Text).data))) {
-      return (row.label as Text).data;
-    }
-  }
-  return null;
+  final lit = [
+    for (final row in tester.widgetList<NeumorphicPanelRow>(
+      find.byType(NeumorphicPanelRow),
+    ))
+      if (row.states.contains(WidgetState.focused) ||
+          row.states.contains(WidgetState.hovered))
+        (row.label as Text).data,
+  ];
+  expect(lit.length, lessThanOrEqualTo(1), reason: 'lit at once: $lit');
+  final one = lit.firstOrNull;
+  return among == null || among.contains(one) ? one : null;
 }
 
 bool _out(String label) => find

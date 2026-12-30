@@ -1,11 +1,7 @@
-/// Appliance's charts, read as an energy monitor's display: traces on its
-/// glass in a window sunk in the panel (dark text colours on a pale LCD in light mode, lit
-/// traces on smoked glass in dark mode), the scale printed faint on the glass, the legend's lamps on the panel under it. [ApplianceLineChart],
-/// [ApplianceAreaChart], [ApplianceBarChart], [ApplianceDonutChart] and the
-/// small [ApplianceSparkline].
-///
-/// A chart takes the focus; the arrows move its readout from point to
-/// point (the pointer does too), and a screen reader hears each reading.
+/// Charts on a display: [ApplianceLineChart], [ApplianceAreaChart],
+/// [ApplianceBarChart], [ApplianceDonutChart] and [ApplianceSparkline]. The
+/// pointer or the arrow keys pick a point, whose values then show. A screen
+/// reader reads the values.
 library;
 
 import 'dart:math' as math;
@@ -23,20 +19,20 @@ import 'shared/glyphs.dart';
 import 'shared/window.dart';
 import 'theme.dart';
 
-/// One series of a chart.
+/// A series of values in a chart, with a name.
 @immutable
 class ApplianceChartSeries {
-  /// A series named [label] of [values], one for each of the chart's
-  /// labels.
+  /// The series [values], called [label], with a value for each label of the
+  /// chart.
   const ApplianceChartSeries(this.label, this.values, {this.color});
 
-  /// Its name, in the legend and the readout.
+  /// The name, below the chart and beside a picked value.
   final String label;
 
-  /// Its values, in the labels' order.
+  /// A value for each label of the chart.
   final List<double> values;
 
-  /// Its trace's light; null takes the next of the display's.
+  /// The colour; null uses the theme's, by the place in the list.
   final Color? color;
 }
 
@@ -49,12 +45,11 @@ Color _faint(ApplianceColors c, double strength) => c.onDisplay.withValues(
   alpha: _lcd(c) ? math.max(strength, 0.76) : strength,
 );
 
-/// How the charts write a value with no words of the caller's: in the
-/// reader's digits, at its scale's decimals on the axis and its own (up to
-/// three) in the readout.
+/// How the charts write a value: in the user's digits, with up to three
+/// decimals beside a picked point.
 const RawChartValueFormat _values = RawChartValueFormat();
 
-/// The window a chart stands in, and what it shows while loading or empty.
+/// The display of a chart.
 class _Window extends StatelessWidget {
   const _Window({
     required this.height,
@@ -108,7 +103,7 @@ class _Window extends StatelessWidget {
   }
 }
 
-/// What a window says while its chart loads or has nothing.
+/// What a chart shows while it loads or when it is empty.
 class _Idle extends StatelessWidget {
   const _Idle({required this.loading, required this.emptyLabel});
 
@@ -151,7 +146,7 @@ class _Idle extends StatelessWidget {
   }
 }
 
-/// The legend: a lamp lit in each series' light, and its name.
+/// The names of the series below a chart, each with a light in its colour.
 class _Legend extends StatelessWidget {
   const _Legend({required this.entries, this.textStyle});
 
@@ -193,7 +188,7 @@ class _Legend extends StatelessWidget {
 /// How a [_SeriesChart] draws its series.
 enum _Mark { line, area, bar }
 
-/// A chart of series over labels, with its readout.
+/// A line, area or bar chart, with the values of the picked point.
 class _SeriesChart extends StatefulWidget {
   const _SeriesChart({
     required this.mark,
@@ -438,10 +433,8 @@ class _SeriesChartState extends State<_SeriesChart> {
   }
 }
 
-/// A chart and, on request, its readings as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure under
-/// the window opens and closes it for anyone. Once open, the disclosure stays
-/// to close it.
+/// A chart with its values as a table below. A screen reader's "Show data
+/// table" opens it, and with [toggle] so does a section below the chart.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -491,9 +484,7 @@ class _WithTableState extends State<_WithTable> {
   );
 }
 
-/// A cell of a chart's table, printed on the panel as the legend prints:
-/// the headings in the legend's small type, the rows on hairlines, figures
-/// at the end in tabular widths.
+/// A cell of a chart's table.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = ApplianceTheme.of(context);
   final c = theme.colors;
@@ -526,9 +517,7 @@ Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   );
 }
 
-/// [child] (the readout) at the top of [chart]'s plot, on the far side from
-/// point [at]: past the plot's middle it stands at the plot's left, else at
-/// its right.
+/// [child] at the top of [chart], on the side away from the picked point [at].
 Widget _farFrom(RawChartDetails chart, int at, Widget child) {
   final plot = chart.plotArea;
   final left = chart.x.map(at.toDouble()) > plot.center.dx;
@@ -540,8 +529,7 @@ Widget _farFrom(RawChartDetails chart, int at, Widget child) {
   );
 }
 
-/// The readout: the point's label and each series' value, lit on a small
-/// pane of the glass.
+/// The label and the values of the picked point.
 class _Readout extends StatelessWidget {
   const _Readout({required this.title, required this.lines});
 
@@ -871,12 +859,11 @@ class _SeriesPainter extends CustomPainter {
         // glass in the focus lamp's colour. Nothing is drawn round it.
         final lamp = focus;
         if (lamp != null) {
-          canvas.drawCircle(
-            p,
-            9,
-            Paint()
-              ..color = lamp.withValues(alpha: 0.55)
-              ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 4),
+          paintSoftShadow(
+            canvas,
+            RRect.fromRectXY(Rect.fromCircle(center: p, radius: 9), 9, 9),
+            color: lamp.withValues(alpha: 0.55),
+            sigma: 4,
           );
         }
         canvas
@@ -891,14 +878,13 @@ class _SeriesPainter extends CustomPainter {
   bool shouldRepaint(_SeriesPainter old) => true;
 }
 
-/// A line chart: each series a highlighted trace across the display's glass, the
-/// scale printed faint behind it, the legend's lamps under the window.
+/// A line chart.
 ///
 /// ```dart
 /// ApplianceLineChart(semanticLabel: 'Spending by month', labels: const ['Jun', 'Jul', 'Aug'], series: const [ApplianceChartSeries('Spent', [42, 58, 51])])
 /// ```
 class ApplianceLineChart extends StatelessWidget {
-  /// A line chart of [series] over [labels].
+  /// A line chart of [series], with a point for each of [labels].
   const ApplianceLineChart({
     super.key,
     required this.labels,
@@ -913,42 +899,36 @@ class ApplianceLineChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The points' labels, in order.
+  /// The labels of the points, along the bottom.
   final List<String> labels;
 
-  /// The series.
+  /// The series, each a line.
   final List<ApplianceChartSeries> series;
 
-  /// What it shows, for a screen reader.
+  /// The name for a screen reader, as what the chart shows.
   final String semanticLabel;
 
-  /// The window's height.
+  /// The height.
   final double height;
 
-  /// A value in words ("£42"); the figure otherwise.
+  /// Writes a value, as "£42"; null writes the number in the user's language.
   final String Function(double value)? valueText;
 
-  /// Whether its readings are still coming: the ring turns in the window.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// What the window says when there are no readings; null reads the
-  /// reader's word for empty ("Empty").
+  /// The text of a chart without values; null says "Empty" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// The window's style, over [ApplianceThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [ApplianceThemeData.chartStyle].
   final ApplianceStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, as "Month"; null has none.
   final String? labelHeader;
 
   @override
@@ -982,14 +962,13 @@ class ApplianceLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: the line chart's traces with the glass under each lit
-/// faintly in its light.
+/// An area chart: lines with a faint light below them.
 ///
 /// ```dart
 /// ApplianceAreaChart(semanticLabel: 'Orders by week', labels: const ['W1', 'W2', 'W3'], series: const [ApplianceChartSeries('Orders', [12, 18, 15])])
 /// ```
 class ApplianceAreaChart extends StatelessWidget {
-  /// An area chart of [series] over [labels].
+  /// An area chart of [series], with a point for each of [labels].
   const ApplianceAreaChart({
     super.key,
     required this.labels,
@@ -1004,42 +983,36 @@ class ApplianceAreaChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The points' labels, in order.
+  /// The labels of the points, along the bottom.
   final List<String> labels;
 
-  /// The series.
+  /// The series, each a line with an area below.
   final List<ApplianceChartSeries> series;
 
-  /// What it shows, for a screen reader.
+  /// The name for a screen reader, as what the chart shows.
   final String semanticLabel;
 
-  /// The window's height.
+  /// The height.
   final double height;
 
-  /// A value in words; the figure otherwise.
+  /// Writes a value, as "£42"; null writes the number in the user's language.
   final String Function(double value)? valueText;
 
-  /// Whether its readings are still coming.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// What the window says when there are no readings; null reads the
-  /// reader's word for empty ("Empty").
+  /// The text of a chart without values; null says "Empty" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// The window's style, over [ApplianceThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [ApplianceThemeData.chartStyle].
   final ApplianceStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, as "Month"; null has none.
   final String? labelHeader;
 
   @override
@@ -1072,14 +1045,13 @@ class ApplianceAreaChart extends StatelessWidget {
   }
 }
 
-/// A bar chart: a highlighted bar for each series at each label, grouped; the
-/// readout's group stays bright while the rest dim.
+/// A bar chart, with the bars of all series side by side at each label.
 ///
 /// ```dart
 /// ApplianceBarChart(semanticLabel: 'Items by room', labels: const ['Kitchen', 'Hall'], series: const [ApplianceChartSeries('Items', [14, 6])])
 /// ```
 class ApplianceBarChart extends StatelessWidget {
-  /// A bar chart of [series] over [labels].
+  /// A bar chart of [series], with a group of bars for each of [labels].
   const ApplianceBarChart({
     super.key,
     required this.labels,
@@ -1094,42 +1066,36 @@ class ApplianceBarChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The groups' labels, in order.
+  /// The labels of the groups, along the bottom.
   final List<String> labels;
 
-  /// The series.
+  /// The series, each a bar in every group.
   final List<ApplianceChartSeries> series;
 
-  /// What it shows, for a screen reader.
+  /// The name for a screen reader, as what the chart shows.
   final String semanticLabel;
 
-  /// The window's height.
+  /// The height.
   final double height;
 
-  /// A value in words; the figure otherwise.
+  /// Writes a value, as "£42"; null writes the number in the user's language.
   final String Function(double value)? valueText;
 
-  /// Whether its readings are still coming.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// What the window says when there are no readings; null reads the
-  /// reader's word for empty ("Empty").
+  /// The text of a chart without values; null says "Empty" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// The window's style, over [ApplianceThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [ApplianceThemeData.chartStyle].
   final ApplianceStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, as "Month"; null has none.
   final String? labelHeader;
 
   @override
@@ -1162,15 +1128,14 @@ class ApplianceBarChart extends StatelessWidget {
   }
 }
 
-/// A donut chart: a ring of lit arcs on the glass, a share for each slice;
-/// the readout's slice stands out and its share is highlighted in the ring's
-/// middle. The legend beside it gives each share.
+/// A pie chart as a ring, with the total or the picked slice in the middle
+/// and the share of each slice beside it.
 ///
 /// ```dart
 /// ApplianceDonutChart(semanticLabel: 'Spending by room', slices: const [('Kitchen', 120), ('Hall', 40)])
 /// ```
 class ApplianceDonutChart extends StatefulWidget {
-  /// A donut of [slices].
+  /// A ring of [slices].
   const ApplianceDonutChart({
     super.key,
     required this.slices,
@@ -1184,39 +1149,33 @@ class ApplianceDonutChart extends StatefulWidget {
     this.labelHeader,
   });
 
-  /// Each slice's name and value.
+  /// The name and the value of each slice.
   final List<(String label, double value)> slices;
 
-  /// What it shows, for a screen reader.
+  /// The name for a screen reader, as what the chart shows.
   final String semanticLabel;
 
-  /// The window's side.
+  /// The width and height.
   final double size;
 
-  /// A value in words; the figure otherwise.
+  /// Writes a value, as "£42"; null writes the number in the user's language.
   final String Function(double value)? valueText;
 
-  /// Whether its readings are still coming.
+  /// Whether the values are still loading.
   final bool loading;
 
-  /// What the window says when there are none; null reads the reader's word
-  /// for empty ("Empty").
+  /// The text of a chart without values; null says "Empty" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// The window's style, over [ApplianceThemeData.chartStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [ApplianceThemeData.chartStyle].
   final ApplianceStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, as "Month"; null has none.
   final String? labelHeader;
 
   @override
@@ -1507,14 +1466,14 @@ class _DonutPainter extends CustomPainter {
   bool shouldRepaint(_DonutPainter old) => true;
 }
 
-/// A sparkline: a small trace printed on the panel, its last reading a lit
-/// lamp; for a figure's trend in a row.
+/// A small line without a frame, to show the trend beside a number. A light
+/// marks the last value.
 ///
 /// ```dart
 /// const ApplianceSparkline(values: [3, 5, 4, 7, 6, 9], semanticLabel: 'Orders this week, rising')
 /// ```
 class ApplianceSparkline extends StatelessWidget {
-  /// A trace of [values].
+  /// A line of [values].
   const ApplianceSparkline({
     super.key,
     required this.values,
@@ -1524,21 +1483,22 @@ class ApplianceSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// The readings, oldest first.
+  /// The values, the oldest first.
   final List<double> values;
 
-  /// What it shows (and which way it goes), for a screen reader.
+  /// The name for a screen reader, as what the line shows and whether it rises
+  /// or falls.
   final String semanticLabel;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Its style, over [ApplianceThemeData.chartStyle]: foreground (the trace).
+  /// Its style, over [ApplianceThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `side`, `minimumSize`, `maximumSize` and
+  /// Uses only `foregroundColor`, `side`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final ApplianceStyle? style;
 

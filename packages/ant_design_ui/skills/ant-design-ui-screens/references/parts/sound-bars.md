@@ -19,17 +19,17 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - `ValueChanged<Duration>? onSeek`: Told where to play from; null: it can't be moved through.
 - `String? semanticLabel`: What a screen reader calls it; null: a voice message or a recording, in the reader's language.
 
-`AntSoundBars.recording(…)`: Sound coming in now, at `level`, 0 to 1: a bar comes in at the end ten times a second and the others move over. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
+`AntSoundBars.recording(…)`: The bars of a sound that is being recorded, with the current `level`. Also takes `double level`. Without `levels`, `position`, `duration`, `onSeek`.
 
 ## Its pieces
 
 `AntIcon(icon, …)`
 
 - `AntIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `String? semanticLabel`: What a screen reader hears.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Ant Design's own theme, it does).
+- `double? size`: The size; that of the `IconTheme` when null.
+- `Color? color`: The colour; that of the `IconTheme` when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
 Used with it: [`AntButton`](icon-button.md), [`AntSwap`](swap.md).
 

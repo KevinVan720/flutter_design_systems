@@ -157,15 +157,11 @@ class FrostedFilterChipGroup<T> extends StatelessWidget {
   /// Called with the chip chosen; null leaves the chips inert.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.choiceGroup`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -452,9 +448,7 @@ class FrostedSegmentedButton<T> extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -702,7 +696,8 @@ class _SharesData extends ContainerBoxParentData<RenderBox> {}
 class _RenderSegmentShares extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SharesData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _SharesData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _SharesData>
+    implements RawPaintsNothing {
   _RenderSegmentShares(this._direction, this._fill);
 
   static const double _gap = FrostedChromeMetrics.segmentsGap;
@@ -888,7 +883,7 @@ class FrostedSwitch extends StatelessWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// What a screen reader calls the switch.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Draws [value] as a live switch does but takes no tap, key or focus,
@@ -921,9 +916,7 @@ class FrostedSwitch extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `iconColor` and `textStyle`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -1281,16 +1274,12 @@ class FrostedQuickActions extends StatelessWidget {
   /// The actions, in order.
   final List<FrostedQuickAction> actions;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.actionTiles`: its own
   /// surface's fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1488,10 +1477,6 @@ class FrostedIconPicker extends StatelessWidget {
 
   /// This part's style, over the theme's `components.choiceGroup`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1718,7 +1703,8 @@ class _CellData extends ContainerBoxParentData<RenderBox> {}
 class _RenderCells extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _CellData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _CellData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _CellData>
+    implements RawPaintsNothing {
   _RenderCells(
     this._columns,
     this._gap,

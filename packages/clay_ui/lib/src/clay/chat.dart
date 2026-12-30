@@ -77,8 +77,8 @@ class ClayMessageBubble extends StatelessWidget {
 
   /// The slab's style.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners` and `padding`.
+  /// Uses only `fill`, `foreground`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `padding`.
   final ClayStyle? style;
 
   @override

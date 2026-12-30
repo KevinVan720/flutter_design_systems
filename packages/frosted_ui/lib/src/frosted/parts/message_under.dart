@@ -1,5 +1,6 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 /// [control] laid out as it is alone, in the room its parent gives it, with
 /// [message] under it as wide as the control. A field round a control of its
@@ -22,7 +23,8 @@ class _Slot extends ContainerBoxParentData<RenderBox> {}
 class _RenderMessageUnder extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _Slot>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _Slot> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _Slot>
+    implements RawPaintsNothing {
   @override
   void setupParentData(RenderBox child) {
     if (child.parentData is! _Slot) child.parentData = _Slot();

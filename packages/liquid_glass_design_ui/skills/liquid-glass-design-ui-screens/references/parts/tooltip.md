@@ -15,7 +15,7 @@ A tooltip is a few words that show while someone points at a control or reaches 
 
 - `required String message`: What it says: a few words, wrapped past 300 points.
 - `bool enabled = true`: Whether the control is on; when not, it shows nothing, and a screen reader still hears `message`.
-- `Brightness? brightness`: Light or dark; null: the platform's.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `required Widget child`: The control it tells of.
 
 Used with it: [`GlassButton`](icon-button.md).

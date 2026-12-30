@@ -6,24 +6,14 @@ import '../../theme.dart';
 import '../field/field.dart';
 import 'checkbox.dart';
 
-/// Fluent 2's checkboxes for one question, in a [Fluent2FormField]: its
-/// [labelText] over a [Fluent2Checkbox] per one of [options], the
-/// validation line ([errorText]) and the [helperText] under them. The set's
-/// value is one [Set]. [selectAllLabel] adds Fluent's parent checkbox over
-/// the options, mixed while only some are checked, the options 24 in under
-/// it. [direction] [Axis.horizontal] lays the boxes along a row (Fluent's
-/// horizontal layout), wrapping.
-///
-/// Each box is its own Tab stop and Space checks it. The label names the
-/// group to a screen reader and the error (else the help) is its hint; in
-/// error the group and each box are invalid, as Fluent's Field marks its
-/// control.
+/// Several check boxes under one question, with a label, a help text and an
+/// error text.
 ///
 /// ```dart
 /// Fluent2CheckboxGroup<String>(labelText: 'Notify me about', options: const ['Mentions', 'Replies'], labelOf: (v) => v, value: notify, onChanged: (next) => setState(() => notify = next))
 /// ```
 class Fluent2CheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox per one of [options], under one label.
+  /// A check box for each of [options].
   const Fluent2CheckboxGroup({
     super.key,
     required this.options,
@@ -43,41 +33,38 @@ class Fluent2CheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// Each option's words, beside its box.
+  /// Returns the label of an option.
   final String Function(T value) labelOf;
 
-  /// The checked options, the caller's; null: its own, from [initialValue].
+  /// The checked options; when null, the group keeps them itself.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options that are checked at first, without a [value].
   final Set<T> initialValue;
 
-  /// Called with the checked options after a press; null turns the boxes
-  /// off.
+  /// Called with the checked options; null disables the group.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under the parent's press.
+  /// Whether an option can be changed; all can when null.
   final bool Function(T value)? isEnabled;
 
-  /// The field's label: the question the boxes answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A hint under the boxes.
+  /// The help text under it.
   final String? helperText;
 
-  /// What to fix (Fluent's error `validationMessage`); null while the answer
-  /// is fine.
+  /// The error text; null when all is well.
   final String? errorText;
 
-  /// Whether an answer is needed (a red asterisk follows the label).
+  /// Whether a red asterisk shows that an answer is required.
   final bool required;
 
-  /// The words of a parent checkbox over the options that checks or clears
-  /// them all; null: none.
+  /// The label of a box above the others that checks or unchecks them all; null
+  /// shows none.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along a row.
+  /// Whether the boxes are one below the other or side by side.
   final Axis direction;
 
   @override

@@ -10,17 +10,14 @@ import 'effects.dart';
 import 'merge.dart';
 import 'text_theme.dart';
 
-/// Hologram's motion tokens.
+/// Hologram's animations.
 ///
-/// Light changes quickly and calmly: a state eases out in about 150 ms, a
-/// surface materialises from its emitter in 210 ms and goes in 160 ms. Under
-/// Reduce Motion ui_core cuts each to a short crossfade, and a surface's
-/// pulse and jitter do not play.
+/// With Reduce Motion they are short fades.
 ///
 /// {@category Theme}
 @immutable
 class HologramMotion with Diagnosticable {
-  /// Hologram's tokens, each replaceable.
+  /// The animations, each of which can be replaced.
   const HologramMotion({
     this.state = const RawMotion.timed(
       duration: Duration(milliseconds: 150),
@@ -42,10 +39,10 @@ class HologramMotion with Diagnosticable {
     ),
   });
 
-  /// Hologram's own motion.
+  /// Hologram's animations.
   static const HologramMotion standard = HologramMotion();
 
-  /// No motion: every part lands at once.
+  /// No animations.
   static const HologramMotion off = HologramMotion(
     state: RawMotion.none,
     toggle: RawMotion.none,
@@ -53,20 +50,21 @@ class HologramMotion with Diagnosticable {
     travel: RawMotion.none,
   );
 
-  /// Hover, press, focus and selection moving a surface's light (150 ms).
+  /// A change of a state, such as a press or a selection: 150 ms.
   final RawMotion state;
 
-  /// A switch's knob, a check drawn, a value moving along its track (180 ms).
+  /// The knob of a switch and the tick of a checkbox: 180 ms.
   final RawMotion toggle;
 
-  /// A dialog, menu, sheet or toast building from its emitter line (210 ms
-  /// in, 160 ms out).
+  /// A dialog, a menu, a sheet or a toast that appears, 210 ms, or goes, 160
+  /// ms.
   final RawMotion materialize;
 
-  /// A page, a tab's indicator, the theme moving (240 ms).
+  /// A change of the theme and most movements in a component, such as a row
+  /// that moves: 240 ms.
   final RawMotion travel;
 
-  /// A copy with the tokens given changed.
+  /// A copy with the given values replaced.
   HologramMotion copyWith({
     RawMotion? state,
     RawMotion? toggle,
@@ -91,27 +89,30 @@ class HologramMotion with Diagnosticable {
   int get hashCode => Object.hash(state, toggle, materialize, travel);
 }
 
-/// Hologram's own glyph roles, beyond ui_core's.
+/// Names for icons that ui_core doesn't have.
 ///
 /// {@category Theme}
 abstract final class HologramGlyph {
-  /// Nothing here yet: an empty list, an empty search.
+  /// Nothing here yet, as for an empty list.
   static const RawGlyph empty = RawGlyph('hologram.empty');
 
-  /// A picture that has not loaded.
+  /// A picture that isn't loaded.
   static const RawGlyph image = RawGlyph('hologram.image');
 }
 
-/// How compact Hologram's controls stand: ui_core's density.
+/// How close Hologram's controls are.
 ///
 /// {@category Theme}
 typedef HologramDensity = RawDensity;
 
-/// Hologram's theme: its colours, effects, type, motion and part styles.
+/// Hologram's theme: its colours, effects, text styles, animations, and the
+/// style of each component.
 ///
-/// [HologramThemeData.dark] is the projection in a dark room, the look's
-/// home; [HologramThemeData.light] the same light drawn on a lit table. Each
-/// takes a hue and a chroma for an app's own light, or whole [HologramColors].
+/// Make one with [HologramThemeData.dark] or [HologramThemeData.light], from a
+/// hue and a chroma or from your own [HologramColors].
+///
+/// A component's own style comes before the one in the theme. Every style can
+/// also hold effects of its own ([HologramEffects.asStyle]).
 ///
 /// ```dart
 /// HologramApp(
@@ -124,7 +125,7 @@ typedef HologramDensity = RawDensity;
 /// {@category Theme}
 @immutable
 class HologramThemeData with Diagnosticable {
-  /// A theme of every value given.
+  /// A theme with these values.
   const HologramThemeData({
     required this.colors,
     required this.textTheme,
@@ -241,8 +242,8 @@ class HologramThemeData with Diagnosticable {
     this.swipeActionsStyle,
   });
 
-  /// The projection in a dark room: light of [hue] at [chroma] (cyan by
-  /// default), or [colors] whole.
+  /// The theme for dark mode, with an accent colour of this [hue] and [chroma],
+  /// or with your own [colors].
   factory HologramThemeData.dark({
     HologramColors? colors,
     double hue = HologramColors.defaultHue,
@@ -258,9 +259,8 @@ class HologramThemeData with Diagnosticable {
     );
   }
 
-  /// The projection drawn on a lit table: lines in [hue]'s deep ink, planes
-  /// a pale film, and dense light (the main action, a checked box, a
-  /// switch's track) a vivid body with dark words on it.
+  /// The theme for light mode, with an accent colour of this [hue] and
+  /// [chroma], or with your own [colors].
   factory HologramThemeData.light({
     HologramColors? colors,
     double hue = HologramColors.defaultHue,
@@ -303,55 +303,52 @@ class HologramThemeData with Diagnosticable {
   /// The colours.
   final HologramColors colors;
 
-  /// The type.
+  /// The text styles.
   final HologramTextTheme textTheme;
 
-  /// How much of the projection shows ([HologramEffects.calm] by default).
+  /// How strong the effects are.
   final HologramEffects effects;
 
-  /// The motion tokens.
+  /// The animations.
   final HologramMotion motion;
 
-  /// A control's height: a button, a field, a select (40).
+  /// The height of a button, a text field or a select: 40.
   final double controlHeight;
 
-  /// How compact the controls and the rows stand, over [controlHeight]: a
-  /// step down takes 4 from a height and 2 from the room at either side.
-  /// [HologramDensity.compact] suits a screen read with a mouse. A size or a
-  /// padding in a part's style is taken as it is, and tap targets stay.
+  /// How close the controls and rows are. One step down makes them 4 lower and
+  /// takes 2 from the padding at each side. [HologramDensity.compact] suits a
+  /// desktop app with a mouse. A size or padding in a style stays as it is, and
+  /// so do tap targets.
   final HologramDensity density;
 
-  /// A control's corner radius (10). The small parts, a menu's row, a tab, a
-  /// place in a bar, a tick box, a key in a field and a message's bubble, keep
-  /// theirs in proportion to it.
+  /// The corner radius of the controls: 10. That of small things, such as a row
+  /// of a menu, a tab or a checkbox, changes with it.
   final double controlRadius;
 
-  /// A card's, a menu's or a dialog's corner radius (14).
+  /// The corner radius of cards, menus and dialogs: 14.
   final double panelRadius;
 
-  /// The most a round end's corner may be: an icon button's, a chip's, a
-  /// badge's, a tag's in a field and a slide to confirm's. Null, the look's
-  /// own: half their height, however tall they are.
+  /// The largest corner radius of what has round ends: chips, badges, icon
+  /// buttons, tags in a field and the slide to confirm. Null leaves the ends
+  /// round.
   ///
-  /// With a small number they are as square as the other parts:
+  /// With a small number they look like the other components:
   ///
   /// ```dart
   /// HologramThemeData.dark().copyWith(controlRadius: 3, panelRadius: 4, fullMaxRadius: 7)
   /// ```
   final double? fullMaxRadius;
 
-  /// The least a part takes a tap over, for a finger and for a pointer:
-  /// [defaultTapTargets] unless given. [HologramTheme] declares them round
-  /// its subtree unless a `RawTapTargetScope` above it declares the app's
-  /// own.
+  /// The smallest tap targets, for a finger and for the pointer. A
+  /// `RawTapTargetScope` above the theme comes before it.
   final RawTapTargets tapTargets;
 
-  /// Hologram's minimum tap targets: 32 by 32 for a finger, the height of
-  /// its menu bar, and 24 by 24 for a pointer. A part drawn smaller (a
-  /// checkbox's box, a page dot, a field's key, a chip's cross) takes a tap
-  /// over that much round its face; a part drawn at least that size keeps
-  /// its size and spacing. An app raises them to a platform's guideline
-  /// round its app:
+  /// Hologram's smallest tap targets: 32 by 32 for a finger and 24 by 24 for
+  /// the pointer.
+  ///
+  /// Something smaller, such as a checkbox or a dot of a carousel, can be
+  /// tapped that far round it. An app can ask for larger ones, as those of
+  /// Android:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: HologramApp(home: home))
@@ -360,15 +357,15 @@ class HologramThemeData with Diagnosticable {
     touch: Size.square(32),
   );
 
-  /// The glyphs parts draw by role: Lucide's by default ([lucide]).
+  /// The icons that components use, by their names: those of Lucide by default.
   final RawGlyphs glyphs;
 
-  /// An app's own tokens on Hologram's theme, found by type ([extension]).
+  /// Your own values in the theme, found by their type with [extension].
   final RawThemeExtensions extensions;
 
-  /// How each kind of part relates to the piece of light it is built in
-  /// ([HologramMerge]): every part builds with its route unless given. A
-  /// [HologramMergeScope] stands over it.
+  /// Whether dialogs and command palettes appear with their route
+  /// ([HologramMerge]), for all or by type. A [HologramMergeScope] comes before
+  /// it.
   ///
   /// ```dart
   /// HologramThemeData.dark().copyWith(
@@ -377,10 +374,10 @@ class HologramThemeData with Diagnosticable {
   /// ```
   final HologramMerges merges;
 
-  /// The app's extension of type [T] on this theme, or null.
+  /// Your own value of type [T], or null.
   T? extension<T>() => extensions.get<T>();
 
-  /// Hologram's glyphs: Lucide's, by role.
+  /// The icons of Lucide, by their names.
   static const RawGlyphs lucide = RawGlyphs.icons({
     RawGlyph.back: LucideIcons.arrowLeft,
     RawGlyph.forward: LucideIcons.arrowRight,
@@ -416,315 +413,322 @@ class HologramThemeData with Diagnosticable {
     HologramGlyph.image: LucideIcons.image,
   });
 
-  /// `HologramButton`.
+  /// The style of `HologramButton`.
   final RawStyle? buttonStyle;
 
-  /// `HologramButton.primary`.
+  /// The style of `HologramButton.primary`.
   final RawStyle? primaryButtonStyle;
 
-  /// `HologramButton.text`.
+  /// The style of `HologramButton.text`.
   final RawStyle? textButtonStyle;
 
-  /// `HologramIconButton`.
+  /// The style of `HologramIconButton`.
   final RawStyle? iconButtonStyle;
 
-  /// `HologramTextField`.
+  /// The style of `HologramTextField`. The code field, the tag field, the
+  /// multi-select and the input group use it too, after their own.
   final RawStyle? textFieldStyle;
 
-  /// `HologramCheckbox`.
+  /// The style of `HologramCheckbox`.
   final RawStyle? checkboxStyle;
 
-  /// `HologramRadio`.
+  /// The style of `HologramRadioGroup`.
   final RawStyle? radioStyle;
 
-  /// `HologramSwitch`.
+  /// The style of `HologramSwitch`.
   final RawStyle? switchStyle;
 
-  /// `HologramSlider`.
+  /// The style of `HologramSlider`.
   final RawStyle? sliderStyle;
 
-  /// `HologramSelect`'s field.
+  /// The style of the field of `HologramSelect`.
   final RawStyle? selectStyle;
 
-  /// `HologramMenu` and a select's list.
+  /// The style of `HologramMenu` and of all lists that open from a field, such
+  /// as that of a select or a combobox.
   final RawStyle? menuStyle;
 
-  /// `HologramTabs`.
+  /// The style of `HologramTabs`.
   final RawStyle? tabsStyle;
 
-  /// `HologramChip`.
+  /// The style of `HologramChip`.
   final RawStyle? chipStyle;
 
-  /// `HologramCard`.
+  /// The style of `HologramCard`. `HologramCodeBlock` uses its `borderRadius`
+  /// too, after [codeBlockStyle].
   final RawStyle? cardStyle;
 
-  /// `HologramListRow`.
+  /// The style of `HologramListRow`.
   final RawStyle? listRowStyle;
 
-  /// `HologramDialog`.
+  /// The style of `HologramDialog`.
   final RawStyle? dialogStyle;
 
-  /// `HologramToast`.
+  /// The style of toasts.
   final RawStyle? toastStyle;
 
-  /// `HologramProgress`.
+  /// The style of `HologramProgress`.
   final RawStyle? progressStyle;
 
-  /// `HologramAppBar`.
+  /// The style of `HologramAppBar`.
   final RawStyle? appBarStyle;
 
-  /// `HologramScaffold`, over [navigationStyle].
+  /// The style of `HologramScaffold`, before [navigationStyle].
   final RawStyle? scaffoldStyle;
 
-  /// `HologramNavigationBar` and `HologramNavigationRail`.
+  /// The style of `HologramNavigationBar` and `HologramNavigationRail`, also in
+  /// a `HologramScaffold`.
   final RawStyle? navigationStyle;
 
-  /// `HologramBreadcrumb`.
+  /// The style of `HologramBreadcrumb`.
   final RawStyle? breadcrumbStyle;
 
-  /// `HologramPagination`.
+  /// The style of `HologramPagination`.
   final RawStyle? paginationStyle;
 
-  /// `HologramStepProgress`.
+  /// The style of `HologramStepProgress`.
   final RawStyle? stepProgressStyle;
 
-  /// `HologramPageDots`.
+  /// The style of `HologramPageDots`.
   final RawStyle? pageDotsStyle;
 
-  /// `HologramMenuBar`.
+  /// The style of `HologramMenuBar`.
   final RawStyle? menuBarStyle;
 
-  /// `HologramCommandPalette`.
+  /// The style of `HologramCommandPalette`.
   final RawStyle? commandPaletteStyle;
 
-  /// `HologramLink`.
+  /// The style of `HologramLink`.
   final RawStyle? linkStyle;
 
-  /// `HologramKbd`.
+  /// The style of `HologramKbd`.
   final RawStyle? kbdStyle;
 
-  /// `HologramButtonGroup`.
+  /// The style of `HologramButtonGroup`.
   final RawStyle? buttonGroupStyle;
 
-  /// `HologramToggleGroup`.
+  /// The style of `HologramToggleGroup`.
   final RawStyle? toggleGroupStyle;
 
-  /// `HologramSegmentedButton`.
+  /// The style of `HologramSegmentedButton`.
   final RawStyle? segmentedStyle;
 
-  /// `HologramSplitButton`.
+  /// The style of `HologramSplitButton`.
   final RawStyle? splitButtonStyle;
 
-  /// `HologramToolbar`.
+  /// The style of `HologramToolbar`.
   final RawStyle? toolbarStyle;
 
-  /// `HologramTooltip`.
+  /// The style of `HologramTooltip`.
   final RawStyle? tooltipStyle;
 
-  /// `HologramPopover` and `HologramHoverCard`.
+  /// The style of `HologramPopover` and `HologramHoverCard`.
   final RawStyle? popoverStyle;
 
-  /// `HologramSheet` and `HologramSideSheet`.
+  /// The style of `HologramSheet` and `HologramSideSheet`.
   final RawStyle? sheetStyle;
 
-  /// `HologramActionSheet`.
+  /// The style of `HologramActionSheet`.
   final RawStyle? actionSheetStyle;
 
-  /// `HologramTour`.
+  /// The style of `HologramTour`.
   final RawStyle? tourStyle;
 
-  /// `HologramOtpField`'s cells, over [textFieldStyle].
+  /// The style of the boxes of `HologramOtpField`, before [textFieldStyle].
   final RawStyle? otpFieldStyle;
 
-  /// `HologramNumberField`'s step keys.
+  /// The style of the buttons in a `HologramNumberField`.
   final RawStyle? numberFieldStyle;
 
-  /// `HologramFileUpload`.
+  /// The style of `HologramFileUpload`.
   final RawStyle? fileUploadStyle;
 
-  /// `HologramTagInput`.
+  /// The style of `HologramTagInput`, before [textFieldStyle].
   final RawStyle? tagInputStyle;
 
-  /// `HologramCheckboxGroup`.
+  /// For `HologramCheckboxGroup`, which doesn't use it yet. Its checkboxes use
+  /// [checkboxStyle].
   final RawStyle? checkboxGroupStyle;
 
-  /// `HologramMultiSelect`.
+  /// The style of `HologramMultiSelect`, before [textFieldStyle].
   final RawStyle? multiSelectStyle;
 
-  /// `HologramInputGroup`.
+  /// The style of `HologramInputGroup`, before [textFieldStyle].
   final RawStyle? inputGroupStyle;
 
-  /// The banner's: `sideColor`, `padding`.
+  /// The style of `HologramBanner`.
   final RawStyle? bannerStyle;
 
-  /// The skeleton's: `backgroundColor` (its plane), `foregroundColor` (the scan).
+  /// The style of `HologramSkeleton`.
   final RawStyle? skeletonStyle;
 
-  /// The status view's: `foregroundColor`, `iconColor`, `padding`, `textStyle`.
+  /// The style of `HologramStatusView`.
   final RawStyle? statusViewStyle;
 
-  /// The spinner's: `sideColor` (its light), `minimumSize` (its size).
+  /// The style of `HologramSpinner`.
   final RawStyle? spinnerStyle;
 
-  /// The pull-to-refresh disc's: `sideColor`.
+  /// The style of `HologramRefreshIndicator`.
   final RawStyle? refreshStyle;
 
-  /// The badge's: `sideColor`, `foregroundColor`.
+  /// The style of `HologramBadge`.
   final RawStyle? badgeStyle;
 
-  /// The avatar's: `sideColor`, `foregroundColor`.
+  /// The style of `HologramAvatar`.
   final RawStyle? avatarStyle;
 
-  /// The media frame's: `sideColor`, `padding`.
+  /// The style of `HologramMedia` and `HologramThumbnail`.
   final RawStyle? mediaStyle;
 
-  /// The divider's: `sideColor`.
+  /// The style of `HologramDivider`.
   final RawStyle? dividerStyle;
 
-  /// The description list's: `sideColor` (its rules), `textStyle`.
+  /// The style of `HologramDescriptionList`.
   final RawStyle? descriptionListStyle;
 
-  /// The section header's: `foregroundColor`, `sideColor`, `textStyle`.
+  /// The style of `HologramSectionHeader`.
   final RawStyle? sectionHeaderStyle;
 
-  /// The chat bubble's: `sideColor`, `foregroundColor`, `padding`.
+  /// The style of `HologramChatBubble`.
   final RawStyle? chatBubbleStyle;
 
-  /// The floating button's: `sideColor`, `minimumSize`.
+  /// The style of `HologramFloatingButton`.
   final RawStyle? fabStyle;
 
-  /// The disclosure's heading: `foregroundColor`, `padding`, `textStyle`.
+  /// The style of `HologramDisclosure`.
   final RawStyle? disclosureStyle;
 
-  /// The accordion's frame: `sideColor`.
+  /// The style of `HologramAccordion`.
   final RawStyle? accordionStyle;
 
-  /// The list group's frame: `sideColor`.
+  /// The style of `HologramListGroup`.
   final RawStyle? listGroupStyle;
 
-  /// The scroll area's thumb: `sideColor`.
+  /// The style of `HologramScrollArea`.
   final RawStyle? scrollAreaStyle;
 
-  /// The split view's divider: `sideColor`.
+  /// The style of `HologramSplitView`.
   final RawStyle? splitViewStyle;
 
-  /// The text selection menu's panel and rows.
+  /// The style of `HologramTextContextMenu`, the menu for selected text.
   final RawStyle? textContextMenuStyle;
   // Row B parts (HG3).
 
-  /// `HologramLineChart`, `HologramAreaChart`, `HologramBarChart` and
-  /// `HologramScatterChart`.
+  /// The style of `HologramLineChart`, `HologramAreaChart`, `HologramBarChart`,
+  /// `HologramScatterChart` and `HologramSparkline`.
   final RawStyle? chartStyle;
 
-  /// `HologramDonutChart`.
+  /// The style of `HologramDonutChart`.
   final RawStyle? donutChartStyle;
 
-  /// `HologramGauge`.
+  /// The style of `HologramGauge`.
   final RawStyle? gaugeStyle;
 
-  /// `HologramHeatmap`.
+  /// The style of `HologramHeatmap`.
   final RawStyle? heatmapStyle;
 
-  /// `HologramStat`.
+  /// The style of `HologramStat`.
   final RawStyle? statStyle;
 
-  /// `HologramCalendar`, and the calendars the date pickers open.
+  /// The style of `HologramCalendar`, also in the date pickers.
   final RawStyle? calendarStyle;
 
-  /// `HologramDatePicker`, `HologramDateRangePicker` and
-  /// `HologramDateTimePicker`.
+  /// The style of the fields of `HologramDatePicker`, `HologramDateRangePicker`
+  /// and `HologramDateTimePicker`.
   final RawStyle? datePickerStyle;
 
-  /// `HologramTimeField`, and the time in a date-time picker.
+  /// The style of `HologramTimeField`, also below the calendar of a
+  /// `HologramDateTimePicker`.
   final RawStyle? timeFieldStyle;
 
-  /// A range slider's overrides (HologramRangeSlider.style).
+  /// The style of `HologramRangeSlider`.
   final RawStyle? rangeSliderStyle;
 
-  /// A rating's overrides (HologramRating.style).
+  /// The style of `HologramRating`.
   final RawStyle? ratingStyle;
 
-  /// A meter's overrides (HologramMeter.style).
+  /// The style of `HologramMeter`.
   final RawStyle? meterStyle;
 
-  /// A carousel's overrides (HologramCarousel.style).
+  /// The style of `HologramCarousel`.
   final RawStyle? carouselStyle;
 
-  /// A wheel picker's overrides (HologramWheelPicker.style).
+  /// The style of `HologramWheelPicker`.
   final RawStyle? wheelPickerStyle;
 
-  /// A colour picker's overrides (HologramColorPicker.style).
+  /// The style of `HologramColorPicker`.
   final RawStyle? colorPickerStyle;
 
-  /// A ruler picker's overrides (HologramRulerPicker.style).
+  /// The style of `HologramRulerPicker`.
   final RawStyle? rulerPickerStyle;
 
-  /// A dial picker's overrides (HologramDialPicker.style).
+  /// The style of `HologramDialPicker`.
   final RawStyle? dialPickerStyle;
 
-  /// A table's overrides (HologramTable.style).
+  /// The style of `HologramTable`.
   final RawStyle? tableStyle;
 
-  /// A data table's overrides (HologramDataTable.style).
+  /// The style of `HologramDataTable`.
   final RawStyle? dataTableStyle;
 
-  /// A tree's overrides (HologramTreeView.style).
+  /// The style of `HologramTreeView`.
   final RawStyle? treeViewStyle;
 
-  /// A timeline's overrides (HologramTimeline.style).
+  /// The style of `HologramTimeline`.
   final RawStyle? timelineStyle;
 
-  /// [HologramSwap].
+  /// The style of `HologramSwap`.
   final RawStyle? swapStyle;
 
-  /// [HologramAnimatedRows].
+  /// The style of `HologramAnimatedRows`.
   final RawStyle? animatedRowsStyle;
 
-  /// [HologramCounter].
+  /// The style of `HologramCounter`.
   final RawStyle? counterStyle;
 
-  /// [HologramArrivingText].
+  /// The style of `HologramArrivingText`.
   final RawStyle? arrivingTextStyle;
 
-  /// [HologramFollowEnd].
+  /// The style of `HologramFollowEnd`.
   final RawStyle? followEndStyle;
 
-  /// [HologramWorkMark].
+  /// The style of `HologramWorkMark`.
   final RawStyle? workMarkStyle;
 
-  /// [HologramCodeBlock].
+  /// The style of `HologramCodeBlock`.
   final RawStyle? codeBlockStyle;
 
-  /// [HologramSoundBars].
+  /// The style of `HologramSoundBars`.
   final RawStyle? soundBarsStyle;
 
-  /// `HologramSlideToConfirm` and `HologramHoldToConfirm`.
+  /// The style of `HologramSlideToConfirm` and `HologramHoldToConfirm`.
   final RawStyle? confirmStyle;
 
-  /// The list of `HologramMentions`, over [menuStyle].
+  /// The style of the list of `HologramMentions`, before [menuStyle].
   final RawStyle? mentionsStyle;
 
-  /// The image viewer (`showHologramImageViewer`): its keys' light.
+  /// The style of the buttons in the image viewer (`showHologramImageViewer`),
+  /// as that of `HologramIconButton`.
   final RawStyle? imageViewerStyle;
 
-  /// A card of `HologramBoard`.
+  /// The style of the cards of `HologramBoard`.
   final RawStyle? boardStyle;
 
-  /// A reorderable list's overrides (HologramReorderableList.style).
+  /// The style of the items of `HologramReorderableList`.
   final RawStyle? reorderableListStyle;
 
-  /// A swipe row's overrides (HologramSwipeActions.style).
+  /// The style of the buttons of `HologramSwipeActions`.
   final RawStyle? swipeActionsStyle;
 
-  /// Whether this is the dark theme.
+  /// Whether this is a theme for dark mode.
   bool get isDark => colors.isDark;
 
   /// The old name of [isDark].
   @Deprecated('Use isDark. This was deprecated after hologram_ui 5.1.3.')
   bool get isNight => isDark;
 
-  /// A copy with the values given changed. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface.
+  /// A copy with the given values replaced. With new [colors] and no
+  /// [textTheme], the text styles take the new colours.
   HologramThemeData copyWith({
     HologramColors? colors,
     HologramTextTheme? textTheme,
@@ -959,8 +963,8 @@ class HologramThemeData with Diagnosticable {
     swipeActionsStyle: swipeActionsStyle ?? this.swipeActionsStyle,
   );
 
-  /// Between [a] and [b]: colours, effects, type and sizes blend; the rest
-  /// switches at the middle.
+  /// A theme between [a] and [b]. Colours, effects, text styles, sizes and
+  /// component styles change gradually, and the rest in the middle.
   static HologramThemeData lerp(
     HologramThemeData a,
     HologramThemeData b,
@@ -1350,23 +1354,23 @@ class HologramThemeData with Diagnosticable {
   }
 }
 
-/// Gives a subtree Hologram's theme, with ui_core's tap targets, spacing and
-/// typeface, the words' colour and the selection's.
+/// Gives Hologram's theme to everything below it, with the text style, the
+/// colour of selected text and the tap targets.
 ///
 /// {@category Theme}
 class HologramTheme extends StatelessWidget {
-  /// Hologram in [data] for [child].
+  /// Gives [data] to [child].
   const HologramTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final HologramThemeData data;
 
-  /// What wears it.
+  /// What uses the theme.
   final Widget child;
 
   static final HologramThemeData _fallback = HologramThemeData.dark();
 
-  /// The theme above [context], or the dark theme when there is none.
+  /// The theme above [context], or the one for dark mode when there is none.
   static HologramThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -1376,7 +1380,7 @@ class HologramTheme extends StatelessWidget {
       ?.theme
       .data;
 
-  /// [glyph] as the theme above [context] draws it.
+  /// The icon called [glyph] in the theme above [context].
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 
@@ -1431,22 +1435,22 @@ class _InheritedHologramTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [HologramTheme] that moves to a new [data] (dark to light, one hue to
-/// another) in [HologramMotion.travel]; at once under Reduce Motion.
+/// A [HologramTheme] that changes gradually when [data] changes, with
+/// [HologramMotion.travel]. With Reduce Motion it changes faster.
 ///
 /// {@category Theme}
 class AnimatedHologramTheme extends StatefulWidget {
-  /// Moves to [data] whenever it changes.
+  /// Changes to a new [data] gradually.
   const AnimatedHologramTheme({
     super.key,
     required this.data,
     required this.child,
   });
 
-  /// The theme to arrive at.
+  /// The theme.
   final HologramThemeData data;
 
-  /// What wears it.
+  /// What uses the theme.
   final Widget child;
 
   @override

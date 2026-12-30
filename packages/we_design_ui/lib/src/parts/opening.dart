@@ -9,31 +9,30 @@ import 'common.dart';
 
 // How what stands over a page comes and goes. Not exported.
 
-/// A menu or a popover fades, as nothing in WeUI grows.
+/// The motion of a menu or a popover.
 const RawMotion weOpeningMotion = RawMotion.timed(
   duration: weQuick,
   curve: weEase,
   exact: true,
 );
 
-/// A dialog fades.
+/// The motion of a dialog.
 const RawMotion weDialogMotion = RawMotion.timed(
   duration: weSlow,
   curve: weEase,
   exact: true,
 );
 
-/// A sheet comes up from the edge and goes back there.
+/// The motion of a sheet.
 const RawMotion weSheetMotion = RawMotion.timed(
   duration: weSlow,
   curve: weEase,
   exact: true,
 );
 
-/// A piece that stands over the page and fades in with [animation]. Not
-/// exported.
+/// The box of something over the page, which fades in.
 class WeOpening extends StatelessWidget {
-  /// Opens [child] on a piece with [face].
+  /// A box that looks like [face].
   const WeOpening({
     super.key,
     required this.face,
@@ -41,13 +40,13 @@ class WeOpening extends StatelessWidget {
     required this.child,
   });
 
-  /// Its face.
+  /// How the box looks.
   final WeFace face;
 
-  /// How open it is; always, when null.
+  /// How visible it is, from 0 to 1; null shows it at once.
   final Animation<double>? animation;
 
-  /// What is on it.
+  /// The content.
   final Widget child;
 
   @override
@@ -58,18 +57,15 @@ class WeOpening extends StatelessWidget {
   }
 }
 
-/// Knows where the reader pressed last, so that a menu can open there. Round
-/// every page. Not exported.
+/// Remembers where the last press was, so that a menu can open there.
 class WePressPlace extends StatefulWidget {
-  /// Listens to the presses in [child].
+  /// Watches the presses in [child].
   const WePressPlace({super.key, required this.child});
 
   /// The app's pages.
   final Widget child;
 
-  /// Where a menu opens for what was just pressed: under it, or at the pointer
-  /// where that is no button or row, and after a key at the foot of what has
-  /// the focus.
+  /// Where a menu opens for what was pressed last.
   static Offset of(BuildContext context) {
     final pressed = context
         .findAncestorStateOfType<_WePressPlaceState>()

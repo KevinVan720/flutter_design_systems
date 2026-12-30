@@ -17,17 +17,17 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<BrutalSegment<T>> segments`: Available reporting periods in reading order.
 - `required T value`: Period currently selected.
 - `required ValueChanged<T>? onChanged`: Receives the chosen period.
-- `bool? expand`: Whether it spans its column; null: below 600 px wide it does.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `bool? expand`: Whether it fills the width; null does so in a window below 600.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
 `BrutalSegment<T>(…)`
 
-- `required T value`: What choosing it sets.
-- `required Widget label`: What it says.
-- `Widget? icon`: A glyph before the text.
-- `String? semanticLabel`: What a screen reader says for it when its text does not name it alone ("Drive, 12 min" for "12 min"); null says `label`.
+- `required T value`: The value.
+- `required Widget label`: The label.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: The name for a screen reader when the label isn't enough, such as "Drive, 12 min" for "12 min"; null uses `label`.
 
 ## Choose a reporting period
 

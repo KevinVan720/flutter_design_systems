@@ -13,7 +13,7 @@ import 'common.dart';
 import 'named_ranges.dart';
 import 'well.dart';
 
-/// The days from [start] to [end], both of them in it.
+/// The days from [start] to [end], with both of them.
 ///
 /// {@category Inputs}
 @immutable
@@ -40,10 +40,11 @@ class AuroraDateRange {
 
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// A month of days to choose one from, or a span of them; the chosen day is
-/// lit from below.
+/// A calendar for choosing a day or, with [AuroraCalendar.range], a range of
+/// days.
 ///
-/// Arrow keys go through the days, Page Up and Page Down through the months.
+/// With a keyboard, the arrow keys move by a day, and Page Up and Page Down by
+/// a month.
 ///
 /// ```dart
 /// AuroraCalendar(
@@ -56,7 +57,7 @@ DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 ///
 /// {@category Inputs}
 class AuroraCalendar extends StatefulWidget {
-  /// A month to choose one day from.
+  /// A calendar for one day.
   const AuroraCalendar({
     super.key,
     required this.firstDate,
@@ -73,8 +74,7 @@ class AuroraCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A month to choose a span of days from: one press on its first day, one on
-  /// its last.
+  /// A calendar for a range of days: press the first one and the last one.
   const AuroraCalendar.range({
     super.key,
     required this.firstDate,
@@ -97,38 +97,36 @@ class AuroraCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day chosen.
+  /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns the calendar off.
+  /// Called with the new day; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The span chosen.
+  /// The chosen range.
   final AuroraDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null turns the
-  /// calendar off.
+  /// Called with the new range when both ends are chosen; null disables it.
   final ValueChanged<AuroraDateRange>? onRangeChanged;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes that of the device.
   final DateTime? currentDate;
 
-  /// Whether a day can be chosen; all can when null.
+  /// Whether a day can be chosen; null allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are shown beside each other.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
+  /// Ranges that can be chosen by a name, such as "Last 7 days". None by
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AuroraThemeData.calendarStyle]: the light of the chosen
-  /// day, the faces and the figures.
+  /// Its style, over [AuroraThemeData.calendarStyle]: the light of the chosen
+  /// day, the backgrounds and the numbers.
   final AuroraStyle? style;
 
   final bool _range;
@@ -246,7 +244,7 @@ class _AuroraCalendarState extends State<AuroraCalendar> {
   }
 }
 
-/// The months of [controller], drawn. Not exported.
+/// The months of a calendar.
 class AuroraMonths extends StatelessWidget {
   /// The months of [controller].
   const AuroraMonths({
@@ -261,29 +259,28 @@ class AuroraMonths extends StatelessWidget {
   /// What is shown and chosen.
   final RawCalendarController controller;
 
-  /// How many stand side by side.
+  /// How many are beside each other.
   final int months;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
   /// Called with the day that is pressed.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Its look over [AuroraThemeData.calendarStyle].
+  /// Its style, over [AuroraThemeData.calendarStyle].
   final AuroraStyle? style;
 
   static const double _gap = 24;
 
-  /// How wide [months] of them are at their widest: on a phone as wide as the
-  /// page.
+  /// The greatest width of [months] months; on a phone that of the page.
   static double widthOf(BuildContext context, {int months = 1}) {
     final window = MediaQuery.sizeOf(context).width;
     if (window < 480) return window;
     return months * dayOf(context) * 7 + (months - 1) * _gap;
   }
 
-  /// How wide a day is here.
+  /// The width of a day.
   static double dayOf(BuildContext context) {
     // Seven days have to fit a phone, so past 130 % the figures stay as they
     // are.

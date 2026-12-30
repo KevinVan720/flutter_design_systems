@@ -56,7 +56,7 @@ class SuggestionPanel extends StatelessWidget {
   /// The rows.
   final Widget list;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -116,7 +116,7 @@ class SuggestionRow extends StatelessWidget {
   /// Whether it is the list's first row: a phone's list has a hairline above every other.
   final bool first;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

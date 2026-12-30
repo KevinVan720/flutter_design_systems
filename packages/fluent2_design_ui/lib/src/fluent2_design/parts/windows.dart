@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../components/acrylic.dart';
 import '../components/pressable/pressable.dart';
@@ -12,12 +13,11 @@ import '../styled.dart';
 import '../theme.dart';
 import 'high_contrast.dart';
 
-/// Whether [t] draws Fluent 2 as Windows 11 does ([Fluent2Flavor.windows]).
+/// Whether [t] is the Windows version.
 bool fluent2OnWindows(Fluent2ThemeData t) => t.flavor == Fluent2Flavor.windows;
 
-/// WinUI's colour resources in one appearance, each by its XAML key in
-/// `controls/dev/CommonStyles/Common_themeresources_any.xaml` (the `Light`
-/// dictionary in light mode, `Default` in dark mode).
+/// The colours of WinUI, for the Windows version. Each has the name of its
+/// resource there.
 @immutable
 final class Fluent2WinColors {
   const Fluent2WinColors._({
@@ -227,7 +227,7 @@ final class Fluent2WinColors {
   /// `ControlAltFillColorDisabled`.
   final Color controlAltFillColorDisabled;
 
-  /// In light mode: the `Light` dictionary.
+  /// The colours in light mode.
   static const Fluent2WinColors light = Fluent2WinColors._(
     textFillColorPrimary: Color(0xE4000000),
     textFillColorSecondary: Color(0x9E000000),
@@ -282,7 +282,7 @@ final class Fluent2WinColors {
     controlAltFillColorDisabled: Color(0x00FFFFFF),
   );
 
-  /// In dark mode: the `Default` dictionary.
+  /// The colours in dark mode.
   static const Fluent2WinColors dark = Fluent2WinColors._(
     textFillColorPrimary: Color(0xFFFFFFFF),
     textFillColorSecondary: Color(0xC5FFFFFF),
@@ -337,9 +337,7 @@ final class Fluent2WinColors {
     controlAltFillColorDisabled: Color(0x00FFFFFF),
   );
 
-  /// In high contrast, as the `HighContrast` dictionary names the system's
-  /// colours: words and lines in one, what is off in another, the page in a
-  /// third.
+  /// The colours in high contrast.
   static const Fluent2WinColors highContrast = Fluent2WinColors._(
     textFillColorPrimary: fluent2ContrastInk,
     textFillColorSecondary: fluent2ContrastInk,
@@ -394,7 +392,7 @@ final class Fluent2WinColors {
     controlAltFillColorDisabled: Color(0x00000000),
   );
 
-  /// [t]'s appearance.
+  /// The colours for [t].
   static Fluent2WinColors of(Fluent2ThemeData t) =>
       identical(t.colors, fluent2ContrastColors)
       ? highContrast
@@ -403,36 +401,26 @@ final class Fluent2WinColors {
       : light;
 }
 
-/// Windows' accent on a palette. Windows takes the person's accent and
-/// derives its shades at run time, for contrast (color.md: "generated
-/// automatically and optimized for contrast in both light and dark
-/// modes"); WinUI fills an accent control with `SystemAccentColorDark1` in
-/// light mode and `SystemAccentColorLight2` in dark mode (`AccentFillColorDefault`),
-/// its hover and pressed the same at 0.9 and 0.8 opacity, and writes accent
-/// words in `SystemAccentColorDark2` and `Light3`
-/// (`AccentTextFillColorPrimary`). The palette's key colour is the accent
-/// (shade 80); its shades are the ramp's: Dark1 (70) and Dark2 (60) toward
-/// black, Light2 (120) and Light3 (140) toward white.
+/// The accent colours of the Windows version, from the theme's brand colour.
 @immutable
 final class Fluent2WinAccent {
   const Fluent2WinAccent._({required this.fill, required this.text});
 
-  /// `AccentFillColorDefault`: an accent button, a checked box, a switch
-  /// on, a slider's value, the nav pane's selection.
+  /// The accent as a background, such as a primary button.
   final Color fill;
 
-  /// `AccentTextFillColorPrimary`: accent words on the page.
+  /// The accent as a text.
   final Color text;
 
-  /// `AccentFillColorSecondary`: [fill] at 0.9, under the pointer.
+  /// [fill] while hovered.
   Color get fillSecondary => fill.withValues(alpha: 0.9);
 
-  /// `AccentFillColorTertiary`: [fill] at 0.8, pressed.
+  /// [fill] while pressed.
   Color get fillTertiary => fill.withValues(alpha: 0.8);
 
   static final Expando<Fluent2WinAccent> _made = Expando();
 
-  /// The accent of [t]'s palette in its appearance.
+  /// The accent colours for [t].
   static Fluent2WinAccent of(Fluent2ThemeData t) =>
       _made[t] ??= _derive(t.brandVariants, dark: t.isDark);
 
@@ -443,195 +431,175 @@ final class Fluent2WinAccent {
       : Fluent2WinAccent._(fill: ramp[6], text: ramp[5]);
 }
 
-/// WinUI's measures and timings the Windows flavour takes, by resource key
-/// (`controls/dev/CommonStyles/*_themeresources.xaml` unless named).
+/// The sizes and durations of the Windows version, from WinUI.
 abstract final class Fluent2WinMetrics {
-  /// `ControlCornerRadius`: an in-page control's corner.
+  /// The corners of a control.
   static const double controlCorner = 4;
 
-  /// `OverlayCornerRadius`: a flyout's, a menu's, a dialog's, a teaching
-  /// tip's corner.
+  /// The corners of menus, dialogs and tooltips.
   static const double overlayCorner = 8;
 
-  /// A control's height: `TextControlThemeMinHeight`,
-  /// `ContentDialogButtonMinHeight`, `ComboBoxMinHeight`.
+  /// The height of a control.
   static const double controlHeight = 32;
 
-  /// `ButtonPadding`: 11 at the sides, 5 over and 6 under.
+  /// The space inside a button.
   static const EdgeInsets buttonPadding = EdgeInsets.fromLTRB(11, 5, 11, 6);
 
-  /// `TextControlThemePadding`: 10, 5, 6, 6.
+  /// The space inside a text field.
   static const EdgeInsets textPadding = EdgeInsets.fromLTRB(10, 5, 6, 6);
 
-  /// A text control's focused bottom border
-  /// (`TextControlBorderThemeThicknessFocused` 1,1,1,2).
+  /// The bottom border of a text field with the focus.
   static const double textFocusedBottom = 2;
 
-  /// The toggle switch's track (`ToggleSwitch_themeresources.xaml`'s
-  /// `OuterBorder`, 40 by 20, corner 10).
+  /// The size of a switch.
   static const Size switchTrack = Size(40, 20);
 
-  /// The knob at rest, under the pointer, pressed (17 wide, 14 tall).
+  /// The handle of a switch.
   static const double knobRest = 12;
 
-  /// The knob under the pointer.
+  /// The handle of a switch while hovered.
   static const double knobHover = 14;
 
-  /// The knob pressed: 17 wide by 14 tall.
+  /// The handle of a switch while pressed.
   static const Size knobPressed = Size(17, 14);
 
-  /// How far the knob travels on (`KnobTranslateTransform` X 20).
+  /// How far the handle of a switch moves.
   static const double knobTravel = 20;
 
-  /// `CheckBoxSize`: the box, its corner `ControlCornerRadius`.
+  /// The size of a checkbox.
   static const double checkBox = 20;
 
-  /// `CheckBoxGlyphSize`: the check.
+  /// The size of the check mark.
   static const double checkGlyph = 12;
 
-  /// The mixed state's mark: `CheckBoxIndeterminateGlyph` (U+E9AE) at
-  /// `CheckBoxGlyphSize` is an 8 × 1 dash, centred.
+  /// The dash of a checkbox that is partly checked.
   static const Size checkDash = Size(8, 1);
 
-  /// The radio's outer ellipse (`OuterEllipse` 20).
+  /// The size of a radio button.
   static const double radio = 20;
 
-  /// The radio's checked dot at rest (`CheckGlyph` 12).
+  /// The dot of a radio button.
   static const double radioDot = 12;
 
-  /// The dot under the pointer, and out of use.
+  /// The dot while hovered or disabled.
   static const double radioDotHover = 14;
 
-  /// The dot pressed.
+  /// The dot while pressed.
   static const double radioDotPressed = 10;
 
-  /// `SliderHorizontalThumbWidth`: the thumb.
+  /// The size of a slider's handle.
   static const double sliderThumb = 18;
 
-  /// The thumb's inner dot (`SliderInnerThumb` 12), scaled 0.86 at rest,
-  /// 1.167 under the pointer, 0.71 pressed.
+  /// The dot in a slider's handle, before it is scaled.
   static const double sliderInner = 12;
 
-  /// The inner dot's scale at rest.
+  /// The scale of the dot in a slider's handle.
   static const double sliderInnerRest = 0.86;
 
-  /// The inner dot's scale under the pointer (and out of use).
+  /// Its scale while hovered or disabled.
   static const double sliderInnerHover = 1.167;
 
-  /// The inner dot's scale pressed.
+  /// Its scale while pressed.
   static const double sliderInnerPressed = 0.71;
 
-  /// `SliderTrackThemeHeight`: the track.
+  /// The height of a slider's track.
   static const double sliderTrack = 4;
 
-  /// `NavigationViewItemOnLeftMinHeight`: a pane item's height.
+  /// The height of an item in the navigation pane.
   static const double paneItem = 36;
 
-  /// `NavigationViewItemButtonMargin`: 4 at the sides, 2 over and under.
+  /// The space around an item in the navigation pane.
   static const EdgeInsets paneItemMargin = EdgeInsets.symmetric(
     horizontal: 4,
     vertical: 2,
   );
 
-  /// The selection indicator: 3 by 16, its corner 2
-  /// (`NavigationViewSelectionIndicatorWidth`/`Height`/`Radius`).
+  /// The bar beside the selected item in the navigation pane.
   static const Size paneIndicator = Size(3, 16);
 
-  /// The selection indicator's corner.
+  /// The corners of that bar.
   static const double paneIndicatorCorner = 2;
 
-  /// `InfoBarMinHeight`.
+  /// The least height of a message bar.
   static const double infoBarMinHeight = 48;
 
-  /// `ContentDialogPadding`.
+  /// The space inside a dialog.
   static const double dialogPadding = 24;
 
-  /// `ContentDialogButtonSpacing`.
+  /// The space between the buttons of a dialog.
   static const double dialogButtonSpacing = 8;
 
-  /// `ContentDialogMinWidth`.
+  /// The least width of a dialog.
   static const double dialogMinWidth = 320;
 
-  /// `ContentDialogMaxWidth`.
+  /// The greatest width of a dialog.
   static const double dialogMaxWidth = 548;
 
-  /// `ContentDialogTitleMargin`: 12 under the title.
+  /// The space under the title of a dialog.
   static const double dialogTitleGap = 12;
 
-  /// `TeachingTipMinWidth`.
+  /// The least width of a teaching popover.
   static const double teachingTipMinWidth = 320;
 
-  /// `TeachingTipMaxWidth`.
+  /// The greatest width of a teaching popover.
   static const double teachingTipMaxWidth = 336;
 
-  /// `TeachingTipContentMargin`.
+  /// The space inside a teaching popover.
   static const double teachingTipPadding = 12;
 
-  /// The space between a teaching tip's title, content and buttons
-  /// (`TeachingTipMainContentPresentMargin`, `TeachingTipButtonPanelMargin`).
+  /// The space between the title, the content and the buttons of a teaching
+  /// popover.
   static const double teachingTipGap = 12;
 
-  /// Between a teaching tip's two buttons
-  /// (`TeachingTipLeftButtonMargin` 4 + `TeachingTipRightButtonMargin` 4).
+  /// The space between the buttons of a teaching popover.
   static const double teachingTipButtonSpacing = 8;
 
-  /// `ListViewItemMinHeight`.
+  /// The height of a list row.
   static const double listItem = 40;
 
-  /// `MenuFlyoutThemeMinHeight`: a menu row.
+  /// The height of a menu row.
   static const double menuItem = 32;
 
-  /// `ControlFasterAnimationDuration`: a control's colours
-  /// (`BrushTransition`), the switch's knob growing.
+  /// The duration of a colour change.
   static const Duration faster = Duration(milliseconds: 83);
 
-  /// `ControlFastAnimationDuration`.
+  /// A short duration.
   static const Duration fast = Duration(milliseconds: 167);
 
-  /// `ControlNormalAnimationDuration`.
+  /// A normal duration.
   static const Duration normal = Duration(milliseconds: 250);
 
-  /// `ControlFastOutSlowInKeySpline` (0,0,0,1): what enters and grows.
+  /// The curve for what appears or grows.
   static const Curve fastOutSlowIn = Cubic(0, 0, 0, 1);
 
-  /// motion.md's point to point (0.55,0.55,0,1): an element that moves.
+  /// The curve for what moves.
   static const Curve pointToPoint = Cubic(0.55, 0.55, 0, 1);
 
-  /// The nav pane's selection moving (`NavigationView.cpp`
-  /// `PlayIndicatorAnimations`): 600 ms in all.
+  /// How long the bar in the navigation pane moves.
   static const Duration paneSelection = Duration(milliseconds: 600);
 
-  /// Its first third stretches toward the new item (0.9,0.1,1,0.2).
+  /// The curve of the first third of that move.
   static const Curve paneStretch = Cubic(0.9, 0.1, 1, 0.2);
 
-  /// Its last two thirds draw in to it (0.1,0.9,0.2,1).
+  /// The curve of the rest of that move.
   static const Curve paneContract = Cubic(0.1, 0.9, 0.2, 1);
 }
 
-/// Which of WinUI's elevation borders a part draws.
+/// The kind of border of a control in the Windows version.
 enum Fluent2WinElevationBorder {
-  /// `ControlElevationBorderBrush`: a button's, a slider thumb's.
+  /// For a button.
   control,
 
-  /// `AccentControlElevationBorderBrush`: an accent button's.
+  /// For a primary button.
   accent,
 
-  /// `TextControlElevationBorderBrush`: a text field's.
+  /// For a text field.
   text,
 }
 
-/// WinUI's elevation border round a control: a 1 px stroke whose edge
-/// toward the light is the lip, a gradient over the first [depth] px,
-/// solid for its first. `ControlElevationBorderBrush` runs 3 px
-/// (stops 0.33 `ControlStrokeColorSecondary`, 1.0
-/// `ControlStrokeColorDefault`), flipped in light mode so the darker lip is at
-/// the bottom and upright in dark mode so the brighter lip is at the top;
-/// `AccentControlElevationBorderBrush` the same with the on-accent
-/// strokes, flipped in both; `TextControlElevationBorderBrush` 2 px (0.5
-/// `ControlStrongStrokeColorDefault`, 1.0 `ControlStrokeColorDefault`),
-/// flipped.
+/// Paints a border with one stronger edge, as controls have in WinUI.
 class Fluent2WinElevationBorderPainter extends CustomPainter {
-  /// The [kind] border in [t] round a box of [radius].
+  /// The border of [kind] in [t].
   factory Fluent2WinElevationBorderPainter.of(
     Fluent2ThemeData t,
     Fluent2WinElevationBorder kind,
@@ -663,7 +631,7 @@ class Fluent2WinElevationBorderPainter extends CustomPainter {
     };
   }
 
-  /// A border of [edge] with its [lip] at the [bottom] (else the top).
+  /// A border of [edge] with [lip] at the bottom or the top.
   const Fluent2WinElevationBorderPainter({
     required this.edge,
     required this.lip,
@@ -672,19 +640,19 @@ class Fluent2WinElevationBorderPainter extends CustomPainter {
     required this.radius,
   });
 
-  /// The stroke away from the lip.
+  /// The colour of the border.
   final Color edge;
 
-  /// The stroke at the lip's edge.
+  /// The colour of the stronger edge.
   final Color lip;
 
-  /// How far the gradient runs from that edge.
+  /// How far the change between the two colours reaches.
   final double depth;
 
-  /// Whether the lip is at the bottom.
+  /// Whether the stronger edge is at the bottom.
   final bool bottom;
 
-  /// The box's corners.
+  /// The corners.
   final BorderRadius radius;
 
   @override
@@ -727,15 +695,9 @@ class Fluent2WinElevationBorderPainter extends CustomPainter {
       old.radius != radius;
 }
 
-/// What floats over the page on Windows (a menu, a flyout, a list's
-/// drop-down): WinUI's acrylic (`AcrylicBackgroundFillColorDefaultBrush`,
-/// the theme's [Fluent2ThemeData.acrylic], its fallback under
-/// [Fluent2ThemeData.solidAcrylic]) at `OverlayCornerRadius` in
-/// `SurfaceStrokeColorFlyout` (`MenuFlyoutPresenterBorderBrush`,
-/// `FlyoutBorderThemeBrush`), [child] inside [padding], in [shadows].
-/// A [fill] stands a solid colour in for the acrylic (a teaching tip's).
+/// The background of a menu or another floating part in the Windows version.
 class Fluent2WinSurface extends StatelessWidget {
-  /// A Windows surface round [child].
+  /// A background for [child].
   const Fluent2WinSurface({
     required this.child,
     this.padding = EdgeInsets.zero,
@@ -745,19 +707,19 @@ class Fluent2WinSurface extends StatelessWidget {
     super.key,
   });
 
-  /// What stands on the surface.
+  /// The content.
   final Widget child;
 
-  /// The space round [child], inside the stroke.
+  /// The space around [child].
   final EdgeInsetsGeometry padding;
 
-  /// The surface's shadows.
+  /// The shadows.
   final List<BoxShadow>? shadows;
 
-  /// A solid fill in place of the acrylic.
+  /// A solid colour instead of the see-through one.
   final Color? fill;
 
-  /// The stroke; null is `SurfaceStrokeColorFlyout`.
+  /// The colour of the border; when null, the one of WinUI.
   final Color? edge;
 
   @override
@@ -767,7 +729,7 @@ class Fluent2WinSurface extends StatelessWidget {
     final inner = Padding(padding: padding, child: child);
     final solid = fill;
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: radius, boxShadow: shadows),
+      decoration: RawBoxDecoration(borderRadius: radius, boxShadow: shadows),
       position: DecorationPosition.background,
       child: DecoratedBox(
         position: DecorationPosition.foreground,
@@ -798,9 +760,7 @@ class Fluent2WinSurface extends StatelessWidget {
   }
 }
 
-/// A menu's plate: on Windows, when no style sets its fill or its outline,
-/// the [Fluent2WinSurface] (a MenuFlyout's acrylic at 8 in the flyout
-/// stroke); elsewhere Fluent's [Fluent2Plate] as given.
+/// The background of a menu, for both versions.
 Widget fluent2MenuPlate(
   Fluent2ThemeData t,
   Fluent2StyleOf look, {
@@ -833,10 +793,7 @@ Widget fluent2MenuPlate(
   );
 }
 
-/// The solid background under the page: the theme's
-/// [Fluent2ThemeData.background], over the Mica fallback
-/// (`SolidBackgroundFillColorBase`) where it lets the window show through
-/// (a transparent background under a window plugin's Mica).
+/// The page colour without transparency.
 Color fluent2SolidBackground(Fluent2ThemeData t) {
   final g = t.background;
   if (g.a >= 1) return g;
@@ -846,11 +803,8 @@ Color fluent2SolidBackground(Fluent2ThemeData t) {
   );
 }
 
-/// A menu or list row's fill on Windows while it is not the chosen one:
-/// WinUI's `MenuFlyoutItemBackground*` and `ListViewItemBackground*`
-/// (`SubtleFillColorTransparent`, `Secondary` under the pointer,
-/// `Tertiary` pressed), so the acrylic shows through at rest; null off
-/// Windows or for the chosen row, which keeps Fluent's.
+/// The background of a menu or list row in the Windows version; null in the web
+/// version and for a selected row.
 Color? fluent2WinRowFill(
   Fluent2ThemeData t,
   Fluent2Press press, {
@@ -868,11 +822,7 @@ Color? fluent2WinRowFill(
   );
 }
 
-/// A card's fill on Windows in [press]: WinUI's card (an Expander's header
-/// and content: `CardBackgroundFillColorDefault`, `Secondary` when
-/// [alternative]), the pointer's overlay a list item's
-/// (`SubtleFillColorSecondary`, `Tertiary` pressed) over it. Its edge is
-/// `CardStrokeColorDefault` and it casts no shadow.
+/// The background of a card in the Windows version.
 Color fluent2WinCardFill(
   Fluent2ThemeData t,
   Fluent2Press press, {

@@ -49,19 +49,16 @@ BorderSide _rule(RetroDesktopThemeData t) => BorderSide(
   width: t.strokes.hairline == 0 ? 1 : t.strokes.hairline,
 );
 
-/// A table you can sort, select from and page through: a column's head sorts it (again reverses it), the boxes choose
-/// rows, the pages step it. ui_core's data table carries the sort, the selection, the paging and the keys; the look
-/// draws the white well, the grey header and the lit rows.
+/// A table with sorting, checkboxes and pages, for data that a [controller] holds.
 ///
-/// Which table: this one for records the app sorts, selects several of and pages through (a controller holds them);
-/// `RetroDesktopListTable` for a file-browser list of items, one chosen and opened, its sort given by the app; and
-/// `RetroDesktopTable` for figures that only read, with a total row.
+/// For a list of files with one that is selected, use a `RetroDesktopListTable`. For figures that are only read, use a
+/// `RetroDesktopTable`.
 ///
 /// ```dart
 /// RetroDesktopDataTable<Map<String, String>>(controller: orders, cellText: (row, column) => row[column.id] ?? '')
 /// ```
 class RetroDesktopDataTable<R> extends StatelessWidget {
-  /// Creates a [RetroDesktopDataTable].
+  /// A table of the rows of [controller].
   const RetroDesktopDataTable({
     super.key,
     this.style,
@@ -75,41 +72,35 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
     this.selectAllLabel,
   });
 
-  /// The rows, columns, sort, page and selection; the caller disposes it.
+  /// Holds the rows, the columns, the sorting, the page and what is selected. Dispose it yourself.
   final RawDataTableController<R> controller;
 
-  /// A cell's text.
+  /// Returns the text of a cell.
   final String Function(R row, RawDataColumn<R> column) cellText;
 
-  /// A cell as a widget, drawn in the cell in [cellText]'s place (a [Text] one line, cut with an ellipsis, as its
-  /// text is); [cellText] stays what sorting and a screen reader read.
+  /// Builds a widget for a cell. Sorting and a screen reader still take [cellText].
   final Widget Function(BuildContext context, R row, RawDataColumn<R> column)?
   cellBuilder;
 
-  /// Whether rows can be chosen with boxes.
+  /// Whether each row has a checkbox.
   final bool selectable;
 
-  /// What is inside a row; null for a row with nothing inside. A triangle
-  /// at the row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what a row shows below it when it is opened; null for a row that can't be opened.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Called when a row is opened (Enter, or a double press).
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// A row's box's name for a screen reader.
+  /// The name of a row's checkbox for a screen reader; null takes one in the app's language.
   final String? selectLabel;
 
-  /// The heading's box's name for a screen reader: the box that selects the page's rows.
+  /// The name of the checkbox for all rows of the page, for a screen reader; null takes one in the app's language.
   final String? selectAllLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -430,16 +421,13 @@ class RetroDesktopDataTable<R> extends StatelessWidget {
   }
 }
 
-/// The period's scroll bar beside what scrolls: a grey track, a raised thumb
-/// (Platinum's ridged one, Chisel's bevelled block). It stands while there is
-/// more to see. ui_core's scroll area carries the drag, the track's press and
-/// the keys.
+/// A scroll bar beside [child], shown while there is something to scroll.
 ///
 /// ```dart
 /// RetroDesktopScrollArea(controller: scroll, child: ListView(controller: scroll, children: rows))
 /// ```
 class RetroDesktopScrollArea extends StatelessWidget {
-  /// Creates a [RetroDesktopScrollArea].
+  /// A scroll bar for [controller].
   const RetroDesktopScrollArea({
     super.key,
     this.style,
@@ -458,28 +446,22 @@ class RetroDesktopScrollArea extends StatelessWidget {
   /// {@macro retro_desktop.autofocus}
   final bool autofocus;
 
-  /// The scroll view's controller; the caller disposes it.
+  /// The scroll controller of [child]. Dispose it yourself.
   final ScrollController controller;
 
-  /// The scroll view, on [controller].
+  /// What scrolls.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// Whether it scrolls up and down or sideways.
   final Axis axis;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The thumb's style, over the theme's `scrollThumbTheme`; the arrows read `scrollArrowTheme`.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// The style of the thumb, over [RetroDesktopThemeData.scrollThumbTheme].
   final RetroDesktopStyle? style;
 
-  /// The track's style, over the theme's `scrollTrackTheme`: its fill and its side.
+  /// The style of the track, over [RetroDesktopThemeData.scrollTrackTheme]. Uses only `backgroundColor` and `side`.
   final RetroDesktopStyle? trackStyle;
   @override
   Widget build(BuildContext context) {
@@ -691,7 +673,7 @@ class RetroDesktopScrollArea extends StatelessWidget {
   }
 }
 
-/// The app's scroll behaviour, less its bar on the area's own view.
+/// Leaves out Flutter's own scroll bar.
 class _AreaScrollBehavior extends ScrollBehavior {
   const _AreaScrollBehavior(this.parent, this.controller);
 
@@ -770,15 +752,13 @@ class _Ridges extends CustomPainter {
   bool shouldRepaint(_Ridges old) => old.c != c || old.axis != axis;
 }
 
-/// Two panes and the bar between them that moves: drag it, or focus it and
-/// use the arrows. The bar is the machine's grey with its grip. ui_core's
-/// split view carries the drag, the keys and the limits.
+/// Two panes with a bar between them that can be moved.
 ///
 /// ```dart
 /// RetroDesktopResizable(first: folders, second: files, minFirst: 160, minSecond: 240)
 /// ```
 class RetroDesktopResizable extends StatelessWidget {
-  /// Creates a [RetroDesktopResizable].
+  /// Two panes, [first] and [second].
   const RetroDesktopResizable({
     super.key,
     this.style,
@@ -794,41 +774,40 @@ class RetroDesktopResizable extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The bar's focus node; when null it makes and disposes its own.
+  /// The focus node of the bar; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the bar takes the focus when it first appears and nothing else has it.
+  /// Whether the bar takes the focus when it first appears.
   final bool autofocus;
 
-  /// The pane at the start (or at the top).
+  /// The pane at the start, or at the top.
   final Widget first;
 
-  /// The pane at the end (or at the bottom).
+  /// The pane at the end, or at the bottom.
   final Widget second;
 
-  /// Which way they stand.
+  /// Whether the panes are beside or below each other.
   final Axis axis;
 
-  /// Where the bar starts, 0 to 1.
+  /// How much of the space [first] has at the start, from 0 to 1.
   final double initialFraction;
 
-  /// The least [first] keeps.
+  /// The least width of [first], or its least height.
   final double minFirst;
 
-  /// The least [second] keeps.
+  /// The least width of [second], or its least height.
   final double minSecond;
 
-  /// Reports where the bar moved to.
+  /// Called with how much of the space [first] has.
   final ValueChanged<double>? onChanged;
 
-  /// The bar's name for a screen reader.
+  /// The name of the bar for a screen reader; null takes one in the app's language.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -925,16 +904,13 @@ class RetroDesktopResizable extends StatelessWidget {
   }
 }
 
-/// A list whose rows move the period's way: drag a row by its grip and a dotted outline of it follows the pointer while
-/// a line shows where it will land. Nothing moves until the drop, and a drop off the list leaves it as it was. From the
-/// keyboard, focus a row and move it with Alt and the arrows. ui_core's reorderable list carries the keys, the focus
-/// and the announcement; the drag is the look's own.
+/// A list whose rows can be dragged into another order. With a keyboard, Alt and an arrow key move a row.
 ///
 /// ```dart
 /// RetroDesktopReorderableListView<String>(items: steps, labelOf: (s) => s, itemBuilder: (context, s) => Text(s), onReorder: (from, to) {})
 /// ```
 class RetroDesktopReorderableListView<T extends Object> extends StatefulWidget {
-  /// Creates a [RetroDesktopReorderableListView].
+  /// A list of [items].
   const RetroDesktopReorderableListView({
     super.key,
     this.style,
@@ -948,41 +924,33 @@ class RetroDesktopReorderableListView<T extends Object> extends StatefulWidget {
     this.mouseCursor,
   });
 
-  /// The rows' values, in order.
+  /// The values of the rows.
   final List<T> items;
 
-  /// Reports a move from one place to another; `to` counts the places after
-  /// the row has left its own.
+  /// Called when a row was moved. Take the row out at `from` first; `to` is its place after that.
   final void Function(int from, int to) onReorder;
 
-  /// A row's name for a screen reader.
+  /// Returns the name of a row for a screen reader.
   final String Function(T item) labelOf;
 
-  /// A row's content; the grip stands at its end.
+  /// Builds a row; its handle is added at its end.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// A row's identity; null uses the value itself.
+  /// Returns what identifies a row; null takes the value.
   final Object Function(T item)? keyOf;
 
-  /// Whether the list takes only its rows' height.
+  /// Whether it is only as high as its rows, and doesn't scroll.
   final bool shrinkWrap;
 
-  /// The grip's name for a screen reader.
+  /// The name of the handles for a screen reader; null takes one in the app's language.
   final String? gripLabel;
 
-  /// The cursor over a grip (hovered) and, while a row is dragged, over the
-  /// grips and the whole list (dragged); a [WidgetStateMouseCursor] resolves
-  /// per state. Null: a grab cursor, and grabbing for the whole drag, as
-  /// ui_core's `RawReorderableList` and material_ui's `ReorderableListView`.
+  /// The mouse pointer over a handle; null shows a hand.
   final MouseCursor? mouseCursor;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopReorderableListView<T>> createState() =>
@@ -1333,15 +1301,13 @@ class _ReorderRowState extends State<_ReorderRow> {
   );
 }
 
-/// A tree of folders and what is in them: triangles open and close a branch,
-/// the arrows walk it, the chosen row lit. ui_core's tree carries the
-/// expansion, the selection, the keys and the levels a screen reader hears.
+/// A tree, such as folders and their files, whose branches open and close.
 ///
 /// ```dart
 /// RetroDesktopTreeView<String>(controller: tree, labelOf: (name) => name)
 /// ```
 class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
-  /// Creates a [RetroDesktopTreeView].
+  /// A tree of what [controller] holds.
   const RetroDesktopTreeView({
     super.key,
     this.style,
@@ -1353,33 +1319,28 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The roots, what is open and what is chosen; the caller disposes it.
+  /// Holds the tree, what is open and what is selected. Dispose it yourself.
   final RawTreeController<T> controller;
 
-  /// A node's text.
+  /// Returns the text of a row.
   final String Function(T node) labelOf;
 
-  /// A node's label as a widget, drawn in the row in [labelOf]'s place (a [Text] one line, in the row's text colour);
-  /// [labelOf] stays what type-ahead and a screen reader read.
+  /// Builds a widget in place of the text of a row. A screen reader and searching by typing still take [labelOf].
   final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
   labelBuilder;
 
-  /// A node's glyph, if any.
+  /// Returns the icon of a row; null for none.
   final Widget? Function(T node)? iconOf;
 
-  /// Called when a node is opened (Enter, or a double press).
+  /// Called with an item on Enter, or when one with nothing inside is pressed.
   final ValueChanged<T>? onActivate;
 
-  /// The tree's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1495,10 +1456,10 @@ class RetroDesktopTreeView<T extends Object> extends StatelessWidget {
   }
 }
 
-/// One step of a [RetroDesktopTimeline].
+/// An event of a [RetroDesktopTimeline].
 @immutable
 class RetroDesktopTimelineEntry {
-  /// Creates a [RetroDesktopTimelineEntry].
+  /// An event called [title].
   const RetroDesktopTimelineEntry(
     this.title, {
     this.time,
@@ -1508,13 +1469,13 @@ class RetroDesktopTimelineEntry {
     this.mark,
   });
 
-  /// What happened, or will.
+  /// What happens.
   final String title;
 
-  /// When it happened, or will.
+  /// When it happens, as text.
   final String? time;
 
-  /// A line more under it.
+  /// The text below the title.
   final String? note;
 
   /// Whether it has happened.
@@ -1523,28 +1484,26 @@ class RetroDesktopTimelineEntry {
   /// Whether it is happening now.
   final bool current;
 
-  /// A small mark on the rule in the box's place, 16 across at the reader's normal text size: a `RetroDesktopWorkMark`.
+  /// What is on the line in place of the square, such as a `RetroDesktopWorkMark`. It is 16 wide and high.
   final Widget? mark;
 }
 
-/// What happened, in order, down a line: each step a square on it, filled in the text colour once done, lit while it is the one
-/// now, open while it is to come.
+/// Events in their order along a line, such as those of a delivery.
 ///
 /// ```dart
 /// RetroDesktopTimeline(entries: const [RetroDesktopTimelineEntry('Ordered', time: '9:02', done: true), RetroDesktopTimelineEntry('Packed', current: true), RetroDesktopTimelineEntry('Delivered')])
 /// ```
 class RetroDesktopTimeline extends StatelessWidget {
-  /// Creates a [RetroDesktopTimeline].
+  /// A line with [entries].
   const RetroDesktopTimeline({super.key, this.style, required this.entries});
 
-  /// The steps, first to last.
+  /// The events, the first one first.
   final List<RetroDesktopTimelineEntry> entries;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -1683,10 +1642,7 @@ Widget _titleWithTime(Widget title, Widget? time) => time == null
         drop: 0,
       );
 
-/// A timeline step's [title] with its [time] at the end of its line, centred
-/// on it, while the title keeps room there for its longest word; when it
-/// doesn't, the time on a line of its own under the title, at its start, so a
-/// long time (a date in words, at twice the text) never runs past the step.
+/// A title with its time at the end of its line, or below it where there is no space.
 class _TitleTime extends MultiChildRenderObjectWidget {
   _TitleTime({
     required Widget title,
@@ -1695,10 +1651,10 @@ class _TitleTime extends MultiChildRenderObjectWidget {
     required this.drop,
   }) : super(children: [title, time]);
 
-  /// The room between the two beside each other.
+  /// The space between them, beside each other.
   final double gap;
 
-  /// The room between the two, one under the other.
+  /// The space between them, below each other.
   final double drop;
 
   @override
@@ -1868,30 +1824,26 @@ class _RenderTitleTime extends RenderBox
       defaultPaint(context, offset);
 }
 
-/// A small label on a thing: a category, a state, a count of kind. The
-/// machine's grey in an outline, small words; it presses nothing (a
-/// [RetroDesktopChip] does) and asks for nothing (a [RetroDesktopFlag] does).
+/// A small grey label for a category or a state, which can't be pressed.
+///
+/// For one that can be pressed, use a [RetroDesktopChip]. For something urgent, use a [RetroDesktopFlag].
 ///
 /// ```dart
 /// RetroDesktopTag(Text('Draft'), icon: Icon(RetroDesktopGlyphs.tag))
 /// ```
 class RetroDesktopTag extends StatelessWidget {
-  /// Creates a [RetroDesktopTag].
+  /// A label that says [label].
   const RetroDesktopTag(this.label, {super.key, this.icon, this.style});
 
-  /// The text on the tag.
+  /// The label.
   final Widget label;
 
-  /// A glyph before them, usually an `Icon`.
+  /// The icon before it.
   final Widget? icon;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
   @override
@@ -1965,30 +1917,28 @@ class RetroDesktopTag extends StatelessWidget {
   }
 }
 
-/// Which state a [RetroDesktopStatusView] reports.
+/// What a [RetroDesktopStatusView] shows.
 enum RetroDesktopStatus {
-  /// Work under way.
+  /// Something is loading.
   loading,
 
-  /// Nothing to show yet.
+  /// There is nothing to show yet.
   empty,
 
   /// Something went wrong.
   error,
 
-  /// Done.
+  /// Something is done.
   success,
 }
 
-/// A page's or a pane's state while it has no content of its own: loading,
-/// empty, failed or done, each in the look's own alert window. One part for
-/// the four, so a page swaps its state and nothing else.
+/// What is shown in place of a page or a panel that has nothing to show: it is loading, empty, failed or done.
 ///
 /// ```dart
 /// RetroDesktopStatusView(status: RetroDesktopStatus.error, title: Text('Could not load'), onRetry: () {})
 /// ```
 class RetroDesktopStatusView extends StatelessWidget {
-  /// Creates a [RetroDesktopStatusView].
+  /// A view for [status]. Give it a [title], except for one that is loading.
   const RetroDesktopStatusView({
     super.key,
     this.style,
@@ -2002,26 +1952,25 @@ class RetroDesktopStatusView extends StatelessWidget {
          'Only loading names itself; give empty, error and success a title.',
        );
 
-  /// Which state it reports.
+  /// What it shows.
   final RetroDesktopStatus status;
 
-  /// Its head; loading names itself when it is null, every other state needs one.
+  /// The title; without one, a view that is loading says so in the app's language.
   final Widget? title;
 
-  /// A line more under the head.
+  /// The text below the title.
   final Widget? message;
 
-  /// Tries again, on an error.
+  /// Called when "Try again" is pressed; null shows no such button. Only for one that failed.
   final VoidCallback? onRetry;
 
-  /// A button beside it.
+  /// A button below the text.
   final Widget? action;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

@@ -18,11 +18,8 @@ import 'common.dart';
 /// {@category Charts}
 typedef AuroraHeatmapCell = RawHeatmapCell;
 
-/// Amounts in rows and columns, as greys from faint to strong: which hours
-/// are busy, which days were missed.
-///
-/// A cell without a value is an empty outline. The light is in the cell that
-/// is picked, or in [highlighted].
+/// Values in rows and columns as darker and lighter cells, such as how busy
+/// each hour of a week is.
 ///
 /// ```dart
 /// AuroraHeatmap(
@@ -39,7 +36,7 @@ typedef AuroraHeatmapCell = RawHeatmapCell;
 ///
 /// {@category Charts}
 class AuroraHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a row for each of [rowLabels].
+  /// A heatmap of [values], with a row for each of [rowLabels].
   const AuroraHeatmap({
     super.key,
     required this.values,
@@ -61,7 +58,7 @@ class AuroraHeatmap extends StatelessWidget {
     this.style,
   });
 
-  /// The values by row, then by column; null where one is missing.
+  /// The values by row and then by column; null for a missing one.
   final List<List<double?>> values;
 
   /// The names of the rows.
@@ -70,51 +67,50 @@ class AuroraHeatmap extends StatelessWidget {
   /// The names of the columns.
   final List<String> columnLabels;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// The value of the faintest grey; null, the least of the values.
+  /// The value of the faintest colour; null takes the lowest one.
   final double? min;
 
-  /// The value of the strongest grey; null, the greatest of the values.
+  /// The value of the strongest colour; null takes the highest one.
   final double? max;
 
-  /// How high a row is. The columns share the width.
+  /// The height of a row. The columns share the width.
   final double cellHeight;
 
-  /// How values are written.
+  /// How the values are written.
   final AuroraChartValueFormat? valueFormat;
 
-  /// The cell that has the light while none is picked: this hour, today.
+  /// The cell that is lit while no other is chosen, such as today.
   final AuroraHeatmapCell? highlighted;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// The summary for a screen reader; null takes one made from the values.
   final String? semanticSummary;
 
-  /// Whether the scale's key stands under the grid: its steps, with the least
-  /// and the greatest value at their ends.
+  /// Whether a legend below shows the colours, with the lowest and the highest
+  /// value.
   final bool showLegend;
 
-  /// Which touches and clicks pick a cell. A pointer over it and the arrow
+  /// Which touches and clicks choose a cell. The mouse over it and the arrow
   /// keys always do.
   final AuroraChartInteraction interaction;
 
-  /// Called with the picked cell, or null when it is let go.
+  /// Called with the chosen cell, or null when none is chosen any more.
   final ValueChanged<AuroraHeatmapCell?>? onActiveCellChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Shows the values as a table. A screen reader offers it; null: it doesn't.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null, its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [AuroraThemeData.chartStyle]: the light of the picked cell
-  /// and the words round the cells.
+  /// Its style, over [AuroraThemeData.chartStyle]: the light of the chosen cell
+  /// and the text around the cells.
   final AuroraStyle? style;
 
   @override

@@ -25,9 +25,9 @@ A tree view shows items within items, which open and close in place.
 `BrutalTreeController<T>(…)`
 
 - `required List<T> roots`
-- `required List<T> Function(T) childrenOf`: A node's children (empty: a leaf).
+- `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
 - `Iterable<T> expanded = const []`
-- `bool multiSelectionEnabled = false`: Whether more than one node can be selected.
+- `bool multiSelectionEnabled = false`: Whether several nodes can be selected.
 
 ## Browse folders
 

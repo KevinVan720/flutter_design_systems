@@ -5,19 +5,14 @@ import 'package:ui_core/ui_core.dart'
 import 'app.dart' show LedgerPageRoute;
 import 'sheet.dart';
 
-/// The go_router [Page] whose route is Ledger's page sheet, created on the
-/// root navigator so it rises over the shell's bar. [drawer] stands it as
-/// tall as its content, [confirm] as the narrower dialog of a question at
-/// desktop width; [fullScreen] raises a full-screen cover on the background
-/// instead, with no barrier, drawn as a pushed page whose exit is the close.
-/// Either publishes `RawRoutePresentation.sheet` around its child, so the screen
-/// inside derives its close, or with [back] the way back.
+/// A page for a declarative router, such as go_router, that opens as a sheet
+/// over the page below.
 ///
 /// ```dart
 /// LedgerSheetPage<void>(name: 'goal-new', drawer: true, child: const NewGoalPage())
 /// ```
 class LedgerSheetPage<T> extends Page<T> {
-  /// A page sheet holding [child].
+  /// A sheet showing [child].
   const LedgerSheetPage({
     required this.child,
     this.drawer = false,
@@ -28,25 +23,22 @@ class LedgerSheetPage<T> extends Page<T> {
     super.name,
   });
 
-  /// The sheet's page.
+  /// What the sheet shows, usually a [LedgerScreen].
   final Widget child;
 
-  /// As tall as its content (at most the sheet's tallest).
+  /// Whether the sheet is only as high as its content.
   final bool drawer;
 
-  /// A question its foot's actions answer: at desktop width the dialog stands
-  /// 440 wide to a task's 480.
+  /// Whether the sheet is a question; its dialog is narrower.
   final bool confirm;
 
-  /// A full-screen cover: no barrier, no card.
+  /// Whether it covers the whole window instead.
   final bool fullScreen;
 
-  /// Closes by the way back rather than the close: a detail read and left
-  /// like a page.
+  /// Whether it has a back button in place of a close button.
   final bool back;
 
-  /// Whether the sheet page [context] stands in closes by the way back
-  /// ([back]); the top bar reads it to derive its exit.
+  /// Whether the sheet at [context] has a back button.
   static bool closesBack(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_BackExit>() != null;
 
@@ -81,7 +73,7 @@ class LedgerSheetPage<T> extends Page<T> {
   }
 }
 
-/// Marks a sheet page that closes by the way back ([LedgerSheetPage.back]).
+/// Marks a sheet with a back button.
 class _BackExit extends InheritedWidget {
   const _BackExit({required super.child});
 

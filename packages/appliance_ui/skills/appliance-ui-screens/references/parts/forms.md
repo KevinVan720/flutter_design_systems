@@ -6,8 +6,8 @@ The fields of a form, checked together.
 
 `ApplianceForm(…)`
 
-- `required Widget child`: The fields, laid out as the page likes.
-- `VoidCallback? onSubmitted`: Called by `submit` when every field is fine, after each field's `onSaved`.
+- `required Widget child`: The widgets with the fields.
+- `VoidCallback? onSubmitted`: Called by `submit` when no field has an error, after each field's `onSaved`.
 
 ## `ApplianceTextFormField`
 
@@ -15,34 +15,34 @@ A text field that is checked in a form.
 
 `ApplianceTextFormField(…)`
 
-- `TextEditingController? controller`: The text; null keeps its own, starting at `initialValue`.
-- `String? initialValue`: The first words of a field with no `controller`.
-- `FocusNode? focusNode`: Its focus, which a failed submit moves here when this field is the first that is wrong; null keeps its own.
-- `FormFieldValidator<String>? validator`: Says what is wrong with the text, or null when they are fine.
-- `FormFieldSetter<String>? onSaved`: Gets the text when the form submits and every field is fine.
+- `TextEditingController? controller`: The controller for the text; null creates one with `initialValue`.
+- `String? initialValue`: The text at first, without a `controller`.
+- `FocusNode? focusNode`: The focus node, which gets the focus when this is the first field with an error; null creates one.
+- `FormFieldValidator<String>? validator`: Returns the error text for the text, or null when it is right.
+- `FormFieldSetter<String>? onSaved`: Called with the text when the form is submitted without errors.
 - `ValueChanged<String>? onChanged`: Called as the text changes.
-- `ValueChanged<String>? onFieldSubmitted`: Called when the keyboard's action key submits the text.
-- `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field checks itself before a submit does; after a failed submit the form checks every field as it is edited, whatever this says.
-- `String? labelText`: The text over the well.
-- `String? hintText`: What the well says while it is empty: a format, never the label.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
-- `String? helperText`: Help under the well; the error replaces it.
-- `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
-- `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
-- `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
-- `Widget? leading`: A glyph at the well's start.
-- `Widget? trailing`: What stands at the well's end (a unit).
-- `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: Whether the keyboard starts words or sentences in capitals.
-- `bool obscureText = false`: Whether the text is hidden (a password).
-- `Iterable<String>? autofillHints`: What the platform may fill in.
-- `List<TextInputFormatter>? inputFormatters`: Formatters run on every change.
-- `bool enabled = true`: Whether the field takes words.
+- `ValueChanged<String>? onFieldSubmitted`: Called with the text when the user presses Enter.
+- `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field is checked before the form is submitted.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty, as an example of the format.
+- `String? suggestion`: The whole text that the user may want to type, which stands fainter after the cursor.
+- `String? helperText`: The help text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? leading`: A widget at the start, as an icon.
+- `Widget? trailing`: A widget at the end, as a unit.
+- `TextInputType? keyboardType`: The kind of keyboard.
+- `TextInputAction? textInputAction`: What the Enter key of the keyboard does.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Whether the keyboard begins words or sentences with a capital.
+- `bool obscureText = false`: Whether the text is hidden, as a password.
+- `Iterable<String>? autofillHints`: What the platform can fill in.
+- `List<TextInputFormatter>? inputFormatters`: Formatters for the text, as in `TextField`.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
-- `int? maxLines = 1`: The most lines; 1 centres one line in the well.
-- `int? minLines`: The fewest lines the well shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `int? maxLines = 1`: The largest number of lines; null has no limit.
+- `int? minLines`: The least number of lines.
 
 ## `ApplianceRadioGroup`
 
@@ -50,17 +50,17 @@ One of a few options, each with its words.
 
 `ApplianceRadioGroup<T>(…)`
 
-- `required List<T> options`: The choices, in order.
-- `required T? value`: The one chosen; none when null.
-- `required String Function(T) labelOf`: The text beside a choice's key, which a screen reader says too.
-- `required ValueChanged<T>? onChanged`: Called with the choice the reader makes; null disables the group.
-- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: What a choice's words are drawn as, in its `states` (an app's own widget: words in two weights, a price beside them); null: `labelOf`'s words in Appliance's body print.
-- `bool Function(T)? isEnabled`: Whether a choice can be made; null: all can.
-- `Widget? Function(T)? secondaryOf`: What shows after an option's words, as `RadioListTile.secondary` does (a palette's swatches); null, or null for an option, shows nothing.
-- `Axis direction = Axis.vertical`: Which way the rows run, and which arrows move along them: a column by default.
-- `String? semanticLabel`: What a screen reader calls the group.
-- `FocusNode? focusNode`: The focus of the chosen option, or of the first enabled one while none is chosen, for a caller that moves focus to the group: a `RawFormField` round it, which a failed submit focuses; null keeps the options' own.
-- `String? errorText`: What is wrong with the choice, under the group beside a red lamp, as a text field shows it; each radio says it is invalid.
+- `required List<T> options`: The options, in order.
+- `required T? value`: The chosen option; null when none is.
+- `required String Function(T) labelOf`: The label of an option.
+- `required ValueChanged<T>? onChanged`: Called with the option the user chose; null disables the group.
+- `Widget Function(BuildContext, T, Set<WidgetState>)? itemBuilder`: Builds the label of an option in place of the text of `labelOf`, for its states.
+- `bool Function(T)? isEnabled`: Whether an option can be chosen; null allows all.
+- `Widget? Function(T)? secondaryOf`: A widget after the label of an option, as the colours of a palette; null for none.
+- `Axis direction = Axis.vertical`: Whether the options stand in a column or a row.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node of the chosen option, or of the first one when none is; null creates one.
+- `String? errorText`: The error text under it.
 
 ## `ApplianceHoldToConfirm`
 
@@ -68,13 +68,13 @@ A key that has to be held, for a step that should not happen by accident.
 
 `ApplianceHoldToConfirm(…)`
 
-- `required String label`: The words on the key: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
-- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The icon before the words; null: none.
-- `bool isDestructiveAction = false`: For what cannot be undone: the words and the lamps in the danger colour.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: The label, which says what holding does.
+- `required RawConfirmCallback? onConfirm`: Called when it was held long enough; null disables it.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it must be held.
+- `String? workingLabel`: The label while the Future of `onConfirm` runs; null says "Working" in the user's language.
+- `String? doneLabel`: The label when it is done; null says "Done" in the user's language.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether the action destroys something; the label and the lights are then in the danger colour.
+- `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

@@ -2,26 +2,32 @@
 
 ### Added
 
-- `RawStatGroup` round `GlossStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
-- `AnimatedGlossSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a
-  surface that goes from light to dark: they change on the way, when both colours can be read.
+- `RawStatGroup` round `GlossStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
+- `AnimatedGlossSurface.builder` builds the content of the surface with the current foreground colour, for text on a
+  surface that goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
+- The skill `gloss-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
+  package's.
 
 ### Fixed
 
 - The arrows of a `GlossBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of a `GlossBreadcrumb` stand in the middle of the words. They were 1 px over it.
-- The figure of a day in a `GlossCalendar` can be read as the day is chosen. In light mode it was gone while the day
+- The arrows of `GlossBreadcrumb` are vertically centred on the text. They were 1 px too high.
+- The digits of a time and a date stand together: 8:30, not 8 : 30.
+- The number of a day in a `GlossCalendar` can be read as the day is chosen. In light mode it was gone while the day
   filled.
-- `GlossScatter` and `GlossHeatmap` take the app's own gel, as the other charts do. They kept four gels of their own,
-  so a series had one colour in a bar chart and another in a scatter chart.
+- `GlossScatter` and `GlossHeatmap` take the app's own colours, as the other charts do. They kept four of their own, so
+  a series had one colour in a bar chart and another in a scatter chart.
 - A `GlossSearchField` is a stop of its own for a screen reader. Words that stood beside it were read as part of its
   name.
 - The examples of `GlossMentions` and `GlossListTile.leadingSize` compile.
-- The shadows of buttons and pills and the shade along a gel's rim cost a phone's browser less: the engine blurred
-  each in passes of its own, again in every frame, also while a page only scrolled. They are drawn without a blur
-  (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+- The shadows of buttons and pills and the shade along the edge of a glossy button cost a phone's browser less: the
+  engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
+  without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+- Scrolling a page of brushed metal, linen or pinstripes (`GlossPageTexture`) is much less work for a phone's browser.
+  The texture's lines, up to a few thousand, were drawn one by one in every frame.
+- An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It was an error in Flutter.
 
 ## 5.8.1
 

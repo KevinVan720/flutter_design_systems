@@ -26,9 +26,9 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 
 `HologramToggleOption<T>(…)`
 
-- `required T value`: What it stands for.
-- `required String label`: Its words; what a screen reader says when the group shows glyphs only.
-- `Widget? icon`: Its glyph.
+- `required T value`: The value it stands for.
+- `required String label`: The label, or the name for a screen reader when the group shows only icons.
+- `Widget? icon`: The icon.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a layout

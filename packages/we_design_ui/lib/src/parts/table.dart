@@ -12,28 +12,29 @@ import 'common.dart';
 /// {@category Containers}
 @immutable
 class WeTableColumn {
-  /// A column under [label].
+  /// A column with [label].
   const WeTableColumn({
     required this.label,
     this.numeric = false,
     this.flex = 1,
   }) : assert(flex > 0);
 
-  /// Its heading.
+  /// The heading.
   final Widget label;
 
-  /// Whether it holds figures, which stand at its end, one under the other.
+  /// Whether it has numbers. They are at the end of the column.
   final bool numeric;
 
-  /// Its share of the room that is left once every column has what its words
-  /// need.
+  /// The share of the space that is left when every column has the width of its
+  /// longest cell.
   final double flex;
 }
 
-/// Figures and words in rows and columns, to be read. One that sorts, or
-/// whose rows are chosen, is a `WeDataTable`.
+/// Rows and columns of values.
 ///
-/// Where the columns have no room, the table goes sideways; no word breaks.
+/// To sort, select or open rows, use a [WeDataTable].
+///
+/// It scrolls sideways when it is too wide.
 ///
 /// ```dart
 /// const WeTable(
@@ -50,7 +51,7 @@ class WeTableColumn {
 ///
 /// {@category Containers}
 class WeTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table with [columns] and [rows].
   const WeTable({
     super.key,
     required this.columns,
@@ -59,17 +60,19 @@ class WeTable extends StatelessWidget {
     this.style,
   });
 
-  /// The columns, in reading order.
+  /// The columns, in order.
   final List<WeTableColumn> columns;
 
-  /// The rows, from the top, each with a cell for every column.
+  /// The rows, each with a cell for every column.
   final List<List<Widget>> rows;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.tableStyle]: the cells' words, their padding and
-  /// the least height of a row.
+  /// Its style, over [WeThemeData.tableStyle]. `padding` is that of a cell.
+  ///
+  /// Uses only this, `foregroundColor`, `textStyle` and the height of
+  /// `minimumSize`.
   final WeStyle? style;
 
   @override
@@ -189,7 +192,7 @@ class WeTable extends StatelessWidget {
   }
 }
 
-/// A column's width: its share of the room, and never less than its words need.
+/// As wide as the longest cell, and more by its share.
 class _ByWords extends IntrinsicColumnWidth {
   const _ByWords({super.flex});
 

@@ -11,12 +11,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'glide_row.dart';
 
-/// One tab of a [NothingTabBar].
+/// A tab of a [NothingTabBar].
 ///
 /// {@category Navigation}
 @immutable
 class NothingTab {
-  /// A tab shown as [label].
+  /// A tab called [label].
   const NothingTab({
     required this.label,
     this.icon,
@@ -24,24 +24,20 @@ class NothingTab {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// Its label.
   final String label;
 
-  /// An icon before them.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// A short count or word after them.
+  /// A short number or word after the label.
   final String? badge;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A row of tabs over a thin line; a stronger one under the chosen tab glides
-/// to the next.
-///
-/// Where the tabs are wider than the page they scroll, and the chosen one is
-/// brought into view.
+/// A row of tabs, of which one is chosen. It scrolls when the tabs don't fit.
 ///
 /// ```dart
 /// NothingTabBar(
@@ -53,7 +49,7 @@ class NothingTab {
 ///
 /// {@category Navigation}
 class NothingTabBar extends StatelessWidget {
-  /// The [tabs], at [selectedIndex].
+  /// The [tabs], of which the one numbered [selectedIndex] is chosen.
   const NothingTabBar({
     super.key,
     required this.tabs,
@@ -64,24 +60,24 @@ class NothingTabBar extends StatelessWidget {
     this.style,
   });
 
-  /// The tabs, in order.
+  /// The tabs in their order.
   final List<NothingTab> tabs;
 
-  /// Which is chosen.
+  /// The number of the chosen tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null turns them off.
+  /// Called with the number of the new tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// Whether they share the page's width.
+  /// Whether they fill the width.
   final bool expand;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Their look over [NothingThemeData.tabStyle]: the words, the icons, the
-  /// padding and the cursor; [NothingStyle.sideColor] in
-  /// [WidgetState.selected] is the line under the chosen tab.
+  /// Their style, over [NothingThemeData.tabStyle]: the text, the icons, the
+  /// space inside and the mouse cursor. [NothingStyle.sideColor] in
+  /// [WidgetState.selected] is the line below the chosen tab.
   final NothingStyle? style;
 
   @override

@@ -75,7 +75,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The field's name, over its well.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -118,7 +118,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
   /// An option's words.
   final String Function(T option) displayStringForOption;
 
-  /// The placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in the empty field in
@@ -126,7 +126,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
   final Widget? hint;
 
   /// {@template frosted.helper}
-  /// The help line under the well.
+  /// The help text under it.
   /// {@endtemplate}
   final String? helperText;
 
@@ -136,7 +136,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
   final Widget? helper;
 
   /// {@template frosted.error}
-  /// What is wrong, in place of the help line.
+  /// The error text under it, shown instead of [helperText].
   /// {@endtemplate}
   final String? errorText;
 
@@ -151,7 +151,7 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
   /// The text's controller, when the caller holds it.
   final TextEditingController? controller;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The tallest the list stands before it scrolls.
@@ -159,10 +159,6 @@ class FrostedCombobox<T extends Object> extends StatefulWidget {
 
   /// This part's style, over the theme's `components.combobox`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -300,6 +296,7 @@ class _FrostedComboboxState<T extends Object> extends State<FrostedCombobox<T>>
         // The pointer's row and the keys' row are the same wash in Frosted:
         // one place, so the list never shows two held rows.
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         displayStringForOption: widget.displayStringForOption,
         requireSelection: widget.requireSelection,
         controller: widget.controller,
@@ -339,10 +336,8 @@ class _FrostedComboboxState<T extends Object> extends State<FrostedCombobox<T>>
             ),
           );
         },
-        optionBuilder: (context, option, states) => FrostedPanelRow(
-          label: Text(widget.displayStringForOption(option)),
-          states: states,
-        ),
+        optionBuilder: (context, option, states) =>
+            _option(Text(widget.displayStringForOption(option)), states),
         surfaceBuilder: _hungList,
         emptyBuilder: (context) => Padding(
           padding: const EdgeInsets.all(FrostedSpacing.s24),
@@ -361,7 +356,30 @@ class _FrostedComboboxState<T extends Object> extends State<FrostedCombobox<T>>
 // under it.
 Widget _hungList(BuildContext context, Widget list) => Padding(
   padding: const EdgeInsets.symmetric(vertical: FrostedSpacing.s4),
-  child: FrostedPanel(child: list),
+  child: FrostedPanel(
+    // Half a gap less: each row brings its own.
+    padding: const EdgeInsets.symmetric(
+      horizontal: FrostedChromeMetrics.menuInset,
+      vertical: FrostedChromeMetrics.menuInset - _halfGap,
+    ),
+    child: list,
+  ),
+);
+
+const double _halfGap = FrostedChromeMetrics.menuItemsGap / 2;
+
+// An option of a field's list, as a select's: as tall as a control, the menu's
+// gap to the next, and one row held, the pointer's or the keys'.
+Widget _option(Widget label, Set<WidgetState> states) => Padding(
+  padding: const EdgeInsets.symmetric(vertical: _halfGap),
+  child: FrostedPanelRow(
+    label: label,
+    height: 0,
+    states: {
+      ...states,
+      if (states.contains(WidgetState.hovered)) WidgetState.focused,
+    },
+  ),
 );
 
 // A field's words round it. The line under the well fades out while the list
@@ -426,7 +444,7 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The field's name, over its well.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -464,7 +482,7 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// The most values it takes.
   final int? maxTags;
 
-  /// The placeholder, while nothing is typed.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in the empty field in
@@ -487,7 +505,7 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The tallest the list stands before it scrolls.
@@ -497,10 +515,7 @@ class FrostedMultiSelect<T extends Object> extends StatefulWidget {
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -636,6 +651,7 @@ class _FrostedMultiSelectState<T extends Object>
         isOptionEnabled: widget.isOptionEnabled,
         // One held row, as the combobox's.
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         displayStringForOption: widget.displayStringForOption,
         onCreate: widget.onCreate,
         maxTags: widget.maxTags,
@@ -685,43 +701,55 @@ class _FrostedMultiSelectState<T extends Object>
             0.0,
             FrostedBreakpoints.hitTargetOf(context) - tag,
           );
-          return ConstrainedBox(
-            constraints: BoxConstraints(minHeight: frostedFieldHeight(context)),
-            child: FrostedWell(
-              focused: _focus.hasFocus,
-              error: fw.hasError || RawInputDecorator.isErrorOf(context),
-              // In by a field's inset, so its words (the first tag's
-              // face, the typed words, the hint) start where every
-              // field's words do and its list lies as every field's
-              // list (ui_core's lists sweep: 4 px in short of them).
-              padding: EdgeInsets.symmetric(
-                horizontal: FrostedChromeMetrics.fieldInset,
-                vertical: math.max(0.0, FrostedSpacing.s8 - past / 2),
+          // A press at the well's edge, or between the runs, is the field's.
+          return GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            excludeFromSemantics: true,
+            onTap: _focus.requestFocus,
+            child: ConstrainedBox(
+              constraints: BoxConstraints(
+                minHeight: frostedFieldHeight(context),
               ),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: _TagFlow(
-                  spacing: FrostedSpacing.s6,
-                  runSpacing: math.max(0.0, FrostedSpacing.s6 - past),
-                  fieldMin: 96,
-                  children: [
-                    ...tags,
-                    // The field fills the rest of the last run, in a
-                    // lane a touch target tall that its line answers
-                    // across, beside the tags rather than under them.
-                    FrostedFieldLineBox(
-                      child: ConstrainedBox(
-                        constraints: BoxConstraints(
-                          minHeight: FrostedBreakpoints.hitTargetOf(context),
-                        ),
-                        child: Align(
-                          alignment: AlignmentDirectional.centerStart,
-                          heightFactor: 1,
-                          child: field,
+              child: FrostedWell(
+                focused: _focus.hasFocus,
+                error: fw.hasError || RawInputDecorator.isErrorOf(context),
+                // In by a field's inset, so its words (the first tag's
+                // face, the typed words, the hint) start where every
+                // field's words do and its list lies as every field's
+                // list (ui_core's lists sweep: 4 px in short of them).
+                padding: EdgeInsets.symmetric(
+                  horizontal: FrostedChromeMetrics.fieldInset,
+                  // One run of tags is as high as the field.
+                  vertical: math.max(
+                    0.0,
+                    (frostedFieldHeight(context) - (tag + past)) / 2,
+                  ),
+                ),
+                child: Align(
+                  alignment: AlignmentDirectional.centerStart,
+                  child: _TagFlow(
+                    spacing: FrostedSpacing.s6,
+                    runSpacing: math.max(0.0, FrostedSpacing.s6 - past),
+                    fieldMin: 96,
+                    children: [
+                      ...tags,
+                      // The field fills the rest of the last run, in a
+                      // lane a touch target tall that its line answers
+                      // across, beside the tags rather than under them.
+                      FrostedFieldLineBox(
+                        child: ConstrainedBox(
+                          constraints: BoxConstraints(
+                            minHeight: FrostedBreakpoints.hitTargetOf(context),
+                          ),
+                          child: Align(
+                            alignment: AlignmentDirectional.centerStart,
+                            heightFactor: 1,
+                            child: field,
+                          ),
                         ),
                       ),
-                    ),
-                  ],
+                    ],
+                  ),
                 ),
               ),
             ),
@@ -738,10 +766,8 @@ class _FrostedMultiSelectState<T extends Object>
             ),
           );
         },
-        optionBuilder: (context, option, states) => FrostedPanelRow(
-          label: Text(widget.displayStringForOption(option)),
-          states: states,
-        ),
+        optionBuilder: (context, option, states) =>
+            _option(Text(widget.displayStringForOption(option)), states),
         surfaceBuilder: _hungList,
       ),
     );
@@ -881,7 +907,8 @@ class _TagFlowData extends ContainerBoxParentData<RenderBox> {}
 class _RenderTagFlow extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _TagFlowData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _TagFlowData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _TagFlowData>
+    implements RawPaintsNothing {
   _RenderTagFlow(
     this._spacing,
     this._runSpacing,

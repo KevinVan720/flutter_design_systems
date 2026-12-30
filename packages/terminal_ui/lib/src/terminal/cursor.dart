@@ -1,27 +1,25 @@
-/// The cursor: [TermCursor], its [TermCursorShape], its blink and its colour.
+/// The cursor.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// How the cursor marks its cell: a block over it (Terminal's own), a bar at its start, a line under it, or its
-/// outline.
+/// The shape of the cursor.
 enum TermCursorShape {
-  /// A block over the cell; the text on it turns to the background's colour.
+  /// A block over the character.
   block,
 
-  /// A bar at the start of the cell.
+  /// A line before the character.
   bar,
 
-  /// A line under the cell.
+  /// A line below the character.
   underline,
 
-  /// The cell's outline.
+  /// A border around the character.
   outline,
 }
 
-/// The cursor every field's caret, a prompt's caret and the keyboard's focus on a control are drawn as: its [shape],
-/// its [blink] (or [steady]) and its [color].
+/// The cursor in text fields and on the control with the keyboard's focus; it is [TermThemeData.cursor].
 ///
 /// ```dart
 /// final theme = TermThemeData.dark().copyWith(cursor: TermCursor.bar);
@@ -37,32 +35,31 @@ class TermCursor with Diagnosticable {
     this.color,
   });
 
-  /// A blinking block: Terminal's own.
+  /// A blinking block, which Terminal uses without another one.
   static const block = TermCursor();
 
-  /// A blinking bar.
+  /// A blinking line before the character.
   static const bar = TermCursor(shape: TermCursorShape.bar);
 
-  /// A blinking line under the cell.
+  /// A blinking line below the character.
   static const underline = TermCursor(shape: TermCursorShape.underline);
 
-  /// A blinking outline.
+  /// A blinking border around the character.
   static const outline = TermCursor(shape: TermCursorShape.outline);
 
-  /// How it marks its cell.
+  /// Its shape.
   final TermCursorShape shape;
 
-  /// Half its blink: on for this long, then off for as long; null, Terminal's own (half a second in a field, 530 ms
-  /// after a prompt).
+  /// How long it is on, and then off, when it blinks; null takes about half a second.
   final Duration? blink;
 
-  /// Whether it stays on rather than blinking. Under Reduce Motion it stays on whatever this says.
+  /// Whether it doesn't blink. It never does where the device asks for less motion.
   final bool steady;
 
-  /// Its colour; null, the theme's accent.
+  /// Its colour; null takes the accent colour.
   final Color? color;
 
-  /// A copy with the given fields replaced.
+  /// A copy with the given values replaced.
   TermCursor copyWith({
     TermCursorShape? shape,
     Duration? blink,
@@ -103,8 +100,7 @@ class TermCursor with Diagnosticable {
   }
 }
 
-/// Paints [shape]'s mark over [rect] with [paint]: the whole of it, a bar [width] wide at its start ([rtl]: its end),
-/// a line [width] high under it, or its outline [width] wide.
+/// Paints a cursor of [shape] over [rect]; [width] is how thick its line is.
 void termPaintCursorShape(
   Canvas canvas,
   Rect rect,

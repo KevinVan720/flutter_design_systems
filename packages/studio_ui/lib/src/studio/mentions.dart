@@ -1,5 +1,4 @@
-/// Mentions and commands in a text field: people after `@`, something to insert
-/// after `/`, chosen from a list at the caret's line.
+/// Mentions and commands in a text field, chosen from a list while typing.
 library;
 
 import 'dart:math' as math;
@@ -18,15 +17,15 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Mentions in the text field in [child]: people after `@`, or something to
+/// insert after `/`.
 ///
-/// Typing one of the [triggers]' signs opens a list at that line. Typing on
-/// narrows it; the arrow keys and Enter, Tab or a press choose, Escape closes
-/// it for this word. What is chosen is one piece of the text, on a small engraved
-/// plate: one Backspace takes it, and it is copied as its words.
+/// Typing one of the signs of [triggers] opens a list at that line, and typing
+/// on makes it shorter. The arrow keys with Enter or Tab, or a press, choose;
+/// Escape closes the list. The chosen name is one piece of the text, which one
+/// Backspace removes.
 ///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces,
+/// Give the field a [RawMentionsController], whose `mentions` are the pieces
 /// with their places in the text.
 ///
 /// ```dart
@@ -42,20 +41,20 @@ class StudioMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The signs, with what each one offers.
   final List<RawMentionTrigger> triggers;
 
-  /// The color of a piece; null: the palette's lit legend.
+  /// The colour of a piece; null uses the accent colour.
   final Color Function(RawMention mention)? colorOf;
 
-  /// Holds the field.
+  /// The text field, or a widget with it inside.
   final Widget child;
 
-  /// Its style, over [StudioComponentThemes.mentions], then
+  /// The style of its list, over [StudioComponentThemes.mentions] and
   /// [StudioComponentThemes.menuRow].
   ///
-  /// Reads only `foreground`, `corners`, `textStyle` and `depth` (a line of the
-  /// list), and `padding` (the room round the lines).
+  /// Uses only `foregroundColor`, `corners`, `textStyle` and `depth` for the
+  /// rows, and `padding` for the space round them.
   final StudioStyle? style;
 
   // The list's width at the reader's normal text size.

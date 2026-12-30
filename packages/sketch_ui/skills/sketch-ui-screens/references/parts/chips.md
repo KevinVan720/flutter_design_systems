@@ -19,8 +19,8 @@ Chips are small labels that each turn a filter on or off.
 - `required ValueChanged<bool>? onSelected`: Called with the next value; null turns it off.
 - `Widget? icon`: An icon before its text, when not chosen.
 - `Widget? avatar`: A small picture before its text (a palette's swatch), chosen or not; about 14 across.
-- `String? semanticLabel`: Its name to a screen reader; null: `label`'s text.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

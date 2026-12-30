@@ -9,15 +9,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'select.dart';
 
-/// One action behind the arrow of a [NothingSplitButton].
+/// An action in the menu of a [NothingSplitButton].
 ///
 /// {@category Actions}
 typedef NothingSplitAction = RawSplitAction;
 
-/// A button with an arrow beside it: the button does the usual thing, the
-/// arrow opens the others.
-///
-/// [NothingSplitButton.primary] is the page's main action, filled.
+/// A button with an arrow beside it that opens a menu with more actions.
+/// [NothingSplitButton.primary] is for the main action of a page.
 ///
 /// ```dart
 /// NothingSplitButton(
@@ -31,7 +29,7 @@ typedef NothingSplitAction = RawSplitAction;
 ///
 /// {@category Actions}
 class NothingSplitButton extends StatefulWidget {
-  /// A grey one.
+  /// A grey button.
   const NothingSplitButton({
     super.key,
     required this.label,
@@ -43,7 +41,7 @@ class NothingSplitButton extends StatefulWidget {
     this.menuStyle,
   }) : _primary = false;
 
-  /// The main action, filled.
+  /// A main button, which is filled.
   const NothingSplitButton.primary({
     super.key,
     required this.label,
@@ -57,26 +55,26 @@ class NothingSplitButton extends StatefulWidget {
 
   final bool _primary;
 
-  /// The words.
+  /// The label.
   final String label;
 
-  /// Called on a press on the words; null turns them off.
+  /// Called when the label is pressed; null disables that side.
   final VoidCallback? onPressed;
 
-  /// What the arrow opens.
+  /// The actions in the menu.
   final List<NothingSplitAction> actions;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says for the arrow.
+  /// The name of the arrow for a screen reader.
   final String? menuLabel;
 
-  /// Its look over [NothingThemeData.buttonStyle]: the face, the
-  /// words, the icon, the corner and the padding.
+  /// Its style, over [NothingThemeData.buttonStyle]: the background, the text,
+  /// the icon, the corners and the space inside.
   final NothingStyle? style;
 
-  /// The menu's look over [NothingThemeData.menuStyle].
+  /// The style of the menu, over [NothingThemeData.menuStyle].
   final NothingStyle? menuStyle;
 
   @override

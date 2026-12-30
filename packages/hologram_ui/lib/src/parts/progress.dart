@@ -10,9 +10,10 @@ import '../theme/colors.dart';
 import '../theme/effects.dart';
 import '../theme/theme.dart';
 
-/// A progress bar: a thin track, lit up to [value]. With a null [value] a
-/// short segment of light sweeps along it (still, half lit, under Reduce
-/// Motion).
+/// A progress bar.
+///
+/// Without a [value] a short light moves along it; with Reduce Motion it stays
+/// still, half full.
 ///
 /// ```dart
 /// HologramProgress(value: 0.78, semanticLabel: 'Week goal')
@@ -20,7 +21,7 @@ import '../theme/theme.dart';
 ///
 /// {@category Parts}
 class HologramProgress extends StatelessWidget {
-  /// A bar of [value], 0 to 1, or null while the amount is not known.
+  /// A bar for [value], or for a time that isn't known.
   const HologramProgress({
     super.key,
     this.value,
@@ -30,19 +31,21 @@ class HologramProgress extends StatelessWidget {
     this.style,
   });
 
-  /// The amount done, 0 to 1; null while it is not known.
+  /// How much is done, 0 to 1; null while it isn't known.
   final double? value;
 
-  /// A status its light speaks in.
+  /// The status whose colour it has.
   final HologramTone? tone;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The bar's thickness.
+  /// The height of the bar.
   final double height;
 
-  /// Its style over the theme's: `sideColor`.
+  /// Its style, over [HologramThemeData.progressStyle].
+  ///
+  /// Uses `sideColor` for the bar and its track.
   final RawStyle? style;
 
   @override

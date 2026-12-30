@@ -4,34 +4,34 @@
 
 ## `TermTone`: `TermTone.success`
 
-- `neutral`: Plain news, dim `·`.
-- `info`: Worth knowing, `i` in the info text colour.
-- `success`: Done and well, `✓` in green.
-- `warning`: Look at it, `!` in yellow.
-- `error`: Failed, `✗` in red.
+- `neutral`: Nothing special, `·`.
+- `info`: Information, `i`.
+- `success`: Success, `✓`.
+- `warning`: A warning, `!`.
+- `error`: An error, `✗`.
 
 ## `TermGlyphs`: `context.termGlyphs.check`
 
-- `check`: Done, chosen, healthy: a chosen chip, a done step, a success.
-- `checkbox`: A checkbox's mark, on: ``x``, a table row's too.
-- `checkboxMixed`: A checkbox's mark neither on nor off: `[-]`, a table's header when some rows are chosen.
-- `cross`: Failed, wrong: a field's error, a failed step, a danger mark.
-- `close`: Dismiss: a chip's remove.
-- `more`: Pages left out between two shown, a cut that goes on.
-- `dropdown`: A select's, a split button's and a picker's opener.
-- `expanded`: A disclosure or a tree row open: pointing down at what it shows.
-- `collapsed`: A disclosure or a tree row closed, left to right: pointing along the line.
-- `collapsedRtl`: `collapsed` right to left.
-- `chevronStart`: A previous page or month: a chevron to the start, as it reads left to right.
-- `chevronEnd`: A next page or month, a submenu, the palette's current command: a chevron to the end, as it reads left to right.
-- `back`: A top bar's back, as it reads left to right.
-- `forward`: `back`'s mirror: an arrow to the end.
-- `up`: More above, a pull let go to refresh.
-- `down`: More below, a pull to refresh.
-- `sortAscending`: A column sorted up.
-- `sortDescending`: A column sorted down.
-- `filled`: The current step, the current page's dot, a chart legend's mark.
-- `hollow`: A step not reached yet, another page's dot.
-- `dot`: A neutral note.
-- `info`: An informing note.
+- `check`: Done or chosen.
+- `checkbox`: The mark of a checked checkbox.
+- `checkboxMixed`: The mark of a partly checked checkbox.
+- `cross`: Failed or wrong.
+- `close`: To remove something, such as a tag.
+- `more`: That something is left out, such as pages between two others.
+- `dropdown`: That a control opens a list.
+- `expanded`: A section or a row of a tree that is open.
+- `collapsed`: A section or a row of a tree that is closed.
+- `collapsedRtl`: `collapsed` from right to left.
+- `chevronStart`: To the previous page or month.
+- `chevronEnd`: To the next page or month, and for what opens a submenu.
+- `back`: To the previous screen, in a top bar.
+- `forward`: `back` from right to left.
+- `up`: Up.
+- `down`: Down.
+- `sortAscending`: A column sorted from the least value.
+- `sortDescending`: A column sorted from the greatest value.
+- `filled`: The current step or page.
+- `hollow`: A step that is still to come, or another page.
+- `dot`: A message without a special meaning.
+- `info`: Information.
 - `warning`: A warning.

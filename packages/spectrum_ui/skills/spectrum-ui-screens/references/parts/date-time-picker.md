@@ -20,14 +20,14 @@ A date-time picker takes a day and a time as one answer.
 - `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
 - `DateTime? currentDate`: The day marked as today. Null uses the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Decides which days can be chosen.
-- `int months = 1`: How many months stand side by side.
+- `int months = 1`: How many months are side by side in the calendar.
 - `String? labelText`: The label above the field.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The outline turns red.
-- `bool required = false`: Whether it has to be filled in.
-- `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
-- `String? semanticLabel`: Its name for a screen reader, where no `labelText` shows one.
-- `SpectrumStyle? calendarStyle`: The calendar's look over `SpectrumThemeData.calendarStyle`.
+- `bool required = false`: Whether it must be filled in.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
+- `SpectrumStyle? calendarStyle`: The style of the calendar, over `SpectrumThemeData.calendarStyle`.
 
 ## Its pieces
 

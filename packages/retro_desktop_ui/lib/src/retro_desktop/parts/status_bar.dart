@@ -1,7 +1,7 @@
 import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 
-/// The phone's status bar over [ground]: light signs over a dark page, dark ones over a light page.
+/// The colours of a phone's status bar that can be read on [ground].
 SystemUiOverlayStyle retroDesktopStatusBarOver(Color ground) {
   final light = ground.computeLuminance() > .18;
   return SystemUiOverlayStyle(

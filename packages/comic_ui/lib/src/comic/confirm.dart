@@ -1,4 +1,4 @@
-/// Slide to confirm and hold to confirm: a step that should not happen by accident.
+/// The slider and the button that confirm an action.
 library;
 
 import 'dart:math' as math;
@@ -28,23 +28,17 @@ import 'parts/geometry.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a knob pushed along a track to its end, for a step that should
-/// not happen by accident. It draws speed lines behind it; let go before the end,
-/// it runs back.
+/// A slider that confirms an action when it is moved to the end, such as a
+/// payment.
 ///
-/// [onConfirm] may return a Future: the knob waits at the end, then shows a check, or runs back
-/// with a word that it failed. Done stays
-/// done; to start again, give it a new key.
-///
-/// Without sliding: press the knob, then its place at the end. With the
-/// keyboard, the arrow keys and End move the knob and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// [onConfirm] can return a `Future`: the slider then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// ComicSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class ComicSlideToConfirm extends StatelessWidget {
-  /// A track that asks for [label].
+  /// A slider with [label].
   const ComicSlideToConfirm({
     super.key,
     required this.label,
@@ -59,27 +53,27 @@ class ComicSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the track: what sliding does.
+  /// The label, which says what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it. It can't be used again while the
+  /// `Future` runs.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The icon on the knob; null: an arrow to the end.
+  /// The icon on the handle; an arrow when null.
   final Widget? icon;
 
-  /// Whether it takes something away: what is behind the knob is the theme's
-  /// danger colour.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro comic.focusNode}
@@ -88,10 +82,10 @@ class ComicSlideToConfirm extends StatelessWidget {
   /// {@macro comic.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [ComicComponentThemes.confirmStyle].
+  /// Its style, over [ComicComponentThemes.confirmStyle].
   ///
-  /// Reads only `fill` (behind the knob), `foreground` (the words), `edge`,
-  /// `side`, `shape`, `borderRadius`, `corners`, `textStyle` and `depth`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `textStyle` and `depth`.
   final ComicStyle? style;
 
   @override
@@ -359,21 +353,17 @@ class ComicSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button pressed down onto its print while printed dots swell
-/// over it until they run together, for a step that takes something away. Let go
-/// before, they shrink back.
+/// A button that confirms an action when it is held down for a moment, such as
+/// deleting.
 ///
-/// [onConfirm] may return a Future: the button shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// [onConfirm] can return a `Future`: the button then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// ComicHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class ComicHoldToConfirm extends StatelessWidget {
-  /// A button that asks for [label].
+  /// A button with [label].
   const ComicHoldToConfirm({
     super.key,
     required this.label,
@@ -389,30 +379,30 @@ class ComicHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// The label, which says what holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it was held long enough; null disables it. It can't be used
+  /// again while the `Future` runs.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// An icon before the label; null for none.
   final Widget? icon;
 
-  /// Whether it takes something away: its words, and what fills it, are the
-  /// theme's danger colour.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro comic.focusNode}
@@ -421,11 +411,11 @@ class ComicHoldToConfirm extends StatelessWidget {
   /// {@macro comic.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [ComicComponentThemes.confirmStyle].
+  /// Its style, over [ComicComponentThemes.confirmStyle].
   ///
-  /// Reads only `fill` (what the button fills with), `foreground` (the words),
-  /// `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `textStyle`, `depth`, `shadows` and
+  /// `tapTargetSize`.
   final ComicStyle? style;
 
   @override

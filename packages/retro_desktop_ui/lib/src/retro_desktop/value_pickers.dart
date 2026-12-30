@@ -1,20 +1,10 @@
 part of 'data_views.dart';
 
-/// A value picked on a ruler: 1 px ticks, a numbered one every [majorEvery]
-/// steps, the value written over the scale and a platinum slider grip over
-/// the middle.
+/// A ruler to choose a number on, such as a weight.
 ///
-/// The picker is ui_core's [RawRulerPicker]. A drag moves the scale, a fling
-/// coasts on and settles on a step, a mouse wheel or a trackpad scrolls it,
-/// and each step crossed is felt where the platform gives feedback. It is one
-/// Tab stop: the arrows move a step (Right and Up raise it; Left in right to
-/// left), Page Up and Page Down [majorEvery] steps, Home and End the ends. A
-/// screen reader hears a slider: [semanticLabel] (else [label]) and the value
-/// as [valueFormat] writes it. Inside a field in error it reads as invalid and
-/// takes the error ink. Right to left, the values grow to the left.
-///
-/// It fills the width it is given and stands as tall as its words need, the
-/// ticks' numbers written without the unit the value carries.
+/// It is dragged or scrolled under a mark in the middle. With a keyboard, the
+/// arrow keys move by a step, and Page Up and Page Down by [majorEvery] steps.
+/// It takes the width it is given.
 ///
 /// ```dart
 /// RetroDesktopRulerPicker(
@@ -27,7 +17,7 @@ part of 'data_views.dart';
 /// )
 /// ```
 class RetroDesktopRulerPicker extends StatelessWidget {
-  /// A ruler picking [value] from [min] to [max] in steps of [step].
+  /// A ruler from [min] to [max] in steps of [step].
   const RetroDesktopRulerPicker({
     super.key,
     required this.value,
@@ -47,45 +37,43 @@ class RetroDesktopRulerPicker extends StatelessWidget {
        assert(step > 0, 'a step moves'),
        assert(majorEvery > 0, 'a major tick comes round');
 
-  /// The value under the indicator, from [min] to [max].
+  /// The number.
   final double value;
 
-  /// Called with each step the scale settles on; null turns the picker off.
+  /// Called with each step it is moved to; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The least number.
   final double min;
 
-  /// The scale's greatest value.
+  /// The greatest number.
   final double max;
 
-  /// The step the scale settles on.
+  /// How much a step is.
   final double step;
 
-  /// How many steps from one labelled tick to the next.
+  /// How many steps are between two marks that have a number.
   final int majorEvery;
 
-  /// What it sets, over the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label above the number.
   final String? label;
 
-  /// How the value and the ticks are written, with their unit; null, the
-  /// reader's numbers.
+  /// How the numbers are written, such as with a unit; null writes the number.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called with the number when somebody starts to move it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value the scale settles on when a move ends.
+  /// Called with the number when it stops.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The picker's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -428,17 +416,9 @@ class _RetroDesktopRulerFade extends StatelessWidget {
   );
 }
 
-/// A value picked round the gauge's paper dial, as [RetroDesktopGauge] reads
-/// one: the needle to the value with a platinum grip at its tip (its bevel
-/// turned in while held) and the value under the hub.
+/// A dial to choose a number on, such as a temperature.
 ///
-/// The dial is ui_core's [RawDialPicker]: a press or a drag anywhere on it
-/// points the value at the pointer's angle (past the arc's ends, the nearer
-/// end), snapped to [step]. It is one Tab stop: the arrows move a step,
-/// Page Up and Page Down [pageStep] (a tenth of the scale when null), Home
-/// and End the ends. A screen reader hears a slider: [semanticLabel] (else
-/// [label]) and the value as [valueFormat] writes it. The arc runs from the
-/// reading start, the other way round right to left.
+/// It is turned by a press or a drag, or with the arrow keys.
 ///
 /// ```dart
 /// RetroDesktopDialPicker(
@@ -452,7 +432,7 @@ class _RetroDesktopRulerFade extends StatelessWidget {
 /// )
 /// ```
 class RetroDesktopDialPicker extends StatelessWidget {
-  /// A dial picking [value] from [min] to [max] in steps of [step].
+  /// A dial from [min] to [max] in steps of [step].
   const RetroDesktopDialPicker({
     super.key,
     required this.value,
@@ -473,51 +453,49 @@ class RetroDesktopDialPicker extends StatelessWidget {
   }) : assert(min < max, 'min reaches max'),
        assert(step > 0, 'a step moves');
 
-  /// The value the dial points at, from [min] to [max].
+  /// The number.
   final double value;
 
-  /// Called with each step the dial is pointed at; null turns it off.
+  /// Called with each step it is turned to; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The least number.
   final double min;
 
-  /// The scale's greatest value.
+  /// The greatest number.
   final double max;
 
-  /// The step the dial snaps to.
+  /// How much a step is.
   final double step;
 
-  /// How far Page Up and Page Down move it; null, a tenth of the scale.
+  /// How much Page Up and Page Down change it; null is a tenth of the scale.
   final double? pageStep;
 
-  /// What it sets, under the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label below the number.
   final String? label;
 
-  /// How the value and the scale's ends are written, with their unit; null,
-  /// the reader's numbers.
+  /// How the numbers are written, such as with a unit; null writes the number.
   final RawChartValueFormat? valueFormat;
 
-  /// How many labelled ticks stand round the scale, its ends included.
+  /// How many marks have a number.
   final int tickCount;
 
-  /// The dial's width and height.
+  /// Its width and height.
   final double size;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called with the number when somebody starts to turn it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value when a move ends.
+  /// Called with the number when it stops.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The dial's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -665,7 +643,7 @@ class _RetroDesktopDialPainter extends CustomPainter {
   final _RetroDesktopDataInk ink;
   final TextScaler scaler;
 
-  /// The scale's least and greatest values, written.
+  /// The least and the greatest number, as text.
   final (String, String) ends;
 
   @override

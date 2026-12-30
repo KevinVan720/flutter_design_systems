@@ -1,12 +1,11 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme of dialogs and sheets.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// Dresses a route opened from [context]: in the app's theme as it is at every
-/// moment, or in the theme that stands between the app and [context].
+/// Gives a route the theme at [context].
 Widget Function(Widget child) termRouteTheme(
   BuildContext context, {
   bool rootNavigator = true,
@@ -28,13 +27,12 @@ class _RouteDefaults extends StatelessWidget {
       DefaultTextStyle(style: TermTheme.of(context).textStyle, child: child);
 }
 
-/// The ground of the screen laid thinly over the page behind a dialog, a sheet
-/// or a palette, coming in with [animation]. Not exported.
+/// What dims the page behind a dialog or a sheet.
 class TermVeil extends StatelessWidget {
-  /// A veil that comes in with [animation].
+  /// Dims the page with [animation].
   const TermVeil({super.key, required this.animation});
 
-  /// How far the surface over it has come in.
+  /// How far the dialog has opened.
   final Animation<double> animation;
 
   @override

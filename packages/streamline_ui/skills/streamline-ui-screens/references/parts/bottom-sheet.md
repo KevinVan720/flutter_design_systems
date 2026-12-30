@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showStreamlineBottomSheet<T>(…)` gives `Future<T?>`: Shows a `StreamlineSheet` built by `builder`, rising from the foot over a darkened page; drag it down, tap outside or press Escape to close it.
+`showStreamlineBottomSheet<T>(…)` gives `Future<T?>`: Shows a `StreamlineSheet` with what `builder` builds, over a darkened page.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required WidgetBuilder builder`: Builds the sheet's content.

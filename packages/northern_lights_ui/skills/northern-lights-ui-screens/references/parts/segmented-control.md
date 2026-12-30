@@ -24,10 +24,10 @@ A segmented control is a row of short options, one of which is always on.
 
 `AuroraSegment<T>(…)`
 
-- `required T value`: What it stands for.
-- `required String label`: Its words.
-- `Widget? icon`: An icon before them.
-- `String? semanticLabel`: What a screen reader says in place of `label`.
+- `required T value`: The value it stands for.
+- `required String label`: Its label.
+- `Widget? icon`: The icon before the label.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a reporting period

@@ -3,11 +3,8 @@ import 'package:flutter/widgets.dart';
 
 import '../localizations.dart';
 
-/// [word] of the Fluent 2 words at [context], unless it is Fluent 2's stock
-/// English and the app reads another language: then null, and the part
-/// takes ui_core's word for it in the app's language (`RawPickerWords`'
-/// "Select time"), or, where ui_core has none, shows none and a screen
-/// reader hears the part's kind (a dialog) in the app's language.
+/// A text of [Fluent2Localizations], or null when it is still English in an app
+/// of another language. The component then uses Flutter's or ui_core's text.
 String? fluent2LocalizedString(
   BuildContext context,
   String Function(Fluent2Localizations words) word,

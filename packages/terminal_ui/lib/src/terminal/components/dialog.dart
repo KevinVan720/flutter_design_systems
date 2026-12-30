@@ -1,5 +1,4 @@
-/// Dialogs: a raised pane in a doubled line over the screen, and the
-/// terminal's question, `proceed? [y/N]`.
+/// Dialogs and sheets.
 library;
 
 import 'dart:math' as math;
@@ -22,11 +21,9 @@ import 'pane.dart';
 import 'route_theme.dart';
 import 'text_field.dart';
 
-/// A dialog's surface: a raised pane, its line doubled (it has the focus), its
-/// [title] cut into the top line, [content] inside and [actions] along the
-/// last line, at the end. At most [cols] cells wide.
+/// A dialog over the page. Open one with [showTermDialog].
 ///
-/// Show one with [showTermDialog].
+/// For a question with yes and no, use [showTermConfirmDialog].
 ///
 /// ```dart
 /// TermDialog(
@@ -39,7 +36,7 @@ import 'text_field.dart';
 /// )
 /// ```
 class TermDialog extends StatelessWidget {
-  /// A dialog titled [title].
+  /// A dialog with [title].
   const TermDialog({
     super.key,
     required this.title,
@@ -50,28 +47,25 @@ class TermDialog extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.dialog]: `fill` (the
-  /// background), `foreground` (the title) and `edge` (the box lines).
+  /// Its style, over [TermComponentThemes.dialog]. `sideColor` is the colour of
+  /// the frame.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
-  /// What it asks, cut into the top line; a screen reader hears it as the
-  /// dialog's name.
+  /// Its title.
   final Widget title;
 
   /// What it says.
   final Widget? content;
 
-  /// Its buttons, the strongest last.
+  /// Its buttons, the main one last.
   final List<Widget> actions;
 
-  /// The keys that work in it, cut into the bottom line: `esc cancel`.
+  /// The text in the bottom of the frame, such as "esc cancel".
   final Widget? footer;
 
-  /// The most cells across it takes.
+  /// Its greatest width, in cells.
   final int cols;
 
   @override
@@ -99,16 +93,12 @@ class TermDialog extends StatelessWidget {
   }
 }
 
-/// Raises the dialog [builder] makes over the app, the screen behind dimmed,
-/// and completes with what it pops. The dialog comes up where it stays, in
-/// a very short fade on [TermMotion.surface] (under Reduce Motion, a fade
-/// of the route's own); it keeps the focus inside while open and gives it
-/// back as it closes, and Escape, Android's back or a tap outside (when
-/// [barrierDismissible]) close it, through any `PopScope` in it.
+/// Opens the dialog of [builder]. The result is the value it is closed with, or
+/// null.
 ///
-/// [isAlert] makes it an alert, a question that wants an answer, to a
-/// screen reader. [semanticLabel] names it; a [TermDialog] names it by its
-/// title.
+/// If [barrierDismissible] is true, Escape, the back button and a tap beside it
+/// close it. Set [isAlert] for a question that needs an answer, and
+/// [semanticLabel] for a dialog that isn't a [TermDialog].
 Future<T?> showTermDialog<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -173,19 +163,12 @@ Future<T?> _pushSurface<T>(
   );
 }
 
-/// The terminal's question as a dialog: [message], then `proceed? [y/N]`,
-/// answered with `y` or `n` (Return takes the capital: no) or the buttons.
-/// The no is the default, so nothing outshines it: it has the focus, and
-/// the yes is an ordinary key. The question states the keys once, and the
-/// line under it says what `esc` does.
+/// A question with yes and no. Open it with [showTermConfirmDialog].
 ///
-/// With [typedConfirmation], the yes waits until that exact text is typed
-/// in the field under the message: the guard before destroying something.
-/// [isDestructiveAction] draws the yes in the danger colour.
-///
-/// Show one with [showTermConfirmDialog].
+/// The keys y and n answer it, and Enter means no. With [typedConfirmation]
+/// that text must be typed before yes can be chosen.
 class TermConfirmDialog extends StatefulWidget {
-  /// A y/N question.
+  /// A question.
   const TermConfirmDialog({
     super.key,
     required this.title,
@@ -200,46 +183,38 @@ class TermConfirmDialog extends StatefulWidget {
     this.style,
   });
 
-  /// Whether it stands as a [TermSheet] at the foot of the screen (a
-  /// phone's thumb reaches it there) rather than a [TermDialog].
+  /// Whether it is a [TermSheet] at the bottom of the screen instead of a
+  /// [TermDialog].
   final bool sheet;
 
-  /// Overrides for its pane, over the theme's [TermComponentThemes.dialog]
-  /// (or [TermComponentThemes.sheet] as a sheet).
+  /// Its style, over [TermComponentThemes.dialog]. As a sheet it is over
+  /// [TermComponentThemes.sheet] instead.
   ///
-  /// `mouseCursor` doesn't apply: the pane takes no press; its buttons and field read
-  /// their own.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
-  /// What it asks, in the top line.
+  /// The question.
   final Widget title;
 
   /// What will happen.
   final Widget message;
 
-  /// The yes button's text: `destroy`, `deploy`.
+  /// The label of the yes button, such as "delete".
   final String confirmLabel;
 
-  /// The no button's text.
-  ///
-  /// Null: the reader's text for it ([TermLocalizations.noLabel]),
-  /// Arabic or German in an app in either; a string is shown as given.
+  /// The label of the no button; null takes [TermLocalizations.noLabel].
   final String? cancelLabel;
 
-  /// Whether the yes destroys something.
+  /// Whether yes deletes something: its button is red.
   final bool isDestructiveAction;
 
-  /// Text to type before the yes works, or null.
+  /// The text that must be typed before yes can be chosen; null for none.
   final String? typedConfirmation;
 
-  /// Called on yes.
+  /// Called with yes.
   final VoidCallback onConfirm;
 
-  /// Called on no.
+  /// Called with no.
   final VoidCallback onCancel;
 
   @override
@@ -414,8 +389,7 @@ class _TermConfirmDialogState extends State<TermConfirmDialog> {
   }
 }
 
-/// A part a dialog's pane keeps out of its body's scroll, between the body
-/// and the buttons: a typed confirmation's field.
+/// Marks what doesn't scroll with the text of a dialog.
 class _ModalFixed extends InheritedWidget {
   const _ModalFixed({required this.part, required super.child});
 
@@ -428,10 +402,10 @@ class _ModalFixed extends InheritedWidget {
   bool updateShouldNotify(_ModalFixed old) => old.part != part;
 }
 
-/// Asks [message] as a y/N question and completes with true for yes, false
-/// for no and null when dismissed. See [TermConfirmDialog]. Under 600 wide
-/// it stands as a sheet at the foot of the screen, where a thumb reaches;
-/// [sheet] decides it instead when given.
+/// Asks a question with yes and no. The result is true, false, or null when it
+/// is closed without an answer.
+///
+/// It is a sheet on a window less than 600 wide, unless you set [sheet].
 ///
 /// ```dart
 /// final sure = await showTermConfirmDialog(
@@ -483,11 +457,8 @@ Future<bool?> showTermConfirmDialog({
         );
 }
 
-/// A sheet: a raised pane standing at the foot of a phone's screen (on its
-/// window list, where there is one) and in the middle of a wide window, [title] cut
-/// into its top line, [child], then [actions] at the end, the strongest
-/// last. It is a [TermDialog] that stands where a thumb reaches; show one
-/// with [showTermSheet].
+/// A sheet at the bottom of a phone's screen, and in the middle of a wide
+/// window. Open one with [showTermSheet].
 ///
 /// ```dart
 /// showTermSheet<void>(
@@ -500,7 +471,7 @@ Future<bool?> showTermConfirmDialog({
 /// );
 /// ```
 class TermSheet extends StatelessWidget {
-  /// A sheet showing [child].
+  /// A sheet with [child].
   const TermSheet({
     super.key,
     this.title,
@@ -511,31 +482,26 @@ class TermSheet extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.sheet]: `fill` (the
-  /// background), `foreground` (the title) and `edge` (the box lines).
+  /// Its style, over [TermComponentThemes.sheet]. `sideColor` is the colour of
+  /// the frame.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
-  /// What it is about, cut into the top line; a screen reader hears it as
-  /// the sheet's name.
+  /// Its title.
   final Widget? title;
 
-  /// What it shows.
+  /// Its content.
   final Widget child;
 
-  /// Its buttons, the strongest last.
+  /// Its buttons, the main one last.
   final List<Widget> actions;
 
-  /// The keys that work in it, cut into the bottom line.
-  ///
-  /// Left as [TermCloseHint], it is the reader's text for `esc close`
-  /// (`TermLocalizations.closeKeyHint`): Arabic or German in an app in either.
+  /// The text in the bottom of the frame; it says "esc close" in the app's
+  /// language if you give none.
   final Widget? footer;
 
-  /// The most cells across it takes on a wide screen.
+  /// Its greatest width, in cells.
   final int cols;
 
   @override
@@ -734,16 +700,12 @@ class _ModalPaneState extends State<_ModalPane> {
   }
 }
 
-/// Raises the sheet [builder] makes at the foot of the screen, or in the middle
-/// of a window [dialogFrom] wide (null: at the foot of every window), the screen
-/// behind dimmed, and completes with what it pops. On ui_core's bottom sheet
-/// route, as the family's sheets: it stands on the window list and the
-/// status line (the bar shows under the dimmed screen, and a tap on it
-/// closes the sheet), it keeps the focus inside while open, and a tap
-/// outside (when [barrierDismissible]), Escape or Android's back closes it.
-/// Like a dialog it comes up where it stays, in a very short fade on
-/// [TermMotion.surface]. [isAlert] and [semanticLabel] are
-/// [showTermDialog]'s.
+/// Opens the sheet of [builder]. The result is the value it is closed with, or
+/// null.
+///
+/// From [dialogFrom] wide it is in the middle of the window; null keeps it at
+/// the bottom. If [barrierDismissible] is true, Escape, the back button and a
+/// tap beside it close it.
 Future<T?> showTermSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -863,9 +825,7 @@ class _TermSheetRoute<T> extends RawBottomSheetRoute<T> {
   ) => FadeTransition(opacity: animation, child: child);
 }
 
-/// A dialog's or a sheet's pane, at most [cols] cells wide: narrower than
-/// that, it takes the line from margin to margin, as the page's own panes
-/// do, so its frame stands on theirs.
+/// The frame of a dialog or a sheet, at most [cols] cells wide.
 class _OnCells extends StatelessWidget {
   const _OnCells({required this.cols, required this.child});
 

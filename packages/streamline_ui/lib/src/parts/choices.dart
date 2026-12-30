@@ -15,12 +15,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'status.dart' show StreamlineBadge;
 
-/// One choice of a [StreamlineSegmentedButton].
+/// One option of a [StreamlineSegmentedButton] or a [StreamlineToggleGroup].
 ///
 /// {@category Inputs}
 @immutable
 class StreamlineToggleOption<T> {
-  /// A choice of [value], named [label].
+  /// An option for [value], with [label].
   const StreamlineToggleOption({
     required this.value,
     required this.label,
@@ -28,13 +28,13 @@ class StreamlineToggleOption<T> {
     this.enabled = true,
   });
 
-  /// The value it stands for.
+  /// The value.
   final T value;
 
-  /// Its name, engraved on its key.
+  /// The label.
   final String label;
 
-  /// An icon before the name.
+  /// An icon before the label.
   final Widget? icon;
 
   /// Whether it can be chosen.
@@ -46,7 +46,8 @@ class StreamlineToggleOption<T> {
 const Duration _down = Duration(milliseconds: 120);
 const Duration _up = Duration(milliseconds: 380);
 
-/// A piano key of a bank: chrome, its legend engraved, held down by [on].
+/// One of a row of piano buttons, of chrome and with an engraved label. [on]
+/// holds it down.
 class _PianoKey extends StatelessWidget {
   const _PianoKey({
     required this.states,
@@ -60,10 +61,10 @@ class _PianoKey extends StatelessWidget {
     this.reactive = true,
   });
 
-  /// Whether the pointer's reflection shows in it.
+  /// Whether a mouse over it shows the lamp's reflection.
   final bool reactive;
 
-  /// The size of its legend.
+  /// The size of the label's text.
   final double size;
 
   final Set<WidgetState> states;
@@ -135,7 +136,7 @@ class _PianoKey extends StatelessWidget {
   }
 }
 
-/// The bank piano keys stand in: a dark well in a chrome frame.
+/// The dark recess a row of piano buttons stands in, with a chrome edge.
 class _Bank extends StatelessWidget {
   const _Bank({required this.kind, required this.child});
 
@@ -149,7 +150,7 @@ class _Bank extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, kind);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _BankPainter(m, seated),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
@@ -172,7 +173,7 @@ class _BankPainter extends CustomPainter {
   bool shouldRepaint(_BankPainter old) => old.m != m || old.seated != seated;
 }
 
-/// The height of a bank of piano keys.
+/// The height of a row of piano buttons.
 const double _bankHeight = 60;
 
 // The bank grows with its legends at large text.
@@ -184,11 +185,11 @@ double _bankHeightOf(
     heightOf(context, RawStyleOf(layers, const {}), _bankHeight) +
     math.max(0, MediaQuery.textScalerOf(context).scale(size) - 12.5) * 1.3;
 
-/// The size of a bank's legends: its style's, else Streamline's.
+/// The text size of the labels: the style's, else Streamline's.
 double _legendSize(List<StreamlineStyle?> layers) =>
     RawStyleOf(layers, const {}).textStyle?.fontSize ?? 12.5;
 
-/// [StreamlineSegmentedButton] under the name it had before 5.0.0.
+/// The old name of [StreamlineSegmentedButton].
 ///
 /// `dart fix --apply` renames it.
 ///
@@ -198,10 +199,9 @@ double _legendSize(List<StreamlineStyle?> layers) =>
 )
 typedef StreamlineSegmented<T> = StreamlineSegmentedButton<T>;
 
-/// A segmented control as a bank of chrome piano keys, as on a 1950s car
-/// radio: the chosen key is held down, sunk below its neighbours, and
-/// choosing another pops it back up with its spring. Arrow keys move
-/// between keys; keyboard focus lights the lamp under the key's front edge.
+/// A segmented control: a row of chrome buttons, as on a car radio of the
+/// 1950s. The chosen one stays down. The arrow keys move between them, and a
+/// light under the front edge shows the keyboard focus.
 ///
 /// ```dart
 /// StreamlineSegmentedButton<Fare>(
@@ -216,7 +216,7 @@ typedef StreamlineSegmented<T> = StreamlineSegmentedButton<T>;
 ///
 /// {@category Inputs}
 class StreamlineSegmentedButton<T> extends StatelessWidget {
-  /// A bank of keys for [options], [value]'s held down.
+  /// A segmented control with [options], of which [value] is chosen.
   const StreamlineSegmentedButton({
     super.key,
     required this.options,
@@ -227,26 +227,25 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<StreamlineToggleOption<T>> options;
 
-  /// The chosen value, or null for none.
+  /// The chosen value; null when none is.
   final T? value;
 
-  /// Called with the chosen value; null turns the bank off.
+  /// Called with the value the user chose; null disables the control.
   final ValueChanged<T>? onChanged;
 
-  /// Whether the bank fills its width; otherwise each key is as wide as the
-  /// widest name.
+  /// Whether it fills the available width. When false, every button is as wide
+  /// as the longest label needs.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.segmentedStyle]: `foregroundColor` and
-  /// `textStyle` (its words), `minimumSize` (the bank's height), and its own
-  /// light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.segmentedStyle]. Uses
+  /// `foregroundColor`, `textStyle`, `minimumSize` for the height, and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -327,11 +326,11 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// A row of piano keys where several may be held down at once: text
-/// styles, days of the week, filters. Each key stays down until it is
-/// pressed again; with [multiSelectionEnabled] off, pressing one pops the
-/// others. Arrow keys move between keys; keyboard focus lights the lamp
-/// under the key's front edge.
+/// A row of chrome buttons of which several can stay down, as for text styles,
+/// weekdays or filters. A button stays down until it is pressed again. With
+/// [multiSelectionEnabled] false, pressing one releases the others. The arrow
+/// keys move between them, and a light under the front edge shows the keyboard
+/// focus.
 ///
 /// ```dart
 /// StreamlineToggleGroup<Day>(
@@ -346,7 +345,7 @@ class StreamlineSegmentedButton<T> extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineToggleGroup<T> extends StatelessWidget {
-  /// A bank of keys for [options], those in [selected] held down.
+  /// A toggle group with [options], of which [selected] are down.
   const StreamlineToggleGroup({
     super.key,
     required this.options,
@@ -359,31 +358,32 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<StreamlineToggleOption<T>> options;
 
-  /// The values held down.
+  /// The values that are down.
   final Set<T> selected;
 
-  /// Called with the new set; null turns the bank off.
+  /// Called with the new set; null disables the group.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether several keys may be held down at once.
+  /// Whether several can be down.
   final bool multiSelectionEnabled;
 
-  /// Whether every key may be up at once.
+  /// Whether all can be up.
   final bool emptySelectionAllowed;
 
-  /// Whether the bank fills its width; otherwise each key is as wide as the
-  /// widest name, or, in a [StreamlineToolbar], as its own.
+  /// Whether it fills the available width. When false, every button is as wide
+  /// as the longest label needs; in a [StreamlineToolbar] each is as wide as
+  /// its own label.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.toggleGroupStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.toggleGroupStyle]. Uses
+  /// `foregroundColor`, `textStyle`, `minimumSize` for the height, and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -476,7 +476,7 @@ class StreamlineToggleGroup<T> extends StatelessWidget {
 /// {@category Navigation}
 @immutable
 class StreamlineTab {
-  /// A tab named [label].
+  /// A tab with [label].
   const StreamlineTab({
     required this.label,
     this.icon,
@@ -484,24 +484,23 @@ class StreamlineTab {
     this.enabled = true,
   });
 
-  /// Its name, engraved on its key.
+  /// The label.
   final String label;
 
-  /// An icon before the name.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A count or a lamp of its own, after its name on its key, so it reads
-  /// as this tab's and not the whole bank's. A screen reader hears it after
-  /// the tab's name: its `semanticLabel`, else its label.
+  /// A badge after the label, as for a count. A screen reader reads its
+  /// `semanticLabel`, else its label, after the tab's.
   final StreamlineBadge? badge;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A tab bar as a bank of chrome piano keys: the open tab's key is held
-/// down. Arrow keys move between tabs, as a tab list's do; keyboard focus
-/// lights the lamp under the key's front edge.
+/// A tab bar: a row of chrome buttons, of which the open tab's stays down. The
+/// arrow keys move between the tabs, and a light under the front edge shows the
+/// keyboard focus.
 ///
 /// ```dart
 /// StreamlineTabBar(
@@ -516,7 +515,7 @@ class StreamlineTab {
 ///
 /// {@category Navigation}
 class StreamlineTabBar extends StatefulWidget {
-  /// A bar of [tabs], [selectedIndex] open.
+  /// A tab bar with [tabs], of which the one at [selectedIndex] is open.
   const StreamlineTabBar({
     super.key,
     required this.tabs,
@@ -529,17 +528,17 @@ class StreamlineTabBar extends StatefulWidget {
   /// The tabs, in order.
   final List<StreamlineTab> tabs;
 
-  /// The open tab.
+  /// The index of the open tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen.
+  /// Called with the index of the tab the user chose.
   final ValueChanged<int> onChanged;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.tabsStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.tabsStyle]. Uses `foregroundColor`,
+  /// `textStyle`, `minimumSize` for the height, and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -638,9 +637,9 @@ class _TabBarState extends State<StreamlineTabBar>
   }
 }
 
-/// A chip as a small catalin key with a jewel lamp: chosen, it latches down
-/// in its bezel and its jewel lights; pressed again, it pops back up dark.
-/// With [onDeleted] it carries a small engraved cross that removes it.
+/// A chip: a small button with a light in it. When chosen it stays down and the
+/// light goes on; pressed again it comes back up. With [onDeleted] it has a
+/// cross that removes it.
 ///
 /// ```dart
 /// StreamlineChip(
@@ -652,7 +651,7 @@ class _TabBarState extends State<StreamlineTabBar>
 ///
 /// {@category Inputs}
 class StreamlineChip extends StatelessWidget {
-  /// A chip named [label].
+  /// A chip with [label].
   const StreamlineChip({
     super.key,
     required this.label,
@@ -664,27 +663,28 @@ class StreamlineChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// Whether it is chosen; null for a chip that is not a choice.
+  /// Whether it is chosen; null for a chip that can't be.
   final bool? selected;
 
-  /// Called with the next choice when pressed; null for none.
+  /// Called with the new value when it is pressed.
   final ValueChanged<bool>? onSelected;
 
-  /// Called when its cross is pressed; null shows no cross.
+  /// Called when the cross is pressed; null shows no cross. Without an
+  /// [onSelected] the whole chip removes it.
   final VoidCallback? onDeleted;
 
-  /// An icon before the name, for a chip that is not a choice.
+  /// An icon before the label. A chip with [selected] shows its light instead.
   final Widget? icon;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [StreamlineThemeData.chipStyle]: `backgroundColor` (the
-  /// catalin of its face), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, `padding`, `minimumSize`, `mouseCursor`, and its own light
+  /// Its style, over [StreamlineThemeData.chipStyle]. Uses `backgroundColor`,
+  /// `foregroundColor`, `textStyle`, `borderRadius`, `padding`, `minimumSize`
+  /// for the height, `mouseCursor` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 

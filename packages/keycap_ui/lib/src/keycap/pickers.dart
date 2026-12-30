@@ -230,7 +230,7 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
   /// An option's text; `toString` otherwise.
   final String Function(T option)? displayStringForOption;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in place of [labelText]'s text.
@@ -242,19 +242,19 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
   /// What is wrong as a widget, in place of [errorText]'s.
   final Widget? error;
 
-  /// What the well says while empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
-  /// The field's name for a screen reader, when [labelText] is not shown.
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// What the list says when nothing fits; Keycap's "No results" when
@@ -264,19 +264,18 @@ class KeycapCombobox<T extends Object> extends StatefulWidget {
   /// Whether leaving the field puts back the chosen option's text.
   final bool requireSelection;
 
-  /// Whether the field takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The text's controller; one you give is yours to dispose.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -399,53 +398,59 @@ class _KeycapComboboxState<T extends Object> extends State<KeycapCombobox<T>> {
               },
               widget.style,
               hasErrorWidget: widget.error != null,
-              child: Row(
-                children: [
-                  Expanded(
-                    child: Padding(
-                      padding:
-                          sized.padding(Directionality.of(context)) ??
-                          EdgeInsetsDirectional.only(start: pad),
-                      child: RawCapCenter(
-                        // Whether the options show under it.
-                        child: Semantics(
-                          expanded: field.isOpen,
-                          child: _BareField(
-                            controller: field.controller,
-                            focusNode: field.focusNode,
-                            minHeight: tall,
-                            textStyle: sized.textStyle,
-                            hint:
-                                widget.hint ??
-                                (widget.hintText == null
-                                    ? null
-                                    : Text(widget.hintText!)),
-                            semanticLabel:
-                                widget.semanticLabel ??
-                                widget.labelText ??
-                                keycapTextOf(widget.label),
-                            enabled: widget.enabled,
-                            onEditingComplete: field.submit,
+              // A press on the sign, or beside the words, is the field's.
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                excludeFromSemantics: true,
+                onTap: widget.enabled ? field.focusNode.requestFocus : null,
+                child: Row(
+                  children: [
+                    Expanded(
+                      child: Padding(
+                        padding:
+                            sized.padding(Directionality.of(context)) ??
+                            EdgeInsetsDirectional.only(start: pad),
+                        child: RawCapCenter(
+                          // Whether the options show under it.
+                          child: Semantics(
+                            expanded: field.isOpen,
+                            child: _BareField(
+                              controller: field.controller,
+                              focusNode: field.focusNode,
+                              minHeight: tall,
+                              textStyle: sized.textStyle,
+                              hint:
+                                  widget.hint ??
+                                  (widget.hintText == null
+                                      ? null
+                                      : Text(widget.hintText!)),
+                              semanticLabel:
+                                  widget.semanticLabel ??
+                                  widget.labelText ??
+                                  keycapTextOf(widget.label),
+                              enabled: widget.enabled,
+                              onEditingComplete: field.submit,
+                            ),
                           ),
                         ),
                       ),
                     ),
-                  ),
-                  // The select's sign: a field that opens a list ends in it,
-                  // turned up while the list shows.
-                  Padding(
-                    padding: EdgeInsets.symmetric(horizontal: pad),
-                    child: KeycapListArrow(
-                      open: field.isOpen,
-                      child: keycapGlyph(
-                        context,
-                        RawGlyph.dropdown,
-                        size: 18,
-                        color: widget.enabled ? c.textMuted : c.textDisabled,
+                    // The select's sign: a field that opens a list ends in it,
+                    // turned up while the list shows.
+                    Padding(
+                      padding: EdgeInsets.symmetric(horizontal: pad),
+                      child: KeycapListArrow(
+                        open: field.isOpen,
+                        child: keycapGlyph(
+                          context,
+                          RawGlyph.dropdown,
+                          size: 18,
+                          color: widget.enabled ? c.textMuted : c.textDisabled,
+                        ),
                       ),
                     ),
-                  ),
-                ],
+                  ],
+                ),
               ),
             ),
           ),
@@ -511,7 +516,7 @@ class KeycapTagInput<T extends Object> extends StatefulWidget {
   /// An option's text; `toString` otherwise.
   final String Function(T option)? displayStringForOption;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in place of [labelText]'s text.
@@ -523,19 +528,19 @@ class KeycapTagInput<T extends Object> extends StatefulWidget {
   /// What is wrong as a widget, in place of [errorText]'s.
   final Widget? error;
 
-  /// What the well says while empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
-  /// The field's name for a screen reader, when [labelText] is not shown.
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// A remove key's name for a screen reader; Keycap's "Delete" when null.
@@ -549,9 +554,7 @@ class KeycapTagInput<T extends Object> extends StatefulWidget {
 
   /// Overrides for the well, over [KeycapThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground` and `overlay`.
   final KeycapStyle? style;
 
   @override
@@ -608,9 +611,13 @@ class _KeycapTagInputState<T extends Object> extends State<KeycapTagInput<T>> {
         ),
       ),
     ).height;
+    final least = keycapControlSize(
+      sized,
+      Size(0, sized.minimumSize?.height ?? theme.controlHeight),
+    ).height;
     final inset = math.max(
       KeycapSpacing.hairline,
-      (tall - RawTapTargets.of(context).touch.height) / 2,
+      (least - RawTapTargets.of(context).touch.height) / 2,
     );
     return KeycapField(
       labelText: widget.labelText,
@@ -882,18 +889,15 @@ class KeycapChip extends StatelessWidget {
   /// A glyph before the text.
   final Widget? icon;
 
-  /// Whether it takes presses.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, over [KeycapThemeData.tagStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`
-  /// and `motion`.
+  /// Also uses `iconSize`, `mouseCursor` and `motion`.
   final KeycapStyle? style;
 
   /// A chip's height.
@@ -1093,8 +1097,7 @@ class KeycapDropZone extends StatelessWidget {
   /// [RawStyle.sideColor] its border, [RawStyle.foregroundColor] the glyph's colour,
   /// [RawStyle.textStyle] the text, [RawStyle.padding] the space inside.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `side`, `overlay`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`. Also uses `iconSize`.
   final KeycapStyle? style;
 
   /// What goes in it.
@@ -1253,9 +1256,7 @@ class KeycapColorPicker extends StatelessWidget {
   /// [KeycapThemeData.colorPickerStyle], per state, as a key's: fill (its
   /// top), foreground (its mark), edge, side, shape.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `depth`, `shadows` and `motion`.
+  /// Doesn't use `textStyle`. Also uses `motion`.
   final KeycapStyle? style;
 
   /// The colour.

@@ -11,6 +11,7 @@ import 'dart:typed_data';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:neumorphism_ui/neumorphism_ui.dart';
+import 'package:ui_core_test/drawn.dart';
 
 import 'support.dart';
 import 'support/plain_page.dart';
@@ -20,7 +21,7 @@ void _hit() {}
 /// One outline as painted: its path in the screen's coordinates, and the painter that drew it.
 typedef _Outline = ({Path path, Rect box, String by});
 
-/// Replays a painter, keeping its transforms, and records the outlines it fills, strokes or clips to. Blurred shadows
+/// Replays a painter, keeping its transforms, and records the outlines it fills, strokes or clips to. Soft shadows
 /// are left out: they are the relief's light, not an outline.
 class _Recorder implements Canvas {
   _Recorder(this.by, Offset origin) {
@@ -79,22 +80,7 @@ class _Recorder implements Canvas {
       case #drawPath:
         _add(a[0] as Path, a[1] as Paint);
       case #clipPath:
-        final clip = a[0] as Path;
-        if (_lifts.contains(by) && clip.fillType == PathFillType.evenOdd) {
-          // A lift is painted outside its part, clipped to a box with the part's outline cut out: that hole is the
-          // outline the lift follows.
-          final contours = [
-            for (final m in clip.computeMetrics()) m.extractPath(0, m.length),
-          ];
-          contours.sort(
-            (x, y) => x.getBounds().width.compareTo(y.getBounds().width),
-          );
-          for (final hole in contours.take(contours.length - 1)) {
-            _add(hole);
-          }
-        } else {
-          _add(clip);
-        }
+        _add(a[0] as Path);
       case #drawRRect:
         _add(Path()..addRRect(a[0] as RRect), a[1] as Paint);
       case #clipRRect:
@@ -120,10 +106,15 @@ class _Recorder implements Canvas {
 
 /// Whether focus shows under [root]: a lift painted round a part, or a groove or well deepened; with [sinks], a bare
 /// face sunk into a well (the number field's figure, a field with no groove at rest).
-bool _focusShows(Finder root, {bool sinks = false}) =>
-    _outlines(
+Future<bool> _focusShows(
+  WidgetTester tester,
+  Finder root, {
+  bool sinks = false,
+}) async =>
+    (await _outlines(
+      tester,
       root,
-    ).any((o) => _lifts.contains(o.by) || (sinks && o.by == '_PressRelief')) ||
+    )).any((o) => _lifts.contains(o.by) || (sinks && o.by == '_PressRelief')) ||
     find
         .descendant(of: root, matching: find.byType(CustomPaint))
         .evaluate()
@@ -138,8 +129,21 @@ bool _focusShows(Finder root, {bool sinks = false}) =>
               ((p as dynamic).focus as double) > 0;
         });
 
+Rect _thumbOf(CustomPainter painter, Size size) {
+  final thumb = (painter as dynamic).thumb as double;
+  final at = (painter as dynamic).at as double;
+  final rtl = (painter as dynamic).rtl as bool;
+  final x = (size.width * (rtl ? 1 - at : at)).clamp(
+    thumb / 2,
+    size.width - thumb / 2,
+  );
+  return Rect.fromCircle(center: Offset(x, size.height / 2), radius: thumb / 2);
+}
+
 /// Every outline the painters under [root] draw, in the screen's coordinates.
-List<_Outline> _outlines(Finder root) {
+///
+/// Of a lift it is the edge of the part it goes round, read from its light.
+Future<List<_Outline>> _outlines(WidgetTester tester, Finder root) async {
   final found = <_Outline>[];
   for (final element
       in find
@@ -151,7 +155,23 @@ List<_Outline> _outlines(Finder root) {
     final origin = box.localToGlobal(Offset.zero);
     for (final painter in [w.painter, w.foregroundPainter]) {
       if (painter == null) continue;
-      final recorder = _Recorder(painter.runtimeType.toString(), origin);
+      final by = painter.runtimeType.toString();
+      if (_lifts.contains(by)) {
+        final edge = await readDrawnHole(
+          tester,
+          (canvas) => painter.paint(canvas, box.size),
+          // A slider's goes round the thumb, wherever that stands.
+          area: by == '_ThumbLift'
+              ? _thumbOf(painter, box.size).inflate(24)
+              : (Offset.zero & box.size).inflate(24),
+        );
+        if (edge != null) {
+          final path = edge.shift(origin);
+          found.add((path: path, box: path.getBounds(), by: by));
+        }
+        continue;
+      }
+      final recorder = _Recorder(by, origin);
       painter.paint(recorder, box.size);
       found.addAll(recorder.outlines);
     }
@@ -199,8 +219,12 @@ const _lifts = {'_FocusLift', '_Lift', '_ThumbLift'};
 
 /// Measures every nested pair under [root], [far] apart at most; returns the faults, and how many corners it measured
 /// with a focus lift in them.
-(List<String>, int, int) _measure(Finder root, {double far = 8}) {
-  final outlines = _outlines(root).where(_boxLike).toList();
+Future<(List<String>, int, int)> _measure(
+  WidgetTester tester,
+  Finder root, {
+  double far = 8,
+}) async {
+  final outlines = (await _outlines(tester, root)).where(_boxLike).toList();
   final faults = <String>[];
   var corners = 0, ringed = 0;
   const sqrt2 = math.sqrt2;
@@ -630,8 +654,12 @@ double _radiusAt(_Outline o, Offset corner) {
 /// in from its holder is; in by the whole radius or more it stands clear of the curve and keeps its own corner. A plate
 /// under the holder's straight top edge, inside the corner's depth, rounds as the plates in its corners do. Returns the
 /// faults and how many corners were measured.
-(List<String>, int) _platesInHolder(Finder root, {double near = 24}) {
-  final outlines = _outlines(root).where(_boxLike).toList();
+Future<(List<String>, int)> _platesInHolder(
+  WidgetTester tester,
+  Finder root, {
+  double near = 24,
+}) async {
+  final outlines = (await _outlines(tester, root)).where(_boxLike).toList();
   final holder = outlines.reduce(
     (a, b) => a.box.width * a.box.height >= b.box.width * b.box.height ? a : b,
   );
@@ -649,7 +677,9 @@ double _radiusAt(_Outline o, Offset corner) {
     final want = math.max(NeumorphicRadii.least, holderRadius - d);
     final got = _radiusAt(plate, at);
     measured++;
-    if (!((got - want).abs() <= .75)) {
+    // A pill bends more than a corner that follows its holder's: nothing meets.
+    final pill = got >= plate.box.height / 2 - .75 && got >= want;
+    if (!pill && (got - want).abs() > .75) {
       faults.add(
         '${plate.by} in ${holder.by}, $where: corner ${f(got)}, the holder\'s ${f(holderRadius)} less ${f(d)} '
         'is ${f(want)}',
@@ -840,9 +870,10 @@ void main() {
             }
             final root = find.byKey(const Key('part'));
             final bounds = tester.getRect(root).inflate(1);
-            final rings = _outlines(root)
-                .where((o) => _lifts.contains(o.by) && _boxLike(o))
-                .toList();
+            final rings = (await _outlines(
+              tester,
+              root,
+            )).where((o) => _lifts.contains(o.by) && _boxLike(o)).toList();
             if (rings.length != 1) {
               faults.add('$stroke: ${rings.length} focus lifts');
               continue;
@@ -851,7 +882,10 @@ void main() {
             // Press where the ring is, and hold.
             final finger = await tester.startGesture(ring.box.center);
             await tester.pump(const Duration(milliseconds: 400));
-            final everything = _outlines(root).where(_boxLike).toList();
+            final everything = (await _outlines(
+              tester,
+              root,
+            )).where(_boxLike).toList();
             final presses = everything
                 .where((o) => o.by == '_PressRelief')
                 .toList();
@@ -978,7 +1012,8 @@ void main() {
               await tester.sendKeyEvent(LogicalKeyboardKey.tab);
               await tester.pumpAndSettle();
             }
-            final (found, corners, ringed) = _measure(
+            final (found, corners, ringed) = await _measure(
+              tester,
               find.byKey(const Key('part')),
             );
             faults.addAll(found.map((f) => '$stroke: $f'));
@@ -994,7 +1029,8 @@ void main() {
             // Focus shows in the material: a lift round a raised part, or a hollow deepened. Never a line.
             if (tabs > 0 &&
                 !ringsRow &&
-                !_focusShows(
+                !await _focusShows(
+                  tester,
                   find.byKey(const Key('part')),
                   sinks: name == 'stepper',
                 )) {
@@ -1046,7 +1082,8 @@ void main() {
           ),
         );
         await tester.pumpAndSettle();
-        final (faults, measured) = _platesInHolder(
+        final (faults, measured) = await _platesInHolder(
+          tester,
           find.byKey(const Key('part')),
         );
         expect(measured, greaterThan(0), reason: 'a plate in its holder');

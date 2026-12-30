@@ -10,23 +10,17 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A cut frame: with a dash in it it waits, two bars are a pause, the
-/// block in the fill colour with a question mark needs its reader, and full
-/// blocks with a check and a cross are done and failed. At work it is the
-/// spinner's eight ticks, lit one after another.
+/// Shows how a piece of work is going, such as an upload or a build: waiting,
+/// running, paused, done, failed, or in need of an answer.
 ///
-/// When [state] changes, the old mark goes out in scan lines and the new one
-/// comes in. Under Reduce Motion nothing turns and the marks change for a
-/// moment into each other. A screen reader hears the state in words, or
-/// [semanticLabel]; beside words that say it already, give an empty one and the
-/// mark is silent.
+/// A screen reader reads the state. Beside a text that says the same, give an
+/// empty [semanticLabel].
 ///
 /// ```dart
 /// const CyberdeckWorkMark(state: RawWorkState.working)
 /// ```
 class CyberdeckWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const CyberdeckWorkMark({
     super.key,
     required this.state,
@@ -35,21 +29,20 @@ class CyberdeckWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// How the work is going.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// Its width with the normal text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; null reads the state, and an empty one
+  /// nothing.
   final String? semanticLabel;
 
-  /// This part's style, over [CyberdeckThemeData.workMarkStyle]: `fill` the
-  /// block that needs its reader, `foreground` the marks without a block and
-  /// the ticks that are lit, `edge` the frame and the other ticks.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side` and `motion`.
+  /// Its style, over [CyberdeckThemeData.workMarkStyle]: `backgroundColor` is
+  /// for work that needs an answer, `foregroundColor` for the other marks, and
+  /// `sideColor` for the frame. Uses only `backgroundColor`, `foregroundColor`,
+  /// `sideColor`, `side` and `motion`.
   final CyberdeckStyle? style;
 
   @override

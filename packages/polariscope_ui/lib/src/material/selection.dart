@@ -8,17 +8,14 @@ import '../theme/theme.dart';
 import 'moulding.dart';
 import 'surface.dart';
 
-/// How strong a printed face's softer words are (a selected row's second
-/// line, its icons and value): over the fringes they keep 5.5:1.
+/// The opacity of the quieter text on a selected item.
 const double kPrintedSoft = 0.9;
 
-/// The selected item's face printed in the key ink, over its whole box and
-/// inside it. The print has no stress of its own: the part's loads under it
-/// show through the ink. Its corners are those of the part it sits in less
-/// the gap between them ([nestedRadius]), so a row in a card or a segment
-/// in a track keeps its holder's centres.
+/// The background of a selected item, in the colour of main buttons.
+///
+/// Its corners fit those of the component around it.
 class SelectionPrint extends StatelessWidget {
-  /// The print for an item of corner [radius].
+  /// The background of an item with the corner radius [radius].
   const SelectionPrint({
     super.key,
     required this.radius,
@@ -27,18 +24,18 @@ class SelectionPrint extends StatelessWidget {
     this.nested = true,
   });
 
-  /// The item's corner radius: the print's, less [inset], when no part holds
-  /// it or it is not [nested].
+  /// The corner radius of the item, for when it isn't in a component or
+  /// [nested] is false.
   final double radius;
 
-  /// How far inside the item's box the print keeps.
+  /// The space between the edge of the item and the colour.
   final double inset;
 
-  /// How far the ink pulls back under the focus tint.
+  /// How much more space there is when the item has the keyboard focus.
   final double pull;
 
-  /// Whether its corners follow the part it sits in. A shape of its own (a
-  /// calendar's round day) is not.
+  /// Whether its corners fit those of the component around it. Set it to false
+  /// for a round item.
   final bool nested;
 
   @override
@@ -69,11 +66,9 @@ class SelectionPrint extends StatelessWidget {
   }
 }
 
-/// A selected face: [child] over its [SelectionPrint], kept inside the
-/// print, so the halos round its letters, in the print's ink, never spill
-/// onto the plastic round it (a descender at the print's edge would).
+/// [child] on the background of a selected item.
 class PrintedFace extends StatelessWidget {
-  /// [child] printed in an item of corner [radius].
+  /// [child] on a background with the corner radius [radius].
   const PrintedFace({
     super.key,
     required this.radius,
@@ -81,13 +76,13 @@ class PrintedFace extends StatelessWidget {
     this.inset = 3,
   });
 
-  /// The item's corner radius.
+  /// The corner radius of the item.
   final double radius;
 
-  /// How far inside the item's box the print keeps.
+  /// The space between the edge of the item and the colour.
   final double inset;
 
-  /// The face.
+  /// The content.
   final Widget child;
 
   @override
@@ -102,11 +97,10 @@ class PrintedFace extends StatelessWidget {
   );
 }
 
-/// [child] in its box less [inset], with corners nested in the part it sits
-/// in ([nestedRadius]; [radius] when none holds it): filled with [color]
-/// under the child (a highlighted row's), or, with [clip], clipped to them.
+/// A box around [child] whose corners fit those of the component around it. It
+/// has a [color], or cuts [child] off at its corners with [clip].
 class NestedBox extends SingleChildRenderObjectWidget {
-  /// A box of [color] or a [clip] round [child].
+  /// A box around [child].
   const NestedBox({
     super.key,
     this.inset = 0,
@@ -116,16 +110,16 @@ class NestedBox extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// How far inside its box the fill or clip keeps.
+  /// The space between its edge and the colour.
   final double inset;
 
-  /// The corner radius when no part holds it.
+  /// The corner radius outside a component.
   final double radius;
 
-  /// The fill, or null for none.
+  /// The colour behind [child]; null for none.
   final Color? color;
 
-  /// Whether the child is clipped to the corners.
+  /// Whether [child] is cut off at the corners.
   final bool clip;
 
   @override
@@ -142,9 +136,9 @@ class NestedBox extends SingleChildRenderObjectWidget {
   }
 }
 
-/// Paints a [NestedBox].
+/// The render object of a [NestedBox].
 class RenderNestedBox extends RenderProxyBox {
-  /// A render object of the given values.
+  /// Creates a [RenderNestedBox].
   RenderNestedBox({
     required this._inset,
     required this._radius,
@@ -166,7 +160,7 @@ class RenderNestedBox extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// The fill under the child, or null for none.
+  /// The colour behind [child]; null for none.
   Color? get color => _color;
   Color? _color;
   set color(Color? v) {
@@ -184,7 +178,7 @@ class RenderNestedBox extends RenderProxyBox {
 
   final LayerHandle<ClipRRectLayer> _clipLayer = LayerHandle<ClipRRectLayer>();
 
-  /// The box's corners as drawn: nested in its holder, else [NestedBox.radius].
+  /// The box with the corners that it has now.
   RRect get nestedRRect {
     final rect = (Offset.zero & size).deflate(_inset);
     final r = math.min(
@@ -224,9 +218,10 @@ class RenderNestedBox extends RenderProxyBox {
   }
 }
 
-/// Eases a selected item's rect from one place to the next.
+/// Moves the background of a selected item from one place to the next.
 class SelectionSlide extends StatefulWidget {
-  /// Slides to [rect] over [duration]; Reduce Motion jumps.
+  /// Moves to [rect] in the time [duration]. With Reduce Motion on it is there
+  /// at once.
   const SelectionSlide({
     super.key,
     required this.rect,
@@ -234,13 +229,13 @@ class SelectionSlide extends StatefulWidget {
     this.duration = const Duration(milliseconds: 220),
   });
 
-  /// Where the selected item is, or null for none.
+  /// Where the selected item is; null for none.
   final Rect? rect;
 
-  /// Builds with the rect on the way there.
+  /// Builds the background for the current place.
   final Widget Function(BuildContext context, Rect? rect) builder;
 
-  /// How long the slide takes.
+  /// How long it moves.
   final Duration duration;
 
   @override

@@ -17,16 +17,16 @@ A checkbox group is one question with several answers, any number of which can b
 - `required List<T> options`: Orders, Messages and Offers, in reading order.
 - `required String Function(T) labelOf`: Each option's words.
 - `Set<T>? value`: The checked options.
-- `Set<T> initialValue = const {}`: The options ticked at first while `value` is null.
+- `Set<T> initialValue = const {}`: The options checked at first, if `value` is null.
 - `ValueChanged<Set<T>>? onChanged`: Called with the checked options after a press.
 - `String? labelText`: The legend: the question the boxes answer.
 - `String? helperText`: Says what to choose.
 - `String? errorText`: Says what to fix after the pencil's warning mark, in the danger colour; every box is drawn wrong, twice.
-- `bool required = false`: Whether an answer is required.
-- `bool Function(T)? isEnabled`: Whether an option takes a press; null: all do.
+- `bool required = false`: Whether an answer is needed.
+- `bool Function(T)? isEnabled`: Whether an option can be used; null allows all.
 - `String? selectAllLabel`: Adds a parent box that checks or clears them all, mixed while some are checked.
 - `Axis direction = Axis.vertical`: Down a column, or along a row.
-- `String? semanticLabel`: What a screen reader calls the group when it has no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 
 ## Choose alerts
 

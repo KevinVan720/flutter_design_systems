@@ -16,16 +16,13 @@ import 'searching.dart';
 export 'package:ui_core/ui_core.dart'
     show RawMention, RawMentionOption, RawMentionTrigger, RawMentionsController;
 
-/// Mentions and commands in the text field in [child]: people after `@`,
-/// something to insert after `/`.
+/// Mentions and commands in the text field in [child], as people after `@` and things to insert after `/`.
 ///
-/// Typing one of the [triggers]' signs opens an enamel plate at that line.
-/// Typing on narrows it; the arrow keys and Enter, Tab or a press choose, Escape
-/// closes it for this word. What is chosen is one piece of the text, on a tint
-/// of its colour: one Backspace takes it, and it is copied as its words.
+/// Typing one of the [triggers] opens a list at that place in the text. Typing more filters it; the arrow keys with
+/// Enter or Tab, or a press, choose an entry, and Escape closes the list. A chosen entry is one coloured piece of the
+/// text: one Backspace removes it, and copying takes its text.
 ///
-/// Give the field a [RawMentionsController]: its `mentions` are the pieces, with
-/// their places in the text.
+/// Give the field a [RawMentionsController]; its `mentions` are the pieces and where they stand.
 ///
 /// ```dart
 /// StreamlineMentions(
@@ -51,19 +48,18 @@ class StreamlineMentions extends StatelessWidget {
     required this.child,
   });
 
-  /// The signs, and what each offers.
+  /// The characters that open a list, and what each offers.
   final List<RawMentionTrigger> triggers;
 
-  /// The colour a piece is written in; null: the accent.
+  /// The colour of a piece; null uses the accent.
   final Color Function(RawMention mention)? colorOf;
 
-  /// The list's style over [StreamlineThemeData.mentionsStyle], and that over
-  /// [StreamlineThemeData.menuStyle]: `backgroundColor` (its enamel),
-  /// `foregroundColor` and `textStyle` (its words), `borderRadius`, and its own
-  /// light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// The style of the list, over [StreamlineThemeData.mentionsStyle] and [StreamlineThemeData.menuStyle]. Uses
+  /// `backgroundColor` for the surface, `foregroundColor`, `textStyle`, `borderRadius` and its effects
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
-  /// Holds the field.
+  /// What holds the text field.
   final Widget child;
 
   // The list's width at the reader's normal text size.

@@ -9,18 +9,12 @@ import 'relief.dart';
 import 'selection.dart';
 import 'surface.dart';
 
-/// An item inside a composite part (a menu's row, a calendar's day, a
-/// swatch, a list's row, a bar's entry): a piece of the part's plastic of its
-/// own, its corners concentric with its holder's ([nestedRadius]) or round.
+/// An item inside a component, such as a row of a menu or a day of a calendar.
 ///
-/// At rest it is clear: only its holder shows. A mouse resting on it loads
-/// it lightly ([kPolariscopeHover]) at the pointer, and a press raises the
-/// same load to a press's ([kPolariscopePress]), its fringes closing inside
-/// the item's outline; the load follows the pointer. Keyboard focus slides the tint plate over it. A [selected] item is printed in the
-/// key ink ([SelectionPrint]), the loads still showing through the ink.
-/// None of its states is a flat tint or a plain disc.
+/// It is clear until the pointer is over it or presses it. When [selected], its
+/// background has the colour of main buttons.
 class MouldedItem extends StatelessWidget {
-  /// The item [child] with its [states] from the part.
+  /// An item with [child] in the given [states].
   const MouldedItem({
     super.key,
     required this.states,
@@ -35,45 +29,36 @@ class MouldedItem extends StatelessWidget {
     this.marked = false,
   });
 
-  /// Whether a mouse rests on the item's whole cell, where the cell is
-  /// wider than the item (a heading's cell round its small key): the item
-  /// takes the resting load at its centre. Over its own box it hears the
-  /// mouse itself.
+  /// Whether the pointer is over the space around the item, for an item that is
+  /// smaller than its cell.
   final bool hovered;
 
-  /// Whether a mouse resting on the item loads it, as [Moulding.hoverLoads].
-  /// Not where a list marks one row and the keys have moved the mark away.
+  /// Whether the colours show under a mouse that is over it.
   final bool hoverLoads;
 
-  /// Whether the item is the row of a list that Enter chooses though no key has
-  /// moved there, as [Moulding.marked].
+  /// Whether Enter chooses this item although the keyboard focus isn't on it.
   final bool marked;
 
-  /// The item's states as the part reports them: focused (from the keys)
-  /// and disabled. The pointer the item hears itself, so a touch a scroll
-  /// view never reports as a press still loads it.
+  /// The states of the item, for the keyboard focus and for disabled.
   final Set<WidgetState> states;
 
-  /// Whether the item is the chosen one: printed in the key ink.
+  /// Whether the item is selected.
   final bool selected;
 
-  /// The item box's corner radius when no part holds it, null: 9, in
-  /// proportion to the theme's own. Its plastic's, and its print's, are this
-  /// less [inset], or nested in the part it sits in.
+  /// The corner radius when the item isn't inside a component; one in
+  /// proportion to the theme's when null.
   final double? radius;
 
-  /// How far inside the item's box its plastic keeps.
+  /// The space between the edge of the item and its background.
   final double inset;
 
-  /// Whether the item is round (a calendar's day): its corners are its own,
-  /// not its holder's.
+  /// Whether the item is round, such as a day of a calendar.
   final bool circle;
 
-  /// The plastic's colour; the face behind it when null (the part's, or
-  /// the stage).
+  /// The colour of the plastic; that of what is behind it when null.
   final Color? ground;
 
-  /// The item's face, over its plastic.
+  /// The content.
   final Widget child;
 
   @override

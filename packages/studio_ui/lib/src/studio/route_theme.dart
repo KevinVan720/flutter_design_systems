@@ -1,15 +1,12 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme of a dialog, a sheet or a page that opens over another. Not exported.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// Dresses a route opened from [context]: in the app's theme as it is at every
-/// moment, or in the theme that stands between the app and [context].
-///
-/// A copy of the theme, read as the route opens, leaves a dialog light in an app
-/// that turns dark under it.
+/// Gives what opens from [context] the theme round [context], or the app's. It follows later changes, as when the app
+/// turns dark while a dialog is open.
 Widget Function(Widget child) studioRouteTheme(
   BuildContext context, {
   bool rootNavigator = true,

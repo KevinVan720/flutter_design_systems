@@ -1,6 +1,7 @@
 name: civic_ui
 description: >-
-  A Flutter design system for public services: one thing per page, large type, a heavy yellow focus, errors said in words, answers checked before they are sent.
+  A design system for Flutter in the manner of public services: one thing on a page, large text, a yellow focus and
+  errors in full words.
 version: 5.10.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/civic/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/
@@ -17,7 +18,7 @@ screenshots:
     path: screenshots/desktop_light.webp
   - description: "Civic on a 402 × 874 phone in light mode: projects with their facts in two columns, and a yellow tag for two questions that wait."
     path: screenshots/phone_light.webp
-  - description: "Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their figures, over the entries of each day."
+  - description: "Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their numbers, over the entries of each day."
     path: screenshots/desktop_dark.webp
   - description: "Civic on a 402 × 874 phone in dark mode: one question at a time in large type, with its two answers as buttons."
     path: screenshots/phone_dark.webp

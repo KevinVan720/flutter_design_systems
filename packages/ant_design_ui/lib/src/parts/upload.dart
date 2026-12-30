@@ -12,24 +12,24 @@ import 'common.dart';
 import 'progress.dart';
 import 'spin.dart';
 
-/// How far a file of an [AntUploadList] has come.
+/// The status of an [AntUploadFile].
 ///
 /// {@category Inputs}
 enum AntUploadStatus {
-  /// It is there.
+  /// Uploaded.
   done,
 
-  /// It is on its way.
+  /// Being uploaded.
   uploading,
 
-  /// It did not arrive.
+  /// Failed.
   error,
 }
 
-/// A place in dashes where files are dropped, or chosen with a press.
+/// An area to drop files on, or to press to choose them.
 ///
-/// What opens the files and what drops them is the app's (a plugin): the app
-/// says through [isDropTarget] that some are held over it.
+/// Your app opens the files in [onPressed]. For dropped files it needs a
+/// plugin; set [isDropTarget] while they are over the area.
 ///
 /// ```dart
 /// AntUploadZone(
@@ -42,7 +42,7 @@ enum AntUploadStatus {
 ///
 /// {@category Inputs}
 class AntUploadZone extends StatelessWidget {
-  /// A place that says [title].
+  /// An area with [title].
   const AntUploadZone({
     super.key,
     required this.title,
@@ -54,26 +54,28 @@ class AntUploadZone extends StatelessWidget {
     this.style,
   });
 
-  /// What to do.
+  /// The title, which says what to do.
   final String title;
 
-  /// More about it, in grey.
+  /// A text below the title.
   final String? hint;
 
-  /// A sign over the words.
+  /// The icon above the title.
   final Widget icon;
 
-  /// Opens the files; null turns it off.
+  /// Called when it is pressed, such as to open a file picker; null disables
+  /// it.
   final VoidCallback? onPressed;
 
-  /// Whether files are held over it.
+  /// Whether files are being dragged over it.
   final bool isDropTarget;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its look over [AntThemeData.uploadStyle]: the ground, the dashes, the
-  /// corner, the padding, the icon and the words.
+  /// Its style, over [AntThemeData.uploadStyle]. The text is that of the title.
+  ///
+  /// Doesn't use `minimumSize`.
   final AntStyle? style;
 
   @override
@@ -154,12 +156,12 @@ class AntUploadZone extends StatelessWidget {
   }
 }
 
-/// One file of an [AntUploadList] or one picture of an [AntUploadPictures].
+/// A file of an [AntUploadList] or an [AntUploadPictures].
 ///
 /// {@category Inputs}
 @immutable
 class AntUploadFile {
-  /// The file [name].
+  /// A file with [name].
   const AntUploadFile({
     required this.name,
     this.status = AntUploadStatus.done,
@@ -169,26 +171,26 @@ class AntUploadFile {
     this.onRemove,
   });
 
-  /// Its name.
+  /// The name.
   final String name;
 
-  /// How far it has come.
+  /// The status, which sets the mark.
   final AntUploadStatus status;
 
-  /// How much of it is there, from 0 to 1, while it is on its way.
+  /// How much of it is uploaded, from 0 to 1; null when that isn't known.
   final double? progress;
 
-  /// The picture itself, small.
+  /// A small picture of it, for an [AntUploadPictures].
   final Widget? picture;
 
-  /// Opens it.
+  /// Called when it is pressed, such as to open it.
   final VoidCallback? onPressed;
 
-  /// Takes it away: a button at its end when given.
+  /// Called when its delete button is pressed; null shows no button.
   final VoidCallback? onRemove;
 }
 
-/// The files an app has taken, by name: on their way, there, or failed.
+/// A list of files with the status of each.
 ///
 /// ```dart
 /// AntUploadList(
@@ -205,13 +207,15 @@ class AntUploadFile {
 ///
 /// {@category Inputs}
 class AntUploadList extends StatelessWidget {
-  /// The rows of [files].
+  /// A list of [files].
   const AntUploadList({super.key, required this.files, this.style});
 
   /// The files.
   final List<AntUploadFile> files;
 
-  /// Its look over [AntThemeData.uploadStyle]: the names and their icons.
+  /// Its style, over [AntThemeData.uploadStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle` and `iconColor`.
   final AntStyle? style;
 
   @override
@@ -428,8 +432,7 @@ class _Remove extends StatelessWidget {
   );
 }
 
-/// The pictures an app has taken, in small squares, and a square with a plus
-/// for more.
+/// Pictures as small squares, with a button to add another one.
 ///
 /// ```dart
 /// AntUploadPictures(
@@ -441,7 +444,7 @@ class _Remove extends StatelessWidget {
 ///
 /// {@category Inputs}
 class AntUploadPictures extends StatelessWidget {
-  /// The squares of [files].
+  /// The pictures of [files].
   const AntUploadPictures({
     super.key,
     required this.files,
@@ -454,17 +457,23 @@ class AntUploadPictures extends StatelessWidget {
   /// The pictures.
   final List<AntUploadFile> files;
 
-  /// Opens the files for one more; there is no plus when null.
+  /// Called when the button to add a picture is pressed; null shows no button.
+  /// It needs an [addLabel].
   final VoidCallback? onAdd;
 
-  /// What the plus says: under it on a computer, to a screen reader on a phone.
+  /// The label of the button to add a picture. On a phone only a screen reader
+  /// says it.
   final String? addLabel;
 
-  /// How many there can be: the plus goes with the last.
+  /// The largest number of pictures. With that many, there is no button to add
+  /// another one.
   final int? maxCount;
 
-  /// Its look over [AntThemeData.uploadStyle]: the corner and the least size of
-  /// a square, and the ground of the plus.
+  /// The style of the squares, over [AntThemeData.uploadStyle]. The width of
+  /// `minimumSize` is their width and height.
+  ///
+  /// Uses only this, `backgroundColor`, the border, `borderRadius` and
+  /// `shadows`.
   final AntStyle? style;
 
   @override
@@ -713,7 +722,7 @@ class _SquareState extends State<_Square> {
                   child: const Center(
                     child: AntSpin(
                       style: AntStyle(
-                        iconColor: WidgetStatePropertyAll(_white),
+                        foregroundColor: WidgetStatePropertyAll(_white),
                       ),
                     ),
                   ),

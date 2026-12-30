@@ -23,8 +23,8 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `Widget? label`: Words under the figure.
 - `double size = 200`: Its width.
 - `AntChartValueFormat? valueFormat`: How the value is written; its share of the scale when null.
-- `String? semanticLabel`: Its name for a screen reader.
-- `String? semanticValue`: The reading for a screen reader; as it is written when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `String? semanticValue`: What a screen reader says for the value; the shown value when null.
 
 Used with it: [`AntButton`](icon-button.md).
 

@@ -13,18 +13,18 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 `ApplianceRulerPicker(…)`
 
-- `required double value`: The value, between `min` and `max`.
-- `required ValueChanged<double>? onChanged`: Called with each new value; null turns the ruler off.
-- `double min = 0`: The scale's lowest value.
-- `double max = 100`: The scale's highest value.
-- `double step = 1`: The scale's step: a tick each, and what a drag settles on.
+- `required double value`: The value, from `min` to `max`.
+- `required ValueChanged<double>? onChanged`: Called with the new value; null disables it.
+- `double min = 0`: The least value.
+- `double max = 100`: The largest value.
+- `double step = 1`: The distance between two lines of the scale, at which a drag stops.
 - `int majorEvery = 10`: How many steps from one labelled tick to the next: 10.
 - `String Function(double, RawWidgetsLocalizations)? format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
 - `String? semanticLabel`: What a screen reader calls the slider: Weight. A radio's tuning scale: the ticks slide in a moulded well under a 2 px needle in the signal colour.
-- `ValueChanged<double>? onChangeStart`: Called when a drag or a key starts to change the value.
-- `ValueChanged<double>? onChangeEnd`: Called when the value settles.
-- `FocusNode? focusNode`: The ruler's focus node; null: its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `ValueChanged<double>? onChangeStart`: Called when the user begins to change the value.
+- `ValueChanged<double>? onChangeEnd`: Called when the user has changed the value.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set your weight
 

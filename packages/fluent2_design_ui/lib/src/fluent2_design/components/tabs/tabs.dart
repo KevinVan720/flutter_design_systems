@@ -19,50 +19,42 @@ import '../../parts/words.dart';
 import '../../parts/subtle.dart';
 import '../../components/pressable/cursor.dart';
 
-/// How a [Fluent2TabList] draws its tabs, Fluent's `appearance`:
-/// [transparent] words on no fill with the brand indicator under the
-/// selected one (the default), [subtle] the same on the subtle fill's
-/// hover, [subtleCircular] pills with the selected one on the brand's tint
-/// in its stroke, [filledCircular] pills on the third neutral layer with
-/// the selected one in the brand's fill.
+/// How the tabs of a [Fluent2TabList] are drawn.
 enum Fluent2TabAppearance {
-  /// Words on no fill, the brand indicator under the selected tab.
+  /// Text with a line under the selected tab, the default.
   transparent,
 
-  /// The same on the subtle fill's hover.
+  /// The same, with a background when hovered.
   subtle,
 
-  /// Pills, the selected one on the brand's tint in its stroke.
+  /// Round tabs; the selected one has a pale brand colour and a border.
   subtleCircular,
 
-  /// Pills on the third neutral layer, the selected one in the brand's fill.
+  /// Round grey tabs; the selected one is filled with the brand colour.
   filledCircular,
 }
 
-/// A tab's size, Fluent's `size`: [small] 32 tall (6 round its text),
-/// [medium] 44 (12 over and under, 10 at the sides), [large] 54 in body2
-/// with a 24 glyph.
+/// The size of a tab.
 enum Fluent2TabSize {
-  /// The small size.
+  /// 32 tall.
   small,
 
-  /// The medium size.
+  /// 44 tall.
   medium,
 
-  /// The large size.
+  /// 54 tall, with a larger text.
   large,
 }
 
-/// One tab of a [Fluent2TabList.items]: its [label], a glyph before it
-/// ([icon], [selectedIcon] while it is the selected tab, Fluent's filled
-/// design), and whether it can be chosen ([enabled]).
+/// A tab with an icon, or one that can't be selected, for
+/// [Fluent2TabList.items].
 ///
 /// ```dart
 /// Fluent2Tab('Files', icon: Fluent2Icon(Fluent2Icons.folder), selectedIcon: Fluent2Icon(Fluent2Icons.folderFilled))
 /// ```
 @immutable
 class Fluent2Tab {
-  /// A tab labelled [label].
+  /// A tab with [label].
   const Fluent2Tab(
     this.label, {
     this.labelWidget,
@@ -71,45 +63,34 @@ class Fluent2Tab {
     this.enabled = true,
   });
 
-  /// Its text.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// A glyph before the text.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// The glyph while it is the selected tab; null wears [icon]'s filled
-  /// twin, which it also wears under the pointer.
+  /// The icon while the tab is selected; when null, the filled version of a
+  /// [Fluent2Icon].
   final Widget? selectedIcon;
 
-  /// False draws it inert in the disabled text colour.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// Fluent 2's TabList: peer sections of one page as a row of [tabs] (a
-/// column with [vertical]), the one at [selectedIndex] selected: its
-/// words in body1Strong (the width each tab keeps either way), its glyph
-/// filled and in the brand, and under it the 3 brand indicator that slides
-/// from the tab chosen before on a spring that settles in `durationSlow`
-/// (critically damped under Reduce Motion), or in the circular appearances
-/// its pill. A row longer than its space scrolls, keeping the selected and
-/// the focused tab in view. The first tab keeps its inset (its padding round
-/// the text), as Fluent React lays out a tab list, so its indicator stands
-/// that far in from the row's start. A tab press, or the
-/// arrows along the row (one tab stop; mirrored right to left, Home and End
-/// to the ends, tabs out of use skipped), asks [onChanged] for its index;
-/// null draws the list disabled. [Fluent2TabList.items] takes tabs with
-/// glyphs, or one out of use. Read as a tab bar of tabs, "Files, Tab 2 of
-/// 3". It is ui_core's `RawTabBar` in Fluent's surfaces.
+/// Tabs to switch between the sections of one page. For the main pages of an
+/// app, use [Fluent2AppShell].
+///
+/// It only shows the tabs; build the content for [selectedIndex] yourself. Tabs
+/// that don't fit scroll.
 ///
 /// ```dart
 /// Fluent2TabList(tabs: const [Text('Chat'), Text('Files'), Text('Notes')], selectedIndex: tab, onChanged: (i) => setState(() => tab = i))
 /// ```
 class Fluent2TabList extends StatefulWidget {
-  /// A tab per word in [tabs].
+  /// Tabs with the labels [tabs].
   const Fluent2TabList({
     super.key,
     required List<Widget> this.tabs,
@@ -122,8 +103,7 @@ class Fluent2TabList extends StatefulWidget {
     this.style,
   }) : items = null;
 
-  /// A tab per [Fluent2Tab] in [items]: words with a glyph, or a tab out
-  /// of use.
+  /// Tabs from [items], which can have icons.
   const Fluent2TabList.items({
     super.key,
     required List<Fluent2Tab> this.items,
@@ -136,37 +116,33 @@ class Fluent2TabList extends StatefulWidget {
     this.style,
   }) : tabs = null;
 
-  /// This tab list's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.tabListTheme]): the slots its doc names.
+  /// Its style, over [Fluent2ThemeData.tabListTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Doesn't use `iconSize`.
   final Fluent2Style? style;
 
-  /// The tabs' words (the default constructor).
+  /// The labels.
   final List<Widget>? tabs;
 
-  /// The tabs (the [Fluent2TabList.items] constructor).
+  /// The tabs, with [Fluent2TabList.items].
   final List<Fluent2Tab>? items;
 
-  /// The selected tab's index.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Asked for a tab's index when it is pressed; null draws the list
-  /// disabled.
+  /// Called with the index of the pressed tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// Fluent's `appearance`: how the tabs are drawn.
+  /// How the tabs are drawn.
   final Fluent2TabAppearance appearance;
 
-  /// Fluent's `size`: the tabs' height and type.
+  /// The size of the tabs.
   final Fluent2TabSize size;
 
-  /// Lays the tabs in a column, the indicator at their start.
+  /// Whether the tabs are one below the other.
   final bool vertical;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   List<Fluent2Tab> get _all =>
@@ -444,10 +420,7 @@ class _Fluent2TabListState extends State<Fluent2TabList>
     return strip;
   }
 
-  /// The largest text scale, at most the reader's and at least 1, at which
-  /// the row's tabs stand in [available] side by side ([gap] apart, [side] of
-  /// padding each side of a tab, a glyph and its gap where a tab has one,
-  /// the text at their chosen weight and 2 each side).
+  /// The largest text scale at which all tabs fit side by side.
   double _fitScale(
     BuildContext context,
     double available,
@@ -488,11 +461,7 @@ class _Fluent2TabListState extends State<Fluent2TabList>
   }
 }
 
-/// Scrolls [child], a tab, into view in a row that scrolls: centred as it
-/// is chosen ([selected] turns true), as the old row did, and the least way
-/// as the keys reach it ([focused] turns true), over Fluent's
-/// `durationNormal` (a cut under Reduce Motion). The chosen tab is centred at
-/// once as the row opens and as its [room] changes.
+/// Scrolls a tab into view when it is selected or focused.
 class _Reveal extends StatefulWidget {
   const _Reveal({
     required this.room,
@@ -501,7 +470,7 @@ class _Reveal extends StatefulWidget {
     required this.child,
   });
 
-  /// The width the row scrolls in; null for a column, which its page scrolls.
+  /// The width of the row; null for a column.
   final double? room;
   final bool selected;
   final bool focused;
@@ -586,7 +555,7 @@ class _Tab extends StatelessWidget {
 
   final Fluent2Tab tab;
 
-  /// ui_core's tab states: selected, hovered, pressed, focused, disabled.
+  /// The current states.
   final Set<WidgetState> states;
   final Fluent2TabAppearance appearance;
   final Fluent2TabSize size;

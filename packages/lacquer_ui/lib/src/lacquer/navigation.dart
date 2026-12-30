@@ -690,9 +690,7 @@ class LacquerNavigationBar extends StatelessWidget {
   /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -767,9 +765,7 @@ class LacquerNavigationRail extends StatelessWidget {
   /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -855,9 +851,7 @@ class LacquerNavigationDrawer extends StatelessWidget {
   /// concentric; `side` its border; `padding` the space inside it; `iconSize` its
   /// glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   @override

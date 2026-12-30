@@ -9,46 +9,40 @@ import 'paint.dart';
 import 'spring.dart';
 import 'style_slots.dart';
 
-/// A slider's measures.
+/// The sizes of a slider.
 abstract final class CivicSliderMetrics {
-  /// The strip a slider stands in: a finger's height.
+  /// The height of a slider.
   static const double strip = 48;
 
-  /// The track's height, its edge included.
+  /// The height of the track.
   static const double track = 12;
 
-  /// The thumb's surface: as wide, and as tall with its solid edge.
+  /// The size of the handle.
   static const Size thumb = Size(28, 40);
 }
 
-/// A thumb's size in [so]: an app's (its `fixedSize` within its
-/// `minimumSize` and `maximumSize`), else Civic's [CivicSliderMetrics.thumb].
+/// The size of the handle, from the style [so] when it sets one.
 Size civicSliderThumbSize(RawStyleOf so) =>
     civicAskedSize(so, CivicSliderMetrics.thumb);
 
-/// The track's height under a [thumb]: Civic's 12 under its own thumb, in
-/// step with an app's.
+/// The height of the track for a handle of size [thumb].
 double civicSliderTrack(Size thumb) => thumb == CivicSliderMetrics.thumb
     ? CivicSliderMetrics.track
     : CivicSliderMetrics.track * thumb.height / CivicSliderMetrics.thumb.height;
 
-/// The thumb of a slider or a range slider: a surface in the action colour on
-/// its solid edge, which a drag sinks onto; a pointer deepens it, the
-/// keyboard floods it yellow over the text colour bar. Plumbing.
+/// The handle of a slider.
 class CivicSliderThumb extends StatelessWidget {
-  /// A thumb drawn for [states].
+  /// A handle in [states].
   const CivicSliderThumb({
     super.key,
     required this.states,
     this.styles = const [],
   });
 
-  /// Its states: hovered, focused, pressed (dragged), disabled.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// The styles it reads: fill and edge (its solid edge's colour), depth
-  /// (that edge's height), side, shadows, shape, borderRadius and corners,
-  /// and fixedSize, minimumSize and maximumSize (the surface).
+  /// The styles, the first one wins.
   final List<RawStyle?> styles;
 
   @override
@@ -143,10 +137,7 @@ class _Grip extends CustomPainter {
       old.color != color || old.sink != sink || old.depth != depth;
 }
 
-/// Paints a slider's track: a well [CivicSliderMetrics.track] tall across
-/// the strip's middle, filled in the action colour from [from] to [to]
-/// (0 to 1 from the start edge); the ends sit [inset] in from each side so
-/// a thumb at an end stands whole on the track.
+/// Paints the track of a slider.
 class CivicTrackPainter extends CustomPainter {
   /// A track.
   CivicTrackPainter({
@@ -164,41 +155,40 @@ class CivicTrackPainter extends CustomPainter {
     this.height = CivicSliderMetrics.track,
   });
 
-  /// The resolved error or disabled outline, retained while the focus ring animates.
+  /// The border for an error or for something disabled.
   final BorderSide? stateSide;
 
-  /// The track's height, its edge included.
+  /// The height.
   final double height;
 
-  /// Where the filled part starts, 0 to 1.
+  /// Where the filled part starts, from 0 to 1.
   final double from;
 
-  /// Where it ends, 0 to 1.
+  /// Where the filled part ends, from 0 to 1.
   final double to;
 
-  /// How far in from each side the ends sit.
+  /// The space at both ends.
   final double inset;
 
-  /// Whether the start is on the right.
+  /// Whether it runs from right to left.
   final bool rtl;
 
-  /// How far the well runs past each side of the box: a range's track box
-  /// spans its thumbs' centres, and its well the whole row.
+  /// How much longer it is painted at each end.
   final double overhang;
 
-  /// The track's background.
+  /// The colour of the empty part.
   final Color well;
 
-  /// Its edge.
+  /// The colour of the border.
   final Color edge;
 
-  /// The filled part.
+  /// The colour of the filled part.
   final Color fill;
 
-  /// How many steps the track snaps to: a mark at each, when 2 to 20.
+  /// How many steps there are; marks are shown for 2 to 20.
   final int ticks;
 
-  /// The marks' colour.
+  /// The colour of the marks.
   final Color? tick;
 
   @override

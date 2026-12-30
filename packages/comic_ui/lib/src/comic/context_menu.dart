@@ -1,4 +1,4 @@
-/// Comic's context menu: [ComicContextMenu].
+/// The context menu.
 library;
 
 import 'package:flutter/rendering.dart';
@@ -12,17 +12,16 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 
-/// A menu of [entries] for [child], on the raised panel Comic's menus open
-/// on, at the pointer: on a long press, a right click, Shift+F10 or the
-/// Menu key. A row under the pointer or the keys takes the menu's tint;
-/// a destructive one is lettered in the danger tone. Arrows move, Enter
-/// runs, Escape closes and gives focus back.
+/// A menu for [child] that opens with a right click, a long press or the menu
+/// key.
+///
+/// Not everybody finds it, so put its actions in another place too.
 ///
 /// ```dart
 /// ComicContextMenu(entries: [RawMenuEntry(label: 'Copy', onPressed: copy)], child: bubble)
 /// ```
 class ComicContextMenu extends StatelessWidget {
-  /// A context menu of [entries] for [child].
+  /// A menu with [entries] for [child].
   const ComicContextMenu({
     super.key,
     required this.entries,
@@ -30,13 +29,14 @@ class ComicContextMenu extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The rows, in order; [RawMenuEntry.divider] rules between groups.
+  /// The entries, in order. [RawMenuEntry.divider] is a line between two of
+  /// them.
   final List<RawMenuEntry> entries;
 
   /// What the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

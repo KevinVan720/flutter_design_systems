@@ -1,5 +1,4 @@
-/// A field that suggests as it is typed in, in Ledger's hand, over ui_core's
-/// [RawCombobox].
+/// A text field that suggests options.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,27 +15,16 @@ import '../../parts/end_glyph.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A payee, a category or a shop typed in and taken from what it suggests:
-/// a Ledger field on its rule, the chevron at its end, and under it, as
-/// soon as it has focus, the matching [options] on the select's raised
-/// paper, 48 a line, a hairline between, the [value] on the menu's paper,
-/// its text semibold and ticked in the accent. A pointer underlines a
-/// line's text and the keyboard's line doubles the rule under them, on
-/// that line alone. Up and down walk the list, Enter takes the line,
-/// Escape closes it; with nothing matching the paper says so. [displayStringForOption]
-/// text each option (its `toString` otherwise) and [noteOf] puts a note
-/// at its end (a count, a balance). [requireSelection] holds the field to
-/// an option, giving back the chosen text on blur. With a [search] in
-/// place of [options] (a payee looked up as it is typed), the paper says
-/// it is looking while the search runs, and when it fails says so with a
-/// "Try again" line the keys reach with Down, as ui_core's combobox runs
-/// it; [debounceDuration] waits for the typing to rest.
+/// A text field that suggests options as one types.
+///
+/// [search] finds them instead of [options], such as on a server. Any text is allowed unless [requireSelection] is
+/// true.
 ///
 /// ```dart
 /// LedgerCombobox<String>(labelText: 'Payee', options: const ['Blue Fern Café', 'Corner Market'], onSelected: (v) {})
 /// ```
 class LedgerCombobox<T extends Object> extends StatelessWidget {
-  /// A field named [labelText] suggesting from [options].
+  /// A field that suggests from [options].
   const LedgerCombobox({
     this.options = const [],
     this.search,
@@ -57,60 +45,57 @@ class LedgerCombobox<T extends Object> extends StatelessWidget {
     super.key,
   });
 
-  /// What it suggests from, when there is no [search].
+  /// The options, without a [search].
   final Iterable<T> options;
 
-  /// Finds the options for the text typed, in place of filtering
-  /// [options]; it may take time and fail.
+  /// Finds the options for the text; it can take time and fail.
   final RawOptionSearch<T>? search;
 
-  /// How long typing rests before [search] runs; null: at every change.
+  /// How long to wait after the last letter before [search] is called; null doesn't wait.
   final Duration? debounceDuration;
 
-  /// The small capitals over the line.
+  /// The label above it.
   final String? labelText;
 
-  /// Text in the tertiary text colour while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The note under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The option taken, ticked on the paper.
+  /// The chosen option, which has a check mark in the list.
   final T? value;
 
-  /// Each option's text; null: its `toString`.
+  /// The text of an option; null takes its `toString`.
   final String Function(T option)? displayStringForOption;
 
-  /// A note at an option's end, in the mono; null: none.
+  /// A note at the end of an option; null shows none.
   final String? Function(T option)? noteOf;
 
-  /// Called with an option when one is taken.
+  /// Called with the option that is chosen.
   final ValueChanged<T>? onSelected;
 
-  /// Whether the text must be an option's.
+  /// Whether the text must be that of an option.
   final bool requireSelection;
 
-  /// Its text; null: its own.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   String _words(T option) =>
       displayStringForOption?.call(option) ?? option.toString();
 
-  /// Its look, over `components.select`.
+  /// Its style, over [LedgerComponentThemes.select].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override

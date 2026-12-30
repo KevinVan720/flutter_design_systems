@@ -18,20 +18,20 @@ A pie or donut chart shows how a whole is divided.
 - `int size = 64`: The ring's size, in art pixels.
 - `String? centerLabel`: A word under the total in the ring.
 - `PixelChartValueFormat? valueFormat`: Writes the values with their unit.
-- `String? semanticSummary`: The data in a sentence for a screen reader, in place of its own.
-- `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What touches and clicks do.
-- `String? emptyLabel`: What its middle says with nothing to show.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: Which touches and clicks pick a slice.
+- `String? emptyLabel`: Shown when there are no values; "No results" in the app's language when null.
 - `bool legend = true`: Whether the shares are named under the ring.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
 `PixelChartSlice(label, value, …)`
 
-- `String label`: Its name.
-- `double value`: Its size; the chart draws it as a share of the total.
-- `PixelRamp? ramp`: Its colour; the theme's series colours in turn when null.
+- `String label`: The label.
+- `double value`: The value.
+- `PixelRamp? ramp`: The colours; when null, the next ones of the theme.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

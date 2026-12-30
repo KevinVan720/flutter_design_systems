@@ -462,7 +462,7 @@ class GlassApp extends StatefulWidget {
   /// The app's name in the language in force; [title] when null.
   final GenerateAppTitle? onGenerateTitle;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// See [GlassHost.accent].

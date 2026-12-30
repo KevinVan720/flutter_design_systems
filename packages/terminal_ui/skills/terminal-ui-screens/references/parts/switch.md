@@ -16,7 +16,7 @@ A switch turns one setting on or off, at once.
 - `required bool value`: Whether reminders are on.
 - `required ValueChanged<bool>? onChanged`: Applies the new setting immediately.
 - `Widget? label`: Names the setting in both states.
-- `String? semanticLabel`: What a screen reader calls it in place of `label`: for a control whose text stands elsewhere on the line, such as a config file's key.
+- `String? semanticLabel`: The name for a screen reader, in place of the `label`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

@@ -9,11 +9,10 @@ import 'common.dart';
 import 'page.dart';
 import 'page_order.dart';
 
-/// The bar at the top of a page that scrolls: it stays while the page goes
-/// under it.
+/// The bar at the top of a page that scrolls, for a [CustomScrollView]. It
+/// stays at the top.
 ///
-/// With [largeTitle] the page's name stands under the bar in large words at the
-/// start, and comes into the bar once it has scrolled away.
+/// Put a [WeSliverPage] below it.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -26,7 +25,7 @@ import 'page_order.dart';
 ///
 /// {@category Navigation}
 class WeSliverAppBar extends StatelessWidget {
-  /// A bar named [title].
+  /// A bar with [title].
   const WeSliverAppBar({
     super.key,
     required this.title,
@@ -38,27 +37,29 @@ class WeSliverAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title of the page.
   final String title;
 
-  /// Whether the name stands large on the page.
+  /// Whether the title is large below the bar. It moves into the bar when the
+  /// page scrolls.
   final bool largeTitle;
 
-  /// What stands before it, in place of the button back.
+  /// Something before the title, instead of the back button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// Buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button when there is a page to go back to.
   final bool automaticallyImplyLeading;
 
-  /// How far its buttons stand apart at most: as wide as what the page holds, in
-  /// the middle of the bar. [double.infinity] puts them at the bar's ends.
+  /// The greatest width of the content of the bar. Give the [WeSliverPage]
+  /// below it the same.
   final double maxWidth;
 
-  /// Its look over [WeThemeData.appBarStyle]: the ground, the page's own unless
-  /// it is given, the name's words and the padding at both sides.
+  /// Its style, over [WeThemeData.appBarStyle].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `textStyle` and `padding`.
   final WeStyle? style;
 
   @override

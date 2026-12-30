@@ -13,17 +13,17 @@ A timeline lists events in the order they happened.
 
 `CyberdeckTimeline(…)`
 
-- `required List<CyberdeckTimelineItem> items`: Ordered timeline entries.
+- `required List<CyberdeckTimelineItem> items`: The events, from the top.
 
 ## Its pieces
 
 `CyberdeckTimelineItem(…)`
 
-- `required Widget title`: Event heading: a `Text` is set in the strong body style; any other widget is laid out as given.
-- `Widget? time`: Optional timestamp, in the monospace surface.
-- `Widget? detail`: Optional supporting body line.
-- `bool active = false`: Highlights the node diamond in the fill text colour.
-- `Widget? mark`: A small mark on the rail in the diamond's place, 20 across at the reader's normal text size: a `CyberdeckWorkMark`.
+- `required Widget title`: What happened.
+- `Widget? time`: When it happened.
+- `Widget? detail`: More text below the title.
+- `bool active = false`: Whether it is highlighted, such as the current one.
+- `Widget? mark`: A mark in place of the usual one, such as a `CyberdeckWorkMark`.
 
 Used with it: [`CyberdeckButton`](button.md).
 

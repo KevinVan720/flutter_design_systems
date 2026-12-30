@@ -14,35 +14,35 @@ A text field takes an answer of a few words on one line.
 `HologramTextField(…)`
 
 - `TextEditingController? controller`: The text's controller; the field keeps its own when null.
-- `FocusNode? focusNode`: The focus node; the field keeps its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label over the field.
 - `String? hintText`: Words shown while it is empty.
 - `String? helperText`: Help under it.
 - `String? errorText`: The error under it, in the danger light.
-- `Widget? leading`: A glyph at its start (a search's lens).
-- `Widget? trailing`: A glyph or button at its end.
+- `Widget? leading`: An icon at the start.
+- `Widget? trailing`: An icon or a button at the end.
 - `bool enabled = true`: Whether it can be used.
-- `bool readOnly = false`: Whether its text can be selected but not changed.
-- `bool obscureText = false`: Whether its text is hidden (a password).
-- `bool autofocus = false`: Whether it takes focus first.
-- `TextInputType? keyboardType`: The keyboard it asks for.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises.
-- `List<TextInputFormatter>? inputFormatters`: Formatters run on every change.
-- `Iterable<String> autofillHints = const []`: What autofill can put in it.
-- `int? maxLines = 1`: The most lines it shows; null to grow.
-- `int? minLines`: The least lines it shows.
-- `int? maxLength`: The most characters it takes.
+- `bool readOnly = false`: Whether the text can be selected but not changed.
+- `bool obscureText = false`: Whether the text is hidden, as for a password.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `TextInputType? keyboardType`: The type of keyboard.
+- `TextInputAction? textInputAction`: What Enter does on a phone's keyboard, such as "Next" or "Search".
+- `TextCapitalization textCapitalization = TextCapitalization.none`: When the keyboard starts with a capital letter.
+- `List<TextInputFormatter>? inputFormatters`: Change the text while the user types.
+- `Iterable<String> autofillHints = const []`: What autofill can fill in.
+- `int? maxLines = 1`: The most lines to show; null grows with the text.
+- `int? minLines`: The fewest lines to show.
+- `int? maxLength`: The most characters.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 - `ValueChanged<String>? onChanged`: Called on every change.
-- `ValueChanged<String>? onSubmitted`: Called on the keyboard's action.
-- `VoidCallback? onEditingComplete`: Called when editing completes.
-- `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
-- `FormFieldValidator<String>? validator`: Checks its text in a form.
-- `FormFieldSetter<String>? onSaved`: Saves its text in a form.
-- `AutovalidateMode? autovalidateMode`: When the form checks it.
-- `bool required = false`: Whether a value is required.
-- `EditableTextContextMenuBuilder? contextMenuBuilder = HologramTextContextMenu.editable`: The menu over a selection: Hologram's (`HologramTextContextMenu`) unless given; null shows none.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
+- `VoidCallback? onEditingComplete`: Called when the user is done.
+- `String? semanticLabel`: The name for a screen reader, for a field without a label.
+- `FormFieldValidator<String>? validator`: Checks the text in a form.
+- `FormFieldSetter<String>? onSaved`: Saves the text in a form.
+- `AutovalidateMode? autovalidateMode`: When a form checks it.
+- `bool required = false`: Whether it has to be filled in.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = HologramTextContextMenu.editable`: Builds the menu for selected text; null shows none.
 
 Used with it: [`HologramButton`](button.md).
 

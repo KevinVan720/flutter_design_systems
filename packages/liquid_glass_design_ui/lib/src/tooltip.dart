@@ -61,7 +61,7 @@ class GlassTooltip extends StatefulWidget {
   /// Whether the control is on; when not, it shows nothing, and a screen reader still hears [message].
   final bool enabled;
 
-  /// Light or dark; null: the platform's.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The control it tells of.

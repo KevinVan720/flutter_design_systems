@@ -20,28 +20,28 @@ A line chart shows how a value rises and falls over time.
 - `required double low`: Lower bound of the vertical scale.
 - `required double high`: Upper bound of the vertical scale.
 - `required List<LedgerGridLine> grid`: Values and labels for the horizontal rules.
-- `Widget? endLabel`: Today's text beside its ring.
-- `List<LedgerChartMark> marks = const []`: The days ringed and labelled (a payday, a card's payment).
-- `bool endAbove = false`: Whether today's text stands above its ring.
-- `required DateTime month`: The month shown (its year and month; the day is not read): the ruler's first label is its 1st in the reader's language ("Oct 1"; German "1.
+- `Widget? endLabel`: The text beside today's point.
+- `List<LedgerChartMark> marks = const []`: Marks at days, such as a payday.
+- `bool endAbove = false`: Whether the text of today is above its point.
+- `required DateTime month`: The month it shows; the day is not used.
 - `double? height`: Sets the plot height.
-- `double? deskHeight`: The plot's height from 1024.
+- `double? deskHeight`: The height from 1024 wide; null follows the width.
 - `String? semanticLabel`: Spoken summary of the series.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `bool showTableToggle = false`: Whether there is a button below the chart that opens its values as a table.
+- `String? labelHeader`: The heading of the first column of that table, such as "Month"; null shows none.
 
 ## Its pieces
 
 `LedgerChartMark(day, text, …)`
 
-- `int day`: The day of the month (its index on a month's bars).
-- `String text`: The mark's text.
-- `bool below = false`: Whether the text stands under the point (a card's payment) rather than over it.
+- `int day`: The day of the month; in `LedgerMonthBars`, the index of a bar.
+- `String text`: The text.
+- `bool below = false`: Whether the text is below the point.
 
 `LedgerGridLine(value, label)`
 
-- `double value`: Where the line stands, on the plot's scale.
-- `String label`: The scale's text for it, at the plot's end.
+- `double value`: The value at which the line is.
+- `String label`: The text at the end of the line.
 
 Used with it: [`LedgerButton`](button.md).
 

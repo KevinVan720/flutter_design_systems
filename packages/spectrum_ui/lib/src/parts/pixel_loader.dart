@@ -11,10 +11,8 @@ import 'progress.dart' show SpectrumRunsInSight;
 
 part 'pixel_pictures.dart';
 
-/// A small picture of squares that fall into their places, stay a moment and
-/// fall out again: something thinks or writes.
-///
-/// Under Reduce Motion, and with [isPlaying] false, the picture stands still.
+/// A small moving picture of squares that shows that something is running, such
+/// as an answer that is being written.
 ///
 /// ```dart
 /// const SpectrumPixelLoader(picture: SpectrumPixelPicture.pencil)
@@ -32,20 +30,21 @@ class SpectrumPixelLoader extends StatefulWidget {
     this.style,
   });
 
-  /// What it shows.
+  /// The picture.
   final SpectrumPixelPicture picture;
 
-  /// Whether it moves.
+  /// Whether it moves. It never does when the user asked for less motion.
   final bool isPlaying;
 
-  /// Its side; multiples of 7 are the sharpest.
+  /// The width and height; a multiple of 7 is the sharpest.
   final double size;
 
-  /// What a screen reader hears; nothing when null, for one beside words.
+  /// The name for a screen reader; null when a text beside it says the same.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.pixelLoaderStyle]: the squares
-  /// ([SpectrumStyle.foregroundColor]).
+  /// Its style, over [SpectrumThemeData.pixelLoaderStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the squares.
   final SpectrumStyle? style;
 
   @override

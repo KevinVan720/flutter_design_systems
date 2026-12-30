@@ -8,53 +8,44 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../styled.dart';
 
-/// A skeleton's background, Fluent's `appearance`: [opaque] the stencil grey
-/// (the default, on a surface), [translucent] its alpha step (on a tinted
-/// or photographic background).
+/// The colour of a skeleton.
 enum Fluent2SkeletonAppearance {
-  /// Opaque bones.
+  /// Solid grey, the default.
   opaque,
 
-  /// Translucent bones, for a skeleton over a picture or a tinted surface.
+  /// Half transparent, for a coloured background or a picture.
   translucent,
 }
 
-/// How a skeleton breathes, Fluent's `animation`: [wave] a lighter band
-/// sweeping each shape every 3 s (the default), [pulse] the shapes fading
-/// to 40% and back every second.
+/// How a skeleton moves.
 enum Fluent2SkeletonAnimation {
-  /// A shimmer that sweeps across.
+  /// A light band that moves across, the default.
   wave,
 
-  /// A fade in and out.
+  /// Fading out and in.
   pulse,
 }
 
-/// A skeleton shape, Fluent's `SkeletonItem` `shape`: a [rectangle] the
-/// parent's width (a line of words, corners 4), a [circle] or a [square]
-/// of the item's size (an avatar, a thumbnail).
+/// The shape of a [Fluent2SkeletonItem].
 enum Fluent2SkeletonShape {
-  /// A rectangle.
+  /// A rounded rectangle, as for a line of text.
   rectangle,
 
-  /// A circle.
+  /// A circle, as for an avatar.
   circle,
 
-  /// A square.
+  /// A square, as for a picture.
   square,
 }
 
-/// Fluent 2's Skeleton: the stand-in for content still loading, holding
-/// [Fluent2SkeletonItem]s laid as the content will be (an avatar circle
-/// beside two lines of a row), all breathing together by its [animation]
-/// in its [appearance] (still under Reduce Motion). Read
-/// as one busy node, [semanticLabel] ("Loading files"), its shapes silent.
+/// Grey shapes in the place of content that is still loading. Lay out
+/// [Fluent2SkeletonItem]s the way the content will be.
 ///
 /// ```dart
 /// Fluent2Skeleton(child: Row(children: [Fluent2SkeletonItem(shape: Fluent2SkeletonShape.circle, size: 32), SizedBox(width: 12), Expanded(child: Fluent2SkeletonItem())]))
 /// ```
 class Fluent2Skeleton extends StatefulWidget {
-  /// A skeleton of [child]'s bones while content loads.
+  /// A skeleton with the shapes in [child].
   const Fluent2Skeleton({
     required this.child,
     this.appearance = Fluent2SkeletonAppearance.opaque,
@@ -64,26 +55,20 @@ class Fluent2Skeleton extends StatefulWidget {
     super.key,
   });
 
-  /// The bones: [Fluent2SkeletonItem]s laid out as the content will be.
+  /// The shapes.
   final Widget child;
 
-  /// Fluent's `appearance`: opaque or translucent.
+  /// The colour.
   final Fluent2SkeletonAppearance appearance;
 
-  /// Fluent's `animation`: wave or pulse.
+  /// How it moves. With reduced motion it stands still.
   final Fluent2SkeletonAnimation animation;
 
-  /// What a screen reader says; null is "Loading" in the app's language.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.skeleton]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.skeleton], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -188,17 +173,13 @@ class _SkeletonScope extends InheritedWidget {
       moving != old.moving;
 }
 
-/// One shape of a [Fluent2Skeleton]: a [Fluent2SkeletonShape.rectangle] as wide
-/// as [width] (the parent's by default) and [size] tall, or a
-/// [Fluent2SkeletonShape.circle] or [Fluent2SkeletonShape.square] [size] across
-/// (Fluent's sizes 8 to 128; 16 by default). Outside a skeleton it stands still
-/// in the opaque stencil.
+/// A shape in a [Fluent2Skeleton].
 ///
 /// ```dart
 /// Fluent2SkeletonItem(size: 12, width: 160)
 /// ```
 class Fluent2SkeletonItem extends StatelessWidget {
-  /// One bone of a skeleton.
+  /// A shape; by default a rectangle that is 16 tall and as wide as its parent.
   const Fluent2SkeletonItem({
     this.shape = Fluent2SkeletonShape.rectangle,
     this.size = 16,
@@ -208,24 +189,18 @@ class Fluent2SkeletonItem extends StatelessWidget {
   }) : assert(size > 0, 'a placeholder of some size'),
        assert(width == null || width >= 0, 'a width is never negative');
 
-  /// Fluent's `shape`: rectangle, circle or square.
+  /// The shape.
   final Fluent2SkeletonShape shape;
 
-  /// A rectangle's height, a circle's or square's side.
+  /// The height of a rectangle, or the width and height of a circle or square.
   final double size;
 
-  /// A rectangle's width; null fills the width it is given (160 in a [Row],
-  /// which gives none).
+  /// The width of a rectangle; when null it fills the parent, or is 160 in a
+  /// [Row].
   final double? width;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.skeleton]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.skeleton], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

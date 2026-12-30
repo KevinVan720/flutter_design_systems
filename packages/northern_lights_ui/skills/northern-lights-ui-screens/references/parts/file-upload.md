@@ -17,7 +17,7 @@ A file upload takes a file from someone’s device.
 - `String? helperText`: Help under the box.
 - `String? errorText`: An error message under the box.
 - `bool required = false`: Whether it has to be filled in.
-- `bool dragging = false`: Whether a file is held over it.
+- `bool dragging = false`: Whether a file is being dragged over it.
 
 ## Attach a file
 

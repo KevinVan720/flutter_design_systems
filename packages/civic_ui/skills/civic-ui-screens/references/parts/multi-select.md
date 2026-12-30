@@ -17,17 +17,17 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: The answers chosen, in order.
 - `required ValueChanged<List<T>> onChanged`: Receives the answers after one is added or removed.
 - `Iterable<T> options = const []`: The answers offered; typing narrows them.
-- `RawOptionSearch<T>? search`: Looks answers up as someone types, in place of `options`.
-- `String Function(T)? displayStringForOption`: An answer's words; null: its `toString`.
+- `RawOptionSearch<T>? search`: Finds the options for the typed text, such as on a server, instead of `options`.
+- `String Function(T)? displayStringForOption`: The text of an option; its `toString` when null.
 - `String? labelText`: Asks the question.
 - `String? helperText`: Says more under the question.
-- `String? errorText`: What to fix; null while the answers are fine.
-- `String? hintText`: Words in the empty field.
-- `int? maxTags`: The most answers it takes.
+- `String? errorText`: The error text; null when there is no error.
+- `String? hintText`: Shown while it is empty.
+- `int? maxTags`: How many options can be selected; no limit when null.
 - `String? deleteLabel`: Says the button that removes an answer.
-- `TextEditingController? controller`: The field's text; the caller disposes it.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`
-- `bool enabled = true`: Whether it takes answers.
+- `bool enabled = true`: Whether it can be used.
 
 ## Tag a draft
 

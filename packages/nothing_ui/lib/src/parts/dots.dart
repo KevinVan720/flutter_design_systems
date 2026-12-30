@@ -1,11 +1,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Nine dots in a square, of which one after the other shines, from the start
-/// corner to the opposite one: work that goes on. Under Reduce Motion they
-/// stand, the diagonal full. Not exported.
+/// Nine dots of which one after the other is dark, for something that is
+/// running. With reduced motion they stand still.
 class NothingDotsAtWork extends StatefulWidget {
-  /// Dots [dot] wide, [gap] apart.
+  /// Dots with the width [dot] and the space [gap].
   const NothingDotsAtWork({
     super.key,
     this.dot = 4,
@@ -13,10 +12,10 @@ class NothingDotsAtWork extends StatefulWidget {
     required this.color,
   });
 
-  /// How wide a dot is.
+  /// The width of a dot.
   final double dot;
 
-  /// The room between two.
+  /// The space between two dots.
   final double gap;
 
   /// Their colour.

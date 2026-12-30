@@ -1,8 +1,5 @@
-/// Where an anchored surface goes: the room round its anchor, the side it
-/// takes, where it lands once its size is known, and the bounds it keeps to
-/// (the screen less its safe area, the on-screen keyboard, a design system's
-/// own chrome and a margin). Shared by the anchored overlay, the context menu
-/// and the tooltip. Inside ui_core; not exported.
+/// Works out where a popover, a context menu or a tooltip goes. Inside ui_core;
+/// not exported.
 library;
 
 import 'dart:math' as math;
@@ -13,14 +10,10 @@ import 'package:flutter/widgets.dart';
 
 import '../anchored_overlay.dart';
 
-/// The rectangle in an overlay of [overlaySize] a surface keeps to: the
-/// overlay less, on each side, the larger of the view's padding and its
-/// insets (the on-screen keyboard), less [padding] (a design system's own
-/// chrome, `RawPopoverPadding`), less [margin].
+/// The area a surface can use in an overlay of [overlaySize]: without the safe
+/// area, the on-screen keyboard, [padding] and [margin].
 ///
-/// [view] is the overlay's own media query, not the anchor's: a page's
-/// scaffold may have taken the keyboard's inset or the status bar's padding
-/// out of what its body (and so the anchor) sees.
+/// [view] must be the media query of the overlay, not of the anchor.
 Rect rawOverlayBounds({
   required Size overlaySize,
   required MediaQueryData? view,
@@ -41,17 +34,10 @@ Rect rawOverlayBounds({
   );
 }
 
-/// The side a surface takes: [placement]'s own, unless that side can't hold
-/// what the surface needs and the opposite side has more room. It needs its
-/// own [extent] along the side's axis (its height above or below), when
-/// known, or [RawPopoverPlacement.preferredExtent], whichever is less: a
-/// short list that fits under its field stays there, and a long one stays
-/// while its side holds the preferred extent, shrinking to the room and
-/// scrolling inside. A surface that does not shrink
-/// ([RawPopoverFit.whole]: a calendar, a grid) needs its whole [extent]:
-/// until it is measured, or while it fills its side's room (capped there,
-/// it may be taller), it takes the roomier side. [bounds] is
-/// [rawOverlayBounds].
+/// The side for a surface: the one [placement] asks for, or the opposite side
+/// if the surface doesn't fit and there is more space.
+///
+/// [extent] is the size of the surface if it is known.
 RawPopoverSide rawResolveSide(
   Rect anchor,
   Rect bounds,
@@ -84,12 +70,8 @@ RawPopoverSide rawResolveSide(
   return room < needs && other > room ? side.opposite : side;
 }
 
-/// The bounds a surface keeps to: [clear] (the bounds less the parts a
-/// toaster keeps clear along the top and the bottom, a tab bar or a page's
-/// foot) when a side of [anchor] there holds what the surface needs, as
-/// [rawResolveSide] reckons it; else [bounds], where it may cover them. A
-/// surface that does not shrink needs its measured [extent]; unmeasured, it
-/// keeps to [bounds] until it is.
+/// The area for a surface: [clear], which leaves out the app's navigation bars,
+/// if the surface fits there; otherwise [bounds].
 Rect rawResolveBounds(
   Rect anchor,
   Rect bounds,
@@ -121,8 +103,7 @@ Rect rawResolveBounds(
   return room >= needs || other >= needs ? clear : bounds;
 }
 
-/// The side whose room is the larger: where a surface is measured, as it
-/// is laid out there when it flips.
+/// The side of [anchor] with more space: [side] or its opposite.
 RawPopoverSide rawRoomierSide(
   Rect anchor,
   Rect bounds,
@@ -135,8 +116,7 @@ RawPopoverSide rawRoomierSide(
   return other > room ? side.opposite : side;
 }
 
-/// The room on [side] of [anchor] inside [bounds], along the side's axis: at
-/// most all of [bounds], for an [anchor] beyond it (behind the keyboard).
+/// The space on [side] of [anchor] in [bounds].
 double rawOverlayRoom(
   Rect anchor,
   Rect bounds,
@@ -155,10 +135,8 @@ double rawOverlayRoom(
   return room.clamp(0.0, side.isVertical ? bounds.height : bounds.width);
 }
 
-/// Whether a surface above or below its anchor may lie over it: one that does
-/// not shrink ([RawPopoverFit.whole]) and whose [extent] neither side holds,
-/// where [bounds] have more. One that caps itself at its room fills it, so its
-/// extent is at least that.
+/// Whether a surface can cover its anchor, because it can't scroll and doesn't
+/// fit on either side.
 bool rawCoversAnchor(
   Rect anchor,
   Rect bounds,
@@ -180,8 +158,7 @@ bool rawCoversAnchor(
   return extent >= room - 0.5 && bounds.height > room;
 }
 
-/// The most room a surface on [side] of [anchor] has: the room on that side
-/// along its axis, the bounds across it.
+/// The largest size of a surface on [side] of [anchor].
 Size rawOverlayMaxSize(
   Rect anchor,
   Rect bounds,
@@ -193,12 +170,12 @@ Size rawOverlayMaxSize(
   return side.isVertical ? Size(bounds.width, room) : Size(room, bounds.height);
 }
 
-/// Where a surface of [size] goes on [side] of [anchor], lined up by
-/// [align] and shifted to stay inside [bounds].
+/// The place for a surface of [size] on [side] of [anchor], moved so that it
+/// stays in [bounds].
 ///
-/// A vertical menu that would cross the screen edge aligns its opposite
-/// edge with the anchor when it fits there and [flipAlignment] allows it.
-/// A context menu tries the other side of its pointer before shifting.
+/// If it would cross the edge at one end of the anchor, it can use the other
+/// end: always for an anchor without a size, and otherwise if [flipAlignment]
+/// is true.
 Offset rawPlaceOverlay({
   required Rect anchor,
   required Rect bounds,
@@ -262,15 +239,14 @@ Offset rawPlaceOverlay({
   return Offset(x, y);
 }
 
-/// Where a surface was placed, told to its listeners as it is laid out:
-/// [RawPopoverInfo.surfaceRect]'s value.
+/// The place of a surface, for [RawPopoverInfo.surfaceRect].
 class RawSurfaceRect extends ChangeNotifier implements ValueListenable<Rect?> {
   Rect? _value;
 
   @override
   Rect? get value => _value;
 
-  /// Sets the rectangle, telling the listeners when it moved.
+  /// Sets the place, and tells the listeners if it changed.
   set value(Rect? rect) {
     if (rect == _value) return;
     _value = rect;
@@ -278,12 +254,9 @@ class RawSurfaceRect extends ChangeNotifier implements ValueListenable<Rect?> {
   }
 }
 
-/// A surface's place round its anchor, as a [CustomSingleChildLayout]'s
-/// delegate: its constraints (the room on its side; a list from a field at
-/// least the field's width and at most its cap) and its offset, told to
-/// [placed] as it lands.
+/// Lays out a surface beside its anchor.
 class RawOverlayLayout extends SingleChildLayoutDelegate {
-  /// The layout of a surface on [side] of [anchor] within [bounds].
+  /// A layout for a surface on [side] of [anchor] in [bounds].
   RawOverlayLayout({
     required this.anchor,
     required this.bounds,
@@ -299,45 +272,44 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
     this.covers = false,
   });
 
-  /// The anchor's rectangle (a point for a surface opened at one).
+  /// The rectangle of the anchor.
   final Rect anchor;
 
-  /// What the surface keeps to.
+  /// The area for the surface.
   final Rect bounds;
 
-  /// The bounds without the parts kept clear ([rawResolveBounds]); null:
-  /// [bounds].
+  /// The area with the app's navigation bars; null if it is [bounds].
   final Rect? outer;
 
-  /// The bounds less the parts kept clear; null when there are none.
+  /// The area without the app's navigation bars; null if there are none.
   final Rect? clear;
 
-  /// Whether the surface may lie over its anchor ([rawCoversAnchor]).
+  /// Whether the surface can cover its anchor.
   final bool mayCover;
 
-  /// Whether it has the whole height for it: [maxSize] is the bounds'.
+  /// Whether the surface has the full height, because it covers its anchor.
   final bool covers;
 
-  /// The side it takes.
+  /// The side the surface is on.
   final RawPopoverSide side;
 
-  /// The placement asked for: the preferred side, alignment, gap and margin.
+  /// The placement that was asked for.
   final RawPopoverPlacement placement;
 
   /// The reading direction.
   final TextDirection textDirection;
 
-  /// The most room it has.
+  /// The largest size of the surface.
   final Size maxSize;
 
-  /// Told where the surface lands.
+  /// Gets the place of the surface.
   final RawSurfaceRect? placed;
 
-  /// Where the surface goes, from its size, in place of [rawPlaceOverlay]'s
-  /// (a caller's `RawPopover.positionDelegate`); null: its own.
+  /// Returns the place for a size, if the app gives it itself; null uses
+  /// [rawPlaceOverlay].
   final Offset Function(Size childSize)? placeAt;
 
-  /// Whether it is a list from a field: as wide as the anchor at least.
+  /// Whether the surface is at least as wide as its anchor.
   bool get matchesAnchor => placement.matchAnchorWidth && side.isVertical;
 
   @override
@@ -396,22 +368,16 @@ class RawOverlayLayout extends SingleChildLayoutDelegate {
       placeAt != oldDelegate.placeAt;
 }
 
-/// Told a surface's own extent along its side's axis, as measured in the
-/// larger of the rooms on its two sides and once any reveal in it has run,
-/// and whether the layout is wrong for it: [rawResolveSide] with that extent
-/// picks the other side, or [rawCoversAnchor] gives it the whole height.
+/// Called with the height or width of a surface, and whether the layout is
+/// wrong for it.
 typedef RawExtentCallback = void Function(double extent, bool isWrong);
 
-/// Lays a surface out round its anchor by [layout], as a
-/// [CustomSingleChildLayout] would, measuring it first: laid out in the
-/// larger of the rooms on its two sides, its extent is what it needs, and
-/// [onExtent] is told it. A reveal that grows its laid-out size (a
-/// `SizeTransition`, an `Align` with a height or width factor, an
-/// `AnimatedSize`) counts as run, so a surface growing as it opens needs its
-/// whole extent from its first frame. A surface on the wrong side for that
-/// extent is not painted or hit until it is built again with it.
+/// Lays out a surface with [layout], measures it and calls [onExtent].
+///
+/// An opening animation that changes the size counts as finished. A surface on
+/// the wrong side isn't painted until it is built again.
 class RawOverlayPlace extends SingleChildRenderObjectWidget {
-  /// Places [child] by [layout].
+  /// Lays out [child] with [layout].
   const RawOverlayPlace({
     super.key,
     required this.layout,
@@ -419,10 +385,10 @@ class RawOverlayPlace extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// Where the surface goes.
+  /// The layout.
   final RawOverlayLayout layout;
 
-  /// Told the surface's extent at each layout.
+  /// Called with the size at each layout.
   final RawExtentCallback? onExtent;
 
   @override
@@ -613,13 +579,11 @@ class _RenderOverlayPlace extends RenderShiftedBox {
       !_wrongSide && super.hitTestChildren(result, position: position);
 }
 
-/// Its child as wide as the child's widest line (its intrinsic width) within
-/// the width it is given: a list from a field, the field's width at least
-/// and its cap at most, from its first frame. A child that can't say its
-/// width ahead (a viewport: a lazy `ListView`, a `CustomScrollView`; a
-/// `LayoutBuilder`) takes the least.
+/// Makes its child as wide as its widest line, between the smallest and the
+/// largest width it is given. A child that can't tell its width, such as a
+/// `ListView`, gets the smallest.
 class RawListWidth extends SingleChildRenderObjectWidget {
-  /// Sizes [child] to its widest line.
+  /// Makes [child] as wide as its widest line.
   const RawListWidth({super.key, required Widget super.child});
 
   @override

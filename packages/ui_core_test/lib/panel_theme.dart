@@ -1,5 +1,5 @@
-/// Tests a design system runs on what opens over a page: an open dialog, sheet
-/// or menu follows the app's theme when it changes, as a page does.
+/// A test for a design system's dialogs, sheets and menus: one that is open
+/// must follow the app's theme when it changes.
 ///
 /// ```dart
 /// testPanelTheme(
@@ -28,22 +28,16 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that what the design system opens over a page wears the theme that is
-/// in force there, by what it draws.
+/// Tests that what opens over a page uses the current theme, also after the app
+/// changes from light to dark while it is open. Use Flutter's
+/// `InheritedTheme.capture` for this, not a copy of the theme.
 ///
-/// [app] makes the design system's app in light or dark mode with a home, and
-/// [theme] puts a theme of its own round a part of the page. [card] is a part of
-/// the design system with others in it; the panels are opened from in there, as
-/// an app's mostly are. [panels] open a
-/// dialog, a sheet or a menu each from a context on the page, with the words it
-/// is given in it; [controls] make a control each whose list or menu has an
-/// entry of these words, and a tap in the middle of the control opens it.
+/// [theme] puts another theme round a widget; what opens from there must keep
+/// that theme.
 ///
-/// Opened in light mode, a panel looks as one opened in dark mode once the app
-/// has turned dark, and so does the page behind it. One opened from a part of the page with a theme of its own
-/// wears that, and keeps it whatever the app does. Flutter's
-/// `InheritedTheme.capture` gives a route just that; a copy of the theme, read
-/// as the panel opens, leaves it in the colours of that moment.
+/// Each of [panels] opens a dialog, a sheet or a menu with the given text, and
+/// each of [controls] builds a control that opens a list with it when tapped.
+/// [card] is a component of the design system round the place they open from.
 void testPanelTheme({
   required Widget Function(Brightness brightness, Widget home) app,
   required Widget Function(Brightness brightness, Widget child) theme,

@@ -4,12 +4,10 @@ import 'package:ui_core/ui_core.dart';
 import '../lettering.dart';
 import '../text_field.dart';
 
-/// A Studio field's frame: its label stamped over [child], its help or its
-/// error under it, all read on [child]'s node through ui_core's field, as
-/// Material's TextField reads its text: a screen reader on the control
-/// hears its label, then the error or the help. Plumbing of Studio's fields.
+/// The label, the help text and the error text round a field, which a screen
+/// reader reads with the control.
 class StudioFieldFrame extends StatelessWidget {
-  /// [child] framed as a field.
+  /// [child] with a label and a text below it.
   const StudioFieldFrame({
     super.key,
     required this.child,
@@ -27,32 +25,31 @@ class StudioFieldFrame extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// The label stamped above it, and the control's name.
+  /// The label above it.
   final String? labelText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the note's place; empty marks the control invalid
-  /// with the lamp alone.
+  /// The error text under it. An empty one shows the error without a text.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place: a [Text] is stamped in the label's print, any other widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The note as a widget, in [helperText]'s place.
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place; it marks the control invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// How the label, the control and the text lines up.
+  /// How the label, the control and the text line up.
   final CrossAxisAlignment crossAxisAlignment;
 
   @override

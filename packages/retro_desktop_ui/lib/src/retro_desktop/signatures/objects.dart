@@ -35,7 +35,7 @@ class _TilePainter extends RetroDesktopPixelPainter {
   final BorderSide? side;
   final RetroDesktopColors c;
 
-  /// How far each sheet behind it stands out.
+  /// How far each sheet behind the first can be seen.
   final double step;
   final double ringPad, top, band;
   // The face at the start, the sheets behind stepped out from under it away from the light: down and toward the end.
@@ -124,15 +124,15 @@ class _TilePainter extends RetroDesktopPixelPainter {
       o.side != side;
 }
 
-/// A day off a pad: the month and year on a coloured band, the day big enough to read across a space, the weekday under
-/// it, with two more sheets behind and rings on top. Small in an inactive window, and on a phone unless the page is
-/// whole.
+/// A day as a page of a calendar, with its month and its weekday.
+///
+/// It is small in a window that isn't active, and on a phone unless the desktop is [RetroDesktopDesktop.whole].
 ///
 /// ```dart
 /// RetroDesktopDayTile(month: Text('NOV'), year: '2026', day: '11', weekday: Text('Wednesday'))
 /// ```
 class RetroDesktopDayTile extends StatelessWidget {
-  /// Creates a [RetroDesktopDayTile].
+  /// The page for [day] of [month].
   const RetroDesktopDayTile({
     super.key,
     this.style,
@@ -142,23 +142,22 @@ class RetroDesktopDayTile extends StatelessWidget {
     this.weekday,
   });
 
-  /// Overrides the calendar pad's card theme; its sheets retain their offset.
+  /// Its style, over [RetroDesktopThemeData.cardTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `iconColor`, `overlayColor`, `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
-  /// The month value or label displayed by this part.
+  /// The month.
   final Widget month;
 
-  /// The calendar day displayed by this part.
+  /// The day, such as "14".
   final String day;
 
-  /// The calendar year displayed by this part.
+  /// The year.
   final String? year;
 
-  /// The weekday label displayed by this part.
+  /// The weekday.
   final Widget? weekday;
   @override
   Widget build(BuildContext context) {
@@ -389,27 +388,27 @@ class RetroDesktopDayTile extends StatelessWidget {
   }
 }
 
-/// One big reading in the system typeface, with its small unit raised after it. Small in an inactive window, and on a phone
-/// unless the page is whole. A long reading scales down rather than break.
+/// A very large number, such as a temperature, with a small unit after it.
+///
+/// It is small in a window that isn't active, and on a phone unless the desktop is [RetroDesktopDesktop.whole].
 ///
 /// ```dart
 /// RetroDesktopBigFigure('8', unit: Text('°'))
 /// ```
 class RetroDesktopBigFigure extends StatelessWidget {
-  /// Creates a [RetroDesktopBigFigure].
+  /// The number [value].
   const RetroDesktopBigFigure(this.value, {super.key, this.style, this.unit});
 
-  /// The current value to display or edit.
+  /// The number, as text.
   final String value;
 
-  /// The unit shown beside the value.
+  /// The unit.
   final Widget? unit;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -473,15 +472,15 @@ class RetroDesktopBigFigure extends StatelessWidget {
   }
 }
 
-/// The body of an active window: an object beside what it says. The object is usually a `RetroDesktopDayTile`. It
-/// stands beside a small line, the page's sentence, a progress bar and a flag, with the stats under all of them on a
-/// phone and under the text on a desktop. In a window of its own it needs nothing else.
+/// The start of a page, for its active window: a picture beside a title, with optional progress and numbers.
+///
+/// The picture is usually a `RetroDesktopDayTile`.
 ///
 /// ```dart
 /// RetroDesktopHeroHeader(object: const RetroDesktopDayTile(month: Text('NOV'), day: '11'), eyebrow: Text('Good morning'), title: Text('4 left today'), progress: .2, progressLabel: '1 of 5 done', stats: const [('Open', '18', null)])
 /// ```
 class RetroDesktopHeroHeader extends StatelessWidget {
-  /// Creates a [RetroDesktopHeroHeader].
+  /// A start with [object] beside [title].
   const RetroDesktopHeroHeader({
     super.key,
     this.style,
@@ -495,36 +494,34 @@ class RetroDesktopHeroHeader extends StatelessWidget {
     this.stats = const [],
   });
 
-  /// The caller-supplied object displayed in the hero.
+  /// The picture.
   final Widget object;
 
-  /// The heading displayed above the content.
+  /// The title.
   final Widget title;
 
-  /// The small heading above the main title.
+  /// The small line above the title, such as a date.
   final Widget? eyebrow;
 
-  /// The label describing the progress value.
+  /// What the progress is, for a screen reader.
   final String? progressLabel;
 
-  /// The identifying flag displayed with this item.
+  /// The text of a black label below the title.
   final String? flag;
 
-  /// Supporting text beside the flag.
+  /// The text after that label.
   final String? flagNote;
 
-  /// The completed fraction, clamped to 0–1; null omits the indicator.
-  /// Non-finite values display zero progress.
+  /// How far something is, from 0 to 1; null shows no bar.
   final double? progress;
 
-  /// The statistics displayed in order.
+  /// Numbers below the rest, each with its label and its unit, which can be null.
   final List<(String, String, String?)> stats;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -632,14 +629,13 @@ class RetroDesktopHeroHeader extends StatelessWidget {
   }
 }
 
-/// The body of an active window that opens on a reading: the figure, what it means, then the readings and a sentence.
-/// All of it in a row on a desktop; on a phone the sentence and readings go under.
+/// The start of a page that is about one number, such as the weather: the number, what it means and a few more.
 ///
 /// ```dart
 /// RetroDesktopFigureHero(value: '8', unit: Text('°'), title: Text('Showers'), subtitle: Text('Clearing by 14:00'), reads: const [('High', '11°', null)], summary: 'Dry and bright from 14:00.')
 /// ```
 class RetroDesktopFigureHero extends StatelessWidget {
-  /// Creates a [RetroDesktopFigureHero].
+  /// A start with the number [value].
   const RetroDesktopFigureHero({
     super.key,
     this.style,
@@ -651,29 +647,28 @@ class RetroDesktopFigureHero extends StatelessWidget {
     this.summary,
   });
 
-  /// The current value to display or edit.
+  /// The number, as text.
   final String value;
 
-  /// The heading displayed above the content.
+  /// What it means, such as "Showers".
   final Widget title;
 
-  /// The unit shown beside the value.
+  /// The unit of the number.
   final Widget? unit;
 
-  /// Supporting text shown with the main content.
+  /// The text below the title.
   final Widget? subtitle;
 
-  /// An optional accessible summary in place of the generated one.
+  /// A sentence beside or below the rest.
   final String? summary;
 
-  /// The readings displayed in order.
+  /// More numbers, each with its label and its unit, which can be null.
   final List<(String, String, String?)> reads;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -791,13 +786,13 @@ class RetroDesktopFigureHero extends StatelessWidget {
   }
 }
 
-/// A reading in a window that isn't the hero: the figure beside what it means. It stays this size in any window.
+/// A large number beside what it means, in the same size in every window.
 ///
 /// ```dart
 /// RetroDesktopReadingHead(value: '28', title: Text('Good'), subtitle: Text('Main pollutant: ozone.'))
 /// ```
 class RetroDesktopReadingHead extends StatelessWidget {
-  /// Creates a [RetroDesktopReadingHead].
+  /// The number [value] beside [title].
   const RetroDesktopReadingHead({
     super.key,
     this.style,
@@ -806,20 +801,19 @@ class RetroDesktopReadingHead extends StatelessWidget {
     this.subtitle,
   });
 
-  /// The current value to display or edit.
+  /// The number, as text.
   final String value;
 
-  /// The heading displayed above the content.
+  /// What it means.
   final Widget title;
 
-  /// Supporting text shown with the main content.
+  /// The text below that.
   final Widget? subtitle;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

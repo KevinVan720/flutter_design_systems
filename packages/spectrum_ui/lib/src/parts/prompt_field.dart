@@ -15,15 +15,10 @@ import 'common.dart';
 import 'prompt_light.dart';
 import 'text_field.dart';
 
-/// Where someone writes to an agent: a few lines of text, buttons under them
-/// and one that sends.
+/// A text field for a message to an AI, with a button to send it.
 ///
-/// A faint coloured light lies on it, stronger under a pointer; while
-/// [isGenerating] it glows and drifts, and it leaves while the cursor is in the
-/// field. Under Reduce Motion it stands still.
-///
-/// Enter sends, Shift and Enter begins a line; on a phone's keyboard Enter
-/// begins a line and the button sends.
+/// Enter sends the text and Shift+Enter starts a new line. On an on-screen
+/// keyboard, Enter starts a new line.
 ///
 /// ```dart
 /// SpectrumPromptField(
@@ -38,7 +33,7 @@ import 'text_field.dart';
 ///
 /// {@category Inputs}
 class SpectrumPromptField extends StatefulWidget {
-  /// A field that sends what is written in it.
+  /// A field that sends its text to [onSubmitted].
   const SpectrumPromptField({
     super.key,
     required this.onSubmitted,
@@ -63,59 +58,61 @@ class SpectrumPromptField extends StatefulWidget {
          'A field that can stop needs a stopLabel.',
        );
 
-  /// Called with the text on Enter and on a press of the button, and the field
-  /// is empty again; null turns it off.
+  /// Called with the text when it is sent, which also empties the field; null
+  /// disables it.
   final ValueChanged<String>? onSubmitted;
 
-  /// What a screen reader calls the button that sends.
+  /// The name of the button to send, for a screen reader.
   final String sendLabel;
 
-  /// Whether an answer is being written: the light glows, and the button stops
-  /// it while the field is empty.
+  /// Whether an answer is being written. The field then glows, and while it is
+  /// empty its button stops the answer.
   final bool isGenerating;
 
-  /// Stops the answer.
+  /// Called to stop the answer; null means it can't be stopped. It needs a
+  /// [stopLabel].
   final VoidCallback? onStop;
 
-  /// What a screen reader calls the button that stops.
+  /// The name of the button to stop, for a screen reader.
   final String? stopLabel;
 
-  /// Its text; its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// What stands before the text: a `SpectrumPixelLoader`.
+  /// Something before the text, such as a [SpectrumPixelLoader].
   final Widget? leading;
 
-  /// What goes with the text, over it. With it the field can be sent without
-  /// words.
+  /// Something above the text that is sent with it, such as files. The field
+  /// can then be sent without text.
   final Widget? attachments;
 
-  /// Buttons at the start of its foot.
+  /// Buttons at the start, below the text.
   final List<Widget> actions;
 
-  /// Buttons before the one that sends.
+  /// Buttons before the one to send.
   final List<Widget> trailing;
 
-  /// Whether it is the small one: smaller words, and no ring round it.
+  /// Whether it is smaller and has no ring around it.
   final bool isCompact;
 
-  /// How many lines show before the text scrolls.
+  /// The most lines before the text scrolls.
   final int maxLines;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; the [hintText] when null.
+  /// The name for a screen reader; [hintText] when null.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.promptFieldStyle]: the words and the
-  /// cursor.
+  /// Its style, over [SpectrumThemeData.promptFieldStyle].
+  ///
+  /// Uses only `foregroundColor` and `textStyle`.
   final SpectrumStyle? style;
 
   @override

@@ -1,4 +1,4 @@
-/// Fluent 2's heatmap: [Fluent2Heatmap], a grid of values in steps of the brand.
+/// A grid of coloured cells for values.
 library;
 
 import 'dart:math' as math;
@@ -16,32 +16,17 @@ import '../charts/charts.dart' show Fluent2ChartHue;
 export 'package:ui_core/ui_core.dart'
     show RawChartInteraction, RawChartValueFormat, RawHeatmapCell;
 
-/// A grid of values (hours by weekdays, days by weeks), as Fluent's heatmap
-/// chart draws it: cells with 2 corners, each a step of the brand from pale
-/// to full as its value rises (from pumpkin through pale to the brand when
-/// the scale runs either side of zero), a cell with no value the neutral
-/// background in a fine stroke. The [rowLabels] stand at the reading start,
-/// the [columnLabels] under the grid (as many as fit side by side), and a
-/// legend of five steps from [min] to [max] under them.
+/// A grid in which a stronger colour means a higher value, such as visits by
+/// weekday and hour. When the values go below zero, those are orange.
 ///
-/// A mouse shows the cell under it and a card reads it ("Mon, 9 AM: 4"); a
-/// tap holds a cell, a finger scrubs a row, and the picked cell is outlined
-/// in the foreground. The keyboard (one tab stop) moves a cell at a time
-/// past empty ones, Home and End to the row's ends (with Control, the
-/// grid's), Escape lets go; its focus is Fluent's focus ring round the
-/// grid, after a key only. A screen reader hears [semanticLabel] and the
-/// data in a sentence, or the picked cell; "Show data table" calls
-/// [onShowTable]. Colour is never the only channel: the card and the table
-/// say each value.
-///
-/// In a card that opens on a tap, give [interaction]
-/// [RawChartInteraction.dragOnly] so the tap reaches the card.
+/// The user picks a cell to read its value. In a card that can be pressed, set
+/// [interaction] to [RawChartInteraction.dragOnly].
 ///
 /// ```dart
 /// Fluent2Heatmap(semanticLabel: 'Glasses by hour', rowLabels: const ['Mon', 'Tue'], columnLabels: const ['8 AM', '12 PM', '4 PM'], values: const [[1, 3, 2], [0, 4, null]])
 /// ```
 class Fluent2Heatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const Fluent2Heatmap({
     super.key,
     required this.values,
@@ -60,42 +45,42 @@ class Fluent2Heatmap extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The values, a list per row, each in column order; null, a cell with
-  /// no value.
+  /// The values, one list for each row; null for a cell without a value.
   final List<List<double?>> values;
 
-  /// Each row's name ("Mon").
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name ("9 AM").
+  /// The names of the columns.
   final List<String> columnLabels;
 
   /// Its name, said first ("Glasses by hour").
   final String semanticLabel;
 
-  /// The colour scale's least value; null: the least value given.
+  /// The value with the palest colour; the lowest one given when null.
   final double? min;
 
-  /// The colour scale's greatest value; null: the greatest value given.
+  /// The value with the strongest colour; the highest one given when null.
   final double? max;
 
-  /// How a value is written in the readout, the legend and what a screen
-  /// reader hears.
+  /// How the values are written.
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of the counts.
+  /// A summary of the data for a screen reader; when null, one is made from the
+  /// values.
   final String? semanticSummary;
 
-  /// Whether the legend of steps stands under the grid.
+  /// Whether the colours are explained below the grid.
   final bool showLegend;
 
-  /// Called with the cell picked, or null when none is.
+  /// Called with the picked cell, or null when none is.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Which touches and clicks pick a cell.
+  /// Whether a tap, a drag or both pick a cell.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called when a screen reader's user asks for the values as a table; null
+  /// doesn't offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -358,9 +343,7 @@ void _paintLabels(
   }
 }
 
-/// The colour of [value] between [lo] and [hi]: a step of the brand from
-/// pale to full, or, when the scale runs either side of zero, from pumpkin
-/// through pale to the brand.
+/// The colour of [value] between [lo] and [hi].
 Color _stepColor(Fluent2ThemeData t, double value, double lo, double hi) {
   final brand = Fluent2ChartHue.brand.of(t);
   final pale = Color.lerp(t.surface, brand, 0.12)!;
@@ -488,8 +471,7 @@ class _StepPainter extends CustomPainter {
       old.colors != colors || old.color != color || old.mirrored != mirrored;
 }
 
-/// Places the readout above the cell it reads (below when there is no
-/// room), clear of a finger, inside the heatmap.
+/// Places the text beside the cell.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -519,7 +501,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked cell in words, on Fluent's card.
+/// The text for the picked cell.
 class _Readout extends StatelessWidget {
   const _Readout({required this.words});
 
@@ -533,7 +515,7 @@ class _Readout extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 240),
         child: Container(
           padding: const EdgeInsets.all(Fluent2Spacing.s),
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: t.colors.neutralBackground1,
             borderRadius: BorderRadius.circular(t.radiusMedium),
             border: Border.all(

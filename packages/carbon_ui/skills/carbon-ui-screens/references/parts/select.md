@@ -32,10 +32,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `CarbonSelectItem<T>(…)`
 
-- `required T value`: What choosing it means.
-- `required String label`: Its text: its name to a screen reader, and what the closed field shows when it is chosen.
-- `bool enabled = true`: Whether it may be chosen.
-- `Widget? child`: What its row in the open list shows, in place of `label`'s words.
+- `required T value`: What it stands for.
+- `required String label`: Its label, also shown in the closed field when it is chosen.
+- `bool enabled = true`: Whether it can be chosen.
+- `Widget? child`: What the list shows for it, in place of `label`.
 
 ## Choose a paper size
 

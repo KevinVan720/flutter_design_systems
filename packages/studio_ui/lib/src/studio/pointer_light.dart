@@ -3,11 +3,11 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// How bright a part's keyboard light stands under a pointer: a lamp warming up, well short of lit.
+/// How bright the light round a component is under the pointer, compared with that of the keyboard focus.
 const double studioPointerLight = 0.4;
 
-/// A part's keyboard light in [states]: whole while the keyboard is on it, warming under a pointer, out otherwise. A
-/// part that can't be pressed stays dark, and so does one held down: a key pressed home is in shadow.
+/// The light round a component in [states]: full with the keyboard focus, faint under the pointer, and none when it is
+/// pressed or disabled.
 Color studioEdgeLight(StudioColors c, Set<WidgetState> states) {
   if (states.contains(WidgetState.focused)) return c.focusRing;
   final warming =

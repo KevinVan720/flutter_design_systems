@@ -10,18 +10,17 @@ import 'ink.dart';
 import 'metal.dart';
 import 'touch.dart';
 
-/// Paints a part at its state.
+/// Paints a component in its current state.
 typedef MetalPaint = void Function(Canvas c, Size s, PV v);
 
-/// A part's material, animated from the [states] its ui_core behaviour
-/// reports: press travel (in and back, with a small spring, as fast as the
-/// theme's motion says), the focus lamp (only while the focus should show), and [on] (latched, chosen,
-/// thrown) with its own timing. A mouse pointer over it brings the lamp's
-/// reflection; it repaints on its own layer, so a hover or press repaints
-/// only this part. With Reduce Motion every state comes at once. Disabled, it
-/// stays solid, its colour drained, and takes no pointer.
+/// Paints a component and animates it with the [states] its behaviour reports:
+/// how far it is pressed, at the speed of the theme's motion; the focus light;
+/// and [on], for what is on or chosen. A mouse over it shows the lamp's
+/// reflection. Each has a layer of its own, so only it is painted again. With
+/// Reduce Motion every state shows at once. A disabled one loses its colour and
+/// takes no pointer.
 class MetalPart extends StatefulWidget {
-  /// A part painted by [paint] in [states].
+  /// Paints with [paint] in [states].
   const MetalPart({
     super.key,
     required this.states,
@@ -43,32 +42,33 @@ class MetalPart extends StatefulWidget {
   /// The painter.
   final MetalPaint paint;
 
-  /// Latched, chosen or thrown: 0 or 1.
+  /// How far it is on, chosen or thrown: 0 or 1.
   final double on;
 
-  /// How long [on] takes to reach 1, and back to 0.
+  /// How long [on] takes to reach 1 and, without an [offDuration], to go back
+  /// to 0.
   final Duration onDuration;
 
-  /// How long [on] takes back to 0; [onDuration] when null.
+  /// How long [on] takes to go back to 0; null uses [onDuration].
   final Duration? offDuration;
 
-  /// The curves of [on] going to 1 and back.
+  /// The curve of [on] going to 1 and, without an [offCurve], back to 0.
   final Curve onCurve;
 
-  /// The curve of [on] back to 0; [onCurve] when null.
+  /// The curve of [on] going back to 0; null uses [onCurve].
   final Curve? offCurve;
 
-  /// Whether the lamp's reflection follows a mouse pointer over it.
+  /// Whether the lamp's reflection follows a mouse over it.
   final bool reactive;
 
-  /// How far [child] travels down with the part.
+  /// How far [child] moves down when pressed.
   final double Function(PV v)? travel;
 
-  /// What sits on the part (a legend, an icon).
+  /// What stands on it, as a label or an icon.
   final Widget? child;
 
-  /// Builds what sits on the part from its state, for words and icons that
-  /// change with it (lit as it turns on); in place of [child].
+  /// Builds what stands on it from its state, in place of [child], for text and
+  /// icons that change with the state.
   final Widget Function(BuildContext context, PV v)? builder;
 
   @override
@@ -253,7 +253,7 @@ class _MetalPartState extends State<MetalPart> with TickerProviderStateMixin {
       );
     }
     final t = _touch;
-    Widget body = InkPaint(
+    Widget body = StreamlinePaint(
       painter: _MetalPainter(widget.paint, () => _pv, repaint),
       child: t == null || child == null
           ? child
@@ -281,16 +281,15 @@ class _MetalPartState extends State<MetalPart> with TickerProviderStateMixin {
   }
 }
 
-/// A control larger than its part (a check box with its words, a slider's
-/// track): a mouse anywhere over [child] brings the reflection of the
-/// [MetalPart]s in it, under the pointer where it is over a part, at the
-/// part's middle elsewhere, as a press on the words presses the part.
+/// Shows the reflection on the [MetalPart]s in a larger control, as a checkbox
+/// with its label, when a mouse is anywhere over [child]: under the pointer
+/// where it is over one, in the middle of it elsewhere.
 class PartHover extends StatefulWidget {
-  /// Relays a mouse over [child] to its parts.
+  /// Tells the [MetalPart]s in [child] about a mouse over it.
   const PartHover({super.key, this.spread = true, required this.child});
 
-  /// Whether a part catches the reflection wherever the mouse is over
-  /// [child]; when false, only the part under the mouse does.
+  /// Whether each shows the reflection wherever the mouse is over [child]; when
+  /// false, only the one under the mouse does.
   final bool spread;
 
   /// The control.
@@ -342,7 +341,7 @@ class _HoverRelay extends InheritedWidget {
       old.pointer != pointer || old.spread != spread;
 }
 
-/// The reflection of the part the parts in [child] lie on.
+/// The reflection of what the [MetalPart]s in [child] lie on.
 class _Behind extends InheritedWidget {
   const _Behind({required this.touch, required super.child});
 
@@ -374,7 +373,8 @@ const List<double> _dead = [
   0, 0, 0, 1, 0, //
 ];
 
-/// The colour matrix of a part that takes no input: unlit and drained.
+/// The colour filter of a disabled component, with less colour and darkened by
+/// [k].
 List<double> unlit(double k) => [
   for (var r = 0; r < 3; r++) ...[
     for (var c = 0; c < 3; c++) _dead[r * 5 + c] * k,

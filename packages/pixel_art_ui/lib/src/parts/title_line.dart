@@ -1,4 +1,4 @@
-/// A heading's words and what stands at the end of their line.
+/// A title with something at the end of its line.
 library;
 
 import 'dart:math' as math;
@@ -6,12 +6,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// A [title] with its [end] after it, [gap] between them, both centred on the
-/// line. The end keeps its own width while the title fits beside it, or while
-/// it takes no more than half the line; past that it is given the room the
-/// title leaves, and wraps or cuts its words there.
+/// A [title] with [end] after it. Without space for both, [end] gets what the
+/// title leaves, and wraps or is cut.
 class PixelTitleLine extends StatelessWidget {
-  /// [title] with [end] after it.
+  /// A line with [title] and [end].
   const PixelTitleLine({
     super.key,
     required this.gap,
@@ -19,13 +17,13 @@ class PixelTitleLine extends StatelessWidget {
     required this.end,
   });
 
-  /// The room between the two.
+  /// The space between them.
   final double gap;
 
-  /// The words the line starts with.
+  /// The title.
   final Widget title;
 
-  /// What stands at its end.
+  /// Something at the end.
   final Widget end;
 
   @override

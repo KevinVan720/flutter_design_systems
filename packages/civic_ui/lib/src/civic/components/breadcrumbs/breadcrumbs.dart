@@ -9,10 +9,10 @@ import '../link/link.dart';
 import '../../parts/glyph_slot.dart';
 import '../../parts/paint.dart';
 
-/// One place in a [CivicBreadcrumbs] trail.
+/// A page in a [CivicBreadcrumbs].
 @immutable
 class CivicBreadcrumb {
-  /// A place called [label].
+  /// A page with [label].
   const CivicBreadcrumb({
     required this.label,
     this.labelWidget,
@@ -20,34 +20,23 @@ class CivicBreadcrumb {
     this.url,
   });
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// What stands in place of [label]'s words (a label with a count, words in
-  /// two styles); null shows [label], which stays its name to a screen
-  /// reader.
+  /// Shown instead of [label].
   final Widget? labelWidget;
 
-  /// Goes there; null for the page the reader is on, said in plain words.
+  /// Called when pressed; null for the current page, which is no link.
   final VoidCallback? onPressed;
 
-  /// The place's address, a route or a web address: with one, the crumb
-  /// is read as a link to it ([CivicLink.url]); without one, as a button.
+  /// The address of the page, for the browser and a screen reader. Set
+  /// [onPressed] too.
   final Uri? url;
 }
 
-/// Where a page sits in the service, above its heading: the places over
-/// it, each a quiet link in the smaller size, a chevron between them that
-/// points the reading way. It wraps rather than shrinks.
+/// Links to the pages above the current one, before its heading.
 ///
-/// The trail leads to the page; leave the page itself out, or give it
-/// last with no `onPressed`.
-///
-/// Reads [CivicStyle]'s textStyle (every place's words), foreground (their
-/// text colour; the page the reader is on is the text colour when null) and
-/// iconColor (the chevrons): its `style:`, then
-/// [CivicThemeData.breadcrumbsStyle]. The links take [CivicThemeData.linkStyle]
-/// too.
+/// Leave the current page out, or put it last without `onPressed`.
 ///
 /// ```dart
 /// CivicBreadcrumbs(
@@ -62,15 +51,15 @@ class CivicBreadcrumb {
 /// )
 /// ```
 class CivicBreadcrumbs extends StatelessWidget {
-  /// A trail of [items], from the top of the service down.
+  /// Links to [items].
   const CivicBreadcrumbs({super.key, required this.items, this.style});
 
-  /// The places, from the top down.
+  /// The pages, from the first page of the service down.
   final List<CivicBreadcrumb> items;
 
-  /// Overrides for this trail's look.
+  /// Its style, over [CivicThemeData.breadcrumbsStyle].
   ///
-  /// Reads only `foreground`, `iconColor` and `textStyle`.
+  /// Uses only `foreground`, `iconColor` and `textStyle`.
   final CivicStyle? style;
 
   @override

@@ -14,11 +14,10 @@ import 'gauge.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// How full something is on a known scale: storage, a battery, a password's
-/// strength. For work that goes on, use a progress bar.
+/// A bar that shows how much of something is used, such as a disk or a budget.
 ///
-/// With [low], [high] and [optimum] given, a reading that needs a look has the
-/// colour of a warning and one that is wrong is red.
+/// With [low] or [high] the colour shows whether the value is good. For
+/// something that is still running, use a [WeProgressBar].
 ///
 /// ```dart
 /// WeMeter(
@@ -29,6 +28,8 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 ///   semanticValue: '46 of 64 GB',
 /// )
 /// ```
+///
+/// [WeMeter.parts] shows several parts of a whole.
 ///
 /// {@category Feedback}
 class WeMeter extends StatelessWidget {
@@ -52,9 +53,10 @@ class WeMeter extends StatelessWidget {
        legend = true,
        onActivePartChanged = null;
 
-  /// A meter of several [parts] of one whole, like what fills a disk: each in a
-  /// colour of its own, side by side, and under them each one's name and value. A
-  /// pointer, a tap or the arrow keys pick one, and the others grow faint.
+  /// A bar that shows how several [parts] fill a whole, such as a disk, with
+  /// their names below it.
+  ///
+  /// A pointer, a finger or the arrow keys highlight one.
   ///
   /// ```dart
   /// WeMeter.parts(
@@ -83,54 +85,58 @@ class WeMeter extends StatelessWidget {
        optimum = null,
        semanticValue = null;
 
-  /// The parts, in order ([WeMeter.parts]); null: it measures one thing.
+  /// The parts, in order, in a [WeMeter.parts].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The value of the whole. When it is null or less than the sum of the
+  /// [parts], the sum is the whole.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The label for what is left of [total], such as "Free"; null for none.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes one of the values in [parts], such as with a unit; as a plain
+  /// number when null.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has its name and its value under the bar.
+  /// Whether the names and the values are listed below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the picked part, which is the length of [parts]
+  /// for what is left, and with null when none is picked.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The reading.
+  /// The value; outside [min] and [max] it is shown at the end.
   final double value;
 
-  /// The least it can be.
+  /// The lowest value.
   final double min;
 
-  /// The most it can be.
+  /// The highest value.
   final double max;
 
-  /// Under this the reading is low.
+  /// Below this the value is low; null for no such limit.
   final double? low;
 
-  /// Over this the reading is high.
+  /// Above this the value is high; null for no such limit.
   final double? high;
 
-  /// The best reading: it says which end of the scale is the good one.
+  /// The best value. It decides whether low or high is good; the middle when
+  /// null.
   final double? optimum;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The reading for a screen reader; null, its share of the scale.
+  /// The value for a screen reader; when null, a percentage of the scale.
   final String? semanticValue;
 
-  /// Its look over [WeThemeData.meterStyle]: the value's bar
-  /// ([WeStyle.backgroundColor]) and the least size, whose height is the
-  /// bar's.
+  /// Its style, over [WeThemeData.meterStyle]. `backgroundColor` is for the
+  /// filled part, and the height of `minimumSize` is the thickness.
+  ///
+  /// Also uses `sideColor` and `borderRadius`. [WeMeter.parts] uses only
+  /// `minimumSize` and `borderRadius`, and `foregroundColor` and `textStyle`
+  /// for the names.
   final WeStyle? style;
 
   @override

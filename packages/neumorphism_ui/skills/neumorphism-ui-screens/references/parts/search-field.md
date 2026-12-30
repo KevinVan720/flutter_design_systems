@@ -16,15 +16,15 @@ A search field narrows a list to what matches the words typed into it.
 
 - `required String hintText`: Prompt shown before a query is entered.
 - `String? labelText`: The text identifying this item or control.
-- `TextEditingController? controller`: An optional externally owned text controller.
-- `FocusNode? focusNode`: An optional externally owned focus node.
-- `bool autofocus = false`: Whether to request focus when first attached.
-- `bool enabled = true`: Whether the control accepts user interaction.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool enabled = true`: Whether it can be used.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Called when the user submits the current text.
 - `String? clearLabel`: The accessible label of the clear action; null uses localizations.
 - `VoidCallback? onEditingComplete`: Called when the user finishes editing.
-- `String? errorText`: An error message displayed beneath the input.
+- `String? errorText`: The error text under it.
 - `List<TextInputFormatter>? inputFormatters`: Formatters applied to user edits in order.
 - `Iterable<String>? autofillHints`: Autofill purposes supplied to the platform text input.
 - `TextInputType? keyboardType`: The keyboard layout requested from the platform.

@@ -11,12 +11,11 @@ import 'common.dart';
 import 'page.dart';
 import 'page_order.dart';
 
-/// The bar at the top of a page that scrolls: the page's name stands large
-/// under it, and shrinks into it as the page scrolls.
+/// The bar at the top of a page that scrolls. The title is large below it, and
+/// moves into it when the page scrolls. On a wide window a short title is
+/// always in the bar.
 ///
-/// A name that is too long for one line is set smaller, over as many lines as
-/// it needs; it scrolls away with the page and comes back in the bar. In a
-/// window wider than a phone's a short name stands in the bar from the start.
+/// Put the page's content into a [NothingSliverPage].
 ///
 /// ```dart
 /// CustomScrollView(
@@ -29,7 +28,7 @@ import 'page_order.dart';
 ///
 /// {@category Navigation}
 class NothingSliverAppBar extends StatelessWidget {
-  /// A bar named [title].
+  /// A bar with [title].
   const NothingSliverAppBar({
     super.key,
     required this.title,
@@ -40,25 +39,24 @@ class NothingSliverAppBar extends StatelessWidget {
     this.style,
   });
 
-  /// The page's name.
+  /// The title.
   final String title;
 
-  /// What stands before it, in place of the button back.
+  /// What is before the title, in place of the back button.
   final Widget? leading;
 
-  /// Buttons at its end.
+  /// The buttons at the end.
   final List<Widget> actions;
 
-  /// Whether a page that can be left gets a button back.
+  /// Whether it has a back button on a page that was opened from another one.
   final bool automaticallyImplyLeading;
 
-  /// How far its name and its buttons stand apart at most: as wide as what the
-  /// page holds, in the middle of the bar. [double.infinity] puts them at the
-  /// bar's ends.
+  /// The largest distance between the title and the buttons: give it the width
+  /// of the page's content. [double.infinity] puts them at the ends of the bar.
   final double maxWidth;
 
-  /// Its look over [NothingThemeData.appBarStyle]: the face, the page's own
-  /// unless it is given, the name's words and the padding at both sides.
+  /// Its style, over [NothingThemeData.appBarStyle]: the background, the text
+  /// of the title and the space at both sides.
   final NothingStyle? style;
 
   @override
@@ -320,12 +318,12 @@ class _LargeTitle extends SliverPersistentHeaderDelegate {
       ],
     );
     // One thing to a screen reader, as wide as the page: it is read before
-    // what the page holds.
+    // what the page holds. In a layer of its own: the page scrolls under it.
     return Semantics(
       container: true,
       explicitChildNodes: true,
       textDirection: part.direction,
-      child: bar,
+      child: RepaintBoundary(child: bar),
     );
   }
 

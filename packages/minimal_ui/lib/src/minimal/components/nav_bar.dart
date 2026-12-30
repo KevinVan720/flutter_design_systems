@@ -12,21 +12,15 @@ import '../theme.dart';
 import 'pressable.dart';
 import 'nav_item.dart';
 
-/// Minimal's bottom navigation: a slim bar docked on the bottom edge — a
-/// 1 px top hairline over [MinimalChromeMetrics.tabHeight] of the background, then
-/// the bottom safe area — with a 20 px glyph over a 10.5 px label per tab.
-/// The current tab is the text colour; the rest are the quiet text colour. An optional
-/// [action] stands as a square at the trailing end: the app's one act
-/// reachable from every root.
+/// The pages of an app as a bar at the bottom of a phone, with an optional button for its most important action.
 ///
-/// An app's bar is [MinimalAppShell]'s, which paints these places and gives
-/// them their tab semantics; this bar is for a frame of the app's own.
+/// A [MinimalAppShell] has its own bar; use this one when you build the frame of your app yourself.
 ///
 /// ```dart
 /// MinimalNavigationBar(items: const [MinimalNavItem(Icon(LucideIcons.calendarCheck), 'Today'), MinimalNavItem(Icon(LucideIcons.listChecks), 'Habits')], selectedIndex: tab, onDestinationSelected: go)
 /// ```
 class MinimalNavigationBar extends StatelessWidget {
-  /// A tab bar of [items].
+  /// A bar with [items].
   const MinimalNavigationBar({
     super.key,
     required this.items,
@@ -40,44 +34,38 @@ class MinimalNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The tabs, start to end.
+  /// The pages.
   final List<MinimalNavItem> items;
 
-  /// The current tab.
+  /// The index of the current page.
   final int selectedIndex;
 
-  /// Reports the tab pressed.
+  /// Called with the index of the page that is pressed.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The trailing square's glyph, or null for a bar of tabs alone.
+  /// The icon of a button at the end, such as to create something; null for none.
   final Widget? action;
 
-  /// The create square's press; null hides it.
+  /// Called when that button is pressed; null disables it.
   final VoidCallback? onAction;
 
-  /// What the action does, announced for the icon-only square.
+  /// The name of that button for a screen reader; [MinimalLocalizations.create] when null.
   final String? actionLabel;
 
-  /// Accent-fill the square; otherwise it wears the text colour.
+  /// Whether that button is in the accent colour. Otherwise it is in the text colour.
   final bool actionAccent;
 
-  /// A key for the create square, for tests to find it.
+  /// The key of that button.
   final Key? actionKey;
 
-  /// The bar's style, over `components.navigationBar`: `fill` is its background
-  /// (the background unless given), `side` (or `edge`) the rule along its top, `depth` and
-  /// `shadows` lift it, `padding` is its space, and `minimumSize`,
-  /// `maximumSize` and `fixedSize` hold its 56 px band (the bottom safe area comes under it). `shape`,
-  /// `borderRadius` and `corners` outline each tab (the pressed overlay and
-  /// the focus ring). For each place's state (`selected`), `foreground`
-  /// colours it, `iconColor` and `iconSize` set its glyph and `textStyle`
-  /// merges over its label. The current place says itself in colour; a `fill`
-  /// of its own for `selected` sets it on a plate, which runs down to the
-  /// bar's foot where it fills the tab.
+  /// Its style, over [MinimalComponentThemes.navigationBar]; [WidgetState.selected] is the current page. `shape`,
+  /// `foregroundColor`, `textStyle`, `iconSize` and a `backgroundColor` for the current page are for each page, the
+  /// rest for the bar.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// The bar's whole height over a bottom safe area of [safeBottom]: the
-  /// allowance a nav root reserves under its content.
+  /// The height of the bar when [safeBottom] stays free below it.
   static double heightIn(double safeBottom) =>
       MinimalChromeMetrics.tabHeight + safeBottom;
 
@@ -103,7 +91,7 @@ class MinimalNavigationBar extends StatelessWidget {
             room.vertical +
             safeBottom,
         padding: room + EdgeInsets.only(bottom: safeBottom - foot),
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: so.backgroundColor ?? t.background,
           border: Border(top: so.rule(t.rule)),
           boxShadow: so.lift(t, null),
@@ -189,7 +177,7 @@ class MinimalNavigationBar extends StatelessWidget {
   }
 }
 
-/// One tab: the glyph over its label, the whole cell the target.
+/// A page in the bar.
 class _Tab extends StatelessWidget {
   const _Tab({
     super.key,

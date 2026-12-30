@@ -1,7 +1,5 @@
-/// Cyberdeck's overlays: [CyberdeckDialog], a cut panel with a band of
-/// hazard stripes at its top (in the danger text colour when it confirms a loss);
-/// [CyberdeckSheet], a panel from the foot with its top corners cut; and a
-/// toast ([showCyberdeckToast]) with a bar of the fill text colour at its start.
+/// What is shown above a page: [CyberdeckDialog], [CyberdeckSheet],
+/// [CyberdeckMenu], [showCyberdeckToast] and more.
 library;
 
 import 'dart:math' as math;
@@ -24,19 +22,14 @@ export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 import 'route_theme.dart';
 import 'theme.dart';
 
-/// A dialog: a panel cut 18 on a line of the fill text colour, a 10 px band of
-/// hazard stripes across its top, its [title] in condensed capitals, its
-/// [content], and its [actions] at its foot (the main one last). An [icon]
-/// stands in for the diamond before the title. With
-/// [isDestructiveAction] the band and the line take the danger text colour: kept for a
-/// dialog that confirms a loss. Reads [CyberdeckThemeData.dialogStyle]
-/// (`fill`, `edge`, `shape`).
+/// A dialog with a title, a text and buttons. Show it with
+/// [showCyberdeckDialog].
 ///
 /// ```dart
 /// showCyberdeckDialog(context: context, builder: (context) => CyberdeckDialog(title: const Text('Delete book?'), isDestructiveAction: true, actions: [CyberdeckButton(onPressed: keep, child: const Text('Keep')), CyberdeckButton.primary(isDestructiveAction: true, onPressed: delete, child: const Text('Delete'))]))
 /// ```
 class CyberdeckDialog extends StatelessWidget {
-  /// A dialog reading [title].
+  /// A dialog with [title].
   const CyberdeckDialog({
     super.key,
     required this.title,
@@ -49,45 +42,32 @@ class CyberdeckDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What the dialog asks or says: a [Text] is set in condensed capitals,
-  /// Cyberdeck's lettering ([capitals]); any other widget is laid out as
-  /// given.
+  /// The question or the message. A [Text] is written in capitals, unless
+  /// [capitals] is false.
   final Widget title;
 
-  /// Whether a [Text] title is set in capitals, as the theme's lettering
-  /// sets them. Pass false to show the title as written, for names such as
-  /// file names.
+  /// Whether the title is in capitals. Set it to false for the name of a file.
   final bool capitals;
 
-  /// What a screen reader calls the dialog: [title]'s words when null.
+  /// The name for a screen reader; null reads the [title].
   final String? semanticLabel;
 
-  /// Before the title in place of the diamond, any widget, sized 20 and
-  /// coloured as the diamond (the danger text colour with [isDestructiveAction]).
+  /// The icon before the title; null shows a diamond.
   final Widget? icon;
 
-  /// More: a sentence, a field.
-  ///
-  /// It shrinks to the space the dialog has under its title and over its
-  /// actions; content that may run longer goes in a scroll view
-  /// (`SingleChildScrollView`, a `ListView`), which then scrolls there.
+  /// A text, a field or anything else below the title. Put a long one into a
+  /// `SingleChildScrollView`.
   final Widget? content;
 
-  /// Its buttons, the main one last.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
-  /// Whether it confirms a loss: the hazard band and the line in the danger
-  /// text colour.
+  /// Whether it is about deleting something: it is red.
   final bool isDestructiveAction;
 
-  /// Overrides, over [CyberdeckThemeData.dialogStyle]: `fill`, `edge` or
-  /// `side`, `shape`, `corners`, `padding`, `minimumSize` (its width
-  /// widens the 480 the dialog stands at most), `foreground` and
-  /// `textStyle` for the title, `iconSize`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Its style, over [CyberdeckThemeData.dialogStyle]. `foregroundColor` and
+  /// `textStyle` are for the title; the width of `minimumSize` makes it wider
+  /// than 480. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -335,9 +315,8 @@ class CyberdeckDialog extends StatelessWidget {
   }
 }
 
-/// Shows [builder]'s dialog over a veil, cut in over 140 ms (a fade under
-/// Reduce Motion). Escape, back or a tap on the veil closes it unless
-/// [barrierDismissible] is false.
+/// Shows a [CyberdeckDialog]. Escape, back and a press beside it close it,
+/// unless [barrierDismissible] is false.
 ///
 /// ```dart
 /// showCyberdeckDialog<bool>(context: context, builder: (context) => const CyberdeckDialog(title: Text('Delete book?')))
@@ -354,9 +333,8 @@ Future<T?> showCyberdeckDialog<T>({
   isAlert: isAlert,
 );
 
-/// [showCyberdeckDialog], for a panel whose top stays where it opened as its
-/// height changes when [steady]: the command palette's, whose list gets
-/// shorter under the field being typed in.
+/// Shows a dialog, whose top stays where it is with [steady] when its height
+/// changes, as for the command palette.
 Future<T?> cyberdeckRaise<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -439,18 +417,14 @@ class _CutTo extends CustomClipper<Rect> {
   bool shouldReclip(_CutTo old) => old.share != share;
 }
 
-/// A sheet's panel: its top corners cut 18 on a line of the fill text colour, its
-/// [title], a close button, its [child] and [footer] buttons. Reads
-/// [CyberdeckThemeData.sheetStyle]: `fill`, `edge` or `side`,
-/// `padding`, `minimumSize` (its width widens the 640 the sheet stands at
-/// most), `foreground` and `textStyle` for the title, `corners` for the
-/// top cut.
+/// A panel at the bottom with a title, a close button and buttons. Show it with
+/// [showCyberdeckBottomSheet].
 ///
 /// ```dart
 /// CyberdeckSheet(title: const Text('Sort by'), onClose: close, child: options)
 /// ```
 class CyberdeckSheet extends StatelessWidget {
-  /// A sheet holding [child].
+  /// A sheet with [child].
   const CyberdeckSheet({
     super.key,
     required this.child,
@@ -460,24 +434,21 @@ class CyberdeckSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// Its name: a [Text] is set in condensed capitals; any other widget is
-  /// laid out as given.
+  /// The title. A [Text] is written in capitals.
   final Widget? title;
 
-  /// Called by its close button; null for none.
+  /// Called when the close button is pressed; null shows none.
   final VoidCallback? onClose;
 
-  /// Buttons at its foot.
+  /// The buttons at the bottom.
   final List<Widget> footer;
 
-  /// Overrides, over [CyberdeckThemeData.sheetStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [CyberdeckThemeData.sheetStyle]. `foregroundColor` and
+  /// `textStyle` are for the title; the width of `minimumSize` makes it wider
+  /// than 640.
   final CyberdeckStyle? style;
 
   @override
@@ -593,8 +564,8 @@ class CyberdeckSheet extends StatelessWidget {
 /// Escape, back, or a tap on the barrier (including over the bottom bar) closes
 /// it unless [barrierDismissible] is false.
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// [style] uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
 /// `fixedSize` and `textStyle`.
 ///
 /// ```dart
@@ -667,27 +638,21 @@ Future<T?> showCyberdeckBottomSheet<T>({
   );
 }
 
-/// Shows [showCyberdeckToast]'s toasts over [child]: install it once, under
-/// [CyberdeckTheme] (`CyberdeckHost` does).
+/// Shows the messages of [showCyberdeckToast]. A `CyberdeckHost` has it
+/// already.
 ///
 /// ```dart
 /// CyberdeckToaster(child: app)
 /// ```
 class CyberdeckToaster extends StatelessWidget {
-  /// A toaster over [child].
+  /// Messages over [child].
   const CyberdeckToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
 
-  /// Overrides, over [CyberdeckThemeData.toastStyle]: `fill`, `edge` or
-  /// `side`, `shape`, `corners`, `padding`, `foreground` and `textStyle`
-  /// for the message, `iconSize`, `minimumSize` (its width widens the 440 a
-  /// toast stands at most).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// The style of the messages, over [CyberdeckThemeData.toastStyle]. The width
+  /// of `minimumSize` makes them wider than 440. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -856,11 +821,12 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// Shows a toast at the foot of the screen: [message] (and a [title]), with
-/// an [actionLabel] button calling [onAction]. It leaves after [duration],
-/// unless given 4 s, or 10 s with an action, time to reach its key;
-/// [persist] keeps it until it is closed. A screen reader hears
-/// [semanticLabel], or the [Text]s' words.
+/// Shows a short message at the bottom of the window, with a button if there is
+/// an [actionLabel].
+///
+/// It disappears after [duration]; null is 4 seconds, or 10 with a button. With
+/// [persist] it stays until it is closed. A screen reader reads
+/// [semanticLabel], or the texts.
 ///
 /// ```dart
 /// showCyberdeckToast(context, const Text('Book deleted'), actionLabel: const Text('Undo'), onAction: undo)
@@ -984,16 +950,13 @@ class _DialogDividerPainter extends CustomPainter {
       old.showNodes != showNodes;
 }
 
-/// A side panel sliding in from the reading end or start on ui_core's
-/// [RawSideSheetRoute]. Runs down to the shell's navigation bar only when
-/// present, covering any page footer below it (and running to the screen's foot
-/// when the bar is absent). Reads [CyberdeckThemeData.sheetStyle].
+/// A panel at the side of the window. Show it with [showCyberdeckSideSheet].
 ///
 /// ```dart
 /// CyberdeckSideSheet(title: const Text('Inspector'), onClose: () {}, child: const Text('Details'))
 /// ```
 class CyberdeckSideSheet extends StatelessWidget {
-  /// A side sheet holding [child].
+  /// A side panel with [child].
   const CyberdeckSideSheet({
     super.key,
     required this.child,
@@ -1003,26 +966,20 @@ class CyberdeckSideSheet extends StatelessWidget {
     this.style,
   });
 
-  /// Main body content.
+  /// The content.
   final Widget child;
 
-  /// Its name: a [Text] is set in condensed capitals; any other widget is
-  /// laid out as given.
+  /// The title. A [Text] is written in capitals.
   final Widget? title;
 
-  /// Called by the header close button; null omits the button.
+  /// Called when the close button is pressed; null shows none.
   final VoidCallback? onClose;
 
-  /// Optional footer action controls.
+  /// The buttons at the bottom.
   final List<Widget> footer;
 
-  /// Overrides, over [CyberdeckThemeData.sheetStyle].
-  ///
-  /// `shape`, `borderRadius` and `corners` don't apply: a side sheet stands
-  /// flush to the window's side, square.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Its style, over [CyberdeckThemeData.sheetStyle]. Doesn't use `shape`,
+  /// `borderRadius` and `corners`.
   final CyberdeckStyle? style;
 
   @override
@@ -1120,12 +1077,11 @@ class CyberdeckSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows a modal [CyberdeckSideSheet] on ui_core's [RawSideSheetRoute],
-/// running down to the shell's navigation bar only and covering any page footer
-/// below it.
+/// Shows a [CyberdeckSideSheet]. The page behind it can't be used while it is
+/// open.
 ///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `padding`,
-/// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+/// [style] uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
 ///
 /// ```dart
 /// showCyberdeckSideSheet(context: context, title: const Text('Filters'), builder: (context) => const Text('Options'))
@@ -1164,10 +1120,10 @@ Future<T?> showCyberdeckSideSheet<T>({
   );
 }
 
-/// One choice inside a [CyberdeckActionSheet].
+/// An action of a [CyberdeckActionSheet].
 @immutable
 class CyberdeckActionSheetItem {
-  /// An action labeled [label] calling [onPressed].
+  /// The action [label].
   const CyberdeckActionSheetItem({
     required this.label,
     required this.onPressed,
@@ -1175,40 +1131,36 @@ class CyberdeckActionSheetItem {
     this.isDestructiveAction = false,
   });
 
-  /// What it does: a [Text] is set in the button's lettering; any other
-  /// widget is laid out as given.
+  /// The label. A [Text] is written in capitals.
   final Widget label;
 
-  /// Callback invoked when selected.
+  /// Called when it is chosen.
   final VoidCallback onPressed;
 
-  /// A leading icon, any widget, sized and coloured by the row's `IconTheme`.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether the action confirms a destructive change.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 }
 
-/// A list of cut action buttons shown inside [showCyberdeckActionSheet].
+/// A few actions as buttons below each other. Show it with
+/// [showCyberdeckActionSheet].
 ///
 /// ```dart
 /// CyberdeckActionSheet(actions: [CyberdeckActionSheetItem(label: Text('Rename'), onPressed: () {})])
 /// ```
 class CyberdeckActionSheet extends StatelessWidget {
-  /// An action sheet listing [actions].
+  /// The actions [actions].
   const CyberdeckActionSheet({super.key, required this.actions, this.style});
 
-  /// Action items rendered as full-width buttons.
+  /// The actions in their order.
   final List<CyberdeckActionSheetItem> actions;
 
-  /// Overrides for every button, over [CyberdeckThemeData.actionSheetStyle]
-  /// and the buttons' own theme: any of a button's slots.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// The style of the buttons, over [CyberdeckThemeData.actionSheetStyle]. Also
+  /// uses `iconColor`, `overlayColor`, `alignment`, `iconSize`, `mouseCursor`,
+  /// `depth`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1242,15 +1194,14 @@ class CyberdeckActionSheet extends StatelessWidget {
   }
 }
 
-/// Shows a [CyberdeckActionSheet] standing on the shell's navigation bar only
-/// on phones (covering any page footer below it) or as a centered dialog on
-/// desks.
+/// Shows a [CyberdeckActionSheet]: at the bottom on a phone, and as a dialog on
+/// a wider window.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-/// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-/// `backgroundBuilder` and `foregroundBuilder`.
+/// [style] uses only `backgroundColor`, `foregroundColor`, `iconColor`,
+/// `sideColor`, `overlayColor`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `alignment`,
+/// `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`,
+/// `motion`, `backgroundBuilder` and `foregroundBuilder`.
 ///
 /// ```dart
 /// showCyberdeckActionSheet(context: context, title: const Text('Book actions'), actions: [CyberdeckActionSheetItem(label: const Text('Share'), onPressed: () {})])
@@ -1268,14 +1219,14 @@ Future<void> showCyberdeckActionSheet({
   builder: (context) => CyberdeckActionSheet(actions: actions, style: style),
 );
 
-/// An anchored popover panel on ui_core's [RawPopover]. Renders a cut raised
-/// panel with keyboard focus and Escape/outside-tap dismissal.
+/// A panel beside a button, for a few settings or details. Escape and a press
+/// outside close it.
 ///
 /// ```dart
 /// CyberdeckPopover(anchorBuilder: (context, anchor) => CyberdeckButton(onPressed: anchor.toggle, child: const Text('Info')), overlayBuilder: (context, info) => const Text('Details'))
 /// ```
 class CyberdeckPopover extends StatelessWidget {
-  /// A popover pairing [anchorBuilder] with [overlayBuilder].
+  /// A popover that [anchorBuilder] opens.
   const CyberdeckPopover({
     super.key,
     required this.anchorBuilder,
@@ -1286,28 +1237,24 @@ class CyberdeckPopover extends StatelessWidget {
     this.style,
   });
 
-  /// Builds the anchor widget that opens the popover.
+  /// Builds the button that opens it.
   final RawOverlayAnchorBuilder anchorBuilder;
 
-  /// Builds the content inside the cut popover panel.
+  /// Builds what is in the panel.
   final RawPopoverOverlayBuilder overlayBuilder;
 
-  /// Optional controller to open or close programmatically.
+  /// Opens and closes it from outside.
   final MenuController? controller;
 
-  /// Placement relative to the anchor.
+  /// Where it is beside the button.
   final RawPopoverPlacement placement;
 
-  /// Semantic name for the popover surface.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.popoverStyle] and
-  /// [CyberdeckThemeData.menuStyle]: `fill`, `edge` or `side`, `shape`,
-  /// `corners`, `padding`, `minimumSize` (its width is the narrowest the
-  /// panel stands, 120 by default).
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [CyberdeckThemeData.popoverStyle] and
+  /// [CyberdeckThemeData.menuStyle]. The width of `minimumSize` is 120 by
+  /// default. Doesn't use `foregroundColor` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1389,13 +1336,14 @@ class CyberdeckPopover extends StatelessWidget {
   }
 }
 
-/// A hover- and focus-triggered preview card built on ui_core's [RawPopover].
+/// A small card that opens when the pointer or the keyboard focus is on
+/// something, such as details about a person.
 ///
 /// ```dart
 /// CyberdeckHoverCard(content: const Text('Ursula K. Le Guin'), child: const Text('Author'))
 /// ```
 class CyberdeckHoverCard extends StatelessWidget {
-  /// A hover card wrapping [child] and revealing [content].
+  /// A card with [content] for [child].
   const CyberdeckHoverCard({
     super.key,
     required this.child,
@@ -1409,24 +1357,22 @@ class CyberdeckHoverCard extends StatelessWidget {
     this.controller,
   });
 
-  /// The trigger widget.
+  /// What opens it.
   final Widget child;
 
-  /// Preview content shown inside the cut hover panel.
+  /// What is on the card.
   final Widget content;
 
-  /// Placement relative to [child].
+  /// Where it is beside [child].
   final RawPopoverPlacement placement;
 
-  /// Overrides, over [CyberdeckThemeData.popoverStyle] and
-  /// [CyberdeckThemeData.menuStyle], as [CyberdeckPopover.style].
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [CyberdeckThemeData.popoverStyle] and
+  /// [CyberdeckThemeData.menuStyle], as [CyberdeckPopover.style]. Doesn't use
+  /// `foregroundColor` and `textStyle`.
   final CyberdeckStyle? style;
 
-  /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
-  /// one of its own.
+  /// Opens and closes it from outside, such as with a tap on a phone; null
+  /// creates one.
   final MenuController? controller;
 
   @override
@@ -1495,20 +1441,14 @@ class CyberdeckHoverCard extends StatelessWidget {
   }
 }
 
-/// A high-contrast 45° cut tooltip plate built on Flutter's [RawTooltip] with
-/// ui_core's [RawTooltipPlacement] and [RawTooltipFocusTrigger].
-///
-/// As Material's tooltip, it hides when its control takes a press (a click,
-/// or Enter or Space on the focused control) and stays hidden until the
-/// pointer or the focus leaves the control; and it never stands over the
-/// surface its control opened: a [CyberdeckMenu]'s or a [CyberdeckPopover]'s
-/// key keeps its tip hidden while the surface is open.
+/// A short text that appears when the pointer or the keyboard focus is on
+/// something. It disappears when that is pressed.
 ///
 /// ```dart
 /// CyberdeckTooltip(message: 'Sync shelf', child: CyberdeckIconButton(icon: const Icon(LucideIcons.refreshCw), semanticLabel: 'Sync', onPressed: () {}))
 /// ```
 class CyberdeckTooltip extends StatelessWidget {
-  /// A tooltip displaying [message] (or [richMessage]) over [child].
+  /// The text [message] for [child].
   const CyberdeckTooltip({
     super.key,
     this.message,
@@ -1520,23 +1460,17 @@ class CyberdeckTooltip extends StatelessWidget {
          'Give a message or a richMessage, not both.',
        );
 
-  /// Tooltip copy.
+  /// The text.
   final String? message;
 
-  /// Tooltip copy with spans of its own styles, in place of [message]; a
-  /// screen reader hears its plain text.
+  /// The text with its own styles, in place of [message].
   final InlineSpan? richMessage;
 
-  /// Target widget.
+  /// What it explains.
   final Widget child;
 
-  /// Overrides, over [CyberdeckThemeData.tooltipStyle]: `fill`, `edge` or
-  /// `side`, `shape`, `corners`, `padding`, `foreground`, `textStyle`,
-  /// `minimumSize` (its width widens the 240 a tip stands at most).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [CyberdeckThemeData.tooltipStyle]. The width of
+  /// `minimumSize` makes it wider than 240.
   final CyberdeckStyle? style;
 
   @override
@@ -1740,10 +1674,10 @@ class _DeckTipGuardState extends State<_DeckTipGuard> {
   }
 }
 
-/// One command row inside a [CyberdeckMenu].
+/// A row of a [CyberdeckMenu].
 @immutable
 class CyberdeckMenuItem {
-  /// A menu item labeled [label].
+  /// The row [label].
   const CyberdeckMenuItem({
     required this.label,
     this.semanticLabel,
@@ -1754,39 +1688,37 @@ class CyberdeckMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// What it does: any widget, set in the menu's body style.
+  /// The label.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when null.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Action invoked when selected; null disables the item.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// A leading icon, any widget, sized and coloured by the row's `IconTheme`.
+  /// The icon before the label.
   final Widget? icon;
 
-  /// Whether it is the choice in force: a check at the row's end, before the
-  /// keys, and a screen reader says so. Null where the item is no choice.
+  /// Whether it is the current choice, which has a check; null for a row that
+  /// isn't a choice.
   final bool? checked;
 
-  /// Optional keyboard shortcut hint (e.g. `Text('Ctrl+D')`), in the
-  /// read-out surface.
+  /// The keys that do the same, such as `Text('Ctrl+D')`.
   final Widget? shortcut;
 
-  /// Whether the item represents a destructive action.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 }
 
-/// A flat cut dropdown menu panel triggered by [anchorBuilder]. Uses
-/// [RawPopover] with keyboard arrow navigation and inverted fill-text colour active
-/// rows. Reads [CyberdeckThemeData.menuStyle].
+/// A button that opens a list of actions. With a keyboard, the arrow keys move
+/// in it.
 ///
 /// ```dart
 /// CyberdeckMenu(items: [CyberdeckMenuItem(label: const Text('Rename'), onPressed: () {})], anchorBuilder: (context, anchor) => CyberdeckButton(onPressed: anchor.toggle, child: const Text('Menu')))
 /// ```
 class CyberdeckMenu extends StatelessWidget {
-  /// A dropdown menu with [items] opened by [anchorBuilder].
+  /// A menu with [items].
   const CyberdeckMenu({
     super.key,
     required this.items,
@@ -1797,29 +1729,25 @@ class CyberdeckMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Menu entries.
+  /// The rows in their order.
   final List<CyberdeckMenuItem> items;
 
-  /// Builds the button or widget that toggles the menu.
+  /// Builds the button that opens it.
   final RawOverlayAnchorBuilder anchorBuilder;
 
-  /// Optional controller.
+  /// Opens and closes it from outside.
   final MenuController? controller;
 
-  /// Placement relative to the anchor.
+  /// Where it is beside the button.
   final RawPopoverPlacement placement;
 
-  /// Semantic label for the popup menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.menuStyle]: the panel's `fill`,
-  /// `edge` or `side`, `shape` and `corners`, `minimumSize` (its width is
-  /// the narrowest the panel stands, 180 by default); the rows' `overlay` by
-  /// state, `padding`, `foreground`, `textStyle` and `iconSize`.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `mouseCursor`.
+  /// Its style, over [CyberdeckThemeData.menuStyle]. The width of `minimumSize`
+  /// is 180 by default; `padding`, `foregroundColor`, `overlayColor`,
+  /// `textStyle` and `iconSize` are for the rows. Also uses `iconColor`,
+  /// `overlayColor`, `iconSize` and `mouseCursor`.
   final CyberdeckStyle? style;
 
   @override
@@ -1891,8 +1819,7 @@ class CyberdeckMenu extends StatelessWidget {
   }
 }
 
-/// A menu panel's outline: the style's `side`, else its `edge` colour at
-/// the look's stroke and a half.
+/// The border of a menu: the `side` of the style, or its `sideColor`.
 BorderSide cyberdeckMenuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
     layered.side ??
     BorderSide(
@@ -1900,9 +1827,8 @@ BorderSide cyberdeckMenuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
       width: theme.stroke * 1.5,
     );
 
-/// A menu row's fill and text colour in [states]: the fill colour (the
-/// danger colour for a loss) under the pointer, the focus and a press, the
-/// style's `overlay` over the panel's background where one is given.
+/// The background and the text colour of a menu's row in [states], and whether
+/// it is highlighted. With [loss] they are red.
 ({Color fill, Color ink, bool active}) cyberdeckMenuRowColors(
   CyberdeckThemeData theme,
   RawStyleOf layered,
@@ -1932,9 +1858,8 @@ BorderSide cyberdeckMenuSide(CyberdeckThemeData theme, RawStyleOf layered) =>
   return (fill: fill, ink: ink, active: active);
 }
 
-/// A menu's [rows], one under the other: as wide as their words, up to what
-/// the panel allows, where they are [words] alone; as wide as the panel
-/// allows where one is drawn, which may not say how wide it is.
+/// The [rows] of a menu below each other. With [words] the menu is as wide as
+/// its text, else as wide as the panel allows.
 Widget _menuRows(List<Widget> rows, {required bool words}) {
   final column = Column(
     mainAxisSize: MainAxisSize.min,
@@ -1944,7 +1869,7 @@ Widget _menuRows(List<Widget> rows, {required bool words}) {
   return words ? IntrinsicWidth(child: column) : column;
 }
 
-/// Whether each of [labels] is a [Text], or none (its row draws a string).
+/// Whether all of [labels] are a [Text] or null.
 bool _onlyWords(Iterable<Widget?> labels) => labels.every(
   (label) => label == null || cyberdeckSemanticLabelOf(label) != null,
 );
@@ -1956,7 +1881,7 @@ bool _entriesInWords(List<RawMenuEntry> entries) => entries.every(
       _entriesInWords(entry.children ?? const []),
 );
 
-/// The entries of the menu that [entry] stands in: [menu] or a submenu of it.
+/// The entries of the menu that [entry] is in: [menu], or a submenu of it.
 List<RawMenuEntry> _menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
   if (menu.contains(entry)) return menu;
   for (final other in menu) {
@@ -1966,9 +1891,8 @@ List<RawMenuEntry> _menuOf(RawMenuEntry entry, List<RawMenuEntry> menu) {
   return const [];
 }
 
-/// The row of [entry] of [menu] or a submenu of it, a menu bar's or a context
-/// menu's, in [states]: its glyph, its words, its check, and its shortcut or
-/// its submenu's chevron at the end.
+/// A row of a menu bar or a context menu: its icon, its label, a check, and at
+/// the end its keys or the arrow of a submenu.
 Widget cyberdeckMenuEntryRow(
   BuildContext context,
   RawMenuEntry entry,
@@ -2149,14 +2073,13 @@ class _DeckMenuRow extends StatelessWidget {
   }
 }
 
-/// A secondary-click / long-press context menu built on ui_core's
-/// [RawContextMenu].
+/// A menu that opens on a right click or a long press.
 ///
 /// ```dart
 /// CyberdeckContextMenu(entries: [RawMenuEntry(label: 'Copy', onPressed: () {})], child: const Text('Right-click me'))
 /// ```
 class CyberdeckContextMenu extends StatelessWidget {
-  /// A context menu presenting [entries] around [child].
+  /// A menu with [entries] for [child].
   const CyberdeckContextMenu({
     super.key,
     required this.entries,
@@ -2166,24 +2089,21 @@ class CyberdeckContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Menu entries.
+  /// The rows in their order.
   final List<RawMenuEntry> entries;
 
-  /// Target region that opens the context menu on secondary click or long press.
+  /// What has the menu.
   final Widget child;
 
-  /// Optional menu controller.
+  /// Opens and closes it from outside.
   final MenuController? controller;
 
-  /// Semantic menu name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CyberdeckThemeData.menuStyle], as [CyberdeckMenu.style];
-  /// the panel stands 180 to 300 wide unless `minimumSize` widens it.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Its style, over [CyberdeckThemeData.menuStyle], as [CyberdeckMenu.style].
+  /// It is 180 to 300 wide, unless `minimumSize` makes it wider. Also uses
+  /// `overlayColor`.
   final CyberdeckStyle? style;
 
   @override
@@ -2245,11 +2165,10 @@ class CyberdeckContextMenu extends StatelessWidget {
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [CyberdeckTour]: the part it points at and what its card says.
+/// A step of a [CyberdeckTour].
 @immutable
 class CyberdeckTourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step about [target].
   const CyberdeckTourStep({
     this.target,
     required this.title,
@@ -2259,49 +2178,38 @@ class CyberdeckTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of what it explains; null is for none, and the card is then in the
+  /// middle of the window.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The title.
   final String title;
 
-  /// What the card says.
+  /// The text.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// A picture above the title.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of [target] the card is on, if there is space.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether [target] can be used during the step.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at cut out of the dim
-/// in a spotlight with a panel's cut corners, edged as a panel is, and the
-/// popover's cut panel beside it with the step's place, its title and words,
-/// and Skip, Back and Next as Cyberdeck's text button, button and primary
-/// button.
+/// Explains a page step by step, with a card beside each thing and the rest
+/// darker.
 ///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [CyberdeckTourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// You keep the current [step]: change it in [onStepChanged]. The card has
+/// buttons for the next step, for the one before and to skip; Escape skips too.
+/// The page scrolls to what is explained.
 ///
 /// ```dart
 /// CyberdeckTour(steps: [CyberdeckTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
 /// ```
 class CyberdeckTour extends StatelessWidget {
-  /// A tour of [child] through [steps], at [step].
+  /// A tour of [child] with [steps].
   const CyberdeckTour({
     super.key,
     required this.steps,
@@ -2312,22 +2220,22 @@ class CyberdeckTour extends StatelessWidget {
     this.onSkip,
   });
 
-  /// The steps, in order.
+  /// The steps in their order.
   final List<CyberdeckTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The index of the current step; null shows no tour.
   final int? step;
 
-  /// Called with the step to show next; null when the tour ends.
+  /// Called with the index of the new step, or with null at the end.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when the last step is finished.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when somebody skips the tour.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The page that is explained.
   final Widget child;
 
   @override

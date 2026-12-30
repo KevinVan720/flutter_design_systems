@@ -20,7 +20,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `Map<T, String>? semanticLabels`: What a screen reader calls each, where its child shows no words that say it.
 - `Color? color`: What one that is on lies on; the accent when null.
 - `Color? trackColor`: The trough; a soft grey when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the group.
 
 ## Choose a layout

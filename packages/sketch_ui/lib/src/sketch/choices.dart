@@ -1,9 +1,4 @@
-/// Sketch's choices: a box drawn round a pencil tick, a circle round an
-/// inked dot, a pill whose track hatches when on, a row of segments whose
-/// chosen one is drawn twice in the accent, chips, and tabs whose chosen one
-/// is underlined twice. Focus after a key: the scribble under the text
-/// (a segment's, a chip's, a tab's, a labelled control's), or a light hatch
-/// inside a small control's surface.
+/// Sketch's checkboxes, radio buttons, switches, segmented buttons, chips and tabs.
 library;
 
 import 'dart:math' as math;
@@ -26,9 +21,7 @@ import 'text_field.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
-/// One option of a [SketchSegmentedButton] or a [SketchTabBar]: its
-/// [value], its handwritten [label] and an optional [icon] before it
-/// or [badge] after it.
+/// One option of a [SketchSegmentedButton] or a [SketchTabBar].
 ///
 /// ```dart
 /// const SketchSegment(value: 'reading', label: 'Reading')
@@ -37,7 +30,7 @@ import 'theme.dart';
 /// {@category Forms}
 @immutable
 class SketchSegment<T> {
-  /// An option.
+  /// An option for [value] with [label].
   const SketchSegment({
     required this.value,
     required this.label,
@@ -46,32 +39,24 @@ class SketchSegment<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it chooses.
+  /// The value it stands for.
   final T value;
 
   /// Its text.
   final String label;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A small count after its text, beside it: a [SketchBadge], say. It leaves the
-  /// height as it is.
+  /// A small widget after the label, such as a [SketchBadge] with a number. A screen reader doesn't read it, so say it
+  /// in [semanticLabel].
   final Widget? badge;
 
-  /// Its name for a screen reader, when its text is not, or not alone: a
-  /// [badge]'s figure is not heard, so say what it counts here ("Open, 4
-  /// tasks").
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 }
 
-/// A checkbox: a small box drawn round a pencil tick, filled with the colour
-/// when ticked. [value] null is mixed (with [tristate]). [isError] draws
-/// the box in the danger colour, twice. With a [label] the text stands beside it and
-/// the row is the target: the box stands on the row's start edge, where a
-/// field's box and its label start in a column of fields, its overlay reaching
-/// past it outward. Focus after a key: the pencil zigzag under the
-/// [label]; without one, a light hatch inside the box.
+/// A checkbox, with an optional [label] beside it that can be pressed too.
 ///
 /// ```dart
 /// SketchCheckbox(value: lent, onChanged: (v) => setState(() => lent = v!), label: const Text('Lent to a friend'))
@@ -92,48 +77,31 @@ class SketchCheckbox extends StatelessWidget {
     this.style,
   });
 
-  /// Ticked, not, or (with [tristate]) null for mixed.
+  /// Whether it is checked; null for partly checked, with [tristate].
   final bool? value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null (mixed) is one of its values.
+  /// Whether a press on a checked one sets it to null before it is unchecked.
   final bool tristate;
 
-  /// Whether its value is wrong.
+  /// Whether it shows an error.
   final bool isError;
 
-  /// Its text, beside the box at its end; the row is the target and a
-  /// screen reader reads them as its name.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader calls it; [label]'s text when null.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [SketchThemeData.checkboxStyle] (then
-  /// [SketchThemeData.toggleStyle]), for its state (selected while ticked
-  /// or mixed): the box's paper ([RawStyle.backgroundColor]), line ([RawStyle.side],
-  /// else [RawStyle.sideColor]), outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows] and size ([RawStyle.fixedSize], at most
-  /// [RawStyle.maximumSize]); the overlay round it ([RawStyle.overlayColor]); the
-  /// tick's colour and side ([RawStyle.iconColor], [RawStyle.iconSize]) and
-  /// the spring it is drawn on with ([RawStyle.motion]); the text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]); the row's space
-  /// ([RawStyle.padding]) and least height ([RawStyle.minimumSize], 44 of
-  /// its own); its target ([RawStyle.tapTargetSize]), its pointer
-  /// ([RawStyle.mouseCursor]) and what stands under and over the box
-  /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
+  /// The style; it overrides [SketchThemeData.checkboxStyle] and [SketchThemeData.toggleStyle]. `iconColor`, `iconSize`
+  /// and `motion` are for the check mark, and `overlayColor` for the background round the box.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -299,12 +267,7 @@ class SketchCheckbox extends StatelessWidget {
 double _keylineGap(SketchMetrics m) =>
     SketchSpacing.tight + (m.stateLayerSize - m.checkSide) / 2;
 
-/// A group of radios, one per option, each a circle drawn round an inked
-/// dot beside its handwritten text, the row its target; one Tab stop,
-/// the arrows choose (Flutter's `RadioGroup`). Each circle stands on the
-/// row's start edge, where a field's box and its label start in a column of
-/// fields. [secondaryOf] puts a widget after an option's text (a palette's
-/// swatches), as `RadioListTile.secondary` does.
+/// Radio buttons with labels, of which one can be chosen. The arrow keys choose the next or the previous one.
 ///
 /// ```dart
 /// SketchRadioGroup<String>(options: const ['Paper', 'Ebook', 'Audio'], groupValue: format, labelOf: (v) => v, onChanged: setFormat)
@@ -312,7 +275,7 @@ double _keylineGap(SketchMetrics m) =>
 ///
 /// {@category Forms}
 class SketchRadioGroup<T> extends StatelessWidget {
-  /// A group of radios.
+  /// Radio buttons for [options], of which [groupValue] is chosen.
   const SketchRadioGroup({
     super.key,
     required this.options,
@@ -331,53 +294,37 @@ class SketchRadioGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// The chosen one, or null.
+  /// The chosen option; null for none.
   final T? groupValue;
 
-  /// Each option's text.
+  /// Returns the label of an option.
   final String Function(T value) labelOf;
 
-  /// What shows after an option's text, as `RadioListTile.secondary` does
-  /// (a palette's [SketchPaletteSwatch]); null, or a null return, shows nothing. It only
-  /// shows: a screen reader hears the text.
+  /// Returns a widget to show after the label of an option, such as a [SketchPaletteSwatch], or null for none.
   final Widget? Function(T value)? secondaryOf;
 
-  /// Called with a new choice; null turns the group off.
+  /// Called with the option that the user chose; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// Whether one option can be chosen; all can when null.
+  /// Returns whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// Down the page or along a row.
+  /// Whether it is a column or a row.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What is wrong, under the group as under a text field; every circle is
-  /// drawn in the danger colour, twice, and each radio is heard as invalid.
-  /// An empty string marks it wrong without text.
+  /// The error text under the group. An empty string marks an error without a text.
   final String? errorText;
 
-  /// What is wrong, under the group, in place of [errorText]; given, the
-  /// group is wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Overrides, over [SketchThemeData.radioStyle], for each option's state
-  /// (selected for the chosen one, hovered, pressed, focused, disabled):
-  /// its circle's paper ([RawStyle.backgroundColor]), line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), outline ([RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners]), [RawStyle.shadows] and size
-  /// ([RawStyle.fixedSize]); the overlay under it ([RawStyle.overlayColor]); the
-  /// dot's colour and side ([RawStyle.iconColor], [RawStyle.iconSize]) and its
-  /// spring ([RawStyle.motion]); the text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]); each row's space ([RawStyle.padding]) and least
-  /// height ([RawStyle.minimumSize], 44 of its own).
+  /// The style; it overrides [SketchThemeData.radioStyle]. `iconColor`, `iconSize` and `motion` are for the dot,
+  /// `foregroundColor` and `textStyle` for the label.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -482,10 +429,7 @@ class SketchRadioGroup<T> extends StatelessWidget {
   }
 }
 
-/// A switch: a pill drawn round a round thumb that slides to the end; on,
-/// the pill is drawn in the accent and its track hatched, the thumb filled.
-/// The thumb off sits in the pill's end, concentric with it. Focus after a
-/// key: a light hatch inside the thumb.
+/// A switch.
 ///
 /// ```dart
 /// SketchSwitch(value: reminders, onChanged: (v) => setState(() => reminders = v), semanticLabel: 'Reminders')
@@ -503,29 +447,22 @@ class SketchSwitch extends StatelessWidget {
     this.style,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [SketchThemeData.switchStyle] (then
-  /// [SketchThemeData.toggleStyle]), for its state (selected while on), as
-  /// [SketchSwitchIndicator.style] reads them; and its target
-  /// ([RawStyle.tapTargetSize]) and pointer ([RawStyle.mouseCursor]).
-  /// `foreground`, `textStyle` and `padding` don't apply: a switch has no
-  /// text of its own.
+  /// The style; it overrides [SketchThemeData.switchStyle] and [SketchThemeData.toggleStyle]. `iconColor` and
+  /// `iconSize` are for the thumb. Doesn't use `foregroundColor`, `textStyle` and `padding`.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `mouseCursor`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -699,13 +636,8 @@ double _segmentHeight(SketchThemeData theme) => theme.density.height(
   least: theme.metrics.segmentedHeight,
 );
 
-/// A segmented row: one box drawn on paper pressed in, its segments side
-/// by side between hand dividers; the chosen one tinted with the colour,
-/// a pencil tick before its text. One choice by
-/// default (radios: one Tab stop, the arrows choose); several with
-/// [multiSelectionEnabled]. When the segments' text doesn't fit side by
-/// side (200% text, a narrow column) they stack, each the full width, and
-/// keep every word.
+/// A segmented button: options side by side, of which one is chosen, or several with [multiSelectionEnabled]. If the
+/// labels don't fit side by side, the options are below each other.
 ///
 /// ```dart
 /// SketchSegmentedButton<String>(segments: const [SketchSegment(value: 'day', label: 'Day'), SketchSegment(value: 'night', label: 'Night')], selected: {mode}, onSelectionChanged: (s) => setMode(s.first))
@@ -713,7 +645,7 @@ double _segmentHeight(SketchThemeData theme) => theme.density.height(
 ///
 /// {@category Forms}
 class SketchSegmentedButton<T> extends StatelessWidget {
-  /// A segmented row.
+  /// A segmented button with [segments].
   const SketchSegmentedButton({
     super.key,
     required this.segments,
@@ -726,44 +658,31 @@ class SketchSegmentedButton<T> extends StatelessWidget {
     this.style,
   }) : assert(segments.length >= 2);
 
-  /// The segments, in order.
+  /// The options, in order.
   final List<SketchSegment<T>> segments;
 
-  /// The chosen values.
+  /// The values of the chosen options.
   final Set<T> selected;
 
-  /// Called with the new choice; null turns the row off.
+  /// Called with the chosen values after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether several can be chosen.
+  /// Whether several options can be chosen.
   final bool multiSelectionEnabled;
 
-  /// Whether none may be.
+  /// Whether the last chosen option can be deselected.
   final bool emptySelectionAllowed;
 
-  /// Whether the segments share the width they are given; when their text
-  /// doesn't fit side by side they stack whatever this says.
+  /// Whether it fills the available width.
   final bool expand;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.segmentedStyle]. The row's box, for
-  /// no state (disabled when the row is off): its paper ([RawStyle.backgroundColor]),
-  /// its line and the dividers ([RawStyle.side], else [RawStyle.sideColor]), its
-  /// outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners], each corner's step; the cells' corners run with it)
-  /// and [RawStyle.shadows]. Each segment, for its state: a chosen one's
-  /// tint ([RawStyle.backgroundColor], selected), the overlay ([RawStyle.overlayColor]), the
-  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]), the tick and glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
-  /// ([RawStyle.motion]), its space ([RawStyle.padding]) and its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]).
+  /// The style; it overrides [SketchThemeData.segmentedStyle]. `backgroundColor` is for the whole control and, for the
+  /// state selected, for the chosen option.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1128,9 +1047,7 @@ class _RenderSegments extends RenderBox
   }
 }
 
-/// A chip: handwritten text in a small box, for a filter. Chosen, it is
-/// drawn round in the accent, twice, with a pencil tick before its text. An
-/// [avatar] (a swatch, a face) stands before the text, chosen or not.
+/// A chip that a press selects or deselects, such as for a filter.
 ///
 /// ```dart
 /// SketchChip(label: const Text('Unread'), selected: unread, onSelected: (v) => setState(() => unread = v))
@@ -1138,7 +1055,7 @@ class _RenderSegments extends RenderBox
 ///
 /// {@category Forms}
 class SketchChip extends StatelessWidget {
-  /// A filter chip.
+  /// A chip with [label].
   const SketchChip({
     super.key,
     required this.label,
@@ -1151,47 +1068,30 @@ class SketchChip extends StatelessWidget {
     this.style,
   });
 
-  /// Its text, in the hand on one line (a [Text] takes the label style and
-  /// ends in an ellipsis).
+  /// The label, usually a [Text], on one line.
   final Widget label;
 
-  /// Its name to a screen reader; null: [label]'s text.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// Whether it is chosen.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Called with the next value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onSelected;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A glyph before its text, when not chosen.
+  /// An icon before the label. It isn't shown while the chip is selected, or with an [avatar].
   final Widget? icon;
 
-  /// A small picture before its text (a palette's swatch), chosen or not;
-  /// about 14 across.
+  /// A small widget before the label, about 14 wide, such as a [SketchPaletteSwatch].
   final Widget? avatar;
 
-  /// Overrides, over [SketchThemeData.chipStyle], for its state (selected
-  /// while chosen): its paper ([RawStyle.backgroundColor]), its line ([RawStyle.side],
-  /// else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its overlay ([RawStyle.overlayColor]), its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the tick and glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]) and the tick's spring
-  /// ([RawStyle.motion]), its space ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
-  /// its target ([RawStyle.tapTargetSize]), its pointer
-  /// ([RawStyle.mouseCursor]) and what stands under and over it
-  /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
+  /// The style; it overrides [SketchThemeData.chipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -1409,9 +1309,7 @@ class _DoubleRulePainter extends CustomPainter {
       old.width != width;
 }
 
-/// Tabs: handwritten text in a row over a hand hairline; the chosen
-/// tab underlined twice in the accent. Focus after a key scribbles a zigzag
-/// under a tab's text, apart from the double rule.
+/// Tabs side by side, of which one is selected. If there are too many for the width, they scroll.
 ///
 /// ```dart
 /// SketchTabBar<String>(tabs: const [SketchSegment(value: 'notes', label: 'Notes'), SketchSegment(value: 'quotes', label: 'Quotes')], value: tab, onChanged: setTab)
@@ -1419,7 +1317,7 @@ class _DoubleRulePainter extends CustomPainter {
 ///
 /// {@category Shell and navigation}
 class SketchTabBar<T> extends StatefulWidget {
-  /// A row of tabs.
+  /// A tab bar with [tabs].
   const SketchTabBar({
     super.key,
     required this.tabs,
@@ -1432,29 +1330,19 @@ class SketchTabBar<T> extends StatefulWidget {
   /// The tabs, in order.
   final List<SketchSegment<T>> tabs;
 
-  /// The chosen tab's value.
+  /// The value of the selected tab.
   final T value;
 
-  /// Called with a newly chosen tab's value; null turns the row off.
+  /// Called with the value of the tab that the user selects; null disables the tabs.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.tabStyle], for each tab's state
-  /// (selected for the chosen one): its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the double rule under the chosen one
-  /// ([RawStyle.side], else [RawStyle.sideColor]; the side's width its weight),
-  /// its overlay ([RawStyle.overlayColor]), its space ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize])
-  /// and the spring the rule comes on with ([RawStyle.motion]). `fill`,
-  /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: a
-  /// tab is text over the row's hairline, with no box of its own.
+  /// The style; it overrides [SketchThemeData.tabStyle]. `side` and `sideColor` are for the line below the selected
+  /// tab. Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners` and `shadows`.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize` and `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1649,12 +1537,8 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
   }
 }
 
-/// A palette as a settings choice shows it: three small circles drawn in
-/// pencil, its accent, its pencil and its paper in light or dark mode, each
-/// edged in the theme's [SketchColors.pencil] so the paper's circle shows on
-/// the paper too. Sized for a radio group's [SketchRadioGroup.secondaryOf],
-/// a menu row or a segment ([size], 56 by 16). Silent to a screen reader:
-/// the row names the palette.
+/// A small preview of a colour palette, as three circles, for a list of palettes to choose from. It fits
+/// [SketchRadioGroup.secondaryOf] or a menu. A screen reader doesn't read it.
 ///
 /// ```dart
 /// SketchRadioGroup<RawNamedPalette>(options: palettes, groupValue: palette, labelOf: (p) => p.label, secondaryOf: (p) => SketchPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
@@ -1662,7 +1546,7 @@ class _SketchTabBarState<T> extends State<SketchTabBar<T>>
 ///
 /// {@category Forms}
 class SketchPaletteSwatch extends StatelessWidget {
-  /// A swatch of [palette]'s colours.
+  /// A preview of [palette].
   const SketchPaletteSwatch({
     super.key,
     required this.palette,
@@ -1670,29 +1554,22 @@ class SketchPaletteSwatch extends StatelessWidget {
     this.style,
   });
 
-  /// The palette shown.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Which appearance of [palette] to show; null for the theme's (the one the app
-  /// shows now).
+  /// Whether it shows the palette in light or dark mode; null uses the theme's.
   final Brightness? brightness;
 
-  /// A circle's diameter: 16.
+  /// The width and height of a circle.
   static const double circle = 16;
 
-  /// The swatch's size: three circles [SketchSpacing.tight] apart, 56 by 16.
+  /// The size of the whole preview.
   static const Size size = Size(3 * circle + 2 * SketchSpacing.tight, circle);
 
-  /// Overrides, over [SketchThemeData.swatchStyle]: each circle's line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
-  /// its diameter ([RawStyle.iconSize], [circle] of its own). `fill`
-  /// doesn't apply: the circles are the palette's colours. `minimumSize`,
-  /// `maximumSize` and `fixedSize` don't apply: the swatch is three circles
-  /// of [RawStyle.iconSize] across.
+  /// The style; it overrides [SketchThemeData.swatchStyle]. `iconSize` is for the width and height of a circle. The
+  /// background of a circle always has the palette's colour.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `iconSize` and `shadows`.
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `iconSize` and `shadows`.
   final SketchStyle? style;
 
   @override

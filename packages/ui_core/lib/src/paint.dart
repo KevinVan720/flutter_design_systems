@@ -1,6 +1,5 @@
-/// Paint design systems share: an edge lit from one side ([RawLitEdge]), and a
-/// pattern of lines, a crosshatch or dots over any shape ([RawPattern],
-/// [RawPatternDecoration]).
+/// Things to paint with: an edge with light and shade ([RawLitEdge]), and lines
+/// or dots over a shape ([RawPattern], [RawPatternDecoration]).
 library;
 
 import 'dart:math' as math;
@@ -10,17 +9,51 @@ import 'dart:ui' show lerpDouble;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-/// A highlight and a shade along the edge of any [ShapeBorder], lit from
-/// [light]: the half of the edge toward the light takes [highlight],
-/// the other half [shade], the two meeting across the shape's middle. A
-/// bevel's lit rim, a pillow's glint, a pressed well's shadowed lip.
+import 'marks.dart';
+
+/// Cuts [holes] out of all that is painted on [canvas] until the next
+/// [Canvas.restore].
 ///
-/// [light] is directional, so the light comes from the start and the edge
-/// mirrors in a right-to-left app. The edge is [width] wide, [inside] the
-/// outline or outside it, softened by [blur]. The two colours meet in a hard
-/// line, or blend over [spread]. It paints along the outline as given,
-/// clipped to it: a concave or self-crossing outline lights as its path
-/// runs.
+/// Use it to leave a gap round a point on a line, where the background shows.
+/// It is faster than [BlendMode.clear], which needs a layer. Nothing is painted
+/// outside [within].
+///
+/// ```dart
+/// canvas.save();
+/// clipOut(canvas, Offset.zero & size, [
+///   Path()..addOval(Rect.fromCircle(center: point, radius: 6)),
+/// ]);
+/// canvas
+///   ..drawPath(line, stroke)
+///   ..restore()
+///   ..drawCircle(point, 4, dot);
+/// ```
+///
+/// {@category Shapes & painting}
+void clipOut(Canvas canvas, Rect within, Iterable<Path> holes) {
+  // Filled even-odd, a hole that lies on another one would fill it again: each clip
+  // takes the holes that stand apart, most often one takes all.
+  final clips = <(Path, List<Rect>)>[];
+  for (final hole in holes) {
+    final bounds = hole.getBounds();
+    if (bounds.isEmpty || !bounds.overlaps(within)) continue;
+    var clip = clips.where((clip) => !clip.$2.any(bounds.overlaps)).firstOrNull;
+    if (clip == null) {
+      clip = (Path()..fillType = PathFillType.evenOdd, []);
+      clips.add(clip);
+    }
+    clip.$1.addPath(hole, Offset.zero);
+    clip.$2.add(bounds);
+  }
+  for (final (clip, taken) in clips) {
+    canvas.clipPath(
+      clip..addRect(taken.fold(within, (all, b) => all.expandToInclude(b))),
+    );
+  }
+}
+
+/// An edge along a [ShapeBorder] that is light on one side and dark on the
+/// other, for a surface that seems raised or pressed in.
 ///
 /// ```dart
 /// const RawLitEdge(
@@ -33,7 +66,8 @@ import 'package:flutter/painting.dart';
 /// {@category Shapes & painting}
 @immutable
 class RawLitEdge with Diagnosticable {
-  /// An edge [width] wide, [highlight] towards [light] and [shade] away.
+  /// An edge of [width], with [highlight] on the side of the [light] and
+  /// [shade] on the other.
   const RawLitEdge({
     required this.highlight,
     required this.shade,
@@ -46,33 +80,31 @@ class RawLitEdge with Diagnosticable {
        assert(blur >= 0),
        assert(spread >= 0 && spread <= 1);
 
-  /// The colour of the edge toward the light.
+  /// The colour on the side of the light.
   final Color highlight;
 
-  /// The colour of the edge away from it.
+  /// The colour on the other side.
   final Color shade;
 
-  /// How wide the edge is, in logical pixels.
+  /// The width of the edge.
   final double width;
 
-  /// How far the edge is softened: a blur radius, as a shadow's.
+  /// How soft the edge is, as the blur radius of a shadow.
   final double blur;
 
-  /// Where the light comes from, on the shape's box: its top start (the
-  /// top left in a left-to-right app) by default.
+  /// Where the light comes from. An [AlignmentDirectional] is mirrored in
+  /// right-to-left languages. With [Alignment.center] the whole edge has the
+  /// [highlight].
   final AlignmentGeometry light;
 
-  /// Whether the edge lies inside the outline (a raised or carved surface) or
-  /// outside it (a rim round it).
+  /// Whether the edge is inside the shape or outside it.
   final bool inside;
 
-  /// How far [highlight] blends into [shade] where they meet, as a share of
-  /// the light's way across the shape's box (from the point [light] names
-  /// to the one opposite), centred on its middle: 0 (the default), a hard
-  /// line across the middle; 1, a blend the whole way across.
+  /// How gradually [highlight] changes to [shade], from 0 (a hard line in the
+  /// middle) to 1 (over the whole shape).
   final double spread;
 
-  /// Paints the edge of [shape] laid out in [rect].
+  /// Paints the edge of [shape] in [rect].
   void paint(
     Canvas canvas,
     Rect rect,
@@ -125,9 +157,8 @@ class RawLitEdge with Diagnosticable {
     canvas.restore();
   }
 
-  /// Between [a] and [b]: colours, width, blur, light and spread blend;
-  /// [inside] switches at the middle. A null side is the other with no
-  /// colour.
+  /// Blends [a] and [b]; [inside] changes half way. A side that is null fades
+  /// in or out.
   static RawLitEdge? lerp(RawLitEdge? a, RawLitEdge? b, double t) {
     if (identical(a, b)) return a;
     if (a == null) return b!._faded(t);
@@ -200,24 +231,19 @@ class RawLitEdge with Diagnosticable {
 ///
 /// {@category Shapes & painting}
 enum RawPatternKind {
-  /// Parallel lines, [RawPattern.pitch] apart.
+  /// Parallel lines.
   lines,
 
-  /// Lines both ways, square to each other: a crosshatch.
+  /// Lines in two directions that cross.
   crosshatch,
 
-  /// A grid of dots, [RawPattern.pitch] apart, [RawPattern.weight] across:
-  /// a print screen.
+  /// A grid of dots.
   dots,
 }
 
-/// Lines, a crosshatch or dots over any area, in [color]: a hatched shadow,
-/// a comic's screen, a sketch's shading.
+/// Lines or dots over an area, such as for a hatched shadow.
 ///
-/// The lines run at [angle] (radians, clockwise from level in a box whose
-/// y grows downward), [pitch] apart, each [weight] wide; dots sit on the
-/// same grid, [weight] across. The grid starts at the area's top left
-/// corner, so the pattern moves with its shape.
+/// They start at the top left corner of the area, so they move with it.
 ///
 /// ```dart
 /// const RawPattern(
@@ -240,23 +266,22 @@ class RawPattern with Diagnosticable {
   }) : assert(pitch > 0),
        assert(weight >= 0);
 
-  /// Lines, a crosshatch or dots.
+  /// Lines, crossed lines or dots.
   final RawPatternKind kind;
 
-  /// The lines' or dots' colour.
+  /// The colour of the lines or dots.
   final Color color;
 
-  /// How far apart the lines or dots are, centre to centre.
+  /// The distance between the middles of two lines or dots.
   final double pitch;
 
-  /// The lines' angle, in radians clockwise from level: π/4 runs from the
-  /// top left down to the bottom right.
+  /// The angle of the lines in radians, clockwise from horizontal.
   final double angle;
 
-  /// How wide a line is, or how wide across a dot.
+  /// The width of a line or a dot.
   final double weight;
 
-  /// Paints the pattern inside [area].
+  /// Paints the pattern in [area].
   void paint(Canvas canvas, Path area) {
     final bounds = area.getBounds();
     if (bounds.isEmpty || weight <= 0 || color.a == 0) return;
@@ -282,43 +307,39 @@ class RawPattern with Diagnosticable {
     }
     final reach = weight;
     double first(double min) => ((min - reach) / pitch).floorToDouble() * pitch;
-    final paint = Paint()
-      ..color = color
-      ..isAntiAlias = true;
+    final marks = RawMarks();
     switch (kind) {
       case RawPatternKind.lines:
       case RawPatternKind.crosshatch:
-        paint
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = weight;
         for (var y = first(minY); y <= maxY + reach; y += pitch) {
-          canvas.drawLine(
+          marks.addLine(
             Offset(minX - reach, y),
             Offset(maxX + reach, y),
-            paint,
+            weight,
           );
         }
         if (kind == RawPatternKind.crosshatch) {
           for (var x = first(minX); x <= maxX + reach; x += pitch) {
-            canvas.drawLine(
+            marks.addLine(
               Offset(x, minY - reach),
               Offset(x, maxY + reach),
-              paint,
+              weight,
             );
           }
         }
       case RawPatternKind.dots:
         for (var y = first(minY); y <= maxY + reach; y += pitch) {
           for (var x = first(minX); x <= maxX + reach; x += pitch) {
-            canvas.drawCircle(Offset(x, y), weight / 2, paint);
+            marks.addDot(Offset(x, y), weight / 2);
           }
         }
     }
+    marks.paint(canvas, color);
     canvas.restore();
   }
 
-  /// Between [a] and [b]: colour, pitch, angle and weight blend; [kind]
-  /// switches at the middle. A null side is the other with no colour.
+  /// Blends [a] and [b]; [kind] changes half way. A side that is null fades in
+  /// or out.
   static RawPattern? lerp(RawPattern? a, RawPattern? b, double t) {
     if (identical(a, b)) return a;
     if (a == null) return b!._faded(t);
@@ -365,10 +386,10 @@ class RawPattern with Diagnosticable {
   }
 }
 
-/// A [shape] filled with [color] (when given), then [pattern] over it, then
-/// the shape's side: a box decoration for a hatched shadow or a screened
-/// surface. It lays out as [shape] does ([padding] is its dimensions) and
-/// takes taps inside the outline only.
+/// Fills a [shape] with [color] and draws a [pattern] over it, for a
+/// `DecoratedBox` or a `Container`.
+///
+/// Only what is inside the shape can be tapped.
 ///
 /// ```dart
 /// const DecoratedBox(
@@ -388,20 +409,20 @@ class RawPattern with Diagnosticable {
 /// {@category Shapes & painting}
 @immutable
 class RawPatternDecoration extends Decoration {
-  /// [shape] filled and patterned.
+  /// A [shape] with a [pattern].
   const RawPatternDecoration({
     required this.pattern,
     this.shape = const RoundedRectangleBorder(),
     this.color,
   });
 
-  /// What is drawn over the fill.
+  /// The pattern over the fill.
   final RawPattern pattern;
 
-  /// The outline filled and patterned, its side drawn over both.
+  /// The shape. Its border is drawn over the pattern.
   final ShapeBorder shape;
 
-  /// The fill under the pattern; null: none.
+  /// The colour under the pattern; null for none.
   final Color? color;
 
   @override

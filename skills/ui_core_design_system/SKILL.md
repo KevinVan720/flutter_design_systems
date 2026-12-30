@@ -470,7 +470,7 @@ standing above the bar, a radio group's keys (`DesignRadioGroupCheck`).
 | `DesignFillWidthCheck` | A part without a width (a placeholder, a bar, a divider, a field) that is 0 wide or draws nothing in a `Column` lined up at the start, or throws in a `Row` though it has a width of its own; it pumps the `part` in the `host` itself |
 | `DesignWordBreakCheck`, `DesignClipCheck` | A word broken across lines; words or a face cut |
 | `DesignShadowClipCheck` | A shadow cut by its parent's clip |
-| `DesignBlurCheck` | A blur whose sigma is 0.5 or less, which a phone draws slowly in every frame; with `mostOnWeb: 0` the blurs a browser draws slowly too: the shadow of a pill or a key, for which ui_core has `paintSoftShadow` and `RawBoxDecoration` |
+| `DesignBlurCheck` | A blur whose sigma is 0.5 or less, which a phone draws slowly in every frame; with `mostOnWeb: 0` every blur, for a browser: the first of a visit holds the page while its programs are compiled, that of a pill or a key is drawn again in every frame. ui_core has `RawBoxDecoration`, `RawShapeDecoration`, `paintSoftShadow` and `paintBoxShadow` in their place |
 
 They come from `package:ui_core_test/ui_core_test.dart`; each takes a name
 for its messages and a `BuildContext`, and its report (a `DesignReport`)
@@ -552,3 +552,12 @@ report it to the ui_core maintainers with a test that shows it.
   its own node: a "…" key inside a row that opens is read and pressed as the
   row. Put it beside the row's button ([contract.md](references/contract.md),
   "Semantics").
+- **A page that is drawn anew as it scrolls.** A `SingleChildScrollView` paints
+  all of its child again for every step, and a phone's browser has no time for
+  that. Put a `RepaintBoundary` round the child, as a `ListView` does round
+  each of its rows.
+- **Hundreds of small things in one painter.** A browser draws each dot, hatch
+  line and speck by itself, again in every frame. Repeat a pattern with
+  `tileShader`, draw dots, lines and a pen's outline at once with `RawMarks`,
+  shadows with `paintSoftShadow`, and continuous or cut corners with
+  `paintShape` (ui_core 3.22).

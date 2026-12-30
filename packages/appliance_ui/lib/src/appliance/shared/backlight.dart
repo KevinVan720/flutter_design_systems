@@ -1,6 +1,6 @@
-/// How an Appliance part says the keys are on it without a line round it:
-/// a raised key's light leaking from under it onto the housing, a window's
-/// backlight coming on, a lamp lighting beside a printed part.
+/// The light of a component with the keyboard focus: below a raised button,
+/// inside a text field or a display, or as a small light beside a component
+/// without a surface.
 library;
 
 import 'dart:math' as math;
@@ -11,27 +11,26 @@ import 'package:ui_core/ui_core.dart' show paintSoftShadow;
 import '../material.dart';
 import '../theme.dart';
 
-/// How far a focused key's light leaks past its foot onto the housing.
+/// How far the light of a focused button goes below it.
 const double applianceLeakReach = 8;
 
-/// How soft that leak is.
+/// The blur of that light.
 const double applianceLeakBlur = 3;
 
-/// How tall the band of light along a lit window's foot is.
+/// The height of the light at the bottom of a focused field or display.
 const double applianceBacklightReach = 6;
 
-/// The warmth a lit backlight lays over the whole window.
+/// The strength of the light over the whole field or display.
 const double applianceBacklightWash = 0.12;
 
-/// The diameter of the lamp a focused printed part lights beside it.
+/// The diameter of the small light beside a component without a surface.
 const double applianceFocusLampSize = 8;
 
-/// The gap between that lamp and the part.
+/// The space between that light and the component.
 const double applianceFocusLampGap = 3;
 
-/// A raised part's lamp light leaking softly from under [r] onto what holds
-/// it, in [light]: deepest along its foot, a breath at its sides, none over
-/// its top. Paint it before the part: the part covers the rest.
+/// Draws the light below and beside the raised surface [r]. Draw it before the
+/// surface.
 void paintApplianceLeak(Canvas canvas, RRect r, Color light) {
   if (light.a <= 0) return;
   final under = RRect.fromLTRBAndCorners(
@@ -65,7 +64,7 @@ void paintApplianceLeak(Canvas canvas, RRect r, Color light) {
   );
 }
 
-/// The same leak under a part of any [shape] on [rect].
+/// Draws the light of [paintApplianceLeak] for any [shape].
 void paintApplianceLeakShape(
   Canvas canvas,
   ShapeBorder shape,
@@ -92,9 +91,8 @@ void paintApplianceLeakShape(
   canvas.restore();
 }
 
-/// A window's backlight inside [outline] (bounds [bounds]), in [light]: a
-/// warm wash over the whole, and the light coming in along its foot, where
-/// the lamp sits, fading up the glass. No line round it.
+/// Draws the light inside [outline]: faint over the whole, and stronger at the
+/// bottom.
 void paintApplianceBacklightPath(
   Canvas canvas,
   Path outline,
@@ -138,7 +136,7 @@ void paintApplianceBacklightPath(
     ..restore();
 }
 
-/// [paintApplianceBacklightPath] in a rounded window [r].
+/// [paintApplianceBacklightPath] for a rounded rectangle.
 void paintApplianceBacklight(
   Canvas canvas,
   RRect r,
@@ -152,10 +150,8 @@ void paintApplianceBacklight(
   wash: wash,
 );
 
-/// Where the lamp beside a printed part [rect] sits: in a slide's or a
-/// card's top start corner, in a row's own start margin, in a text key's
-/// face under its legend, and under a short legend (a crumb, a link),
-/// centred, where the next legend along the line leaves no room.
+/// Where the small light stands for the component in [rect]: in a corner, at
+/// the start of a row, or below a short text.
 Offset applianceFocusLampAt(Rect rect, TextDirection direction) {
   const half = applianceFocusLampSize / 2;
   final ltr = direction == TextDirection.ltr;
@@ -177,53 +173,53 @@ Offset applianceFocusLampAt(Rect rect, TextDirection direction) {
   return Offset(rect.center.dx, rect.bottom + applianceFocusLampGap + half);
 }
 
-/// A lit lamp at [centre] in [light]: its glow on the panel round it and
-/// its lens, brightest in the middle.
+/// Draws the small light at [centre].
 void paintApplianceFocusLamp(Canvas canvas, Offset centre, Color light) {
   if (light.a <= 0) return;
   const r = applianceFocusLampSize / 2;
-  canvas
-    ..drawCircle(
-      centre,
+  paintSoftShadow(
+    canvas,
+    RRect.fromRectXY(
+      Rect.fromCircle(center: centre, radius: r + 3),
       r + 3,
-      Paint()
-        ..color = light.withValues(alpha: light.a * 0.75)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-    )
-    ..drawCircle(
-      centre,
-      r,
-      Paint()
-        ..shader = RadialGradient(
-          colors: [
-            Color.lerp(
-              light,
-              const Color(0xFFFFFFFF),
-              0.55,
-            )!.withValues(alpha: light.a),
+      r + 3,
+    ),
+    color: light.withValues(alpha: light.a * 0.75),
+    sigma: 3,
+  );
+  canvas.drawCircle(
+    centre,
+    r,
+    Paint()
+      ..shader = RadialGradient(
+        colors: [
+          Color.lerp(
             light,
-          ],
-        ).createShader(Rect.fromCircle(center: centre, radius: r)),
-    );
+            const Color(0xFFFFFFFF),
+            0.55,
+          )!.withValues(alpha: light.a),
+          light,
+        ],
+      ).createShader(Rect.fromCircle(center: centre, radius: r)),
+  );
 }
 
-/// How [ApplianceBacklit] shows the keys are on its part.
+/// How [ApplianceBacklit] shows the keyboard focus.
 enum ApplianceBacklitForm {
-  /// The part is a window: its backlight comes on.
+  /// As a light inside, for a field or a display.
   window,
 
-  /// The part is printed: a lamp lights just before it.
+  /// As a small light before the component.
   lamp,
 
-  /// The part is a lamp of its own: its light blooms round it.
+  /// As a glow round the component, when it is a light itself.
   bloom,
 }
 
-/// [child], a part with no face of its own (a rating's stars, a scroll
-/// area, a page dot), showing the keys' focus while [lit] in light, no
-/// line round it.
+/// Shows a light for the keyboard focus on [child] while [lit], for a component
+/// without a surface.
 class ApplianceBacklit extends StatelessWidget {
-  /// [child] lit while [lit], as [form] says, inside corners of [radius].
+  /// [child] with a light in the way of [form].
   const ApplianceBacklit({
     super.key,
     required this.lit,
@@ -235,13 +231,13 @@ class ApplianceBacklit extends StatelessWidget {
   /// Whether the light is on.
   final bool lit;
 
-  /// How the light shows.
+  /// The way the light shows.
   final ApplianceBacklitForm form;
 
-  /// A window's corners.
+  /// The corner radius of the light inside.
   final double radius;
 
-  /// The part.
+  /// The component.
   final Widget child;
 
   @override

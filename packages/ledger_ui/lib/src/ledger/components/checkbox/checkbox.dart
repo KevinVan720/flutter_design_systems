@@ -14,9 +14,7 @@ import '../../parts/content.dart';
 
 import '../../parts/end_glyph.dart';
 
-/// The box a [LedgerCheckbox] and a [LedgerRadio] stand in: the mark
-/// alone, or the mark and its text on one line of the control height
-/// (48 at [LedgerDensity.standard]), the whole line one target.
+/// The layout of a checkbox and a radio button with its label.
 class _Choice extends StatelessWidget {
   const _Choice({
     required this.mark,
@@ -159,17 +157,13 @@ class _Choice extends StatelessWidget {
   static const double _off = .45;
 }
 
-/// A checkbox: a 20 square ringed in the text colour, filled with the text colour and
-/// ticked in the paper when [value] is true, a dash when it is null (with
-/// [tristate]). With a [label] the text stands after it on its line (two or
-/// more when they wrap), and the line is the target. [isError] rings it in the danger red; a null
-/// [onChanged] disables it.
+/// A checkbox, on its own or with a [label].
 ///
 /// ```dart
 /// LedgerCheckbox(value: true, label: Text('Email me a receipt'), onChanged: (v) {})
 /// ```
 class LedgerCheckbox extends StatelessWidget {
-  /// A checkbox at [value], changed by [onChanged].
+  /// A checkbox, checked if [value].
   const LedgerCheckbox({
     required this.value,
     required this.onChanged,
@@ -183,38 +177,34 @@ class LedgerCheckbox extends StatelessWidget {
     super.key,
   }) : assert(tristate || value != null);
 
-  /// Ticked, not, or (with [tristate]) partly.
+  /// Whether it is checked; null is partly checked, with [tristate].
   final bool? value;
 
-  /// Called with the next value; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether it passes through a partly-ticked state (null).
+  /// Whether [value] can be null, which is partly checked.
   final bool tristate;
 
-  /// Its text, after it on its line.
+  /// The text beside it.
   final Widget? label;
 
-  /// The spoken name, when the text is not it (or there are none).
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Whether what it holds is wrong.
+  /// Whether its value is wrong: it is red.
   final bool isError;
 
-  /// The checkbox's focus; never disposed when given.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// This box's look, over `components.checkbox`. Its `foreground` is the mark,
-  /// its sizes the box's side and `iconSize` the mark's; a ticked or mixed
-  /// box is `selected`, an error one `error`.
+  /// Its style, over [LedgerComponentThemes.checkbox]. `foregroundColor` and `iconSize` are the check mark's. Checked,
+  /// it has the state
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`. `selected`; when wrong, `error`.
   final LedgerStyle? style;
 
   void _next() {
@@ -339,26 +329,15 @@ class LedgerCheckbox extends StatelessWidget {
   static const double _radius = 4;
 }
 
-/// A radio: a 20 ring in the text colour, an dark dot in it when [value] is the
-/// group's choice. With a [label] the text stands after it on one line, and
-/// the line is the target; with [toggleable] a press on the chosen one
-/// clears the choice (null). A [leading] part (a palette's colour) stands
-/// between the ring and the text.
+/// A radio button, on its own or with a [label].
 ///
-/// Under a RadioGroup it is one of the group's radios, as Flutter's Radio
-/// is: the group holds the choice and takes it, Tab reaches the group at its
-/// choice and the arrows move and choose (with ui_core's
-/// RawRadioGroupTraversal inside the group). Alone, [groupValue] is the
-/// choice and [onChanged] takes it; a null [onChanged] disables it.
-///
-/// Built on Flutter's RawRadio.
+/// Put several into a [RadioGroup], which holds the chosen value, or give each [groupValue] and [onChanged].
 ///
 /// ```dart
 /// LedgerRadio<String>(value: 'monthly', groupValue: plan, label: Text('Monthly'), onChanged: (v) {})
 /// ```
 class LedgerRadio<T> extends StatelessWidget {
-  /// A radio for [value], of the RadioGroup above it or of the set at
-  /// [groupValue].
+  /// A radio button for [value].
   const LedgerRadio({
     required this.value,
     this.groupValue,
@@ -375,51 +354,42 @@ class LedgerRadio<T> extends StatelessWidget {
     super.key,
   });
 
-  /// Whether the choice is wrong, as [LedgerCheckbox.isError]: its ring and
-  /// its dot in the danger red, and a screen reader hears it as invalid. A
-  /// radio takes no message; a [LedgerField] round it gives one, and marks
-  /// it wrong as this does.
+  /// Whether the choice is wrong: it is red. A [LedgerField] around it can show an error text.
   final bool isError;
 
-  /// Drawn between the ring and the text, 12 from each: what the text
-  /// names, seen (a palette's colour, an account's mark). A screen reader
-  /// hears the text alone, so it adds nothing to the radio's name.
+  /// What is between the button and the label, such as a colour; a screen reader doesn't read it.
   final Widget? leading;
 
-  /// What choosing it sets.
+  /// The value it stands for.
   final T value;
 
-  /// The set's chosen value, for a radio under no RadioGroup.
+  /// The chosen value, without a [RadioGroup].
   final T? groupValue;
 
-  /// Called with [value] when it is chosen, for a radio under no
-  /// RadioGroup; null disables it.
+  /// Called with [value] when it is chosen, without a [RadioGroup]; null disables it.
   final ValueChanged<T?>? onChanged;
 
-  /// Whether it can be chosen; null: under a RadioGroup it can, alone while
-  /// [onChanged] is set.
+  /// Whether it can be chosen; null: always in a [RadioGroup], and otherwise with [onChanged].
   final bool? enabled;
 
-  /// Whether a press on the chosen one clears the choice.
+  /// Whether pressing the chosen one clears the choice.
   final bool toggleable;
 
-  /// Its text, after it on its line.
+  /// The text beside it.
   final Widget? label;
 
-  /// The spoken name, when the text is not it (or there are none).
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// The radio's focus; never disposed when given.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.radio`.
+  /// Its style, over [LedgerComponentThemes.radio].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

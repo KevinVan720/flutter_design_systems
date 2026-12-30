@@ -1,5 +1,5 @@
-/// Carbon's wayfinding: a breadcrumb trail, page keys, a step line, page
-/// dots, a desktop menu bar and a command palette.
+/// Ways to find one's way: breadcrumbs, page numbers, steps, page dots, a menu
+/// bar and a command palette.
 library;
 
 import 'dart:math' as math;
@@ -22,29 +22,25 @@ import 'theme.dart';
 
 const double _key = 40;
 
-/// One place in a [CarbonBreadcrumb].
+/// A page in a [CarbonBreadcrumb].
 ///
 /// {@category Shell and navigation}
 @immutable
 class CarbonCrumb {
-  /// A place named [label]; [onPressed] goes back to it.
+  /// A page labelled [label].
   const CarbonCrumb({required this.label, this.onPressed});
 
-  /// Its name.
+  /// Its label.
   final String label;
 
-  /// What a press does; null: it is only said.
+  /// Called when pressed; null for the current page, which can't be pressed.
   final VoidCallback? onPressed;
 
   @override
   String toString() => 'CarbonCrumb($label)';
 }
 
-/// Carbon's breadcrumb (`Breadcrumb`): the places above the reader's as
-/// `link-primary` links in `body-compact-01`, a `/` 8 after each and 8
-/// before the next (after the last too, unless [trailingSlash] is false), a
-/// place with no [CarbonCrumb.onPressed] in `text-primary` and said as the
-/// current page. It wraps where it runs out of space.
+/// Links to the pages above the current one, such as "Library / Middlemarch".
 ///
 /// ```dart
 /// CarbonBreadcrumb(crumbs: [CarbonCrumb(label: 'Library', onPressed: goLibrary), CarbonCrumb(label: 'Middlemarch')])
@@ -52,7 +48,7 @@ class CarbonCrumb {
 ///
 /// {@category Shell and navigation}
 class CarbonBreadcrumb extends StatelessWidget {
-  /// A trail of [crumbs], the outermost first.
+  /// A breadcrumb with [crumbs].
   const CarbonBreadcrumb({
     super.key,
     required this.crumbs,
@@ -60,21 +56,17 @@ class CarbonBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The places, outermost first.
+  /// The pages, the topmost first.
   final List<CarbonCrumb> crumbs;
 
-  /// Whether a slash follows the last place too (Carbon's, unless
-  /// `noTrailingSlash`).
+  /// Whether there is a slash after the last page too.
   final bool trailingSlash;
 
-  /// Overrides, over [CarbonThemeData.breadcrumbStyle]: the current place's
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), the slashes' text colour
-  /// ([RawStyle.sideColor]) and the trail's space ([RawStyle.padding]). The places
-  /// above are links, as [CarbonThemeData.linkStyle] draws them. `fill`,
-  /// `overlay`, `shape`, `borderRadius`, `corners` and `shadows` don't
-  /// apply: a trail is words on the page.
+  /// Its style, over [CarbonThemeData.breadcrumbStyle]. `foregroundColor` is
+  /// the current page's, `sideColor` the slashes'. The links have
+  /// [CarbonThemeData.linkStyle].
   ///
-  /// Reads only `foreground`, `edge`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `padding` and `textStyle`.
   final CarbonStyle? style;
 
   @override
@@ -171,12 +163,8 @@ class CarbonBreadcrumb extends StatelessWidget {
 // Carbon's `PaginationNav`, size lg: 48 square keys.
 const double _navKey = 48;
 
-/// Carbon's pagination nav (`PaginationNav`): a caret key back, the
-/// pages as 48 square keys in `body-compact-01`, a caret key on. The
-/// current page reads semibold over a 16 x 4 `border-interactive` bar and
-/// is said as the current one; a run of pages left out folds into an
-/// overflow key that lists them. At most [itemsShown] keys stand between
-/// the carets (Carbon's 10). [page] counts from 1, as the keys do.
+/// Page numbers with a button for the previous and the next page, such as for
+/// search results. Numbers that have no room are in a menu.
 ///
 /// ```dart
 /// CarbonPagination(page: page, pageCount: 12, onPageChanged: setPage)
@@ -184,7 +172,7 @@ const double _navKey = 48;
 ///
 /// {@category Shell and navigation}
 class CarbonPagination extends StatelessWidget {
-  /// Pages 1 to [pageCount], [page] current.
+  /// Page numbers from 1 to [pageCount], at [page].
   const CarbonPagination({
     super.key,
     required this.page,
@@ -196,27 +184,23 @@ class CarbonPagination extends StatelessWidget {
        assert(page >= 1 && page <= pageCount, 'page is one of them'),
        assert(itemsShown >= 4, 'at least four keys');
 
-  /// The current page, from 1.
+  /// The current page; the first one is 1.
   final int page;
 
   /// How many pages there are.
   final int pageCount;
 
-  /// A page chosen; null turns the keys off.
+  /// Called with the number of the page that is chosen; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// The most page keys between the carets, overflow keys among them.
+  /// How many numbers show at most.
   final int itemsShown;
 
-  /// Overrides, over [CarbonThemeData.paginationStyle], for each key's
-  /// state (selected for the current page, hovered, pressed, focused,
-  /// disabled): its overlay ([RawStyle.overlayColor]), its figure
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its size (48 square of
-  /// its own) and its pointer ([RawStyle.mouseCursor]); the carets' text colour
-  /// ([RawStyle.iconColor]).
+  /// The style of a number, over [CarbonThemeData.paginationStyle]. `iconColor`
+  /// is for the arrows. The current page has [WidgetState.selected].
   ///
-  /// Reads only `foreground`, `iconColor`, `overlay`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `mouseCursor`.
+  /// Uses only `foregroundColor`, `iconColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `textStyle`, `overlayColor` and `mouseCursor`.
   final CarbonStyle? style;
 
   @override
@@ -457,16 +441,10 @@ class _PageKey extends StatelessWidget {
   }
 }
 
-/// Carbon's progress indicator: each step a 16 icon beside its name under a
-/// 2 px line, 128 across (`.cds--progress-step`). Steps done show
-/// `checkmark--outline` and the line in `interactive`; the current one
-/// `incomplete` on an `interactive` line; those to come `circle--dash`
-/// in `icon-primary` on a `border-subtle` line. A name longer than 88
-/// stops at an ellipsis and shows whole in a tooltip, as Carbon's does. With
-/// [spaceEqually], or when 128 a step doesn't fit, the steps share the
-/// width. [vertical] stands the steps in a column (Carbon's
-/// `.cds--progress--vertical`), each name whole, for a narrow page. A screen
-/// reader hears each name with "Step 2 of 4", and which is the current one.
+/// The steps of a task, such as a checkout, with the current one marked. It
+/// only shows them and can't be pressed.
+///
+/// In a narrow place set [vertical].
 ///
 /// ```dart
 /// CarbonStepProgress(steps: const [Text('Book'), Text('Pace'), Text('Reminders')], currentStep: 1)
@@ -474,7 +452,7 @@ class _PageKey extends StatelessWidget {
 ///
 /// {@category Shell and navigation}
 class CarbonStepProgress extends StatelessWidget {
-  /// [steps] by name, [currentStep] (from 0) the one the reader is on.
+  /// A row of [steps], at [currentStep].
   const CarbonStepProgress({
     super.key,
     required this.steps,
@@ -487,41 +465,33 @@ class CarbonStepProgress extends StatelessWidget {
     this.style,
   }) : assert(currentStep >= 0, 'a step from 0');
 
-  /// The steps' names, in order (a [Text] takes `body-compact-01`).
+  /// The names of the steps, each usually a [Text].
   final List<Widget> steps;
 
-  /// The step the reader is on, from 0; [steps].length when all are done.
+  /// The index of the current step; the number of [steps] when all are done.
   final int currentStep;
 
-  /// The steps (from 0) that need fixing: Carbon's `warning` in
-  /// `support-error` in place of their icon.
+  /// The indexes of steps with an error.
   final Set<int> invalidSteps;
 
-  /// The steps (from 0) that are off: their icon in `icon-disabled`, their
-  /// name in `text-disabled` (Carbon's `disabled` step).
+  /// The indexes of steps that are disabled.
   final Set<int> disabledSteps;
 
-  /// Words under a step's name, by step (from 0): Carbon's `secondaryLabel`
-  /// (`.cds--progress-optional`), `label-01` in `text-secondary`, 28 down
-  /// and 24 in, wrapping within the step.
+  /// A second line for steps, by their index, such as "Optional".
   final Map<int, Widget> secondaryLabels;
 
-  /// Whether the steps share the row's width (Carbon's `spaceEqually`)
-  /// rather than standing 128 across each.
+  /// Whether the steps share the whole width; otherwise each is 128 wide, where
+  /// there is room.
   final bool spaceEqually;
 
-  /// Whether the steps stand in a column (Carbon's `vertical`): each step at
-  /// least 58 tall, a 1 px line down its start edge, its icon 8 in and its
-  /// name after it, wrapping at 160 rather than stopping at an ellipsis.
+  /// Whether the steps are below each other.
   final bool vertical;
 
-  /// Overrides, over [CarbonThemeData.stepProgressStyle], for each step's
-  /// state (selected for the current one): the icon and the line of what
-  /// is done or current ([RawStyle.iconColor]), the icon's size
-  /// ([RawStyle.iconSize]) and the names ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]).
+  /// The style of a step, over [CarbonThemeData.stepProgressStyle]. `iconColor`
+  /// is the icon and the line of a step that is done or current. The current
+  /// one has [WidgetState.selected].
   ///
-  /// Reads only `foreground`, `iconColor`, `iconSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `iconColor`, `textStyle` and `iconSize`.
   final CarbonStyle? style;
 
   // Carbon's step: 128 across, its name at most 88 (8 and 5.5 rem).
@@ -792,9 +762,8 @@ class _StepName extends StatelessWidget {
   );
 }
 
-/// Page dots: one dot a page, the current one coloured and larger.
-/// With [onPageChanged] each dot is a key ("2 of 5"); without, the row is
-/// said once as where the reader is.
+/// A dot for each page of something to swipe through, such as pictures. For
+/// numbered pages use a [CarbonPagination].
 ///
 /// ```dart
 /// CarbonPageDots(pageCount: 4, page: page, onPageChanged: setPage)
@@ -802,7 +771,7 @@ class _StepName extends StatelessWidget {
 ///
 /// {@category Shell and navigation}
 class CarbonPageDots extends StatelessWidget {
-  /// [pageCount] dots, [page] current.
+  /// [pageCount] dots, at [page].
   const CarbonPageDots({
     super.key,
     required this.pageCount,
@@ -811,29 +780,21 @@ class CarbonPageDots extends StatelessWidget {
     this.style,
   }) : assert(page >= 0 && page < pageCount, 'page is one of them');
 
-  /// How many pages.
+  /// How many pages there are.
   final int pageCount;
 
-  /// The current page, from 0.
+  /// The index of the current page.
   final int page;
 
-  /// A page chosen; null: the dots only show.
+  /// Called with the index of the page that is pressed; null for dots that only
+  /// show the page.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [CarbonThemeData.pageDotsStyle], for each dot's state
-  /// (selected for the current page, hovered, pressed, focused): its fill
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]; a circle of its own), [RawStyle.shadows], its size
-  /// ([RawStyle.fixedSize], at least [RawStyle.minimumSize], at most
-  /// [RawStyle.maximumSize]; 8, the current 12, of its own), the spring it
-  /// grows on ([RawStyle.motion]) and its pointer ([RawStyle.mouseCursor]).
-  /// `overlay`, `foreground`, `textStyle` and `padding` don't apply: a
-  /// dot is a mark.
+  /// The style of a dot, over [CarbonThemeData.pageDotsStyle]. The current
+  /// page's has [WidgetState.selected].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `padding`, `textStyle`,
+  /// `iconSize` and `overlayColor`. Also uses `mouseCursor` and `motion`.
   final CarbonStyle? style;
 
   @override
@@ -940,27 +901,25 @@ class CarbonPageDots extends StatelessWidget {
   }
 }
 
-/// One menu of a [CarbonMenuBar].
+/// A menu of a [CarbonMenuBar].
 ///
 /// {@category Shell and navigation}
 @immutable
 class CarbonMenuBarMenu {
-  /// A menu named [label] holding [items].
+  /// A menu labelled [label] with [items].
   const CarbonMenuBarMenu({required this.label, required this.items});
 
-  /// Its name on the bar.
+  /// Its label.
   final String label;
 
-  /// What it holds.
+  /// Its items.
   final List<CarbonMenuItem> items;
 
   @override
   String toString() => 'CarbonMenuBarMenu($label)';
 }
 
-/// The desktop's menu bar: a strip on the first plane, a hairline under
-/// it, each menu's name; the open one washed, its menu on a floating plane
-/// under it. The arrows walk the bar and its menus.
+/// The menus of a desktop app side by side, such as "File" and "Edit".
 ///
 /// ```dart
 /// CarbonMenuBar(menus: [CarbonMenuBarMenu(label: 'Book', items: [CarbonMenuItem(label: 'New book', onPressed: addBook)])])
@@ -968,7 +927,7 @@ class CarbonMenuBarMenu {
 ///
 /// {@category Shell and navigation}
 class CarbonMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A bar with [menus].
   const CarbonMenuBar({
     super.key,
     required this.menus,
@@ -980,27 +939,19 @@ class CarbonMenuBar extends StatelessWidget {
   /// The menus, in order.
   final List<CarbonMenuBarMenu> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.menuBarStyle]: the strip's fill
-  /// ([RawStyle.backgroundColor]) and the rule under it ([RawStyle.side], else
-  /// [RawStyle.sideColor]); each menu's name on it, for its state (selected while
-  /// its menu is open, hovered, pressed, focused): its overlay
-  /// ([RawStyle.overlayColor]) and corners ([RawStyle.borderRadius]), its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its space
-  /// ([RawStyle.padding]), its height ([RawStyle.minimumSize]; never under
-  /// a finger's) and its pointer ([RawStyle.mouseCursor]). `shape`,
-  /// `corners` and `shadows` don't apply: the bar is a ruled strip of the
-  /// page.
+  /// Its style, over [CarbonThemeData.menuBarStyle]. `backgroundColor`, `side`
+  /// and `sideColor` are the bar's and the line below it; the rest is a
+  /// label's, whose menu is open for [WidgetState.selected].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor` and `shadows`.
+  /// Doesn't use `iconColor`, `shape`, `corners`, `maximumSize`, `fixedSize`,
+  /// `iconSize` and `shadows`. Also uses `mouseCursor`.
   final CarbonStyle? style;
 
-  /// Overrides for the menus it opens, over [CarbonThemeData.menuStyle], as
-  /// [CarbonMenu.style] reads them.
+  /// The style of the menus, over [CarbonThemeData.menuStyle], as
+  /// [CarbonMenu.style].
   final CarbonStyle? menuStyle;
 
   @override
@@ -1153,12 +1104,12 @@ class CarbonMenuBar extends StatelessWidget {
   }
 }
 
-/// One command of a [CarbonCommandPalette].
+/// A command of a [CarbonCommandPalette].
 ///
 /// {@category Shell and navigation}
 @immutable
 class CarbonCommand {
-  /// A command named [label] that does [onPressed].
+  /// A command labelled [label].
   const CarbonCommand({
     required this.label,
     required this.onPressed,
@@ -1168,32 +1119,31 @@ class CarbonCommand {
     this.keywords = const [],
   });
 
-  /// Its name.
+  /// Its label.
   final String label;
 
-  /// What it does; null shows it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// The heading it is listed under.
+  /// The heading it is listed below.
   final String? group;
 
-  /// Its glyph.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘N).
+  /// Its keyboard shortcut as a text, such as "⌘N". It only shows it: your app
+  /// handles the keys.
   final String? shortcut;
 
-  /// Other words it is found by.
+  /// Other words that find it.
   final List<String> keywords;
 
   @override
   String toString() => 'CarbonCommand($label)';
 }
 
-/// A command palette: a search box over the commands it finds, grouped
-/// under hand-lettered headings, on a floating plane. Up and Down walk
-/// the list (the highlighted row washed); Enter runs it.
-/// [showCarbonCommandPalette] opens it over the page.
+/// A search field with the commands of the app below it. Usually open one with
+/// [showCarbonCommandPalette], such as for ⌘K.
 ///
 /// ```dart
 /// CarbonCommandPalette(commands: [CarbonCommand(label: 'New book', onPressed: addBook)])
@@ -1201,7 +1151,7 @@ class CarbonCommand {
 ///
 /// {@category Shell and navigation}
 class CarbonCommandPalette extends StatelessWidget {
-  /// A palette of [commands].
+  /// A palette with [commands].
   const CarbonCommandPalette({
     super.key,
     required this.commands,
@@ -1213,44 +1163,32 @@ class CarbonCommandPalette extends StatelessWidget {
     this.fieldStyle,
   });
 
-  /// The commands it searches.
+  /// The commands to search in.
   final List<CarbonCommand> commands;
 
-  /// A command run (after its own [CarbonCommand.onPressed]).
+  /// Called with the command that is chosen, after its own
+  /// [CarbonCommand.onPressed].
   final ValueChanged<CarbonCommand>? onSelected;
 
-  /// What the empty box says; null: the app's word for search.
+  /// Shown while the field is empty; "Search" when null.
   final String? hintText;
 
-  /// What it says when nothing matches; null: the app's "No results".
+  /// Shown when nothing is found; "No results" when null.
   final String? emptyText;
 
-  /// Whether the box takes the focus once built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [CarbonThemeData.commandPaletteStyle]: the sheet's
-  /// fill ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows],
-  /// its space ([RawStyle.padding]) and its size (560 wide at most of its
-  /// own); and each command's row, for its state (disabled, focused,
-  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its height ([RawStyle.minimumSize]) and its
-  /// pointer ([RawStyle.mouseCursor]).
+  /// The style of the panel and its commands, over
+  /// [CarbonThemeData.commandPaletteStyle]. `backgroundColor`, `side`, `shape`,
+  /// `corners`, `shadows` and `padding` are the panel's; `overlayColor`,
+  /// `foregroundColor`, `textStyle` and `iconColor` are a command's.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor`.
   final CarbonStyle? style;
 
-  /// Overrides for the search box, over [CarbonThemeData.textFieldStyle]:
-  /// its fill, overlay, line, outline, shadows, space and size, as a text
-  /// field reads them; the typed words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]).
+  /// The style of the field, over [CarbonThemeData.textFieldStyle], as
+  /// [CarbonTextField.style].
   final CarbonStyle? fieldStyle;
 
   RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {
@@ -1403,9 +1341,10 @@ Widget _palettePanel(CarbonStyle? style, Widget child) => Builder(
   },
 );
 
-/// Opens a [CarbonCommandPalette] of [commands] over the page, the page
-/// dimmed under it; a command chosen closes it and runs. [style] and
-/// [fieldStyle] are the palette's [CarbonCommandPalette.style] and
+/// Opens a [CarbonCommandPalette] with [commands] over the page. Choosing a
+/// command closes it and runs the command.
+///
+/// [style] is [CarbonCommandPalette.style], and [fieldStyle] is
 /// [CarbonCommandPalette.fieldStyle].
 ///
 /// ```dart
@@ -1413,11 +1352,6 @@ Widget _palettePanel(CarbonStyle? style, Widget child) => Builder(
 /// ```
 ///
 /// {@category Shell and navigation}
-///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-/// `shadows`.
 Future<void> showCarbonCommandPalette(
   BuildContext context, {
   required List<CarbonCommand> commands,

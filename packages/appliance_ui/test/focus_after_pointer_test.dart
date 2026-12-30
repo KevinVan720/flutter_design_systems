@@ -127,11 +127,12 @@ void main() {
       final ring = paints
         ..something((method, arguments) {
           final paint = arguments.isEmpty ? null : arguments.last;
-          return (method == #drawCircle || method == #drawArc) &&
-              paint is Paint &&
+          return paint is Paint &&
               paint.color.withValues(alpha: 1).toARGB32() ==
                   focus.withValues(alpha: 1).toARGB32() &&
-              paint.maskFilter != null;
+              // Soft by its points, or by a blur.
+              (method == #drawVertices ||
+                  method == #drawArc && paint.maskFilter != null);
         });
       final outline = paints
         ..something((method, arguments) {

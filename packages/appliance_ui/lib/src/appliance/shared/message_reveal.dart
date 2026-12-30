@@ -1,26 +1,24 @@
-/// A line that comes and goes under a field (its error, its help): it grows
-/// open as it fades in, and fades out before it closes, so what stands under
-/// the field moves with it and never jumps. Under Reduce Motion it cuts.
+/// Moves the error or help text of a field as it comes and goes.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Reveals [child] under a field; a new [id] fades the old words out and
-/// the new in.
+/// Shows [child], and fades from the old text to the new when [id] changes.
+/// With Reduce Motion it changes at once.
 class ApplianceMessageReveal extends StatelessWidget {
-  /// Reveals [child], known by [id].
+  /// [child], known by [id].
   const ApplianceMessageReveal({
     super.key,
     required this.id,
     required this.child,
   });
 
-  /// What the line says: a new one fades over the old.
+  /// What the text is known by; a new one starts the change.
   final Object? id;
 
-  /// The line, or an empty box when there is none.
+  /// The text, or an empty box when there is none.
   final Widget child;
 
   @override

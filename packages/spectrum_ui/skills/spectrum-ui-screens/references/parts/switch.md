@@ -16,12 +16,12 @@ A switch turns one setting on or off, at once.
 - `required bool value`: Whether the switch is on.
 - `required ValueChanged<bool>? onChanged`: Called with the new value. Null disables the switch.
 - `Widget? label`: The text beside the switch. Pressing it turns the switch as well.
-- `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `bool? emphasized`: Whether a switch that is on is blue and not black.
 - `String? semanticLabel`: The name of the switch for a screen reader, when there is no label.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
 ## Its pieces
 

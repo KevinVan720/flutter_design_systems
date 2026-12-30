@@ -163,17 +163,34 @@ class _Picture {
   }
 
   /// How high the face of a key in [box] is drawn: its first and its last edge. A
-  /// line that goes on beside the key is its row's; where a [sign] is all that is
-  /// its own, it has no face and only fills its bar.
-  (double, double)? faceOf(Rect box, {bool sign = false}) {
+  /// line that goes on beside the key, clear of the row's [others], is its row's,
+  /// unless it looks another there: the key's own edge may lie on a line of the
+  /// page's ground. Where a [sign] is all that is its own, it has no face and only
+  /// fills its bar.
+  (double, double)? faceOf(
+    Rect box, {
+    bool sign = false,
+    List<Rect> others = const [],
+  }) {
     final at = box.center.dx.clamp(0, width - 2).round();
-    final beside = box.left.round() - 6;
+    var beside = box.left.round() - 6;
+    for (final other
+        in others.toList()..sort((a, b) => b.left.compareTo(a.left))) {
+      if (!other.overlaps(box) &&
+          other.contains(Offset(beside.toDouble(), box.center.dy))) {
+        beside = other.left.round() - 6;
+      }
+    }
     int? first, end, ownFirst, ownEnd;
     for (var y = box.top.round() - 1; y < box.bottom.round() + 1; y++) {
       if (!changes(at, y)) continue;
       first ??= y + 1;
       end = y + 1;
-      if (changes(beside, y)) continue;
+      if (changes(beside, y) &&
+          alike(at, beside, y.toDouble()) &&
+          alike(at, beside, y + 1)) {
+        continue;
+      }
       ownFirst ??= y + 1;
       ownEnd = y + 1;
     }
@@ -304,7 +321,11 @@ class DrawnPage {
       final key = box.height <= 64 && (field || hugs);
       if (key || box.height <= 64 && searches) {
         final own = names.firstOrNull;
-        var face = picture.faceOf(box, sign: own == null && !searches);
+        var face = picture.faceOf(
+          box,
+          sign: own == null && !searches,
+          others: pressed,
+        );
         // Its own letters are no face, and neither is its sign. A face ends under
         // the words, too: an edge over them alone is that of the row before. One
         // end that is the sign's is a face too faint to read there, as white on

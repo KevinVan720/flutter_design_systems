@@ -16,7 +16,7 @@ A status view says what happened to a part of the page and what people can do ab
 - `required GlossState state`: Chooses the error presentation.
 - `required Widget title`: Heading that describes the failure.
 - `Widget? message`: More about it.
-- `Widget? icon`: The bead's glyph; null: the state's.
+- `Widget? icon`: The icon; the state's when null.
 - `List<Widget> actions = const []`: Controls offered below the explanation.
 
 ## Its pieces

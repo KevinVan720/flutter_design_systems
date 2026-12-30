@@ -20,7 +20,7 @@ A checkbox answers one question with yes or no.
 - `String? semanticLabel`: What a screen reader calls it; its `label`'s words when null.
 - `FocusNode? focusNode`: Its focus node, when the caller moves focus itself.
 - `bool autofocus = false`: Whether it takes the focus when it is first shown.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

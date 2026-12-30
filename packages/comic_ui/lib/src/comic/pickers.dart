@@ -1,4 +1,4 @@
-/// Date and time choices in the comic's caption grid, without a platform skin.
+/// The calendar, the date field and the time picker.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -32,14 +32,15 @@ import 'parts/field_error.dart';
 
 DateTime _day(DateTime day) => DateTime(day.year, day.month, day.day);
 
-/// A seven-column month that grows to fit the scaled day numbers. Arrows move by day
-/// or week; Page Up and Down change month.
+/// A calendar of one month for choosing a day.
+///
+/// The arrow keys move by a day or a week, Page Up and Page Down by a month.
 ///
 /// ```dart
 /// ComicDatePicker(value: day, firstDate: opens, lastDate: closes, onChanged: select)
 /// ```
 class ComicDatePicker extends StatefulWidget {
-  /// Creates a date picker.
+  /// A calendar with [value] chosen.
   const ComicDatePicker({
     super.key,
     this.style,
@@ -59,59 +60,60 @@ class ComicDatePicker extends StatefulWidget {
        assert(monthNames == null || monthNames.length == 12),
        assert(dayNames == null || dayNames.length == 7);
 
-  /// Chosen date, ignoring time.
+  /// The chosen day.
   final DateTime? value;
 
-  /// Whether the keys start on the chosen day (else today, or the nearest day allowed) when the calendar first shows,
-  /// as they do in [showComicDatePicker]'s.
+  /// Whether the chosen day, or else today, takes the focus when it first
+  /// appears.
   final bool autofocus;
 
-  /// Selects a date; absent disables selection.
+  /// Called with the chosen day; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// What is wrong, under the month, as a text field shows it: its month takes the danger
-  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
-  /// the same with its own error.
+  /// The error text under it.
   final String? errorText;
 
-  /// Earliest allowed date, inclusive.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// Latest allowed date, inclusive.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// Overrides the device's current date.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// First column, with Monday as 1 and Sunday as 7; null: the language's.
+  /// The first day of the week, from 1 for Monday to 7 for Sunday; that of the
+  /// app's language when null.
   final int? firstWeekday;
 
-  /// Optional month names, January first.
+  /// The names of the months, starting with January; those of the app's
+  /// language when null.
   final List<String>? monthNames;
 
-  /// Optional weekday names, Monday first.
+  /// The short names of the weekdays, starting with Monday; those of the app's
+  /// language when null.
   final List<String>? dayNames;
 
-  /// Overrides the localized previous-month label.
+  /// The name of the button for the previous month, for a screen reader; one in
+  /// the app's language when null.
   final String? previousLabel;
 
-  /// Overrides the localized next-month label.
+  /// The name of the button for the next month, for a screen reader; one in the
+  /// app's language when null.
   final String? nextLabel;
 
-  /// Appearance above the picker component theme.
+  /// Its style, over [ComicComponentThemes.datePickerStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// A day's cell, wide and tall, above the smallest tap target. Every month Comic draws ([ComicCalendar], the range picker)
-  /// takes it, so two calendars on one screen share their grid. Where a month has less than seven of them across
-  /// (a phone's dialog), its columns narrow, as Material's calendar's, down to 40 or the width that keeps each number
-  /// 4 clear of its outline, and keep this height; narrower still, the month scrolls sideways.
+  /// The height of a day, and its width when there is space.
+  ///
+  /// In a narrow place the days get narrower, and in a very narrow one the
+  /// month scrolls sideways.
   static const double dayWidth = 48;
 
-  /// Width of the seven-column month at its default cell size.
+  /// The width of a month whose days have the width [dayWidth].
   static const double maxWidth = 7 * dayWidth;
 
   @override
@@ -546,7 +548,7 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
     );
   }
 
-  /// The month's head and its weeks, in the width [build] gives them.
+  /// The heading of the month and its weeks.
   Widget _grid(
     Widget previous,
     Widget next,
@@ -685,23 +687,23 @@ class _ComicDatePickerState extends State<ComicDatePicker> {
   }
 }
 
-/// A value representing a time of day without a Material type.
+/// A time of day, on a 24-hour clock.
 @immutable
 class ComicTime {
-  /// Creates a time with a 24-hour hour and a minute.
+  /// The time [hour]:[minute], on a 24-hour clock.
   const ComicTime(this.hour, this.minute)
     : assert(hour >= 0 && hour < 24),
       assert(minute >= 0 && minute < 60);
 
-  /// Hour, 0 through 23.
+  /// The hour, from 0 to 23.
   final int hour;
 
-  /// Minute, 0 through 59.
+  /// The minute, from 0 to 59.
   final int minute;
 
-  /// The time as [locale]'s clock writes it ("7:30 PM" in `en_US`), on a 24-hour clock when [use24hFormat]
-  /// ("19:30"). [locale] is a language tag with `_` or `-` (`en_US`, `de`, `pt-BR`); the text comes from ui_core's
-  /// `RawWidgetsLocalizations.forLocale`.
+  /// The time as a text, such as "7:30 PM", or "19:30" with [use24hFormat].
+  ///
+  /// [locale] is a language tag such as `de` or `pt_BR`.
   String format({bool use24hFormat = false, String locale = 'en_US'}) {
     final parts = locale.split(RegExp('[_-]'));
     return RawWidgetsLocalizations.forLocale(
@@ -719,13 +721,15 @@ class ComicTime {
   int get hashCode => Object.hash(hour, minute);
 }
 
-/// Time selected from labelled caption menus, wrapping at narrow widths.
+/// Selects for the hour, the minute and, on a 12-hour clock, AM or PM.
+///
+/// In a narrow place they are below each other.
 ///
 /// ```dart
 /// ComicTimePicker(value: ComicTime(19,30), minuteStep: 15, onChanged: select)
 /// ```
 class ComicTimePicker extends StatelessWidget {
-  /// Creates a time picker. A missing callback disables every choice.
+  /// A time picker at [value].
   const ComicTimePicker({
     super.key,
     this.style,
@@ -739,38 +743,34 @@ class ComicTimePicker extends StatelessWidget {
     this.periodLabel,
   }) : assert(minuteStep > 0 && minuteStep <= 60 && 60 % minuteStep == 0);
 
-  /// Current time, or midnight as the initial editing position.
+  /// The chosen time. When null, it shows midnight.
   final ComicTime? value;
 
-  /// Reports a new time.
+  /// Called with the time chosen; null disables it.
   final ValueChanged<ComicTime>? onChanged;
 
-  /// What is wrong, under the wheels, as a text field shows it: its wheels takes the danger
-  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
-  /// the same with its own error.
+  /// The error text under it.
   final String? errorText;
 
-  /// Minute increments; must divide 60.
+  /// The minutes from one choice to the next, such as 15. It must divide 60.
   final int minuteStep;
 
-  /// Uses 24 hours without a period menu; null follows the platform's setting
-  /// ([MediaQuery.alwaysUse24HourFormatOf]).
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? use24hFormat;
 
-  /// Overrides the localized hour label.
+  /// The label of the hour; "Hour" in the app's language when null.
   final String? hourLabel;
 
-  /// Overrides the localized minute label.
+  /// The label of the minute; "Minute" in the app's language when null.
   final String? minuteLabel;
 
-  /// Overrides the localized period label.
+  /// The label of AM and PM; one in the app's language when null.
   final String? periodLabel;
 
-  /// Appearance above the picker component theme.
+  /// Its style, over [ComicComponentThemes.timePickerStyle], for each of its
+  /// selects.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlayColor`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   @override
@@ -949,22 +949,19 @@ class ComicTimePicker extends StatelessWidget {
   }
 }
 
-/// The least space between a day's number and its outline, as every Comic part keeps round its content.
+/// The least space between a day's number and its outline.
 const double _dayClearance = 4;
 
-/// A date in a field's box, under its label: the day as the reader's `formatMediumDate` writes it ("Mar 14, 2026" in
-/// American English, "14 Mar 2026" in British English), or [hintText]
-/// while [value] is null. A press (or Enter, Space, Down) raises [showComicDatePicker], and the day chosen goes to
-/// [onChanged]; a dismissed calendar changes nothing. It takes its column's width, as a text field does.
+/// A field that shows a date and opens a calendar when it is pressed. The date
+/// can't be typed.
 ///
-/// With a [validator] it takes part in the `RawForm` above it, as `ComicTextField` does: the error shows under it,
-/// its border turns to the danger tone, and a failed submit moves focus to it.
+/// With a [validator] it takes part in the `RawForm` around it.
 ///
 /// ```dart
 /// ComicDateField(labelText: 'Started', value: started, onChanged: (day) => setState(() => started = day))
 /// ```
 class ComicDateField extends StatefulWidget {
-  /// Creates a date field showing [value], or [hintText] while it is null.
+  /// A field with [value].
   const ComicDateField({
     super.key,
     this.style,
@@ -985,51 +982,50 @@ class ComicDateField extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// Per-state field appearance.
+  /// Its style, over [ComicComponentThemes.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlayColor`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The day shown; null: none yet, and [hintText] stands in the box.
+  /// The chosen date; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the day chosen in the calendar. Null: the field is disabled.
+  /// Called with the date that is chosen in the calendar; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The field's name, drawn above its box and spoken as its name. Null: no line above the box.
+  /// The label above it.
   final String? labelText;
 
-  /// What the box says while [value] is null. Null: the localized "Choose a date".
+  /// Shown while no date is chosen; "Choose a date" in the app's language when
+  /// null.
   final String? hintText;
 
-  /// Supporting text under the box; an error takes its place.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the danger tone under the box, its border in the danger tone too. With a [validator], the form's
-  /// error shows when this is null.
+  /// The error text under it, in place of [helperText]. When null, that of the
+  /// [validator] shows.
   final String? errorText;
 
-  /// The name a screen reader speaks when there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// Whether it must be filled: a mark beside the label, and said aloud.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// The first day the calendar offers; null: no limit.
+  /// The first day that can be chosen; null for no limit.
   final DateTime? firstDate;
 
-  /// The last day the calendar offers; null: no limit.
+  /// The last day that can be chosen; null for no limit.
   final DateTime? lastDate;
 
-  /// Checks [value] in the form above, as a text field's validator does; it is given the day shown, or null.
+  /// Checks [value] in the form, and returns the error text or null.
   final FormFieldValidator<DateTime>? validator;
 
-  /// Called with the day shown when the form above saves.
+  /// Called with [value] when the form is saved.
   final FormFieldSetter<DateTime>? onSaved;
 
-  /// When [validator] runs before the form is submitted; null: as the form says.
+  /// When [validator] runs by itself; when null, as the form says.
   final AutovalidateMode? autovalidateMode;
 
   /// {@macro comic.focusNode}
@@ -1173,7 +1169,8 @@ class _ComicDateFieldState extends State<ComicDateField> {
   }
 }
 
-/// Raises a calendar and returns the confirmed day, or null on dismissal.
+/// Asks for a day in a dialog with a calendar. Returns null when the user
+/// cancels.
 ///
 /// ```dart
 /// final day = await showComicDatePicker(context, value: selected);
@@ -1249,7 +1246,7 @@ Future<DateTime?> showComicDatePicker(
   );
 }
 
-/// Raises a clock and returns the confirmed time, or null on dismissal.
+/// Asks for a time in a dialog. Returns null when the user cancels.
 ///
 /// ```dart
 /// final time = await showComicTimePicker(context, value: ComicTime(19,30));
@@ -1298,8 +1295,7 @@ Future<ComicTime?> showComicTimePicker(
   );
 }
 
-/// A day's number: the body's words, the chosen day's heavy as a calendar's and a range's chosen ends are, under the
-/// app's [own] style for the day.
+/// The text style of a day's number, with [own] over it.
 TextStyle _dayFigure(
   ComicThemeData t,
   TextStyle? own, {
@@ -1308,16 +1304,12 @@ TextStyle _dayFigure(
     .copyWith(fontWeight: selected ? FontWeight.w800 : null)
     .merge(own);
 
-/// A day's width in a calendar under [context] (each of seven at least, where they fit) and the narrowest a day may
-/// grow, for the calendar and for the dialog that holds one.
-/// The month's natural width: seven days at the reader's text size, as the
-/// date field's dialog is wide.
+/// The width of a month at the user's text size.
 double comicMonthWidthOf(BuildContext context, [ComicStyle? style]) =>
     7 * _dayWidths(context, style).$1;
 
-/// The dialog's own style round a month. On a phone too narrow for seven days of a touch's width with their numbers at
-/// the reader's text size, its sides give way, from 16 to 8, before the days do. Null wherever the month has its room,
-/// and under a theme that sets its dialogs' padding.
+/// The style of a dialog with a calendar. It has less padding on a phone when
+/// the days need the space; null when they don't.
 ComicStyle? comicMonthDialogStyleOf(BuildContext context) {
   final t = ComicTheme.of(context), media = MediaQuery.of(context);
   final look = comicStyleOf([t.components.dialogStyle], const {});
@@ -1339,11 +1331,10 @@ ComicStyle? comicMonthDialogStyleOf(BuildContext context) {
   );
 }
 
-/// The range dialog's own style and how many months it shows: two side by side where the window has the room for days of
-/// a touch's width, else one. From the size a month needs up the dialog is as wide as its months, so nothing stands
-/// empty beside them. An app's own width for its dialogs, on the theme, stays.
+/// The style of a dialog with a calendar for a range, and how many months it
+/// shows.
 ///
-/// [beside] is the room of a list beside the months, there where the window has that too.
+/// [beside] is the width of a list beside them.
 (ComicStyle?, int) comicRangeDialogOf(
   BuildContext context, {
   double beside = 0,
@@ -1386,17 +1377,17 @@ double _dialogSides(BuildContext context) {
       2 * comicBorderSide(t, look, t.colors.darkModeLine, 3).width;
 }
 
-/// The width of a dialog that holds one month of the reader's text size, with the room it keeps to the window's sides.
+/// The width of a dialog with one month, and its space to the edges of the
+/// window.
 double comicMonthDialogWidthOf(BuildContext context) =>
     comicMonthWidthOf(context) +
     _dialogSides(context) +
     comicRaisedPlate * ComicTheme.of(context).depth +
     2 * ComicSpace.gap;
 
-/// Marks the months of a calendar as as wide as their dialog: they share its width, each half of it less the space
-/// between, where a calendar on a page keeps its own and wraps.
+/// Tells the months of a calendar to share the width of their dialog.
 class ComicMonthsAbreast extends InheritedWidget {
-  /// [child]'s months share its width.
+  /// The months in [child] share the width.
   const ComicMonthsAbreast({super.key, required super.child});
 
   /// Whether the months at [context] share the width.
@@ -1407,8 +1398,8 @@ class ComicMonthsAbreast extends InheritedWidget {
   bool updateShouldNotify(ComicMonthsAbreast oldWidget) => false;
 }
 
-/// A month's text size where a day is [day] wide: the reader's, at most twice, down to the size at which its widest
-/// number stands clear of its outline. A day is [narrowest] wide at the reader's size and [least] at the text's own.
+/// The text size in a month whose days are [day] wide: that of the user, or a
+/// smaller one when the numbers don't fit.
 TextScaler _monthScaler(
   BuildContext context,
   double day,
@@ -1490,8 +1481,7 @@ TextScaler _monthScaler(
   return (minimumDayWidth, narrowestDay);
 }
 
-/// The month's rules: every day's outline, laid in one stroke so that where two days meet the rule is laid once, on
-/// whole device pixels and inside the weeks' box.
+/// The lines between the days of a month.
 class _DayRules extends CustomPainter {
   _DayRules({
     required this.lead,
@@ -1556,8 +1546,7 @@ class _DayRules extends CustomPainter {
       oldDelegate.devicePixelRatio != devicePixelRatio;
 }
 
-/// Reports [width] as its child's natural width, without asking the child (a calendar lays out its days by the space it
-/// is given), so an [IntrinsicWidth] above sizes a dialog to its calendar. Layout and paint are the child's own.
+/// Tells an [IntrinsicWidth] around it that the child is [width] wide.
 class _NaturalWidth extends SingleChildRenderObjectWidget {
   const _NaturalWidth({required this.width, required super.child});
 

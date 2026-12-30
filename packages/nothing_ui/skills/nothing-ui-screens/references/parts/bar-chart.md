@@ -21,14 +21,14 @@ A bar chart compares amounts by the length of their bars.
 - `double? limit`: A value not to pass. The dots over it are red.
 - `double? height`: The height of the chart.
 - `NothingChartValueFormat? valueFormat`: How values are written on the axis and above the picked column.
-- `NothingChartPointRef? highlighted`: The point that has the accent while none is picked: the one of today, the one that is still running.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
-- `String? emptyLabel`: What stands in the plot while there are no values; null, the reader's words for "no results".
+- `NothingChartPointRef? highlighted`: The point that has the accent colour while no other is chosen, such as today.
+- `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
+- `String? emptyLabel`: What is shown while there are no values; null is "no results" in the app's language.
 - `ValueChanged<NothingChartPointRef?>? onActivePointChanged`: Called with the picked column as the pointer or the arrow keys move.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
-- `FocusNode? focusNode`: Its focus; null, its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `VoidCallback? onShowTable`: Shows the values as a table.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`NothingButton`](button.md).
 

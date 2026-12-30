@@ -16,10 +16,10 @@ A popover is a small panel beside the thing that opened it.
 
 - `required WidgetBuilder content`: Builds the note in the open window.
 - `Widget? label`: The label on the built-in button.
-- `Widget? icon`: The button's glyph.
-- `Widget Function(BuildContext, void Function(), bool)? anchorBuilder`: Draws your own anchor; call `toggle` on its press.
+- `Widget? icon`: The icon of the button.
+- `Widget Function(BuildContext, void Function(), bool)? anchorBuilder`: Builds a button of your own; call `toggle` when it is pressed.
 - `double width = 280`: Sets the preferred width of the open panel.
-- `RawPopoverAlign align = RawPopoverAlign.start`: Which edge of the control it keeps to: the end for one at the end of a page.
+- `RawPopoverAlign align = RawPopoverAlign.start`: The side of the button that the panel keeps to.
 - `String? semanticLabel`: Names the open popover.
 
 Used with it: [`RetroDesktopSurface`](page.md).

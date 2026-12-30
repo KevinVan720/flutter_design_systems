@@ -2,164 +2,164 @@
 
 ## `RetroDesktopGroupBox`
 
-A named group of controls inside a window: an etched frame.
+A frame with a title around controls in a window.
 
 `RetroDesktopGroupBox(…)`
 
-- `required Widget title`: The heading displayed above the content.
-- `required Widget child`: The widget displayed inside this part.
-- `Widget? icon`: The glyph shown with the content.
-- `Widget? count`: After the name, in the highlight.
+- `required Widget title`: The title, in the line of the frame.
+- `required Widget child`: What is in the group.
+- `Widget? icon`: The icon before the title.
+- `Widget? count`: A number after the title.
 
 ## `RetroDesktopFieldset`
 
-Controls that answer one question together, in a group box.
+Several fields with one title, one help text and one error.
 
 `RetroDesktopFieldset(…)`
 
-- `required List<Widget> children`: The controls.
-- `String? labelText`: The legend: what the controls answer, in the frame's line.
-- `String? helperText`: A note under the controls.
-- `String? errorText`: What is wrong with the set, in the note's place, or null.
-- `bool required = false`: Whether an answer is required: a mark after the legend, "required" spoken.
-- `bool enabled = true`: Whether the controls take input.
-- `Axis direction = Axis.vertical`: Down (the default) or along, wrapping.
+- `required List<Widget> children`: The fields.
+- `String? labelText`: The title, in the line of the frame.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `bool required = false`: Whether it must be filled in; there is a mark after the title.
+- `bool enabled = true`: Whether it can be used.
+- `Axis direction = Axis.vertical`: Whether the fields are below or beside each other.
 
 ## `RetroDesktopSwitchRow`
 
-A setting with its switch; the whole row turns it.
+A switch with its label.
 
 `RetroDesktopSwitchRow(…)`
 
-- `required Widget label`: The visible or accessible name of this part.
-- `required bool value`: Whether the switch is on.
-- `String? subtitle`: Supporting text shown with the main content.
+- `required Widget label`: The label.
+- `required bool value`: Whether it is on.
+- `String? subtitle`: The text below the label.
 - `ValueChanged<bool>? onChanged`
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
 ## `RetroDesktopCheckRow`
 
-A setting with a checkbox and its text.
+A checkbox with its label.
 
 `RetroDesktopCheckRow(…)`
 
-- `required Widget label`: The visible or accessible name of this part.
-- `String? subtitle`: Supporting text shown with the main content.
-- `required bool value`: Whether the box is checked.
+- `required Widget label`: The label.
+- `String? subtitle`: The text below the label.
+- `required bool value`: Whether it is checked.
 - `ValueChanged<bool>? onChanged`
-- `bool isError = false`: Whether the row shows the error state, for a value that needs attention.
-- `String? errorText`: The text under the label when the setting needs attention, after the warning sign as a field's are; giving them sets `isError`.
+- `bool isError = false`: Whether it is shown as wrong.
+- `String? errorText`: The error text below the label; the checkbox is then shown as wrong.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `bool mixed = false`: Whether the box shows the mixed mark instead of `value`, heard as mixed: a "Select all" row over a set some of whose boxes are checked.
+- `bool mixed = false`: Whether it is shown as partly checked, such as "Select all" when only some are.
 
 ## `RetroDesktopPopupButton`
 
-Shows what is chosen, and opens the menu it was chosen from.
+A button that shows what is chosen, and opens a list of your own.
 
 `RetroDesktopPopupButton(value, …)`
 
-- `Widget value`: The current value to display or edit.
-- `Widget? icon`: The glyph shown with the content.
+- `Widget value`: What is chosen.
+- `Widget? icon`: The icon before it.
 - `VoidCallback? onPressed`
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
 ## `RetroDesktopDateField`
 
-A day in a form.
+A field for a day.
 
 `RetroDesktopDateField(…)`
 
-- `required DateTime? value`: The day shown; null: none yet, and `hintText` stands in the box.
-- `ValueChanged<DateTime>? onChanged`: Called with the day chosen in the dialog.
-- `String? labelText`: The field's name, drawn above its box and spoken as its name.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
-- `String? hintText`: What the box says while `value` is null.
-- `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
-- `String? helperText`: Supporting text under the box; an error takes their place.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `String? errorText`: What is wrong, under the box after the warning sign, the box's edge heavier.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `String? semanticLabel`: The name a screen reader speaks when there is no `labelText`.
-- `DateTime? firstDate`: The first day the dialog offers; null: 1 January 1900.
-- `DateTime? lastDate`: The last day the dialog offers; null: 31 December 2100.
-- `FormFieldValidator<DateTime>? validator`: Checks `value` in the `RawForm` above; it is given the day shown, or null.
-- `FormFieldSetter<DateTime>? onSaved`: Called with the day shown when the `RawForm` above saves.
-- `AutovalidateMode? autovalidateMode`: When `validator` runs before the form is submitted; null: as the form says.
-- `FocusNode? focusNode`: Optional externally owned focus.
-- `bool autofocus = false`: Requests focus when mounted.
+- `required DateTime? value`: The chosen day; null shows `hintText`.
+- `ValueChanged<DateTime>? onChanged`: Called with the chosen day; null disables it.
+- `String? labelText`: The label above it.
+- `Widget? label`: A widget in place of `labelText`.
+- `String? hintText`: Shown while no day is chosen; null says "Choose a date" in the app's language.
+- `Widget? hint`: A widget in place of `hintText`.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, in place of `helperText` and before that of the `validator`.
+- `Widget? error`: A widget in place of `errorText`.
+- `String? semanticLabel`: The name for a screen reader, for a field without a `labelText`.
+- `DateTime? firstDate`: The first day that can be chosen; null is 1 January 1900.
+- `DateTime? lastDate`: The last day that can be chosen; null is 31 December 2100.
+- `FormFieldValidator<DateTime>? validator`: Checks the day in a form and returns an error text, or null when it is right.
+- `FormFieldSetter<DateTime>? onSaved`: Called with the day when the form is saved.
+- `AutovalidateMode? autovalidateMode`: When `validator` is called before the form is sent; null follows the form.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `RetroDesktopList`
 
-Rows in a sunken box, one under the other.
+Rows below each other, with lines between them.
 
 `RetroDesktopList(…)`
 
-- `required List<Widget> children`: The child widgets in reading order.
-- `bool share = false`: Whether the rows split the height a stretched window gives the list, so a short list stands open.
+- `required List<Widget> children`: The rows.
+- `bool share = false`: Whether the rows share the height of a window that is higher than they need.
 
 ## `RetroDesktopListTable`
 
-A list in sorted columns, each row with an icon, a name and a line.
+A list with columns, such as the files of a folder.
 
 `RetroDesktopListTable(…)`
 
-- `required List<RetroDesktopListTableColumn> columns`: The columns displayed in order.
-- `required List<RetroDesktopListTableRow> rows`: The rows displayed in order.
-- `int? total`: The total value displayed after the items.
-- `int? selected`: The selected row's place, lit across every column.
-- `ValueChanged<int>? onSelected`: Selects a row: a press, or the arrows while the list has focus.
-- `ValueChanged<int>? onOpen`: Opens a row: a second press soon after the first, Return while the list has focus, or on a phone one press.
-- `ValueChanged<int>? onSort`: A press on a column's head, by its place: sort by it.
-- `bool ascending = false`: The sorted column runs smallest (or first) first: its triangle points up.
-- `String? label`: The list's name for a screen reader.
+- `required List<RetroDesktopListTableColumn> columns`: The columns.
+- `required List<RetroDesktopListTableRow> rows`: The rows.
+- `int? total`: How many rows there are in all.
+- `int? selected`: The selected row; null for none.
+- `ValueChanged<int>? onSelected`: Called with the row that is selected; null doesn't let one select.
+- `ValueChanged<int>? onOpen`: Called with the row that is opened: by a second press, by Enter, or on a phone by one press.
+- `ValueChanged<int>? onSort`: Called with the column whose title is pressed, to sort by it.
+- `bool ascending = false`: Whether the sorted column starts with its least value.
+- `String? label`: The name for a screen reader.
 
 ## `RetroDesktopTaskRow`
 
-A task: a checkbox, its name, when it is due.
+A task with a checkbox and when it is due.
 
 `RetroDesktopTaskRow(…)`
 
-- `required Widget title`: The heading displayed above the content.
-- `Widget? subtitle`: Secondary information displayed with the main content.
-- `String? overdue`: How late the task is, such as '1 day late', shown in the inverted chip; null when it is on time.
-- `Widget? time`: The time label displayed with the item.
-- `String? flexibleTime`: The flexible-time label shown when no exact time is required.
-- `bool bell = false`: Whether a reminder bell accompanies the due time.
-- `int? priority`: The priority represented by the item.
-- `bool value = false`: Whether the task is complete; completed titles are struck through.
-- `bool selected = false`: Whether this row uses the selection highlight.
-- `bool isFirst = false`: Omits the top separator when this row starts a list.
-- `ValueChanged<bool>? onChanged`: Reports a request to change the completion state.
+- `required Widget title`: The task.
+- `Widget? subtitle`: The text below it.
+- `String? overdue`: How late it is, such as "1 day late", on a black label; null if it isn't.
+- `Widget? time`: When it is due.
+- `String? flexibleTime`: A text for a task without a fixed time, such as "Any time".
+- `bool bell = false`: Whether a bell is before `time`, for a reminder.
+- `int? priority`: How important it is, from 1 to 3, with 1 the most; null shows nothing.
+- `bool value = false`: Whether it is done.
+- `bool selected = false`: Whether it is selected.
+- `bool isFirst = false`: Whether it has no line above it.
+- `ValueChanged<bool>? onChanged`: Called when it is checked or unchecked; null disables the checkbox.
 - `VoidCallback? onPressed`
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
 ## `RetroDesktopSections`
 
-What one window holds, one part under the other at the window's distance.
+What is in a window, with the same space between.
 
 `RetroDesktopSections(…)`
 
-- `required List<Widget> children`: The child widgets in reading order.
-- `double gap = 12`: Space between adjacent items in logical pixels.
+- `required List<Widget> children`: The widgets.
+- `double gap = 12`: The space between them.
 
 ## `RetroDesktopHoldToConfirm`
 
-A button that is held down, for what can't be undone.
+A button that is held, for what can't be undone.
 
 `RetroDesktopHoldToConfirm(…)`
 
-- `required String label`: The words on the button: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
-- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The icon before the words; null: none.
-- `bool isDestructiveAction = false`: Whether it deletes something: the stop sign stands before the words.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: What holding it does.
+- `required RawConfirmCallback? onConfirm`: Called when it was held long enough; null disables it.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it must be held.
+- `String? workingLabel`: The text while `onConfirm` is working; null says "Working".
+- `String? doneLabel`: The text when it is done; null says "Done".
+- `Widget? icon`: The icon before the text; null for none.
+- `bool isDestructiveAction = false`: Whether it deletes something: a stop sign is before the text.
+- `RawConfirmErrorCallback? onError`: Called with the error if `onConfirm` fails; null reports it to Flutter.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -167,17 +167,17 @@ A button that is held down, for what can't be undone.
 
 `RetroDesktopListTableColumn(label, …)`
 
-- `String label`: The visible or accessible name of this part.
-- `double? width`: The width in logical pixels.
-- `bool sorted = false`: Whether this column identifies the active sort order.
-- `bool figures = true`: Whether its cells are figures, in the fixed-width surface.
-- `bool end = false`: Whether its cells and head stand at its end.
+- `String label`: Its label.
+- `double? width`: Its width; null takes the space that is left.
+- `bool sorted = false`: Whether the rows are sorted by it.
+- `bool figures = true`: Whether its cells are in the font for numbers.
+- `bool end = false`: Whether its cells are aligned at the end, as for amounts.
 
 `RetroDesktopListTableRow(…)`
 
-- `required String title`: The heading displayed above the content.
-- `String? subtitle`: Supporting text shown with the main content.
-- `Widget icon = const Icon(RetroDesktopGlyphs.fileText)`: The glyph shown with the content.
-- `bool selected = false`: The icon takes the highlight: pinned, starred, playing.
-- `List<(String, String?)> cells = const []`: `(figure, small line)`.
+- `required String title`: The name in the first column.
+- `String? subtitle`: The text below the name.
+- `Widget icon = const Icon(RetroDesktopGlyphs.fileText)`: The icon before the name.
+- `bool selected = false`: Whether the icon has the accent colour, such as for a file that is pinned.
+- `List<(String, String?)> cells = const []`: The text of each other column, with an optional smaller one below it.
 - `VoidCallback? onPressed`

@@ -16,7 +16,7 @@ import 'named_ranges.dart';
 import 'page.dart';
 import 'well.dart';
 
-/// The days from [start] to [end], both of them in it.
+/// A range of days, from [start] to [end], with both of them.
 ///
 /// {@category Inputs}
 @immutable
@@ -43,10 +43,9 @@ class WeDateRange {
 
 DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 
-/// A month of days to choose one from, or a span of them; the chosen day is on
-/// green, and today has a dot under it.
+/// A calendar to choose a day, or with [WeCalendar.range] a range of days.
 ///
-/// Arrow keys go through the days, Page Up and Page Down through the months.
+/// For a field that opens a calendar, use a [WeDatePicker].
 ///
 /// ```dart
 /// WeCalendar(
@@ -59,7 +58,7 @@ DateTime _dayOf(DateTime date) => DateTime(date.year, date.month, date.day);
 ///
 /// {@category Inputs}
 class WeCalendar extends StatefulWidget {
-  /// A month to choose one day from.
+  /// A calendar to choose one day.
   const WeCalendar({
     super.key,
     required this.firstDate,
@@ -76,8 +75,8 @@ class WeCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A month to choose a span of days from: one press on its first day, one on
-  /// its last.
+  /// A calendar to choose a range, with a press on its first day and one on its
+  /// last.
   const WeCalendar.range({
     super.key,
     required this.firstDate,
@@ -100,38 +99,39 @@ class WeCalendar extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day chosen.
+  /// The selected day; null for none.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns the calendar off.
+  /// Called with the selected day; null disables it.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The span chosen.
+  /// The selected range; null for none.
   final WeDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null turns the
-  /// calendar off.
+  /// Called with the range when both days are selected; null disables it.
   final ValueChanged<WeDateRange>? onRangeChanged;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// months.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.calendarStyle]: the ground of the
-  /// chosen day and the figures.
+  /// Its style, over [WeThemeData.calendarStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor` and `borderRadius`, those of a
+  /// day, `textStyle`, and `foregroundColor` for the title. Set the colours for
+  /// [WidgetState.selected] to change only the selected day.
   final WeStyle? style;
 
   final bool _range;
@@ -247,13 +247,12 @@ class _WeCalendarState extends State<WeCalendar> {
   }
 }
 
-/// Round months that take all the width they are given: those in a sheet. Not
-/// exported.
+/// Makes the months in it take all the width there is, as in a sheet.
 class WeSpread extends InheritedWidget {
-  /// Spreads the months in [child].
+  /// Makes the months in [child] wide.
   const WeSpread({super.key, required super.child});
 
-  /// Whether the months at [context] are spread.
+  /// Whether the months at [context] are wide.
   static bool of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<WeSpread>() != null;
 
@@ -261,7 +260,7 @@ class WeSpread extends InheritedWidget {
   bool updateShouldNotify(WeSpread oldWidget) => false;
 }
 
-/// The months of [controller], drawn. Not exported.
+/// The months of a [controller].
 class WeMonths extends StatelessWidget {
   /// The months of [controller].
   const WeMonths({
@@ -273,28 +272,28 @@ class WeMonths extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown and chosen.
+  /// The controller with the visible months and the selected days.
   final RawCalendarController controller;
 
-  /// How many stand side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Whether a day takes the focus when it opens.
+  /// Whether a day takes the focus when it first appears.
   final bool autofocus;
 
-  /// Called with the day that is pressed.
+  /// Called with the pressed day.
   final ValueChanged<DateTime>? onChanged;
 
-  /// Its look over [WeThemeData.calendarStyle].
+  /// The style of the days, over [WeThemeData.calendarStyle].
   final WeStyle? style;
 
   static const double _gap = 32;
 
-  /// How wide [months] of them are at their widest.
+  /// The largest width of [months].
   static double widthOf(BuildContext context, {int months = 1}) =>
       months * dayOf(context) * 7 + (months - 1) * _gap;
 
-  /// How wide a day is where it has its own width, and how high.
+  /// The width and the height of a day.
   static double dayOf(BuildContext context) =>
       44 +
       // Seven days have to fit a phone, so past 130 % the figures stay as they

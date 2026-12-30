@@ -1,5 +1,4 @@
-/// Values along a line: a slider, a range slider and a meter, drawn on the
-/// cell grid as a terminal draws them.
+/// Sliders, meters and ratings.
 library;
 
 import 'dart:math' as math;
@@ -20,14 +19,9 @@ import 'feedback.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// A slider: a rule across its width, the part up to the value heavy in
-/// the accent, the value a block one cell wide that steps from cell to
-/// cell: `━━━━━━█──────────`. The arrows move it by [step], Page Up and
-/// Down by a tenth, Home and End to the ends; a drag or a tap on the rule
-/// puts it there. The keyboard's focus is the cursor: a block of the accent
-/// a line tall across the rail, the rule and the value cut out of it; in
-/// hand, the value fills its cell. Under the pointer the value's block takes
-/// the accent. A screen reader hears a slider.
+/// A slider for one value.
+///
+/// For a range, use a [TermRangeSlider].
 ///
 /// ```dart
 /// TermSlider(
@@ -37,7 +31,7 @@ export 'package:ui_core/ui_core.dart' show RawMeterPart;
 /// )
 /// ```
 class TermSlider extends StatefulWidget {
-  /// A slider at [value] between [min] and [max].
+  /// A slider from [min] to [max].
   const TermSlider({
     super.key,
     required this.value,
@@ -53,20 +47,19 @@ class TermSlider extends StatefulWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.slider]: `fill` (the
-  /// heavy part), `foreground` (the block) and `edge` (the rule).
+  /// Its style, over [TermComponentThemes.slider]. `foregroundColor` is the
+  /// thumb's, `backgroundColor` that of the line up to it, `sideColor` that of
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `mouseCursor`.
+  /// Doesn't use `padding`, `alignment` and `textStyle`. the rest.
   final TermStyle? style;
 
   /// The value.
   final double value;
 
-  /// Called as it moves; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// What it sets.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The least value.
@@ -75,13 +68,13 @@ class TermSlider extends StatefulWidget {
   /// The greatest value.
   final double max;
 
-  /// How far an arrow moves it; null: a hundredth of the range.
+  /// How far an arrow key moves it; null is a hundredth of the range.
   final double? step;
 
-  /// The values it stops at; null: any.
+  /// How many steps there are; null for any value.
   final int? divisions;
 
-  /// What a screen reader says the value is; null: a percentage.
+  /// Writes the value for a screen reader; null writes a percentage.
   final String Function(double value)? semanticFormatterCallback;
 
   /// {@macro term.focusNode}
@@ -284,10 +277,7 @@ class _TermSliderState extends State<TermSlider> {
   }
 }
 
-/// A range slider: two blocks on one rule, the part between them heavy in
-/// the accent: `──█━━━━━━━█─────`. They cannot cross; the arrows move the
-/// one with the keyboard, a drag the nearer one. Under the pointer a block
-/// takes the accent.
+/// A slider for a range, with two thumbs.
 ///
 /// ```dart
 /// TermRangeSlider(
@@ -297,7 +287,7 @@ class _TermSliderState extends State<TermSlider> {
 /// )
 /// ```
 class TermRangeSlider extends StatelessWidget {
-  /// A range slider over [values].
+  /// A slider from [min] to [max].
   const TermRangeSlider({
     super.key,
     required this.values,
@@ -312,17 +302,16 @@ class TermRangeSlider extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.slider]: `fill` (the
-  /// heavy part), `foreground` (the blocks) and `edge` (the rule).
+  /// Its style, over [TermComponentThemes.slider]. `foregroundColor` is that of
+  /// the thumbs, `backgroundColor` that of the line between them, `sideColor`
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `mouseCursor`.
+  /// Doesn't use `padding`, `alignment` and `textStyle`. that of the rest.
   final TermStyle? style;
 
   /// The range.
   final RawRangeValues values;
 
-  /// Called as it moves; null disables it.
+  /// Called with the new range; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
   /// The least value.
@@ -331,19 +320,19 @@ class TermRangeSlider extends StatelessWidget {
   /// The greatest value.
   final double max;
 
-  /// The values it stops at; null: any.
+  /// How many steps there are; null for any value.
   final int? divisions;
 
-  /// The least gap between the ends.
+  /// The least distance between the two values.
   final double minGap;
 
-  /// What a screen reader calls the lower end.
+  /// The name of the lower thumb for a screen reader.
   final String? startLabel;
 
-  /// What a screen reader calls the upper end.
+  /// The name of the upper thumb for a screen reader.
   final String? endLabel;
 
-  /// What a screen reader says a value is.
+  /// Writes a value for a screen reader.
   final String Function(double value)? semanticFormatterCallback;
 
   @override
@@ -447,21 +436,16 @@ class TermRangeSlider extends StatelessWidget {
   }
 }
 
-/// A meter: how full something is, as blocks to the eighth of a cell with
-/// dots for the cells left, in green, then yellow past [high]'s warning
-/// and red past [full]'s, and the reading after it: `███████▌··· 72%`.
-/// Past [high] the warning's `!` follows the reading, past [full] the
-/// failure's `✗`, so it reads without colour: `█████████▌ 96% ✗`. A screen
-/// reader hears the reading.
+/// How full something is, such as a disk, as a bar.
+///
+/// It is green, yellow from [high] and red from [full]. [TermMeter.parts]
+/// divides the bar into several parts.
 ///
 /// ```dart
 /// TermMeter(value: 0.72, label: Text('disk'), reading: Text('7.2 of 10 GB'))
 /// ```
-///
-/// What it measures in several parts, each in a fill and a colour of its own, is
-/// a [TermMeter.parts].
 class TermMeter extends StatelessWidget {
-  /// A meter [value] full.
+  /// A bar filled to [value].
   const TermMeter({
     super.key,
     required this.value,
@@ -478,12 +462,9 @@ class TermMeter extends StatelessWidget {
        legend = false,
        onActivePartChanged = null;
 
-  /// A meter of several [parts], as wide as its line: each part's cells in a
-  /// fill and a colour of its own (`████ ▒▒▒ ╱╱ ·····`), and a line for each
-  /// under them with its fill, its name and its value.
+  /// A bar divided into [parts], with a legend.
   ///
-  /// The pointer, a tap or the arrow keys pick a part, and the others step
-  /// back.
+  /// A mouse, a finger or the arrow keys pick a part.
   ///
   /// ```dart
   /// TermMeter.parts(
@@ -510,50 +491,50 @@ class TermMeter extends StatelessWidget {
        high = 1,
        full = 1;
 
-  /// Overrides, over the theme's [TermComponentThemes.meter]: `fill` (the
-  /// blocks, over the tone's colour) and `edge` (the dots of the cells left).
+  /// Its style, over [TermComponentThemes.meter]. `backgroundColor` is what is
+  /// filled, `sideColor` the dots of the rest.
   ///
-  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment` and `textStyle`.
+  /// Uses only `backgroundColor`, `sideColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `alignment` and `textStyle`.
   final TermStyle? style;
 
-  /// The parts, in order ([TermMeter.parts]); null: it measures one thing.
+  /// The parts; null for a bar with one [value].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole; null is the sum of the [parts].
   final double? total;
 
-  /// What is left of [total], in words (`free`), which makes it a part to pick
-  /// as the others; null: only empty cells.
+  /// The name of what is left of [total], such as "free", which can then be
+  /// picked too; null for none.
   final String? freeLabel;
 
-  /// A part's value in words (`84.2 GB`); null: the reader's number alone.
+  /// Writes a value with its unit; null writes only the number.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the bar with its name and its value.
+  /// Whether there is a legend below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the part that is picked, with the number of
+  /// [parts] for what is left, or with null when none is.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// How full, 0 to 1.
+  /// How full it is, from 0 to 1.
   final double value;
 
-  /// What it measures.
+  /// What is measured.
   final Widget label;
 
-  /// The reading written after it; null: the percentage, or of [parts] nothing.
+  /// The text after the bar; null writes the percentage, and nothing for
+  /// [parts].
   final Widget? reading;
 
-  /// The bar's width in cells.
+  /// The width of the bar, in cells.
   final int cols;
 
-  /// From here the bar warns.
+  /// From this value on it is a warning.
   final double high;
 
-  /// From here the bar is in danger.
+  /// From this value on it is an error.
   final double full;
 
   @override
@@ -1024,17 +1005,7 @@ class _LeaderPainter extends CustomPainter {
       old.textDirection != textDirection;
 }
 
-/// A rating: a mark a step, `*` given and `·` not, and the count after it:
-/// `* * * · · 3/5`. The keyboard's focus is the cursor over the marks, the
-/// brackets it closes round them cut out of it, and the arrows move it a
-/// mark, Home and End to none
-/// and all, a digit to that many. A tap or a drag puts it on a mark (a tap
-/// left of the first: none). The pointer over it previews the marks it
-/// would give, the one hover a rating keeps. A screen reader hears a
-/// slider, "3 of 5".
-///
-/// The behaviour is ui_core's [RawRating]; Terminal draws the marks,
-/// the brackets and the count.
+/// A rating, such as 3 of 5.
 ///
 /// ```dart
 /// TermRating(
@@ -1044,7 +1015,7 @@ class _LeaderPainter extends CustomPainter {
 /// )
 /// ```
 class TermRating extends StatefulWidget {
-  /// A rating of [value] marks out of [max].
+  /// A rating of [value].
   const TermRating({
     super.key,
     required this.value,
@@ -1058,27 +1029,26 @@ class TermRating extends StatefulWidget {
   }) : assert(max > 0),
        assert(value >= 0 && value <= max);
 
-  /// Overrides, over the theme's [TermComponentThemes.rating]: `fill` (the
-  /// marks given), `foreground` (the marks left and the count) and `edge`
-  /// (the brackets at rest).
+  /// Its style, over [TermComponentThemes.rating]. `backgroundColor` is that of
+  /// the given marks, `foregroundColor` that of the others.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners`, `padding` and
+  /// `alignment`.
   final TermStyle? style;
 
-  /// The marks given, 0 to [max].
+  /// The rating, from 0 to [max].
   final int value;
 
-  /// Called with the marks given; null shows it read-only.
+  /// Called with the new rating; null makes it only a mark.
   final ValueChanged<int>? onChanged;
 
-  /// What it rates.
+  /// What is rated, as the name for a screen reader.
   final String semanticLabel;
 
-  /// How many marks.
+  /// The best rating.
   final int max;
 
-  /// Whether `3/5` follows the marks.
+  /// Whether the rating is also written, as in "3/5".
   final bool showCount;
 
   /// {@macro term.focusNode}
@@ -1274,23 +1244,20 @@ class _RailPainter extends CustomPainter {
   final List<double> thumbs;
   final List<double> focused;
 
-  /// How far each thumb is in hand: it fills its whole cell, in the fill.
+  /// How far each thumb is pressed, from 0 to 1.
   final List<double> pressed;
   final Color rule;
   final Color fill;
   final Color thumb;
 
-  /// The keyboard's cursor: a block of it a line tall across the whole
-  /// rail, the rule, the heavy part and the thumb cut out of it in
-  /// [knockout].
+  /// The colour behind the slider while it has the focus.
   final Color cursor;
   final Color knockout;
   final double stroke;
   final TextDirection textDirection;
   final double inset;
 
-  /// The cell a block at [t] (0 to 1) sits on, in a rail of [size] whose
-  /// cells are [cellWidth] wide.
+  /// The cell of the thumb at [t].
   static Rect cellOf(
     double t,
     Size size,

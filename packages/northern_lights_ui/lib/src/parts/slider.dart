@@ -8,7 +8,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A slider: a thin grey track, its value lit behind a white knob.
+/// A slider for choosing a value.
 ///
 /// ```dart
 /// AuroraSlider(
@@ -23,7 +23,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class AuroraSlider extends StatelessWidget {
-  /// A slider at [value], from [min] to [max].
+  /// A slider with [value], between [min] and [max].
   const AuroraSlider({
     super.key,
     required this.value,
@@ -42,46 +42,46 @@ class AuroraSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is below max');
 
-  /// Where it stands.
+  /// The value.
   final double value;
 
-  /// Called with each value a drag or a key asks for; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps it moves in; any value when null.
+  /// How many steps it has; null for none.
   final int? divisions;
 
-  /// The value in words, over the knob while it moves.
+  /// The text above the knob while it moves, such as the value.
   final String? label;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader says for a value; its share of the whole when null.
+  /// What a screen reader reads for a value; null reads it in percent.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called with the value as a drag begins.
+  /// Called with the value when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value as it ends.
+  /// Called with the value when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AuroraThemeData.sliderStyle]: the light, the value's bar
+  /// Its style, over [AuroraThemeData.sliderStyle]: the light, the bar
   /// ([AuroraStyle.backgroundColor]) and the knob ([AuroraStyle.iconColor]).
   final AuroraStyle? style;
 
@@ -175,10 +175,9 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// A thin track with its value on it, lit toward the value's end: a slider's
-/// and a progress bar's.
+/// The thin bar of a slider or a progress bar, lit at the end of the value.
 class AuroraValueTrack extends StatelessWidget {
-  /// A track with [fraction] of it full.
+  /// A bar that is filled up to [fraction].
   const AuroraValueTrack({
     super.key,
     required this.part,
@@ -188,19 +187,19 @@ class AuroraValueTrack extends StatelessWidget {
     this.thickness = 4,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final AuroraPart part;
 
-  /// Where the value ends, 0 to 1.
+  /// Where the value ends, from 0 to 1.
   final double fraction;
 
-  /// Where it begins, 0 to 1.
+  /// Where the value starts, from 0 to 1.
   final double start;
 
-  /// How far the ends of the travel stand from the track's ends.
+  /// How far from the ends of the bar the value can start and end.
   final double inset;
 
-  /// How thick it is.
+  /// Its height.
   final double thickness;
 
   @override
@@ -289,7 +288,7 @@ class _ValueLayout extends SingleChildLayoutDelegate {
       old.direction != direction;
 }
 
-/// The knob of a slider. Not exported.
+/// The knob of a slider.
 Widget auroraKnob(BuildContext context, AuroraPart part) {
   final c = part.colors;
   final grown =

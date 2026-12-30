@@ -17,8 +17,8 @@ A switch turns one setting on or off, at once.
 - `required ValueChanged<bool>? onChanged`: Called with the next value; null turns it off.
 - `Widget? label`: Words beside it; a tap on them flips it too.
 - `String? semanticLabel`: What a screen reader says when there are no label words.
-- `FocusNode? focusNode`: The focus node.
-- `bool autofocus = false`: Whether it takes focus first.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set reminders
 

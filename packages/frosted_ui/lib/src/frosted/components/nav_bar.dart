@@ -133,9 +133,7 @@ class FrostedNavigationBar extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `iconColor`.
   final FrostedStyle? style;
 
   /// Where the text colour pill stands among [count] tabs: the middle one of five
@@ -582,10 +580,6 @@ class FrostedNavAction extends StatelessWidget {
   /// This part's style, over the theme's `components.appBar`: its own surface's
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

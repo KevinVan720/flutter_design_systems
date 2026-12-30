@@ -32,13 +32,16 @@ import 'tokens.dart';
 DateTime _day(DateTime date) => DateTime(date.year, date.month, date.day);
 DateTime _month(DateTime date) => DateTime(date.year, date.month);
 
-/// A calendar value picker. Arrow keys move by day or week; Page Up/Down changes month.
+/// A calendar to choose a day from.
+///
+/// With a keyboard, the arrow keys move by a day or a week, and Page Up and Page Down by a month. In a form, use a
+/// [RetroDesktopDateField].
 ///
 /// ```dart
 /// RetroDesktopDatePicker(value: DateTime(2026, 11, 6), onChanged: (_) {})
 /// ```
 class RetroDesktopDatePicker extends StatefulWidget {
-  /// Creates a [RetroDesktopDatePicker].
+  /// A calendar that shows [value].
   const RetroDesktopDatePicker({
     super.key,
     this.value,
@@ -51,22 +54,19 @@ class RetroDesktopDatePicker extends StatefulWidget {
     this.errorText,
   });
 
-  /// What is wrong, said under the calendar as a field says it, the warning sign leading the words; the calendar's box
-  /// takes the heavier edge, and a screen reader hears it as invalid, the words as its hint. Inside a
-  /// [RetroDesktopFormField], leave it null and give the field the error.
+  /// The error text under it. In a [RetroDesktopFormField] give the error to that instead.
   final String? errorText;
 
-  /// The selected calendar day, without its time-of-day fields.
+  /// The chosen day.
   final DateTime? value;
 
-  /// The day outlined as today, and shown when there is no [value]; null: the device's date. Pass the app's own
-  /// today where it keeps one, as Material's `currentDate`.
+  /// The day that is marked as today; null takes the device's date.
   final DateTime? today;
 
-  /// The earliest selectable day, inclusive; defaults to January 1, 1900.
+  /// The first day that can be chosen; null is 1 January 1900.
   final DateTime? firstDate;
 
-  /// The latest selectable day, inclusive; defaults to December 31, 2100.
+  /// The last day that can be chosen; null is 31 December 2100.
   final DateTime? lastDate;
 
   /// {@macro retro_desktop.onChanged}
@@ -74,16 +74,13 @@ class RetroDesktopDatePicker extends StatefulWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// `maximumSize`, `fixedSize` and `padding` don't apply: each day keeps a whole reach, so a month is as big as
-  /// its days, and the month's box pads itself to keep its days on the column's edges. `minimumSize` raises a day's
-  /// height.
+  /// `minimumSize` sets the height of a day.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `shape`, `borderRadius`, `corners`,
+  /// `minimumSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
-  /// Whether the chosen day (or the month's first day it may take) takes the
-  /// focus when the picker first appears, as in a dialog that opens on it.
+  /// Whether the chosen day takes the focus when the calendar first appears.
   final bool autofocus;
   @override
   State<RetroDesktopDatePicker> createState() => _DatePickerState();
@@ -694,8 +691,7 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
   }
 }
 
-/// A month's measures: a day's slot (a whole target: the minimum touch target under a finger, the desk's reach under a
-/// pointer), the sunken box's side padding and the box's whole frame across.
+/// The size of a day, the space at the sides, and the width of the frame.
 ({double slot, double side, double frame}) _monthMeasures(
   BuildContext context,
   RetroDesktopStyle? style,
@@ -721,8 +717,9 @@ class _DatePickerState extends State<RetroDesktopDatePicker> {
   return (slot: slot, side: side, frame: 2 * (side + retroDesktopEdgeWidth(t)));
 }
 
-/// Opens a date dialog; Cancel, Escape and the barrier return null. [today] is the day outlined as today and the one
-/// shown when there is no [value]; null: the device's date.
+/// Opens a dialog with a calendar and returns the chosen day, or null when it is cancelled.
+///
+/// [today] is the day that is marked; null takes the device's date.
 Future<DateTime?> showRetroDesktopDatePicker(
   BuildContext context, {
   DateTime? value,
@@ -788,21 +785,13 @@ Future<DateTime?> showRetroDesktopDatePicker(
   );
 }
 
-/// A day and a time typed in one box, sunk as a text field's: the date's
-/// figures, then the clock's, the one the keys are on in the highlight, as a
-/// clock's spin box shows it. The calendar button at its end opens the date
-/// dialog with the time under the month; OK sets both at once, Cancel or
-/// Escape leaves the value as it was.
-///
-/// [onChanged] gets the moment once every figure is set, and null when one
-/// is cleared. [initialTime] is the time the dialog offers before one is set
-/// (null leaves it to be typed).
+/// A field for a day and a time, which can be typed or chosen from a calendar.
 ///
 /// ```dart
 /// RetroDesktopDateTimePicker(labelText: 'Call at', value: callAt, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (next) => setState(() => callAt = next))
 /// ```
 class RetroDesktopDateTimePicker extends StatelessWidget {
-  /// Creates a date-time box showing [value].
+  /// A field that shows [value].
   const RetroDesktopDateTimePicker({
     super.key,
     required this.value,
@@ -821,49 +810,46 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The moment; null while a figure is empty.
+  /// The day and the time; null while one of the numbers is empty.
   final DateTime? value;
 
-  /// Called with the moment typed or chosen; null when a figure is cleared.
-  /// Null: the box is disabled.
+  /// Called with the new day and time, or with null when a number is emptied; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The time the dialog offers while [value] is null; null leaves it to be
-  /// typed.
+  /// The time that the calendar offers without a [value]; null leaves it empty.
   final RawTimeOfDay? initialTime;
 
-  /// The box's name, drawn above it and spoken as its name.
+  /// The label above it.
   final String? labelText;
 
-  /// Supporting text under the box; an error takes its place.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the box after the warning sign, the box's edge
-  /// heavier.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Its spoken name when there is no [labelText].
+  /// The name for a screen reader, for a field without a [labelText].
   final String? semanticLabel;
 
-  /// The day the dialog's month marks as today.
+  /// The day that is marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// Which days can be chosen, beside the bounds; null for all.
+  /// Whether a day between [firstDate] and [lastDate] can be chosen; null for all.
   final bool Function(DateTime day)? selectable;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether the time is written with 24 hours; null follows the device.
   final bool? alwaysUse24HourFormat;
 
-  /// Whether it takes the focus as it first shows, on its first figure.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides for the box, over [RetroDesktopThemeData.textFieldTheme].
+  /// Its style, over [RetroDesktopThemeData.textFieldTheme].
   final RetroDesktopStyle? style;
 
   // The box a text field sinks, the figures in it; [trailing] at its end.
@@ -910,12 +896,12 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
           style: style,
           padding: const EdgeInsetsDirectional.fromSTEB(
             RetroDesktopSpacing.s8,
+            0,
             RetroDesktopSpacing.s2,
-            RetroDesktopSpacing.s2,
-            RetroDesktopSpacing.s2,
+            0,
           ),
           child: ConstrainedBox(
-            constraints: BoxConstraints(minHeight: tall - 4),
+            constraints: BoxConstraints(minHeight: tall),
             child: Row(
               children: [
                 Expanded(
@@ -925,7 +911,11 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
                   ),
                 ),
                 const SizedBox(width: RetroDesktopSpacing.s6),
-                trailing,
+                // As high as the field at most, whatever its target.
+                ConstrainedBox(
+                  constraints: BoxConstraints(maxHeight: tall),
+                  child: trailing,
+                ),
               ],
             ),
           ),
@@ -1080,7 +1070,9 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
           alwaysUse24HourFormat: alwaysUse24HourFormat,
           semanticLabel: labelText ?? semanticLabel,
           autofocus: autofocus,
-          frameBuilder: box.frame,
+          // As much room round it as round the other fields, on a desk.
+          frameBuilder: (context, states, parts) =>
+              RetroDesktopReach(child: box.frame(context, states, parts)),
           literalBuilder: box.literal,
           segmentBuilder: box.segment,
           // The time's line under the day's, where both do not fit.
@@ -1157,28 +1149,25 @@ class RetroDesktopDateTimePicker extends StatelessWidget {
   }
 }
 
-/// A clock time without a date, timezone or dependency on Material's TimeOfDay.
+/// A time of day.
 @immutable
 class RetroDesktopTime {
-  /// Creates a [RetroDesktopTime].
+  /// The time [hour] : [minute].
   const RetroDesktopTime(this.hour, this.minute)
     : assert(hour >= 0 && hour < 24),
       assert(minute >= 0 && minute < 60);
 
-  /// The hour of the day, from 0 through 23.
+  /// The hour, from 0 to 23.
   final int hour;
 
-  /// The minute of the hour, from 0 through 59.
+  /// The minute, from 0 to 59.
   final int minute;
 
-  /// Returns a copy with the supplied values replaced.
+  /// A copy with the given values replaced.
   RetroDesktopTime copyWith({int? hour, int? minute}) =>
       RetroDesktopTime(hour ?? this.hour, minute ?? this.minute);
 
-  /// This time as the reader's language writes it, through ui_core's
-  /// `RawWidgetsLocalizations.formatTimeOfDay`: on a 24-hour clock with
-  /// [use24Hour] ("00:05"), else on the language's own clock ("12:05 AM" in
-  /// English, "00:05" in German).
+  /// The time as text in the app's language, such as "00:05". Without [use24Hour] it is "12:05 AM" in English.
   String format(BuildContext context, {bool use24Hour = true}) =>
       RawWidgetsLocalizations.of(context).formatTimeOfDay(
         RawTimeOfDay(hour: hour, minute: minute),
@@ -1195,13 +1184,13 @@ class RetroDesktopTime {
       '${hour.toString().padLeft(2, '0')}:${minute.toString().padLeft(2, '0')}';
 }
 
-/// A value-controlled time picker with keyboard menus for the hour and minute.
+/// Two or three selects for a time: the hour, the minute, and AM or PM. In a form, use a [RetroDesktopTimeField].
 ///
 /// ```dart
 /// RetroDesktopTimePicker(value: const RetroDesktopTime(9, 30), onChanged: (_) {})
 /// ```
 class RetroDesktopTimePicker extends StatelessWidget {
-  /// Creates a [RetroDesktopTimePicker].
+  /// A picker that shows [value].
   const RetroDesktopTimePicker({
     super.key,
     this.value,
@@ -1211,27 +1200,21 @@ class RetroDesktopTimePicker extends StatelessWidget {
     this.errorText,
   });
 
-  /// What is wrong, said under the picker as a field says it, the warning sign leading the words; the picker's box
-  /// takes the heavier edge, and a screen reader hears it as invalid, the words as its hint. Inside a
-  /// [RetroDesktopFormField], leave it null and give the field the error.
+  /// The error text under it. In a [RetroDesktopFormField] give the error to that instead.
   final String? errorText;
 
-  /// The current value to display or edit.
+  /// The chosen time; null shows 12:00.
   final RetroDesktopTime? value;
 
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<RetroDesktopTime>? onChanged;
 
-  /// Whether to use a 24-hour clock; null follows the host preference.
+  /// Whether the time is written with 24 hours; null follows the device.
   final bool? use24Hour;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1375,7 +1358,7 @@ class RetroDesktopTimePicker extends StatelessWidget {
   }
 }
 
-/// Opens a clock dialog and returns the confirmed time.
+/// Opens a dialog to choose a time and returns it, or null when it is cancelled.
 Future<RetroDesktopTime?> showRetroDesktopTimePicker(
   BuildContext context, {
   RetroDesktopTime? value,

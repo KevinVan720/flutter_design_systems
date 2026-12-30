@@ -6,28 +6,28 @@ import '../grid/canvas.dart';
 import '../grid/shape.dart';
 import 'colors.dart';
 
-/// The state a raised key is drawn in.
+/// The state in which a button is drawn.
 ///
 /// {@category Grid}
 enum PixelKeyState {
-  /// At rest on its band.
+  /// Neither hovered nor pressed.
   rest,
 
-  /// Under a pointer: its face one step lighter.
+  /// Hovered.
   hover,
 
-  /// Pressed: sunk the depth of its band.
+  /// Pressed.
   pressed,
 
-  /// Held down (a selected toggle): half sunk.
+  /// Selected, such as a toggle that is on.
   latched,
 
-  /// Off: a flat dithered face, no band.
+  /// Disabled.
   disabled,
 }
 
-/// Pixel's materials, drawn in whole art pixels: raised keys, sunken wells,
-/// windows and the focus brackets.
+/// Draws Pixel's buttons, fields, cards and focus marks on a [PixelCanvas], for
+/// components of your own.
 ///
 /// ```dart
 /// PixelPaint(
@@ -39,9 +39,10 @@ enum PixelKeyState {
 ///
 /// {@category Grid}
 extension PixelMaterials on PixelCanvas {
-  /// A raised key of [ramp]: a face on a front band [front] art pixels deep
-  /// ([PixelRelief.band] when null), its bevel lit from the top start,
-  /// outlined in its edge (or [edge]). A press sinks it into its band.
+  /// Draws a raised button in the colours of [ramp].
+  ///
+  /// [front] is its height in art pixels, the [PixelRelief.band] of [effects]
+  /// when null. [edge] replaces the colour of its outline.
   void key(
     PixelRamp ramp, {
     required PixelColors colors,
@@ -92,9 +93,8 @@ extension PixelMaterials on PixelCanvas {
     runs(s.outline(), line, dx: x, dy: y + sink);
   }
 
-  /// A key's face under a pointer: halfway to its light, or as near as keeps
-  /// the words on it as readable as at rest (4.5:1, or the rest's own when
-  /// that is less).
+  /// The colour of a hovered button: lighter, but only as far as the text on it
+  /// stays easy to read.
   static Color _hoverFace(PixelRamp ramp) {
     double contrast(Color a, Color b) {
       final (x, y) = (a.computeLuminance(), b.computeLuminance());
@@ -109,10 +109,10 @@ extension PixelMaterials on PixelCanvas {
     return ramp.face;
   }
 
-  /// A sunken well (a field, a track, an empty box): the shade on its top
-  /// start, the light on its bottom end, outlined in the well's edge (or
-  /// [edge]), filled with its face (or [fill]). In error its edge is the
-  /// danger colour, doubled inside.
+  /// Draws the box of a field, a track or an empty checkbox.
+  ///
+  /// [fill] and [edge] replace the colours of its surface and outline. With
+  /// [error] the outline is in the danger colour.
   void well({
     required PixelColors colors,
     required PixelRelief effects,
@@ -145,12 +145,11 @@ extension PixelMaterials on PixelCanvas {
     }
   }
 
-  /// A window (a card, a dialog, a menu, a toast) of [ramp] (the surface's
-  /// by default): an outline, an inner rim, the light falling from its top
-  /// in three dither steps, and a drop under it, as [effects] has them. A
-  /// [double] frame adds a second outline two pixels in. [lightDepth]
-  /// keeps the light within that many rows of the top (a menu's, over its
-  /// first row only); null spreads it over the window's height.
+  /// Draws the box of a card, a dialog, a menu or a toast, in the colours of
+  /// [ramp], or of [PixelColors.surface] when null.
+  ///
+  /// [double] adds a second outline inside. [lightDepth] is the height of the
+  /// light at the top, in art pixels; null spreads it over the whole height.
   void window({
     required PixelColors colors,
     required PixelRelief effects,
@@ -210,9 +209,10 @@ extension PixelMaterials on PixelCanvas {
     if (double) runs(s.inset(2).outline(), line, dx: x, dy: y + sink);
   }
 
-  /// Pixel's focus: four corner brackets [gap] art pixels round the rect at
-  /// [x], [y], [w] by [h], [arm] pixels long, each with a one-pixel shadow so
-  /// it reads on any ground; [frame] breathes them a pixel out.
+  /// Draws the four corner marks of the focus around a rectangle, [gap] art
+  /// pixels away from it.
+  ///
+  /// [arm] is their length, and [frame] moves them further out.
   void brackets(
     int x,
     int y,
@@ -240,8 +240,8 @@ extension PixelMaterials on PixelCanvas {
     }
   }
 
-  /// A dotted rule: every [step]th art pixel along [w] from [x], from the
-  /// start edge.
+  /// Draws a dotted line, [w] art pixels long, from [x], which is counted from
+  /// the start side. Every [step]th pixel is filled.
   void dots(int x, int y, int w, Color color, {int step = 2}) {
     for (var i = 0; i < w; i += step) {
       startRect(x + i, y, 1, 1, color);

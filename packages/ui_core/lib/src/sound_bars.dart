@@ -1,4 +1,4 @@
-/// Sound as a row of bars: heard so far and still to come, or coming in now.
+/// A sound drawn as a row of bars, such as a voice message ([RawSoundBars]).
 library;
 
 import 'dart:math' as math;
@@ -11,12 +11,12 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'slider.dart';
 
-/// Paints a [RawSoundBars] from its details.
+/// What [RawSoundBars.builder] gets to draw the bars.
 ///
 /// {@category Data display}
 @immutable
 class RawSoundBarsDetails {
-  /// The bars' details; the part makes them.
+  /// Made by the [RawSoundBars].
   const RawSoundBarsDetails({
     required this.bars,
     required this.played,
@@ -24,34 +24,26 @@ class RawSoundBarsDetails {
     required this.states,
   });
 
-  /// Each bar's level, 0 to 1, first to last in the order they are heard.
+  /// The height of each bar, from 0 to 1, in the order they are heard.
   final List<double> bars;
 
-  /// How much has been heard, 0 to 1 of the whole row; 1 while recording.
+  /// How much has been played, from 0 to 1; always 1 while recording.
   final double played;
 
-  /// How far the row has moved toward its start since the last bar came in
-  /// while recording, 0 to 1 of a bar and its gap; 0 otherwise and under
-  /// Reduce Motion.
+  /// How far to move the row towards its start while recording, from 0 to 1
+  /// bar. It is 0 with Reduce Motion.
   final double shift;
 
-  /// Hovered, focused, dragged or disabled, as a slider.
+  /// The states: hovered, focused (by the keyboard), dragged and disabled.
   final Set<WidgetState> states;
 }
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([RawSoundBars.recording]). It plays and records nothing itself:
-/// give it the [levels] and where the player stands.
+/// A sound drawn as a row of bars: a voice message to play, or one that is
+/// being recorded ([RawSoundBars.recording]).
 ///
-/// As many bars as fit the width are drawn by [builder], each the loudest of
-/// the levels it stands for. A press, a drag, the arrow keys (a second) and
-/// the page keys (five) move through it when [onSeek] is given, as a
-/// [RawSlider]; the row runs with the reading direction. A screen reader
-/// hears the time and the length.
-///
-/// While recording, a bar comes in at the end ten times a second at the
-/// `level` given last and the others move over; under Reduce Motion they
-/// change places without moving.
+/// It doesn't play or record anything. Give it the [levels] of the sound and
+/// the [position] of your player, and move the player in [onSeek]. It can be
+/// used like a slider.
 ///
 /// ```dart
 /// RawSoundBars(
@@ -65,7 +57,7 @@ class RawSoundBarsDetails {
 ///
 /// {@category Data display}
 class RawSoundBars extends StatefulWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A sound with [levels], played up to [position].
   const RawSoundBars({
     super.key,
     required this.levels,
@@ -78,7 +70,8 @@ class RawSoundBars extends StatefulWidget {
     this.semanticLabel,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1.
+  /// A sound that is being recorded, now as loud as [level], from 0 to 1. A new
+  /// bar appears ten times a second.
   const RawSoundBars.recording({
     super.key,
     required double this.level,
@@ -91,33 +84,34 @@ class RawSoundBars extends StatefulWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1.
+  /// How loud the sound is over its length, each from 0 to 1. Give as many as
+  /// you like; one bar shows the loudest of several.
   final List<double> levels;
 
-  /// How loud it is now, while recording.
+  /// How loud the sound is now, from 0 to 1; null if it isn't recording.
   final double? level;
 
-  /// Where the player stands.
+  /// How far the sound has been played.
   final Duration position;
 
-  /// The whole length.
+  /// The length of the sound.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the position to play from; null disables seeking.
   final ValueChanged<Duration>? onSeek;
 
-  /// A bar's width and the gap after it.
+  /// The width of a bar with the gap after it.
   final double barExtent;
 
-  /// The row's height.
+  /// The height of the row.
   final double height;
 
-  /// What a screen reader calls it; null: a voice message, or a recording
-  /// ([RawWidgetsLocalizations.voiceMessageLabel],
-  /// [RawWidgetsLocalizations.recordingLabel]).
+  /// The name for a screen reader; null uses
+  /// [RawWidgetsLocalizations.voiceMessageLabel] or
+  /// [RawWidgetsLocalizations.recordingLabel].
   final String? semanticLabel;
 
-  /// Paints the bars.
+  /// Draws the bars.
   final Widget Function(BuildContext context, RawSoundBarsDetails details)
   builder;
 

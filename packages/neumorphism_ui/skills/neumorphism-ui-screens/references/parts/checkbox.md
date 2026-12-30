@@ -13,8 +13,8 @@ A checkbox answers one question with yes or no.
 
 `NeumorphicCheckbox(…)`
 
-- `FocusNode? focusNode`: An optional focus node for the control; it uses its own when null.
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required bool? value`: Whether a receipt is requested.
 - `required String? semanticLabel`: Names the choice.
 - `ValueChanged<bool?>? onChanged`: Updates the request when the checkbox changes.

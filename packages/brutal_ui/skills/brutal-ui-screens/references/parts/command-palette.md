@@ -14,21 +14,21 @@ A command palette finds a command by its name and runs it.
 `BrutalCommandPalette(…)`
 
 - `required List<BrutalCommand> commands`: Searchable action names and callbacks.
-- `ValueChanged<BrutalCommand>? onSelected`: Takes the command chosen; null runs its own `onPressed`.
+- `ValueChanged<BrutalCommand>? onSelected`: Called with the chosen command; null calls its `onPressed`.
 - `String? hintText`: Prompt in the search field.
-- `String? emptyText`: What the list says when nothing matches; null says the reader's word (`RawWidgetsLocalizations.noResultsLabel`, "No results").
+- `String? emptyText`: The text when nothing matches; null uses "No results" in the user's language.
 - `bool autofocus = false`
 
 ## Its pieces
 
 `BrutalCommand(…)`
 
-- `required String label`: Its text.
-- `required VoidCallback? onPressed`: What it does; null shows it disabled.
-- `String? group`: The heading it stands under.
-- `Widget? icon`: A glyph before the text.
-- `String? shortcut`: Its keys, shown at the row's end.
-- `List<String> keywords = const []`: Other words that find it.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when the command is chosen; null disables it.
+- `String? group`: The heading under which it stands.
+- `Widget? icon`: An icon before the label.
+- `String? shortcut`: The shortcut shown at the end of the row.
+- `List<String> keywords = const []`: Other words by which the command is found.
 
 Used with it: [`BrutalButton`](button.md).
 

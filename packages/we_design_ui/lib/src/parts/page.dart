@@ -5,25 +5,22 @@ import 'package:flutter/widgets.dart';
 
 import 'sliver_app_bar.dart';
 
-/// How wide what a page holds is at most, unless it says otherwise.
+/// The greatest width of the content of a page, unless you set another.
 ///
 /// {@category Navigation}
 const double wePageWidth = 1200;
 
-/// Whether the window is as narrow as a phone's. Not exported.
+/// Whether the window is as narrow as a phone.
 bool weIsPhone(BuildContext context) => MediaQuery.sizeOf(context).width < 640;
 
-/// The room at both sides of a page: none on a phone, where rows and cards go
-/// from edge to edge, 24 in a wider window. Not exported.
+/// The space at both sides of a page: 0 on a phone, 24 in a wider window.
 double wePageMargin(BuildContext context) => weIsPhone(context) ? 0 : 24;
 
-/// What a page holds under its [WeSliverAppBar]: a column in the middle of
-/// the page, no wider than the bar's name and buttons stand apart.
+/// The content of a page below a [WeSliverAppBar], in the middle and not wider
+/// than [maxWidth].
 ///
-/// On a phone it has no margins: a [WeListGroup] or a [WeCard] goes from edge
-/// to edge and has its own 16 inside; words and controls that stand on the page
-/// itself need a [Padding] of 16. In a wider window the margins are 24. There is
-/// room at its foot.
+/// On a phone it has no space at the sides, so that a [WeListGroup] or a
+/// [WeCard] is as wide as the page. Put other content into a [Padding] of 16.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -36,7 +33,7 @@ double wePageMargin(BuildContext context) => weIsPhone(context) ? 0 : 24;
 ///
 /// {@category Navigation}
 class WeSliverPage extends SingleChildRenderObjectWidget {
-  /// A column that holds [sliver].
+  /// The content [sliver].
   const WeSliverPage({
     super.key,
     required Widget sliver,
@@ -44,13 +41,14 @@ class WeSliverPage extends SingleChildRenderObjectWidget {
     this.padding,
   }) : super(child: sliver);
 
-  /// How wide the column is at most, without its margins; give the bar over it
-  /// the same. A form and a page of settings read well at 760;
-  /// [double.infinity] takes the whole page.
+  /// The greatest width of the content, without the space at its sides. Give
+  /// the bar above it the same.
+  ///
+  /// 760 is good for a form or settings; [double.infinity] uses the whole page.
   final double maxWidth;
 
-  /// The room round it, in place of the page's margins and the room at its
-  /// foot.
+  /// The space around the content. When null, there is 32 at the bottom, and at
+  /// the sides none on a phone and 24 in a wider window.
   final EdgeInsetsGeometry? padding;
 
   EdgeInsets _room(BuildContext context) {

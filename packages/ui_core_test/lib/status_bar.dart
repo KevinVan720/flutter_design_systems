@@ -1,10 +1,8 @@
-/// Tests a design system runs on its app: the signs of the phone's status bar
-/// (the time, the battery) stand out from the page under them
-/// ([testStatusBar]), and a tap on an iPhone's leads the page to its top
-/// ([testStatusBarTap]).
+/// Tests for the status bar of a phone: its icons must be visible on the page below them ([testStatusBar]), and a tap
+/// on it must scroll a page to the top on an iPhone ([testStatusBarTap]).
 ///
-/// A phone doesn't look at the page: it draws the signs light or dark as the app
-/// last told it. An app in dark on a phone in light needs light signs.
+/// The icons are light or dark as the app tells the phone. An app in dark mode must ask for light ones, even if the
+/// phone is in light mode.
 ///
 /// ```dart
 /// testStatusBar(
@@ -25,16 +23,10 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// Tests that the status bar's signs fit the page under them, on iOS and on
-/// Android.
+/// Tests that the icons in the status bar are visible on the page below them, on iOS and Android.
 ///
-/// [app] makes the design system's app, light or dark, with a home. Each page is
-/// drawn in both while the phone itself is in the other mode: an empty one, and
-/// each of [pages], such as one with the design system's top bar. What the app
-/// told the phone is held against the pixels under the bar.
-///
-/// A page that says it for itself, with an [AnnotatedRegion] of its own, keeps
-/// the last word.
+/// [app] puts a page in the design system's app, in light or dark mode. An empty page is tested, and each of [pages],
+/// such as one with an app bar. An [AnnotatedRegion] in a page must overrule the app.
 void testStatusBar({
   required Widget Function(Brightness brightness, Widget home) app,
   Map<String, WidgetBuilder> pages = const {},
@@ -101,12 +93,10 @@ void testStatusBar({
   }, variant: phones);
 }
 
-/// Tests that a tap on an iPhone's status bar leads a page to its top, and that
-/// nothing else does: Android has no such tap, and a computer no such bar.
+/// Tests that a tap on the status bar scrolls a page to the top on an iPhone, and does nothing on other platforms.
 ///
-/// [app] makes the design system's app, light or dark, with a home. Each of
-/// [pages] has something to scroll, 300 or more: the design system's screen with
-/// a long body, or a list under its top bar.
+/// [app] puts a page in the design system's app, in light or dark mode. Each of [pages] must be able to scroll by 300
+/// pixels or more.
 ///
 /// ```dart
 /// testStatusBarTap(

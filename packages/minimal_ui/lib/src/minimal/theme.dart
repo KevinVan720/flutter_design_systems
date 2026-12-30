@@ -13,61 +13,47 @@ import 'helpers/bundled.dart';
 import 'knobs.dart';
 import 'shapes.dart';
 
-/// Design tokens and theme assembly — the only styling vocabulary a
-/// Minimal screen uses.
-///
-/// Fixed scales (spacing, radius, icon size) are compile-time consts.
-/// Theme-dependent tokens (colour, type, the corner scale, the row and
-/// hairline geometry) live on [MinimalThemeData], a value an app installs
-/// once with a [MinimalTheme] in its `builder:` and every widget reads via
-/// `context.minimalTheme`. Screens never write raw numbers, hex colours or
-/// TextStyles — everything routes through this file's names. A theme comes
-/// from Minimal's own palette ([MinimalThemeData.standard]) or an app's own
-/// colours ([MinimalThemeData.from]), and [MinimalThemeData.copyWith] moves it
-/// toward a brand.
-///
-/// Minimal reads no Material `ThemeData`: every part takes its tokens from
-/// [MinimalTheme].
+/// Minimal's theme: colours, text styles, spacing, corners, shadows, motion and
+/// a style for each component.
 
-/// The spacing scale: steps of 4 px, with 2 px for a hairline's space.
+/// Minimal's spacing, on a 4 px grid.
 abstract final class MinimalSpacing {
-  /// 2 px: a hairline's space, a badge's offset.
+  /// 2 px.
   static const double s2 = 2;
 
-  /// 4 px: between a label and its help line.
+  /// 4 px: between a label and its help text.
   static const double s4 = 4;
 
-  /// 8 px: between related parts of a row.
+  /// 8 px: between things in a row.
   static const double s8 = 8;
 
-  /// 12 px: a card's tight padding, between stacked controls.
+  /// 12 px: between controls.
   static const double s12 = 12;
 
-  /// 16 px: a card's padding, between rows of a form.
+  /// 16 px: between the rows of a form.
   static const double s16 = 16;
 
   /// 20 px.
   static const double s20 = 20;
 
-  /// 24 px: between sections of a page.
+  /// 24 px: between the sections of a page.
   static const double s24 = 24;
 
   /// 32 px.
   static const double s32 = 32;
 
-  /// 40 px: space below a page's last row.
+  /// 40 px: below the last row of a page.
   static const double s40 = 40;
 
   /// 48 px.
   static const double s48 = 48;
 
-  /// 64 px: an empty state's space.
+  /// 64 px: around an empty page's message.
   static const double s64 = 64;
 }
 
-/// Corner radii for component identity (true circles and pills). The
-/// theme's corner language (card/control/small/sheet) lives on
-/// [MinimalThemeData].
+/// Fixed corner radii. The corners that components use belong to the theme:
+/// [MinimalThemeData.shapeScheme].
 abstract final class MinimalCorners {
   /// 4 px.
   static const double r4 = 4;
@@ -84,46 +70,40 @@ abstract final class MinimalCorners {
   /// 24 px.
   static const double r24 = 24;
 
-  /// Fully round: a pill's or a circle's ends.
+  /// Round ends.
   static const double rFull = 999;
 }
 
-/// Icon sizes. [i18] is Minimal's own default glyph; [i14] is the glyph a
-/// 28 px pill or a small button carries.
+/// Icon sizes.
 abstract final class MinimalIconSize {
-  /// 14 px: a 28 px pill's or a small button's glyph.
+  /// 14 px: in a small button or a pill.
   static const double i14 = 14;
 
-  /// 16 px: a button's or a field's glyph.
+  /// 16 px: in a button or a field.
   static const double i16 = 16;
 
-  /// 18 px: Minimal's default glyph, a row's.
+  /// 18 px: in a row, and the default.
   static const double i18 = 18;
 
-  /// 20 px: a tab's glyph.
+  /// 20 px: in a tab.
   static const double i20 = 20;
 
-  /// 24 px: a feature glyph.
+  /// 24 px: a large icon.
   static const double i24 = 24;
 
-  /// 32 px: an empty state's glyph.
+  /// 32 px: a very large icon.
   static const double i32 = 32;
 }
 
-/// Minimal's motion: how long a press, a change of state and an entrance
-/// take, and the one curve they run on. Minimal motion is instant: fades
-/// finish inside [base], nothing bounces and nothing scales.
-///
-/// A theme holds one ([MinimalThemeData.motion]); a part reads
-/// [MinimalMotion.of], which is [off] where the platform asks for less
-/// motion or a `RawMotionScope` turns it down, so every part lands at once.
+/// How long Minimal's changes take, and their curve. With Reduce Motion on,
+/// they happen at once.
 ///
 /// ```dart
 /// MinimalThemeData.standard().copyWith(motion: const MinimalMotion(base: Duration(milliseconds: 200)))
 /// ```
 @immutable
 class MinimalMotion with Diagnosticable {
-  /// Minimal's own timings unless named.
+  /// Durations and a curve; Minimal's own by default.
   const MinimalMotion({
     this.fast = const Duration(milliseconds: 90),
     this.base = const Duration(milliseconds: 120),
@@ -131,35 +111,33 @@ class MinimalMotion with Diagnosticable {
     this.curve = Curves.easeOutCubic,
   });
 
-  /// Minimal's own: 90, 120 and 160 ms on a decelerate.
+  /// Minimal's own: 90, 120 and 160 ms.
   static const MinimalMotion standard = MinimalMotion();
 
-  /// No motion: every change lands at once.
+  /// No motion: every change happens at once.
   static const MinimalMotion off = MinimalMotion(
     fast: Duration.zero,
     base: Duration.zero,
     slow: Duration.zero,
   );
 
-  /// The motion in force at [context]: the theme's, or [off] where the
-  /// platform asks for less motion or a `RawMotionScope` turns it down.
+  /// The motion at [context]: the theme's, or [off] with Reduce Motion on.
   static MinimalMotion of(BuildContext context) =>
       rawReduceMotionOf(context) ? off : MinimalTheme.of(context).motion;
 
-  /// A press, a check: 90 ms in Minimal's own.
+  /// The time for a press or a check.
   final Duration fast;
 
-  /// A fade or a change of state: 120 ms in Minimal's own.
+  /// The time for a fade or a change of state.
   final Duration base;
 
-  /// An entrance, a slide between pages: 160 ms in Minimal's own.
+  /// The time for something that appears.
   final Duration slow;
 
-  /// The curve every change runs on: a decelerate, no overshoot, in
-  /// Minimal's own.
+  /// The curve of every change.
   final Curve curve;
 
-  /// This with the named timings changed.
+  /// A copy with the given values replaced.
   MinimalMotion copyWith({
     Duration? fast,
     Duration? base,
@@ -172,7 +150,7 @@ class MinimalMotion with Diagnosticable {
     curve: curve ?? this.curve,
   );
 
-  /// Between [a] and [b]: the timings blend; the curve flips at the middle.
+  /// Between [a] and [b] at [t]; the curve changes halfway.
   static MinimalMotion lerp(MinimalMotion a, MinimalMotion b, double t) {
     if (identical(a, b)) return a;
     Duration between(Duration x, Duration y) => Duration(
@@ -209,29 +187,26 @@ class MinimalMotion with Diagnosticable {
   }
 }
 
-/// The three shadows Minimal casts: [sm] under a raised chip or a pressed
-/// segment's plate, [md] under what floats over the page (a menu, a snack
-/// bar), [lg] under a sheet or a dialog. Minimal separates with hairlines, so
-/// only what floats casts one.
+/// Minimal's shadows. Only what floats has one, such as a menu or a dialog;
+/// everything else is set apart by thin lines.
 ///
 /// ```dart
 /// MinimalThemeData.standard().copyWith(elevation: MinimalElevation.none)
 /// ```
 @immutable
 class MinimalElevation with Diagnosticable {
-  /// The shadows as given; each empty unless named.
+  /// The given shadows; one that isn't given is empty.
   const MinimalElevation({
     this.sm = const [],
     this.md = const [],
     this.lg = const [],
   });
 
-  /// Minimal's own, cast for [brightness]: soft neutral drops, deeper in
-  /// dark mode.
+  /// Minimal's own shadows for [brightness].
   factory MinimalElevation.of(Brightness brightness) =>
       brightness == Brightness.dark ? _lookDark : _lookLight;
 
-  /// No shadows: what floats is set off by its hairline alone.
+  /// No shadows.
   static const MinimalElevation none = MinimalElevation();
 
   static final MinimalElevation _lookLight = MinimalElevation(
@@ -245,17 +220,16 @@ class MinimalElevation with Diagnosticable {
     lg: _shadowsDark[2],
   );
 
-  /// The faintest lift: a pressed segment's plate, a raised chip, a raised
-  /// card.
+  /// The smallest: a raised card.
   final List<BoxShadow> sm;
 
-  /// What floats over the page: a menu or a snack bar.
+  /// For what floats over the page: a menu or a toast.
   final List<BoxShadow> md;
 
-  /// A sheet or a dialog.
+  /// For a sheet or a dialog.
   final List<BoxShadow> lg;
 
-  /// This with the named shadows changed.
+  /// A copy with the given shadows replaced.
   MinimalElevation copyWith({
     List<BoxShadow>? sm,
     List<BoxShadow>? md,
@@ -263,9 +237,8 @@ class MinimalElevation with Diagnosticable {
   }) =>
       MinimalElevation(sm: sm ?? this.sm, md: md ?? this.md, lg: lg ?? this.lg);
 
-  /// These shadows [strength] times as strong: 0 casts none, 1 leaves them as
-  /// they are, 2 makes them twice as dark, up to a colour with nothing left to
-  /// see through. Their offsets and blurs stay.
+  /// These shadows made lighter or darker: 0 is none, 1 the same, 2 twice as
+  /// dark.
   ///
   /// ```dart
   /// theme.copyWith(elevation: theme.elevation.withStrength(0.5))
@@ -285,7 +258,7 @@ class MinimalElevation with Diagnosticable {
     return MinimalElevation(sm: cast(sm), md: cast(md), lg: cast(lg));
   }
 
-  /// Between [a] and [b], shadow by shadow.
+  /// Between [a] and [b] at [t].
   static MinimalElevation lerp(
     MinimalElevation a,
     MinimalElevation b,
@@ -321,7 +294,7 @@ class MinimalElevation with Diagnosticable {
   }
 }
 
-/// EdgeInsets shortcuts on the spacing scale.
+/// Common paddings.
 abstract final class MinimalInsets {
   /// 4 px on every side.
   static const EdgeInsets all4 = EdgeInsets.all(MinimalSpacing.s4);
@@ -405,14 +378,14 @@ abstract final class MinimalInsets {
     vertical: MinimalSpacing.s16,
   );
 
-  /// The screen gutter alone, for a full-bleed list whose rows run edge to
-  /// edge but whose type keeps the page's measure.
+  /// The page margin at both sides, for a list whose rows reach the edges of
+  /// the screen.
   static const EdgeInsets gutter = EdgeInsets.symmetric(
     horizontal: MinimalChromeMetrics.gutter,
   );
 
-  /// Default screen body padding: the gutter at the sides, a row's breath at
-  /// the top, space for overshoot at the bottom.
+  /// The padding of a page: the page margin at the sides, 16 above and 40
+  /// below.
   static const EdgeInsets screen = EdgeInsets.fromLTRB(
     MinimalChromeMetrics.gutter,
     MinimalSpacing.s16,
@@ -421,21 +394,15 @@ abstract final class MinimalInsets {
   );
 }
 
-/// Minimal's glyph: an icon drawn at the theme's stroke, in the quiet text colour
-/// unless told otherwise. Every Minimal component draws its icons through
-/// it, and a page should too.
+/// An icon drawn as thin as the theme says ([MinimalThemeData.iconStroke]).
 ///
-/// Lucide ships its stroke as one font family per weight (`Lucide100` …
-/// `Lucide600`, the same codepoints in each), so a Lucide glyph is re-cut
-/// onto the 300 family while [MinimalThemeData.iconStroke] is nearer its stroke
-/// than the typeface's own (every preset's is). Any other [IconData] draws
-/// exactly as given.
+/// Only Lucide's icons have a thinner version; other icons stay as they are.
 ///
 /// ```dart
 /// MinimalIcon(LucideIcons.bell, color: t.foreground)
 /// ```
 class MinimalIcon extends StatelessWidget {
-  /// Draws [icon] at [size].
+  /// An [icon] of [size].
   const MinimalIcon(
     this.icon, {
     super.key,
@@ -444,35 +411,28 @@ class MinimalIcon extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The glyph.
+  /// The icon.
   final IconData icon;
 
-  /// Its size; [MinimalIconSize.i18] unless given.
+  /// Its size.
   final double size;
 
-  /// Null takes [MinimalThemeData.mutedForeground], the glyph colour of a Minimal
-  /// row.
+  /// Its colour; [MinimalThemeData.mutedForeground] when null.
   final Color? color;
 
-  /// What a screen reader says for it; null for a glyph beside words that say
-  /// it.
+  /// The name for a screen reader; null for an icon beside text that says the
+  /// same.
   final String? semanticLabel;
 
   static const String _lucidePackage = 'lucide_icons_flutter';
 
-  /// The stroke Lucide's 300 cut draws, and the one its own typeface draws, in
-  /// the 24-unit grid.
+  /// The stroke of Lucide's thin icons, and of its normal ones, on a 24 px
+  /// grid.
   static const double _cutStroke = 1.55;
   static const double _faceStroke = 2.0;
 
-  /// [icon] on Lucide's 300 cut when [stroke] is nearer that cut's stroke
-  /// than the typeface's own (every preset's 1.75 is), else [icon] itself; a
-  /// glyph that is not Lucide's comes back untouched.
-  ///
-  /// The cut is a lookup in `internal/lucide_cut.g.dart` (generated from
-  /// lucide_icons_flutter), never an [IconData] made here: a release
-  /// build tree-shakes icon fonts only when every [IconData] in the app is
-  /// const, and refuses one made at run time.
+  /// Lucide's [icon] in its thin or its normal version, whichever is nearer to
+  /// [stroke]. Another icon stays as it is.
   static IconData stroked(IconData icon, double stroke) {
     if (icon.fontPackage != _lucidePackage ||
         (stroke - _cutStroke).abs() >= (stroke - _faceStroke).abs()) {
@@ -503,32 +463,26 @@ class MinimalIcon extends StatelessWidget {
   }
 }
 
-/// The window widths Minimal's layout changes at, and the measures it
-/// keeps. Under [compact] a phone's layout (one column, a tab bar), from
-/// [expanded] a desktop's (a sidebar, the widest measure), a rail between.
-/// The shell, the sheets, the dialogs and the pickers all read these two;
-/// an app that lays out by the window reads them too, not numbers of its
-/// own.
+/// The window widths where Minimal's layout changes, and the widest that
+/// content gets. Below [compact] is a phone with a bottom bar, from [expanded]
+/// a desktop with a sidebar, and between them a rail.
 abstract final class MinimalLayout {
-  /// Below this width the layout is a phone's: one column, a tab bar.
+  /// Below this width the layout is a phone's.
   static const double compact = 600;
 
-  /// From this width the layout is a desktop's: a sidebar, the widest
-  /// measure.
+  /// From this width the layout is a desktop's.
   static const double expanded = 960;
 
-  /// Minimal's minimum tap targets, declared by [MinimalTheme] for the parts under it:
-  /// 40 by 40 for a finger, 24 by 24 for a pointer (WCAG 2.5.8). Density
-  /// never moves them. They are ui_core's own minimum tap targets; a part reads them with
-  /// `RawTapTargets.of(context).sizeOn()`.
+  /// The minimum tap targets: 40 for a finger and 24 for a pointer, at any
+  /// density. Read them with `RawTapTargets.of(context).sizeOn()`.
   static const RawTapTargets tapTargets = RawTapTargets.fallback;
 
-  /// Whether the screen is narrower than [compact].
+  /// Whether the window is narrower than [compact].
   static bool isCompact(BuildContext context) =>
       MediaQuery.sizeOf(context).width < compact;
 
-  /// The measure a page's content keeps at this screen's width: 840 px from
-  /// [expanded], 680 from [compact], the whole width below.
+  /// The widest a page's content gets: 840 from [expanded], 680 from [compact],
+  /// and the whole width on a phone.
   static double contentWidth(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     if (width >= expanded) return 840;
@@ -536,13 +490,12 @@ abstract final class MinimalLayout {
     return width;
   }
 
-  /// The widest a control that fills its column grows from [compact] up (an
-  /// expanded button, a segmented control, a select): on a phone it spans the screen,
-  /// on a tablet or a laptop it stops here, on its start.
+  /// The widest a control gets that fills its column, such as an expanded
+  /// button, from [compact] on.
   static const double controlMax = 320;
 
-  /// [child] (a control that fills its column) held to [controlMax] on its
-  /// start from [compact] up; itself below.
+  /// [child] at most [controlMax] wide, at the start; on a phone as wide as it
+  /// is.
   static Widget capControl(BuildContext context, Widget child) =>
       isCompact(context)
       ? child
@@ -556,10 +509,8 @@ abstract final class MinimalLayout {
           ),
         );
 
-  /// [child] (a control that keeps the width of what it shows: a button
-  /// that does not expand) at that width on its start from [compact] up,
-  /// whatever stretches it (a column's stretch); itself below, where a
-  /// phone's column may stretch it.
+  /// [child] at its own width, at the start, also in a column that stretches
+  /// it. On a phone the column may stretch it.
   static Widget holdWidth(BuildContext context, Widget child) =>
       isCompact(context)
       ? child
@@ -570,22 +521,18 @@ abstract final class MinimalLayout {
           child: child,
         );
 
-  /// The measure a form or a settings page keeps: 640 px from [compact], the
-  /// whole width below. Narrower than [contentWidth]: each row pairs a label
-  /// with its control at the far end, and past this the eye loses the pair
-  /// (a switch 780 px from its label on a laptop).
+  /// The widest a form or a settings page gets: 640 from [compact], and the
+  /// whole width on a phone.
   static double formWidth(BuildContext context) {
     final width = MediaQuery.sizeOf(context).width;
     return width >= compact ? 640 : width;
   }
 }
 
-/// Minimal's colour roles in one appearance, as Material's `ColorScheme`:
-/// the backgrounds, the hairlines, the colours, the one accent and the three
-/// status tones. Every role is materialised — components read values, they
-/// never derive them. `MinimalThemeData.standard` and `MinimalThemeData.from`
-/// build them with every contrast bar held; [copyWith] changes roles as
-/// given and checks nothing.
+/// Minimal's colours by role.
+///
+/// [MinimalThemeData.standard] and [MinimalThemeData.from] make them.
+/// [copyWith] takes any colour, so check that text can still be read on it.
 ///
 /// ```dart
 /// final t = MinimalThemeData.standard();
@@ -595,7 +542,7 @@ abstract final class MinimalLayout {
 /// ```
 @immutable
 class MinimalColors with Diagnosticable {
-  /// Every role, as given.
+  /// Colours given one by one.
   const MinimalColors({
     required this.brightness,
     required this.background,
@@ -631,118 +578,106 @@ class MinimalColors with Diagnosticable {
     required this.selection,
   });
 
-  /// Which appearance these colours are for.
+  /// Light or dark.
   final Brightness brightness;
 
   /// The page background.
   final Color background;
 
-  /// Cards, sheets, menus and docked bars.
+  /// The background of cards, sheets, menus and bars.
   final Color card;
 
-  /// The quiet fill: table headers, the selected filter, a set pill.
+  /// A quiet background: a table's header, a highlighted menu row, a flat card.
   final Color muted;
 
-  /// A well BELOW the background: code blocks, an inset input, an empty track.
+  /// A stronger one than [muted]: a code block, a disabled field.
   final Color sunken;
 
-  /// The text colour as a background: a snack bar, a tooltip, an inverted badge.
+  /// The background of a tooltip: the text colour.
   final Color surfaceInverse;
 
-  /// The hairline every row, bar and container draws.
+  /// The thin lines between rows and round cards and fields.
   final Color border;
 
-  /// A firmer hairline: a hovered field's border, a divider that must hold.
+  /// A stronger line, for one that must be seen.
   final Color borderStrong;
 
-  /// The edge that makes an idle control findable: an unchecked box, a
-  /// switch's off track. Unlike the hairlines it clears 3:1 against the
-  /// background, the surface and the quiet fill in every preset, so an empty
-  /// checkbox never reads as a missing one.
+  /// The border of a control that would otherwise not be seen: a checkbox, a
+  /// radio or a switch that is off.
   final Color input;
 
-  /// The text colour every title and value prints in.
+  /// Text and icons.
   final Color foreground;
 
-  /// The quiet text colour: a row's meta, a caption, an idle glyph. Clears AA on
-  /// the background.
+  /// Supporting text and most icons: a row's second line, a caption.
   final Color mutedForeground;
 
-  /// Faint text colour for decorative marks and secondary icons.
+  /// Faint text and icons: disabled text, a row's arrow.
   final Color textTertiary;
 
-  /// Colour on [surfaceInverse].
+  /// Text on [surfaceInverse].
   final Color textInverse;
 
-  /// The one colour spent on the thing to act on.
+  /// The accent colour, for the main action and for what is on.
   final Color primary;
 
-  /// Text and glyphs on a [primary] fill, at AA contrast for a 13 px label.
+  /// Text and icons on [primary].
   final Color primaryForeground;
 
-  /// The accent's quiet fill: a selected row, an accent tag.
+  /// A light tint of the accent colour, behind a tag, a tinted card or a range
+  /// of days.
   final Color primarySubtle;
 
-  /// The accent as TEXT or a thin glyph (a link, an accent tag, a
-  /// selection check): [primary] itself wherever it clears AA on the background
-  /// and on [primarySubtle], another cut where it does not: deeper on a
-  /// light background (ember's orange), lighter on a dark one (the standard
-  /// indigo in dark mode). [primary] stays the fill — the primary button, a
-  /// toggle's track, a bar.
+  /// The accent colour for text and thin icons, such as a link. It differs from
+  /// [primary] where that would be hard to read.
   final Color primaryText;
 
-  /// A status colour splits in two: the fill ([success], [warning],
-  /// [destructive]) for dots, bars, heatmap cells and filled glyphs, and the text colour
-  /// ([successText], ...) for words and thin strokes, which clears AA on the
-  /// background and on the tone's subtle fill in every preset.
+  /// The colour of success for icons, dots and bars; use [successText] for
+  /// text.
   final Color success;
 
-  /// Text on a [success] fill: the text colour in light, where white on the green
-  /// fails AA, and the dark background in dark.
+  /// Text on [success].
   final Color onSuccess;
 
-  /// The success tone's quiet fill.
+  /// A light tint of the colour of success, behind text.
   final Color successSubtle;
 
-  /// [success] as text: `Paid`, `+12%`, a kept count.
+  /// The colour of success for text.
   final Color successText;
 
-  /// The warning tone's fill: a late dot, an in-progress ring.
+  /// The colour of a warning for dots and bars; use [warningText] for text.
   final Color warning;
 
-  /// The warning tone's quiet fill.
+  /// A light tint of the colour of a warning, behind text.
   final Color warningSubtle;
 
-  /// [warning] as text or a thin glyph: `Late`, a due time, the
-  /// in-progress ring.
+  /// The colour of a warning for text and thin icons.
   final Color warningText;
 
-  /// The danger tone's fill: the destructive button, an error dot.
+  /// Red, for a destructive button and an error's border; use [destructiveText]
+  /// for text.
   final Color destructive;
 
-  /// Text on a [destructive] fill (the destructive button's label).
+  /// Text on [destructive].
   final Color destructiveForeground;
 
-  /// The danger tone's quiet fill.
+  /// A light tint of red, behind text.
   final Color destructiveSubtle;
 
-  /// [destructive] as text: an error line, a `Bug` label, a negative delta.
+  /// Red for text: an error, a destructive action in a menu.
   final Color destructiveText;
 
-  /// An informational note or highlight an app wants to name for the job
-  /// (a hint, a "new" marker): the accent's Colour, so a word in it clears AA
-  /// on the background in every preset (ember's orange fill would not). It is
-  /// an app-level role — no Minimal component reads it; a status speaks in
-  /// its own tone (work in progress is [warning]).
+  /// A colour for information in your own app; no component uses it. It is the
+  /// accent colour unless you change it.
   final Color info;
 
-  /// The scrim under a sheet or a dialog.
+  /// What covers the page behind a sheet or a dialog.
   final Color overlay;
 
-  /// The keyboard focus ring every focusable control draws.
+  /// The focus ring.
   final Color ring;
 
-  /// A highlighted row: selected, or the current match.
+  /// The background of a selected row.
   final Color selection;
 
   List<Color> get _roles => [
@@ -849,7 +784,7 @@ class MinimalColors with Diagnosticable {
         selection: r[30],
       );
 
-  /// These colours with the named roles changed.
+  /// A copy with the given colours replaced.
   MinimalColors copyWith({
     Brightness? brightness,
     Color? background,
@@ -918,7 +853,7 @@ class MinimalColors with Diagnosticable {
     selection: selection ?? this.selection,
   );
 
-  /// Between [a] and [b], role by role; the appearance flips at the middle.
+  /// Between [a] and [b] at [t].
   static MinimalColors lerp(MinimalColors a, MinimalColors b, double t) {
     if (identical(a, b)) return a;
     final x = a._roles, y = b._roles;
@@ -948,13 +883,7 @@ class MinimalColors with Diagnosticable {
   }
 }
 
-/// Minimal's type scale, as Material's `TextTheme`: complete styles with
-/// family, size, weight, height and colour baked in. Geist for words, Geist
-/// Mono (tabular figures) for [giant], [figure] and [mono], whose word gap is
-/// Geist's space rather than a full mono cell, so `25 Sep` reads as one
-/// space and a column of stamps still aligns (a code block restores the
-/// cell, `MinimalCodeBlock`). [label] is the uppercase group-header register:
-/// components print it upper-cased.
+/// Minimal's text styles: Geist for text, Geist Mono for numbers and code.
 ///
 /// ```dart
 /// final t = MinimalThemeData.standard();
@@ -964,7 +893,7 @@ class MinimalColors with Diagnosticable {
 /// ```
 @immutable
 class MinimalTextTheme with Diagnosticable {
-  /// Every step, as given.
+  /// Styles given one by one; Minimal's own come from [MinimalTextTheme.from].
   const MinimalTextTheme({
     required this.giant,
     required this.hero,
@@ -982,8 +911,7 @@ class MinimalTextTheme with Diagnosticable {
     required this.control,
   });
 
-  /// The look's scale in [typeface], coloured in [colors]: the primary colour for
-  /// every step but [caption] and [label], which take the quiet one.
+  /// Minimal's styles in [typeface] and the text colours of [colors].
   factory MinimalTextTheme.from(
     MinimalColors colors, [
     MinimalTypeface typeface = MinimalTypeface.look,
@@ -1027,50 +955,47 @@ class MinimalTextTheme with Diagnosticable {
     );
   }
 
-  /// The largest figure: a KPI's value, a balance. Geist Mono.
+  /// The largest number: a balance, the value of a statistic. In Geist Mono.
   final TextStyle giant;
 
-  /// A landing's headline.
+  /// The headline of a landing page.
   final TextStyle hero;
 
-  /// A page's display title.
+  /// The large title of a page.
   final TextStyle display;
 
-  /// A page title.
+  /// The title of a page.
   final TextStyle h1;
 
-  /// A section title.
+  /// The title of a section.
   final TextStyle h2;
 
-  /// A card's or a row group's title.
+  /// The title of a card or a group of rows.
   final TextStyle h3;
 
-  /// A lead paragraph.
+  /// A first paragraph.
   final TextStyle bodyLarge;
 
-  /// The default text: a row's title, a paragraph.
+  /// Text to read, and the title of a row.
   final TextStyle body;
 
-  /// Dense text: a table cell, a field's value.
+  /// Small text: a table's cells, the text in a field.
   final TextStyle bodySmall;
 
-  /// A caption or a row's meta, in the quiet text colour.
+  /// Supporting text: a caption, a row's second line.
   final TextStyle caption;
 
-  /// The uppercase group-header register, in the quiet text colour: components
-  /// print it upper-cased.
+  /// The header of a group, which components show in capitals.
   final TextStyle label;
 
-  /// Stamps, ids and code: Geist Mono with tabular figures.
+  /// Times, ids and code, in Geist Mono with digits of equal width.
   final TextStyle mono;
 
-  /// A figure that leads its line — a total, a count, a time: [h3]'s size
-  /// and weight in Geist Mono with tabular figures. The action bar's
-  /// summary prints in it.
+  /// A number that matters: a total, a count or a time. Like [h3], in Geist
+  /// Mono.
   final TextStyle figure;
 
-  /// A control's label: 13/16 medium. Buttons at sm and md print in it; lg
-  /// steps up to [body] medium.
+  /// The label of a control. A large button uses [body] instead.
   final TextStyle control;
 
   List<TextStyle> get _steps => [
@@ -1124,13 +1049,12 @@ class MinimalTextTheme with Diagnosticable {
     control: s[13],
   );
 
-  /// Every step through [f]: `text.map((s) => s.copyWith(height: 1.3))`.
+  /// Every style changed by [f]: `text.map((s) => s.copyWith(height: 1.3))`.
   MinimalTextTheme map(TextStyle Function(TextStyle style) f) =>
       _fromSteps([for (final s in _steps) f(s)]);
 
-  /// The scale moved from [from]'s colours to [to]'s: a step in one of
-  /// [from]'s text colours takes [to]'s for the same role; any other colour
-  /// stays.
+  /// These styles with [from]'s text colours replaced by [to]'s. Other colours
+  /// stay.
   MinimalTextTheme recolored(MinimalColors from, MinimalColors to) {
     if (identical(from, to)) return this;
     final inks = <Color, Color>{
@@ -1144,7 +1068,7 @@ class MinimalTextTheme with Diagnosticable {
     });
   }
 
-  /// This with the named steps changed.
+  /// A copy with the given styles replaced.
   MinimalTextTheme copyWith({
     TextStyle? giant,
     TextStyle? hero,
@@ -1177,7 +1101,7 @@ class MinimalTextTheme with Diagnosticable {
     control: control ?? this.control,
   );
 
-  /// Between [a] and [b], step by step.
+  /// Between [a] and [b] at [t].
   static MinimalTextTheme lerp(
     MinimalTextTheme a,
     MinimalTextTheme b,
@@ -1208,17 +1132,12 @@ class MinimalTextTheme with Diagnosticable {
   }
 }
 
-/// Minimal's theme, as `ThemeData` is Material's: the colour roles, the type
-/// scale, the elevation, the corner scale and the other knobs, Minimal's own
-/// row geometry, and the component themes. What `MinimalTheme.of(context)`
-/// (and `context.minimalTheme`) returns. Immutable: [copyWith] and [lerp]
-/// make new ones. Hand it to `MinimalApp(light:, dark:)`, or install it with
-/// a [MinimalTheme] in the app's `builder:`, under a `MaterialApp`, a
-/// `CupertinoApp` or a `WidgetsApp` alike.
+/// What Minimal's components read: colours, text styles, corners, density and a
+/// [MinimalStyle] for each component. Get it with `context.minimalTheme`.
 ///
-/// Every colour role and type step reads straight off the theme as well
-/// (`t.primary` is `t.colors.primary`, `t.body` is `t.text.body`), the way a
-/// Minimal screen writes them.
+/// Use [MinimalThemeData.standard], or [MinimalThemeData.from] for your own
+/// colour, and give it to a `MinimalApp` or a [MinimalTheme]. Colours and text
+/// styles can be read from it directly: `t.primary`, `t.body`.
 ///
 /// ```dart
 /// final dark = MinimalThemeData.from(
@@ -1235,9 +1154,8 @@ class MinimalTextTheme with Diagnosticable {
 /// ```
 @immutable
 class MinimalThemeData with Diagnosticable {
-  /// A theme from [colors]; every other part the look's own unless named.
-  /// [text] defaults to the look's scale in [typeface], coloured in [colors].
-  /// The shadows are the look's, cast for [colors]' appearance.
+  /// A theme of [colors]. A null [text] is made from them and [typeface]; a
+  /// null [density] follows the platform.
   MinimalThemeData({
     this.id = 'custom',
     required this.colors,
@@ -1265,12 +1183,8 @@ class MinimalThemeData with Diagnosticable {
        text = text ?? MinimalTextTheme.from(colors, typeface),
        elevation = elevation ?? MinimalElevation.of(colors.brightness);
 
-  /// Minimal's own palette: neutral greys under a blue accent, in light mode or
-  /// in dark mode, the theme an app gets when it names none. The same
-  /// brightness always returns the same instance, so a rebuild that asks again
-  /// notifies nothing. An app's own colours: [MinimalThemeData.from] draws
-  /// every role from an accent and a neutral, and the constructor takes them
-  /// all as a [MinimalColors].
+  /// Minimal's own theme, grey with a blue accent, in light or dark mode. This
+  /// is what an app gets when it sets none.
   factory MinimalThemeData.standard([
     Brightness brightness = Brightness.light,
   ]) => _presets[('standard', brightness)] ??= MinimalThemeData(
@@ -1282,21 +1196,13 @@ class MinimalThemeData with Diagnosticable {
 
   static final Map<(String, Brightness), MinimalThemeData> _presets = {};
 
-  /// A theme in an app's own colours, in either appearance as the presets
-  /// are: [primary] for the one thing to act on (the primary button, a
-  /// switch that is on, a selected segment), and [neutral] to tint the
-  /// greys toward (a warm or a cool grey; null keeps the standard preset's
-  /// neutral greys).
+  /// A theme from your own colour: [primary] is the accent colour, and
+  /// [neutral] tints the greys.
   ///
-  /// It adjusts rather than asserts, so any colours give a theme that holds
-  /// the presets' bars: the label on the accent, the accent's colour (links,
-  /// checks) on every background and on its own quiet fill, the colours on the
-  /// backgrounds, the control edge, the faint text colour of secondary icons and every
-  /// mark at 3:1. A colour that already
-  /// holds is kept as given; read `colors.primary` and `colors.primaryText` to
-  /// see where they landed. When the accent sits too close to the danger or
-  /// the warning tone to tell apart, that tone moves (a cooler crimson, a
-  /// yellower ochre), as the ember preset's do.
+  /// [primary] is used as it is, and its label is light or dark, whichever can
+  /// be read. Links, text on tints and the greys are made lighter or darker
+  /// until they can be read. When [primary] is close to the red or the amber,
+  /// those change a little.
   ///
   /// ```dart
   /// final brand = MinimalThemeData.from(
@@ -1329,66 +1235,56 @@ class MinimalThemeData with Diagnosticable {
       {};
   static const int _fromThemesKept = 16;
 
-  /// What's in scope at [context]; the same as [MinimalTheme.of].
+  /// The theme above [context]; the same as [MinimalTheme.of].
   static MinimalThemeData of(BuildContext context) => MinimalTheme.of(context);
 
-  /// Its palette's name: `standard` for Minimal's own, else what the app
-  /// calls it (`custom` unless given).
+  /// The theme's name: `standard` for Minimal's own, `custom` for yours unless
+  /// you give one.
   final String id;
 
-  /// The colour roles.
+  /// The colours.
   final MinimalColors colors;
 
-  /// The type scale.
+  /// The text styles.
   final MinimalTextTheme text;
 
-  /// The shadows the theme casts: Minimal's own soft neutral drops for the
-  /// colours' appearance unless given; [MinimalElevation.none] casts none.
+  /// The shadows.
   final MinimalElevation elevation;
 
-  /// The faintest lift: [elevation]'s small shadow.
+  /// The smallest shadow, [MinimalElevation.sm].
   List<BoxShadow> get shadowSm => elevation.sm;
 
-  /// What floats over the page (a menu, a snack bar): [elevation]'s middle
-  /// shadow.
+  /// The shadow of what floats, [MinimalElevation.md].
   List<BoxShadow> get shadowMd => elevation.md;
 
-  /// A sheet or a dialog: [elevation]'s large shadow.
+  /// The shadow of a sheet or a dialog, [MinimalElevation.lg].
   List<BoxShadow> get shadowLg => elevation.lg;
 
-  /// How a card sets itself off the page, unless a card names its own:
-  /// [MinimalCardTreatment.outlined], the card fill inside its hairline, in
-  /// Minimal's own.
+  /// How cards stand out from the page, unless a card sets its own.
   final MinimalCardTreatment cardTreatment;
 
-  /// How a [MinimalListSection] divides its rows, unless a section names its
-  /// own: [MinimalDividers.standard], a hairline under every row but the
-  /// last, in Minimal's own.
+  /// What separates the rows of a [MinimalListSection], unless a section sets
+  /// its own.
   final MinimalDividers dividers;
 
-  /// The timings and the curve every part moves on; parts read them through
-  /// [MinimalMotion.of], which stills them where the platform asks.
+  /// How long changes take. Read it with [MinimalMotion.of], which follows
+  /// Reduce Motion.
   final MinimalMotion motion;
 
-  /// The glyphs the parts draw for their own marks (a close, a chevron, a
-  /// check, the status marks): Lucide's, at [iconStroke], unless given. An
-  /// app swaps a role with `glyphs.merge(RawGlyphs({...}))`.
+  /// The icons that components draw themselves, such as close or a check mark.
+  /// Replace one with `glyphs.merge(RawGlyphs({...}))`.
   final RawGlyphs glyphs;
 
-  /// An app's own values riding on the theme, read with [extension].
+  /// Your app's own theme values, read with [extension].
   final RawThemeExtensions extensions;
 
-  /// The extension of type [T] on [extensions], or null:
+  /// Your app's own theme value of type [T], or null:
   /// `context.minimalTheme.extension<BrandTokens>()`.
   T? extension<T>() => extensions.get<T>();
 
-  /// The corners every framed part reads, through [shapes]: Minimal's own
-  /// by default ([defaultShapeScheme]: 4, 8, 10, 14 and 18), drawn as given
-  /// ([shapeRanges] holds the bands Minimal's own design keeps to). Round
-  /// corners only; no stroke and no depth are opened (Minimal draws hairlines and casts shadows only
-  /// under what floats). A change of corners eases across with the theme
-  /// ([lerp]). `MinimalShapes(radius: r).scheme` sets every step from one
-  /// radius.
+  /// The corners, in steps: each component uses the one for its size
+  /// ([MinimalShapes]). Set all of them from one radius with
+  /// `MinimalShapes(radius: r)`.
   ///
   /// ```dart
   /// final square = MinimalThemeData.standard().copyWith(
@@ -1397,7 +1293,7 @@ class MinimalThemeData with Diagnosticable {
   /// ```
   final RawShapeScheme shapeScheme;
 
-  /// Minimal's own corners: round, 4, 8, 10, 14 and 18.
+  /// Minimal's own corners: 4, 8, 10, 14 and 18.
   static const RawShapeScheme defaultShapeScheme = RawShapeScheme(
     corners: RawCornerScale(
       extraSmall: 4,
@@ -1408,15 +1304,7 @@ class MinimalThemeData with Diagnosticable {
     ),
   );
 
-  /// The bands Minimal's own design keeps a [shapeScheme] in: round corners
-  /// alone; each step from square (Minimal reads as itself square, its hairlines and
-  /// dense rows carrying it) to the most a 32 px control holds before it
-  /// reads as a pill: a mark to 8, a control to 12, a card to 14, a dialog
-  /// to 20, the extra large step to 24; no stroke and no depth. An app's
-  /// part may take its own step on each corner (its style's `corners`),
-  /// any step from square to a capsule: Minimal's corners carry no material
-  /// or light, so no step breaks it. Nothing applies these bands: a scheme
-  /// past them is drawn as given.
+  /// The range each step was drawn for. A theme can go outside it.
   static const RawShapeRanges shapeRanges = RawShapeRanges(
     extraSmall: RawBand(0, 8),
     small: RawBand(0, 12),
@@ -1425,23 +1313,20 @@ class MinimalThemeData with Diagnosticable {
     extraLarge: RawBand(0, 24),
   );
 
-  /// The corner scale every framed part reads: [shapeScheme] as the outline
-  /// each role draws.
+  /// [shapeScheme] as the shape of each kind of component.
   late final MinimalShapes shapes = MinimalShapes.of(shapeScheme);
 
-  /// How compact the controls stand. Unset, the platform's own
-  /// ([MinimalDensity.adaptivePlatformDensity]): standard on a phone,
+  /// How tall and wide controls are. Unless you set it, standard on a phone and
   /// compact on a desktop.
   MinimalDensity get density =>
       _chosenDensity ?? MinimalDensity.adaptivePlatformDensity;
   final MinimalDensity? _chosenDensity;
 
-  /// Whether [density] is the platform's own, no density having been set.
+  /// Whether [density] follows the platform, because you didn't set it.
   bool get followsPlatformDensity => _chosenDensity == null;
 
-  /// This theme under the platform's Increase Contrast setting, which
-  /// `MinimalTheme` applies by itself: the quiet colours step up one, and the
-  /// hairlines take the colours' strength.
+  /// This theme with stronger text and lines. [MinimalTheme] uses it when the
+  /// platform asks for more contrast.
   MinimalThemeData get highContrast => _contrasted[this] ??= copyWith(
     colors: colors.copyWith(
       mutedForeground: colors.foreground,
@@ -1455,69 +1340,60 @@ class MinimalThemeData with Diagnosticable {
   static final Expando<MinimalThemeData> _contrasted =
       Expando<MinimalThemeData>('minimal contrast');
 
-  /// The surfaces [text] was set in.
+  /// The typefaces of [text].
   final MinimalTypeface typeface;
 
-  /// The component themes.
+  /// The style of each component.
   final MinimalComponentThemes components;
 
-  /// A list row's height, at [density]: 44 at standard; a denser step
-  /// tightens it down to a finger's minimum tap target (the row is its own tap target),
-  /// a looser one grows it.
+  /// The height of a list row at [density]: 44 at standard, and never less than
+  /// a finger needs.
   double get rowHeight => density.height(
     MinimalChromeMetrics.row,
     least: MinimalLayout.tapTargets.touch.height,
   );
 
-  /// A dense list row's height, at [density]: 36 at standard.
+  /// The height of a dense list row at [density]: 36 at standard.
   double get rowHeightCompact =>
       density.height(MinimalChromeMetrics.rowCompact);
 
-  /// The stroke weight of a Lucide glyph (the icon font draws it; a painted
-  /// status glyph matches it): 1.75 in Minimal's own, any width above 0. The
-  /// font ships two cuts (1.55 and 2.0) and [MinimalIcon] draws the nearer;
-  /// a painted mark draws the width itself.
+  /// How thick icons are drawn, on a 24 px grid. Lucide's icons come in 1.55
+  /// and 2, and [MinimalIcon] takes the nearer one.
   final double iconStroke;
 
-  /// Which appearance this theme is for.
+  /// Light or dark.
   Brightness get brightness => colors.brightness;
 
-  /// Which appearance this theme IS: true in light.
+  /// Whether the theme is light.
   bool get isLightAppearance => colors.brightness == Brightness.light;
 
-  /// The width of every rule between rows and around a section: 1 in
-  /// Minimal's own; 0.5 for a print feel, 0 for none (rows keep their
-  /// rhythm).
+  /// The width of the lines between rows and round sections; 0 for none.
   final double hairline;
 
-  /// The width of a control's border: 1 in Minimal's own, 0 for none.
+  /// The width of a control's border; 0 for none.
   final double borderWidth;
 
-  /// The width of the keyboard's focus ring: 2 in Minimal's own, 0 for none.
+  /// The width of the focus ring; 0 for none.
   final double focusWidth;
 
-  /// How far a disabled control fades: its opacity, 0.45 in Minimal's own.
+  /// The opacity of a disabled control.
   final double disabledOpacity;
 
-  /// A rule in the theme's hairline colour and width, for a Border.
+  /// A line in the theme's colour and width, for a [Border].
   BorderSide get rule => hairline <= 0
       ? BorderSide.none
       : BorderSide(color: colors.border, width: hairline);
 
-  /// The corner radius of a card, a list section, a menu and a snack bar:
-  /// [shapeScheme]'s medium step.
+  /// The corner radius of cards, list sections, menus and toasts.
   double get cardRadius => shapeScheme.corners.medium;
 
-  /// The corner radius of a button, a field and a select: [shapeScheme]'s
-  /// small step.
+  /// The corner radius of buttons, fields and selects.
   double get controlRadius => shapeScheme.corners.small;
 
-  /// The corner radius of a tag, a key cap and (to 5) a checkbox's box:
-  /// [shapes]' extra small step.
+  /// The corner radius of tags, a shortcut's keys and checkboxes (at most 5).
   double get smallRadius => shapeScheme.corners.extraSmall;
 
-  /// The corner radius of a dialog and a bottom sheet: [shapeScheme]'s large
-  /// step.
+  /// The corner radius of dialogs and bottom sheets.
   double get sheetRadius => shapeScheme.corners.large;
 
   // The colour roles, read straight off the theme.
@@ -1659,10 +1535,11 @@ class MinimalThemeData with Diagnosticable {
   /// [MinimalTextTheme.control].
   TextStyle get control => text.control;
 
-  /// This with the named parts changed. A new [colors] re-colours the type
-  /// scale (a step in one of the old colours takes the new one for its role)
-  /// and recasts the look's shadows; a new [typeface] sets the type anew in
-  /// it. Pass [text] or the shadows to set them as given.
+  /// A copy with the given values replaced.
+  ///
+  /// New [colors] also recolour the text and Minimal's own shadows; a new
+  /// [typeface] sets all text styles anew. Give [text] or [elevation] to keep
+  /// your own.
   MinimalThemeData copyWith({
     String? id,
     MinimalColors? colors,
@@ -1722,9 +1599,8 @@ class MinimalThemeData with Diagnosticable {
     );
   }
 
-  /// Between [a] and [b]: colours, type, shadows, corners and sizes blend;
-  /// the preset id, the appearance and the typefaces flip at the middle, as
-  /// [ThemeData.lerp] does. `AnimatedMinimalTheme` animates with it.
+  /// Between [a] and [b] at [t]. The name, typefaces, card style and dividers
+  /// change halfway.
   static MinimalThemeData lerp(
     MinimalThemeData a,
     MinimalThemeData b,
@@ -1909,18 +1785,13 @@ class _MinimalScope extends InheritedTheme
       data != oldWidget.data || dark != oldWidget.dark;
 }
 
-/// Puts Minimal in scope for everything under it, as Material's `Theme`
-/// does. It is the whole install: put one in any app's `builder:`, under a
-/// `MaterialApp`, a `CupertinoApp` or a `WidgetsApp` alike, and every look
-/// installs the same way (`<Look>Theme(data: <Look>ThemeData.standard())`).
-/// [MinimalApp] puts one in for an app that is Minimal alone.
-/// Under it, any editable text wears Minimal's caret and selection colours,
-/// a scroll bar Minimal's bar, and every text has Minimal's body style to
-/// fall back on. Minimal's own page routes move Minimal's way on every
-/// platform; an app on Flutter's own `MaterialApp` puts the same map in its
-/// `ThemeData` for its own routes, as [minimalPageTransitions] shows.
-/// Another one restyles a part of the tree. An `InheritedTheme`, so what a
-/// route or an overlay captures keeps the Minimal it was raised in.
+/// Provides [data] to every Minimal component below. [MinimalApp] includes it;
+/// in another app put it in the `builder:`.
+///
+/// It also sets Minimal's text style, text selection colours and scroll bar for
+/// everything below. Use another one further down to change part of the app.
+/// Page transitions of a `MaterialApp` are set in its `ThemeData`, with
+/// [minimalPageTransitions].
 ///
 /// ```dart
 /// MaterialApp(
@@ -1934,7 +1805,7 @@ class _MinimalScope extends InheritedTheme
 /// )
 /// ```
 class MinimalTheme extends StatelessWidget {
-  /// Scopes [data] over [child].
+  /// [data] for [child] and everything below it.
   const MinimalTheme({
     super.key,
     required this.data,
@@ -1942,30 +1813,29 @@ class MinimalTheme extends StatelessWidget {
     this.darkData,
   });
 
-  /// The theme for what is under it.
+  /// The theme.
   final MinimalThemeData data;
 
-  /// The tokens a media background ([MinimalBackground.media]) is drawn in
-  /// whatever the appearance: the app's dark theme. Null takes [data].
+  /// The dark theme, for what stands on a video or photo
+  /// ([MinimalBackground.media]) also in light mode; [data] when null.
   final MinimalThemeData? darkData;
 
-  /// What it styles.
+  /// What the theme is for.
   final Widget child;
 
-  /// The theme in scope at [context], or the standard light theme when there
-  /// is none, as `Theme.of` gives Material's default.
-  /// `context.minimalTheme` is the same; [maybeOf] answers null instead.
+  /// The theme above [context], or Minimal's own light theme when there is
+  /// none.
   static MinimalThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
   static final MinimalThemeData _fallback = MinimalThemeData.standard();
 
-  /// The theme in scope at [context], or null.
+  /// The theme above [context], or null.
   static MinimalThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_MinimalScope>()?.data;
 
-  /// The tokens a media background wears at [context]: the [darkData] theme in
-  /// scope, or the theme itself when none was given.
+  /// The theme for what stands on a video or photo at [context]: [darkData], or
+  /// the theme itself when that is null.
   static MinimalThemeData darkOf(BuildContext context) {
     final scope = context.dependOnInheritedWidgetOfExactType<_MinimalScope>();
     if (scope == null) return of(context);
@@ -2025,9 +1895,8 @@ class MinimalTheme extends StatelessWidget {
   }
 }
 
-/// Animates to a new [data] over [duration] (200 ms, Material's
-/// `AnimatedTheme` default), as `AnimatedTheme` does: colours, type, corners
-/// and sizes blend through [MinimalThemeData.lerp].
+/// A [MinimalTheme] that changes to new [data] over [duration], as
+/// `AnimatedTheme` does.
 ///
 /// ```dart
 /// AnimatedMinimalTheme(
@@ -2038,7 +1907,7 @@ class MinimalTheme extends StatelessWidget {
 /// )
 /// ```
 class AnimatedMinimalTheme extends ImplicitlyAnimatedWidget {
-  /// Animates [child]'s theme to [data].
+  /// [child] in a theme that changes to [data].
   const AnimatedMinimalTheme({
     super.key,
     required this.data,
@@ -2049,13 +1918,13 @@ class AnimatedMinimalTheme extends ImplicitlyAnimatedWidget {
     super.onEnd,
   });
 
-  /// The theme to arrive at.
+  /// The theme to change to.
   final MinimalThemeData data;
 
-  /// [MinimalTheme.darkData], passed through as it is.
+  /// As [MinimalTheme.darkData]; it changes at once.
   final MinimalThemeData? darkData;
 
-  /// What it styles.
+  /// What the theme is for.
   final Widget child;
 
   @override
@@ -2090,7 +1959,7 @@ class _AnimatedMinimalThemeState
   );
 }
 
-/// A tween between two Minimal themes, through [MinimalThemeData.lerp].
+/// A tween between two themes, with [MinimalThemeData.lerp].
 class MinimalThemeDataTween extends Tween<MinimalThemeData> {
   /// From [begin] to [end].
   MinimalThemeDataTween({super.begin, super.end});
@@ -2099,14 +1968,13 @@ class MinimalThemeDataTween extends Tween<MinimalThemeData> {
   MinimalThemeData lerp(double t) => MinimalThemeData.lerp(begin!, end!, t);
 }
 
-/// How a scroll looks under Minimal: a thin bar in [thumb] on a desktop,
-/// the stretch on Android, and nothing of Material's. [MinimalTheme]
-/// installs it.
+/// How scrolling looks: a thin scroll bar on a desktop, and Android's stretch.
+/// [MinimalTheme] sets it.
 class MinimalScrollBehavior extends ScrollBehavior {
-  /// A behaviour whose bar is drawn in [thumb].
+  /// A scroll bar in [thumb].
   const MinimalScrollBehavior(this.thumb);
 
-  /// The bar's colour.
+  /// The colour of the scroll bar.
   final Color thumb;
 
   @override
@@ -2146,38 +2014,34 @@ class MinimalScrollBehavior extends ScrollBehavior {
       oldDelegate.thumb != thumb;
 }
 
-/// The accessor every Minimal widget reads its tokens through.
+/// Reads the theme as `context.minimalTheme`.
 extension MinimalThemeContext on BuildContext {
-  /// The app's design tokens: `context.minimalTheme.primary`, ...
+  /// The [MinimalThemeData] above this context ([MinimalTheme.of]).
   MinimalThemeData get minimalTheme => MinimalTheme.of(this);
 }
 
-/// The one motion switch every Minimal component reads.
+/// Reads whether to animate as `context.minimalStill`.
 extension MinimalMotionContext on BuildContext {
-  /// Whether to show the final frame immediately.
-  ///
-  /// Returns true when the platform asks for reduced motion
-  /// (`MediaQuery.disableAnimations`, or iOS's Reduce Motion). Read it during
-  /// build to follow changes.
+  /// Whether to show changes at once, because Reduce Motion is on. Read it in
+  /// `build`, so that it follows the setting.
   bool get minimalStill => rawReduceMotionOf(this);
 }
 
-/// Scale-step adjustments that keep a style on the scale.
+/// Short ways to change a text style.
 extension MinimalTextStyle on TextStyle {
-  /// Recolour a scale step: `t.body.c(t.mutedForeground)`.
+  /// This style in [color]: `t.body.c(t.mutedForeground)`.
   TextStyle c(Color color) => copyWith(color: color);
 
-  /// Emphasise a scale step without leaving the scale.
+  /// This style in weight 600.
   TextStyle get semibold => copyWith(fontWeight: FontWeight.w600);
 
-  /// The quieter emphasis register: one weight up from regular.
+  /// This style in weight 500.
   TextStyle get medium => copyWith(fontWeight: FontWeight.w500);
 }
 
 // ── Presets ──────────────────────────────────────────────────────────────
 
-/// One preset's colour roles in one appearance; [_colors] turns it into
-/// the theme's roles.
+/// The colours of Minimal's own theme in light or dark mode.
 typedef _Palette = ({
   Color background,
   Color card,
@@ -2306,19 +2170,12 @@ const _Palette _standardDark = (
 
 const List<FontFeature> _tabular = <FontFeature>[FontFeature.tabularFigures()];
 
-/// The typefaces' space advances, in em: Geist Mono's is a full cell (600 of
-/// 1000 units, as wide as a digit), Geist's a quarter em (250).
+/// The width of a space in Geist Mono and in Geist, in em.
 const double _monoSpaceEm = 0.6;
 const double _sansSpaceEm = 0.25;
 
-/// What a mono style adds to each space so its word gap is Geist's: set
-/// whole in Geist Mono, a date or a stamp (`25 Sep`, `24 Sep 17:05`) reads
-/// as a double space, because the space is as wide as a digit and a
-/// digit's glyph sits narrower than its cell. Every word stays mono, so a
-/// column of same-shaped stamps still aligns. Logical pixels at [size]: a
-/// copy at another size keeps it, a close enough gap for the few that
-/// resize, and a code block, whose indentation needs the full cell, sets it
-/// back to zero ([MinimalCodeBlock]). Another mono typeface keeps its own gap.
+/// What makes a space in Geist Mono as narrow as in Geist, so `25 Sep` doesn't
+/// look like two spaces. A code block sets it back to 0.
 double _monoWordSpacing(double size) => (_sansSpaceEm - _monoSpaceEm) * size;
 
 TextStyle _type(
@@ -2350,7 +2207,7 @@ TextStyle _type(
   );
 }
 
-/// One preset's palette as the theme's colour roles.
+/// [p] as the theme's colours.
 MinimalColors _colors(_Palette p) => MinimalColors(
   brightness: p.dark ? Brightness.dark : Brightness.light,
   background: p.background,
@@ -2400,8 +2257,7 @@ MinimalColors _colors(_Palette p) => MinimalColors(
   selection: p.primarySubtle,
 );
 
-/// Returns the shadows for [colors] at [level].
-/// Levels 0, 1 and 2 are used for raised surfaces, floating controls and dialogs.
+/// The shadows of light mode, from small to large.
 final List<List<BoxShadow>> _shadowsLight = _shadows(
   const Color(0xFF0A0A0E),
   0.06,
@@ -2446,7 +2302,7 @@ List<List<BoxShadow>> _shadows(Color shadow, double sm, double md, double lg) =>
 
 const Color _white = Color(0xFFFFFFFF);
 
-/// CIE76 colour difference: the distance between two colours in CIELAB.
+/// How far apart two colours are (CIE76).
 double _deltaE(Color a, Color b) {
   List<double> lab(Color c) {
     double lin(double v) =>
@@ -2468,10 +2324,8 @@ double _deltaE(Color a, Color b) {
   );
 }
 
-/// The greys a named [neutral] tints: its hue at each grey's own tone, its
-/// chroma held to a grey's (a warm or a cool grey, never a colour) and to
-/// RawNeutralTones' cap at the dark end, so a cream's dark mode is a warm
-/// charcoal, not brown.
+/// The greys tinted with [neutral]. They stay greys, however strong its colour
+/// is.
 RawNeutralTones _neutralTones(Color neutral) {
   final hct = RawHct.fromColor(neutral);
   return RawNeutralTones.of(
@@ -2479,15 +2333,14 @@ RawNeutralTones _neutralTones(Color neutral) {
   );
 }
 
-/// The most chroma a tinted grey keeps.
+/// The strongest tint of a grey.
 const double _neutralChroma = 8;
 
-/// One status tone: its fill, quiet fill and colour.
+/// The colours of one status: for a surface, for a tint and for text.
 typedef _Tone = ({Color fill, Color subtle, Color ink});
 
-/// The danger tones a theme from an app's colours may take, the shared one
-/// first: then ember's cooler crimson, then a rose, so a red or an orange
-/// accent never reads as the danger.
+/// The reds for a theme from your own colour. The first one that is far enough
+/// from the accent colour is used.
 const List<_Tone> _dangersLight = [
   (fill: _dangerLight, subtle: _dangerSubtleLight, ink: _dangerInkLight),
   (fill: Color(0xFFC2305A), subtle: Color(0xFFFBE9EE), ink: Color(0xFFC2305A)),
@@ -2499,10 +2352,7 @@ const List<_Tone> _dangersDark = [
   (fill: Color(0xFFE062AE), subtle: Color(0xFF2C1426), ink: Color(0xFFE062AE)),
 ];
 
-/// The warning tones, the shared amber first, then ember's yellower ochre,
-/// then a brown (an orange accent's), then in light a burnt orange (a
-/// yellow accent's, which settles to an olive the others sit near), so no
-/// accent reads as the warning.
+/// The ambers for a theme from your own colour, used in the same way.
 const List<_Tone> _warningsLight = [
   (fill: _warningLight, subtle: _warningSubtleLight, ink: _warningInkLight),
   (fill: Color(0xFFA88400), subtle: Color(0xFFFAF4DC), ink: Color(0xFF846800)),
@@ -2515,7 +2365,8 @@ const List<_Tone> _warningsDark = [
   (fill: Color(0xFFD8A27A), subtle: Color(0xFF2A2017), ink: Color(0xFFD8A27A)),
 ];
 
-/// The first of [tones] that stands 40 ΔE from [primary], or the farthest.
+/// The first of [tones] that is far enough from [primary], or else the
+/// farthest.
 _Tone _apart(Color primary, List<_Tone> tones) {
   for (final tone in tones) {
     if (_deltaE(tone.fill, primary) >= 40) return tone;
@@ -2525,10 +2376,7 @@ _Tone _apart(Color primary, List<_Tone> tones) {
   );
 }
 
-/// The colours `MinimalThemeData.from` builds: the standard palette's
-/// greys (tinted toward [neutral]), [primary] spent as given where it holds
-/// and moved where it does not, and every derived role walked in its own hue
-/// (ui_core's [RawPalette]) until the presets' bars hold.
+/// The colours for [MinimalThemeData.from].
 MinimalColors _derive(Color primary, Color? neutral, Brightness brightness) {
   final dark = brightness == Brightness.dark;
   final p = dark ? _standardDark : _standardLight;

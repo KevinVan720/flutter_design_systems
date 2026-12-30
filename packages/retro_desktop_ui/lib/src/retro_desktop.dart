@@ -1,4 +1,4 @@
-/// Classic Mac and PC controls, menus, windows, and themes for Flutter.
+/// All of Retro Desktop's components and its theme.
 library;
 
 export 'retro_desktop/app.dart';
@@ -7,7 +7,7 @@ export 'retro_desktop/chrome.dart';
 export 'retro_desktop/places.dart';
 export 'retro_desktop/host.dart';
 export 'retro_desktop/controls.dart'
-    hide retroDesktopCheckSurface, retroDesktopFillHeight;
+    hide retroDesktopCheckSurface, retroDesktopFillHeight, retroDesktopInField;
 export 'retro_desktop/frames.dart'
     hide
         retroDesktopCompactHere,

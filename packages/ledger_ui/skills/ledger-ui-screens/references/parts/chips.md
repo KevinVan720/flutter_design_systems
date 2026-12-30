@@ -17,9 +17,9 @@ Chips are small labels that each turn a filter on or off.
 - `Widget label`: Condition applied by the chip.
 - `bool selected = false`: Whether the saved-items filter is active.
 - `VoidCallback? onTap`: Updates the filter when the reader activates the chip.
-- `Widget? icon`: A glyph before the text, drawn at 14.
-- `int? count`: How many things it matches, after the text.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `Widget? icon`: Its icon.
+- `int? count`: A number after the label.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

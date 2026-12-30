@@ -12,14 +12,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'table.dart';
 
-/// The nodes of a [SpectrumTree], which are open and which one is chosen.
+/// The items of a [SpectrumTree], and which of them are open and selected.
 ///
 /// {@category Data}
 typedef SpectrumTreeController<T extends Object> = RawTreeController<T>;
 
-/// Rows that hold rows: folders and what is in them.
-///
-/// The arrow keys go up and down, open a row and close it.
+/// A list of items inside items, such as folders and files, which can be opened
+/// and closed.
 ///
 /// ```dart
 /// SpectrumTree<Folder>(
@@ -32,7 +31,7 @@ typedef SpectrumTreeController<T extends Object> = RawTreeController<T>;
 ///
 /// {@category Data}
 class SpectrumTree<T extends Object> extends StatelessWidget {
-  /// The tree of what [controller] holds.
+  /// A tree of the items in [controller].
   const SpectrumTree({
     super.key,
     required this.controller,
@@ -43,23 +42,25 @@ class SpectrumTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes.
+  /// The items, and which of them are open and selected.
   final SpectrumTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// A node's icon.
+  /// The icon of an item; null for none.
   final Widget? Function(T node, {required bool expanded})? iconOf;
 
-  /// Called with a node that is opened: a double press, or Enter.
+  /// Called when an item without items inside it is pressed, and for any item
+  /// with Enter. When null, Enter opens and closes an item.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.treeStyle]: the rows, their words and
-  /// icons.
+  /// The style of the rows, over [SpectrumThemeData.treeStyle].
+  ///
+  /// Doesn't use `padding`.
   final SpectrumStyle? style;
 
   @override

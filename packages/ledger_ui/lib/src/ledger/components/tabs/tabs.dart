@@ -13,27 +13,16 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/face.dart';
 
-/// In-page sections, peers of one page: a strip 44 tall over the page's
-/// hairline, each [tabs] label set in the sans medium with an optional
-/// [counts] figure after it in the mono, the chosen one in the text colour under
-/// one dark rule and the rest in the secondary text colour. A strip
-/// wider than its space scrolls sideways, keeping the chosen tab in view.
-/// The strip is ui_core's [RawTabBar]: one tab stop, the arrow keys
-/// (mirrored right to left, wrapping) and Home and End move the choice and
-/// the focus with it, and the change runs on ui_core's spring, the old
-/// tab's rule drawn back out as the new one's is drawn in. [padding] insets
-/// the labels (the page's gutter on a full-bleed strip) while the hairline
-/// runs edge to edge. A null [onSelected] shows the strip without letting
-/// it change. A screen reader hears a tab bar, each tab its label, its
-/// count and its place ("Entries, 12, Tab 2 of 3"), and whether it is
-/// chosen. Supply [children] to show a named, swipeable tab panel below the
-/// strip. Give the widget a bounded height when showing panels.
+/// Tabs for the sections of a page, with the open section below them.
+///
+/// With [children] it needs a limited height. Without them it is only the row
+/// of tabs, and you show the section yourself.
 ///
 /// ```dart
 /// LedgerTabs(tabs: const [Text('Overview'), Text('Entries'), Text('Notes')], counts: const [null, 12, 3], selectedIndex: tab, onSelected: (i) => setState(() => tab = i))
 /// ```
 class LedgerTabs extends StatefulWidget {
-  /// A strip of [tabs], the one at [selectedIndex] chosen.
+  /// A row of [tabs], open at [selectedIndex].
   const LedgerTabs({
     required this.tabs,
     required this.selectedIndex,
@@ -49,31 +38,27 @@ class LedgerTabs extends StatefulWidget {
        ),
        assert(children == null || children.length == tabs.length);
 
-  /// The tabs' text, in order.
+  /// The labels of the tabs.
   final List<Widget> tabs;
 
-  /// The chosen tab.
+  /// The open tab.
   final int selectedIndex;
 
-  /// Called with the tab pressed; null shows the strip without letting it
-  /// change.
+  /// Called with the tab that is pressed; null disables them.
   final ValueChanged<int>? onSelected;
 
-  /// One count per tab (null for a tab without one), printed in the mono
-  /// after its label.
+  /// A number after the label of each tab, null for a tab without one.
   final List<int?>? counts;
 
-  /// A page for each tab, in the same order as [tabs]. Omit to show only the strip.
+  /// The section of each tab; null shows only the tabs.
   final List<Widget>? children;
 
-  /// The strip's inset for its labels; the hairline under them ignores it.
+  /// The space around the labels. The line below them ignores it.
   final EdgeInsetsGeometry padding;
 
-  /// Its look, over `components.tabs`.
+  /// Its style, over [LedgerComponentThemes.tabs].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -216,17 +201,17 @@ class _Tab extends StatelessWidget {
     this.style,
   });
 
-  /// The space of the gap its press takes before and after its text.
+  /// The space beside the label that can be pressed too.
   final double before;
   final double after;
   final Widget label;
   final int? count;
   final Set<WidgetState> states;
 
-  /// How chosen it is on ui_core's spring: 1 at rest on it, 0 a tab away.
+  /// How far the tab is chosen, from 0 to 1.
   final double chosen;
 
-  /// The strip's style, over `components.tabs`.
+  /// The style of the tabs.
   final LedgerStyle? style;
 
   @override

@@ -2,19 +2,33 @@
 
 ### Added
 
-- `OneStatGroup` round `OneStat`s that stand beside each other draws their figures in one size. Each shrank to its own
-  tile, so the longer figure was the smaller one.
-- `OneSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a surface
-  that goes from light to dark: they change on the way, when both colours can be read.
+- `OneStatGroup` round `OneStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
+- `OneSurface.builder` builds the content of the surface with the current foreground colour, for text on a surface that
+  goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
+- The skill `one-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
 
 ### Fixed
 
+- Scrolling is much less work for a phone's browser. Each bar and button of glass blurred the page in every frame, even while
+  only a caret blinked. The page is now blurred once, from a small copy, and not at all while it stands still
+  (`RawBackdropScope` of ui_core 3.22.0).
+- What stands at the bottom of an opened page, a message field for example, is as clear as the rest of the page. The
+  fade that belongs under the navigation bar covered it, although there was no bar.
 - The arrows of a `OneBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The strokes of a date are as close to a day or a month of one figure as to one of two, and the first figure starts
-  where the words of a `OneTextField` do. A press beside the figures goes to the nearest.
+- The slashes of a date are as close to a day or a month of one digit as to one of two, and the first digit starts where
+  the text of a `OneTextField` does. A press beside the digits goes to the nearest.
+- The colon of a time is as close to an hour of one digit as to one of two.
+- The numbers of a `OneRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
 - The number of a step in a `OneStepProgress` can be read as the step is reached, and the sign or the letter of a
   `OneIconButton` as it is switched on. In light mode they were gone while the blue came.
+- A `OneIconButton` in a `OneTextField` takes the field's height under a pointer, 36, and so does a tag in a
+  `OneTagInput`. They made the field 40.
+- A `OneIconButton` or a `OneButton` in a `OneTextField` leaves 4 px over and under it. It was as high as the field
+  under a pointer.
+- At 200 % text size a `OneNumberField` and a `OneTagInput` are as high as a `OneTextField`, 60. They were 48 to 68.
 - The part of an `OneSlider` past `warnFrom` is a quiet red in dark mode. It was the pale pink of light mode, the
   brightest thing on the bar. It also fades with a slider that is off.
 - The documentation of `OneTimelineStatus` says what is drawn: a grey disc for what is still to come, a red one with a

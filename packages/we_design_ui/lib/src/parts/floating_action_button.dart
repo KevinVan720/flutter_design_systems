@@ -7,9 +7,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The page's main action on a round button over the page's corner.
-///
-/// Notes at the foot of the page stay clear of it.
+/// A round button over the corner of a page, for its main action.
 ///
 /// ```dart
 /// WeFloatingActionButton(
@@ -21,7 +19,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class WeFloatingActionButton extends StatelessWidget {
-  /// A round button with [icon], or a longer one with a [label] too.
+  /// A round button with [icon]. With a [label] it is longer.
   const WeFloatingActionButton({
     super.key,
     required this.icon,
@@ -41,30 +39,31 @@ class WeFloatingActionButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// Words beside it.
+  /// A text beside the icon.
   final Widget? label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader; the [label] when null.
   final String? semanticLabel;
 
-  /// Whether it is green: the one thing that matters.
+  /// Whether it is green, for the most important action.
   final bool accent;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.floatingActionButtonStyle]: the
-  /// ground, the words, the icon and its size, the corner, the padding and the
-  /// cursor.
+  /// Its style, over [WeThemeData.floatingActionButtonStyle]. `padding` is only
+  /// for one with a [label].
+  ///
+  /// Doesn't use `minimumSize`.
   final WeStyle? style;
 
   @override

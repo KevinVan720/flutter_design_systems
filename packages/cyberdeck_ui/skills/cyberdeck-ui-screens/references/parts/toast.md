@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showCyberdeckToast(context, message, …)` gives `RawToastController`: Shows a toast at the foot of the screen: `message` (and a `title`), with an `actionLabel` button calling `onAction`.
+`showCyberdeckToast(context, message, …)` gives `RawToastController`: Shows a short message at the bottom of the window, with a button if there is an `actionLabel`.
 
 - `BuildContext context`: A context under the app’s `CyberdeckToaster`.
 - `Widget message`: What the notice says.

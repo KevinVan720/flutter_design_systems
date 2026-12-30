@@ -16,19 +16,19 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 - `required double value`: The temperature: 21.
 - `required ValueChanged<double>? onChanged`: Called as a press, a drag or a key moves it.
-- `double min = 0`: The scale's least value.
-- `double max = 100`: The scale's greatest value.
+- `double min = 0`: The least value.
+- `double max = 100`: The greatest value.
 - `double step = 1`: The step it snaps to: half a degree.
 - `double? pageStep`: The step of Page Up and Page Down.
 - `String? label`: Its name, under the value: Thermostat.
 - `RawChartValueFormat? valueFormat`: How the value is written: suffix ' °C', one decimal.
-- `int tickCount = 5`: How many labelled ticks stand round the scale, its ends included.
+- `int tickCount = 5`: How many numbers there are around the dial, with the least and the greatest.
 - `double size = 180`: The dial's width.
-- `String? semanticLabel`: What a screen reader calls it; null, `label`.
-- `ValueChanged<double>? onChangeStart`: Called with the value when a drag or a key starts to move it.
-- `ValueChanged<double>? onChangeEnd`: Called with the value when a move ends.
-- `FocusNode? focusNode`: The dial's focus node.
-- `bool autofocus = false`: Whether it takes the focus when first built.
+- `String? semanticLabel`: The name for a screen reader; null reads the `label`.
+- `ValueChanged<double>? onChangeStart`: Called when a drag or a key begins to change the value.
+- `ValueChanged<double>? onChangeEnd`: Called when the change is over.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the thermostat
 

@@ -14,33 +14,23 @@ import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 
-/// A slider's size, Fluent's `size`: [medium] a 20 thumb on a 4 rail, 32
-/// tall; [small] a 16 thumb on a 2 rail, 24 tall; either 48 tall under a
-/// finger.
+/// The size of a slider.
 enum Fluent2SliderSize {
-  /// The small size.
+  /// 24 tall, with a thumb of 16.
   small,
 
-  /// The medium size.
+  /// 32 tall, with a thumb of 20.
   medium,
 }
 
-/// Fluent 2's Slider: a value between [min] and [max] along a rail (4,
-/// its corners 8) in the accessible stroke, filled in the brand
-/// (`compoundBrandBackground`) up to the thumb: a 20 disc of the surface
-/// with its 1 `neutralStroke1` edge round a 12 brand disc (the brand
-/// ring). With [step] the value snaps and the rail is cut at each step. A
-/// drag or a tap on the rail moves it, as do the arrow keys (a step, or a
-/// hundredth), Page Up and Down (a tenth), Home and End; [onChanged] gets
-/// each value and [onChangeEnd] the one let go at. Read as a slider named
-/// [semanticLabel] saying [valueLabel]'s words (the value by default). Null
-/// [onChanged] draws it disabled.
+/// A line with a thumb that the user drags to choose a number between [min] and
+/// [max]. For an exact number, use a number field.
 ///
 /// ```dart
 /// Fluent2Slider(semanticLabel: 'Volume', value: volume, onChanged: (v) => setState(() => volume = v))
 /// ```
 class Fluent2Slider extends StatefulWidget {
-  /// A slider at [value] between [min] and [max].
+  /// A slider with [value].
   const Fluent2Slider({
     required this.value,
     required this.onChanged,
@@ -59,36 +49,34 @@ class Fluent2Slider extends StatefulWidget {
   }) : assert(step == null || step > 0, 'a positive step'),
        assert(max > min, 'a slider spans a range');
 
-  /// This slider's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.sliderTheme]): the slots its doc names. `textStyle`
-  /// doesn't apply: a slider draws no words.
+  /// Its style, over [Fluent2ThemeData.sliderTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `iconSize`.
   final Fluent2Style? style;
 
-  /// The value the thumb stands at.
+  /// The current value.
   final double value;
 
-  /// Called with the value as the thumb moves; null puts it out of use.
+  /// Called with the new value while the thumb moves; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// Called with the value when the thumb is let go.
+  /// Called with the value when the thumb is released.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The spoken name.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The value at the track's start.
+  /// The value at the start.
   final double min;
 
-  /// The value at the track's end.
+  /// The value at the end.
   final double max;
 
-  /// The step it snaps to; null is continuous.
+  /// The distance between two values it can take; null allows every value.
   final double? step;
 
-  /// Fluent's `size`: the track's and thumb's size.
+  /// The size.
   final Fluent2SliderSize size;
 
   /// {@macro fluent2.focusNode}
@@ -97,14 +85,11 @@ class Fluent2Slider extends StatefulWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// The spoken value; null says the number.
+  /// Writes the value as text for a screen reader; the plain number when null.
   final String Function(double value)? valueLabel;
 
-  /// The cursor over the rail and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the rail, a grab over the
-  /// thumb, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor. A [WidgetStateMouseCursor] can differ while it is
+  /// dragged or disabled.
   final MouseCursor? mouseCursor;
 
   @override
@@ -240,13 +225,7 @@ class _Fluent2SliderState extends State<Fluent2Slider> {
     widget.onChangeEnd?.call(widget.value);
   }
 
-  /// WinUI's Slider (`Slider_themeresources.xaml`): the 4 track in
-  /// `ControlStrongFillColorDefault` and its value in the accent, the 18
-  /// thumb (`ControlSolidFillColorDefault` in `ControlElevationBorderBrush`)
-  /// round its 12 accent dot, scaled 0.86 at rest (over 167 ms), 1.167 under
-  /// the pointer and 0.71 pressed (250 ms), on
-  /// `ControlFastOutSlowInKeySpline`; the steps cut in
-  /// `ControlFillColorInputActive` (`SliderInlineTickBarFill`).
+  /// The slider in the Windows flavor.
   Widget _winRail(
     BuildContext context,
     Fluent2ThemeData t,

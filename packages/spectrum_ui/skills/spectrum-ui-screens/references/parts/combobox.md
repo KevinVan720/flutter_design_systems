@@ -19,21 +19,21 @@ A combobox is a field that suggests matching items from a list as people type.
 - `FutureOr<Iterable<T>> Function(String)? search`: Finds the choices for the typed text itself, for example on a server. The list says while they load, and offers "Try again" if they do not come.
 - `Duration? debounceDuration`: How long typing pauses before `search` runs. By default it runs at every letter.
 - `String Function(T) displayStringForOption = _words`: The text of an option.
-- `String? Function(T)? descriptionOf`: A line under a choice's words in the list.
-- `Widget? Function(T)? iconOf`: An icon before a choice's words in the list.
+- `String? Function(T)? descriptionOf`: A second line below an option; null for none.
+- `Widget? Function(T)? iconOf`: An icon before an option; null for none.
 - `T? value`: The chosen option, with a check in the list.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The hint in an empty field.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The outline turns red.
-- `bool required = false`: Whether a choice has to be made.
+- `bool required = false`: Whether it must be filled in.
 - `bool enabled = true`: Whether the field can be used.
 - `bool requireSelection = false`: Whether only one of the options is accepted. Any other text is removed when you leave the field.
 - `bool Function(T)? isOptionEnabled`: Decides which options can be chosen.
-- `SpectrumSize? size`: How large it is; its form's size when null, and medium outside one.
+- `SpectrumSize? size`: The size; when null, that of its form, or medium without one.
 - `TextEditingController? controller`: The controller of the text. By default the field has its own.
 - `FocusNode? focusNode`: The focus node of the field.
-- `SpectrumStyle? menuStyle`: The list's look over `SpectrumThemeData.menuStyle`.
+- `SpectrumStyle? menuStyle`: The style of the list, over `SpectrumThemeData.menuStyle`.
 
 ## Its pieces
 

@@ -1,8 +1,4 @@
-/// Sketch's charts: line, area, bar, pie and a sparkline, drawn in pencil
-/// on a ruled grid. Areas, bars and slices are hatched, each series at its
-/// own angle, so they part by line as well as by colour. Hover, a
-/// finger's scrub or the arrow keys pick a point and a small sheet reads
-/// it; a screen reader hears the chart's name, its summary and each point.
+/// Sketch's line, area, bar and pie charts, and its sparkline.
 library;
 
 import 'dart:math' as math;
@@ -22,22 +18,23 @@ import 'parts/words.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
-/// A chart's series: its name and points.
+/// One series of a chart: a label and its points.
 ///
 /// {@category Charts}
 typedef SketchChartSeries = RawChartSeries;
 
-/// A point of a [SketchChartSeries]; a null y is a gap.
+/// One point of a series: an x value and a y value, which is null where it is
+/// missing.
 ///
 /// {@category Charts}
 typedef SketchChartPoint = RawChartPoint;
 
-/// How a chart's x axis reads its points.
+/// What the x values of a chart are: numbers, times or categories.
 ///
 /// {@category Charts}
 typedef SketchChartXAxis = RawChartXAxis;
 
-/// A picked point: its series and index.
+/// A picked point: the index of its series and its index in it.
 ///
 /// {@category Charts}
 typedef SketchChartPointRef = RawChartPointRef;
@@ -134,11 +131,11 @@ abstract class _AxesPainter extends CustomPainter {
     details.y.min <= 0 && details.y.max >= 0 ? 0 : details.y.min,
   );
 
-  /// Whether the keys are on the chart (their focus shows).
+  /// Whether it has the keyboard focus.
   bool get focused => details.states.contains(WidgetState.focused);
 
-  /// The point read out; before the first arrow, the keys' place: the first
-  /// point.
+  /// The point to show as picked: the picked one, or with the keyboard focus
+  /// the first one.
   RawChartPointRef? get lit {
     final a = details.active;
     if (a != null || !focused) return a;
@@ -260,6 +257,22 @@ abstract class _AxesPainter extends CustomPainter {
       old.axisWidth != axisWidth;
 }
 
+// The points between one gap and the next.
+List<List<RawChartPoint>> _runs(List<RawChartPoint> points) {
+  final runs = <List<RawChartPoint>>[[]];
+  for (final p in points) {
+    if (p.y != null) {
+      runs.last.add(p);
+    } else if (runs.last.isNotEmpty) {
+      runs.add([]);
+    }
+  }
+  return [
+    for (final run in runs)
+      if (run.isNotEmpty) run,
+  ];
+}
+
 class _LinePainter extends _AxesPainter {
   _LinePainter({
     required super.details,
@@ -280,24 +293,60 @@ class _LinePainter extends _AxesPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    paintAxes(canvas);
     final d = details;
     final plot = d.plotArea;
     // Rings at the points when they stand apart enough to show them.
     final n = d.series.fold(0, (m, s) => math.max(m, s.points.length));
     final dotted = n > 1 && plot.width / (n - 1) >= 18;
-    for (final (i, s) in d.series.indexed) {
+    final lines = [
+      for (final s in d.series)
+        [
+          for (final run in _runs(s.points))
+            [for (final p in run) Offset(d.x.map(p.x), d.y.map(p.y!))],
+        ],
+    ];
+    final a = lit;
+    final picked = [
+      if (a != null)
+        for (final (i, s) in d.series.indexed)
+          if (a.index < s.points.length)
+            if (s.points[a.index] case RawChartPoint(:final x, y: final y?))
+              (i, Offset(d.x.map(x), d.y.map(y))),
+    ];
+    // Each point a small ring drawn by hand on the line.
+    final rings = [
+      if (dotted)
+        for (final (i, runs) in lines.indexed)
+          for (final run in runs)
+            if (run.length > 1)
+              for (final (k, o) in run.indexed)
+                if (!picked.contains((i, o)))
+                  (
+                    i,
+                    SketchPencil.disc(
+                      0x7069 + i * 131 + k,
+                      Rect.fromCircle(center: o, radius: 3.2),
+                      wobble: 0.4 * roughness,
+                    ),
+                  ),
+    ];
+    // The rings are cut free of the lines, on the page, a card or a colour of the
+    // app's own.
+    canvas.save();
+    clipOut(canvas, Offset.zero & size, [
+      for (final (_, ring) in rings) ring,
+      for (final (i, at) in picked)
+        SketchPencil.disc(
+          0x6861 + i,
+          Rect.fromCircle(center: at, radius: 6.5),
+          wobble: 0.6 * roughness,
+        ),
+    ]);
+    paintAxes(canvas);
+    for (final (i, runs) in lines.indexed) {
       final color = palette[i % palette.length];
-      final runs = <List<Offset>>[[]];
-      for (final p in s.points) {
-        if (p.y == null) {
-          if (runs.last.isNotEmpty) runs.add([]);
-          continue;
-        }
-        runs.last.add(Offset(d.x.map(p.x), d.y.map(p.y!)));
-      }
       final r = SketchRandom(i * 97 + 0x6c6e);
-      for (final run in runs.where((r) => r.isNotEmpty)) {
+      for (final run in runs) {
         if (filled && run.length > 1) {
           final under = Path()..moveTo(run.first.dx, base);
           for (final o in run) {
@@ -354,28 +403,9 @@ class _LinePainter extends _AxesPainter {
             ),
             Paint()..color = color,
           );
-        } else if (dotted) {
-          // Each point a small ring drawn by hand on the line.
-          for (final (k, o) in run.indexed) {
-            final ring = SketchPencil.disc(
-              0x7069 + i * 131 + k,
-              Rect.fromCircle(center: o, radius: 3.2),
-              wobble: 0.4 * roughness,
-            );
-            canvas
-              ..drawPath(ring, Paint()..color = colors.paper)
-              ..drawPath(
-                ring,
-                Paint()
-                  ..color = color
-                  ..style = PaintingStyle.stroke
-                  ..strokeWidth = 1.6,
-              );
-          }
         }
       }
     }
-    final a = lit;
     if (a != null) {
       final x = d.x.map(d.series[a.series].points[a.index].x);
       final p = Path();
@@ -394,29 +424,26 @@ class _LinePainter extends _AxesPainter {
           ..style = PaintingStyle.stroke
           ..strokeWidth = 1.2,
       );
-      for (final (i, s) in d.series.indexed) {
-        if (a.index >= s.points.length) continue;
-        final pt = s.points[a.index];
-        if (pt.y == null) continue;
-        final at = Offset(d.x.map(pt.x), d.y.map(pt.y!));
-        canvas
-          ..drawPath(
-            SketchPencil.disc(
-              0x6861 + i,
-              Rect.fromCircle(center: at, radius: 6.5),
-              wobble: 0.6 * roughness,
-            ),
-            Paint()..color = colors.paper,
-          )
-          ..drawPath(
-            SketchPencil.disc(
-              0x646f + i,
-              Rect.fromCircle(center: at, radius: 4.5),
-              wobble: 0.5 * roughness,
-            ),
-            Paint()..color = palette[i % palette.length],
-          );
-      }
+    }
+    canvas.restore();
+    for (final (i, ring) in rings) {
+      canvas.drawPath(
+        ring,
+        Paint()
+          ..color = palette[i % palette.length]
+          ..style = PaintingStyle.stroke
+          ..strokeWidth = 1.6,
+      );
+    }
+    for (final (i, at) in picked) {
+      canvas.drawPath(
+        SketchPencil.disc(
+          0x646f + i,
+          Rect.fromCircle(center: at, radius: 4.5),
+          wobble: 0.5 * roughness,
+        ),
+        Paint()..color = palette[i % palette.length],
+      );
     }
   }
 
@@ -955,10 +982,9 @@ Color? _axisInk(RawStyleOf style) => style.side?.style == BorderStyle.none
     ? const Color(0x00000000)
     : style.side?.color ?? style.sideColor;
 
-/// A line chart: each series a pencil line in the accent or one of the
-/// theme's tones over a ruled grid. A picked x gets a pencil line down
-/// it, a dot on each series and a small sheet reading them; a legend
-/// names the series when there are two or more.
+/// A line chart. The pointer, a finger or the arrow keys pick a point and show
+/// the values there. If there are several series, their names are below the
+/// chart.
 ///
 /// ```dart
 /// SketchLineChart(semanticLabel: 'Pages a day', series: const [SketchChartSeries(label: 'Pages', points: [SketchChartPoint(0, 12), SketchChartPoint(1, 30)])])
@@ -987,57 +1013,53 @@ class SketchLineChart extends StatelessWidget {
   /// The series.
   final List<SketchChartSeries> series;
 
-  /// The chart's name, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Overrides, over [SketchThemeData.chartStyle]: the paper behind it
-  /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), the text on the axes and in the legend
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' colour
-  /// ([RawStyle.iconColor]; the others the theme's tones), the overlay behind
-  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the space
-  /// round the plot ([RawStyle.padding]), its size and the spring a pick
-  /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
-  /// [SketchThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
-  /// and `shadows` don't apply: a chart is drawn on the page.
+  /// The style; it overrides [SketchThemeData.chartStyle]. `side` is the line
+  /// at the bottom, `foregroundColor` and `textStyle` are for the labels, and
+  /// `iconColor` is the colour of the first series. `shape`, `borderRadius`,
+  /// `corners` and `shadows` do nothing. The panel with the picked values has
+  /// [SketchThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `motion`.
+  /// Doesn't use `overlayColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
-  /// How x reads.
+  /// What the x values are.
   final SketchChartXAxis xAxis;
 
-  /// The categories' names, with [RawChartXAxis.band].
+  /// The names of whole x values, such as days or months.
   final List<String>? categories;
 
-  /// An x value as text.
+  /// Writes an x value; null writes the category, the date or the number in the
+  /// user's language.
   final String Function(double x)? formatX;
 
-  /// A y value as text.
+  /// Writes a y value; null writes the number in the user's language.
   final String Function(double y)? formatY;
 
-  /// Whether the y axis starts at 0.
+  /// Whether the y scale starts at zero.
   final bool yIncludesZero;
 
   /// Its height.
   final double height;
 
-  /// What it shows, in a sentence, for a screen reader.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// Called as a point is picked (null when none is).
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<SketchChartPointRef?>? onActivePointChanged;
 
   bool get _filled => false;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1086,8 +1108,8 @@ class SketchLineChart extends StatelessWidget {
   }
 }
 
-/// An area chart: a [SketchLineChart] with the space under each line
-/// hatched in its colour, each series at its own angle, from a zero base.
+/// An area chart: a line chart with the area below each line filled. The y
+/// scale starts at zero.
 ///
 /// ```dart
 /// SketchAreaChart(semanticLabel: 'Minutes read', series: const [SketchChartSeries(label: 'Minutes', points: [SketchChartPoint(0, 20), SketchChartPoint(1, 35)])])
@@ -1116,9 +1138,8 @@ class SketchAreaChart extends SketchLineChart {
   bool get _filled => true;
 }
 
-/// A bar chart: a hatched pencil box for each value, a series' boxes side
-/// by side in each category, each series hatched at its own angle. A
-/// picked category is shaded behind its bars and read in a small sheet.
+/// A bar chart, with the bars of all series side by side in each category. The
+/// pointer, a finger or the arrow keys pick a category and show its values.
 ///
 /// ```dart
 /// SketchBarChart(semanticLabel: 'Books a month', categories: const ['Sep', 'Oct'], series: const [SketchChartSeries(label: 'Books', points: [SketchChartPoint(0, 3), SketchChartPoint(1, 5)])])
@@ -1141,50 +1162,45 @@ class SketchBarChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// Overrides, over [SketchThemeData.chartStyle]: the paper behind it
-  /// ([RawStyle.backgroundColor]), the axis line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), the text on the axes and in the legend
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the first series' colour
-  /// ([RawStyle.iconColor]; the others the theme's tones), the overlay behind
-  /// a bar chart's picked category ([RawStyle.overlayColor], hovered), the space
-  /// round the plot ([RawStyle.padding]), its size and the spring a pick
-  /// moves on ([RawStyle.motion]). The sheet that reads a pick takes
-  /// [SketchThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
-  /// and `shadows` don't apply: a chart is drawn on the page.
+  /// The style; it overrides [SketchThemeData.chartStyle]. `side` is the line
+  /// at the bottom, `foregroundColor` and `textStyle` are for the labels,
+  /// `iconColor` is the colour of the first series, and `overlayColor` is
+  /// behind the picked category. `shape`, `borderRadius`, `corners` and
+  /// `shadows` do nothing. The panel with the picked values has
+  /// [SketchThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `motion`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
-  /// The series; a point's x is its category's index.
+  /// The series. The x value of a point is the index of its category.
   final List<SketchChartSeries> series;
 
-  /// The categories' names.
+  /// The names of the categories, in order.
   final List<String> categories;
 
-  /// The chart's name, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// A value as text.
+  /// Writes a value; null writes the number in the user's language.
   final String Function(double y)? formatY;
 
   /// Its height.
   final double height;
 
-  /// What it shows, in a sentence, for a screen reader.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// Called as a category is picked (null when none is).
+  /// Called with the picked bar, or with null when none is picked any more.
   final ValueChanged<SketchChartPointRef?>? onActivePointChanged;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1231,10 +1247,9 @@ class SketchBarChart extends StatelessWidget {
   }
 }
 
-/// A pie (or, with [holeRadius], a ring): each slice hatched in its colour at
-/// its own angle and outlined in pencil; the picked slice stands a little
-/// out and its share is read in the middle. A legend names the slices
-/// with their shares.
+/// A pie chart, by default with a hole in the middle. The pointer, a finger or
+/// the arrow keys pick a slice and show its share in the hole. The names and
+/// shares of all slices are below.
 ///
 /// ```dart
 /// SketchPieChart(semanticLabel: 'Books by genre', slices: const [SketchPieSlice(label: 'Novels', value: 12), SketchPieSlice(label: 'Poetry', value: 4)])
@@ -1242,7 +1257,7 @@ class SketchBarChart extends StatelessWidget {
 ///
 /// {@category Charts}
 class SketchPieChart extends StatelessWidget {
-  /// A pie of [slices].
+  /// A pie chart of [slices].
   const SketchPieChart({
     super.key,
     required this.slices,
@@ -1262,51 +1277,49 @@ class SketchPieChart extends StatelessWidget {
   /// The slices.
   final List<SketchPieSlice> slices;
 
-  /// The chart's name, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// A value as text.
+  /// Writes a value; null writes the number in the user's language.
   final String Function(double value)? formatValue;
 
-  /// Text in the middle while nothing is picked (a total; a [Text] takes
-  /// the figure hand).
+  /// The text in the hole while no slice is picked, such as the total; null
+  /// shows none.
   final Widget? centerLabel;
 
-  /// Smaller text under [centerLabel].
+  /// A smaller text under [centerLabel].
   final Widget? centerCaption;
 
-  /// Its side.
+  /// The width and height.
   final double size;
 
-  /// The hole's share of the radius; 0 is a full pie.
+  /// The size of the hole, from 0 for none to just under 1.
   final double holeRadius;
 
-  /// What it shows, in a sentence, for a screen reader.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// Called as a slice is picked (null when none is).
+  /// Called with the index of the slice that is picked, or with null when none
+  /// is.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Overrides, over [SketchThemeData.chartStyle]: the paper under each
-  /// slice's hatch ([RawStyle.backgroundColor]), the first slice's colour
-  /// ([RawStyle.iconColor]; the others the theme's tones), the text in the
-  /// middle and in the legend ([RawStyle.foregroundColor], [RawStyle.textStyle]),
-  /// the space round the pie ([RawStyle.padding]), its size and the spring a
-  /// pick moves on ([RawStyle.motion]). `side`, `edge`, `overlay`,
-  /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: each
-  /// slice is outlined in its own colour.
+  /// The style; it overrides [SketchThemeData.chartStyle]. `iconColor` is the
+  /// colour of the first slice, and `foregroundColor` and `textStyle` are for
+  /// the text in the hole and the names below. `sideColor`, `side`,
+  /// `overlayColor`, `shape`, `borderRadius`, `corners` and `shadows` do
+  /// nothing.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a section below the chart shows its values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of the table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1350,7 +1363,7 @@ class SketchPieChart extends StatelessWidget {
                   details: d,
                   palette: palette,
                   pattern: theme.effects.hatch.pattern,
-                  paper: rest.backgroundColor ?? c.paper,
+                  paper: rest.backgroundColor,
                   pencil: c.pencil,
                   accent: c.accent,
                   roughness: theme.effects.line,
@@ -1445,8 +1458,7 @@ class SketchPieChart extends StatelessWidget {
   }
 }
 
-/// The words in a ring's hole: drawn smaller, whole, where the text size or
-/// a small chart would carry them onto the ring.
+/// The text in the hole of a pie chart, smaller when it wouldn't fit.
 class _InHole extends StatelessWidget {
   const _InHole({required this.radius, required this.child});
 
@@ -1470,10 +1482,8 @@ class _InHole extends StatelessWidget {
   }
 }
 
-/// A chart and, on request, its values as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure under
-/// the chart opens and closes it for anyone. Once open, the disclosure stays
-/// to close it.
+/// A chart with its values as a table below. A screen reader's "Show data
+/// table" opens it, and with [toggle] so does a section below the chart.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -1535,9 +1545,7 @@ class _WithTableState extends State<_WithTable> {
   );
 }
 
-/// A cell of a chart's table, as [SketchTable] sets one: small headings in
-/// the pencil's grey over a pencil line, a light line between rows, figures
-/// at the end in even widths.
+/// A cell of a chart's table.
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = SketchTheme.of(context);
   final c = theme.colors;
@@ -1585,7 +1593,9 @@ class _PiePainter extends CustomPainter {
   final RawPieChartDetails details;
   final List<Color> palette;
   final SketchHatchPattern pattern;
-  final Color paper;
+
+  /// The colour behind the lines of a slice; null for none.
+  final Color? paper;
   final Color pencil;
 
   // The keys' focus: a pencil zigzag along the slice they are on.
@@ -1696,8 +1706,10 @@ class _PiePainter extends CustomPainter {
       final color = palette[i % palette.length];
       canvas
         ..save()
-        ..clipPath(path)
-        ..drawRect(outer, Paint()..color = paper);
+        ..clipPath(path);
+      if (paper case final paper?) {
+        canvas.drawRect(outer, Paint()..color = paper);
+      }
       sketchSeriesFill(
         canvas,
         outer,
@@ -1757,9 +1769,8 @@ class _PiePainter extends CustomPainter {
       old.roughness != roughness;
 }
 
-/// A sparkline: a small pencil line of [values] with a dot at the last,
-/// standing in a row of text; a screen reader hears its name and its
-/// first and last values.
+/// A small line without labels, to show a trend beside a text or a number. A
+/// dot marks the last value, and a screen reader reads that value.
 ///
 /// ```dart
 /// SketchSparkline(values: const [12, 30, 18, 26, 40], semanticLabel: 'Pages this week')
@@ -1781,28 +1792,27 @@ class SketchSparkline extends StatelessWidget {
   /// The values, oldest first.
   final List<double> values;
 
-  /// What they are, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the width, or is 160 in a [Row], which sets no
+  /// limit.
   final double? width;
 
   /// Its height.
   final double height;
 
-  /// A value as text.
+  /// Writes a value for a screen reader; null reads the number in the user's
+  /// language.
   final String Function(double value)? formatValue;
 
-  /// Overrides, over [SketchThemeData.chartStyle]: its colour
-  /// ([RawStyle.iconColor]), its weight ([RawStyle.side] width), the paper
-  /// behind it ([RawStyle.backgroundColor]) and its size. `edge`, `overlay`,
-  /// `shape`, `borderRadius`, `corners`, `shadows`, `padding`,
-  /// `foreground`, `textStyle` and `motion` don't apply: a sparkline is
-  /// one pencil line in a row of text.
+  /// The style; it overrides [SketchThemeData.chartStyle]. `iconColor` is the
+  /// colour of the line, and the width of `side` its thickness. `sideColor`,
+  /// `overlayColor`, `foregroundColor`, `textStyle`, `shape`, `borderRadius`,
+  /// `corners`, `shadows`, `padding` and `motion` do nothing.
   ///
-  /// Reads only `fill`, `iconColor`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

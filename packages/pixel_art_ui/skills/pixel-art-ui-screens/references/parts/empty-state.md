@@ -15,9 +15,9 @@ An empty state says what belongs in a place that has nothing in it yet.
 - `required Widget title`: What will be here.
 - `Widget? message`: How it gets here.
 - `PixelIconData? icon`: The glyph over the title.
-- `PixelTone? tone`: Colours the glyph (a failure in danger, a success in success); null keeps it quiet.
+- `PixelTone? tone`: What it means, which gives the icon its colour; null for grey.
 - `List<Widget> actions = const []`: The thing to do: a key.
-- `bool compact = false`: Whether it sits in a small place (a card, a list): a smaller glyph and title.
+- `bool compact = false`: Whether it is smaller, such as for a card.
 
 ## Its pieces
 

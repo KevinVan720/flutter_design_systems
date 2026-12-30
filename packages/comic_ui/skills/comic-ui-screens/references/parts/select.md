@@ -18,9 +18,9 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `T? value`: Currently committed paper size.
 - `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
-- `String? hintText`: Overrides the localized empty prompt.
-- `String? helperText`: Supporting text under the field; `errorText` takes its place when present.
-- `String? errorText`: What is wrong, in `helperText`'s place.
+- `String? hintText`: Shown while nothing is selected; "Choose" in the app's language when null.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -28,10 +28,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `ComicSelectOption<T>(value, label, …)`
 
-- `T value`: Its returned value.
-- `String label`: Its visible name.
-- `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `bool enabled = true`: Whether it can be selected.
+- `T value`: Its value.
+- `String label`: The label.
+- `Widget? labelWidget`: The label as a widget, shown in place of `label`.
+- `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size
 

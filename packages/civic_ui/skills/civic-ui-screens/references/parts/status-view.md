@@ -17,7 +17,7 @@ A status view says what happened to a part of the page and what people can do ab
 - `List<Widget> children = const []`: Explanation below the heading.
 - `List<Widget> actions = const []`: Recovery actions offered to the reader.
 - `bool announce = false`: Announces changes to the status region.
-- `bool isPageHeading = false`: Whether `title` is the page's heading: a page that is only this state (the service unavailable).
+- `bool isPageHeading = false`: Whether `title` is the heading of the page.
 
 Used with it: [`CivicButton`](button.md).
 

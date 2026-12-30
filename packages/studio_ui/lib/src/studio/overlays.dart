@@ -1,9 +1,4 @@
-/// Studio's overlays: [StudioDialog] raised by [showStudioDialog], a panel
-/// module rising toward the light; the drawer [StudioSheet] raised by
-/// [showStudioBottomSheet], or by the router's [StudioSheetPage]; and
-/// [StudioToaster] with [showStudioToast], a strip of readout glass with
-/// its lamp lit. The dialog and the sheets ride ui_core's routes
-/// (RawModalDialogRoute, RawBottomSheetRoute); Studio paints them.
+/// Dialogs, sheets and toasts, with the functions that show them.
 library;
 
 import 'dart:math' as math;
@@ -24,17 +19,16 @@ import 'glyphs.dart';
 import 'parts/field_room.dart';
 import 'pointer_light.dart';
 
-/// A critically damped spring of [stiffness] (unit mass) as a curve over a
-/// route's duration: the curve reaches 1 where the spring has all but
-/// settled. A route's arrival moves as the object would.
+/// The movement of a spring as a [Curve], which reaches 1 when the spring is
+/// almost still.
 class StudioSpringCurve extends Curve {
-  /// The spring of [stiffness].
+  /// A spring with [stiffness].
   const StudioSpringCurve(this.stiffness);
 
-  /// The spring's stiffness.
+  /// How stiff the spring is; a stiffer one is faster.
   final double stiffness;
 
-  /// How long the spring takes to come within a thousandth of rest.
+  /// How long the spring takes to come almost to a stop.
   Duration get settle {
     final omega = math.sqrt(stiffness);
     // (1 + ωt)e^(-ωt) = 0.001 at ωt ≈ 9.23.
@@ -55,14 +49,11 @@ class StudioSpringCurve extends Curve {
   }
 }
 
-/// Raises [builder]'s dialog (a [StudioDialog]) over the page on ui_core's
-/// RawModalDialogRoute: the page dims and the module rises toward
-/// the light, from 96% of its size to its own, on a spring
-/// ([StudioMotion.overlay]); under Reduce Motion it fades. Focus
-/// moves into it and stays there, and goes back to what held it as it
-/// closes. Escape and Back close it; tapping the scrim does when
-/// [barrierDismissible] (null: unless [isAlert]). A screen reader hears a
-/// dialog, or an alert with [isAlert]. It stands clear of the keyboard.
+/// Shows a [StudioDialog] over the page and completes with the value it is
+/// closed with.
+///
+/// Escape and going back always close it. A press outside closes a dialog, but
+/// not an alert ([isAlert]), unless [barrierDismissible] says otherwise.
 ///
 /// ```dart
 /// showStudioDialog<bool>(context: context, builder: (context) => StudioDialog(title: Text('Discard this take?'), actions: [StudioButton(Text('Keep'), onPressed: () => Navigator.pop(context, false))]))
@@ -126,23 +117,17 @@ class _Rise extends StatelessWidget {
   );
 }
 
-/// A brushed-metal dialog with a [title], optional [content], and [actions].
+/// A dialog with a [title], [content] and buttons. Show it with
+/// [showStudioDialog].
 ///
-/// Actions stand in one row while their labels fit: sharing the width
-/// equally on a phone, at the trailing edge on a wider screen. When they do
-/// not fit, they stack in one column of one width, the main action first
-/// and the rest after it in reverse, so a quiet Cancel comes last (ui_core's
-/// RawActionBar). It is never taller than the window: a long [content]
-/// scrolls between the title and the actions, which stay in view.
-///
-/// Reads [style]'s `fill`, `foreground` and `padding`, then
-/// [StudioComponentThemes.dialog].
+/// The buttons stand side by side, or in a column when they don't fit. A long
+/// [content] scrolls between the title and the buttons.
 ///
 /// ```dart
 /// StudioDialog(title: Text('Discard this take?'), content: const Text('The 4 minutes you recorded will be gone.'), actions: [StudioButton(Text('Keep'), onPressed: keep), StudioButton.lit(Text('Discard'), isDestructiveAction: true, onPressed: discard)])
 /// ```
 class StudioDialog extends StatelessWidget {
-  /// A dialog titled [title].
+  /// A dialog with [title].
   const StudioDialog({
     super.key,
     required this.title,
@@ -151,20 +136,19 @@ class StudioDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What it is about.
+  /// The title.
   final Widget title;
 
-  /// What it asks or says.
+  /// The content below the title.
   final Widget? content;
 
-  /// Its keys, the main one last.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
   /// Its style, over [StudioComponentThemes.dialog].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -288,20 +272,15 @@ class StudioDialog extends StatelessWidget {
 
 const double _leastActionWidth = 112;
 
-/// Raises [builder]'s content in a [StudioSheet] from the bottom edge on
-/// ui_core's RawBottomSheetRoute: a drawer of metal sliding out on its
-/// runners, the page dimming; under Reduce Motion it fades. A drag
-/// takes it down with the finger; let go past half way, or flung, it closes.
-/// Tapping the scrim (when [barrierDismissible]), Escape or Back close it;
-/// its finger slot and its close key are a screen reader's ways out. Focus
-/// moves in and back. It rises clear of the keyboard.
+/// Shows a [StudioSheet] at the bottom of the screen and completes with the
+/// value it is closed with. In a window that is at least [dialogFrom] wide it
+/// stands in the middle, as a dialog; null keeps it at the bottom.
 ///
-/// In a window [dialogFrom] wide it stands in the middle, as a dialog; null
-/// keeps it at the foot there too.
+/// Dragging it down, Escape and going back close it, and a press outside does
+/// when [barrierDismissible] is true.
 ///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+/// [style] doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and
+/// `foregroundBuilder`.
 ///
 /// ```dart
 /// showStudioBottomSheet<void>(context: context, title: 'Export', builder: (context) => const Text('MP3, 128 kbps'))
@@ -386,20 +365,16 @@ class _AtTheFoot extends StatelessWidget {
   );
 }
 
-/// The router's page for a route raised as a sheet: its screen (a
-/// `StudioScreen`, whose bar then carries the close key) in a [StudioSheet]
-/// drawn out from the bottom edge as [showStudioBottomSheet] draws one (on
-/// ui_core's RawBottomSheetRoute: a drag takes it down, focus moves in
-/// and back), 90% of the screen tall, or as tall as its content when
-/// [drawer]; in the middle of a window [dialogFrom] wide; with [fullScreen] it
-/// rises as a whole page of metal instead (a page route). Its screen reads [RawRoutePresentation.sheet]. A go_router
-/// route's `pageBuilder` returns it with the route's `state.pageKey`.
+/// A page for the app's router that opens as a sheet, as from `pageBuilder` of
+/// go_router. It is as high as its content with [drawer], otherwise 90% of the
+/// screen. In a window that is at least [dialogFrom] wide it stands in the
+/// middle, as a dialog. With [fullScreen] it covers the whole screen.
 ///
 /// ```dart
 /// StudioSheetPage<void>(key: state.pageKey, drawer: true, child: const ExportPage())
 /// ```
 class StudioSheetPage<T> extends Page<T> {
-  /// A sheet of [child].
+  /// A sheet with [child].
   const StudioSheetPage({
     required this.child,
     this.drawer = false,
@@ -411,18 +386,17 @@ class StudioSheetPage<T> extends Page<T> {
     super.restorationId,
   });
 
-  /// The sheet's screen, usually a `StudioScreen`.
+  /// The content, usually a `StudioScreen`.
   final Widget child;
 
-  /// Whether it stands as tall as its content rather than 90% of the
-  /// screen.
+  /// Whether it is as high as its content, and not 90% of the screen.
   final bool drawer;
 
-  /// Whether it is raised as a whole page rather than a sheet.
+  /// Whether it covers the whole screen.
   final bool fullScreen;
 
-  /// The window's width from which it stands in the middle as a dialog; null: it
-  /// stands at the foot of every window.
+  /// The width of the window from which it stands in the middle; null keeps it
+  /// at the bottom.
   final double? dialogFrom;
 
   @override
@@ -529,32 +503,27 @@ class _WholePageRoute<T> extends PageRouteBuilder<T> with RawPageRouteTimes<T> {
   Duration get reverseMotionDuration => const Duration(milliseconds: 240);
 }
 
-/// A sheet: a drawer of metal, its top corners machined, a finger slot cut
-/// at its top, an optional [title] printed beside a close key. On a phone
-/// it spans the screen; wider it stands 560 px wide in the middle of the
-/// window, all its corners machined and no slot in it.
-///
-/// Reads [style]'s `fill`, `foreground` and `padding`, then
-/// [StudioComponentThemes.bottomSheet].
+/// A sheet, with a handle on a phone and an optional title with a button to
+/// close it. Show it with [showStudioBottomSheet]. It is as wide as a phone,
+/// and 560 wide in a larger window.
 ///
 /// ```dart
 /// StudioSheet(title: Text('Export'), child: const Text('MP3, 128 kbps'))
 /// ```
 class StudioSheet extends StatelessWidget {
-  /// A sheet holding [child].
+  /// A sheet with [child].
   const StudioSheet({super.key, required this.child, this.title, this.style});
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// What it is called.
+  /// The title. With it the sheet has a button to close it.
   final Widget? title;
 
   /// Its style, over [StudioComponentThemes.bottomSheet].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -791,14 +760,8 @@ class _CloseKey extends StatelessWidget {
   }
 }
 
-/// Hosts toasts over [child]: each a strip of readout glass (pale and lit
-/// from behind in light mode, dark in dark mode) with its lamp lit, its message in the
-/// readout's text, its action a lit legend, rising from the foot of the
-/// screen. Put it above the app's navigator (`WidgetsApp.builder`)
-/// and show one with [showStudioToast].
-///
-/// Each toast reads [style]'s `fill` (the glass) and `foreground`, then
-/// [StudioComponentThemes.toast].
+/// Shows toasts over [child]: short messages at the bottom of the screen. Put
+/// it in `WidgetsApp.builder`, above the navigator, and call [showStudioToast].
 ///
 /// ```dart
 /// StudioToaster(child: app)
@@ -810,11 +773,10 @@ class StudioToaster extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// Every toast's style, over [StudioComponentThemes.toast].
+  /// The style of the toasts, over [StudioComponentThemes.toast].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -1020,12 +982,11 @@ class _ToastKey extends StatelessWidget {
   }
 }
 
-/// Shows a toast saying [message] from the nearest [StudioToaster]: what
-/// just happened, with an optional [actionLabel] and [onAction] (Undo).
+/// Shows [message] in a toast at the bottom, with an optional button, as
+/// "Undo". It needs a [StudioToaster] above it.
 ///
-/// It stays [duration], at least 4 seconds to be read, and a toast with an
-/// action at least 10 seconds to reach its key: a shorter [duration] is
-/// lengthened to that. A null [duration] keeps it until it is dismissed.
+/// It goes away after [duration], but not before 4 seconds, or 10 with a
+/// button. Null keeps it until the user closes it.
 ///
 /// ```dart
 /// showStudioToast(context, 'Marker added at 12:04', actionLabel: 'Undo', onAction: () {})

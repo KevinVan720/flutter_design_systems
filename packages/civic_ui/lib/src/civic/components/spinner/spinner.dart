@@ -7,38 +7,27 @@ import '../../parts/content.dart';
 import '../../parts/spinner_arc.dart';
 import '../../theme.dart';
 
-/// A short wait the reader must sit through, said in words: a
-/// square-ended arc turning in the action colour on a hairline ring, its
-/// [label] beside it ("Loading" in the reader's language). Under Reduce
-/// Motion the arc stands still; the text says it either way. A screen
-/// reader hears the text once, as it appears.
+/// A spinner with a text, for a short wait.
 ///
-/// For a page still on its way, [CivicLoadingState]; for a wait with a
-/// measure (an upload), [CivicProgressBar]; for a button whose press is
-/// being sent, [CivicButton.busy].
-///
-/// Reads [CivicStyle]'s foreground (the arc), edge (the ring) and
-/// textStyle (the text): its `style:`, then
-/// [CivicThemeData.spinnerStyle].
+/// For a whole page use a [CivicLoadingState], for something with a known
+/// length a [CivicProgressBar], and in a button [CivicButton.busy].
 ///
 /// ```dart
 /// const CivicSpinner(label: Text('Checking your vehicle'))
 /// ```
 class CivicSpinner extends StatelessWidget {
-  /// A wait.
+  /// A spinner with [label].
   const CivicSpinner({super.key, this.label, this.size = 24, this.style});
 
-  /// The text, most often a [Text]; null says "Loading" in the reader's
-  /// language.
+  /// The text; "Loading" in the app's language when null.
   final Widget? label;
 
-  /// The arc's size across, at the reader's text size of 1; it grows with
-  /// the text.
+  /// The size of the spinner. It grows with the user's text size.
   final double size;
 
-  /// Overrides for this spinner's look.
+  /// Its style, over [CivicThemeData.spinnerStyle].
   ///
-  /// Reads only `foreground`, `edge` and `textStyle`.
+  /// Uses only `foreground`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   @override

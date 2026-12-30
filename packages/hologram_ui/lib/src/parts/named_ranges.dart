@@ -4,11 +4,10 @@ import 'package:ui_core/ui_core.dart';
 import 'containers.dart';
 import 'menu.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with ranges to choose by their names, in a list beside its
+/// months, or in a row above them where there is no room. Not exported.
 class HologramNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// The [ranges] for [calendar].
   const HologramNamedRanges({
     super.key,
     required this.controller,
@@ -19,25 +18,25 @@ class HologramNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// The controller of the calendar.
   final RawCalendarController controller;
 
   /// The ranges.
   final List<RawNamedDateRange> ranges;
 
-  /// How many months show.
+  /// The number of months.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// The smallest width of the months beside the list.
   final double width;
 
-  /// Called with the range that is pressed.
+  /// Called with the chosen range.
   final ValueChanged<RawDateRange> onChanged;
 
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list beside the months.
   static const double room = 208;
 
   static const double _gap = 16;

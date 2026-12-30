@@ -17,11 +17,8 @@ import 'common.dart';
 /// {@category Charts}
 typedef NothingHeatmapCell = RawHeatmapCell;
 
-/// Amounts in rows and columns, as greys from faint to strong: which hours
-/// are busy, which days were missed.
-///
-/// A cell without a value is an empty outline. The cell that is picked, or
-/// [highlighted], has a ring in the accent.
+/// Values in rows and columns as darker and lighter cells, such as how busy
+/// each hour of a week is.
 ///
 /// ```dart
 /// NothingHeatmap(
@@ -38,7 +35,7 @@ typedef NothingHeatmapCell = RawHeatmapCell;
 ///
 /// {@category Charts}
 class NothingHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a row for each of [rowLabels].
+  /// A heatmap of [values], with a row for each of [rowLabels].
   const NothingHeatmap({
     super.key,
     required this.values,
@@ -59,7 +56,7 @@ class NothingHeatmap extends StatelessWidget {
     this.style,
   });
 
-  /// The values by row, then by column; null where one is missing.
+  /// The values by row and then by column; null for a missing one.
   final List<List<double?>> values;
 
   /// The names of the rows.
@@ -68,46 +65,45 @@ class NothingHeatmap extends StatelessWidget {
   /// The names of the columns.
   final List<String> columnLabels;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader, which reads a summary of the values after
+  /// it.
   final String semanticLabel;
 
-  /// The value of the faintest grey; null, the least of the values.
+  /// The value of the faintest colour; null takes the lowest one.
   final double? min;
 
-  /// The value of the strongest grey; null, the greatest of the values.
+  /// The value of the strongest colour; null takes the highest one.
   final double? max;
 
-  /// How high a row is. The columns share the width.
+  /// The height of a row. The columns share the width.
   final double cellHeight;
 
-  /// How values are written.
+  /// How the values are written.
   final NothingChartValueFormat? valueFormat;
 
-  /// The cell that has the ring while none is picked: this hour, today.
+  /// The cell that has a ring while no other is chosen, such as today.
   final NothingHeatmapCell? highlighted;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// The summary for a screen reader; null takes one made from the values.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a cell. A pointer over it and the arrow
+  /// Which touches and clicks choose a cell. The mouse over it and the arrow
   /// keys always do.
   final NothingChartInteraction interaction;
 
-  /// Called with the picked cell, or null when it is let go.
+  /// Called with the chosen cell, or null when none is chosen any more.
   final ValueChanged<NothingHeatmapCell?>? onActiveCellChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Shows the values as a table. A screen reader offers it; null: it doesn't.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null, its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [NothingThemeData.chartStyle]: the words round the cells.
+  /// Its style, over [NothingThemeData.chartStyle]: the text around the cells.
   final NothingStyle? style;
 
   @override

@@ -1,4 +1,4 @@
-/// A palette's swatch, for the choice that picks a palette.
+/// [AppliancePaletteSwatch], a small picture of a palette.
 library;
 
 import 'dart:math' as math;
@@ -10,23 +10,14 @@ import 'package:ui_core/ui_core.dart';
 import 'material.dart';
 import 'theme.dart';
 
-/// Appliance's [ApplianceThemeData.defaultPalette] or an app's own [RawNamedPalette]
-/// as a settings choice draws it beside the palette's name: a finish sample,
-/// the small moulded chip a maker shows a colourway on. The chip is the
-/// palette's plastic (its last swatch), raised and lit from the top like
-/// every Appliance part, and its signal (its first) is the highlighted lamp set in
-/// it, as they show in light or dark mode.
+/// A small picture of a palette, to choose one in the settings: a piece of
+/// plastic in its second colour, with a light in its first. A palette of one
+/// colour shows it on Appliance's own plastic, as a theme made from it.
 ///
-/// Its parting line and the shade it casts are the theme's
-/// ([ApplianceColors.seamShade], [ApplianceColors.shade]), so it keeps its
-/// edge on every background it stands on (the housing, a faceplate, a latched
-/// row), in light and dark mode, however close its plastic is to that background.
-/// It takes the size of an icon where it stands (the ambient [IconTheme]; 24
-/// when none is set), so it goes where a glyph goes: after an
-/// `ApplianceRadioGroup` option's words (`secondaryOf`), an
-/// `ApplianceMenuRow`'s `leading` or an `ApplianceSegment`'s `icon`. The
-/// name beside it says which palette it is: the swatch itself is left out of
-/// the semantics tree unless given a [semanticLabel].
+/// It is as large as an icon, so it can stand after the label in an
+/// `ApplianceRadioGroup` (`secondaryOf`), before that of an `ApplianceMenuRow`
+/// or in an `ApplianceSegment`. A screen reader skips it, unless it has a
+/// [semanticLabel].
 ///
 /// ```dart
 /// ApplianceRadioGroup<RawNamedPalette>(
@@ -46,7 +37,7 @@ import 'theme.dart';
 /// )
 /// ```
 class AppliancePaletteSwatch extends StatelessWidget {
-  /// [palette]'s swatch, [size] across.
+  /// A picture of [palette].
   const AppliancePaletteSwatch(
     this.palette, {
     super.key,
@@ -55,20 +46,18 @@ class AppliancePaletteSwatch extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The palette it shows: its first swatch (the signal) lights the lamp, its
-  /// last (the plastic) is the chip.
+  /// The palette: its first colour is the accent colour, and its second one the
+  /// plastic, as in [ApplianceThemeData.fromPalette].
   final RawNamedPalette palette;
 
-  /// Its width and height; null takes the ambient [IconTheme]'s size, 24
-  /// when none is set.
+  /// The width and height; null uses the size of icons there, or 24.
   final double? size;
 
-  /// Whether it shows the palette in light or dark mode; null follows the theme
-  /// in scope.
+  /// Whether it shows the colours of light or dark mode; null follows the
+  /// theme.
   final Brightness? brightness;
 
-  /// What a screen reader says for it alone; null leaves it out, for the
-  /// name beside it says it.
+  /// The name for a screen reader; null when a label beside it says it.
   final String? semanticLabel;
 
   @override
@@ -76,12 +65,16 @@ class AppliancePaletteSwatch extends StatelessWidget {
     final theme = ApplianceTheme.of(context);
     final c = theme.colors;
     final side = size ?? IconTheme.of(context).size ?? 24;
-    final swatches = palette.swatchesFor(brightness ?? theme.brightness);
+    final shown = brightness ?? theme.brightness;
+    final swatches = palette.swatchesFor(shown);
+    final own = shown == Brightness.dark
+        ? ApplianceColors.dark
+        : ApplianceColors.light;
     final face = SizedBox.square(
       dimension: side,
       child: CustomPaint(
         painter: _ChipPainter(
-          plastic: swatches.last,
+          plastic: swatches.length > 1 ? swatches[1] : own.housingTop,
           seam: c.seamShade,
           highlight: c.highlight,
           // A raised part's shade, a little stronger in dark mode, where the
@@ -124,8 +117,7 @@ class AppliancePaletteSwatch extends StatelessWidget {
   }
 }
 
-/// The chip: its shade a pixel below, its plastic, the highlight along its
-/// top edge and the parting line round it.
+/// Draws the piece of plastic.
 class _ChipPainter extends CustomPainter {
   const _ChipPainter({
     required this.plastic,

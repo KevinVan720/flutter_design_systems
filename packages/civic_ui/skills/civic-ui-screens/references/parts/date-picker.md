@@ -18,21 +18,21 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required String monthLabel`: Label on the month entry.
 - `required String yearLabel`: Label on the year entry.
 - `String? labelText`: Names the whole date.
-- `String? helperText`: An example of the answer.
-- `String? errorText`: What is wrong with the date; null while it is fine.
-- `Widget? label`: The label as a widget, in place of `labelText`: a `Text` is set as the label's words are, and a screen reader hears its text.
-- `Widget? helper`: The help as a widget, in place of `helperText`.
-- `Widget? error`: The error as a widget, in place of `errorText`: it puts the field in error.
-- `Set<CivicDatePart> errorParts = const {}`: The boxes to put right.
-- `bool isPageHeading = false`: Whether the question is the page's heading.
-- `TextEditingController? dayController`: The day's words; the box's own when null.
-- `TextEditingController? monthController`: The month's words.
-- `TextEditingController? yearController`: The year's words.
-- `FocusNode? dayFocusNode`: The day box's focus; an error summary's link focuses it.
-- `FocusNode? monthFocusNode`: The month box's focus.
-- `FocusNode? yearFocusNode`: The year box's focus.
-- `void Function(CivicDatePart, String)? onChanged`: Called with the box and its text as they are typed.
-- `bool enabled = true`: Whether the boxes take input.
+- `String? helperText`: The help text under the label, such as an example.
+- `String? errorText`: The error text; null when there is no error.
+- `Widget? label`: A widget as the label, instead of `labelText`.
+- `Widget? helper`: A widget as the help text, instead of `helperText`.
+- `Widget? error`: A widget as the error text, instead of `errorText`.
+- `Set<CivicDatePart> errorParts = const {}`: The fields that are wrong and get a red border; all of them when empty.
+- `bool isPageHeading = false`: Whether the label is the heading of the page, for a page with one question.
+- `TextEditingController? dayController`: The controller of the day; null creates one.
+- `TextEditingController? monthController`: The controller of the month; null creates one.
+- `TextEditingController? yearController`: The controller of the year; null creates one.
+- `FocusNode? dayFocusNode`: The focus node of the day; null creates one.
+- `FocusNode? monthFocusNode`: The focus node of the month; null creates one.
+- `FocusNode? yearFocusNode`: The focus node of the year; null creates one.
+- `void Function(CivicDatePart, String)? onChanged`: Called with the field and its text while they change.
+- `bool enabled = true`: Whether it can be used.
 
 ## Its pieces
 

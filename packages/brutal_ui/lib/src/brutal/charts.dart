@@ -1,17 +1,8 @@
-/// Brutal's charts, drawn flat: text colour axes at the theme's rule width, thin
-/// muted grid lines, heavy lines on square markers, bars and wedges in
-/// solid block colours edged with text colour, and a legend of squares. Each reads
-/// its numbers to a screen reader.
+/// Brutalism's line, area, bar and pie charts and the sparkline.
 ///
-/// Every chart reads its `style`'s `edge` (the axes and the rules round
-/// bars, wedges and legend squares), `foreground` (the axis labels, and a
-/// sparkline's line) and `textStyle` (the labels and the legend), then
-/// [BrutalThemeData.chartStyle]'s.
-///
-/// Right to left they are mirrored, as the text reads: the categories and
-/// time run from the right, the value axis and its numbers stand on the
-/// right, a sparkline runs from the right and a pie's slices go round the
-/// other way from the top.
+/// The point or slice under the pointer or a finger shows its value, and the
+/// arrow keys go from one to the next. A screen reader reads the values. In a
+/// language from right to left the charts are mirrored.
 library;
 
 import 'dart:math' as math;
@@ -27,21 +18,21 @@ import 'shared/chart_marks.dart' show brutalSeriesColor;
 import 'surface.dart';
 import 'theme.dart';
 
-/// One named run of values on a chart.
+/// A series of values in a chart.
 @immutable
 class BrutalSeries {
-  /// [label]'s [values], one for each of the chart's labels.
+  /// The [values] of the series called [label], one for each label of the
+  /// chart.
   const BrutalSeries(this.label, this.values, {this.color});
 
-  /// Its name, in the legend.
+  /// The name in the legend.
   final String label;
 
-  /// Its values, left to right.
+  /// The values, one for each label of the chart.
   final List<double> values;
 
-  /// Its colour; null takes the next of blue, pink, the lead block's colour,
-  /// violet and the signal: the look's block colours, each edged in text
-  /// colour and set on its hard shadow.
+  /// The colour; null uses the next of blue, pink, that of the most important
+  /// card, violet and the accent colour.
   final Color? color;
 }
 
@@ -58,7 +49,7 @@ String _readOut(
     '${s.label}: ${[for (final (i, v) in s.values.indexed) '${i < labels.length ? labels[i] : numbers.formatDecimal(i + 1)} ${valueFormat.format(v, numbers)}'].join(', ')}',
 ].join('; ');
 
-/// The chart and its legend under it.
+/// A chart with its legend below it.
 class _Framed extends StatelessWidget {
   const _Framed({
     required this.legend,
@@ -132,19 +123,18 @@ class _Legend extends StatelessWidget {
   }
 }
 
-/// What a painter draws of a pick: the point or slice picked, or the keys'
-/// place, and the keys' focus mark while it shows.
+/// The point or slice that is selected, with the keyboard focus.
 @immutable
 class _Pick {
   const _Pick(this.at, {this.focus, this.style = const BrutalFocusStyle()});
 
-  /// The point's index, or the slice's.
+  /// The index of the point or slice.
   final int at;
 
-  /// The focus mark's colour while the keys' focus shows; null otherwise.
+  /// The colour of the keyboard focus; null when it isn't shown.
   final Color? focus;
 
-  /// The theme's focus mark: its form, width and gap.
+  /// How the keyboard focus looks.
   final BrutalFocusStyle style;
 
   @override
@@ -158,10 +148,9 @@ class _Pick {
   int get hashCode => Object.hash(at, focus, style);
 }
 
-/// The keys' focus on a mark, as a Brutal surface draws it, made to the
-/// mark's size: its hard shadow cast in the focus colour (the bar form; a bar
-/// inside the face's lower edge when it casts none), or a rule
-/// [BrutalFocusStyle.gap] round it. [_castBy] colours the shadow.
+/// Draws the keyboard focus on a mark: the shadow in the colour of the focus, a
+/// bar inside the mark when it has no shadow, or an outline
+/// [BrutalFocusStyle.gap] around it.
 void _paintFocus(
   Canvas canvas,
   Rect face,
@@ -194,14 +183,15 @@ void _paintFocus(
   }
 }
 
-/// The colour a mark's hard shadow is cast in: the focus colour while the
-/// keys are on it and the theme's focus is a bar, else [shadow].
+/// The colour of a mark's hard shadow: that of the keyboard focus while the
+/// mark has it as a bar, else [shadow].
 Color _castBy(_Pick? pick, Color shadow) =>
     pick?.focus != null && pick!.style.form == BrutalFocusForm.bar
     ? pick.focus!
     : shadow;
 
-/// What the axes painter shares between the line, area and bar charts.
+/// What the line, area and bar charts have in common: the axes, the grid and
+/// the labels.
 abstract class _AxesPainter extends CustomPainter {
   _AxesPainter({
     required this.colors,
@@ -219,15 +209,13 @@ abstract class _AxesPainter extends CustomPainter {
     this.shadowColor,
   }) : super(repaint: PaintingBinding.instance.systemFonts);
 
-  /// Where a block's hard shadow stands from it, as drawn (toward the end
-  /// side); zero for none.
+  /// Where the hard shadow of a bar is; zero for none.
   final Offset shadow;
 
-  /// The hard shadow's colour; null takes [edge].
+  /// The colour of the hard shadow; null uses [edge].
   final Color? shadowColor;
 
-  /// The point picked, or the keys' place; set by the chart over the
-  /// painter, null while none is.
+  /// The point that is selected; null for none.
   _Pick? pick;
 
   final BrutalColors colors;
@@ -237,20 +225,19 @@ abstract class _AxesPainter extends CustomPainter {
   final List<BrutalSeries> series;
   final TextDirection direction;
 
-  /// The axes' and the rules' colour.
+  /// The colour of the axes and borders.
   final Color edge;
 
-  /// The axes' and the rules' width.
+  /// The width of the axes and borders.
   final double width;
 
-  /// The labels' colour.
+  /// The colour of the labels.
   final Color words;
 
-  /// The reader's numbers, for the ticks' labels.
+  /// How numbers are written in the user's language.
   final RawWidgetsLocalizations numbers;
 
-  /// How the value axis writes its ticks: in the reader's digits, at the
-  /// scale's decimals, with the chart's unit.
+  /// How the numbers of the value axis are written.
   final RawChartValueFormat valueFormat;
 
   // The value axis: from 0 to a whole tick over the largest value, about
@@ -268,24 +255,22 @@ abstract class _AxesPainter extends CustomPainter {
     includeZero: true,
   );
 
-  /// The value axis's top.
+  /// The highest value of the axis.
   double get top => scale.max;
 
   // Whether no value is above 0.
   bool get _empty =>
       series.expand((s) => s.values).fold<double>(0, math.max) <= 0;
 
-  /// Right to left: the chart mirrored, as the text reads (the categories
-  /// and time from the right, the value axis and its numbers on the right).
-  /// The painters place everything left to right and draw through [flip].
+  /// Whether the chart is mirrored, as in a language from right to left.
   bool get _rtl => direction == TextDirection.rtl;
 
   double _width = 0;
 
-  /// A left-to-right x where it is drawn.
+  /// The position of [x], mirrored if needed.
   double flip(double x) => _rtl ? _width - x : x;
 
-  /// A left-to-right rectangle where it is drawn.
+  /// The rectangle [r], mirrored if needed.
   Rect flipRect(Rect r) => _rtl
       ? Rect.fromLTRB(_width - r.right, r.top, _width - r.left, r.bottom)
       : r;
@@ -308,8 +293,7 @@ abstract class _AxesPainter extends CustomPainter {
     numbers,
   );
 
-  /// The plot's room in the chart: the numbers' gutter at the reading start,
-  /// half the top number over it, 4 at the end and the labels' row under it.
+  /// The space round the plot for the numbers and the labels.
   EdgeInsetsDirectional get room {
     final scaled = _ticks;
     final gutter =
@@ -333,12 +317,11 @@ abstract class _AxesPainter extends CustomPainter {
     return insets;
   }
 
-  /// Where the chart's points stand across the plot, as [RawChart] picks
-  /// them: inside [room].
+  /// The space round the points, by which [RawChart] finds the one under the
+  /// pointer.
   EdgeInsetsDirectional get plotPadding => room;
 
-  /// Paints the grid and the axes and returns the plot's rectangle, left to
-  /// right (draw it through [flip]).
+  /// Draws the grid and the axes, and returns the rectangle of the plot.
   Rect paintAxes(Canvas canvas, Size size) {
     _width = size.width;
     final scaled = _ticks;
@@ -394,8 +377,8 @@ abstract class _AxesPainter extends CustomPainter {
     return plot;
   }
 
-  /// Paints category names inside the frame, keeping the two end labels
-  /// when there is too little space to show all of them.
+  /// Draws the labels below the plot. When there is too little space it leaves
+  /// some out and keeps the first and the last.
   void paintXLabels(
     Canvas canvas,
     Rect plot,
@@ -648,12 +631,13 @@ class _BarPainter extends _AxesPainter {
   }
 }
 
-/// A chart of [series] over [labels] on two axes: what [BrutalLineChart],
-/// [BrutalAreaChart] and [BrutalBarChart] share (the frame and its legend,
-/// the read-out a screen reader hears, the value format, the style). A chart
-/// of your own on the same axes extends it and paints in [painter].
+/// What [BrutalLineChart], [BrutalAreaChart] and [BrutalBarChart] have in
+/// common: the legend, the values for a screen reader, the number format and
+/// the style.
+///
+/// For a chart of your own on the same axes, extend it and draw in [painter].
 abstract class BrutalAxesChart extends StatelessWidget {
-  /// A chart of [series] over [labels], [height] tall.
+  /// A chart of [series] over [labels], [height] high.
   const BrutalAxesChart({
     super.key,
     required this.labels,
@@ -666,42 +650,40 @@ abstract class BrutalAxesChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The names along the category axis, one a value of each series.
+  /// The labels below the plot, one for each value of a series.
   final List<String> labels;
 
-  /// The values drawn, each series in its own block colour.
+  /// The series.
   final List<BrutalSeries> series;
 
-  /// What a screen reader calls the chart, before it reads the values out.
+  /// The name for a screen reader, which reads the values after it.
   final String semanticLabel;
 
-  /// The plot's height.
+  /// The height of the plot.
   final double height;
 
-  /// How a value is written on the value axis and in what a screen reader
-  /// hears: in the reader's digits, each tick at its scale's decimals, with
-  /// a unit (`RawChartValueFormat(suffix: ' h')`). Defaults to the figure
-  /// alone.
+  /// How values are written, for example with a unit:
+  /// `RawChartValueFormat(suffix: ' h')`.
   final RawChartValueFormat valueFormat;
 
   /// Its style, over [BrutalThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses `sideColor` for the axes and the borders of bars and the legend,
+  /// `foregroundColor` for the numbers and labels, and `textStyle` for these
+  /// and the legend. Doesn't use `backgroundColor`, `iconColor`, `padding`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a button below the chart shows the values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the labels are: "Month"); none
-  /// when null.
+  /// The heading of the first column of the table, such as "Month"; null for
+  /// none.
   final String? labelHeader;
 
-  /// What draws the plot: its axes, rules and marks, in [theme]'s colours
-  /// and [layered]'s style, laid out for [direction], its figures written
-  /// in [numbers]' digits at [textScaler].
+  /// The painter of the plot, for the [theme], the style in [layered] and the
+  /// text [direction]. [numbers] writes the numbers in the user's language.
   @protected
   CustomPainter painter(
     BrutalThemeData theme,
@@ -865,13 +847,13 @@ abstract class BrutalAxesChart extends StatelessWidget {
   }
 }
 
-/// [series] as heavy lines over [labels], each value on a square marker.
+/// A line chart: heavy lines with a square at each value.
 ///
 /// ```dart
 /// BrutalLineChart(semanticLabel: 'Tickets sold by night', labels: ['Mon', 'Tue', 'Wed'], series: [BrutalSeries('Sold', [120, 180, 150])])
 /// ```
 class BrutalLineChart extends BrutalAxesChart {
-  /// A line chart.
+  /// A line chart of [series].
   const BrutalLineChart({
     super.key,
     required super.labels,
@@ -909,13 +891,13 @@ class BrutalLineChart extends BrutalAxesChart {
   );
 }
 
-/// [series] as flat filled areas over [labels], each under a text-coloured line.
+/// An area chart: a line with a flat colour below it for each series.
 ///
 /// ```dart
 /// BrutalAreaChart(semanticLabel: 'Visits', labels: days, series: [BrutalSeries('Visits', visits)])
 /// ```
 class BrutalAreaChart extends BrutalAxesChart {
-  /// An area chart.
+  /// An area chart of [series].
   const BrutalAreaChart({
     super.key,
     required super.labels,
@@ -953,13 +935,13 @@ class BrutalAreaChart extends BrutalAxesChart {
   );
 }
 
-/// [series] as solid text colour-edged bars, side by side for each of [labels].
+/// A bar chart, with the bars of all series side by side for each label.
 ///
 /// ```dart
 /// BrutalBarChart(semanticLabel: 'Sold by night', labels: days, series: [BrutalSeries('Sold', sold)])
 /// ```
 class BrutalBarChart extends BrutalAxesChart {
-  /// A bar chart.
+  /// A bar chart of [series].
   const BrutalBarChart({
     super.key,
     required super.labels,
@@ -996,30 +978,31 @@ class BrutalBarChart extends BrutalAxesChart {
   );
 }
 
-/// One wedge of a [BrutalPieChart].
+/// A slice of a [BrutalPieChart].
 @immutable
 class BrutalSlice {
-  /// [label]'s share, [value] of the whole.
+  /// A slice called [label] with the size [value].
   const BrutalSlice(this.label, this.value, {this.color});
 
-  /// Its name, in the legend.
+  /// The name in the legend.
   final String label;
 
-  /// Its amount; the chart sums them.
+  /// The size. The chart works out its share of the total.
   final double value;
 
-  /// Its colour; null takes the next of the block colours.
+  /// The colour; null uses the next of blue, pink, that of the most important
+  /// card, violet, the accent colour and that of the text.
   final Color? color;
 }
 
-/// [slices] as flat wedges divided by text colour rules, with a legend of squares
-/// that also gives each share; [donut] cuts the middle out.
+/// A pie chart, or a ring with [donut], with a legend that shows the share of
+/// each slice.
 ///
 /// ```dart
 /// BrutalPieChart(semanticLabel: 'Tickets by type', slices: [BrutalSlice('Standing', 340), BrutalSlice('Seated', 120)])
 /// ```
 class BrutalPieChart extends StatelessWidget {
-  /// A pie of [slices].
+  /// A pie chart of [slices].
   const BrutalPieChart({
     super.key,
     required this.slices,
@@ -1031,32 +1014,31 @@ class BrutalPieChart extends StatelessWidget {
     this.labelHeader,
   });
 
-  /// The wedges, clockwise from the top.
+  /// The slices, clockwise from the top.
   final List<BrutalSlice> slices;
 
-  /// What the chart shows, for a screen reader.
+  /// The name for a screen reader, which reads the shares after it.
   final String semanticLabel;
 
-  /// Whether the middle is cut out.
+  /// Whether the chart is a ring.
   final bool donut;
 
-  /// The pie's diameter.
+  /// The width and height of the pie.
   final double size;
 
   /// Its style, over [BrutalThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Uses `sideColor` for the borders, `foregroundColor` and `textStyle` for
+  /// the legend, and `padding`. Doesn't use `backgroundColor`, `iconColor`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
-  /// Whether a "Show data table" disclosure under the pie opens its slices
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether a button below the chart shows the values as a table. A screen
+  /// reader can always open the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the slices are: "Category");
-  /// none when null.
+  /// The heading of the first column of the table, such as "Category"; null for
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1268,14 +1250,13 @@ class _PiePainter extends CustomPainter {
     this.pick,
   });
 
-  /// The page, for the gap round a focus rule.
+  /// The colour of the page, for the gap around the keyboard focus.
   final Color paper;
 
-  /// The slice picked, or the keys' place: it stands out of the pie.
+  /// The slice that is selected, which moves out a little.
   final _Pick? pick;
 
-  /// The whole pie's hard shadow, left to right (the painter mirrors it);
-  /// zero for none.
+  /// The hard shadow of the pie; zero for none.
   final Offset shadow;
   final Color? shadowColor;
 
@@ -1285,7 +1266,7 @@ class _PiePainter extends CustomPainter {
   final double width;
   final Color? hole;
 
-  /// Right to left, the slices go round the other way from the top.
+  /// The text direction. From right to left, the slices go round the other way.
   final TextDirection direction;
 
   @override
@@ -1419,15 +1400,16 @@ class _PiePainter extends CustomPainter {
       old.hole != hole;
 }
 
-/// A trend in a line of text: [values] as a line at the theme's rule
-/// width, the last on a square; no axes. A screen reader hears [semanticLabel] and the first
-/// and last values.
+/// A small line without axes, for a trend beside a text, with a square at the
+/// last value.
+///
+/// A screen reader reads [semanticLabel] and the first and the last value.
 ///
 /// ```dart
 /// BrutalSparkline(values: [3, 5, 4, 8, 7], semanticLabel: 'Sales this week')
 /// ```
 class BrutalSparkline extends StatelessWidget {
-  /// A sparkline of [values].
+  /// A line of [values].
   const BrutalSparkline({
     super.key,
     required this.values,
@@ -1438,25 +1420,25 @@ class BrutalSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// The values, in reading order: left to right, right to left in
-  /// right-to-left text.
+  /// The values, from the start to the end.
   final List<double> values;
 
-  /// What it shows, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The line's colour; null is the style's `foreground`, or text colour.
+  /// The colour of the line; null uses that of the style, or of the text.
   final Color? color;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
   /// Its style, over [BrutalThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foregroundColor` for the line, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -1524,7 +1506,7 @@ class _SparkPainter extends CustomPainter {
   final Color color;
   final double width;
 
-  /// Right to left, the line runs from the right.
+  /// The text direction. From right to left, the line starts at the right.
   final TextDirection direction;
 
   @override
@@ -1570,9 +1552,7 @@ class _SparkPainter extends CustomPainter {
       old.width != width;
 }
 
-/// The reading of a pick: its name over each value, by a swatch of its
-/// colour, on a Brutal surface standing on its hard shadow; while the keys
-/// are on it, their focus marks it as it marks any surface.
+/// The box with the values of the selected point.
 class _Readout extends StatelessWidget {
   const _Readout({required this.title, required this.rows, this.focus});
 
@@ -1646,9 +1626,8 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// A chart and, on request, its readings as a table under it: a screen
-/// reader's "Show data table" opens it, and with [toggle] a disclosure
-/// under the chart opens and closes it for anyone.
+/// A chart that can show its values as a table below it, for a screen reader
+/// or, with [toggle], with a button.
 class _WithTable extends StatefulWidget {
   const _WithTable({
     required this.chart,
@@ -1702,9 +1681,7 @@ class _WithTableState extends State<_WithTable> {
   }
 }
 
-/// A cell of a chart's table as [BrutalTable] sets its cells: the headings
-/// in the caption face on a text colour band, the rest in the body face,
-/// ruled at the theme's width, figures at the end in even widths.
+/// A cell of the table with the values of a chart, as in a [BrutalTable].
 Widget _tableCell(BuildContext context, RawChartTableCellDetails cell) {
   final theme = BrutalTheme.of(context);
   final c = theme.colors;
@@ -1758,8 +1735,8 @@ double _across(
   return direction == TextDirection.rtl ? width - ltr : ltr;
 }
 
-/// Lays a reading at the top beside x [at]: [gap] past it toward the end,
-/// or before it where there is no room after.
+/// Puts the box with the values at the top beside the point [at]: after it, or
+/// before it when there is no room.
 class _Beside extends SingleChildLayoutDelegate {
   const _Beside(this.at, this.gap, this.direction);
 
@@ -1789,7 +1766,7 @@ class _Beside extends SingleChildLayoutDelegate {
       old.at != at || old.gap != gap || old.direction != direction;
 }
 
-/// Lays a reading centred on [at], kept inside the box.
+/// Puts the box with the values in the middle of [at], inside the chart.
 class _CentredAt extends SingleChildLayoutDelegate {
   const _CentredAt(this.at);
 

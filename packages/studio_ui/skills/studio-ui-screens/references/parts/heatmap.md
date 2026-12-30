@@ -17,18 +17,18 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `required List<String> rowLabels`: The rows' names, at their start.
 - `required List<String> columnLabels`: The columns' names, under the grid.
 - `required String semanticLabel`: What a screen reader calls the grid.
-- `double? min`: The scale's least value; null, the least value given.
-- `double? max`: The scale's greatest value; null, the greatest value given.
+- `double? min`: The least value of the scale; null uses the least of `values`.
+- `double? max`: The largest value of the scale; null uses the largest of `values`.
 - `RawChartValueFormat? valueFormat`: Writes each value with its unit.
-- `RawChartFormat? formatValue`: Writes a value in place of `valueFormat`.
+- `RawChartFormat? formatValue`: Writes a value, in place of `valueFormat`.
 - `RawHeatmapCell? highlight`: The app's own cell (now), marked as the picked one is.
 - `bool legend = true`: Whether the scale's key stands under the grid.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence built from it.
-- `String? emptyLabel`: The words a heatmap with no values shows; null, the look's own.
-- `ValueChanged<RawHeatmapCell?>? onActiveCellChanged`: Called when the picked cell changes; null when none is picked.
+- `String? semanticSummary`: A sentence about the data, for a screen reader; null makes one from the data.
+- `String? emptyLabel`: The text of a heatmap without values; null says "No results" in the user's language.
+- `ValueChanged<RawHeatmapCell?>? onActiveCellChanged`: Called with the picked cell, or with null when none is picked any more.
 - `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
-- `FocusNode? focusNode`: The grid's focus node.
-- `bool autofocus = false`: Whether the grid takes the focus when it first builds.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
 
 ## Read a week of activity

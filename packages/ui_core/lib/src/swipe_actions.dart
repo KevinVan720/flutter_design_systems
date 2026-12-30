@@ -1,11 +1,4 @@
-/// Swipe actions, headless: a row that slides aside to show actions behind
-/// it. Past half the actions it stays open; a full swipe runs the action at
-/// the edge. The keyboard opens a side with the arrows (the arrow toward
-/// the start shows the end's actions, mirrored right to left) and focuses
-/// its first action; Escape closes it, focus back in the row. A screen
-/// reader gets every action as a custom action on the row, or on the web,
-/// which has none, as a button after it. Rows in one
-/// scroll view open one at a time, and its scrolling closes them.
+/// A row that slides aside to show actions, such as Delete.
 library;
 
 import 'dart:math' as math;
@@ -22,10 +15,8 @@ import 'motion.dart';
 import 'pressable.dart';
 import 'web_semantics_actions.dart';
 
-/// Opens and closes a [RawSwipeActions] row from outside, and says
-/// whether it is open, as `flutter_slidable`'s controller does. The caller
-/// makes it, gives it to one row, and disposes it; with no row it does
-/// nothing.
+/// Opens and closes a [RawSwipeActions] from outside, and tells whether it is
+/// open. You create one for each row and dispose it.
 ///
 /// ```dart
 /// RawSwipeActions(
@@ -43,16 +34,16 @@ class RawSwipeActionsController extends ChangeNotifier {
   _RawSwipeActionsState? _row;
   bool _open = false;
 
-  /// Whether a side of the row is open (or opening).
+  /// Whether the row is open or opening.
   bool get isOpen => _open;
 
-  /// Opens the start side's actions, on the row's spring.
+  /// Opens the row at its [RawSwipeActions.startActions].
   void openStartActions() => _row?._openSide(true);
 
-  /// Opens the end side's actions, on the row's spring.
+  /// Opens the row at its [RawSwipeActions.endActions].
   void openEndActions() => _row?._openSide(false);
 
-  /// Closes the row, on its spring.
+  /// Closes the row.
   void close() => _row?.close();
 
   void _set(bool open) {
@@ -67,12 +58,12 @@ final Expando<Set<_RawSwipeActionsState>> _groups = Expando(
   'RawSwipeActions groups',
 );
 
-/// An action behind a row.
+/// An action of a [RawSwipeActions].
 ///
 /// {@category Controls}
 @immutable
 class RawSwipeAction {
-  /// An action [label]led, that [onPressed] runs.
+  /// An action with a [label] that calls [onPressed].
   const RawSwipeAction({
     required this.label,
     required this.onPressed,
@@ -82,32 +73,32 @@ class RawSwipeAction {
     this.leading,
   });
 
-  /// Its name (and its screen reader action's).
+  /// The label, also the name for a screen reader.
   final String label;
 
-  /// What the action builder paints in place of [label]; null: [label].
-  /// [label] stays its name and its screen reader action's.
+  /// Shown in place of [label]; null shows [label].
   final Widget? labelWidget;
 
-  /// What the action builder paints before the label (an icon); null: none.
+  /// Shown before the label, such as an icon; null for none.
   final Widget? leading;
 
-  /// Runs it.
+  /// Called when it is pressed, and by a full swipe when it is at the edge.
   final VoidCallback onPressed;
 
-  /// Whether it removes the row: a full swipe slides the row away first.
+  /// Whether it deletes the row. After a full swipe the row then slides away
+  /// and stays away, so remove it in [onPressed].
   final bool isDestructiveAction;
 
-  /// Anything the action builder needs to paint it (an icon, a colour).
+  /// Anything else your builder needs to draw it.
   final Object? data;
 }
 
-/// What a [RawSwipeActionBuilder] paints an action from.
+/// What a [RawSwipeActionBuilder] gets to draw an action.
 ///
 /// {@category Controls}
 @immutable
 class RawSwipeActionDetails {
-  /// The state; the row makes it.
+  /// Made by the row.
   const RawSwipeActionDetails({
     required this.states,
     required this.reveal,
@@ -117,29 +108,28 @@ class RawSwipeActionDetails {
     required this.underlap,
   });
 
-  /// Its pressable states.
+  /// The action's states.
   final Set<WidgetState> states;
 
-  /// How far its side is open: 1 at its resting width, above 1 past it.
+  /// How far the actions show: 1 when they have their full width, and more when
+  /// the row is swiped further.
   final double reveal;
 
-  /// Whether letting go now runs it (a full swipe on the edge action). Its
-  /// slot widens over the rest as it arms, and narrows back as it disarms.
+  /// Whether letting go now runs the action.
   final bool armed;
 
-  /// Its place on its side: 0 at the row's edge.
+  /// The place of the action, from 0 at the edge of the row.
   final int index;
 
-  /// How many actions its side has.
+  /// The number of actions on this side.
   final int count;
 
-  /// How far its slot runs on under the row, at its inner side: the side's
-  /// innermost action's runs [RawSwipeActions.underlap], the others' none.
-  /// The action builder keeps the action's content to the rest of the slot.
+  /// How much of the action is under the row; keep its content out of there. It
+  /// is 0 for all but the action next to the row ([RawSwipeActions.underlap]).
   final double underlap;
 }
 
-/// Paints an action.
+/// Builds an action.
 ///
 /// {@category Controls}
 typedef RawSwipeActionBuilder = Widget Function(
@@ -148,18 +138,15 @@ typedef RawSwipeActionBuilder = Widget Function(
   RawSwipeActionDetails details,
 );
 
-/// [child] with [startActions] behind its start edge and [endActions]
-/// behind its end edge.
+/// A row that the user swipes aside to show [startActions] or [endActions],
+/// such as Delete.
 ///
-/// The frame is the design system's. In a list of rows, round the group (clip
-/// the list or its card), not the first and last rows: a row slides on its
-/// own, so a row with rounded corners shows them where it meets its
-/// neighbour. Off its rest the row is cut at its start and end edges, so its
-/// text never runs onto what stands beside it (a well's wall, a card's
-/// padding); a shadow still reaches past its top and bottom, and at rest
-/// nothing is cut, so a focus ring round the row shows whole.
-/// Where a row has rounded corners anyway, [underlap] runs the actions'
-/// strip on under it, so its corners show the strip, not what is behind.
+/// A long swipe runs the action at the edge ([fullSwipe]). On the keyboard,
+/// Left and Right show the actions; a screen reader has them without a swipe.
+/// Only one row of a scroll view is open at a time.
+///
+/// For rounded corners, clip the whole list and not its first and last row,
+/// because a row takes its corners along when it slides.
 ///
 /// ```dart
 /// RawSwipeActions(
@@ -177,7 +164,7 @@ typedef RawSwipeActionBuilder = Widget Function(
 ///
 /// {@category Controls}
 class RawSwipeActions extends StatefulWidget {
-  /// A row of [child] with actions.
+  /// A row that slides aside to show actions.
   const RawSwipeActions({
     super.key,
     required this.child,
@@ -207,75 +194,68 @@ class RawSwipeActions extends StatefulWidget {
        assert(openFraction >= 0 && openFraction <= 1),
        assert(dampingRatio > 0 && stiffness > 0);
 
-  /// The row's content, which slides aside to show the actions.
+  /// The row.
   final Widget child;
 
-  /// The cursor over an action, and over the row while it is open (a press closes it); a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor.
+  /// The mouse cursor over an action, and over the row while it is open. Null
+  /// uses the click cursor.
   final MouseCursor? mouseCursor;
 
-  /// Paints an action.
+  /// Builds an action.
   final RawSwipeActionBuilder actionBuilder;
 
-  /// The actions a swipe toward the end shows, the first at the edge.
+  /// The actions at the start of the row, the first one at the edge. A swipe
+  /// towards the end shows them.
   final List<RawSwipeAction> startActions;
 
-  /// The actions a swipe toward the start shows, the first at the edge.
+  /// The actions at the end of the row, the first one at the edge. A swipe
+  /// towards the start shows them.
   final List<RawSwipeAction> endActions;
 
-  /// Each action's resting width.
+  /// The width of an action.
   final double actionExtent;
 
-  /// Whether a swipe past [fullSwipeFraction] of the row runs the edge
-  /// action.
+  /// Whether a swipe past [fullSwipeFraction] runs the action at the edge.
   final bool fullSwipe;
 
-  /// How far a full swipe goes, as a share of the row's width.
+  /// How far a full swipe goes, as a fraction of the row's width. It also has
+  /// to go past all the actions.
   final double fullSwipeFraction;
 
-  /// How far a slow swipe must open a side for letting go to settle it open,
-  /// as a share of its actions' resting width: 0.5, half, by default (0.4:
-  /// 40%, as Fluent opens a row). Short of it, the row settles closed. A
-  /// fling settles the way it was flung, wherever it is let go.
+  /// How far a slow swipe must show the actions for them to stay, as a fraction
+  /// of their width. A quick swipe always opens or closes the row.
   final double openFraction;
 
-  /// Called when a side opens or the row closes.
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Whether it starts with a side open: the end's actions (the start's
-  /// when the end has none). A preview, or a one-time hint that the row
-  /// swipes; it closes as any open row does.
+  /// Whether it starts open, such as to show the user that it can be swiped. It
+  /// shows [endActions], or [startActions] when there are none.
   final bool initiallyOpen;
 
-  /// How far the actions' strip runs on under the row, past where it shows:
-  /// the innermost action's slot is that much wider (see
-  /// [RawSwipeActionDetails.underlap]). 0: the strip stops at the row.
+  /// How far the actions reach under the row. Set it for a row with rounded
+  /// corners, so that no gap shows there.
   final double underlap;
 
-  /// Opens and closes it from outside; the caller's, never disposed here.
+  /// Opens and closes it from outside. You dispose it.
   final RawSwipeActionsController? controller;
 
-  /// Whether the scroll view it is in scrolling closes it. Defaults to true.
-  /// Rows in one scroll view open one at a time either way: opening one
-  /// closes the others.
+  /// Whether it closes when the scroll view round it scrolls.
   final bool closeOnScroll;
 
-  /// How the row slides (twice as stiff as the edge action arms): a spring
-  /// ([RawMotion.spring]); a timed token or [RawMotion.none] runs as
-  /// [RawMotionPolicy.springOf] gives it. Null: `RawMotion.spring(dampingRatio:
-  /// 1, stiffness: 700)`, or the deprecated [dampingRatio] and [stiffness] when
-  /// given.
+  /// How the row slides. Null is `RawMotion.spring(dampingRatio: 1, stiffness:
+  /// 700)`, or the old [dampingRatio] and [stiffness].
+  ///
+  /// A timed motion runs as a spring of the same duration.
   final RawMotion? motion;
 
-  /// The slide's spring damping ratio (ζ). Defaults to 1.
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The slide's spring stiffness (k). Defaults to 700.
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
@@ -826,22 +806,11 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
 // casts. Its
 // approximate rect is the clip itself, so a reader of the paint clip (the
 // clipped-shadow check) sees where it cuts.
-/// Gives a [RawSwipeActions] row's actions to the semantics node a design
-/// system's row forms of its own: the row's custom actions, which a screen
-/// reader offers on the row.
+/// Offers the actions of a [RawSwipeActions] to a screen reader, for a row that
+/// has a `Semantics(container: true)`. Other rows don't need it.
 ///
-/// A row with no node of its own (text, a trailing button) needs none: the
-/// swipe row is its node, its text and its actions, and the button keeps
-/// its node. A row that is a [RawButton] needs none either: the button's
-/// node takes them. A design system's row whose own
-/// `Semantics(container: true)` makes its node puts this inside that
-/// `Semantics`, round the row's content, so the row's text, its tap and its
-/// actions are one node and a trailing control in it keeps its own.
-///
-/// It takes them only when it is the row's whole content: between it and
-/// the [RawSwipeActions] each widget has one child (no `Row`, `Column` or
-/// `Stack`). One beside the row's text, round a trailing control, takes
-/// nothing.
+/// Put it in that `Semantics`, round the whole content of the row. No `Row`,
+/// `Column` or `Stack` can stand between it and the [RawSwipeActions].
 ///
 /// ```dart
 /// RawSwipeActions(
@@ -858,10 +827,10 @@ class _RawSwipeActionsState extends State<RawSwipeActions>
 ///
 /// {@category Controls}
 class RawSwipeActionsSemantics extends StatelessWidget {
-  /// Gives the node it stands in the row's actions.
+  /// Offers the row's actions on the `Semantics` round it.
   const RawSwipeActionsSemantics({super.key, required this.child});
 
-  /// The row's content, inside its node.
+  /// The content of the row.
   final Widget child;
 
   @override

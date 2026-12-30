@@ -4,7 +4,6 @@ import 'package:minimal_ui/minimal_ui.dart';
 
 void main() => runApp(
   const MinimalApp(
-    title: 'Books',
     home: MinimalScaffold(
       topBar: MinimalAppBar(title: 'Books'),
       body: MinimalListTile(title: Text('Middlemarch')),

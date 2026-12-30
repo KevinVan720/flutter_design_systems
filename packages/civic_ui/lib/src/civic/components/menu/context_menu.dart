@@ -9,17 +9,15 @@ import 'menu.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 
-/// A menu at the pointer: a right click, a long press, or the keyboard's
-/// menu key (Shift+F10) on [child] opens [entries] there, on the menu's
-/// panel with [CivicMenu]'s rows. Up and Down move through the rows, Enter
-/// runs one, Escape closes it and the focus goes back; a screen reader
-/// finds "Show menu" among [child]'s actions.
+/// A menu for [child] that opens with a right click, a long press or the menu key.
+///
+/// Not everybody finds it, so put its commands in another place too.
 ///
 /// ```dart
 /// CivicContextMenu(entries: [RawMenuEntry(label: 'Copy', onPressed: copy)], child: const Text('Permit 4471'))
 /// ```
 class CivicContextMenu extends StatelessWidget {
-  /// [entries] for a menu at the pointer over [child].
+  /// A menu with [entries] for [child].
   const CivicContextMenu({
     super.key,
     required this.entries,
@@ -28,16 +26,16 @@ class CivicContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The commands, top to bottom; [RawMenuEntry.divider] starts a group.
+  /// The commands, in order; [RawMenuEntry.divider] is a line between two groups.
   final List<RawMenuEntry> entries;
 
-  /// What it is the menu of.
+  /// What the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name of the menu for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for the panel and its rows, as [CivicMenu.style].
+  /// Its style; see [CivicMenu.style].
   final CivicStyle? style;
 
   @override

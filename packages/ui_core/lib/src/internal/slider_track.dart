@@ -1,17 +1,12 @@
-/// What [RawSlider] and [RawRangeSlider] share (and [RawProgress] and
-/// [RawMeter] the fraction): the value a point on the track stands for, a
-/// value snapped to its divisions, and the cursor over the track and a
-/// thumb.
+/// Calculations that the sliders, [RawProgress] and [RawMeter] share.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import '../progress.dart' show RawMeter, RawProgress;
-import '../range_slider.dart' show RawRangeSlider;
-import '../slider.dart' show RawSlider;
 
-/// [value] held between [min] and [max] and, with [divisions], snapped to
-/// the nearest of them.
+/// [value] limited to [min] and [max], and with [divisions] moved to the
+/// nearest step.
 double rawSliderSnap(double value, double min, double max, int? divisions) {
   final c = value.clamp(min, max);
   final range = max - min;
@@ -20,18 +15,16 @@ double rawSliderSnap(double value, double min, double max, int? divisions) {
   return min + ((c - min) / unit).round() * unit;
 }
 
-/// Where [value] stands between [min] and [max], 0 to 1 (0 when the range
-/// is empty).
+/// Where [value] is between [min] and [max], from 0 to 1; 0 when the two are
+/// equal.
 double rawSliderFraction(double value, double min, double max) {
   final range = max - min;
   return range == 0 ? 0 : ((value - min) / range).clamp(0.0, 1.0);
 }
 
-/// The share of the track, 0 to 1 from its start, that a point [at] along a
-/// track [length] long stands for, where a thumb [extent] long travels
-/// from half its length in from one end to half in from the other.
-/// [reversed]: the track starts at its far end (the right in right to left,
-/// the bottom of a vertical track that grows up).
+/// Where the point [at] is on a track, from 0 to 1. The track is [length] long
+/// and its thumb [extent]. With [reversed] the track starts at the right or at
+/// the bottom.
 double rawSliderFractionAt(
   double at,
   double length,
@@ -44,10 +37,9 @@ double rawSliderFractionAt(
   return reversed ? 1 - f : f;
 }
 
-/// The cursor over a slider's track (or its [thumb]): [given] resolved at
-/// the slider's state (disabled, dragged); else the basic arrow while it is
-/// off, grabbing while it is dragged (a quick hand is past the thumb before
-/// a frame brings it), a grab over a thumb and a click over the track.
+/// The mouse cursor over the track of a slider, or over its [thumb]. Null for
+/// [given] uses a grabbing hand over the thumb and the click cursor over the
+/// track.
 MouseCursor rawSliderCursor({
   required MouseCursor? given,
   required bool enabled,

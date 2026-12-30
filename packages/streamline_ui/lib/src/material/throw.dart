@@ -5,14 +5,13 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show rawReduceMotionOf;
 
-/// A switch's throw. [on] sets its lean: -1 off to 1 on in the reading
-/// direction ([rtl] mirrors a drag). A change of [on] throws it: it resists,
-/// snaps over centre ([onCross]) and settles with one small
-/// overshoot; with Reduce Motion it just goes. A sideways drag pushes it
-/// against its spring; past centre it snaps over and [onChanged] is called;
-/// short of centre, or where the change is not taken, it springs back.
+/// Moves a switch between off (-1) and on (1) in the reading direction. A
+/// change of [on] moves it slowly at first, then over the middle, where
+/// [onCross] is called, and a little past its end. A sideways drag moves it by
+/// hand: past the middle it calls [onChanged], short of it the switch goes
+/// back. With Reduce Motion it moves at once.
 class SwitchThrow extends StatefulWidget {
-  /// A throw at [on], built by [builder].
+  /// Moves the switch that [builder] builds to [on].
   const SwitchThrow({
     super.key,
     required this.on,
@@ -25,16 +24,17 @@ class SwitchThrow extends StatefulWidget {
   /// Whether the switch is on.
   final bool on;
 
-  /// Called when a drag carries it past centre; null takes no drag.
+  /// Called when a drag crosses the middle; null allows no drag.
   final ValueChanged<bool>? onChanged;
 
-  /// Right to left: a drag toward the start turns it on.
+  /// Whether the text runs from right to left, where a drag to the left turns
+  /// it on.
   final bool rtl;
 
-  /// Called as it goes over centre.
+  /// Called when it crosses the middle.
   final VoidCallback? onCross;
 
-  /// Builds the switch at its lean, -1 off to 1 on.
+  /// Builds the switch at its position, -1 for off to 1 for on.
   final Widget Function(BuildContext context, double lean) builder;
 
   @override
@@ -150,13 +150,14 @@ class _SwitchThrowState extends State<SwitchThrow>
   }
 }
 
-/// A switch's throw: it resists, snaps over centre and settles with one
-/// small overshoot. [start] skips the resisting part (a drag has done it).
+/// The movement of a switch: slow at first, fast over the middle, and a little
+/// past its end. [start] skips the slow beginning, which a drag has done
+/// already.
 class SnapCurve extends Curve {
-  /// The throw from [start].
+  /// The movement from [start].
   const SnapCurve(this.start);
 
-  /// Where the throw starts, 0 to 1.
+  /// Where the movement starts, 0 to 1.
   final double start;
 
   static double _f(double t) {

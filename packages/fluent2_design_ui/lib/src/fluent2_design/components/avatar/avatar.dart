@@ -16,49 +16,45 @@ import '../pressable/pressable.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// How an avatar is coloured, Fluent's `color`: [neutral] the quiet grey
-/// (the default), [brand] the brand's fill, [colorful] one of Fluent's
-/// thirty named hues picked by the person's name, the same name the same
-/// hue everywhere.
+/// The colour behind an avatar's initials.
 enum Fluent2AvatarColor {
-  /// The neutral fill.
+  /// Grey, the default.
   neutral,
 
-  /// The brand fill.
+  /// The brand colour.
   brand,
 
-  /// A fill from Fluent's avatar palette, picked by the name.
+  /// One of Fluent's thirty avatar colours, always the same one for the same name.
   colorful,
 }
 
-/// An avatar's outline, Fluent's `shape`: a [circular] person, a [square]
-/// group, team or app (its corners stepping with its size).
+/// An avatar's shape: a circle for a person, a square for a group or an app.
 enum Fluent2AvatarShape {
   /// A circle.
   circular,
 
-  /// A rounded square, for a group or an app.
+  /// A square with rounded corners.
   square,
 }
 
-/// A person's presence, Fluent's `PresenceBadge` statuses.
+/// Whether a person is available, shown by a small badge.
 enum Fluent2Presence {
-  /// Available: a green disc with a check.
+  /// Available: green with a check mark.
   available,
 
-  /// Away: a marigold disc with a clock's hands.
+  /// Away: yellow with clock hands.
   away,
 
-  /// Busy: a red disc.
+  /// Busy: red.
   busy,
 
-  /// Do not disturb: a red disc with a bar.
+  /// Do not disturb: red with a bar.
   doNotDisturb,
 
   /// Offline: a grey ring with a cross.
   offline,
 
-  /// Out of office: a berry ring with a back arrow.
+  /// Out of office: a berry-coloured ring with an arrow.
   outOfOffice,
 
   /// Blocked: a red ring with a slash.
@@ -68,10 +64,8 @@ enum Fluent2Presence {
   unknown,
 }
 
-/// The initials Fluent's `getInitials` takes from [name]: the first
-/// letters of its first and last words, upper case; one letter when
-/// [single]; empty for a name of no letters. Capitals are [locale]'s
-/// ([upperCaseFor]).
+/// The first letters of the first and the last word in [name], in capitals; only the first with [single]. Empty when
+/// [name] has no letters.
 String fluent2Initials(String name, {bool single = false, Locale? locale}) {
   final words = [
     for (final w in name.trim().split(RegExp(r'\s+')))
@@ -83,9 +77,7 @@ String fluent2Initials(String name, {bool single = false, Locale? locale}) {
   return first + upperCaseFor(words.last.characters.first, locale);
 }
 
-/// The colourful avatar's fill and text colour for [name]: Fluent's thirty named
-/// hues (`palette<Name>Background2` under `palette<Name>Foreground2`),
-/// chosen by Fluent's own hash of the name.
+/// The background and text colour that [Fluent2AvatarColor.colorful] gives [name].
 (Color, Color) fluent2AvatarHue(Fluent2ThemeData t, String name) {
   final s = t.sharedColors;
   final hues = <(Color, Color)>[
@@ -129,18 +121,14 @@ String fluent2Initials(String name, {bool single = false, Locale? locale}) {
   return hues[hash.abs() % hues.length];
 }
 
-/// Fluent 2's Avatar: a person (or a group, with [Fluent2AvatarShape.square])
-/// as their picture ([image]), else the initials of [name] (or [initials])
-/// in the size's type, else the person glyph; coloured by [color]; with a
-/// [presence] badge at its bottom end, and the brand ring while [selected].
-/// [size] is one of Fluent's (16 to 128, 32 by default). Read as an image
-/// named [name] and its presence; with [onPressed] a button.
+/// A person's picture or initials; for a group or an app, use [Fluent2AvatarShape.square]. Without a picture and a name
+/// it shows an icon.
 ///
 /// ```dart
 /// Fluent2Avatar(name: 'Ines Duarte', color: Fluent2AvatarColor.colorful, presence: Fluent2Presence.available)
 /// ```
 class Fluent2Avatar extends StatelessWidget {
-  /// An avatar of [name]: its picture, or its initials.
+  /// An avatar of [name], with [image] or else the initials.
   const Fluent2Avatar({
     this.name,
     this.initials,
@@ -159,57 +147,52 @@ class Fluent2Avatar extends StatelessWidget {
     super.key,
   });
 
-  /// This avatar's own look, slot by slot, over its component theme
-  /// ([Fluent2ThemeData.avatarTheme]): the slots its doc names. `padding`
-  /// doesn't apply: the picture or the initials fill the avatar's surface.
+  /// Its style, over [Fluent2ThemeData.avatarTheme].
   ///
-  /// Reads only `side`, `shape`, `borderRadius`, `corners`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Doesn't use `fill`, `foreground`, `edge` and `padding`.
   final Fluent2Style? style;
 
-  /// The person's (or the group's) name: spoken, and the initials' source.
+  /// The person's or the group's name, for the initials and for a screen reader.
   final String? name;
 
-  /// The letters shown; null takes them from [name].
+  /// The letters to show; taken from [name] when null.
   final String? initials;
 
-  /// The picture; null draws the initials.
+  /// The picture; when null, or if it can't be loaded, the initials.
   final ImageProvider? image;
 
-  /// The side, in pixels (Fluent's 16, 20, 24, 28, 32, 36, 40, 48, 56, 64,
-  /// 72, 96, 120 or 128). Up to 40 it grows with the reader's text size, as
-  /// the text beside it do.
+  /// The width and height. Fluent uses 16, 20, 24, 28, 32, 36, 40, 48, 56, 64, 72, 96, 120 and 128. Up to 40 it grows
+  /// with the system's text size.
   final double size;
 
-  /// Fluent's `shape`: circular for a person, square for a group or an app.
+  /// The shape: a circle for a person, a square for a group or an app.
   final Fluent2AvatarShape shape;
 
-  /// Fluent's `color`: the fill behind the initials.
+  /// The colour behind the initials.
   final Fluent2AvatarColor color;
 
-  /// The presence badge; null draws none.
+  /// The person's availability, as a small badge; null shows none.
   final Fluent2Presence? presence;
 
-  /// The brand ring of a person who is active (speaking, sharing).
+  /// Whether it has a ring in the brand colour, as for someone who is speaking.
   final bool selected;
 
-  /// What a press does (open the profile); null is a picture.
+  /// Called when pressed; without it the avatar is only a picture.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says with [onPressed]; null says [name].
+  /// The name for a screen reader when it can be pressed; when null, [name] and [presence].
   final String? semanticLabel;
 
-  /// The glyph drawn with neither picture nor initials; null is the
-  /// person (or the people, for a square group).
+  /// The icon when there is neither a picture nor a name; a person when null, or several for a square avatar.
   final Widget? icon;
 
   /// {@template fluent2.focusNode}
-  /// The control's focus node; null makes and disposes its own.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
   /// {@template fluent2.autofocus}
-  /// Whether the control takes focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 
@@ -219,9 +202,7 @@ class Fluent2Avatar extends StatelessWidget {
   static double _sideOf(BuildContext context, double size) =>
       size > _rowMax ? size : MediaQuery.textScalerOf(context).scale(size);
 
-  /// The initials' type at [size], Fluent's: caption2Strong to 24,
-  /// caption1Strong to 28, body1Strong to 40, subtitle2 to 56, subtitle1
-  /// to 96, title3 above.
+  /// The text style of the initials at [size].
   static TextStyle typeOf(Fluent2ThemeData t, double size) {
     final style = size <= 24
         ? t.caption2Strong
@@ -238,8 +219,7 @@ class Fluent2Avatar extends StatelessWidget {
     return style.copyWith(height: 1.25);
   }
 
-  /// The badge's diameter at [size], Fluent's `getBadgeSize`: 6 under 28,
-  /// 10 to 40, 12 to 56, 16 to 64, 20 to 96, 28 above.
+  /// The size of the [Fluent2PresenceBadge] at [size].
   static double badgeOf(double size) => size >= 96
       ? 28
       : size >= 64
@@ -252,9 +232,7 @@ class Fluent2Avatar extends StatelessWidget {
       ? 10
       : 6;
 
-  /// A square avatar's corner at [size], on [theme]'s corners (Fluent's
-  /// own when null): `borderRadiusSmall` to 24, `Medium` to 48, `Large`
-  /// to 72, `XLarge` above (2, 4, 6 and 8 by default).
+  /// The corner radius of a square avatar at [size] in [theme]; Fluent's own when that is null.
   static double squareRadius(double size, [Fluent2ThemeData? theme]) {
     final c =
         (theme?.shapeScheme ?? Fluent2ThemeData.defaultShapeScheme).corners;
@@ -501,17 +479,13 @@ class Fluent2Avatar extends StatelessWidget {
   }
 }
 
-/// Fluent 2's PresenceBadge: the person's [presence] as a disc of [size]
-/// (6 to 28) in its colour with its mark (the tick of available, the
-/// clock of away, the bar of do not disturb, the ring of offline), on a
-/// 1 ring of the surface so it reads over an avatar. Spoken by its
-/// status; an avatar carrying one speaks it after the name.
+/// A small round badge for a person's availability. An avatar shows one with [Fluent2Avatar.presence].
 ///
 /// ```dart
 /// Fluent2PresenceBadge(Fluent2Presence.busy, size: 12)
 /// ```
 class Fluent2PresenceBadge extends StatelessWidget {
-  /// A badge showing [presence] at [size].
+  /// A badge for [presence].
   const Fluent2PresenceBadge(
     this.presence, {
     this.size = 12,
@@ -519,20 +493,13 @@ class Fluent2PresenceBadge extends StatelessWidget {
     super.key,
   });
 
-  /// The presence it shows.
+  /// The availability to show.
   final Fluent2Presence presence;
 
-  /// Its side, in pixels.
+  /// The width and height, 6 to 28 in Fluent. Under 10 it shows only the colour.
   final double size;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.presenceBadge]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.presenceBadge], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -686,44 +653,38 @@ class _PresencePainter extends CustomPainter {
       old.presence != presence || old.hue != hue || old.mark != mark;
 }
 
-/// How a [Fluent2AvatarGroup] lays its people, Fluent's `layout`: [stack]
-/// overlapping, each over a ring of the surface; [spread] side by side
-/// with a gap.
+/// Whether the avatars of a [Fluent2AvatarGroup] overlap.
 enum Fluent2AvatarGroupLayout {
-  /// Overlapping, each over the next.
+  /// Overlapping.
   stack,
 
-  /// Side by side, apart.
+  /// Side by side, with a space between them.
   spread,
 }
 
-/// One person of a [Fluent2AvatarGroup].
+/// A person in a [Fluent2AvatarGroup].
 @immutable
 class Fluent2AvatarPerson {
-  /// A person called [name].
+  /// A person with [name].
   const Fluent2AvatarPerson(this.name, {this.image, this.initials});
 
-  /// The person's name: spoken, and the initials' source.
+  /// The person's name, for the initials and for a screen reader.
   final String name;
 
-  /// The person's picture; null draws the initials.
+  /// The person's picture; the initials when null.
   final ImageProvider? image;
 
-  /// The letters shown; null takes them from [name].
+  /// The letters to show; taken from [name] when null.
   final String? initials;
 }
 
-/// Fluent 2's AvatarGroup: up to [max] of [people] as colourful avatars of
-/// [size], stacked (each overlapping the one before by Fluent's step and
-/// ringed in neutralBackground2, as Fluent rings them) or spread, then the
-/// overflow "+N" in the neutral disc. Read as one image: the names shown
-/// and how many more. With [onPressed] (open the list of everyone) a button.
+/// The avatars of several people, with "+3" for those that don't fit.
 ///
 /// ```dart
 /// Fluent2AvatarGroup(people: [Fluent2AvatarPerson('Ines Duarte'), Fluent2AvatarPerson('Kai Tanaka'), Fluent2AvatarPerson('Mara Okafor')], max: 3)
 /// ```
 class Fluent2AvatarGroup extends StatelessWidget {
-  /// A group of [people]'s avatars.
+  /// A group of [people].
   const Fluent2AvatarGroup({
     required this.people,
     this.max = 4,
@@ -740,18 +701,16 @@ class Fluent2AvatarGroup extends StatelessWidget {
   /// The people, in order.
   final List<Fluent2AvatarPerson> people;
 
-  /// The most avatars drawn before the overflow; the overflow takes the
-  /// last place when there are more.
+  /// The most avatars to show. When there are more people, the last place shows how many.
   final int max;
 
-  /// Each avatar's side, in pixels.
+  /// The size of each avatar.
   final double size;
 
-  /// Stacked or spread.
+  /// Whether the avatars overlap.
   final Fluent2AvatarGroupLayout layout;
 
-  /// Called when the group is pressed (to list everyone); null makes it an
-  /// image.
+  /// Called when pressed, to list everyone for example; without it the group is only a picture.
   final VoidCallback? onPressed;
 
   /// {@macro fluent2.focusNode}
@@ -760,8 +719,7 @@ class Fluent2AvatarGroup extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// The overlap of a stacked group at [size], Fluent's: 2 to 20, 4 to
-  /// 32, 8 to 56, 12 to 72, 16 above.
+  /// How far avatars of [size] overlap.
   static double overlapOf(double size) => size <= 20
       ? 2
       : size <= 32
@@ -772,21 +730,14 @@ class Fluent2AvatarGroup extends StatelessWidget {
       ? 12
       : 16;
 
-  /// The gap of a spread group at [size]: 4 to 24, 8 to 56, 12 above.
+  /// The space between avatars of [size] side by side.
   static double gapOf(double size) => size <= 24
       ? 4
       : size <= 56
       ? 8
       : 12;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.persona]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.persona], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -945,16 +896,13 @@ class Fluent2AvatarGroup extends StatelessWidget {
   }
 }
 
-/// Fluent 2's Persona: an avatar of [size] with its [presence], beside the
-/// person's [name] (body1, or the size's larger type) over a [secondary]
-/// line and a [tertiary] one in the quieter text colours. Read as one: the name,
-/// the presence and the lines.
+/// A person's avatar with their name and up to two more lines beside it.
 ///
 /// ```dart
 /// Fluent2Persona(name: 'Ines Duarte', secondary: Text('Design lead'), presence: Fluent2Presence.available)
 /// ```
 class Fluent2Persona extends StatelessWidget {
-  /// A persona for [name]: an avatar beside their name and its lines.
+  /// A person with [name].
   const Fluent2Persona({
     required this.name,
     this.secondary,
@@ -967,35 +915,28 @@ class Fluent2Persona extends StatelessWidget {
     super.key,
   });
 
-  /// The person's name, the first line.
+  /// The person's name, on the first line.
   final String name;
 
-  /// The second line (a role, an email); null shows none.
+  /// The second line, such as a role or an email address.
   final Widget? secondary;
 
-  /// The third line (a status); null shows none.
+  /// The third line, such as a status.
   final Widget? tertiary;
 
-  /// The person's picture; null draws the initials.
+  /// The person's picture; the initials when null.
   final ImageProvider? image;
 
-  /// The presence badge; null draws none.
+  /// The person's availability, as a small badge; null shows none.
   final Fluent2Presence? presence;
 
-  /// The avatar's side: 20 to 32 sets one line, 40 and 56 two or three.
+  /// The avatar's size. From 56 the name is larger too.
   final double size;
 
-  /// Fluent's `color`: the avatar's fill behind the initials.
+  /// The colour behind the initials.
   final Fluent2AvatarColor color;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.persona]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.persona], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

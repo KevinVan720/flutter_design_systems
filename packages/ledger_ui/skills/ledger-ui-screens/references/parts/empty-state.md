@@ -26,12 +26,12 @@ An empty state says what belongs in a place that has nothing in it yet.
 
 `LedgerSeal(…)`
 
-- `required Widget kicker`: The top line, in tracked capitals.
-- `required Widget value`: The middle line, in the italic serif; may break once.
-- `required Widget foot`: The bottom line, in the mono.
-- `LedgerSealTone tone = LedgerSealTone.success`: Its text colour.
-- `LedgerSealSize size = LedgerSealSize.regular`: How large it is pressed.
-- `LedgerStamp? stamp`: The stamp it is pressed with; null takes the theme's (`LedgerMarks.stamp`: round, crisp, in the tone's colour and turn).
+- `required Widget kicker`: The first line.
+- `required Widget value`: The line in the middle, which is the largest.
+- `required Widget foot`: The last line.
+- `LedgerSealTone tone = LedgerSealTone.success`: What it means, which sets its colour.
+- `LedgerSealSize size = LedgerSealSize.regular`: Its size.
+- `LedgerStamp? stamp`: Its outline, colour and wear; null takes `LedgerMarks.stamp` of the theme.
 
 Used with it: [`LedgerButton`](button.md).
 

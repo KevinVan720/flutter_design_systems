@@ -16,7 +16,7 @@ Pagination divides a long list into numbered pages.
 - `required int page`: Current page, counted from 0.
 - `required int pageCount`: Total number of result pages.
 - `ValueChanged<int>? onPageChanged`: Receives the requested page.
-- `int siblings = 1`: The pages shown either side of the current one.
+- `int siblings = 1`: How many numbers show on each side of the current one.
 
 ## Browse result pages
 

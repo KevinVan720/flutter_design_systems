@@ -18,12 +18,9 @@ export 'package:ui_core/ui_core.dart' show RawViewerImage;
 // From this width on there is room for keys beside a picture.
 const double _wideFrom = 700;
 
-/// A small picture that opens the image viewer at itself: one of [images],
-/// as large as the box it is given. A pointer brings out the colours in its
-/// edge.
+/// A small picture that opens [images] over the whole screen.
 ///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// It is as large as the space it gets.
 ///
 /// ```dart
 /// const AspectRatio(
@@ -42,7 +39,7 @@ const double _wideFrom = 700;
 ///
 /// {@category Containers}
 class SpectrumThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// The small picture for the image at [index].
   const SpectrumThumbnail({
     super.key,
     required this.images,
@@ -55,28 +52,30 @@ class SpectrumThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The images that can be opened.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of its image.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// Shown instead of the image, such as a smaller file.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; when null, a press opens the images.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; the title of the image when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [SpectrumThemeData.mediaStyle]: the light and the corner.
+  /// Its style, over [SpectrumThemeData.mediaStyle].
+  ///
+  /// Uses only `borderRadius`.
   final SpectrumStyle? style;
 
   @override
@@ -183,16 +182,11 @@ class _Picture extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes with
-/// the index of the image shown last.
+/// Shows [images] over the whole screen, to turn and to zoom. Returns the index
+/// of the last one shown.
 ///
-/// The images stand on the page's own grey under their title, with the buttons beside it,
-/// and over a row with all of them small, the one shown lit from below. It opens out of the
-/// image's [SpectrumThumbnail], where one is on the page, and closes into that of
-/// the image shown last. [actionsBuilder] adds buttons at the top (share,
-/// delete) for the image shown.
+/// [actionsBuilder] adds buttons at the top, such as to share or delete. The
+/// style of the buttons is [SpectrumThemeData.imageViewerStyle].
 ///
 /// ```dart
 /// showSpectrumImageViewer(

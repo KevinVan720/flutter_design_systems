@@ -1,5 +1,4 @@
-/// A span of days chosen on Ledger's month grid, over ui_core's
-/// [RawCalendarDatePicker].
+/// A calendar that picks a range of days.
 library;
 
 import 'dart:math' as math;
@@ -27,28 +26,19 @@ import '../../parts/styled.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
-/// A span of days, its end null while half chosen: ui_core's
-/// [RawDateRange].
+/// A range of days; its end is null while only its first day is chosen.
+/// Ledger's name for ui_core's [RawDateRange].
 typedef LedgerDateRange = RawDateRange;
 
-/// A span of days (a statement's period, a trip's nights) chosen on the
-/// month grid: over it the span read as a ledger heads a period, FROM and
-/// TO in the small capitals over each date in the serif, the nights between
-/// in the mono; then the month in the bar's title with its two ways on the
-/// reading end, the weekdays in the mono's capitals and the days in cells
-/// at the minimum tap target. The first press sets the start, the next the end: each end a
-/// disc of the text colour, the days between on a band of the darker paper running
-/// from one to the other, today ringed; a pointer over a day draws where
-/// the span would end in the band's lighter tint. The keyboard walks the
-/// days (arrows, Page Up and Down for months, Home and End for the week),
-/// Enter takes one. [months] shows two side by side on a desk. A screen
-/// reader hears each day whole, chosen or in the span.
+/// A calendar that picks a range of days: first its start, then its end.
+///
+/// In a form, use a [LedgerDateRangeField].
 ///
 /// ```dart
 /// LedgerDateRangePicker(firstDate: DateTime(2026), lastDate: DateTime(2027), value: LedgerDateRange(DateTime(2026, 10, 12), DateTime(2026, 10, 19)), onChanged: (r) {})
 /// ```
 class LedgerDateRangePicker extends StatefulWidget {
-  /// A span picker between [firstDate] and [lastDate].
+  /// A calendar from [firstDate] to [lastDate].
   const LedgerDateRangePicker({
     required this.firstDate,
     required this.lastDate,
@@ -64,47 +54,40 @@ class LedgerDateRangePicker extends StatefulWidget {
     super.key,
   }) : assert(months >= 1);
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The span chosen; its end null while half chosen.
+  /// The range; its end is null while only its first day is chosen.
   final LedgerDateRange? value;
 
-  /// Called with the span as each end is chosen.
+  /// Called with the range as each of its days is chosen; null disables it.
   final ValueChanged<LedgerDateRange>? onChanged;
 
-  /// The day ringed as today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
-  /// How many months show at once.
+  /// How many months are shown.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days".
   final List<RawNamedDateRange> namedRanges;
 
-  /// What the days between are counted as ("nights", "days").
+  /// The word after the number of nights, such as "nights"; it isn't
+  /// translated. See [spanLabel].
   final String unit;
 
-  /// How the span is written from the nights between its ends ("4 days",
-  /// "٤ أيام"), in place of [unit]'s English count; null: [unit].
+  /// Writes the number of nights in the range, in place of [unit].
   final String Function(int nights)? spanLabel;
 
-  /// Its look, over `components.calendar`.
+  /// Its style, over [LedgerComponentThemes.calendar].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
-  /// What is wrong, under the months in the danger ink, as a field writes
-  /// its error: the months close on the accountant's rule in the danger red,
-  /// and the picker is heard as invalid, the error as its hint. A picker in a
-  /// [LedgerField] in error shows it too.
+  /// The error text under it.
   final String? errorText;
 
   @override
@@ -352,7 +335,7 @@ class _LedgerDateRangePickerState extends State<LedgerDateRangePicker> {
   }
 }
 
-/// The span read over the grid: FROM and TO over each date, the count.
+/// The first and the last day above the calendar.
 class _Span extends StatelessWidget {
   const _Span({required this.range, required this.unit, this.label});
 
@@ -431,7 +414,7 @@ class _Span extends StatelessWidget {
   }
 }
 
-/// One day: its figure in the mono in a 36 mark, the span's band behind.
+/// A day of the calendar.
 class _Day extends StatelessWidget {
   const _Day({required this.day, required this.states, this.style});
 
@@ -573,8 +556,7 @@ class _Day extends StatelessWidget {
   static const double _ring = LedgerChromeMetrics.focusRing;
 }
 
-/// One cell's length of the span's band, its edges hard: two cells meeting
-/// part way through a pixel leave no pale seam between them.
+/// Paints the background between the two days.
 class _BandPaint extends CustomPainter {
   const _BandPaint(this.color);
 

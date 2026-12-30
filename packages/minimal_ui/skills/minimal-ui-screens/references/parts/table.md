@@ -23,37 +23,37 @@ A table sets the same facts of several items side by side.
 - `Widget? emptyLabel`: The quiet line a table with no rows prints under its header.
 - `double? minWidth`: Sets the minimum table width before horizontal scrolling.
 
-`MinimalTable.sliver(…)`: The table as a sliver, for a `CustomScrollView`: its header pins while its rows scroll under it.
+`MinimalTable.sliver(…)`: A table for a `CustomScrollView`, whose header stays at the top while its rows scroll.
 
 ## Its pieces
 
 `MinimalCell(text, …)`
 
-- `String text`: What the cell prints.
-- `bool strong = false`: Whether it prints in the strong text colour: a row's name.
-- `MinimalTone? tone`: Its tone: a status's.
+- `String text`: The text.
+- `bool strong = false`: Whether the text stands out, for the name of the row.
+- `MinimalTone? tone`: What the value means, which gives it its colour.
 
-`MinimalCell.badge(…)`: A `MinimalStatusBadge`: the table's status register (`● Ready`). Without `strong`.
+`MinimalCell.badge(…)`: A `MinimalStatusBadge` labelled `text`. Without `strong`.
 
-`MinimalCell.widget(…)`: Any widget, aligned like the column's text. Also takes `Widget child`. Without `text`, `strong`, `tone`.
+`MinimalCell.widget(…)`: Any widget. Also takes `Widget child`. Without `text`, `strong`, `tone`.
 
 `MinimalColumn(label, …)`
 
-- `String label`: The header text; the table upper-cases it.
-- `double? width`: A fixed width in logical pixels; null shares the free width by `flex`.
-- `int flex = 1`: Its share of the width over what the shared columns' words ask for, when it has no fixed width.
-- `bool numeric = false`: Figures: mono, tabular, right-aligned.
-- `bool mono = false`: Identifiers: mono in the quiet text colour, aligned at the start.
-- `bool sortable = false`: Whether its header sorts the table.
-- `bool? alignEnd`: Right-align the column's header and cells; null aligns `numeric` columns at the end and everything else at the start.
+- `String label`: Its label, shown in capitals.
+- `double? width`: Its width.
+- `int flex = 1`: Its share of the width that is left over, without a `width`.
+- `bool numeric = false`: Whether it holds numbers: in Geist Mono, at the end.
+- `bool mono = false`: Whether it holds ids or codes: in Geist Mono, in grey.
+- `bool sortable = false`: Whether pressing its label calls `MinimalTable.onSort`.
+- `bool? alignEnd`: Whether its cells stand at the end.
 
 `MinimalTableRow(cells, …)`
 
-- `List<MinimalCell> cells`: Its cells, one per column.
-- `bool faded = false`: Whether it prints faint: archived, past.
+- `List<MinimalCell> cells`: The cells, one for each column.
+- `bool faded = false`: Whether it is paler, for something that is done or closed.
 - `bool selected = false`: Whether it is selected.
-- `VoidCallback? onPressed`: Opens the row; null leaves it still.
-- `String? semanticLabel`: What a screen reader announces for the row; null reads its cells.
+- `VoidCallback? onPressed`: Called when pressed; null calls `MinimalTable.onRowPressed`.
+- `String? semanticLabel`: What a screen reader reads for the row; null reads its cells.
 
 Used with it: [`MinimalButton`](button.md).
 

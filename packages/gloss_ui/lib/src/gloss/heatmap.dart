@@ -1,4 +1,4 @@
-/// Gloss's heatmap: [GlossHeatmap], a grid of values as tiles of gel.
+/// The heatmap.
 library;
 
 import 'dart:math' as math;
@@ -17,32 +17,22 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartInteraction, RawChartValueFormat, RawHeatmapCell;
 
-/// A grid of values (hours by weekdays, days by weeks) as small tiles of
-/// gel in a shallow well, each a step of jade from pale to full as its
-/// value rises (from lagoon blue through pale to jade when the scale runs
-/// either side of zero), a cell with no value a socket pressed into the
-/// well. The [rowLabels] stand at the reading start, the [columnLabels]
-/// under the grid (as many as fit side by side), and a legend of five steps
-/// from [min] to [max] under them.
+/// A grid of values, such as hours by weekday, each in a shade from pale to
+/// full. When the scale goes below zero, it runs from blue through pale to the
+/// accent colour. A cell without a value is empty.
 ///
-/// A mouse shows the cell under it and the tooltip's smoke capsule reads it
-/// ("Mon, 9 AM: 4"); a tap holds a cell, a finger scrubs a row, and the
-/// picked tile swells, lit by the jade glow. The keyboard (one tab stop)
-/// moves a cell at a time past empty ones, Home and End to the row's ends
-/// (with Control, the grid's), Escape lets go; while it is on the heatmap
-/// the well is edged in the focus jade and lit from its foot. A screen
-/// reader hears [semanticLabel] and the data in a sentence, or the picked
-/// cell; "Show data table" calls [onShowTable]. Colour is never the only
-/// channel: the readout and the table say each value.
+/// The pointer, a tap or the arrow keys pick a cell and show its value. A
+/// screen reader reads [semanticLabel] with a summary, or the picked cell, and
+/// offers the table of [onShowTable].
 ///
-/// In a card that opens on a tap, give [interaction]
-/// [RawChartInteraction.dragOnly] so the tap reaches the card.
+/// In a card that opens on a tap, set [interaction] to
+/// [RawChartInteraction.dragOnly].
 ///
 /// ```dart
 /// GlossHeatmap(semanticLabel: 'Glasses by hour', rowLabels: const ['Mon', 'Tue'], columnLabels: const ['8 AM', '12 PM', '4 PM'], values: const [[1, 3, 2], [0, 4, null]])
 /// ```
 class GlossHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values], a list for each row.
   const GlossHeatmap({
     super.key,
     required this.values,
@@ -61,42 +51,40 @@ class GlossHeatmap extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The values, a list per row, each in column order; null, a cell with
-  /// no value.
+  /// The values, a list for each row; null for a cell without one.
   final List<List<double?>> values;
 
   /// Each row's name ("Mon").
   final List<String> rowLabels;
 
-  /// Each column's name ("9 AM").
+  /// The name of each column ("9 AM").
   final List<String> columnLabels;
 
-  /// Its name, said first ("Glasses by hour").
+  /// The name for a screen reader ("Glasses by hour").
   final String semanticLabel;
 
-  /// The colour scale's least value; null: the least value given.
+  /// The lowest value of the scale; the least of [values] when null.
   final double? min;
 
-  /// The colour scale's greatest value; null: the greatest value given.
+  /// The highest value of the scale; the greatest of [values] when null.
   final double? max;
 
-  /// How a value is written in the readout, the legend and what a screen
-  /// reader hears.
+  /// How values are written.
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader, in place of the counts.
+  /// A summary of the data for a screen reader.
   final String? semanticSummary;
 
-  /// Whether the legend of steps stands under the grid.
+  /// Whether the scale is shown under the grid.
   final bool showLegend;
 
-  /// Called with the cell picked, or null when none is.
+  /// Called with the picked cell, or null.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
   /// Which touches and clicks pick a cell.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Shows the values as a table, for a screen reader; null doesn't offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -362,9 +350,7 @@ void _paintLabels(
   }
 }
 
-/// The gel of [value] between [lo] and [hi]: a step of jade from pale to
-/// full, or, when the scale runs either side of zero, from the set's second gel
-/// (a blue beside jade) through pale to jade.
+/// The colour of [value] between [lo] and [hi].
 Color _stepColor(GlossColors c, double value, double lo, double hi) {
   final pale = Color.lerp(c.well, c.jade, 0.14)!;
   if (lo < 0 && hi > 0) {
@@ -486,8 +472,7 @@ class _StepPainter extends CustomPainter {
       old.colors != colors || old.color != color || old.mirrored != mirrored;
 }
 
-/// Places the readout above the cell it reads (below when there is no
-/// room), clear of a finger, inside the heatmap.
+/// Places the readout above the picked cell, or below where there is no room.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -517,7 +502,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked cell in words, on the tooltip's smoke capsule.
+/// The picked cell's value.
 class _Readout extends StatelessWidget {
   const _Readout({required this.words});
 

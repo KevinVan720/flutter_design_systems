@@ -1,5 +1,4 @@
-/// Confirmations nobody gives by accident: a fader slid to the end of its slot,
-/// and a key held until all its lamps are on.
+/// Confirmations that can't happen by accident: a slider to the end, and a button to hold.
 library;
 
 import 'dart:math' as math;
@@ -20,24 +19,17 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a fader slid to the end of its slot, for a step that should
-/// never happen by accident, like paying. Its cap goes with the finger or the
-/// mouse and the slot lights up behind it. At the end it confirms; let go
-/// before, it goes back.
+/// Slide to confirm, for a step that shouldn't happen by accident, as a payment. The user drags a knob to the end, or
+/// uses the arrow keys and Enter. Let go earlier, the knob goes back.
 ///
-/// [onConfirm] may return a Future: the cap shows the work and
-/// then a check, or goes back when it fails. Done stays
-/// done; to start again, give it a new key.
-///
-/// Without sliding: press the cap, then its place at the end. With the
-/// keyboard, the arrow keys and End move the cap and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// [onConfirm] may return a Future: the knob shows that it is working, then a check, or it goes back when the Future
+/// fails. When done it stays done; give it a new key to start again.
 ///
 /// ```dart
 /// StudioSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class StudioSlideToConfirm extends StatelessWidget {
-  /// A fader that says [label] and calls [onConfirm] at its end.
+  /// A slider with [label] that calls [onConfirm] at the end.
   const StudioSlideToConfirm({
     super.key,
     required this.label,
@@ -52,27 +44,25 @@ class StudioSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the slot: what sliding does.
+  /// The text in the slider, which says what it does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it. While its Future runs, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// A sign on the cap; null: the line across it that a fader has.
+  /// The icon on the knob; null shows a line.
   final Widget? icon;
 
-  /// Whether it deletes something: the light behind the cap is the danger
-  /// colour.
+  /// Whether it destroys something; the light behind the knob is then in the danger colour.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -83,9 +73,8 @@ class StudioSlideToConfirm extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.confirm].
   ///
-  /// Reads only `fill` (the light behind the cap), `foreground` (the words),
-  /// `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Uses only `backgroundColor` for the light behind the knob, `foregroundColor` for the text, `sideColor`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `textStyle`, `depth` and `shadows`.
   final StudioStyle? style;
 
   @override
@@ -331,22 +320,17 @@ class StudioSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a key that sinks as it is held, for a step that should never
-/// happen by accident, like deleting. The lamps along its foot come on one after
-/// the other; with the last, it confirms. Let go before, they go out again and it
-/// says to keep holding.
+/// Hold to confirm, for a step that shouldn't happen by accident, as deleting. The user holds the button, Enter or
+/// Space until all its lights are on. With a screen reader it takes two steps instead.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// [onConfirm] may return a Future: the button shows that it is working, then a check, or that it failed. When done it
+/// stays done; give it a new key to start again.
 ///
 /// ```dart
 /// StudioHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class StudioHoldToConfirm extends StatelessWidget {
-  /// A key that says [label] and calls [onConfirm] once its lamps are on.
+  /// A button with [label] that calls [onConfirm] when it has been held long enough.
   const StudioHoldToConfirm({
     super.key,
     required this.label,
@@ -362,30 +346,28 @@ class StudioHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The text on the button, which says what it does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when it has been held long enough; null disables it. While its Future runs, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// An icon before the text; null shows none.
   final Widget? icon;
 
-  /// Whether it deletes something: its words and its lamps are in the danger
-  /// colour.
+  /// Whether it destroys something; its text and lights are then in the danger colour.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -396,9 +378,8 @@ class StudioHoldToConfirm extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.confirm].
   ///
-  /// Reads only `fill` (the lamps' light), `foreground` (its icon and words),
-  /// `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Uses only `backgroundColor` for the lights, `foregroundColor` for the icon and text, `sideColor`, `side`, `shape`,
+  /// `borderRadius`, `corners`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
   final StudioStyle? style;
 
   @override

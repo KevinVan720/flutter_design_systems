@@ -19,7 +19,7 @@ A date-time picker takes a day and a time as one answer.
 - `GlassTextFieldStyle? fieldStyle`: With a Mac's sizes, what the typed day and time lie in: a white box with a line (`GlassTextFieldStyle.bordered`) when null, or a grey capsule (`GlassTextFieldStyle.filled`).
 - `String? semanticLabel`: What a screen reader calls it, as the label beside it reads.
 - `String? errorText`: What is wrong with the day or the time, in words under it, or null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

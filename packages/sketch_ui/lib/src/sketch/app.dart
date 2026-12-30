@@ -1,5 +1,5 @@
-/// [SketchApp]: an app in Sketch on Flutter's widgets layer; [SketchHost]:
-/// Sketch installed in one widget, in light or dark mode.
+/// An app in Sketch ([SketchApp]), and Sketch for an app that you already have
+/// ([SketchHost]).
 library;
 
 import 'dart:math' as math;
@@ -15,29 +15,16 @@ import 'page_transitions.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
-/// An app in Sketch on Flutter's widgets layer, as `CupertinoApp` is an app
-/// in Cupertino: it installs everything an app needs from the look, so
-/// nothing else is set up.
+/// An app in Sketch, as `CupertinoApp` is one in Cupertino. It uses [theme] or
+/// [darkTheme], as [brightness] or the platform says, and brings the
+/// background, the toasts, Sketch's page transitions and scrolling, and the
+/// texts of its components in the app's [locale].
 ///
-/// - **The look.** A [SketchHost] under the navigator: [theme] in light mode and
-///   [darkTheme] in dark mode (Sketch's own colours when null), picked by
-///   [brightness] or the device, moving between them on a calm spring,
-///   [effects] over either, the paper, the text's style and colour, and
-///   the toasts.
-/// - **Pages.** [home], [routes] and named routes change in Sketch's way
-///   ([SketchPageRoute], iOS's edge swipe included).
-/// - **Scrolling.** [SketchScrollBehavior], unless [scrollBehavior] is given.
-/// - **Labels.** ui_core's localizations ([RawWidgetsLocalizations]) in the app's
-///   [locale], with Flutter's widgets words in ui_core's languages and the
-///   language's reading direction (right to left in Arabic, Hebrew, Persian,
-///   Urdu and the other languages written so), and the text a text field's
-///   selection menu says. A delegate in [localizationsDelegates] wins over
-///   these. An app with Material or Cupertino widgets of its own gives their
-///   words itself.
+/// [SketchApp.router] is for an app with a router, such as go_router; its pages
+/// get Sketch's transitions with [SketchPage].
 ///
-/// [SketchApp.router] takes a [RouterConfig] (go_router's, say), or a
-/// [Router]'s delegates, in place of the navigator's routes; a router's
-/// pages change in Sketch's way with [SketchPage].
+/// If you use Material or Cupertino widgets inside it, add their localizations
+/// to [localizationsDelegates].
 ///
 /// ```dart
 /// SketchApp(home: const SketchScreen(topBar: SketchAppBar(title: Text('Books')), body: SketchListTile(title: Text('Stoner'))))
@@ -45,8 +32,7 @@ import 'theme.dart';
 ///
 /// {@category Shell and navigation}
 class SketchApp extends StatefulWidget {
-  /// An app whose navigator opens on [home], or on [initialRoute] among
-  /// [routes].
+  /// An app that opens with [home], or with [initialRoute] from [routes].
   const SketchApp({
     super.key,
     this.navigatorKey,
@@ -85,8 +71,8 @@ class SketchApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose pages a [Router] gives: [routerConfig], or
-  /// [routerDelegate] with the parts that go with it.
+  /// An app whose pages come from a [Router], with a [routerConfig] or a
+  /// [routerDelegate].
   const SketchApp.router({
     super.key,
     this.routeInformationProvider,
@@ -131,17 +117,17 @@ class SketchApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The theme in light mode; Sketch's own ([SketchThemeData.light]) when null.
+  /// The theme in light mode; null uses [SketchThemeData.light].
   final SketchThemeData? theme;
 
-  /// The theme in dark mode; Sketch's own ([SketchThemeData.dark]) when null.
+  /// The theme in dark mode; null uses [SketchThemeData.dark].
   final SketchThemeData? darkTheme;
 
-  /// Light or dark, whatever the device says; the device's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// The look's effects ([SketchEffects.quiet], [SketchEffects.plain], a
-  /// mix) over either theme's; the theme's own when null.
+  /// The effects in place of those of the themes, such as
+  /// [SketchEffects.quiet]; null keeps the themes'.
   final SketchEffects? effects;
 
   /// {@macro flutter.widgets.widgetsApp.routes}
@@ -181,8 +167,7 @@ class SketchApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.routerConfig}
   final RouterConfig<Object>? routerConfig;
 
-  /// Wraps the navigator (or the router's pages) under Sketch's host: its
-  /// context reads [SketchTheme].
+  /// Builds a widget round all pages, inside [SketchTheme].
   ///
   /// {@macro flutter.widgets.widgetsApp.builder}
   final TransitionBuilder? builder;
@@ -193,8 +178,8 @@ class SketchApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the platform's task switcher; the light theme's
-  /// accent when null.
+  /// The app's colour in the platform's app switcher; null uses the accent
+  /// colour of [theme].
   final Color? color;
 
   /// {@macro flutter.widgets.widgetsApp.locale}
@@ -231,7 +216,7 @@ class SketchApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll; [SketchScrollBehavior] when null.
+  /// How the app's scroll views scroll; null uses [SketchScrollBehavior].
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -384,11 +369,11 @@ class _AppScroll extends InheritedWidget {
   bool updateShouldNotify(_AppScroll old) => false;
 }
 
-/// Sketch's scroll behaviour, the one [SketchApp] installs (and
-/// [SketchHost] under another app): on a desktop a soft pencil thumb laid
-/// by hand at a vertical scroll view's edge, on Android the page stretching
-/// at its end, elsewhere the platform's own. A `ScrollConfiguration` of the
-/// app's own below the host wins.
+/// How scroll views behave in Sketch; [SketchApp] and [SketchHost] use it. On a
+/// desktop they have a thin scroll bar, on Android they stretch at the end, and
+/// elsewhere they are the platform's.
+///
+/// To change it for some pages, put a `ScrollConfiguration` round them.
 ///
 /// ```dart
 /// SketchApp(scrollBehavior: const SketchScrollBehavior(), home: const SketchScreen(topBar: SketchAppBar(title: Text('Notes')), body: SizedBox()))
@@ -499,13 +484,11 @@ class _HandThumb extends OutlinedBorder {
   int get hashCode => roughness.hashCode;
 }
 
-/// Sketch for [child] by the light it is read in: [theme] in light mode,
-/// [darkTheme] in dark mode (the platform's, a preview frame's, or
-/// [brightness] when given), each Sketch's own colours when left out, moving
-/// between them on a calm spring, with a [SketchToaster] over it;
-/// [effects], when given, over either theme's. [SketchApp] puts it under
-/// its navigator; an app on `MaterialApp`, `CupertinoApp` or
-/// `WidgetsApp` puts it in their `builder:`.
+/// Gives an app Sketch's theme, background and toasts. [SketchApp] has it
+/// already; in a `MaterialApp`, `CupertinoApp` or `WidgetsApp`, return it from
+/// the app's `builder`.
+///
+/// It uses [theme] or [darkTheme], as [brightness] or the platform says.
 ///
 /// ```dart
 /// WidgetsApp(color: const Color(0xFF2453C0), builder: (context, child) => SketchHost(child: child!), home: const SketchScreen(topBar: SketchAppBar(title: Text('Books')), body: SizedBox()))
@@ -526,18 +509,17 @@ class SketchHost extends StatelessWidget {
   /// The app.
   final Widget child;
 
-  /// The theme in light mode; Sketch's own ([SketchThemeData.light]) when null.
+  /// The theme in light mode; null uses [SketchThemeData.light].
   final SketchThemeData? theme;
 
-  /// The theme in dark mode; Sketch's own ([SketchThemeData.dark]) when null.
+  /// The theme in dark mode; null uses [SketchThemeData.dark].
   final SketchThemeData? darkTheme;
 
-  /// Light or dark, whatever the platform says; by the platform when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// The look's effects ([SketchEffects.quiet], [SketchEffects.plain], a
-  /// mix) over the theme's; the theme's own ([SketchEffects.full]) when
-  /// null.
+  /// The effects in place of those of the theme, such as [SketchEffects.quiet];
+  /// null keeps the theme's.
   final SketchEffects? effects;
 
   @override

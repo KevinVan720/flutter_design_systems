@@ -8,7 +8,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A small choice or a filter: a pill with a thin edge, filled while it is on.
+/// A small choice or filter that can be on or off. With [onPressed] it is a
+/// button, and with [onDeleted] it can be removed.
 ///
 /// ```dart
 /// NothingChip(
@@ -17,9 +18,6 @@ import 'common.dart';
 ///   onSelected: (on) => setState(() => billable = on),
 /// )
 /// ```
-///
-/// With [onPressed] it acts, and with [onDeleted] it has a cross that takes it
-/// away.
 ///
 /// {@category Inputs}
 class NothingChip extends StatelessWidget {
@@ -43,43 +41,44 @@ class NothingChip extends StatelessWidget {
          'a press chooses the chip or acts, not both',
        );
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// How many it finds, small after its words.
+  /// How many it finds, after its label.
   final String? count;
 
   /// Whether it is on.
   final bool selected;
 
-  /// Called with the value a press asks for. Without it and [onPressed] the
-  /// chip only says something.
+  /// Called with the new value. Without it and [onPressed] the chip is only a
+  /// label.
   final ValueChanged<bool>? onSelected;
 
-  /// Called on a press, for a chip that acts.
+  /// Called when pressed, for a chip that is a button.
   final VoidCallback? onPressed;
 
-  /// Called by the cross at its end; without it there is no cross.
+  /// Called by its remove button; null shows none.
   final VoidCallback? onDeleted;
 
-  /// What a screen reader says for the cross; the localized "Delete" and the
-  /// chip's words when null.
+  /// The name of the remove button for a screen reader; null is "Delete" in the
+  /// app's language with the label.
   final String? deleteLabel;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? icon;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.chipStyle]: the face, its edge, the
-  /// words, the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [NothingThemeData.chipStyle]: the background, the outline,
+  /// the text, the icon, the corners, the space inside, the smallest size and
+  /// the mouse cursor.
   final NothingStyle? style;
 
   @override

@@ -1,5 +1,4 @@
-/// A fieldset: one legend, help and error for a set of controls, in
-/// Ledger's hand; and a checkbox group in one.
+/// Controls with one label, and a group of checkboxes.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,21 +8,13 @@ import 'package:ui_core/ui_core.dart';
 import '../../theme.dart';
 import '../checkbox/checkbox.dart';
 
-/// Controls that answer one question together, set as a form's field is:
-/// the [labelText] (the legend) in the small capitals over them, the
-/// [children] down the page (or along it, [direction]), and under them the
-/// [helperText], or in its place the [errorText] in the danger ink.
-///
-/// A screen reader hears the legend as the group's name, the error and help
-/// as its hint, and the group invalid while [errorText] is set; each control
-/// keeps its own node, and the error marks every control inside in the
-/// danger ink. Built on ui_core's RawInputDecorator.
+/// Controls that answer one question, with one label, help text and error text.
 ///
 /// ```dart
 /// LedgerFieldset(labelText: 'Notify me', children: [LedgerSwitch(value: email, onChanged: setEmail, semanticLabel: 'By email')])
 /// ```
 class LedgerFieldset extends StatelessWidget {
-  /// A fieldset round [children].
+  /// A group of [children].
   const LedgerFieldset({
     super.key,
     required this.children,
@@ -38,23 +29,22 @@ class LedgerFieldset extends StatelessWidget {
   /// The controls.
   final List<Widget> children;
 
-  /// The legend: what the controls answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A note under the controls.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, in the note's place, or null.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether an answer is required: a `*` after the legend, and a screen
-  /// reader says so.
+  /// Whether an answer is required.
   final bool required;
 
-  /// Whether the controls are on.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Down the page (the default) or along it, wrapping.
+  /// Whether the controls are below each other or side by side.
   final Axis direction;
 
   @override
@@ -128,25 +118,13 @@ class LedgerFieldset extends StatelessWidget {
   }
 }
 
-/// Checkboxes that answer one question, any number of them checked, in a
-/// [LedgerFieldset]: a [LedgerCheckbox] line per option, the legend
-/// ([labelText]) in the small capitals over them and the help or error
-/// under them. With [selectAllLabel], a parent line heads the set, the
-/// options indented under it by its box: checked while every option is,
-/// clear while none is, and mixed (a dash) between; a press checks every
-/// option that takes one, or clears them once all are checked.
-///
-/// The options checked are [value], the page's, or the group's own from
-/// [initialValue]; [onChanged] hears each change in the options' order, and
-/// a null [onChanged] turns every box off ([isEnabled] turns off one). Each
-/// box is a tab stop and Space checks it. Built on ui_core's
-/// RawCheckboxGroup.
+/// A group of checkboxes, one for each of [options].
 ///
 /// ```dart
 /// LedgerCheckboxGroup<String>(labelText: 'Statements', options: const ['Monthly', 'Yearly'], labelOf: (o) => o, value: statements, onChanged: setStatements)
 /// ```
 class LedgerCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox line per option in [options], in a fieldset.
+  /// A checkbox for each of [options].
   const LedgerCheckboxGroup({
     super.key,
     required this.options,
@@ -164,46 +142,44 @@ class LedgerCheckboxGroup<T> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The options, in order.
+  /// The options.
   final List<T> options;
 
-  /// The words on an option's line.
+  /// The label of an option.
   final String Function(T option) labelOf;
 
-  /// The options checked, the page's; null keeps them here, from
-  /// [initialValue].
+  /// The checked options; change them in [onChanged]. Null keeps them by
+  /// itself.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options that are checked at first, without [value].
   final Set<T> initialValue;
 
-  /// Told the options checked, in the options' order; null turns every box
-  /// off.
+  /// Called with the checked options; null disables it.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the boxes answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A note under the boxes.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, or null: every box is ruled in the danger
-  /// ink.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
   /// Whether an answer is required.
   final bool required;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be checked; null allows every one.
   final bool Function(T option)? isEnabled;
 
-  /// The words of a parent line over the options ("All"); null: none.
+  /// The label of a checkbox that checks them all; null shows none.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along it, wrapping.
+  /// Whether the checkboxes are below each other or side by side.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
   @override

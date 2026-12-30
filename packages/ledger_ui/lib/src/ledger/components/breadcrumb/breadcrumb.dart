@@ -1,4 +1,4 @@
-/// Where a page stands in the book, in Ledger's hand.
+/// Where a page is in the app.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,46 +12,35 @@ import '../../localizations.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// One step of a [LedgerBreadcrumb]: its [label] and where a tap goes
-/// ([onTap]; null on the page itself).
+/// One page of a [LedgerBreadcrumb].
 @immutable
 class LedgerCrumb {
-  /// A step worded [label].
+  /// A page called [label].
   const LedgerCrumb(this.label, {this.onTap});
 
-  /// Its text.
+  /// Its name.
   final String label;
 
-  /// Goes there; null for the page itself.
+  /// Opens the page; null for the current one.
   final VoidCallback? onTap;
 }
 
-/// Where a page stands (Accounts / Everyday / October): each step in the
-/// mono capitals, the ways back in the secondary text colour and the page itself in
-/// the text colour, a slash between them in the faint text colour. A way back underlines
-/// under a pointer and takes the double rule with focus; each is laid out
-/// at the minimum tap target. A long trail wraps rather than cuts a word, and a
-/// screen reader hears it as one navigation, the last step as the current
-/// page.
+/// The pages above the current one, each of them a link.
 ///
 /// ```dart
 /// LedgerBreadcrumb([LedgerCrumb('Accounts', onTap: () {}), LedgerCrumb('Everyday', onTap: () {}), LedgerCrumb('October')])
 /// ```
 class LedgerBreadcrumb extends StatelessWidget {
-  /// A trail of [crumbs], the page itself last.
+  /// The way to the current page, which is the last of [crumbs].
   const LedgerBreadcrumb(this.crumbs, {this.style, super.key})
     : assert(crumbs.length > 0);
 
-  /// The steps, the page itself last.
+  /// The pages, the current one last.
   final List<LedgerCrumb> crumbs;
 
-  /// Its look, over `components.topBar`.
+  /// Its style, over [LedgerComponentThemes.topBar]. `sideColor` is the colour of the slashes.
   ///
-  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
-  /// apply: a breadcrumb is text and slashes, with no surface.
-  ///
-  /// Reads only `foreground`, `edge`, `padding`, `textStyle` and
-  /// `tapTargetSize`.
+  /// Uses only `foregroundColor`, `sideColor`, `padding`, `textStyle` and `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

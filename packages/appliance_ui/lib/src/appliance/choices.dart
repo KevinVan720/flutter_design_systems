@@ -1,10 +1,5 @@
-/// Appliance's choices, each one mechanical object: [ApplianceCheckbox] (a
-/// latching key that stays down with a tick), [ApplianceRadio] (a round
-/// preset key, down with its lamp lit), [ApplianceRadioGroup] (preset keys
-/// and their words, one choice, one Tab stop), [ApplianceSwitch] (a slide
-/// switch),
-/// [ApplianceSegmentedButton] (a slide selector: a block sliding in a
-/// trough) and [ApplianceStepper] (two keys round a display window).
+/// Checkboxes, radio buttons, switches, segmented buttons, tabs and
+/// [ApplianceStepper].
 library;
 
 import 'dart:math' as math;
@@ -28,22 +23,14 @@ import 'theme.dart';
 
 Color _none(Color c) => c.withValues(alpha: 0);
 
-/// A checkbox: a small square key that latches. Checked, it stays down in
-/// the panel with a tick printed on it; unchecked, it stands up, blank.
-/// [tristate] adds a third, mixed state (a dash), for a box over a group.
-///
-/// A null [onChanged] disables it. [semanticLabel] names it for a screen
-/// reader when no words stand beside it; a row that holds it
-/// ([ApplianceListTile]) names it with its own title.
-///
-/// Reads [style]'s `fill` (the key), `foreground` (the tick) and `edge` in
-/// its states, then [ApplianceThemeData.toggleStyle]'s.
+/// A checkbox. It stays down when checked. With [tristate] it has a third
+/// state, shown as a dash, for a group of which only some are checked.
 ///
 /// ```dart
 /// ApplianceCheckbox(value: gift, onChanged: (value) => setState(() => gift = value!), semanticLabel: 'Gift wrap')
 /// ```
 class ApplianceCheckbox extends StatelessWidget {
-  /// A checkbox at [value].
+  /// A checkbox with [value].
   const ApplianceCheckbox({
     super.key,
     required this.value,
@@ -55,23 +42,20 @@ class ApplianceCheckbox extends StatelessWidget {
     this.isError = false,
   }) : assert(tristate || value != null);
 
-  /// Checked, unchecked, or (with [tristate]) null for mixed.
+  /// Whether it is checked; null, with [tristate], shows a dash.
   final bool? value;
 
-  /// Whether the box is in error: it says it is invalid, and the red lamp
-  /// by the message says so on the panel, as a text field's does; its rim
-  /// keeps its moulding. A field in error round it
-  /// ([ApplianceField]) puts it in error too. As Flutter's
-  /// `Checkbox.isError`, a flag: the message is the field's.
+  /// Whether it has an error, which a screen reader reads. In an
+  /// [ApplianceField] with an error it has too.
   final bool isError;
 
-  /// Called with the next value; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null (mixed) is a state of its own.
+  /// Whether null is a state of its own, shown as a dash.
   final bool tristate;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -79,12 +63,10 @@ class ApplianceCheckbox extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
-  /// The key's side.
+  /// The width and height.
   static const double size = 24;
 
   bool? get _next => switch (value) {
@@ -182,24 +164,18 @@ class _CheckKey extends StatelessWidget {
   }
 }
 
-/// Checkboxes for one question, under one label: its [labelText] over a
-/// latching key per one of [options], each beside its words with the whole
-/// row one target, and its help or error under them beside the fault lamp,
-/// as ApplianceField frames a control. The set's value is one [Set].
-/// [selectAllLabel] adds a key over the options, mixed (a dash) while only
-/// some are down, the options set in under it. [direction]
-/// [Axis.horizontal] lays them along a row, wrapping.
+/// Checkboxes for one question, of which any number can be checked. With
+/// [selectAllLabel] a checkbox above them checks or unchecks all that can be
+/// used; it shows a dash when only some are checked.
 ///
-/// Each key is its own Tab stop and Space latches it. The label names the
-/// group to a screen reader and the error (else the help) is its hint; in
-/// error each key says it is invalid and the red lamp by the message shows
-/// it, as [ApplianceRadioGroup]'s do. A null [onChanged] disables them.
+/// Give [value], or let it keep the checked options by itself, from
+/// [initialValue].
 ///
 /// ```dart
 /// ApplianceCheckboxGroup<String>(labelText: 'Wash options', options: const ['Prewash', 'Extra rinse'], labelOf: (v) => v, value: extras, onChanged: (next) => setState(() => extras = next))
 /// ```
 class ApplianceCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox per one of [options], under one label.
+  /// Checkboxes for [options].
   const ApplianceCheckboxGroup({
     super.key,
     required this.options,
@@ -220,49 +196,43 @@ class ApplianceCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// Each option's words, beside its key, which a screen reader says too.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The checked options, the caller's; null: its own, from [initialValue].
+  /// The checked options; null keeps them inside.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, when [value] is null.
   final Set<T> initialValue;
 
-  /// Called with the checked options after a press; null disables the
-  /// group.
+  /// Called with the checked options; null disables all.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under the select-all key's press.
+  /// Whether an option can be changed; null allows all. The checkbox for all
+  /// options leaves the others as they are.
   final bool Function(T value)? isEnabled;
 
-  /// The question the keys answer, over them.
+  /// The label above it, as the question.
   final String? labelText;
 
-  /// Help under the keys.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the keys beside the fault lamp; null while the
-  /// answer is fine.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether an answer is required: said to a screen reader, and marked.
+  /// Whether an answer is needed, which a screen reader says.
   final bool required;
 
-  /// The words of a key over the options that checks or clears them all;
-  /// null: none.
+  /// The label of a checkbox for all options, as "Select all"; null has none.
   final String? selectAllLabel;
 
-  /// Down the panel (the default) or along a row.
+  /// Whether the options stand in a column or in a row that wraps.
   final Axis direction;
 
-  /// The keys' style, over [ApplianceThemeData.toggleStyle], as
-  /// [ApplianceCheckbox] reads it.
+  /// The style of the checkboxes, over [ApplianceThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -473,19 +443,15 @@ class _TickPainter extends CustomPainter {
       old.t != t || old.color != color || old.mixed != mixed;
 }
 
-/// A radio button.
-///
-/// A round preset key, one of a [RadioGroup]: down with its lamp lit while
-/// it is the group's choice. As Flutter's `Radio` does, it reads the group
-/// above it for the choice and makes its own there when pressed; the group
-/// takes one Tab stop and the arrows move along it. Outside a group, or with
-/// [enabled] false, it takes no presses.
+/// A radio button in a [RadioGroup], which holds the chosen value. The chosen
+/// one stays down, with a light on. For several with labels, use
+/// [ApplianceRadioGroup].
 ///
 /// ```dart
 /// RadioGroup<String>(groupValue: delivery, onChanged: (value) => setState(() => delivery = value!), child: const ApplianceRadio<String>(value: 'standard', semanticLabel: 'Standard delivery'))
 /// ```
 class ApplianceRadio<T> extends StatefulWidget {
-  /// The radio for [value] in the [RadioGroup] above it.
+  /// A radio button for [value], in the [RadioGroup] above it.
   const ApplianceRadio({
     super.key,
     required this.value,
@@ -496,30 +462,27 @@ class ApplianceRadio<T> extends StatefulWidget {
     this.style,
   });
 
-  /// This radio's value.
+  /// The value it stands for.
   final T value;
 
-  /// Whether it takes presses, in a group that takes them.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus as it mounts.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style, over [ApplianceThemeData.toggleStyle]. A radio key is round
-  /// unless a style gives it an outline of its own.
+  /// Its style, over [ApplianceThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
-  /// The key's diameter.
+  /// The diameter.
   static const double size = 24;
 
   @override
@@ -654,25 +617,16 @@ class _PresetKey extends StatelessWidget {
   }
 }
 
-/// A group of radio buttons with their labels: one choice of [options].
+/// Radio buttons with labels, of which one can be chosen.
 ///
-/// Preset keys and their words, one choice of [options]: each row a round
-/// key, down with its lamp lit when chosen, beside its text, the whole row
-/// one target. Tab reaches the group once, at its choice; the arrows choose
-/// the next or the previous (mirrored right to left in a row) and wrap,
-/// Home and End its ends, Space chooses, as Flutter's RadioGroup does; a
-/// screen reader hears a radio group of radios. A null [onChanged]
-/// disables it.
-///
-/// Built on Flutter's RadioGroup, each row a RawRadio, with ui_core's
-/// RawRadioGroupTraversal inside the group. Reads [style] as
-/// [ApplianceRadio] does.
+/// Tab goes to the chosen one. The arrow keys choose the next or the previous,
+/// Home and End the first or the last.
 ///
 /// ```dart
 /// ApplianceRadioGroup<String>(options: const ['standard', 'next'], value: delivery, labelOf: (d) => d == 'standard' ? 'Standard delivery' : 'Next day', onChanged: (d) => setState(() => delivery = d))
 /// ```
 class ApplianceRadioGroup<T> extends StatelessWidget {
-  /// A group of [options], [value] chosen.
+  /// Radio buttons for [options], of which [value] is chosen.
   const ApplianceRadioGroup({
     super.key,
     required this.options,
@@ -689,55 +643,46 @@ class ApplianceRadioGroup<T> extends StatelessWidget {
     this.errorText,
   });
 
-  /// What is wrong with the choice, under the group beside a red lamp, as a
-  /// text field shows it; each radio says it is invalid. Null, the group is not in error.
+  /// The error text under it.
   final String? errorText;
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// The one chosen; none when null.
+  /// The chosen option; null when none is.
   final T? value;
 
-  /// The text beside a choice's key, which a screen reader says too.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// What a choice's words are drawn as, in its `states` (an app's own
-  /// widget: words in two weights, a price beside them); null: [labelOf]'s
-  /// words in Appliance's body print. A screen reader still hears
-  /// [labelOf]'s.
+  /// Builds the label of an option in place of the text of [labelOf], for its
+  /// states. A screen reader still reads [labelOf].
   final Widget Function(BuildContext context, T value, Set<WidgetState> states)?
   itemBuilder;
 
-  /// Called with the choice the reader makes; null disables the group.
+  /// Called with the option the user chose; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// Whether a choice can be made; null: all can.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// What shows after an option's words, as `RadioListTile.secondary` does
-  /// (a palette's swatches); null, or null for an option, shows nothing. A
-  /// screen reader hears the text alone.
+  /// A widget after the label of an option, as the colours of a palette; null
+  /// for none. A screen reader doesn't read it.
   final Widget? Function(T value)? secondaryOf;
 
-  /// The focus of the chosen option, or of the first enabled one while none
-  /// is chosen, for a caller that moves focus to the group: a
-  /// `RawFormField` round it, which a failed submit focuses; null keeps the
-  /// options' own.
+  /// The focus node of the chosen option, or of the first one when none is;
+  /// null creates one. With it a `RawFormField` can move the focus here.
   final FocusNode? focusNode;
 
-  /// Which way the rows run, and which arrows move along them: a column
-  /// by default.
+  /// Whether the options stand in a column or a row.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The keys' style, over [ApplianceThemeData.toggleStyle].
+  /// The style of the radio buttons, over [ApplianceThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1010,22 +955,13 @@ class _ApplianceRadioRow<T> extends StatelessWidget {
   }
 }
 
-/// A switch: an illuminated slide switch. A key-like cap rides in a sunken
-/// slot; on, it snaps to the slot's end side, the slot lights in the signal
-/// and the lamp in the cap lights, and the slot's start side shows its on
-/// mark (a bar); off, it rests at the start side over the on mark, the slot
-/// is unlit plastic and shows the off mark (a ring). So on and off read at
-/// a glance from the highlighted slot, and without colour from the cap's place and
-/// the mark beside it; a screen reader hears on or off.
-///
-/// A null [onChanged] disables it. Reads [style]'s `fill` (the slot) and
-/// `edge` in its states, then [ApplianceThemeData.toggleStyle]'s.
+/// A switch. When it is on, the slot behind the knob has the accent colour.
 ///
 /// ```dart
 /// ApplianceSwitch(value: notify, onChanged: (value) => setState(() => notify = value), semanticLabel: 'Order updates')
 /// ```
 class ApplianceSwitch extends StatelessWidget {
-  /// A switch at [value].
+  /// A switch with [value].
   const ApplianceSwitch({
     super.key,
     required this.value,
@@ -1035,33 +971,28 @@ class ApplianceSwitch extends StatelessWidget {
     this.style,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the next value; null disables it.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Its style, over [ApplianceThemeData.toggleStyle]. A style's corners
-  /// shape the slot, the cap concentric in it; its sizes size the slot, the
-  /// cap half its length.
+  /// Its style, over [ApplianceThemeData.toggleStyle]. The sizes are those of
+  /// the slot, and the knob follows its corners.
   ///
-  /// `padding` doesn't apply: the cap rides the slot's whole length.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
-  /// The slot's size.
+  /// The size of the slot.
   static const Size size = Size(56, 30);
 
-  /// The cap's size.
+  /// The size of the knob.
   static const Size capSize = Size(28, 24);
 
   @override
@@ -1241,7 +1172,7 @@ class _GripPainter extends CustomPainter {
   // How far each rib stands from the cap's centre.
   static const double _apart = 8;
 
-  /// The space a lamp has between the ribs, a little short of each.
+  /// The space for the light on the knob.
   static const double lampRoom = 2 * (_apart - 2.5);
 
   @override
@@ -1311,10 +1242,10 @@ class _SwitchPainter extends CustomPainter {
       old.marks != marks || old.rtl != rtl;
 }
 
-/// One position of an [ApplianceSegmentedButton] or an [ApplianceTabBar].
+/// A button of an [ApplianceSegmentedButton], or a tab of an [ApplianceTabBar].
 @immutable
 class ApplianceSegment<T> {
-  /// The position for [value], reading [label].
+  /// A button for [value] with [label].
   const ApplianceSegment({
     required this.value,
     required this.label,
@@ -1323,26 +1254,20 @@ class ApplianceSegment<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it sets.
+  /// The value it stands for.
   final T value;
 
-  /// What it says: a [Text] in Appliance's lettering (its text said to a
-  /// screen reader and measured for the positions' width), or any widget as
-  /// given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A short figure after the words, beside them: an [ApplianceBadge]
-  /// counting what is new there, say. An [ApplianceBadge] of a [Text] is
-  /// measured with the words for the positions' width; any other widget is
-  /// given a 24 px square's room.
+  /// A small widget after the label, as an [ApplianceBadge] with a number.
   final Widget? badge;
 
-  /// What a screen reader says for it when its text does not name it alone,
-  /// or when [label] is not a [Text]; null says [label]'s words. A [badge]'s
-  /// figure is not heard: say what it counts here.
+  /// The name for a screen reader; null uses the text of [label]. A [badge]
+  /// isn't read, so say here what it counts.
   final String? semanticLabel;
 }
 
@@ -1376,32 +1301,18 @@ double _badgeRoom(
 // A segment's lamp, a little smaller than a key's.
 double _segmentLamp(ApplianceThemeData theme) => theme.lamp.size - 2;
 
-/// A segmented button.
+/// A segmented button: two to five buttons side by side, of which one is chosen
+/// and has its light on. All are equally wide.
 ///
-/// Two to five short choices as the positions of a slide selector: a
-/// sunken trough, its positions printed along it, each with a lamp before
-/// its glyph and words, and a raised block that slides to the chosen one and snaps
-/// into its detent. Every position is the same width, and a label never
-/// moves; the chosen one's lamp is highlighted and its text reads in the print's
-/// full weight, the rest muted. Below 600 px it spans its column;
-/// wider, each position takes the widest label's width. In a narrow space,
-/// each icon moves above its label, its lamp beside it. Longer labels can
-/// wrap onto another line.
-///
-/// A null [onChanged] disables it. A screen reader hears a group of radios,
-/// the chosen position checked. Tab reaches the selector once, at its
-/// choice; the arrows choose the next or the previous position and wrap, as
-/// Flutter's RadioGroup does, and Home and End choose the ends.
-///
-/// Reads [style]'s `fill` (the trough) and `edge`, `foreground`,
-/// `textStyle` and `iconSize` (the positions' words) and `minimumSize` (its
-/// height) in its states, then [ApplianceThemeData.selectorStyle]'s.
+/// Tab goes to the chosen one. The arrow keys choose the next or the previous,
+/// Home and End the first or the last. With little space the icons stand above
+/// the labels, and long labels wrap.
 ///
 /// ```dart
 /// ApplianceSegmentedButton<String>(segments: const [ApplianceSegment(value: 'grid', label: Text('Grid')), ApplianceSegment(value: 'list', label: Text('List'))], value: view, onChanged: (value) => setState(() => view = value))
 /// ```
 class ApplianceSegmentedButton<T> extends StatelessWidget {
-  /// A selector over [segments].
+  /// Buttons for [segments], of which the one for [value] is chosen.
   const ApplianceSegmentedButton({
     super.key,
     required this.segments,
@@ -1423,26 +1334,25 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
     this.style,
   }) : _tabs = true;
 
-  /// The positions, in order.
+  /// The buttons, in order.
   final List<ApplianceSegment<T>> segments;
 
   /// The chosen value.
   final T value;
 
-  /// Called with the value chosen; null disables it.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it spans its column; null: below 600 px wide it does.
+  /// Whether it fills the available width; null does so in a window under 600
+  /// wide.
   final bool? expand;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.selectorStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   final bool _tabs;
@@ -1885,18 +1795,14 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// Tabs over a page's views, as a slide selector: the same object as
-/// [ApplianceSegmentedButton], on ui_core's [RawTabBar]. It is one tab
-/// stop; the arrows move along it, choosing as they go (mirrored right to
-/// left), Home and End to the ends; a screen reader hears a tab bar of
-/// tabs, each with its place ("Tab 1 of 3"). The block slides on
-/// [ApplianceMotion.snap].
+/// Tabs side by side, which look as an [ApplianceSegmentedButton]. The arrow
+/// keys, Home and End choose another tab.
 ///
 /// ```dart
 /// ApplianceTabBar<String>(tabs: const [ApplianceSegment(value: 'open', label: Text('Open')), ApplianceSegment(value: 'past', label: Text('Past'))], value: tab, onChanged: (value) => setState(() => tab = value))
 /// ```
 class ApplianceTabBar<T> extends StatelessWidget {
-  /// Tabs over [tabs].
+  /// A tab bar with [tabs].
   const ApplianceTabBar({
     super.key,
     required this.tabs,
@@ -1910,24 +1816,23 @@ class ApplianceTabBar<T> extends StatelessWidget {
   /// The tabs, in order.
   final List<ApplianceSegment<T>> tabs;
 
-  /// The current tab.
+  /// The value of the selected tab.
   final T value;
 
-  /// Called with the tab chosen.
+  /// Called with the value of the tab the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it spans its column; null: below 600 px wide it does.
+  /// Whether it fills the available width; null does so in a window under 600
+  /// wide.
   final bool? expand;
 
   /// What a screen reader calls the tabs.
   final String? semanticLabel;
 
-  /// Its style, over [ApplianceThemeData.tabBarStyle], then
+  /// Its style, over [ApplianceThemeData.tabBarStyle] and
   /// [ApplianceThemeData.selectorStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -2150,14 +2055,7 @@ class _SegmentRadiosState extends State<_SegmentRadios> {
   }
 }
 
-/// A whole number stepped down and up by [step]: two keys round a sunken
-/// display window as tall as they are and wide enough for the longest number
-/// it can show, at any text size. A step that would pass a bound stops at it,
-/// and a key at its bound stands disabled. A null [onChanged] disables it.
-///
-/// Reads [style]'s `fill` (the window), `foreground` (the keys' glyphs),
-/// `textStyle` (the figure) and `minimumSize` (its height) in its states,
-/// then [ApplianceThemeData.stepperStyle]'s.
+/// A number with a button on each side to make it smaller and larger.
 ///
 /// ```dart
 /// ApplianceStepper(value: quantity, min: 1, max: 9, onChanged: (value) => setState(() => quantity = value), semanticLabel: 'Quantity')
@@ -2167,7 +2065,7 @@ class _SegmentRadiosState extends State<_SegmentRadios> {
 /// ApplianceStepper(value: minutes, min: 5, max: 480, step: 15, onChanged: (value) => setState(() => minutes = value), semanticLabel: 'Estimate in minutes')
 /// ```
 class ApplianceStepper extends StatelessWidget {
-  /// A stepper between [min] and [max].
+  /// A stepper from [min] to [max], at [value].
   const ApplianceStepper({
     super.key,
     required this.value,
@@ -2187,44 +2085,40 @@ class ApplianceStepper extends StatelessWidget {
   /// The number.
   final int value;
 
-  /// Called with the next number; null disables it.
+  /// Called with the new number; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// The least.
+  /// The least number.
   final int min;
 
-  /// The most.
+  /// The largest number.
   final int max;
 
-  /// How far one press of a key moves the number: one by default.
+  /// How much a button changes it. It stops at [min] and [max].
   final int step;
 
-  /// What the number counts, for a screen reader.
+  /// The name for a screen reader, as what the number counts.
   final String? semanticLabel;
 
-  /// What a screen reader calls the minus key, before [semanticLabel]; null
-  /// names it by its step in the reader's digits, after [semanticLabel]
-  /// ("Quantity −1").
+  /// The name of the button for less, for a screen reader, which reads
+  /// [semanticLabel] after it; null reads [semanticLabel] with the step, as
+  /// "Quantity −1".
   final String? decreaseLabel;
 
-  /// What a screen reader calls the plus key, before [semanticLabel]; null
-  /// names it by its step in the reader's digits, after [semanticLabel]
-  /// ("Quantity +1").
+  /// The name of the button for more, for a screen reader, which reads
+  /// [semanticLabel] after it; null reads [semanticLabel] with the step, as
+  /// "Quantity +1".
   final String? increaseLabel;
 
-  /// A number as the window shows it and a screen reader hears it ("45 min");
-  /// the number in the reader's digits otherwise.
+  /// Writes the number, as "45 min"; null writes it in the user's language.
   final String Function(int value)? valueText;
 
-  /// What is wrong with the number, under the stepper beside a red lamp, as
-  /// a text field shows it; the window says it is invalid. Null, the stepper is not in error.
+  /// The error text under it.
   final String? errorText;
 
   /// Its style, over [ApplianceThemeData.stepperStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   // A key's name: the words given, before what it counts; else what it counts

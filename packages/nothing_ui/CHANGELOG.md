@@ -2,18 +2,25 @@
 
 ### Added
 
-- `NothingStatGroup` round `NothingStat`s that stand beside each other draws their figures in one size. Each shrank to
-  its own tile, so the longer figure was the smaller one.
+- `NothingStatGroup` round `NothingStat`s that stand side by side shows their numbers in one size. Each shrank to fit
+  its own tile, so the longer number was the smaller one.
+- The skill `nothing-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
+  package's.
 
 ### Fixed
 
+- Scrolling is much less work for a phone's browser. The navigation bar blurred the page in every frame, even while
+  only a caret blinked. The page is now blurred once, from a small copy, and not at all while it stands still
+  (`RawBackdropScope` of ui_core 3.22.0).
 - The arrows of a `NothingBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The strokes of a date are as close to a day or a month of one figure as to one of two. A press beside the figures goes
+- The slashes of a date are as close to a day or a month of one digit as to one of two. A press beside the digits goes
   to the nearest.
 - The number of a step in a `NothingStepProgress` can be read as the step is reached, while its circle fills.
-- Under a phone's floating bar a soft shade lies along the window's foot, as in Nothing's own apps, so that the page
-  shows less round the bar.
+- At 200 % text size a `NothingNumberField`, a `NothingDateField`, a `NothingTimeField` and a `NothingTagInput` are as
+  high as a `NothingTextField`, 63. They were 56 to 80.
+- Under a phone's floating bar a soft shade lies along the window's bottom edge, as in Nothing's own apps, so that the
+  page shows less round the bar.
 
 ## 1.0.2
 

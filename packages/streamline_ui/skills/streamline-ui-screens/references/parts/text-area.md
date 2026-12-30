@@ -13,32 +13,32 @@ A text area takes an answer of several lines.
 
 `StreamlineTextField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: The focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? label`: The field's name, over its window.
 - `String? hintText`: Printed on the dial while the field is empty.
-- `String? helperText`: Help below the window.
-- `String? errorText`: An error below the window, in place of `helperText`.
-- `bool enabled = true`: Whether it takes input.
-- `bool readOnly = false`: Whether its text can be selected but not changed.
-- `bool obscureText = false`: Whether its text is hidden, for passwords.
-- `bool autofocus = false`: Whether it takes the focus when first shown.
-- `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether the text can be selected but not changed.
+- `bool obscureText = false`: Whether the text is hidden, as for a password.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `TextInputType? keyboardType`: The keyboard to show; null suits the number of lines.
+- `TextInputAction? textInputAction`: The action button of the keyboard.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard sets capitals.
 - `ValueChanged<String>? onChanged`: Called with the text as it changes.
-- `VoidCallback? onEditingComplete`: Called when the action key is pressed, before `onSubmitted`; given, the field keeps the focus.
-- `ValueChanged<String>? onSubmitted`: Called when the action key is pressed.
+- `VoidCallback? onEditingComplete`: Called when the action button of the keyboard is pressed, before `onSubmitted`.
+- `ValueChanged<String>? onSubmitted`: Called when the action button of the keyboard is pressed, or Enter.
 - `int? maxLines = 1`: The most lines the window grows to; 1, the default, is one line.
 - `int? minLines`: The fewest lines the window shows.
 - `int? maxLength`: The most characters it takes.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
-- `List<TextInputFormatter>? inputFormatters`: Formatters run on every change.
-- `Iterable<String> autofillHints = const <String>[]`: What an autofill service may put in it.
-- `Widget? leading`: A widget before the text, such as an icon.
-- `Widget? trailing`: A widget after the text, such as an icon button.
-- `String? semanticLabel`: What a screen reader calls it; `label` when null, `hintText` when that is null too.
-- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: The menu shown for a selection.
+- `String? suggestion`: How the text could go on: the whole text, with what is typed at its beginning.
+- `List<TextInputFormatter>? inputFormatters`: Formatters that change or limit what is typed.
+- `Iterable<String> autofillHints = const <String>[]`: What the platform may fill in, as an address.
+- `Widget? leading`: A widget before the text, as an icon.
+- `Widget? trailing`: A widget after the text, as a `StreamlineFieldButton`.
+- `String? semanticLabel`: The name for a screen reader.
+- `EditableTextContextMenuBuilder? contextMenuBuilder = RawTextField.defaultContextMenuBuilder`: Builds the menu for selected text.
 
 ## Write a note
 

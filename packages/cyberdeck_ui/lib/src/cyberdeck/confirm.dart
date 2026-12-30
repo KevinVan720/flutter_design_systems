@@ -1,4 +1,4 @@
-/// Slide to confirm and hold to confirm: a step that should not happen by accident.
+/// Slide to confirm and hold to confirm, for a step that must not happen by accident.
 library;
 
 import 'dart:math' as math;
@@ -17,23 +17,17 @@ import 'whole_words.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a sled pushed along a channel onto a guarded place at its
-/// end, for a step that should not happen by accident. Segments light behind it, and
-/// the guard's stripes open for it.
+/// A handle to slide to the end, for a step that must not happen by accident, such as paying. With a keyboard, the
+/// arrow keys and End move it and Enter confirms.
 ///
-/// [onConfirm] may return a Future: the sled stays at the end while the work runs, then shows a check, or goes back
-/// if it fails, and a screen reader hears each. Done stays
-/// done; to start again, give it a new key.
-///
-/// Without sliding: press the sled, then its place at the end. With the
-/// keyboard, the arrow keys and End move the sled and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// If [onConfirm] returns a Future, it shows that it is working, and then that it is done or has failed. Give it a new
+/// key to start again.
 ///
 /// ```dart
 /// CyberdeckSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class CyberdeckSlideToConfirm extends StatelessWidget {
-  /// A track whose sled confirms at its end.
+  /// A slider that calls [onConfirm] at its end.
   const CyberdeckSlideToConfirm({
     super.key,
     required this.label,
@@ -48,26 +42,25 @@ class CyberdeckSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the track: what sliding does.
+  /// The label, for what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end; null disables it. While its Future is running, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; null is "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null is "Done".
   final String? doneLabel;
 
-  /// In the sled at rest, such as an [Icon]; null draws an arrow the way it slides.
+  /// The icon on the handle; null shows an arrow.
   final Widget? icon;
 
-  /// For what cannot be undone: the sled, the segments and the guard in the danger colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -76,9 +69,8 @@ class CyberdeckSlideToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [CyberdeckThemeData.confirmStyle]: `fill` the sled and
-  /// the segments, `foreground` and `textStyle` the words, `side` or `edge` the
-  /// channel's line, `shape`, `borderRadius` or `corners` its cuts.
+  /// Its style, over [CyberdeckThemeData.confirmStyle]: `backgroundColor` is for the handle and the segments behind it,
+  /// `foregroundColor` and `textStyle` are for the label.
   final CyberdeckStyle? style;
 
   @override
@@ -343,21 +335,16 @@ class CyberdeckSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button that acts once it was held down for [duration], for a
-/// step that should not happen by accident. Segments load across it, and drop when it
-/// is let go.
+/// A button to hold, for a step that must not happen by accident, such as deleting. Enter and Space can be held too.
 ///
-/// [onConfirm] may return a Future: the button shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// If [onConfirm] returns a Future, it shows that it is working, and then that it is done or has failed. Give it a new
+/// key to start again.
 ///
 /// ```dart
 /// CyberdeckHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class CyberdeckHoldToConfirm extends StatelessWidget {
-  /// A button that confirms when it is held.
+  /// A button that calls [onConfirm] when it was held long enough.
   const CyberdeckHoldToConfirm({
     super.key,
     required this.label,
@@ -373,29 +360,28 @@ class CyberdeckHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// The label, for what holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called after [duration]; null disables it. While its Future is running, it can't be used again.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it must be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; null is "Working".
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null is "Done".
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// The icon before the label; null for none.
   final Widget? icon;
 
-  /// For what cannot be undone: the words, the line and the segments in the danger colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error if [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro design.focusNode}
@@ -404,9 +390,8 @@ class CyberdeckHoldToConfirm extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// This part's style, over [CyberdeckThemeData.confirmStyle]: `fill` the segments,
-  /// `foreground` and `textStyle` the words, `side` or `edge` the line, `shape`,
-  /// `borderRadius` or `corners` the cuts.
+  /// Its style, over [CyberdeckThemeData.confirmStyle]: `backgroundColor` is for the segments that fill it,
+  /// `foregroundColor` and `textStyle` are for the label.
   final CyberdeckStyle? style;
 
   @override

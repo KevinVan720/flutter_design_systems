@@ -9,8 +9,7 @@ import 'common.dart';
 import 'kit.dart';
 import 'section_header.dart';
 
-/// Rows that belong together, on one quiet panel, with a name over it and a
-/// note under it.
+/// Rows on one panel, with a title above and a note below.
 ///
 /// ```dart
 /// AuroraListGroup(
@@ -25,7 +24,7 @@ import 'section_header.dart';
 ///
 /// {@category Containers}
 class AuroraListGroup extends StatelessWidget {
-  /// A panel with [children] on it.
+  /// A panel with [children].
   const AuroraListGroup({
     super.key,
     required this.children,
@@ -35,20 +34,21 @@ class AuroraListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, from the top.
+  /// The rows.
   final List<Widget> children;
 
-  /// The group's name, over the panel.
+  /// The title above the panel.
   final Widget? header;
 
-  /// A note under the panel.
+  /// The note below the panel.
   final Widget? footer;
 
-  /// Whether a hairline stands between two rows. Rows that are pressed show a
-  /// face of their own and need none.
+  /// Whether there are lines between the rows. Rows that can be pressed don't
+  /// need them.
   final bool divided;
 
-  /// Its look over [AuroraThemeData.listGroupStyle]: the panel, the corner and the padding round the rows.
+  /// Its style, over [AuroraThemeData.listGroupStyle]: the panel, the corners
+  /// and the space around the rows.
   final AuroraStyle? style;
 
   @override
@@ -107,16 +107,15 @@ class AuroraListGroup extends StatelessWidget {
   }
 }
 
-/// The panel rows stand on: a card's grey, with less room round it. Not
-/// exported.
+/// The panel below the rows of a list.
 class AuroraPanel extends StatelessWidget {
-  /// [part]'s panel under [children].
+  /// The panel of [part] with [children].
   const AuroraPanel({super.key, required this.part, required this.children});
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final AuroraPart part;
 
-  /// The rows on it.
+  /// The rows.
   final List<Widget> children;
 
   @override
@@ -136,10 +135,9 @@ class AuroraPanel extends StatelessWidget {
   );
 }
 
-/// The hairline between two rows of a panel, clear of the faces they show.
-/// Not exported.
+/// The line between two rows of a panel.
 class AuroraPanelRule extends StatelessWidget {
-  /// A line as long as the rows' words.
+  /// A line as long as the text of the rows.
   const AuroraPanelRule({super.key});
 
   @override

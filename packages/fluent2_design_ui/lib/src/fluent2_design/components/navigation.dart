@@ -22,14 +22,14 @@ import '../parts/words.dart';
 import '../parts/subtle.dart';
 import '../components/pressable/cursor.dart';
 
-/// The folded nav pane as a rail: 48 wide, each destination its glyph alone
-/// in a 40 item, the selection indicator at its start, its name in a tooltip.
+/// A narrow column of icons for the main pages of an app, with their names in tooltips. For names beside the icons, use
+/// a [Fluent2NavigationDrawer].
 ///
 /// ```dart
 /// Fluent2NavigationRail(items: const [Fluent2NavItem(Fluent2Icon(Fluent2Icons.home), 'Home')], selectedIndex: 0, onDestinationSelected: go)
 /// ```
 class Fluent2NavigationRail extends StatelessWidget {
-  /// A rail of [items].
+  /// A navigation rail with [items].
   const Fluent2NavigationRail({
     this.style,
     super.key,
@@ -41,32 +41,25 @@ class Fluent2NavigationRail extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The destinations.
+  /// The pages, in order.
   final List<Fluent2NavItem> items;
 
-  /// Which one is current.
+  /// The index of the current page.
   final int selectedIndex;
 
-  /// Told the destination pressed; null draws them out of use.
+  /// Called with the index of the pressed page; null disables them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// What stands over the destinations.
+  /// Shown above the pages.
   final Widget? header;
 
-  /// What stands at the rail's foot.
+  /// Shown at the bottom.
   final Widget? footer;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.navigationRail]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.navigationRail], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -151,16 +144,13 @@ class Fluent2NavigationRail extends StatelessWidget {
   }
 }
 
-/// A pager of subtle buttons: a chevron each way, the page numbers with gaps
-/// where there are too many, the current one on the selected fill in strong
-/// words. Too narrow for the numbers, it says "Page 4 of 12" between the
-/// chevrons.
+/// Buttons for the pages of a long list. When the numbers don't fit it shows "Page 4 of 12".
 ///
 /// ```dart
 /// Fluent2Pagination(page: 4, pages: 12, onChanged: (p) => setState(() => page = p))
 /// ```
 class Fluent2Pagination extends StatelessWidget {
-  /// A pager at [page] of [pages], counted from 1.
+  /// Buttons for [pages] pages. The first page is 1.
   const Fluent2Pagination({
     this.style,
     super.key,
@@ -170,20 +160,19 @@ class Fluent2Pagination extends StatelessWidget {
     this.semanticLabel,
   }) : assert(page >= 1 && page <= pages);
 
-  /// The current page, from 1.
+  /// The current page. The first is 1.
   final int page;
 
-  /// How many there are.
+  /// The number of pages.
   final int pages;
 
-  /// Told the page pressed; null draws it out of use.
+  /// Called with the page to show; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Page numbers with the gaps shown as null: the ends, and two either side
-  /// of the current page.
+  /// The page numbers to show; null for a gap.
   static List<int?> _shown(int page, int pages) {
     final out = <int?>[];
     var last = 0;
@@ -197,14 +186,7 @@ class Fluent2Pagination extends StatelessWidget {
     return out;
   }
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pagination]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.pagination], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -349,15 +331,13 @@ class Fluent2Pagination extends StatelessWidget {
   }
 }
 
-/// Where a run of steps has got to: "Step 2 of 3" in caption1 over the step's
-/// [name] in subtitle2, its [phase] beside it, and a 4 bar cut into one
-/// segment per step, the done and the current in the brand.
+/// Shows the current step of several, with its name and a bar, such as "Step 2 of 3".
 ///
 /// ```dart
 /// Fluent2StepProgress(count: 3, currentStep: 1, name: 'Your details')
 /// ```
 class Fluent2StepProgress extends StatelessWidget {
-  /// Step [currentStep] (from 0) of [count].
+  /// The step [currentStep] of [count]. The first is 0.
   const Fluent2StepProgress({
     this.style,
     super.key,
@@ -368,26 +348,19 @@ class Fluent2StepProgress extends StatelessWidget {
   }) : assert(count > 0),
        assert(currentStep >= 0 && currentStep < count);
 
-  /// How many steps there are.
+  /// The number of steps.
   final int count;
 
-  /// The current one, from 0.
+  /// The index of the current step. The first is 0.
   final int currentStep;
 
-  /// The current step's name.
+  /// The name of the current step.
   final String name;
 
-  /// A word for how it stands ('Optional'); null shows none.
+  /// A short text beside the name, such as "Optional".
   final Widget? phase;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.progressBar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.progressBar], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -455,16 +428,13 @@ class Fluent2StepProgress extends StatelessWidget {
   }
 }
 
-/// Fluent's carousel nav: a dot for each page, 8 round in the accessible
-/// stroke, the current a 16 pill in the brand. Each is a target 40 tall
-/// (or the minimum touch target, raised past it) when [onChanged] is set; otherwise
-/// the row only tells.
+/// A dot for each page, with the current one wider, such as below a [PageView].
 ///
 /// ```dart
 /// Fluent2PageDots(count: 4, selectedIndex: 1, semanticLabel: 'Photos', onChanged: go)
 /// ```
 class Fluent2PageDots extends StatelessWidget {
-  /// A dot for each of [count] pages.
+  /// Dots for [count] pages.
   const Fluent2PageDots({
     this.style,
     super.key,
@@ -479,26 +449,23 @@ class Fluent2PageDots extends StatelessWidget {
          'the selected page is one of the dots',
        );
 
-  /// How many pages.
+  /// The number of pages.
   final int count;
 
-  /// The current page, from 0.
+  /// The index of the current page. The first is 0.
   final int selectedIndex;
 
-  /// What a screen reader calls them.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Told the dot pressed; null leaves them telling.
+  /// Called with the index of a pressed dot; null makes the dots no buttons.
   final ValueChanged<int>? onChanged;
 
-  /// Where the pages are, in pages, frame by frame (1.5 is half way from
-  /// the second page to the third; past the last page it runs on to the
-  /// first): the pill passes from dot to dot with it, under the finger,
-  /// instead of stepping to [selectedIndex]. A carousel gives its
-  /// `controls.position`.
+  /// The position while the pages move, such as 1.5 between the second and the third page. The dots then follow the
+  /// finger. When null, they change with [selectedIndex].
   final double? position;
 
-  /// How much dot [i] is the current one: 1 on it, 0 a page or more away.
+  /// How much dot [i] is the current one, from 0 to 1.
   double _current(int i) {
     final p = position;
     if (p == null) return i == selectedIndex ? 1 : 0;
@@ -507,14 +474,7 @@ class Fluent2PageDots extends StatelessWidget {
     return (1 - d).clamp(0.0, 1.0);
   }
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pagination]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.pagination], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

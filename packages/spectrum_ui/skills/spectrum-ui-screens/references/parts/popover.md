@@ -17,11 +17,11 @@ A popover is a small panel beside the thing that opened it.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the button that opens the popover. It is given a `RawOverlayAnchor` to open and close the popover with.
 - `required Widget Function(BuildContext, void Function()) content`: Builds the content. It is given a function that closes the popover.
 - `String? semanticLabel`: The name of the popover, for a screen reader.
-- `SpectrumPlacement placement = SpectrumPlacement.bottom`: Where it stands; across the button where there is no room.
-- `bool alignEnd = false`: Whether its end stands under the end of what opened it, for a button at the end of a row.
+- `SpectrumPlacement placement = SpectrumPlacement.bottom`: The side of the button where it opens, or the other side without space there.
+- `bool alignEnd = false`: Whether it is aligned with the end of the button instead of the start or the middle.
 - `double width = 336`: The width of the popover.
-- `bool showArrow = true`: Whether an arrow points at the button; without one it stands nearer, at the button's start.
-- `EdgeInsetsGeometry padding = const EdgeInsets.all(8)`: The room round what is on it.
+- `bool showArrow = true`: Whether it has an arrow that points at the button.
+- `EdgeInsetsGeometry padding = const EdgeInsets.all(8)`: The space around the content.
 
 ## Its pieces
 

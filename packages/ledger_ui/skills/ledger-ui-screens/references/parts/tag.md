@@ -16,7 +16,7 @@ A tag is a word or two that says what state or kind an item is.
 
 - `Widget text`: The tag's label, set in capitals.
 - `LedgerTagTone tone = LedgerTagTone.plain`: How it is ringed.
-- `double? maxTextScale = textScale`: The most its word grows with the reader's text: `LedgerTag.textScale` (130%) by default, null to follow the app's text all the way.
+- `double? maxTextScale = textScale`: The most it grows with the device's text size, as a multiple; null has no limit.
 
 ## Its pieces
 

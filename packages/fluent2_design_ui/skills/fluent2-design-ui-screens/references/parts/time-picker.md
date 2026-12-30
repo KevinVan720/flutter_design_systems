@@ -15,12 +15,12 @@ A time picker takes a time of day.
 
 - `required ValueChanged<Fluent2Time>? onChanged`: Receives the updated reminder time.
 - `Fluent2Time? value`: Hour and minute of the reminder.
-- `String? semanticLabel`: Its name.
-- `int minuteStep = 30`: The minutes between the times it lists.
-- `bool? use24Hour`: `14:30` rather than `2:30 PM`; null follows the platform's setting (`MediaQuery.alwaysUse24HourFormatOf`).
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: Fluent's `appearance`.
-- `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`.
-- `bool invalid = false`: Draw the error stroke.
+- `String? semanticLabel`: The name for a screen reader.
+- `int minuteStep = 30`: The minutes from one time in the list to the next.
+- `bool? use24Hour`: Whether times are written as 14:30 instead of 2:30 PM; the device's setting when null.
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How its box is drawn.
+- `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
+- `bool invalid = false`: Whether it has a red border for an error.
 
 ## Its pieces
 
@@ -30,8 +30,8 @@ A time picker takes a time of day.
 
 `Fluent2Time(hour, minute)`
 
-- `int hour`: 0 to 23.
-- `int minute`: 0 to 59.
+- `int hour`: The hour, from 0 to 23.
+- `int minute`: The minute, from 0 to 59.
 
 ## Set a reminder time
 

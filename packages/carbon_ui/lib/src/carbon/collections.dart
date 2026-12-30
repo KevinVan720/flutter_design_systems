@@ -1,6 +1,5 @@
-/// Carbon's collections: a disclosure, a plain table and a data table, a
-/// scroll area, a split view, a carousel, a reorderable list, swipe
-/// actions on a row, pull to refresh and a tree.
+/// A disclosure, tables, a scroll area, a split view, a carousel, lists whose
+/// rows can be moved or swiped, pulling to refresh and a tree.
 library;
 
 import 'dart:math' as math;
@@ -78,13 +77,8 @@ Widget _rule(
   );
 }
 
-/// Carbon's accordion item (`AccordionItem`): a heading the reader presses
-/// to show or hide what it holds, a 1 px `border-subtle` rule over it, its
-/// chevron at the end pointing down when closed and up when open. Stack
-/// them in a [CarbonAccordion]; alone it draws a rule under itself too. A
-/// screen reader hears a button that is expanded or collapsed; in a
-/// [CarbonAccordion] a heading too, and the arrows, Home and End move
-/// between the accordion's headings.
+/// A row that opens to show more, such as advanced settings. For several that
+/// belong together use a [CarbonAccordion].
 ///
 /// ```dart
 /// const CarbonDisclosure(title: Text('About this edition'), child: Text('First published in 1871.'))
@@ -92,7 +86,7 @@ Widget _rule(
 ///
 /// {@category Lists and data}
 class CarbonDisclosure extends StatefulWidget {
-  /// A disclosure headed [title] holding [child].
+  /// A row titled [title] that opens to show [child].
   const CarbonDisclosure({
     super.key,
     required this.title,
@@ -105,45 +99,36 @@ class CarbonDisclosure extends StatefulWidget {
     this.style,
   });
 
-  /// Its heading (a [Text] takes the label style).
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// Its heading's name to a screen reader; null: [title]'s words.
+  /// The name for a screen reader; null uses the text of [title].
   final String? semanticLabel;
 
-  /// What it holds.
+  /// What it shows when it is open.
   final Widget child;
 
-  /// Whether it starts open, unless a [CarbonAccordion] holds it by its
-  /// [value].
+  /// Whether it is open at first. In a [CarbonAccordion] a [value] counts
+  /// instead.
   final bool initiallyOpen;
 
-  /// Called as it opens (true) or closes.
+  /// Called with the new state when it opens or closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Which section of its [CarbonAccordion] it is: the accordion keeps it
-  /// open or shut by this value (its `expanded`, `initiallyExpanded`,
-  /// `multiple`). Null: it keeps its own state, even in an accordion.
+  /// What tells it from the others in a [CarbonAccordion], which then keeps
+  /// whether it is open. With null it keeps that by itself.
   final Object? value;
 
-  /// Its heading's level to a screen reader, 1 to 6, where the page's
-  /// outline places it (an accordion under a second-level heading: 3).
-  /// Null: a heading with no level in a [CarbonAccordion], none alone.
+  /// The level of the title as a heading for a screen reader, from 1 to 6. With
+  /// null it is a heading without a level in a [CarbonAccordion], and none
+  /// elsewhere.
   final int? headingLevel;
 
-  /// Overrides, over [CarbonThemeData.disclosureStyle]: the heading's overlay
-  /// under a pointer or a press ([RawStyle.overlayColor]), its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its chevron
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its space
-  /// ([RawStyle.padding]) and size, its cursor and the layers under and over
-  /// it; the line at its foot ([RawStyle.side], else [RawStyle.sideColor]) and
-  /// the spring it opens on ([RawStyle.motion]). `fill`, `shape`,
-  /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a
-  /// disclosure is a heading over a line, with no surface.
+  /// Its style, over [CarbonThemeData.disclosureStyle]. `side` and `sideColor`
+  /// are the lines above and below it.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners` and
+  /// `shadows`. Also uses `mouseCursor`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final CarbonStyle? style;
 
@@ -318,16 +303,11 @@ class _InAccordion extends InheritedWidget {
   bool updateShouldNotify(_InAccordion old) => false;
 }
 
-/// Carbon's accordion (`Accordion`): its [children], usually
-/// [CarbonDisclosure]s, stacked, a 1 px `border-subtle` rule over each and
-/// under the last.
+/// A list of [CarbonDisclosure]s that belong together, such as questions and
+/// answers.
 ///
-/// A disclosure given a `value` is one of its sections: the accordion
-/// keeps which are open ([expanded] or its own from [initiallyExpanded]),
-/// one at a time unless [multiple]. One given none keeps its own state.
-/// While a heading has the focus, Down and Up move to the next and the
-/// previous heading, round the ends, and Home and End to the first and the
-/// last; each heading stays a Tab stop.
+/// Several can be open at once unless [multiple] is false. For that give each a
+/// `value`; one without keeps by itself whether it is open.
 ///
 /// ```dart
 /// CarbonAccordion(children: [CarbonDisclosure(title: const Text('Shipping'), child: const Text('Two to four days.'))])
@@ -335,7 +315,7 @@ class _InAccordion extends InheritedWidget {
 ///
 /// {@category Lists and data}
 class CarbonAccordion extends StatelessWidget {
-  /// An accordion of [children].
+  /// An accordion with [children].
   const CarbonAccordion({
     super.key,
     required this.children,
@@ -350,30 +330,28 @@ class CarbonAccordion extends StatelessWidget {
          'one open at most when not multiple',
        );
 
-  /// Its items, usually [CarbonDisclosure]s.
+  /// The rows, usually [CarbonDisclosure]s.
   final List<Widget> children;
 
-  /// The values of the open sections, the caller's; null: its own, from
+  /// The values of the open rows; null keeps them inside, starting with
   /// [initiallyExpanded].
   final Set<Object?>? expanded;
 
-  /// The sections open at first while [expanded] is null.
+  /// The values of the rows that are open at first, when [expanded] is null.
   final Set<Object?> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or shuts one.
+  /// Called with the values of the open rows when one opens or closes.
   final ValueChanged<Set<Object?>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true; false:
-  /// opening one shuts the one open.
+  /// Whether several rows can be open at once.
   final bool multiple;
 
-  /// Whether the open section shuts on its heading's press while only one
-  /// may be open. Defaults to true.
+  /// Whether the open row can be closed when [multiple] is false.
   final bool collapsible;
 
-  /// The closing rule ([RawStyle.side], else [RawStyle.sideColor]).
+  /// Its style: the line below the last row. The theme has none for it.
   ///
-  /// Reads only `side` and `edge`.
+  /// Uses only `sideColor` and `side`.
   final CarbonStyle? style;
 
   @override
@@ -420,25 +398,23 @@ class CarbonAccordion extends StatelessWidget {
 /// {@category Lists and data}
 @immutable
 class CarbonTableColumn {
-  /// A column headed [label]; [flex] its share of the width; [numeric]
-  /// figures stand at its end.
+  /// A column labelled [label].
   const CarbonTableColumn(this.label, {this.flex = 1, this.numeric = false});
 
-  /// Its heading.
+  /// Its label.
   final String label;
 
   /// Its share of the width.
   final int flex;
 
-  /// Whether it holds figures.
+  /// Whether it holds numbers: they stand at the end.
   final bool numeric;
 }
 
-/// Carbon's data table (`DataTable`): a head row on `layer-accent` in
-/// `heading-compact-01`, rows of [size] on `layer` in `body-compact-01`
-/// `text-secondary`, each over a 1 px `border-subtle` rule and washed in
-/// `layer-hover` under a pointer; figures stand at their column's end in
-/// even widths. It scrolls sideways where the page is too narrow.
+/// A table of texts. For one that sorts, filters and pages its rows, use a
+/// [CarbonDataTable].
+///
+/// Where there is less room than [minWidth], it scrolls sideways.
 ///
 /// ```dart
 /// CarbonTable(columns: const [CarbonTableColumn('Book', flex: 2), CarbonTableColumn('Pages', numeric: true)], rows: const [['Orlando', '333']])
@@ -446,7 +422,7 @@ class CarbonTableColumn {
 ///
 /// {@category Lists and data}
 class CarbonTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table of [rows] with [columns].
   const CarbonTable({
     super.key,
     required this.columns,
@@ -457,33 +433,28 @@ class CarbonTable extends StatelessWidget {
     this.style,
   });
 
-  /// Carbon's row height: xs 24, sm 32, md 40, lg 48 (Carbon's default), xl
-  /// 64.
+  /// The height of a row, from 24 to 64.
   final CarbonTableSize size;
 
-  /// Its columns.
+  /// The columns.
   final List<CarbonTableColumn> columns;
 
-  /// Its rows, a cell's words per column.
+  /// The rows, with a text for each column.
   final List<List<String>> rows;
 
-  /// What the cell at a row and a column (their indexes) shows, in place of
-  /// its text.
+  /// Builds a cell from the indexes of its row and column, in place of its
+  /// text.
   final Widget Function(BuildContext context, int row, int column)? cellBuilder;
 
-  /// The least width it keeps before it scrolls sideways.
+  /// The least width of the table; where there is less room it scrolls
+  /// sideways.
   final double minWidth;
 
-  /// Overrides, over [CarbonThemeData.tableStyle]: the cells' words
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the lines (the ruled
-  /// one under the headings and the light ones between rows:
-  /// [RawStyle.side], else [RawStyle.sideColor]), each cell's space
-  /// ([RawStyle.padding]) and its size. `fill`, `shape`, `borderRadius`,
-  /// `corners`, `depth` and `shadows` don't apply: a plain table is ruled
-  /// lines on the page, with no surface.
+  /// Its style, over [CarbonThemeData.tableStyle]. `backgroundColor` is that of
+  /// the rows, `side` and `sideColor` are the lines between them.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `iconColor`, `shape`, `borderRadius`, `corners`, `iconSize`,
+  /// `shadows` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -595,23 +566,23 @@ class CarbonTable extends StatelessWidget {
   }
 }
 
-/// Carbon's data table row heights.
+/// The height of a row in a [CarbonTable].
 ///
 /// {@category Lists and data}
 enum CarbonTableSize {
-  /// 24.
+  /// 24 high.
   xs,
 
-  /// 32.
+  /// 32 high.
   sm,
 
-  /// 40.
+  /// 40 high.
   md,
 
-  /// 48, Carbon's default.
+  /// 48 high, the default.
   lg,
 
-  /// 64.
+  /// 64 high.
   xl,
 }
 
@@ -653,11 +624,12 @@ class _TableRowState extends State<_TableRow> {
   );
 }
 
-/// A column of a [CarbonDataTable]: [flex] its share of the width.
+/// A column of a [CarbonDataTable].
 ///
 /// {@category Lists and data}
 class CarbonDataColumn<R> extends RawDataColumn<R> {
-  /// A column [id] headed [label]; with [sortKey] its heading sorts.
+  /// A column labelled [label]. With a [sortKey], pressing the label sorts the
+  /// rows.
   const CarbonDataColumn({
     required super.id,
     required super.label,
@@ -670,12 +642,12 @@ class CarbonDataColumn<R> extends RawDataColumn<R> {
   final int flex;
 }
 
-/// What a [CarbonDataTable] shows: its rows, sorted, filtered, paged and
-/// chosen. The caller makes it, keeps it and disposes it.
+/// Keeps the rows of a [CarbonDataTable]: how they are sorted, filtered and
+/// paged, and which are selected. Dispose it yourself.
 ///
 /// {@category Lists and data}
 class CarbonTableController<R> extends RawDataTableController<R> {
-  /// A controller of [rows] under [columns].
+  /// A controller for [rows] with [columns].
   CarbonTableController({
     required super.rows,
     required List<CarbonDataColumn<R>> super.columns,
@@ -685,12 +657,11 @@ class CarbonTableController<R> extends RawDataTableController<R> {
   });
 }
 
-/// A data table: headings that sort on a press (an arrow by the one the
-/// rows are sorted by), a rule under them, rows washed under the
-/// pointer and in the text colour when chosen, a box at each row's start with
-/// [selectable], page keys under it when it pages. With [detailBuilder] a row
-/// has something inside: a chevron at its start, or the right and left arrow
-/// keys, open it under the row.
+/// A table that sorts, filters, selects and pages the rows of its [controller].
+///
+/// It is one Tab stop: Up and Down move between the rows, Space selects one,
+/// Enter calls [onActivate]. When the columns don't fit, the table scrolls
+/// sideways.
 ///
 /// ```dart
 /// CarbonDataTable<Map<String, String>>(controller: books, cell: (book, column) => book[column] ?? '')
@@ -698,7 +669,7 @@ class CarbonTableController<R> extends RawDataTableController<R> {
 ///
 /// {@category Lists and data}
 class CarbonDataTable<R> extends StatelessWidget {
-  /// A table over [controller]; [cell] gives a cell's words.
+  /// A table of the rows of [controller].
   const CarbonDataTable({
     super.key,
     required this.controller,
@@ -711,49 +682,39 @@ class CarbonDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// Its rows and columns.
+  /// Keeps the rows, the columns and what is selected.
   final CarbonTableController<R> controller;
 
-  /// A cell's words for a row and a column's id.
+  /// The text of a row in the column with the given id.
   final String Function(R row, String column) cell;
 
-  /// What a cell shows, in place of [cell]'s words, for a row and a
-  /// column's id.
+  /// Builds a cell in place of the text of [cell].
   final Widget Function(BuildContext context, R row, String column)?
   cellBuilder;
 
-  /// Whether rows can be chosen.
+  /// Whether rows can be selected.
   final bool selectable;
 
-  /// Called when a row is opened (Enter, a double press).
+  /// Called with the row on Enter, or on a press when it isn't [selectable].
   final ValueChanged<R>? onActivate;
 
-  /// What it says with no rows; null: the app's "No results".
+  /// Shown when there are no rows; "No results" in the reader's language when
+  /// null.
   final String? emptyText;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what opens below a row with the arrow at its start; return null for
+  /// a row that doesn't open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Overrides, over [CarbonThemeData.dataTableStyle]: the overlay on a
-  /// heading or a row under a pointer, a press or a choice
-  /// ([RawStyle.overlayColor]), the cells' words ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the sort arrow ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the lines ([RawStyle.side], else
-  /// [RawStyle.sideColor]), each cell's space ([RawStyle.padding]) and its size.
-  /// `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: a data table is ruled rows on the page, with no surface.
+  /// Its style, over [CarbonThemeData.dataTableStyle]. `iconColor` and
+  /// `iconSize` are the sort arrow's, `side` and `sideColor` the lines.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners` and
+  /// `shadows`.
   final CarbonStyle? style;
 
-  /// The width below which the columns scroll sideways: 160 for each, or less
-  /// where their [CarbonDataColumn.flex] still leaves every column of words 160
-  /// and every column of numbers 88. With [wordsOf], a column whose words are
-  /// shorter than that needs no more than they take.
+  /// The least width of the table: 160 for each column, or less where every
+  /// text still fits.
   static double _leastWidth<R>(
     List<RawDataColumn<R>> columns, {
     double Function(RawDataColumn<R> column)? wordsOf,
@@ -1158,10 +1119,10 @@ class _RowChevron extends StatelessWidget {
   );
 }
 
-/// A scroll area: [child] scrolling inside a hairline frame, its thumb a
-/// square bar at the edge that shows while it moves and under the pointer.
-/// The box takes the keys (the arrows and Page keys scroll it); after a
-/// key the focus rule runs along its foot.
+/// An area of a page that scrolls by itself, such as a long list in a frame. It
+/// has a scroll bar, and the arrow keys scroll it.
+///
+/// Give [child] the same [controller].
 ///
 /// ```dart
 /// CarbonScrollArea(controller: scroll, child: SingleChildScrollView(controller: scroll, child: ListBody(children: notes)))
@@ -1169,7 +1130,7 @@ class _RowChevron extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class CarbonScrollArea extends StatelessWidget {
-  /// A scroll area over [controller].
+  /// An area that scrolls [child].
   const CarbonScrollArea({
     super.key,
     required this.controller,
@@ -1179,29 +1140,22 @@ class CarbonScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// Its scroll position; the caller makes it and disposes it.
+  /// The scroll controller of [child]. Dispose it yourself.
   final ScrollController controller;
 
-  /// What scrolls: a scroll view on [controller].
+  /// The scroll view, with [controller] as its controller.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// The direction it scrolls in.
   final Axis axis;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.scrollAreaStyle]: the thumb's text colour
-  /// ([RawStyle.foregroundColor], for its state: dragged, hovered), the box's
-  /// fill ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
-  /// [RawStyle.sideColor], for its state: focused), its outline
-  /// ([RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]),
-  /// [RawStyle.shadows], the space inside its line ([RawStyle.padding]) and
-  /// its size.
+  /// Its style, over [CarbonThemeData.scrollAreaStyle]. `foregroundColor` is
+  /// the scroll bar's colour.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `shadows`.
+  /// Doesn't use `iconColor`, `textStyle`, `iconSize` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -1270,8 +1224,8 @@ class CarbonScrollArea extends StatelessWidget {
   }
 }
 
-/// A split view: two panes and a rule between them with a short
-/// grip; a drag on it, or the arrows once it has the keys, moves the line.
+/// Two panes with a divider that can be dragged, such as a list beside its
+/// details. The arrow keys move the divider too.
 ///
 /// ```dart
 /// CarbonSplitView(first: shelves, second: book, minFirst: 200)
@@ -1279,7 +1233,7 @@ class CarbonScrollArea extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class CarbonSplitView extends StatelessWidget {
-  /// [first] and [second] split along [axis].
+  /// [first] and [second] with a divider between them.
   const CarbonSplitView({
     super.key,
     required this.first,
@@ -1293,38 +1247,34 @@ class CarbonSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The start (or top) pane.
+  /// The first pane, at the start or at the top.
   final Widget first;
 
-  /// The other pane.
+  /// The second pane.
   final Widget second;
 
-  /// Which way the panes stand.
+  /// Whether the panes stand side by side or below each other.
   final Axis axis;
 
-  /// Where the line starts, 0 to 1.
+  /// The first pane's share at first, from 0 to 1.
   final double initialFraction;
 
-  /// The first pane's least size.
+  /// The least size of the first pane.
   final double minFirst;
 
-  /// The second pane's least size.
+  /// The least size of the second pane.
   final double minSecond;
 
-  /// Called as the line moves.
+  /// Called with the first pane's new share.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the line; null: the app's words.
+  /// The divider's name for a screen reader; null uses a standard one.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.splitViewStyle]: the line's text colour and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor], for its state: hovered,
-  /// dragged, focused), its grip ([RawStyle.iconColor]), its cursor and the
-  /// split view's size. `fill`, `shape`, `borderRadius`, `corners`,
-  /// `depth`, `shadows` and `padding` don't apply: a split view is two
-  /// panes and a line.
+  /// Its style, over [CarbonThemeData.splitViewStyle]. `side` and `sideColor`
+  /// are the divider, `iconColor` its grip.
   ///
-  /// Reads only `iconColor`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// Uses only `iconColor`, `sideColor`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `mouseCursor`.
   final CarbonStyle? style;
 
@@ -1442,9 +1392,8 @@ class _SplitPainter extends CustomPainter {
       old.lit != lit;
 }
 
-/// A carousel: slides one at a time in a frame, keys back and on
-/// and page dots under it. A swipe, the arrows and a screen reader turn
-/// it.
+/// A carousel: one slide at a time, turned with a swipe, the arrow keys or the
+/// buttons below.
 ///
 /// ```dart
 /// CarbonCarousel(itemCount: covers.length, itemBuilder: (context, i) => covers[i], semanticLabel: 'New this week')
@@ -1464,25 +1413,20 @@ class CarbonCarousel extends StatelessWidget {
     this.style,
   });
 
-  /// How many slides.
+  /// How many slides there are.
   final int itemCount;
 
-  /// Builds slide i.
+  /// Builds the slide with an index.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The slides' width over their height.
+  /// The width of the slides divided by their height.
   final double aspectRatio;
 
-  /// What a screen reader calls it; null: the app's word for a carousel.
+  /// The name for a screen reader; null uses a standard one.
   final String? semanticLabel;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Turns the slides from elsewhere, as a [PageController] does for a
+  /// [PageView]. Dispose it yourself.
   ///
   /// ```dart
   /// CarbonCarousel(
@@ -1493,19 +1437,13 @@ class CarbonCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called as a slide comes to rest.
+  /// Called with the index of the slide that shows.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [CarbonThemeData.carouselStyle]: the frame round the
-  /// slides (its fill [RawStyle.backgroundColor], its line [RawStyle.side] or
-  /// [RawStyle.sideColor], its outline [RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners], the slides cut to it, and [RawStyle.shadows]),
-  /// the space between the line and the slides ([RawStyle.padding]), the
-  /// keys' glyphs ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
+  /// Its style, over [CarbonThemeData.carouselStyle]: the frame around the
+  /// slides. `iconColor` and `iconSize` are for the arrows below.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `shadows`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -1615,9 +1553,8 @@ class CarbonCarousel extends StatelessWidget {
   }
 }
 
-/// A list the reader puts in order: each row with a grip at its start
-/// (drag it, or a long press anywhere on the row); a screen reader and the
-/// keys move a row up and down through its actions.
+/// A list whose rows can be moved: by the grip at their start, with a long
+/// press, or with the keyboard.
 ///
 /// ```dart
 /// CarbonReorderableList<String>(items: queue, onReorder: move, labelOf: (t) => t, itemBuilder: (context, t) => Text(t))
@@ -1625,7 +1562,7 @@ class CarbonCarousel extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class CarbonReorderableList<T extends Object> extends StatelessWidget {
-  /// [items] in order.
+  /// A list of [items].
   const CarbonReorderableList({
     super.key,
     required this.items,
@@ -1636,32 +1573,29 @@ class CarbonReorderableList<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The items, in order.
+  /// The items, in their order.
   final List<T> items;
 
-  /// Called with an item's old place and its new one.
+  /// Called with the old and the new index of an item. The new one counts
+  /// without the item: remove it first, then insert it there.
   final void Function(int from, int to) onReorder;
 
-  /// Builds an item's row.
+  /// Builds a row, after its grip.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// An item's name, for a screen reader.
+  /// The name of an item for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Whether the list sizes itself to its rows.
+  /// Whether it is as tall as its rows, for a page that scrolls. Otherwise it
+  /// scrolls itself.
   final bool shrinkWrap;
 
-  /// Overrides, over [CarbonThemeData.reorderableListStyle]: the rows'
-  /// words ([RawStyle.foregroundColor], [RawStyle.textStyle]), each row's space
-  /// ([RawStyle.padding]) and least size ([RawStyle.minimumSize]), the grip ([RawStyle.iconColor], [RawStyle.iconSize]) and
-  /// its cursor ([RawStyle.mouseCursor]), the lines between rows
-  /// ([RawStyle.side], else [RawStyle.sideColor]), and the row lifted in a drag
-  /// (its fill [RawStyle.backgroundColor], its outline [RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners], and [RawStyle.shadows]).
+  /// Its style, over [CarbonThemeData.reorderableListStyle]. `backgroundColor`,
+  /// the shape and the shadows are for a row while it is dragged, `iconColor`,
+  /// `iconSize` and `mouseCursor` for the grip, `side` and `sideColor` for the
+  /// lines.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and `shadows`.
+  /// Doesn't use `overlayColor`. Also uses `mouseCursor`.
   final CarbonStyle? style;
 
   @override
@@ -1763,12 +1697,12 @@ class CarbonReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// An action behind a [CarbonSwipeRow].
+/// An action behind a row, for a [CarbonSwipeRow].
 ///
 /// {@category Lists and data}
 @immutable
 class CarbonSwipeAction {
-  /// An action named [label] that does [onPressed].
+  /// An action labelled [label].
   const CarbonSwipeAction({
     required this.label,
     required this.onPressed,
@@ -1776,23 +1710,22 @@ class CarbonSwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// The label.
   final String label;
 
-  /// What it does.
+  /// Called when pressed.
   final VoidCallback onPressed;
 
-  /// Its glyph, over the text.
+  /// An icon above the label.
   final Widget? icon;
 
-  /// Whether it destroys something: on the danger text colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 }
 
-/// A row with actions behind it: a swipe from the end shows [endActions]
-/// (from the start, [startActions]) as coloured panels; a full swipe runs the
-/// outermost. A screen reader and the keys reach them as the row's
-/// actions.
+/// A row with actions behind it, which a swipe to the side shows; a long swipe
+/// calls the outermost one right away. The arrow keys show them too, and a
+/// screen reader lists them for the row.
 ///
 /// ```dart
 /// CarbonSwipeRow(endActions: [CarbonSwipeAction(label: 'Remove', onPressed: remove, isDestructiveAction: true)], child: row)
@@ -1812,25 +1745,18 @@ class CarbonSwipeRow extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe from the start shows.
+  /// The actions at the start of the row.
   final List<CarbonSwipeAction> startActions;
 
-  /// The actions a swipe from the end shows.
+  /// The actions at the end of the row.
   final List<CarbonSwipeAction> endActions;
 
-  /// Overrides, over [CarbonThemeData.swipeActionsStyle]: each action's
-  /// fill ([RawStyle.backgroundColor]; a destructive one keeps the danger text colour) and its
-  /// overlay when pressed ([RawStyle.overlayColor]), its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its width
-  /// ([RawStyle.fixedSize]), the space inside it ([RawStyle.padding]), the
-  /// spring the row slides on ([RawStyle.motion]) and the row's size.
-  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: the actions are panels cut by the row's edge.
+  /// The style of an action, over [CarbonThemeData.swipeActionsStyle].
+  /// `backgroundColor` and `foregroundColor` don't count for one that deletes.
+  /// The width of `fixedSize` is that of an action, 88 when null.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and
-  /// `motion`.
+  /// Doesn't use `sideColor`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `shadows`. Also uses `motion`.
   final CarbonStyle? style;
 
   @override
@@ -1911,9 +1837,7 @@ class CarbonSwipeRow extends StatelessWidget {
   }
 }
 
-/// Pull to refresh: pulled down at its top, a circle draws itself
-/// round as the pull grows, turns while [onRefresh] runs, and leaves a
-/// tick. A screen reader gets a refresh action and hears when it is done.
+/// Refreshes a list when it is pulled down.
 ///
 /// ```dart
 /// CarbonPullToRefresh(onRefresh: reload, child: ListView(children: rows))
@@ -1921,7 +1845,7 @@ class CarbonSwipeRow extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class CarbonPullToRefresh extends StatelessWidget {
-  /// [child], refreshed by [onRefresh].
+  /// Pulling to refresh for [child].
   const CarbonPullToRefresh({
     super.key,
     required this.onRefresh,
@@ -1929,21 +1853,18 @@ class CarbonPullToRefresh extends StatelessWidget {
     this.style,
   });
 
-  /// What a pull does; the circle turns until it completes.
+  /// Called to refresh; a spinner shows until it completes.
   final Future<void> Function() onRefresh;
 
-  /// A scroll view.
+  /// The scroll view.
   final Widget child;
 
-  /// Overrides, over [CarbonThemeData.refreshIndicatorStyle]: the circle
-  /// (its text colour [RawStyle.foregroundColor], its track [RawStyle.side] or
-  /// [RawStyle.sideColor], its size, as [CarbonSpinner.style] reads them) and the
-  /// tick it leaves ([RawStyle.iconColor], [RawStyle.iconSize]). `fill`,
-  /// `shape`, `borderRadius`, `corners`, `depth`, `shadows` and `padding`
-  /// don't apply: the mark stands alone over the list.
+  /// The spinner's style, over [CarbonThemeData.refreshIndicatorStyle], as
+  /// [CarbonSpinner.style]. `iconColor` and `iconSize` are for the tick at the
+  /// end.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `iconSize`.
+  /// Uses only `foregroundColor`, `iconColor`, `sideColor`, `side`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final CarbonStyle? style;
 
   @override
@@ -1988,12 +1909,12 @@ class CarbonPullToRefresh extends StatelessWidget {
   }
 }
 
-/// What a [CarbonTree] shows: its roots, what each holds, which are open
-/// and which chosen. The caller makes it and disposes it.
+/// Keeps the items of a [CarbonTree]: which are open and which are selected.
+/// Dispose it yourself.
 ///
 /// {@category Lists and data}
 class CarbonTreeController<T extends Object> extends RawTreeController<T> {
-  /// A tree of [roots]; [childrenOf] gives what a node holds.
+  /// A controller with [roots] at the top.
   CarbonTreeController({
     required super.roots,
     required super.childrenOf,
@@ -2003,11 +1924,10 @@ class CarbonTreeController<T extends Object> extends RawTreeController<T> {
 
 // A tree level's indent, and the chevron's column at each row's start:
 // the guide under a parent's chevron stands clear of its children's wash.
-/// Carbon's tree view: rows 32 high on layer-01, their words in
-/// body-compact-01 and text-secondary, 40 in and 16 more a level, a caret
-/// before each node that holds others; the chosen node in text-primary on
-/// layer-selected-01 with a 4 px interactive rule at its start. The arrows
-/// walk it (Right opens, Left closes); Enter opens a node's page.
+/// A tree of rows that open to show others, such as folders with files.
+///
+/// It is one Tab stop: Up and Down move, Right opens a row, Left closes it,
+/// Space selects it and Enter calls [onActivate].
 ///
 /// ```dart
 /// CarbonTree<String>(controller: shelves, labelOf: (shelf) => shelf)
@@ -2015,7 +1935,7 @@ class CarbonTreeController<T extends Object> extends RawTreeController<T> {
 ///
 /// {@category Lists and data}
 class CarbonTree<T extends Object> extends StatelessWidget {
-  /// A tree over [controller].
+  /// A tree of the items of [controller].
   const CarbonTree({
     super.key,
     required this.controller,
@@ -2026,34 +1946,26 @@ class CarbonTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// Its nodes.
+  /// Keeps the items, and which are open and selected.
   final CarbonTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// A node's glyph; null: none (an [Icon] is redrawn with square caps).
+  /// The icon of an item; null for none.
   final Widget? Function(T node)? iconOf;
 
-  /// Called when a node is opened.
+  /// Called with an item on Enter, or when one with nothing inside is pressed.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.treeStyle], for each row's state
-  /// (hovered, pressed, selected, focused): its overlay ([RawStyle.overlayColor]),
-  /// its text ([RawStyle.foregroundColor], [RawStyle.textStyle]), its chevron
-  /// and glyph ([RawStyle.iconColor], [RawStyle.iconSize]), its space
-  /// ([RawStyle.padding]) and size ([RawStyle.minimumSize] over 32 of its
-  /// own), the chosen node's rule ([RawStyle.sideColor]) and the caret's cursor.
-  /// `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
-  /// `shadows` don't apply: a tree's rows are tints on layer-01, with no
-  /// surface.
+  /// The style of its rows, over [CarbonThemeData.treeStyle]. `sideColor` is
+  /// the line at the start of the selected one.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize` and `mouseCursor`.
+  /// Doesn't use `backgroundColor`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `shadows`. Also uses `mouseCursor`.
   final CarbonStyle? style;
 
   @override

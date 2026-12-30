@@ -14,23 +14,23 @@ A search field narrows a list to what matches the words typed into it.
 `RetroDesktopSearchField(…)`
 
 - `required String hintText`: Prompt shown before a query is entered.
-- `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
+- `Widget? hint`: A widget in place of `hintText`.
 - `TextEditingController? controller`
 - `FocusNode? focusNode`
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
-- `ValueChanged<String>? onSubmitted`: Called when the user submits the entered text.
-- `String? clearLabel`: Overrides the accessible label of the search clear action.
-- `String? name`: The name identifying this item.
-- `bool autofocus = false`: Whether this input requests focus when first mounted.
-- `VoidCallback? onEditingComplete`: Called when the platform completes the editing operation.
-- `String? errorText`: The validation error, when the value needs attention.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `String? helperText`: Supporting text shown below the input.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `List<TextInputFormatter>? inputFormatters`: Input transformations applied before a value is accepted.
-- `TextInputType? keyboardType`: The platform keyboard requested for this input.
-- `TextInputAction textInputAction = TextInputAction.search`: The action offered by the platform keyboard.
-- `bool enabled = true`: Whether the part accepts user interaction.
+- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
+- `String? clearLabel`: The name of the button that empties it, for a screen reader; null takes one in the app's language.
+- `String? name`: The name for a screen reader; null reads `hintText`.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `VoidCallback? onEditingComplete`: Called when the keyboard's action button is pressed, before `onSubmitted`.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: A widget in place of `helperText`.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
+- `TextInputType? keyboardType`: The kind of keyboard.
+- `TextInputAction textInputAction = TextInputAction.search`: The keyboard's action button.
+- `bool enabled = true`: Whether it can be used.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

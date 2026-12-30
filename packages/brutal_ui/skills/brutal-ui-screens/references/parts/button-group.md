@@ -20,11 +20,11 @@ A button group joins a few buttons that act on the same thing.
 
 `BrutalButtonGroupItem(…)`
 
-- `required VoidCallback? onPressed`: What a press does; null disables the cell.
-- `Widget? label`: The text.
-- `Widget? icon`: A glyph, before the text when there are any.
-- `String? tooltip`: What a screen reader calls a cell of a glyph alone.
-- `bool? selected`: Whether the cell is a toggle that is on (true) or off (false): on, it stays text colour with paper words, and a screen reader hears it selected or not.
+- `required VoidCallback? onPressed`: Called on a tap; null disables the button.
+- `Widget? label`: The label.
+- `Widget? icon`: The icon, before the label.
+- `String? tooltip`: The name for a screen reader of a button without a label.
+- `bool? selected`: Whether a button that can be on or off is on; it then has the colours turned over.
 
 ## Adjust zoom
 

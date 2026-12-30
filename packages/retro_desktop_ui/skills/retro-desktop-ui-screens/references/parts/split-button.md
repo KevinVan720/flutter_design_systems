@@ -16,7 +16,7 @@ A split button joins an action with a menu of its variants.
 - `required Widget label`: Name of the primary action.
 - `required VoidCallback? onPressed`: Saves the current draft.
 - `required List<RawSplitAction> actions`: Supplies the alternate save action.
-- `Widget? icon`: The main action's glyph.
+- `Widget? icon`: The icon beside the label.
 - `String? menuLabel`: Names the control that opens the alternate action.
 
 Used with it: [`RetroDesktopSurface`](page.md).

@@ -1,4 +1,4 @@
-/// Carbon's gauge: [CarbonGauge], a reading on a half circle, as Carbon Charts' semi gauge.
+/// A gauge.
 library;
 
 import 'dart:math' as math;
@@ -14,29 +14,18 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawGaugeDetails, RawMeterZone;
 
-/// A reading on a half circle, as Carbon Charts draws its semi gauge: a flat
-/// arc over the layer's accent, filled to the reading in the first colour of
-/// Carbon's categorical palette, square at its ends; the reading in large
-/// tabular figures in the half circle, [label] under it, the scale's ends
-/// under the arc's.
+/// A gauge that shows a value on a half circle, such as a speed.
 ///
-/// With [low] or [high] (an HTML meter's marks) the fill takes Carbon's
-/// support colours, as Carbon Charts' gauge status does: success where the
-/// reading is in the [optimum]'s zone, warning a step from it, error two
-/// steps from it.
+/// With [low], [high] and [optimum] it turns yellow or red where the value
+/// isn't good, as the HTML `meter` does.
 ///
 /// {@category Charts}
-///
-/// Display only: no focus. A screen reader hears one node, [semanticLabel]
-/// (else [label]) and the reading as [valueFormat] writes it ("72 km/h"),
-/// else as a percentage of the scale. Right to left the arc runs the other
-/// way, as a progress bar fills.
 ///
 /// ```dart
 /// CarbonGauge(value: 72, max: 120, high: 100, label: 'Speed', valueFormat: RawChartValueFormat(suffix: ' km/h'))
 /// ```
 class CarbonGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge from [min] to [max], at [value].
   const CarbonGauge({
     super.key,
     required this.value,
@@ -52,37 +41,39 @@ class CarbonGauge extends StatelessWidget {
     this.size = 168,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value; outside the scale it shows the nearest end.
   final double value;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// Where the low zone ends; null: none.
+  /// Where the low part of the scale ends; null for none.
   final double? low;
 
-  /// Where the high zone starts; null: none.
+  /// Where the high part of the scale starts; null for none.
   final double? high;
 
-  /// The best value, which sets which zone is good; null: the middle.
+  /// The best value: the part of the scale it is in is the good one. Null is
+  /// the middle.
   final double? optimum;
 
-  /// What it reads, under the reading ("Speed").
+  /// The label below the value, also the name for a screen reader.
   final String? label;
 
-  /// How the reading and the scale's ends are written.
+  /// How the value and the two ends are written, such as with a unit; null
+  /// writes the value as a percentage.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears in place of the reading.
+  /// What a screen reader reads as the value; null uses the text that is shown.
   final String? semanticValue;
 
-  /// Its width; it stands a little shorter, the arc open at its foot.
+  /// Its width; it is a little more than half as high.
   final double size;
 
   @override

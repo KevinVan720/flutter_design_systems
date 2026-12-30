@@ -9,21 +9,21 @@ import '../theme/shape.dart';
 import '../theme/style.dart';
 import 'common.dart';
 
-/// The side of a control on which a tooltip or a popover stands; it takes the
-/// other side where there is no room.
+/// The side of a control where a tooltip or a popover is. Without space there
+/// it is on the other side.
 ///
 /// {@category Overlays}
 enum SpectrumPlacement {
-  /// Over it.
+  /// Above it.
   top(RawPopoverSide.above),
 
-  /// Under it.
+  /// Below it.
   bottom(RawPopoverSide.below),
 
-  /// Before it in the reading direction.
+  /// Before it.
   start(RawPopoverSide.start),
 
-  /// After it in the reading direction.
+  /// After it.
   end(RawPopoverSide.end);
 
   const SpectrumPlacement(this._side);
@@ -31,12 +31,12 @@ enum SpectrumPlacement {
   final RawPopoverSide _side;
 }
 
-/// The side [placement] means. Not exported.
+/// The side that [placement] stands for.
 RawPopoverSide spectrumSideOf(SpectrumPlacement placement) => placement._side;
 
 // How what stands over a page comes and goes. Not exported.
 
-/// A menu or a popover: from 4 nearer to what opened it.
+/// How a menu or a popover appears.
 const RawMotion spectrumOpeningMotion = RawMotion.timed(
   duration: Duration(milliseconds: 200),
   curve: Curves.ease,
@@ -44,12 +44,9 @@ const RawMotion spectrumOpeningMotion = RawMotion.timed(
   exact: true,
 );
 
-/// What a dialog comes in over a page on: the page darkens in a quarter of a
-/// second, and the dialog follows 160 ms later in as long, 20 lower at first.
-/// Both leave at once and faster. Where the reader asked for less movement the
-/// whole fades. Not exported.
+/// The route of a dialog, which fades in over a darker page.
 class SpectrumDialogRoute<T> extends RawModalDialogRoute<T> {
-  /// Opens what [builder] builds.
+  /// A route for what [builder] builds.
   SpectrumDialogRoute({
     required super.builder,
     super.isAlert,
@@ -72,7 +69,7 @@ class SpectrumDialogRoute<T> extends RawModalDialogRoute<T> {
          ),
        );
 
-  /// Whether the dialog waits for the page to be nearly dark; false, both start
+  /// Whether the dialog appears after the page is dark; when false, both start
   /// together.
   final bool waits;
 
@@ -80,7 +77,7 @@ class SpectrumDialogRoute<T> extends RawModalDialogRoute<T> {
   late final double _wait = waits ? 160 / 410 : 0;
   late final double _in = waits ? 250 / 410 : 1;
 
-  /// The colour the page darkens with.
+  /// The colour over the page.
   final Color scrim;
 
   // Whether it only fades.
@@ -91,10 +88,10 @@ class SpectrumDialogRoute<T> extends RawModalDialogRoute<T> {
 
   late final Animation<double> _shade = _Share(this, 0, isPage: true);
 
-  /// How much of the dialog shows.
+  /// The opacity of the dialog, from 0 to 1.
   late final Animation<double> fade = _Share(this, _wait);
 
-  /// How near the dialog is to its place, where it stays as it leaves.
+  /// How far the dialog has moved to its place, from 0 to 1.
   late final Animation<double> rise = _Share(this, _wait, stays: true);
 
   @override
@@ -152,10 +149,9 @@ class _Share extends Animation<double> with AnimationWithParentMixin<double> {
   }
 }
 
-/// [child], which fades in as [animation] runs and moves to its place from
-/// [from] away. Not exported.
+/// Fades [child] in while it moves to its place.
 class SpectrumOpening extends StatelessWidget {
-  /// Opens [child].
+  /// Fades [child] in.
   const SpectrumOpening({
     super.key,
     required this.animation,
@@ -164,16 +160,16 @@ class SpectrumOpening extends StatelessWidget {
     required this.child,
   });
 
-  /// How open it is; always, when null.
+  /// How visible it is, from 0 to 1; null shows it at once.
   final Animation<double>? animation;
 
   /// How far from its place it starts.
   final Offset from;
 
-  /// How near its place it is, where that isn't [animation].
+  /// How far it has moved, when that isn't [animation].
   final Animation<double>? rise;
 
-  /// What opens.
+  /// The widget that appears.
   final Widget child;
 
   @override
@@ -198,11 +194,11 @@ class SpectrumOpening extends StatelessWidget {
   }
 }
 
-/// Where a piece that stands at [info]'s side of what opened it comes from.
+/// Where something that is placed by [info] comes from.
 Offset spectrumOpensFrom(RawPopoverInfo info, TextDirection direction) =>
     spectrumOpensAt(info.side, direction);
 
-/// The way what stands on [side] comes in. Not exported.
+/// Where something on [side] comes from.
 Offset spectrumOpensAt(RawPopoverSide side, TextDirection direction) =>
     switch (side) {
       RawPopoverSide.below => const Offset(0, -4),
@@ -214,9 +210,9 @@ Offset spectrumOpensAt(RawPopoverSide side, TextDirection direction) =>
       RawPopoverSide.end => Offset(direction == TextDirection.ltr ? -4 : 4, 0),
     };
 
-/// The piece a menu or a popover stands on. Not exported.
+/// The background of a menu or a popover.
 class SpectrumFloating extends StatelessWidget {
-  /// A piece holding [child].
+  /// A background for [child].
   const SpectrumFloating({
     super.key,
     this.info,
@@ -227,22 +223,22 @@ class SpectrumFloating extends StatelessWidget {
     required this.child,
   });
 
-  /// Where it stands; null for one that is always open.
+  /// Where it is; null for one that doesn't open and close.
   final RawPopoverInfo? info;
 
-  /// Whether an arrow points at what opened it.
+  /// Whether it has an arrow to what opened it.
   final bool showsArrow;
 
-  /// Its styles, the first wins.
+  /// The styles; the first one wins.
   final List<SpectrumStyle?> layers;
 
-  /// The room inside it.
+  /// The space inside.
   final EdgeInsetsGeometry padding;
 
-  /// Whether [child] reaches its corners, and is cut there.
+  /// Whether [child] is clipped at the corners.
   final bool clip;
 
-  /// What is on it.
+  /// The content.
   final Widget child;
 
   @override

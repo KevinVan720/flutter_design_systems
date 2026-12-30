@@ -19,7 +19,7 @@ A split button joins an action with a menu of its variants.
 - `required List<GlassMenuItem> items`: The menu's rows.
 - `GlassButtonSize size = GlassButtonSize.medium`: How large it is: the size of its words and the room round them, as a `GlassButton`'s.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the action, in place of its words.
 - `String? menuLabel`: What a screen reader calls the arrow and the menu; "More options", localised, when null.
 

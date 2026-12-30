@@ -75,7 +75,7 @@ class GlassCarousel extends StatefulWidget {
   /// What a screen reader calls it; "Carousel" in the app's language when null.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

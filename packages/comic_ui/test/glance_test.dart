@@ -4,8 +4,8 @@
 import 'dart:ui' as ui;
 
 import 'package:comic_ui/comic_ui.dart';
-import 'package:comic_ui/src/comic/raised.dart'
-    show ComicRaisedFrame, ComicMenuRowBox;
+import 'package:comic_ui/src/comic/parts/option_row.dart';
+import 'package:comic_ui/src/comic/raised.dart' show ComicRaisedFrame;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -467,19 +467,19 @@ void main() {
         Rect row(String label) => tester.getRect(
           find.byWidgetPredicate(
             (w) =>
-                w is ComicMenuRowBox &&
+                w is ComicOptionRow &&
                 w.label is Text &&
                 (w.label as Text).data == label,
           ),
         );
         final lit = row('Hall 2'), plain = row('Kino Arsenal');
         final (bytes, w) = await _shot(tester);
-        // The room before the words: the lit row's mark stands there, a plain row's is bare.
+        // The end of the row: the keys' row has its print there, a plain row's is bare.
         double most(Rect r) {
           final fill = _at(bytes, w, r.center.dx, r.top + 3);
           var m = 1.0;
           for (var i = 0; i < 8; i++) {
-            final x = rtl ? r.right - 1 - i : r.left + i;
+            final x = rtl ? r.left + i : r.right - 1 - i;
             for (final y in [r.center.dy - 6, r.center.dy, r.center.dy + 6]) {
               final c = _contrast(_at(bytes, w, x, y), fill);
               if (c > m) m = c;

@@ -40,19 +40,19 @@ class ExpressiveFieldset extends StatelessWidget {
   /// The controls.
   final List<Widget> children;
 
-  /// The legend: what the controls answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under the controls.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, in the help's place, or null.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether an answer is required: an asterisk after the legend.
   final bool required;
 
-  /// Whether the controls take input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Down (the default) or along, wrapping.
@@ -146,17 +146,17 @@ class ExpressiveCheckboxGroup<T> extends StatelessWidget {
   /// off.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the rows answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under the rows.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong with the set, or null: every box takes its error
   /// colours.
   final String? errorText;
 
-  /// Whether an answer is required.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// Whether an option takes a press; null: all do.
@@ -168,7 +168,7 @@ class ExpressiveCheckboxGroup<T> extends StatelessWidget {
   /// Down (the default) or along, wrapping.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   // A list item's 16 dp padding round each line's box and words; the line's

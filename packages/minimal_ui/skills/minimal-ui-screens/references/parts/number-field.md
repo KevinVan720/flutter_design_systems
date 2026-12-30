@@ -20,10 +20,10 @@ A number field takes a number, typed or changed in steps.
 - `int step = 1`: How much a press changes it.
 - `ValueChanged<int>? onChanged`: Keeps the field and the total in sync.
 - `String? labelText`: Identifies the quantity being adjusted.
-- `String Function(int)? format`: How the figure prints; plain digits when omitted.
-- `String? unit`: The word after the figure (`pages`, `min`, `glasses`), printed in the body typeface and announced with the value.
-- `String? errorText`: What is wrong, under the field in the destructive colour, as a `MinimalFormField` prints it; its border and the rules beside the figure turn destructive and it is heard as invalid.
-- `bool invalid = false`: Whether the value is wrong with no message of its own (shadcn/ui's `aria-invalid`): its border and the rules beside the figure in the destructive colour, heard as invalid.
+- `String Function(int)? format`: The text of a number, such as `3×`; null shows only the number.
+- `String? unit`: The unit after the number, such as `pages`.
+- `String? errorText`: The error text under it.
+- `bool invalid = false`: Whether the number is wrong: the border is red, without an error text.
 
 ## Choose a quantity
 

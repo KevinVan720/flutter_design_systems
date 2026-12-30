@@ -1,12 +1,11 @@
-/// Where an item stands among others, in the page's language.
+/// Texts such as "Page 2 of 9".
 library;
 
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// "[noun] [position] of [count]" in English ("Page 2 of 9"), as Ledger's
-/// source text it; in another language, ui_core's position text for it
-/// alone ("2 من 9" in Arabic), which name no noun.
+/// A text such as "Page 2 of 9". Only English has the [noun]; another language
+/// says "2 of 9".
 String ledgerPosition(
   BuildContext context,
   String noun,

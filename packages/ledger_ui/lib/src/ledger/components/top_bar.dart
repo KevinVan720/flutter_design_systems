@@ -24,25 +24,17 @@ import '../parts/content.dart';
 import '../style.dart';
 import '../parts/styled.dart';
 
-/// Who the app belongs to, as its chrome shows them: the [initials] in the
-/// avatar, the [name] and the quiet [meta] line ("Member since 2023") at the
-/// sidebar's foot, the [unread] count the bell wears, and where the avatar
-/// ([onProfilePressed]) and the bell ([onNotificationsPressed]) lead. The app
-/// mounts one [LedgerAccountScope] above its router; the top bars and the
-/// sidebar read it, so no page passes the person around. [profileLocation] is
-/// the profile page's path: the sidebar's foot is current there (a `:name`
-/// segment stands for any one, so '/:root/profile' is the profile pushed on any
-/// root). [notificationsLocation] is the bell's page, where the sidebar marks
-/// nothing current, as Ledger's notifications do. [searchHint] and
-/// [onSearchPressed] are the app's search, which the desktop's masthead offers
-/// beside the bell.
+/// Who is signed in, for the avatar, the bell and the search of the app bars
+/// and the sidebar.
+///
+/// Give it to the app with a [LedgerAccountScope].
 ///
 /// ```dart
 /// LedgerAccount(name: 'Maren Holt', initials: 'MH', meta: 'Since Mar 2023', unread: 2, onProfilePressed: (context) => open('/profile'))
 /// ```
 @immutable
 class LedgerAccount {
-  /// The signed-in person named [name].
+  /// The account of [name].
   const LedgerAccount({
     required this.name,
     required this.initials,
@@ -56,50 +48,42 @@ class LedgerAccount {
     this.onSearchPressed,
   });
 
-  /// The person's name, as the sidebar's foot prints it.
+  /// The person's name.
   final String name;
 
-  /// One or two letters, the avatar's surface.
+  /// One or two letters for the avatar.
   final String initials;
 
-  /// The quiet line under the name.
+  /// A short text below the name, in the sidebar.
   final String? meta;
 
-  /// How many notifications are unread: the bell wears its dot while more
-  /// than none.
+  /// How many notifications are unread; the bell has a dot if there are any.
   final int unread;
 
-  /// Opens the profile; run with the tapped control's context (under the
-  /// router).
+  /// Opens the profile, with the context of the button.
   final void Function(BuildContext context)? onProfilePressed;
 
-  /// Opens the notifications.
+  /// Opens the notifications, with the context of the button.
   final void Function(BuildContext context)? onNotificationsPressed;
 
-  /// The profile page's path, where the sidebar's foot is current: read as
-  /// written ('/home/profile'), or with go_router's `:name` segments
-  /// standing for any one segment ('/:root/profile', the profile pushed on
-  /// any root, as a router that nests it under every branch has it).
+  /// The address of the profile, so that the sidebar can select it. A segment
+  /// such as `:root` stands for any one.
   final String? profileLocation;
 
-  /// The notifications page's path, read as [profileLocation] is
-  /// ('/:root/notifications'): while it is shown the sidebar marks no
-  /// destination current, as Ledger's notifications light none.
+  /// The address of the notifications, where the sidebar selects no
+  /// destination. A segment such as `:root` stands for any one.
   final String? notificationsLocation;
 
-  /// The text the desktop masthead's search pill shows ("Search activity");
-  /// with [onSearchPressed], every desktop masthead carries the pill.
+  /// The hint of the search field in the page header of a desktop.
   final String? searchHint;
 
-  /// Opens the app's search; null draws no pill.
+  /// Opens the search; null shows no search field.
   final void Function(BuildContext context)? onSearchPressed;
 
-  /// Whether the page at [path] is the profile, or a page under it, by
-  /// [profileLocation].
+  /// Whether [path] is the profile or a page below it.
   bool showsProfile(String path) => _shows(profileLocation, path);
 
-  /// Whether the page at [path] is the notifications, or a page under it,
-  /// by [notificationsLocation].
+  /// Whether [path] is the notifications or a page below them.
   bool showsNotifications(String path) => _shows(notificationsLocation, path);
 
   static bool _shows(String? at, String path) {
@@ -121,26 +105,25 @@ class LedgerAccount {
   }
 }
 
-/// Publishes the app's [LedgerAccount] to its chrome: mount one above the
-/// router (around the host's child), rebuilt when the person or the unread
-/// count changes.
+/// Gives a [LedgerAccount] to the app bars and the sidebar. Put it above the
+/// router.
 ///
 /// ```dart
 /// LedgerAccountScope(account: account, child: child)
 /// ```
 class LedgerAccountScope extends InheritedWidget {
-  /// Publishes [account] to the chrome under it.
+  /// Gives [account] to what is below it.
   const LedgerAccountScope({
     required this.account,
     required super.child,
     super.key,
   });
 
-  /// The signed-in person.
+  /// Who is signed in.
   final LedgerAccount account;
 
-  /// The account in force at [context]; null when the app publishes none,
-  /// and the bars then draw no bell or avatar.
+  /// The account at [context]; null without a [LedgerAccountScope], and then
+  /// there is no bell and no avatar.
   static LedgerAccount? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<LedgerAccountScope>()?.account;
 
@@ -155,9 +138,7 @@ class LedgerAccountScope extends InheritedWidget {
   }
 }
 
-/// The bell, then the avatar, of [account]: what the phone's top bar wears
-/// at its end on a tab's page, 4 apart. The desktop's masthead wears the
-/// bell alone (ringed), the avatar standing at the sidebar's foot.
+/// The bell and the avatar of an account. A [LedgerTopBar] shows them already.
 ///
 /// ```dart
 /// LedgerAccountMarks(account: account)
@@ -173,19 +154,19 @@ class LedgerAccountMarks extends StatelessWidget {
     super.key,
   });
 
-  /// The signed-in person.
+  /// Who is signed in.
   final LedgerAccount account;
 
-  /// Whether the bell stands.
+  /// Whether there is a bell.
   final bool showBell;
 
-  /// Whether the avatar stands.
+  /// Whether there is an avatar.
   final bool showAvatar;
 
-  /// The walkthrough keys set on the bell's and the avatar's hit targets.
+  /// The key of the bell.
   final Key? bellKey;
 
-  /// The walkthrough key set on the avatar.
+  /// The key of the avatar.
   final Key? avatarKey;
 
   @override
@@ -222,7 +203,7 @@ class LedgerAccountMarks extends StatelessWidget {
   }
 }
 
-/// The bell that opens [account]'s notifications, carrying [key].
+/// The bell of [account].
 Widget _bellOf(
   BuildContext context,
   LedgerAccount account, {
@@ -246,7 +227,7 @@ Widget _bellOf(
         );
 }
 
-/// The bar's avatar that opens [account]'s profile, carrying [key].
+/// The avatar of [account].
 Widget _avatarOf(BuildContext context, LedgerAccount account, {Key? key}) {
   final open = account.onProfilePressed;
   return LedgerAvatar(
@@ -258,14 +239,9 @@ Widget _avatarOf(BuildContext context, LedgerAccount account, {Key? key}) {
   );
 }
 
-/// The way back off a pushed page, or the close of a cover or a sheet, as
-/// the route's bar draws it: on a phone the 36 ringed button with the
-/// chevron (the cross to close) saying "Back to [label]"; at desktop width,
-/// and beside a tablet's rail (where no phone bar stands), the crumb over
-/// the title, the 15 chevron and [label] in the mono
-/// capitals, hung 4 into the gutter; on a sheet's card the ringed close.
-/// [label] names where back goes (Home, Activity); unset, the bar's
-/// `backLabel` names it.
+/// A back button, or a close button with [LedgerBack.close].
+///
+/// A [LedgerTopBar] shows the right one by itself.
 ///
 /// ```dart
 /// LedgerBack(label: Text('Activity'), onPressed: () => Navigator.of(context).maybePop())
@@ -275,7 +251,7 @@ Widget _avatarOf(BuildContext context, LedgerAccount account, {Key? key}) {
 /// LedgerBack.close(onPressed: () => Navigator.of(context).maybePop())
 /// ```
 class LedgerBack extends StatelessWidget {
-  /// The way back.
+  /// A back button.
   const LedgerBack({
     required this.onPressed,
     this.label,
@@ -285,7 +261,7 @@ class LedgerBack extends StatelessWidget {
     super.key,
   }) : _close = false;
 
-  /// The close of a cover or a sheet: the ringed cross, saying "Close".
+  /// A close button.
   const LedgerBack.close({
     required this.onPressed,
     this.focusNode,
@@ -295,10 +271,10 @@ class LedgerBack extends StatelessWidget {
   }) : label = null,
        _close = true;
 
-  /// What a press does: pop the route.
+  /// Called when pressed, usually to pop the route.
   final VoidCallback? onPressed;
 
-  /// Where back goes.
+  /// Where back leads, such as "Home"; null takes [LedgerTopBar.backLabel].
   final Widget? label;
 
   /// {@macro ledger.focusNode}
@@ -309,12 +285,9 @@ class LedgerBack extends StatelessWidget {
 
   final bool _close;
 
-  /// Its look, over `components.topBar`.
+  /// Its style, over [LedgerComponentThemes.topBar].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -432,7 +405,7 @@ class LedgerBack extends StatelessWidget {
   }
 }
 
-/// Publishes the bar's `backLabel` to a [LedgerBack] inside it.
+/// Hands [LedgerTopBar.backLabel] to the [LedgerBack] inside.
 class _BackLabel extends InheritedWidget {
   const _BackLabel({required this.label, required super.child});
 
@@ -445,35 +418,18 @@ class _BackLabel extends InheritedWidget {
   bool updateShouldNotify(_BackLabel oldWidget) => label != oldWidget.label;
 }
 
-/// The head of a page, in the register its route earns
-/// (`RawRoutePresentation.of`), as Ledger's shell draws it. A screen stands
-/// the one bar in two places:
+/// The app bar of a [LedgerScreen]: a bar at the top of a phone, a page header
+/// from 1024 wide, and the title of a sheet.
 ///
-/// - the phone's top bar, 60 tall, opaque paper pinned over the page: on
-///   a tab's page the wordmark, then the bell and the avatar; on a pushed
-///   page the ringed way back, what the page is ([title]: Account,
-///   Transaction) in the serif, centred, and an empty 36 to balance it
-///   (the page's [actions] stand there instead when it has one);
-/// - the masthead, at the top of the page: on a tab's page the [meta] line
-///   in the mono capitals over the [title] in the serif (30, 40 on the
-///   desktop), [titleItalic] after it in the italic ("Good evening,
-///   *Maren*", "Move *money*"); on the desktop every page's masthead, a
-///   pushed page's with the crumb naming where back goes ([backLabel]) over
-///   its title, and the search pill and the ringed bell at its end. A
-///   [heading] (Spending's month bar) stands in the title's place. A
-///   pushed page on a phone has no masthead: its bar names it.
-///
-/// On a sheet's card it is the sheet's head: the [title] in the serif over
-/// the dark rule, the ringed close at its end. Leave [leading] unset: the
-/// route's own exit appears ([autoLeading]); a page never authors its own
-/// back or close. The bell, avatar and search come from the app's
-/// [LedgerAccountScope], the wordmark's name from the app's title.
+/// A back or a close button appears by itself. The bell, the avatar and the
+/// search come from the [LedgerAccountScope], the app's name from the app's
+/// title.
 ///
 /// ```dart
 /// LedgerTopBar(title: Text('Good evening,'), titleItalic: Text('Maren'), meta: Text('Wednesday, October 28 · 7:40 PM'))
 /// ```
 class LedgerTopBar extends StatelessWidget {
-  /// A page's head, titled [title] on a pushed page.
+  /// An app bar with [title].
   const LedgerTopBar({
     this.style,
     super.key,
@@ -488,54 +444,43 @@ class LedgerTopBar extends StatelessWidget {
     this.heading,
   });
 
-  /// The page's name (a tab's), or what the page is (a pushed page's).
+  /// The title of the page.
   final Widget? title;
 
-  /// Text set in the italic after the [title], a space between.
+  /// A word after [title], in italics.
   final Widget? titleItalic;
 
-  /// The masthead's line over the title (a tab's date), set in capitals.
+  /// The line above the title, such as a date; it is shown in capitals.
   final Widget? meta;
 
-  /// Replaces the route's own exit; leave null.
+  /// What is in place of the back button; null shows the right one.
   final Widget? leading;
 
-  /// Where back goes, as the crumb and the back button name it (Home,
-  /// Spending).
+  /// Where back leads, for the back button.
   final String? backLabel;
 
-  /// The page's own controls (at most two): at the masthead's end, or a
-  /// pushed page's bar's on a phone.
+  /// The page's own buttons, two at most.
   final List<Widget> actions;
 
-  /// The walkthrough keys set on the account's bell and avatar where the
-  /// bar draws them (the phone's top bar on a tab's page; the desktop's
-  /// masthead draws the bell).
+  /// The key of the bell.
   final Key? bellKey;
 
-  /// The walkthrough key set on the avatar.
+  /// The key of the avatar.
   final Key? avatarKey;
 
-  /// A control standing in the masthead's title place, in place of the
-  /// [title]'s text: Spending's month bar (`.monthbar`, the way to earlier
-  /// months, the month opening its menu, the way to the next), the page's own
-  /// part. It stands at the masthead's top on a phone (24), 10
-  /// under the [meta] on the desktop. The
-  /// source's phone bar carries its own date line, so a page passes [meta] for
-  /// the desktop only (`meta_desk`). The phone's strip and a pushed page's bar
-  /// still read [title].
+  /// What is in place of [title] in the page header, such as a button that
+  /// picks a month.
+  ///
+  /// Give [title] all the same: a phone shows it once a page is pushed.
   final Widget? heading;
 
-  /// The explicit "no bar" for a page whose route would otherwise derive one
-  /// (`LedgerScreen(topBar: LedgerTopBar.none)`).
+  /// No app bar, for `LedgerScreen(topBar: LedgerTopBar.none)`.
   static const Widget none = SizedBox.shrink(
     key: ValueKey<String>('quire:top-bar:none'),
   );
 
-  /// The route's exit when it can pop: the way back on a pushed page, the
-  /// close on a sheet or a cover (the way back on a sheet that closes back,
-  /// [LedgerSheetPage.back]), each popping the route; nothing on a root.
-  /// This is the only back or close a Ledger page has.
+  /// The back or close button of the route at [context]; null if it is the
+  /// first page.
   static Widget? autoLeading(BuildContext context, {Key? key, String? label}) {
     // The page's own route, not its navigator: a root stays exitless while a
     // sheet or a page stands over it.
@@ -554,11 +499,9 @@ class LedgerTopBar extends StatelessWidget {
           );
   }
 
-  /// Its look, over `components.topBar`.
+  /// Its style, over [LedgerComponentThemes.topBar].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -598,7 +541,7 @@ class LedgerTopBar extends StatelessWidget {
     return _BackLabel(label: backLabel, child: head);
   }
 
-  /// The phone's top bar, opaque paper.
+  /// The bar at the top of a phone.
   Widget _strip(BuildContext context, Widget? exit) {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.topBar], const {});
@@ -663,7 +606,7 @@ class LedgerTopBar extends StatelessWidget {
       // on half pixels; on the whole 60 they stand on whole pixels (10 and
       // 16 down), as the browser's snapped paint shows them.
       child: Container(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: so.backgroundColor ?? t.topBarFill,
           borderRadius: ledgerGivesCorners(so)
               ? ledgerRadius(t, so, RawCorner.none)
@@ -693,15 +636,13 @@ class LedgerTopBar extends StatelessWidget {
     );
   }
 
-  /// `.monthbar { margin-top: 10px }`: a [heading] under the
-  /// desktop's meta.
+  /// The space above [heading] on a desktop.
   static const double _headingGapWide = 10;
 
   // A pointer's floor (ui_core's 24), the crumb's least reach.
   static const double _pointerReach = 24;
 
-  /// The masthead: on a phone a tab's meta over its title; on the desktop
-  /// every page's, with the crumb, the search pill and the bell.
+  /// The page header.
   Widget _masthead(BuildContext context, Widget? exit, bool wide) {
     final t = context.ledgerTheme;
     final pushed = exit != null;
@@ -846,10 +787,8 @@ class LedgerTopBar extends StatelessWidget {
   }
 }
 
-/// The desktop masthead's search: a 264 by 40 pill of raised paper ringed
-/// in the rule, its glyph and its hint, opening the app's search. A search
-/// field's surface: its paper, rule, corners and size follow
-/// `components.textField`, as [LedgerSearchEntry]'s do.
+/// The search field of the page header. Its style is
+/// [LedgerComponentThemes.textField].
 class _SearchPill extends StatelessWidget {
   const _SearchPill({required this.hint, required this.onTap});
 
@@ -915,23 +854,18 @@ class _SearchPill extends StatelessWidget {
   }
 }
 
-/// The masthead's title, which breaks no word. It wraps between its text;
-/// where its longest word is wider than the space (a record's title on a
-/// page beside a list), it sets smaller, by what that word needs, down to
-/// three quarters of its size (the desktop's 40 to the phone's 30); a word
-/// wider still stands on one line cut with an ellipsis, as Material's
-/// headline does. Flutter would break that word between two letters.
+/// The title of the page header, which gets smaller before a word is cut.
 class _MastheadTitle extends StatelessWidget {
   const _MastheadTitle({this.title, this.italic, required this.style});
 
   final Widget? title;
 
-  /// Text set in the italic after [title], a space between.
+  /// A word after [title], in italics.
   final Widget? italic;
 
   final TextStyle style;
 
-  /// The least the title sets at, of its own size.
+  /// The least size of the title, as a share of its own.
   static const double _leastScale = .75;
 
   TextSpan _span(TextStyle face) => TextSpan(
@@ -944,7 +878,7 @@ class _MastheadTitle extends StatelessWidget {
     ],
   );
 
-  /// The width of the longest word [face] sets.
+  /// The width of the longest word.
   double _longestWord(BuildContext context, TextStyle face) {
     // A widget in the title has no words a painter can read: it sets at
     // its size.

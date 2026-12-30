@@ -6,10 +6,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The name of a section, with something at its end: a count, a button.
-///
-/// What stands at the end goes under the name where the two have no room side
-/// by side. A screen reader hears the name as a heading.
+/// The title of a section, with something at its end, such as a button. For a screen reader it is a heading.
 ///
 /// ```dart
 /// NothingSectionHeader(
@@ -20,7 +17,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class NothingSectionHeader extends StatelessWidget {
-  /// A header that says [title].
+  /// A header with [title].
   const NothingSectionHeader({
     super.key,
     required this.title,
@@ -28,14 +25,13 @@ class NothingSectionHeader extends StatelessWidget {
     this.style,
   });
 
-  /// The section's name.
+  /// The title.
   final Widget title;
 
-  /// What stands at its end.
+  /// What is at the end. It is below the title where the two don't fit beside each other.
   final Widget? trailing;
 
-  /// Its look over [NothingThemeData.sectionHeaderStyle]: the words and the
-  /// padding.
+  /// Its style, over [NothingThemeData.sectionHeaderStyle]: the text and the space around it.
   final NothingStyle? style;
 
   @override
@@ -77,7 +73,7 @@ class NothingSectionHeader extends StatelessWidget {
   }
 }
 
-/// The words over a section. Not exported.
+/// The style of a section's title.
 TextStyle nothingSectionWords(NothingPart part) => part.text(
   part.type.label.copyWith(height: part.type.secondary.height),
   part.ink(part.colors.inkMuted),

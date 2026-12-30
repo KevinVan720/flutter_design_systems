@@ -15,10 +15,9 @@ import 'field_room.dart';
 import 'menu.dart';
 import 'route_theme.dart';
 
-/// A tip over a control: a small plate of light with a line of words,
-/// shown after a pointer rests on [child] half a second, on a long press,
-/// and at once on the keyboard's focus. It builds from its foot as any
-/// light does.
+/// A short text over [child], shown when the pointer stays on it for half a
+/// second, when it has the keyboard focus and after a long press. A screen
+/// reader reads [message] with [child].
 ///
 /// ```dart
 /// HologramTooltip(
@@ -33,7 +32,7 @@ import 'route_theme.dart';
 ///
 /// {@category Overlays}
 class HologramTooltip extends StatelessWidget {
-  /// A tip reading [message], or showing [richMessage].
+  /// A tooltip with a [message], or with a [richMessage].
   const HologramTooltip({
     super.key,
     this.message,
@@ -42,18 +41,20 @@ class HologramTooltip extends StatelessWidget {
     this.style,
   }) : assert(message != null || richMessage != null);
 
-  /// What it says; a screen reader hears it with [child].
+  /// The text, which a screen reader reads with [child].
   final String? message;
 
-  /// What it shows in place of [message]: a [Text.rich], say. A screen
-  /// reader hears [message] when it is given.
+  /// A widget to show instead of [message], such as a [Text.rich]. With a
+  /// [message] too, a screen reader reads that.
   final Widget? richMessage;
 
-  /// The control it explains.
+  /// The widget it is about.
   final Widget child;
 
-  /// Its style over [HologramThemeData.tooltipStyle]: `sideColor` (the
-  /// light), `foregroundColor` and `textStyle` (the words).
+  /// Its style, over [HologramThemeData.tooltipStyle].
+  ///
+  /// Uses `sideColor` for the light, and `foregroundColor` and `textStyle` for
+  /// the text.
   final RawStyle? style;
 
   @override
@@ -162,11 +163,12 @@ class _OverlayCard extends StatelessWidget {
   }
 }
 
-/// A popover: [builder] draws the control that opens it (call the
-/// anchor's `toggle`), [content] what it holds, in a panel of light
-/// [width] wide under the control, or over it where there is no room.
-/// Escape, a press outside or [content]'s close shuts it, and the focus
-/// goes back to the control.
+/// A panel that opens beside a button, for a note or a short form. It is below
+/// the button, or above it when there is no room.
+///
+/// The button of [builder] opens it with the `toggle` of its anchor. Escape, a
+/// press outside or the `close` of [content] closes it, and the focus returns
+/// to the button.
 ///
 /// ```dart
 /// HologramPopover(
@@ -178,7 +180,7 @@ class _OverlayCard extends StatelessWidget {
 ///
 /// {@category Overlays}
 class HologramPopover extends StatelessWidget {
-  /// A popover opened from [builder]'s control.
+  /// A popover that opens from the button of [builder].
   const HologramPopover({
     super.key,
     required this.builder,
@@ -189,25 +191,25 @@ class HologramPopover extends StatelessWidget {
     this.style,
   });
 
-  /// The control that opens it.
+  /// Builds the button that opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What it holds; close shuts it.
+  /// Builds what is in it. Call `close` to close it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// What a screen reader calls it.
+  /// Its label for a screen reader.
   final String? semanticLabel;
 
-  /// How it lines up with what opens it: with its start, its middle or its end.
-  /// At the end of a page a popover that ends with its button is
-  /// [RawPopoverAlign.end].
+  /// How it is aligned with the button: with its start, its centre or its end.
+  /// [RawPopoverAlign.end] suits a button at the end of a page.
   final RawPopoverAlign align;
 
-  /// Its widest; a narrow window takes it in.
+  /// Its greatest width. In a narrow window it is narrower.
   final double width;
 
-  /// Its style over [HologramThemeData.popoverStyle]: `sideColor`,
-  /// `padding`, `borderRadius`.
+  /// Its style, over [HologramThemeData.popoverStyle].
+  ///
+  /// Uses `sideColor`, `padding` and `borderRadius`.
   final RawStyle? style;
 
   @override
@@ -234,14 +236,15 @@ class HologramPopover extends StatelessWidget {
   }
 }
 
-/// A card that shows while a pointer rests on [child] (or the keyboard's
-/// focus is on it, or a finger holds it): a person's card over their name,
-/// a project's figures over its title. It takes no focus; what needs a
-/// press belongs on a page or a popover.
+/// A panel with more about [child], such as a person's details beside their
+/// name. It opens when the pointer stays on [child], when [child] has the
+/// keyboard focus and after a long press.
+///
+/// It doesn't take the focus, so buttons belong in a [HologramPopover].
 ///
 /// {@category Overlays}
 class HologramHoverCard extends StatelessWidget {
-  /// A card over [child].
+  /// A panel that opens for [child].
   const HologramHoverCard({
     super.key,
     required this.card,
@@ -250,16 +253,16 @@ class HologramHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// What the card shows.
+  /// Builds what is in the panel.
   final WidgetBuilder card;
 
-  /// What it is about.
+  /// The widget it is about.
   final Widget child;
 
-  /// Its widest.
+  /// Its greatest width.
   final double width;
 
-  /// Its style, as [HologramPopover.style].
+  /// Its style, as in [HologramPopover.style].
   final RawStyle? style;
 
   @override
@@ -303,15 +306,15 @@ Widget _entryRow(
   style: style,
 );
 
-/// A menu of [entries] that opens over [child] where a person asks for it:
-/// a right click or a long press at the pointer, Shift+F10 or the Menu key
-/// at the focus. Its rows are the menu's: lit under a pointer or the
-/// arrows, a shortcut or a submenu's chevron at a row's end, a destructive
-/// row in the danger light.
+/// A menu for [child] that opens with a right click, a long press, the menu key
+/// or Shift+F10.
+///
+/// An entry can have an icon, a shortcut and a submenu, and one that destroys
+/// something is in the danger colour.
 ///
 /// {@category Overlays}
 class HologramContextMenu extends StatelessWidget {
-  /// A menu over [child].
+  /// A menu for [child].
   const HologramContextMenu({
     super.key,
     required this.entries,
@@ -320,16 +323,16 @@ class HologramContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// Its rows, dividers and submenus.
+  /// The entries, dividers and submenus.
   final List<RawMenuEntry> entries;
 
-  /// The region that opens it.
+  /// The widget that opens it.
   final Widget child;
 
-  /// What a screen reader calls the region.
+  /// Its label for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.menuStyle], as [HologramMenu.style].
+  /// Its style, over [HologramThemeData.menuStyle], as in [HologramMenu.style].
   final RawStyle? style;
 
   @override
@@ -371,7 +374,7 @@ class HologramContextMenu extends StatelessWidget {
 class _OpenEdgeClip extends CustomClipper<Rect> {
   const _OpenEdgeClip(this.edge);
 
-  /// Null: none of its sides is at the window's.
+  /// The side that is at the edge of the window; null for none.
   final AxisDirection? edge;
 
   @override
@@ -538,14 +541,15 @@ class _PanelHeading extends StatelessWidget {
   }
 }
 
-/// A panel that rises from the foot of the window over a dimmed page: a
-/// grip to drag it, a [title] with a close key, what it holds, and keys in
-/// its [footer]. In the middle of a wide window it is whole and has no grip.
-/// Open it with [showHologramBottomSheet].
+/// A panel that comes up from the bottom of the window, with a [title], a close
+/// button, and buttons in its [footer]. Show it with [showHologramBottomSheet].
+///
+/// It has a handle to drag it by. As a dialog in the middle of a wide window it
+/// has none.
 ///
 /// {@category Overlays}
 class HologramSheet extends StatelessWidget {
-  /// A sheet of [child].
+  /// A sheet with [child] in it.
   const HologramSheet({
     super.key,
     required this.child,
@@ -557,27 +561,29 @@ class HologramSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// What is in it.
   final Widget child;
 
   /// Its title, a heading.
   final Widget? title;
 
-  /// Its keys, at the end of its foot.
+  /// The buttons at its bottom, at the end.
   final List<Widget> footer;
 
-  /// Closes it: the close key's press; null shows no close key.
+  /// Called when its close button is pressed; null shows no close button.
   final VoidCallback? onClose;
 
-  /// The scroll of what it holds, which a drag hands on to.
+  /// The scroll controller of its content; a drag down at the top of the
+  /// content then moves the sheet.
   final ScrollController? scrollController;
 
-  /// Its build, as it rises: the light builds from its foot.
+  /// The animation in which its light comes up from the bottom.
   final Animation<double>? animation;
 
-  /// Its style over [HologramThemeData.sheetStyle]: `sideColor`,
-  /// `padding`, `borderRadius`, `foregroundColor` and `textStyle` (the
-  /// title).
+  /// Its style, over [HologramThemeData.sheetStyle].
+  ///
+  /// Uses `sideColor`, `padding` and `borderRadius`, and `foregroundColor` and
+  /// `textStyle` for the title.
   final RawStyle? style;
 
   @override
@@ -635,11 +641,12 @@ class HologramSheet extends StatelessWidget {
   }
 }
 
-/// Opens a [HologramSheet] of [builder]'s content from the foot of the
-/// window, over the dialog's scrim. A drag down, a tap on the scrim,
-/// Escape or the close key shuts it; [snapSizes] give it heights to rest
-/// at, as fractions of the window. In a window [dialogFrom] wide it stands in
-/// the middle, as a dialog; null keeps it at the foot there too.
+/// Shows a [HologramSheet] with the content of [builder], over a darker page.
+///
+/// A drag down, a tap outside it, Escape or its close button closes it.
+/// [snapSizes] are the heights where a drag can leave it, as fractions of the
+/// window's height. In a window at least [dialogFrom] wide it is a dialog in
+/// the middle; null keeps it at the bottom.
 ///
 /// {@category Overlays}
 Future<T?> showHologramBottomSheet<T>({
@@ -723,13 +730,12 @@ Future<T?> _pushSheet<T>(
   );
 }
 
-/// A panel along the side of the window over a dimmed page: a [title] with
-/// a close key, what it holds, and keys in its [footer]. Open it with
-/// [showHologramSideSheet].
+/// A panel at a side of the window, with a [title], a close button, and buttons
+/// in its [footer]. Show it with [showHologramSideSheet].
 ///
 /// {@category Overlays}
 class HologramSideSheet extends StatelessWidget {
-  /// A side sheet of [child].
+  /// A side sheet with [child] in it.
   const HologramSideSheet({
     super.key,
     required this.child,
@@ -740,22 +746,22 @@ class HologramSideSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// What is in it.
   final Widget child;
 
   /// Its title, a heading.
   final Widget? title;
 
-  /// Its keys, at the end of its foot.
+  /// The buttons at its bottom, at the end.
   final List<Widget> footer;
 
-  /// Closes it; null shows no close key.
+  /// Called when its close button is pressed; null shows no close button.
   final VoidCallback? onClose;
 
-  /// The side it stands at: the end of the reading direction by default.
+  /// The side of the window where it is.
   final RawSheetEdge edge;
 
-  /// Its style, as [HologramSheet.style].
+  /// Its style, as in [HologramSheet.style].
   final RawStyle? style;
 
   @override
@@ -810,9 +816,11 @@ class HologramSideSheet extends StatelessWidget {
   }
 }
 
-/// Opens a [HologramSideSheet] of [builder]'s content at the window's
-/// [edge], [width] wide, over the dialog's scrim. A drag toward its edge,
-/// a tap on the scrim, Escape or the close key shuts it.
+/// Shows a [HologramSideSheet] with the content of [builder] at the [edge] of
+/// the window, over a darker page. It is [width] wide.
+///
+/// A drag towards that edge, a tap outside it, Escape or its close button
+/// closes it.
 ///
 /// {@category Overlays}
 Future<T?> showHologramSideSheet<T>({
@@ -855,12 +863,12 @@ Future<T?> showHologramSideSheet<T>({
   );
 }
 
-/// One choice of a [HologramActionSheet].
+/// An action in a [HologramActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class HologramSheetAction {
-  /// A choice reading [label] that does [onPressed].
+  /// An action with a [label].
   const HologramSheetAction(
     this.label, {
     required this.onPressed,
@@ -869,30 +877,29 @@ class HologramSheetAction {
     this.semanticLabel,
   });
 
-  /// Its words.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// What it does.
+  /// Called when it is pressed; [showHologramActionSheet] closes the sheet
+  /// first.
   final VoidCallback onPressed;
 
-  /// Whether it destroys something: its words in the danger light.
+  /// Whether the action destroys something; it is then in the danger colour.
   final bool isDestructiveAction;
 
-  /// A glyph before its words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says in place of [label].
+  /// A label for a screen reader to read instead of [label].
   final String? semanticLabel;
 }
 
-/// A phone's choice of what to do with something: a panel of [actions]
-/// over a Cancel key, from the foot of the window, as iOS's action sheet
-/// and Material's modal bottom sheet of actions. Open it with
+/// A sheet with a few [actions], and a button to cancel. Show it with
 /// [showHologramActionSheet].
 ///
 /// {@category Overlays}
 class HologramActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const HologramActionSheet({
     super.key,
     required this.actions,
@@ -904,26 +911,30 @@ class HologramActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The actions.
   final List<HologramSheetAction> actions;
 
-  /// The Cancel key's press.
+  /// Called when the button to cancel is pressed.
   final VoidCallback onCancel;
 
   /// What it is about, a heading.
   final Widget? title;
 
-  /// More on it, under the title.
+  /// The text below the title.
   final Widget? message;
 
-  /// The Cancel key's words: the localized Cancel by default.
+  /// The label of the button to cancel; null uses "Cancel" in the reader's
+  /// language.
   final Widget? cancelLabel;
 
-  /// Its build, as it rises.
+  /// The animation in which its light comes up.
   final Animation<double>? animation;
 
-  /// Its style over [HologramThemeData.actionSheetStyle]: `sideColor`,
-  /// `foregroundColor` and `textStyle` (the title).
+  /// Its style, over [HologramThemeData.actionSheetStyle].
+  ///
+  /// Uses `sideColor` and `borderRadius`, and `foregroundColor` and `textStyle`
+  /// for the title. The actions take it too, over
+  /// [HologramThemeData.menuStyle].
   final RawStyle? style;
 
   @override
@@ -1051,9 +1062,11 @@ class HologramActionSheet extends StatelessWidget {
   }
 }
 
-/// Opens a [HologramActionSheet] of [actions] from the foot of the window, and
-/// in the middle of one [dialogFrom] wide. A choice closes it, then runs;
-/// Cancel, a tap on the scrim or Escape closes it.
+/// Shows a [HologramActionSheet] with [actions] at the bottom of the window, or
+/// in the middle of a window at least [dialogFrom] wide.
+///
+/// An action closes it and is then called. Cancel, a tap outside it or Escape
+/// closes it.
 ///
 /// {@category Overlays}
 Future<void> showHologramActionSheet({
@@ -1103,12 +1116,12 @@ Widget _handsDrags(RawBottomSheetDetails details, Widget child) =>
       child: child,
     );
 
-/// A step of a [HologramTour]: what it shows and where.
+/// A step of a [HologramTour].
 ///
 /// {@category Overlays}
 @immutable
 class HologramTourStep {
-  /// A step titled [title] about [target].
+  /// A step with a [title], about the widget of [target].
   const HologramTourStep({
     this.target,
     required this.title,
@@ -1118,32 +1131,37 @@ class HologramTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of what it is about; null centres the card on the window.
+  /// The key of the widget it is about; null puts the step in the middle of the
+  /// window.
   final GlobalKey? target;
 
   /// Its title.
   final Widget title;
 
-  /// Its words.
+  /// The text below the title.
   final Widget? body;
 
-  /// What a screen reader says for the step.
+  /// Its label for a screen reader.
   final String? semanticLabel;
 
-  /// The side of the target the card stands at.
+  /// The side of the widget where the step is; it takes the other side when
+  /// there is no room.
   final RawPopoverSide side;
 
-  /// Whether the target takes presses while it is lit.
+  /// Whether the widget can be used during the step.
   final bool targetInteractive;
 }
 
-/// A first walk through an app: the page dimmed but for the part a step is
-/// about, lit by a frame of light, and a card beside it with the step's
-/// words and keys to go on, back or skip. Built on ui_core's `RawTour`.
+/// Shows a new user a page in [steps]: the page is darker except for one widget
+/// at a time, with a title, a text and buttons to skip, go back and go on
+/// beside it.
+///
+/// Your page keeps the [step], and [onStepChanged] tells the next one, or null
+/// when the tour ends.
 ///
 /// {@category Overlays}
 class HologramTour extends StatelessWidget {
-  /// A tour of [steps] over [child]; [step] the one shown, null for none.
+  /// A tour of [child] in [steps].
   const HologramTour({
     super.key,
     required this.steps,
@@ -1158,23 +1176,25 @@ class HologramTour extends StatelessWidget {
   /// The steps.
   final List<HologramTourStep> steps;
 
-  /// The step shown; null when the tour is not on.
+  /// The index of the step to show; null for none.
   final int? step;
 
-  /// Called with the step to show, or null to end the tour.
+  /// Called with the step to show next, or null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// The page the tour walks.
+  /// The page.
   final Widget child;
 
-  /// Called when the last step's Done is pressed.
+  /// Called when the button of the last step is pressed.
   final VoidCallback? onFinish;
 
-  /// Called when Skip is pressed.
+  /// Called when the tour is skipped.
   final VoidCallback? onSkip;
 
-  /// Its style over [HologramThemeData.tourStyle]: `sideColor` (the card's
-  /// light and the frame's), `foregroundColor` and `textStyle` (the title).
+  /// Its style, over [HologramThemeData.tourStyle].
+  ///
+  /// Uses `sideColor` for the light of the panel and of the frame round the
+  /// widget, and `foregroundColor` and `textStyle` for the title.
   final RawStyle? style;
 
   @override

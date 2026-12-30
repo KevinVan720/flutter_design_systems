@@ -2,8 +2,8 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// Where the text caret of a focused field stands, in the view's coordinates,
-/// for the light under it; null while the field has no focus.
+/// Tells an [AuroraSurface] where the text caret of a field is, for the light
+/// below it. It is null while the field doesn't have the focus.
 ///
 /// ```dart
 /// late final caret = AuroraCaret(controller: text, focusNode: focus);
@@ -13,18 +13,18 @@ import 'package:flutter/widgets.dart';
 ///
 /// {@category Light}
 class AuroraCaret extends ChangeNotifier implements ValueListenable<Offset?> {
-  /// Follows the caret of the field that [controller] and [focusNode] belong
-  /// to. Dispose of it before them.
+  /// Follows the caret of the field with [controller] and [focusNode]. Dispose
+  /// it before them.
   AuroraCaret({required this.controller, required this.focusNode}) {
     controller.addListener(update);
     focusNode.addListener(update);
     update();
   }
 
-  /// The field's text and selection.
+  /// The field's text controller.
   final TextEditingController controller;
 
-  /// The field's focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   bool _asked = false;
@@ -34,8 +34,8 @@ class AuroraCaret extends ChangeNotifier implements ValueListenable<Offset?> {
   Offset? get value => _value;
   Offset? _value;
 
-  /// Looks again after this frame: call it when the field has moved or
-  /// scrolled without its text changing.
+  /// Looks again after this frame. Call it when the field has moved or scrolled
+  /// and its text is the same.
   void update() {
     if (_asked || _gone) return;
     _asked = true;

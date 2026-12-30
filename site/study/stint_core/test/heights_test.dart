@@ -74,6 +74,51 @@ class RowField extends StatelessWidget {
   );
 }
 
+/// A round key 30 high on a square foot of 2.
+class FootKey extends StatelessWidget {
+  const FootKey(this.label, {super.key});
+
+  final String label;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    container: true,
+    button: true,
+    onTap: () {},
+    label: label,
+    excludeSemantics: true,
+    child: const SizedBox(
+      width: 60,
+      height: 32,
+      // The foot shows under the face, and beside its lower corners.
+      child: DecoratedBox(
+        decoration: BoxDecoration(
+          gradient: LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [
+              Color(0xFFFFFFFF),
+              Color(0xFFFFFFFF),
+              Color(0xFF808080),
+              Color(0xFF808080),
+            ],
+            stops: [0, .5, .5, 1],
+          ),
+        ),
+        child: Padding(
+          padding: EdgeInsets.only(bottom: 2),
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              color: Color(0xFFDDDDDD),
+              borderRadius: BorderRadius.all(Radius.circular(12)),
+            ),
+          ),
+        ),
+      ),
+    ),
+  );
+}
+
 Future<List<String>> _drawnFaults(
   WidgetTester tester,
   List<Widget> rows,
@@ -109,6 +154,50 @@ void main() {
       await _drawnFaults(tester, const [
         RowField('Open studio', ring: 40),
         RowField('Fieldwork'),
+      ]),
+      isEmpty,
+    );
+  });
+
+  testWidgets('what the key beside it ends with is a part of a key, not of the '
+      'row', (tester) async {
+    // Six pixels from the second one is the first one's end, round above and
+    // with the same foot below.
+    expect(
+      await _drawnFaults(tester, const [
+        Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            FootKey('Delete one'),
+            SizedBox(width: 4),
+            FootKey('Delete two'),
+          ],
+        ),
+      ]),
+      isEmpty,
+    );
+  });
+
+  testWidgets("a key's edge on a line of the page's ground is its own", (
+    tester,
+  ) async {
+    expect(
+      await _drawnFaults(tester, const [
+        RowField('Open studio', ring: 40),
+        SizedBox(height: 8),
+        Stack(
+          clipBehavior: Clip.none,
+          children: [
+            Positioned(
+              left: -20,
+              right: -20,
+              bottom: -1,
+              height: 1,
+              child: ColoredBox(color: Color(0xFFCCCCCC)),
+            ),
+            RowField('Fieldwork', ring: 40),
+          ],
+        ),
       ]),
       isEmpty,
     );

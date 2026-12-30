@@ -5,13 +5,9 @@ import 'package:flutter/widgets.dart';
 
 import 'hatch.dart';
 
-/// Ledger's engraving primitives, drawn on a canvas in the
-/// source's own units: every stroke width, dash and opacity is the one its
-/// SVG writes. Plumbing of the engravings.
+/// What the engraved drawings are made of.
 
-/// `art.hatch_rect`: strokes at [angle] degrees rising to the right,
-/// [spacing] apart across x, clipped exactly to the box [x0], [y0], [x1],
-/// [y1] (gauges, bars, a card's chip). A box thinner than .4 is left bare.
+/// Parallel lines in a box, [spacing] apart.
 Path ledgerHatchRect(
   double x0,
   double y0,
@@ -48,8 +44,7 @@ Path ledgerHatchRect(
   return path;
 }
 
-/// `art.interp`: the polyline through [points] as a function of x, null
-/// outside its span.
+/// The height of the line through [points] at an x; null beside it.
 double? Function(double x) ledgerInterp(List<Offset> points) {
   final xs = [for (final p in points) p.dx];
   return (x) {
@@ -74,18 +69,17 @@ double? Function(double x) ledgerInterp(List<Offset> points) {
   };
 }
 
-/// [color] at [opacity] of its own alpha (an SVG `stroke-opacity`).
+/// [color] with [opacity] of its own opacity.
 Color ledgerWithOpacity(Color color, double opacity) =>
     color.withValues(alpha: color.a * opacity);
 
-/// A stroke of [color] [width] wide.
+/// A line in [color], [width] wide.
 Paint ledgerStroke(Color color, double width) => Paint()
   ..style = PaintingStyle.stroke
   ..strokeWidth = width
   ..color = color;
 
-/// `art.fade`: the hatch's colour fading from [a0] of [color] at [y0] to [a1]
-/// at [y1] (a userSpaceOnUse linear gradient).
+/// A gradient of [color] from [y0] to [y1].
 Shader ledgerFade(
   Color color,
   double y0,
@@ -97,8 +91,7 @@ Shader ledgerFade(
   ledgerWithOpacity(color, a1),
 ]);
 
-/// `art.dotted`: a grid line at [y] from [x0] to [x1], dashes of 1 every 4,.
-/// 8 wide, the text colour at .28.
+/// Draws a dotted line of a chart's grid.
 void ledgerDotted(
   Canvas canvas,
   double y,
@@ -113,7 +106,7 @@ void ledgerDotted(
   }
 }
 
-/// `art.double_rule`: a rule .9 wide at [y] and a .5 one [gap] above it.
+/// Draws two lines, [gap] apart.
 void ledgerDoubleRule(
   Canvas canvas,
   double y,
@@ -131,10 +124,10 @@ void ledgerDoubleRule(
     );
 }
 
-/// `art.engraved_area`'s two hatches under the line through [points]: the
-/// fill (45°, [spacing] apart, 2.2 under the line, coloured by the fade) and,
-/// with [band], the engraver's shadow under the line (135°, 1.15 times as
-/// far apart, 13 deep). Heavy: computed once per size and kept.
+/// The lines that fill the area below a chart's line, and with [band] the
+/// darker ones close to it.
+///
+/// It takes long, so keep the result for a size.
 ({Path fill, Path? band}) ledgerEngravedArea(
   List<Offset> points,
   double top,
@@ -175,8 +168,7 @@ void ledgerDoubleRule(
   return (fill: fill, band: shadow);
 }
 
-/// Paints [area]: the fill in [fade] at [width], the band in [color] at .45
-/// and .8 of the width.
+/// Draws what [ledgerEngravedArea] made.
 void ledgerPaintArea(
   Canvas canvas,
   ({Path fill, Path? band}) area,
@@ -199,7 +191,7 @@ void ledgerPaintArea(
   }
 }
 
-/// The polyline through [points].
+/// The line through [points].
 Path ledgerPolyline(List<Offset> points) {
   final path = Path()..moveTo(points.first.dx, points.first.dy);
   for (final p in points.skip(1)) {
@@ -208,8 +200,7 @@ Path ledgerPolyline(List<Offset> points) {
   return path;
 }
 
-/// [path] cut into an SVG dash [pattern] (on, off, ...), the pattern running
-/// on along the whole path from its start.
+/// [path] in dashes, with [pattern] as in SVG.
 Path ledgerDashed(Path path, List<double> pattern) {
   final out = Path();
   for (final metric in path.computeMetrics()) {
@@ -230,9 +221,7 @@ Path ledgerDashed(Path path, List<double> pattern) {
   return out;
 }
 
-/// `art.inked_line`: the line through [points] over a paper knock-out
-/// [knock] wide (so the hatching stops short of it), [width] wide, round
-/// joined and capped, dashed by [dash] when given.
+/// Draws the line through [points] with an empty border around it.
 void ledgerStrokedLine(
   Canvas canvas,
   List<Offset> points,
@@ -255,7 +244,7 @@ void ledgerStrokedLine(
   );
 }
 
-/// `art.ring`: a ring of [color] [width] wide round a [fill] disc.
+/// Draws a ring around a filled circle.
 void ledgerRing(
   Canvas canvas,
   Offset at,
@@ -269,8 +258,7 @@ void ledgerRing(
     ..drawCircle(at, radius, ledgerStroke(color, width));
 }
 
-/// `art.now_mark`: today's point, a disc of [color] ringed in the [paper],
-/// with its halo at 9.
+/// Draws the point of today, with a thin ring around it.
 void ledgerNowMark(
   Canvas canvas,
   Offset at,
@@ -286,8 +274,7 @@ void ledgerNowMark(
     ..drawCircle(at, 4.2, ledgerStroke(paper, 1.5));
 }
 
-/// A vertical dotted drop (`stroke-dasharray="1.5 2.5"`) from [from] to
-/// [to].
+/// Draws a dotted line from [from] to [to].
 void ledgerDrop(
   Canvas canvas,
   Offset from,
@@ -304,11 +291,7 @@ void ledgerDrop(
   ledgerStroke(color, width),
 );
 
-/// `art.ruler_ticks`: a tick under the baseline [yb] for each day [from]..
-/// [days], long (7, .9 wide) where the ruler's labels stand (the month's
-/// start, the 8th, 15th and 22nd, [today] and the last day), else 3.5 and
-/// .6. A line's day ends at [x] of it (0 the month's start); a bar chart
-/// gives its bars' centres from day 1.
+/// Draws the marks of the days below a chart; those with a number are longer.
 void ledgerRulerTicks(
   Canvas canvas,
   double Function(int day) x,
@@ -334,6 +317,6 @@ void ledgerRulerTicks(
   }
 }
 
-/// The days ahead: [box] shaded faintly (the text colour at .035).
+/// Shades the days to come.
 void ledgerAhead(Canvas canvas, Rect box, Color ink) =>
     canvas.drawRect(box, Paint()..color = ledgerWithOpacity(ink, .035));

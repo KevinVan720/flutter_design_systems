@@ -19,12 +19,12 @@ A range slider sets a lowest and a highest value on one track.
 - `double max = 1`: The highest value.
 - `int? divisions`: The number of steps. Null allows any value.
 - `double minGap = 0`: The smallest distance between the two knobs.
-- `String? labelText`: Its name, over it.
-- `String? valueText`: Its span in words, over its end.
-- `SpectrumSize? size`: How large the words and the handles are; its form's size when null, and medium outside one.
-- `bool? emphasized`: Whether the filled part is in the accent; its form's when null.
+- `String? labelText`: The label.
+- `String? valueText`: The range as text, shown beside the label; null for none.
+- `SpectrumSize? size`: The size of the text and the handles; when null, that of its form, or medium without one.
+- `bool? emphasized`: Whether the filled part has the accent colour instead of grey; when null, as in its form.
 - `bool isThick = false`: Whether the line is thick.
-- `bool isPrecise = false`: Whether the handles are thin bars, which hide less of the line.
+- `bool isPrecise = false`: Whether the handles are narrow, which hides less of the line.
 - `String? startLabel`: The name of the first knob, for a screen reader.
 - `String? endLabel`: The name of the second knob, for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader reads a value.

@@ -1,5 +1,4 @@
-/// Brutal's theme: its colours, its type, its one rule and one shadow, its
-/// density, and the [BrutalTheme] every app installs once in its `builder:`.
+/// The theme of Brutalism: its colours, text styles, border, shadow, density and component styles.
 library;
 
 import 'dart:math' as math;
@@ -13,78 +12,71 @@ import 'fonts.dart';
 import 'options.dart';
 import 'shared/glyph_slot.dart' show BrutalGlyph;
 
-/// How one part of Brutal looks, as Material's `ButtonStyle` is: every slot a
-/// `WidgetStateProperty`, read from a part's `style:` first, then from its
-/// component theme on [BrutalThemeData], then from the look's own default.
+/// The style of a component, as Material's `ButtonStyle`: each property can depend on the state. A component uses its
+/// own `style` first, then the one for its kind in the [BrutalThemeData], then its default.
+///
+/// A component uses `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+/// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+/// `backgroundBuilder` and `foregroundBuilder`. Where that differs, its `style` says so.
 ///
 /// ```dart
 /// final wide = BrutalStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
 /// ```
 typedef BrutalStyle = RawStyle;
 
-/// How tight Brutal's controls stand: [RawDensity.standard] (a 48 px
-/// control), [RawDensity.comfortable] (44) or [RawDensity.compact] (40).
-/// A control's tap target stays at the minimum for the input whatever the
-/// density.
+/// How close the controls are: [RawDensity.standard] makes them 48 high, [RawDensity.comfortable] 44 and
+/// [RawDensity.compact] 40. The smallest tap target stays the same.
 typedef BrutalDensity = RawDensity;
 
-/// The look's measures by default: one rule and one shadow, the same on every
-/// part. A theme moves the rule ([BrutalThemeData.borderWidth]) and the
-/// shadow ([BrutalThemeData.shadow]) to any value.
+/// The default sizes of Brutalism.
 abstract final class BrutalMetrics {
-  /// The width of every rule by default: a control's border, a cell's
-  /// divider, a table's grid line. [BrutalThemeData.borderWidth] is the one
-  /// parts read.
+  /// The default width of a border or a line. Components use [BrutalThemeData.borderWidth].
   static const double borderWidth = 2;
 
-  /// How far the hard shadow stands from its surface by default, down and
-  /// toward the end side (right in left-to-right text), and how far a press
-  /// moves the surface. [BrutalThemeData.shadow]'s offset is the one parts read.
+  /// How far the hard shadow is from its surface by default, down and towards the end, which is also how far a press
+  /// moves it. Components use [BrutalThemeData.shadow].
   static const double shadowOffset = 4;
 
-  /// The inset of a focus bar in a cell with shared dividers by default
-  /// ([BrutalFocusStyle.gap]).
+  /// The default distance of the bar for the keyboard focus from the edge of its cell ([BrutalFocusStyle.gap]).
   static const double focusGap = 2;
 
-  /// The width of a focus outline by default ([BrutalFocusStyle.width]); a bar
-  /// is twice as thick.
+  /// The default width of the outline for the keyboard focus ([BrutalFocusStyle.width]). A bar is twice as thick.
   static const double focusWidth = 2;
 
-  /// A control's height at [RawDensity.standard], before density.
+  /// The height of a control at [RawDensity.standard].
   static const double controlHeight = 48;
 
-  /// The widest a form, a dialog or a reading column stands.
+  /// The greatest width of a form, a dialog or a column of text.
   static const double readingWidth = 560;
 }
 
-/// Brutal's spacing, on a 4 px grid ([RawSpacingScope] declares it).
+/// The distances of Brutalism, in steps of 4.
 abstract final class BrutalSpacing {
-  /// The grid every gap, inset and offset stands on.
+  /// The step that all distances are made of: 4.
   static const double grid = 4;
 
-  /// Inside a control: an icon and its text.
+  /// Inside a control, as between an icon and its label: 4.
   static const double tight = 4;
 
-  /// Between a label and its field, between lines of one item.
+  /// Between a label and its field, or two lines that belong together: 8.
   static const double small = 8;
 
-  /// Inside a cell: the space round a tag, a short gap in a row.
+  /// Inside a cell or between things in a row: 12.
   static const double medium = 12;
 
-  /// A block's and a row's inset, and the page margin on a phone.
+  /// Inside a card or a row, and at the sides of a page on a phone: 16.
   static const double regular = 16;
 
-  /// Between groups, and the page margin on a tablet.
+  /// Between groups, and at the sides of a page on a tablet: 24.
   static const double large = 24;
 
-  /// Between sections, and the page margin on a desktop.
+  /// Between sections, and at the sides of a page on a desktop: 32.
   static const double extraLarge = 32;
 
-  /// Above a page's first heading on a wide screen.
+  /// Above the first heading of a page on a wide screen: 48.
   static const double huge = 48;
 
-  /// The page margin for a window [width] wide: 16 on a phone, 24 on a
-  /// tablet, 32 on a desktop.
+  /// The space at the sides of a page in a window of this [width]: 16 up to 600, 24 up to 1024, and 32 above.
   static double pageMargin(double width) => width >= 1024
       ? extraLarge
       : width >= 600
@@ -92,20 +84,18 @@ abstract final class BrutalSpacing {
       : regular;
 }
 
-/// Brutal's motion, as ui_core's motion tokens: by default springs only, all
-/// critically damped, so nothing overshoots or bounces. Each runs under the
-/// motion mode in force (`RawMotionScope`, the reader's Reduce Motion), and
-/// a part's own style `motion` wins over its token here. ui_core's overlays
-/// (a dialog, a sheet, a menu, a toast) and moving indicators run as springs:
-/// a timed token runs there as a critically damped spring that settles in its
-/// time, and [RawMotion.none] lands at once.
+/// Brutalism's animations: springs without a bounce.
+///
+/// With Reduce Motion they change as `RawMotionScope` says. A `motion` in the style of a component comes before these.
+/// For a dialog, a sheet, a menu, a toast or an indicator, a timed animation becomes a spring that ends in the same
+/// time.
 ///
 /// ```dart
 /// BrutalThemeData.light().copyWith(motion: BrutalMotion.off)
 /// ```
 @immutable
 class BrutalMotion with Diagnosticable {
-  /// Brutal's tokens, each replaceable.
+  /// The animations, each of which can be replaced.
   const BrutalMotion({
     this.press = const RawMotion.spring(dampingRatio: 1, stiffness: 3000),
     this.color = const RawMotion.spring(dampingRatio: 1, stiffness: 2400),
@@ -113,10 +103,10 @@ class BrutalMotion with Diagnosticable {
     this.overlay = const RawMotion.spring(dampingRatio: 1, stiffness: 700),
   });
 
-  /// Brutal's own motion.
+  /// Brutalism's animations.
   static const BrutalMotion standard = BrutalMotion();
 
-  /// No motion: every part lands where it goes at once.
+  /// No animations.
   static const BrutalMotion off = BrutalMotion(
     press: RawMotion.none,
     color: RawMotion.none,
@@ -124,29 +114,27 @@ class BrutalMotion with Diagnosticable {
     overlay: RawMotion.none,
   );
 
-  /// A press and its release: the surface sliding into its shadow and back.
+  /// A press, which moves a surface into its shadow and back.
   final RawMotion press;
 
-  /// A fill, a rule or a word changing colour: by default settled within
-  /// 150 ms, so a frequent control never lags a finger.
+  /// A change of colour, within 150 ms.
   final RawMotion color;
 
-  /// A thumb, an indicator or a check moving across its control.
+  /// The knob of a switch, an indicator or a tick that moves.
   final RawMotion move;
 
-  /// A dialog, a sheet, a menu or a toast arriving or leaving.
+  /// A dialog, a sheet, a menu or a toast that appears or goes.
   final RawMotion overlay;
 
-  /// [move] as a spring ([brutalSpringOf]), for an indicator that runs on
-  /// one.
+  /// [move] as a spring ([brutalSpringOf]).
   ({double dampingRatio, double stiffness}) get moveSpring =>
       brutalSpringOf(move);
 
-  /// [overlay] as a spring ([brutalSpringOf]), for ui_core's overlays.
+  /// [overlay] as a spring ([brutalSpringOf]).
   ({double dampingRatio, double stiffness}) get overlaySpring =>
       brutalSpringOf(overlay);
 
-  /// A copy with the given tokens replaced.
+  /// A copy with the given values replaced.
   BrutalMotion copyWith({
     RawMotion? press,
     RawMotion? color,
@@ -159,8 +147,7 @@ class BrutalMotion with Diagnosticable {
     overlay: overlay ?? this.overlay,
   );
 
-  /// Between [a] and [b] at [t]: like tokens blend, unlike ones step at half
-  /// way.
+  /// Animations between [a] and [b]. Those of the same kind change gradually, and others in the middle.
   static BrutalMotion lerp(BrutalMotion a, BrutalMotion b, double t) {
     if (identical(a, b)) return a;
     RawMotion l(RawMotion x, RawMotion y) =>
@@ -195,10 +182,8 @@ class BrutalMotion with Diagnosticable {
   }
 }
 
-/// [motion] as a spring, for ui_core's parts that run on one (overlays,
-/// indicators): a spring as it is, a timed token as a critically damped
-/// spring that settles (to 1%) in its time, [RawMotion.none] as one stiff
-/// enough to land within a frame.
+/// A [motion] as a spring: a timed one becomes a spring without a bounce that ends in the same time, and
+/// [RawMotion.none] one that ends within a frame.
 ({double dampingRatio, double stiffness}) brutalSpringOf(RawMotion motion) =>
     switch (motion) {
       RawSpringMotion(:final dampingRatio, :final stiffness) => (
@@ -214,17 +199,13 @@ class BrutalMotion with Diagnosticable {
       _ => (dampingRatio: 1, stiffness: 1e6),
     };
 
-/// Brutal's colours, by role.
+/// Brutalism's colours.
 ///
-/// [foreground] draws every rule, every shadow and every word, and fills a chosen
-/// thing; [paper] is the page. One [signal] marks the main action. The four
-/// block colours ([lead], [blue], [pink], [violet]) are spent one per screen
-/// on its lead block, to say which part of an app it is; words on them are
-/// [onBlock].
+/// [foreground] is used for all borders, shadows and text and for what is selected, and [signal] for the main action.
+/// [lead], [blue], [pink] and [violet] are for a coloured card, one on a page, with text in [onBlock].
 @immutable
 class BrutalColors with Diagnosticable {
-  /// Colours given one by one; [BrutalColors.light] and [BrutalColors.dark]
-  /// are the look's own.
+  /// The colours, each given.
   const BrutalColors({
     required this.brightness,
     required this.paper,
@@ -253,7 +234,7 @@ class BrutalColors with Diagnosticable {
        // ignore: prefer_initializing_formals, the getter keeps the name.
        _focusOnDark = focusOnDark;
 
-  /// The look in light mode: a white page, black rules and shadows.
+  /// The colours in light mode: a white background with black borders and shadows.
   const BrutalColors.light()
     : brightness = Brightness.light,
       paper = const Color(0xFFFFFFFF),
@@ -275,8 +256,8 @@ class BrutalColors with Diagnosticable {
       _focusOnLight = const Color(0xFFFA660D),
       _focusOnDark = null;
 
-  /// The look in dark mode: a near-black page, white rules and shadows, and the
-  /// blocks still saturated, with black words on them.
+  /// The colours in dark mode: an almost black background with light borders and shadows. The bright colours stay, with
+  /// black text on them.
   const BrutalColors.dark()
     : brightness = Brightness.dark,
       paper = const Color(0xFF121212),
@@ -298,77 +279,72 @@ class BrutalColors with Diagnosticable {
       _focusOnLight = const Color(0xFFE46619),
       _focusOnDark = null;
 
-  /// Whether these are colours in light or dark mode.
+  /// Light or dark.
   final Brightness brightness;
 
-  /// The page.
+  /// The background of a page.
   final Color paper;
 
-  /// A surface: a button's, a field's, a block's without a colour. In dark mode a
-  /// step lighter than [paper].
+  /// A button, a field, or a card without a colour. In dark mode it is a little lighter than [paper].
   final Color surface;
 
-  /// Rules, shadows, words, and the fill of a chosen thing.
+  /// Borders, shadows, text, and what is selected.
   final Color foreground;
 
-  /// Supporting words: a row's second line, a field's help.
+  /// Secondary text, as the second line of a row or a help text.
   final Color textMuted;
 
-  /// The rule and words of a control that is off.
+  /// The border and the text of a disabled control.
   final Color disabled;
 
-  /// The main action's surface.
+  /// The accent colour, for the main action.
   final Color signal;
 
-  /// Words and icons on [signal].
+  /// Text and icons on [signal].
   final Color onSignal;
 
-  /// A destructive action's colour, and an error's.
+  /// The colour for errors and for actions that destroy something.
   final Color danger;
 
-  /// Words and icons on [danger].
+  /// Text and icons on [danger].
   final Color onDanger;
 
-  /// The lead block's colour, the block colour a palette makes its own: a
-  /// screen's one block, a chosen row, a span's days. The look's own lime by
-  /// default; a palette recolours it (peach in Zine, yellow in Riso).
+  /// The colour of the most important card on a page, of a selected row, and of a range of days: lime by default.
   final Color lead;
 
-  /// A block colour: blue.
+  /// Blue, for a card.
   final Color blue;
 
-  /// A block colour: pink.
+  /// Pink, for a card.
   final Color pink;
 
-  /// A block colour: violet.
+  /// Violet, for a card.
   final Color violet;
 
-  /// Words and icons on a block colour.
+  /// Text and icons on [lead], [blue], [pink], [violet] and the other [blocks].
   final Color onBlock;
 
-  /// What a dialog or a sheet lays over the page.
+  /// What covers the page behind a dialog or a sheet.
   final Color scrim;
 
   final List<Color>? _blocks;
 
-  /// The block colours, in the order a part takes them (an avatar picks one
-  /// by its name): [lead], [blue], [pink] and [violet] unless given, and any
-  /// number when given. Each carries [onBlock] words.
+  /// The colours for cards and avatars, in their order: [lead], [blue], [pink] and [violet] unless others are given.
+  /// Text on them is [onBlock].
   List<Color> get blocks => _blocks ?? [lead, blue, pink, violet];
 
   final Color? _focusOnLight;
   final Color? _focusOnDark;
 
-  /// The keyboard focus mark on a light background (one that takes black
-  /// words): the signal unless given. Brutal's own palettes give a deeper
-  /// orange here, so the mark stands out on white.
+  /// The colour of the keyboard focus on a light surface: [signal] by default, or in Brutalism's own colours a deeper
+  /// orange that is easier to see on white.
   Color get focusOnLight => _focusOnLight ?? signal;
 
-  /// The keyboard focus mark on a dark background: the signal unless given.
+  /// The colour of the keyboard focus on a dark surface: [signal] by default.
   Color get focusOnDark => _focusOnDark ?? signal;
 
-  /// The text on [fill]: [paper] on [foreground], [onSignal] on [signal], and so
-  /// on; [foreground] on anything else.
+  /// The colour of text on [fill], such as [paper] on [foreground] or [onSignal] on [signal], and [foreground] on any
+  /// other.
   Color onColor(Color fill) {
     if (fill == foreground) return paper;
     if (fill == signal) return onSignal;
@@ -383,8 +359,7 @@ class BrutalColors with Diagnosticable {
     return textOn(fill);
   }
 
-  /// Black or white, whichever reads better on [fill]: the text an
-  /// off-palette fill takes.
+  /// Black or white, whichever is easier to read on [fill].
   static Color textOn(Color fill) =>
       RawPalette.contrastRatio(const Color(0xFF000000), fill) >=
           RawPalette.contrastRatio(const Color(0xFFFFFFFF), fill)
@@ -435,7 +410,7 @@ class BrutalColors with Diagnosticable {
     focusOnDark: focusOnDark ?? (signal == null ? _focusOnDark : null),
   );
 
-  /// Between [a] and [b] at [t].
+  /// Colours between [a] and [b].
   static BrutalColors lerp(BrutalColors a, BrutalColors b, double t) {
     if (identical(a, b)) return a;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
@@ -554,17 +529,17 @@ class BrutalColors with Diagnosticable {
   }
 }
 
-/// Where the hard shadow stands from its surface in [direction], [by] px: down,
-/// and right in left-to-right text, left in right-to-left.
+/// Where the hard shadow is, [by] pixels from its surface: down, and right in a text from left to right, or left in one
+/// from right to left.
 Offset brutalTravelOffset(
   TextDirection direction, [
   double by = BrutalMetrics.shadowOffset,
 ]) => Offset(direction == TextDirection.rtl ? -by : by, by);
 
-/// Brutal's type: one grotesk, seven styles. A screen uses at most four.
+/// Brutalism's text styles, in one font.
 @immutable
 class BrutalTextTheme with Diagnosticable {
-  /// Styles given one by one; [BrutalTextTheme.from] builds the look's own.
+  /// The text styles, each given.
   const BrutalTextTheme({
     required this.display,
     required this.headline,
@@ -575,7 +550,7 @@ class BrutalTextTheme with Diagnosticable {
     required this.caption,
   });
 
-  /// The look's styles in [typeface], coloured for [colors].
+  /// Brutalism's text styles in [typeface] and the colours of [colors].
   factory BrutalTextTheme.from(
     BrutalColors colors, {
     RawTypeface typeface = BrutalThemeData.spaceGrotesk,
@@ -610,26 +585,25 @@ class BrutalTextTheme with Diagnosticable {
     );
   }
 
-  /// A lead block's figure or headline: 40 px, bold, tight.
+  /// The largest text, as a number on a coloured card: 40, bold.
   final TextStyle display;
 
-  /// A screen's title: 28 px, bold.
+  /// The title of a page: 28, bold.
   final TextStyle headline;
 
-  /// A block's, a dialog's or a group's title: 20 px, bold.
+  /// The title of a card, a dialog or a group: 20, bold.
   final TextStyle title;
 
-  /// What people read: 16 px.
+  /// Text to read: 16.
   final TextStyle body;
 
-  /// A control's words and a row's title: 16 px, semibold.
+  /// The label of a control or the title of a row: 16, semibold.
   final TextStyle label;
 
-  /// Supporting words: 14 px, in the muted text colour.
+  /// Secondary text: 14.
   final TextStyle secondary;
 
-  /// Capitals over a group or on a tag: 12 px, bold, tracked. Parts set it
-  /// in capitals.
+  /// Small headings and tags, shown in capitals: 12, bold.
   final TextStyle caption;
 
   /// A copy with the given styles replaced.
@@ -651,8 +625,7 @@ class BrutalTextTheme with Diagnosticable {
     caption: caption ?? this.caption,
   );
 
-  /// These styles with the colours [from] gave them moved to [to]'s: text colour
-  /// to text colour, muted to muted; a colour of the app's own stays.
+  /// These styles with the text colours of [from] changed to those of [to]. Your own colours stay.
   BrutalTextTheme recoloured(BrutalColors from, BrutalColors to) {
     if (identical(from, to) || from == to) return this;
     TextStyle r(TextStyle s) => s.color == from.foreground
@@ -671,9 +644,7 @@ class BrutalTextTheme with Diagnosticable {
     );
   }
 
-  /// These styles in [typeface], their sizes, weights and colours kept; these
-  /// styles as they are when they are in it already (its family and its
-  /// fallbacks).
+  /// These styles in another font, with the same sizes, weights and colours.
   BrutalTextTheme inTypeface(RawTypeface typeface) {
     TextStyle f(TextStyle s) => TextStyle(
       inherit: s.inherit,
@@ -709,7 +680,7 @@ class BrutalTextTheme with Diagnosticable {
     );
   }
 
-  /// Between [a] and [b] at [t].
+  /// Text styles between [a] and [b].
   static BrutalTextTheme lerp(BrutalTextTheme a, BrutalTextTheme b, double t) {
     if (identical(a, b)) return a;
     TextStyle s(TextStyle x, TextStyle y) => TextStyle.lerp(x, y, t)!;
@@ -756,32 +727,21 @@ class BrutalTextTheme with Diagnosticable {
   }
 }
 
-/// Everything Brutal draws from: its colours, its type and typeface, its density,
-/// the weight of its one rule and the reach of its one shadow, and the styles
-/// that set one kind of part app-wide. Immutable, as `ThemeData` is.
+/// The theme of Brutalism: its colours, text styles and font, its density, border and shadow, and the style of each
+/// kind of component.
 ///
-/// Every part reads its `style:` first, then its slot here, then the look's
-/// own default; a value left null falls through. Every part that draws a
-/// surface also takes its style's `side`, `shape`, `iconColor`, `shadows`
-/// (drawn as given, in place of the hard shadow), `depth` (how far the hard
-/// shadow stands: 0 lays the part flat), `motion`, `backgroundBuilder`,
-/// `foregroundBuilder` and [brutalShadowSlot] (its own hard shadow), and
-/// every part that takes presses its `mouseCursor`.
+/// A component uses its own `style` first, then the one here, then its default.
 ///
 /// ```dart
 /// BrutalThemeData.from(signal: const Color(0xFF0A7D4F)).copyWith(filledButtonStyle: const BrutalStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32))))
 /// ```
 @immutable
 class BrutalThemeData with Diagnosticable {
-  /// A theme from its parts; [BrutalThemeData.light] and
-  /// [BrutalThemeData.dark] are the look's own.
+  /// A theme with these values. [BrutalThemeData.light] and [BrutalThemeData.dark] are Brutalism's own.
   ///
-  /// The signature elements default to the look's own: a 2 px rule in the
-  /// text colour ([borderWidth], [borderColor], [borderLine]), a solid shadow 4 px
-  /// down and toward the end side ([shadow]), square boxes ([shape]), a press
-  /// that sinks into the shadow ([press]), capitals where the look sets them
-  /// ([lettering]) and a focus bar in the signal ([focusStyle]). Every value
-  /// given is drawn as given.
+  /// By default the border is 2 wide, the shadow is 4 pixels down and towards the end, corners are square, a press
+  /// moves a surface into its shadow, small headings are in capitals, and the keyboard focus is a bar in the accent
+  /// colour.
   BrutalThemeData({
     required this.colors,
     BrutalTextTheme? textTheme,
@@ -891,7 +851,7 @@ class BrutalThemeData with Diagnosticable {
            textTheme ?? BrutalTextTheme.from(colors, typeface: typeface),
        density = density ?? BrutalDensity.adaptivePlatformDensity;
 
-  /// The look in light mode.
+  /// The theme for light mode.
   factory BrutalThemeData.light({
     BrutalDensity? density,
     RawTypeface typeface = BrutalThemeData.spaceGrotesk,
@@ -901,7 +861,7 @@ class BrutalThemeData with Diagnosticable {
     typeface: typeface,
   );
 
-  /// The look in dark mode.
+  /// The theme for dark mode.
   factory BrutalThemeData.dark({
     BrutalDensity? density,
     RawTypeface typeface = BrutalThemeData.spaceGrotesk,
@@ -911,24 +871,12 @@ class BrutalThemeData with Diagnosticable {
     typeface: typeface,
   );
 
-  /// Brutal in an app's own colours and surface: its main action's [signal],
-  /// any block colours it names, and its [typeface]. The rules, shadows,
-  /// page and words stay the look's.
+  /// A theme with your own accent colour, [signal], and your own font. Borders, shadows and backgrounds stay.
   ///
-  /// The signal is the main action's fill exactly as given, its text black
-  /// or white, whichever reads better on it ([BrutalColors.textOn]). A flat
-  /// bright surface under black words is the style's core, so a gold or a
-  /// pastel keeps its colour, where Material's scheme would darken it under
-  /// white words.
-  ///
-  /// [lead] is the lead block's colour: a screen's one block, a chosen row,
-  /// a span's days. Unnamed, it takes the signal's hue at the look's own
-  /// lime's tone and chroma, so a screen's main action and its lead block
-  /// are one family. [blue], [pink] and [violet] stay the look's own unless
-  /// named: they are also a chart's series and the avatars' colours, which
-  /// need four hues told apart. A named block is used as given; blocks carry
-  /// [BrutalColors.onBlock] words, so pick light blocks or set the text too
-  /// ([BrutalColors.copyWith]).
+  /// The main button has exactly this colour, with black or white text, whichever is easier to read. [lead] is the
+  /// colour of the most important card; null uses the hue of [signal] with the brightness of Brutalism's lime. [blue],
+  /// [pink] and [violet] stay unless given; charts and avatars use them too. The text on them is black, so give light
+  /// colours, or change [BrutalColors.onBlock].
   ///
   /// ```dart
   /// final theme = BrutalThemeData.from(signal: const Color(0xFF00C2A8), blue: const Color(0xFF3D7BFF));
@@ -970,12 +918,10 @@ class BrutalThemeData with Diagnosticable {
         .toColor();
   }
 
-  /// Brutal's own palette, the default, for an app's palette menu: its id
-  /// (`raw`), its name, and its signal, lead block and page in light and
-  /// dark mode (what [BrutalPaletteSwatch] draws). An app's own palettes go
-  /// beside it as [RawNamedPalette]s; [BrutalThemeData.fromPalette] turns any
-  /// of them into a theme, and [BrutalHost.palette] and [BrutalApp.palette]
-  /// take the stored choice.
+  /// Brutalism's own colours, for a list of palettes to choose from.
+  ///
+  /// Your own palettes are further [RawNamedPalette]s. [BrutalThemeData.fromPalette] makes a theme from one, and
+  /// [BrutalApp.palette] and [BrutalHost.palette] take one directly.
   ///
   /// ```dart
   /// BrutalApp(palette: BrutalThemeData.defaultPalette, home: const Text('Shelf'))
@@ -987,13 +933,10 @@ class BrutalThemeData with Diagnosticable {
     darkSwatches: [Color(0xFFFF7A2E), Color(0xFFB8F229), Color(0xFF121212)],
   );
 
-  /// The theme of [palette] at [brightness]: [defaultPalette] gives Brutal's
-  /// own ([BrutalThemeData.light] or [BrutalThemeData.dark]); an app's own
-  /// gives [BrutalThemeData.from] its first swatch at [brightness] as the
-  /// signal, the lead block taking the signal's hue. For a palette whose
-  /// every colour is the app's, build its [BrutalColors]
-  /// (`BrutalColors.light()` with `copyWith`) and hand
-  /// `BrutalThemeData(colors:)` to the host instead.
+  /// A theme in the colours of [palette], for [brightness]. The first colour is the accent colour, from which the
+  /// colour of the most important card is made too; the others aren't used.
+  ///
+  /// To choose all colours yourself, use the [BrutalThemeData] constructor with your own [BrutalColors].
   ///
   /// ```dart
   /// BrutalThemeData.fromPalette(BrutalThemeData.defaultPalette, Brightness.dark)
@@ -1020,86 +963,66 @@ class BrutalThemeData with Diagnosticable {
   /// The colours.
   final BrutalColors colors;
 
-  /// The type, set in [typeface].
+  /// The text styles.
   final BrutalTextTheme textTheme;
 
-  /// The typeface every word is set in: Space Grotesk unless an app gives its
-  /// own heavy grotesk.
+  /// The font: Space Grotesk by default.
   final RawTypeface typeface;
 
-  /// How tight the controls stand. By default the platform's: compact under
-  /// a pointer (macOS, Windows, Linux), standard on touch.
+  /// How close the controls are. By default they are compact on macOS, Windows and Linux.
   final BrutalDensity density;
 
-  /// The width of every rule: a control's border, a cell's divider, a
-  /// table's grid line. 2 by default; any width draws, 0 none.
+  /// The width of all borders and lines: 2 by default, and 0 for none.
   final double borderWidth;
 
-  /// The rule's colour; null draws it in [BrutalColors.foreground], as the look
-  /// does. A part's own states (a disabled rule, a danger rule) keep their
-  /// colours.
+  /// The colour of all borders and lines; null uses [BrutalColors.foreground]. Disabled controls and errors keep their
+  /// own colour.
   final Color? borderColor;
 
-  /// Whether the rule is one line or two ([BrutalBorderLine.double], a
-  /// newspaper's double rule, in the same width).
+  /// Whether borders are one line or two, as in a newspaper.
   final BrutalBorderLine borderLine;
 
-  /// The hard shadow under everything you can press: its offset, colour and
-  /// fill. 4 px down and toward the end side, solid text colour, by default.
+  /// The hard shadow of what can be pressed: its distance, colour and pattern.
   final BrutalShadow shadow;
 
-  /// The shape of every surface that stands alone (a button, a field, a chip,
-  /// a card, a dialog): null for the look's square boxes. Any
-  /// [OutlinedBorder] draws, a [RoundedRectangleBorder], a [StadiumBorder] or
-  /// a [BeveledRectangleBorder]; the rule, the shadow and the focus mark
-  /// follow its outline. A part's style `shape` wins for that part. Cells
-  /// that share their rules (a table's, a segmented control's) stay square
-  /// inside their group.
+  /// The shape of buttons, fields, chips, cards and dialogs; null leaves them square.
+  ///
+  /// It can be any [OutlinedBorder], and the border, the shadow and the keyboard focus follow it. A `shape` in a style
+  /// comes before it. Cells that share their borders, as in a table, stay square.
   final OutlinedBorder? shape;
 
-  /// The radius of each corner step a part's style `corners` names
-  /// ([RawCorners]): Material 3's numbers by default. Brutal's own boxes
-  /// are square; this only draws an app's `corners`.
+  /// The corner radii for `corners` in a style ([RawCorners]). Nothing else uses them.
   final RawCornerScale cornerScale;
 
-  /// What a press does to a surface on its shadow: it sinks into it (the
-  /// look's own), lifts away from it, or stays put.
+  /// What a press does to a surface with a shadow: it moves into it, away from it, or not at all.
   final BrutalPress press;
 
-  /// Whether the text Brutal sets in capitals (a section's heading, a tag,
-  /// a column's head, a bar's places) are set in capitals or as written.
+  /// Whether small headings, tags and the names in a bar are in capitals or as written.
   final BrutalLettering lettering;
 
-  /// The keyboard focus mark: a bar in the signal by default.
+  /// How the keyboard focus looks: a bar in the accent colour by default.
   final BrutalFocusStyle focusStyle;
 
-  /// The minimum tap targets every Brutal control stands at: 40 by 40 for a finger,
-  /// 24 by 24 for a pointer by default ([BrutalChromeMetrics.touchTarget]
-  /// and [BrutalChromeMetrics.pointerTarget]). [BrutalTheme] declares them
-  /// for its subtree; an app may lower or raise them.
+  /// The smallest tap targets: 40 by 40 for a finger and 24 by 24 for the pointer by default.
   final RawTapTargets tapTargets;
 
-  /// The glyphs Brutal's parts draw by role (a close, a check, the chevrons,
-  /// search, a calendar, the sort marks, a grip, a field's reveal): Lucide's
-  /// by default ([lucide]). `glyphs.merge` swaps a few, any widget a role.
+  /// The icons that components use, by their names: those of Lucide by default. `glyphs.merge` replaces some.
   final RawGlyphs glyphs;
 
-  /// Brutal's motion tokens: a press, a colour, a move and an overlay
-  /// ([BrutalMotion.standard]; [BrutalMotion.off] for none).
+  /// The animations.
   final BrutalMotion motion;
 
-  /// An app's own tokens on Brutal's theme, found by type ([extension]),
-  /// lerped with the theme.
+  /// Your own values in the theme, found by their type with [extension].
   final RawThemeExtensions extensions;
 
-  /// Brutal's surface: Space Grotesk, bundled, its capitals 0.7 of its size.
+  /// Space Grotesk, which comes with the package.
   static const RawTypeface spaceGrotesk = RawTypeface(
     family: brutalFontFamily,
     package: brutalFontPackage,
     capHeight: brutalCapHeightFactor,
   );
 
-  /// Brutal's glyphs: Lucide's, by role.
+  /// The icons of Lucide, by their names.
   static const RawGlyphs lucide = RawGlyphs.icons({
     RawGlyph.back: LucideIcons.arrowLeft,
     RawGlyph.forward: LucideIcons.arrowRight,
@@ -1142,320 +1065,312 @@ class BrutalThemeData with Diagnosticable {
     BrutalGlyph.image: LucideIcons.image,
   });
 
-  /// The app's extension of type [T] on this theme, or null.
+  /// Your own value of type [T], or null.
   T? extension<T>() => extensions.get<T>();
 
-  /// The style app-wide of [BrutalButton.filled] and a filled [BrutalSplitButton]: a screen's main action, under each one's own `style:`.
+  /// The style of [BrutalButton.filled] and a filled [BrutalSplitButton].
   final BrutalStyle? filledButtonStyle;
 
-  /// The style app-wide of the ordinary [BrutalButton] and [BrutalSplitButton], under each one's own `style:`.
+  /// The style of [BrutalButton] and [BrutalSplitButton].
   final BrutalStyle? framedButtonStyle;
 
-  /// The style app-wide of [BrutalButton.text], under each one's own `style:`.
+  /// The style of [BrutalButton.text].
   final BrutalStyle? textButtonStyle;
 
-  /// The style app-wide of any [BrutalButton] with `isDestructiveAction`, over its kind's style, under each one's own `style:`.
+  /// The style of a [BrutalButton] with `isDestructiveAction`, before the one for its kind.
   final BrutalStyle? destructiveButtonStyle;
 
-  /// The style app-wide of [BrutalIconButton] and [BrutalAppBarAction], under each one's own `style:`.
+  /// The style of [BrutalIconButton] and [BrutalAppBarAction].
   final BrutalStyle? iconButtonStyle;
 
-  /// The style app-wide of [BrutalFloatingButton], under each one's own `style:`.
+  /// The style of [BrutalFloatingButton].
   final BrutalStyle? floatingButtonStyle;
 
-  /// The style app-wide of [BrutalButtonGroup], under each one's own `style:`.
+  /// The style of [BrutalButtonGroup].
   final BrutalStyle? buttonGroupStyle;
 
-  /// The style app-wide of [BrutalToggleGroup], under each one's own `style:`.
+  /// The style of [BrutalToggleGroup].
   final BrutalStyle? toggleGroupStyle;
 
-  /// The style app-wide of [BrutalLink], under each one's own `style:`.
+  /// The style of [BrutalLink].
   final BrutalStyle? linkStyle;
 
-  /// The style app-wide of [BrutalKbd], under each one's own `style:`.
+  /// The style of [BrutalKbd].
   final BrutalStyle? kbdStyle;
 
-  /// The style app-wide of [BrutalBlock], under each one's own `style:`.
+  /// The style of [BrutalBlock].
   final BrutalStyle? blockStyle;
 
-  /// The style app-wide of [BrutalTag], under each one's own `style:`.
+  /// The style of [BrutalTag].
   final BrutalStyle? tagStyle;
 
-  /// The style app-wide of [BrutalLineChart], [BrutalAreaChart], [BrutalBarChart], [BrutalPieChart] and [BrutalSparkline], under each one's own `style:`.
+  /// The style of [BrutalLineChart], [BrutalAreaChart], [BrutalBarChart], [BrutalPieChart] and [BrutalSparkline].
   final BrutalStyle? chartStyle;
 
-  /// The style app-wide of [BrutalCheckbox], under each one's own `style:`.
+  /// The style of [BrutalCheckbox].
   final BrutalStyle? checkboxStyle;
 
-  /// The style app-wide of [BrutalRadio], under each one's own `style:`.
+  /// The style of [BrutalRadio].
   final BrutalStyle? radioStyle;
 
-  /// The style app-wide of [BrutalSwitch], under each one's own `style:`.
+  /// The style of [BrutalSwitch].
   final BrutalStyle? switchStyle;
 
-  /// The style app-wide of [BrutalSegmentedButton], under each one's own `style:`.
+  /// The style of [BrutalSegmentedButton].
   final BrutalStyle? segmentedButtonStyle;
 
-  /// The style app-wide of [BrutalStepper], under each one's own `style:`.
+  /// The style of [BrutalStepper].
   final BrutalStyle? stepperStyle;
 
-  /// The style app-wide of [BrutalDataTable] and [BrutalTable], under each one's own `style:`.
+  /// The style of [BrutalDataTable] and [BrutalTable].
   final BrutalStyle? dataTableStyle;
 
-  /// The style app-wide of [BrutalScrollArea], under each one's own `style:`.
+  /// The style of [BrutalScrollArea].
   final BrutalStyle? scrollAreaStyle;
 
-  /// The style app-wide of [BrutalSplitView], under each one's own `style:`.
+  /// The style of [BrutalSplitView].
   final BrutalStyle? splitViewStyle;
 
-  /// The style app-wide of [BrutalCarousel], under each one's own `style:`.
+  /// The style of [BrutalCarousel].
   final BrutalStyle? carouselStyle;
 
-  /// The style app-wide of [BrutalReorderableList], under each one's own `style:`.
+  /// The style of [BrutalReorderableList].
   final BrutalStyle? reorderableListStyle;
 
-  /// The style app-wide of [BrutalSwipeRow], under each one's own `style:`.
+  /// The style of [BrutalSwipeRow].
   final BrutalStyle? swipeRowStyle;
 
-  /// The style app-wide of [BrutalPullToRefresh], under each one's own `style:`.
+  /// The style of [BrutalPullToRefresh].
   final BrutalStyle? pullToRefreshStyle;
 
-  /// The style app-wide of [BrutalTree], under each one's own `style:`.
+  /// The style of [BrutalTree].
   final BrutalStyle? treeStyle;
 
-  /// The style app-wide of [BrutalDisclosure] and [BrutalDisclosureGroup], under each one's own `style:`.
+  /// The style of [BrutalDisclosure] and [BrutalDisclosureGroup].
   final BrutalStyle? disclosureStyle;
 
-  /// The style app-wide of [BrutalDescriptionList], under each one's own `style:`.
+  /// The style of [BrutalDescriptionList].
   final BrutalStyle? descriptionListStyle;
 
-  /// The style app-wide of [BrutalTimeline], under each one's own `style:`.
+  /// The style of [BrutalTimeline].
   final BrutalStyle? timelineStyle;
 
-  /// The style app-wide of [BrutalAvatar] and [BrutalAvatarGroup], under each one's own `style:`.
+  /// The style of [BrutalAvatar] and [BrutalAvatarGroup].
   final BrutalStyle? avatarStyle;
 
-  /// The style app-wide of [BrutalBadge], under each one's own `style:`.
+  /// The style of [BrutalBadge].
   final BrutalStyle? badgeStyle;
 
-  /// The style app-wide of [BrutalMedia], under each one's own `style:`.
+  /// The style of [BrutalMedia] and [BrutalThumbnail].
   final BrutalStyle? mediaStyle;
 
-  /// The style app-wide of [BrutalSkeleton], under each one's own `style:`.
+  /// The style of [BrutalSkeleton].
   final BrutalStyle? skeletonStyle;
 
-  /// The style app-wide of [BrutalAnimatedRows], under each one's own `style:`.
+  /// The style of [BrutalAnimatedRows].
   final BrutalStyle? animatedRowsStyle;
 
-  /// The style app-wide of [BrutalArrivingText], under each one's own `style:`.
+  /// The style of [BrutalArrivingText].
   final BrutalStyle? arrivingTextStyle;
 
-  /// The style app-wide of [BrutalCodeBlock], under each one's own `style:`.
+  /// The style of [BrutalCodeBlock].
   final BrutalStyle? codeBlockStyle;
 
-  /// The style app-wide of [BrutalCounter], under each one's own `style:`.
+  /// The style of [BrutalCounter].
   final BrutalStyle? counterStyle;
 
-  /// The style app-wide of [BrutalFollowEnd], under each one's own `style:`.
+  /// The style of [BrutalFollowEnd].
   final BrutalStyle? followEndStyle;
 
-  /// The style app-wide of [BrutalSoundBars], under each one's own `style:`.
+  /// The style of [BrutalSoundBars].
   final BrutalStyle? soundBarsStyle;
 
-  /// The style app-wide of [BrutalSwap], under each one's own `style:`.
+  /// The style of [BrutalSwap].
   final BrutalStyle? swapStyle;
 
-  /// The style app-wide of [BrutalWorkMark], under each one's own `style:`.
+  /// The style of [BrutalWorkMark].
   final BrutalStyle? workMarkStyle;
 
-  /// The style app-wide of [BrutalSlideToConfirm] and [BrutalHoldToConfirm], under each one's own `style:`.
+  /// The style of [BrutalSlideToConfirm] and [BrutalHoldToConfirm].
   final BrutalStyle? confirmStyle;
 
-  /// The style app-wide of [BrutalMentions], under each one's own `style:`.
+  /// The style of the list of [BrutalMentions], before [menuStyle].
   final BrutalStyle? mentionsStyle;
 
-  /// The style app-wide of the image viewer [showBrutalImageViewer] opens: `fill` its ground,
-  /// `edge` its rules, `foreground` and `textStyle` its title.
+  /// The style of the image viewer that [showBrutalImageViewer] opens: `backgroundColor` for the background,
+  /// `sideColor` for the lines, and `foregroundColor` and `textStyle` for the title.
   final BrutalStyle? imageViewerStyle;
 
-  /// The style app-wide of [BrutalBoard]'s cards, under each one's own `style:`.
+  /// The style of the cards of [BrutalBoard].
   final BrutalStyle? boardStyle;
 
-  /// The style app-wide of [BrutalMeter], under each one's own `style:`.
+  /// The style of [BrutalMeter].
   final BrutalStyle? meterStyle;
 
-  /// The style app-wide of every field's box: [BrutalTextField], [BrutalSearchField], [BrutalPasswordField], [BrutalInputGroup], [BrutalCodeField], [BrutalCombobox], [BrutalTagInput], [BrutalSelect] and [BrutalFieldButton], under each one's own `style:`.
+  /// The style of all text fields: [BrutalTextField], [BrutalSearchField], [BrutalPasswordField], [BrutalInputGroup],
+  /// [BrutalCodeField], [BrutalCombobox], [BrutalTagInput], [BrutalSelect] and [BrutalFieldButton], the fields of the
+  /// date pickers, and [BrutalRulerPicker].
   final BrutalStyle? textFieldStyle;
 
-  /// The style app-wide of [BrutalFieldLabel], the text over every field, under each one's own `style:`.
+  /// The style of [BrutalFieldLabel], the label above a field.
   final BrutalStyle? fieldLabelStyle;
 
-  /// The style app-wide of [BrutalFieldMessage], the help or the failure under every field, under each one's own `style:`.
+  /// The style of [BrutalFieldMessage], the help or error text below a field.
   final BrutalStyle? fieldMessageStyle;
 
-  /// The style app-wide of [BrutalNotice], under each one's own `style:`.
+  /// The style of [BrutalNotice].
   final BrutalStyle? noticeStyle;
 
-  /// The style app-wide of [BrutalStateView], under each one's own `style:`.
+  /// The style of [BrutalStateView].
   final BrutalStyle? stateViewStyle;
 
-  /// The style app-wide of [BrutalSpinner], under each one's own `style:`.
+  /// The style of [BrutalSpinner].
   final BrutalStyle? spinnerStyle;
 
-  /// The style app-wide of [BrutalProgressBar], under each one's own `style:`.
+  /// The style of [BrutalProgressBar].
   final BrutalStyle? progressBarStyle;
 
-  /// The style app-wide of the toasts [BrutalToaster] shows, under each one's own `style:`.
+  /// The style of the toasts of [BrutalToaster].
   final BrutalStyle? toastStyle;
 
-  /// The style app-wide of [BrutalSectionHeader], under each one's own `style:`.
+  /// The style of [BrutalSectionHeader].
   final BrutalStyle? sectionHeaderStyle;
 
-  /// The style app-wide of [BrutalListGroup], under each one's own `style:`.
+  /// The style of [BrutalListGroup].
   final BrutalStyle? listGroupStyle;
 
-  /// The style app-wide of [BrutalRule], under each one's own `style:`.
+  /// The style of [BrutalRule].
   final BrutalStyle? ruleStyle;
 
-  /// The style app-wide of [BrutalListTile], under each one's own `style:`.
+  /// The style of [BrutalListTile].
   final BrutalStyle? listTileStyle;
 
-  /// The style app-wide of every menu: [BrutalMenu], [BrutalMenuPanel] and [BrutalMenuRow], and the menus a select, a combobox, a split button and a menu bar open, under each one's own `style:`.
+  /// The style of all menus and lists that open: [BrutalMenu], [BrutalMenuPanel] and [BrutalMenuRow], and those of a
+  /// select, a combobox, a split button, a menu bar and selected text.
   final BrutalStyle? menuStyle;
 
-  /// The style app-wide of [BrutalAppBar], under each one's own `style:`.
+  /// The style of [BrutalAppBar].
   final BrutalStyle? appBarStyle;
 
-  /// The style app-wide of [BrutalNavigationBar], under each one's own `style:`.
+  /// The style of [BrutalNavigationBar], also in a [BrutalScaffold].
   final BrutalStyle? navigationBarStyle;
 
-  /// The style app-wide of [BrutalNavigationRail], under each one's own `style:`.
+  /// The style of [BrutalNavigationRail], also in a [BrutalScaffold].
   final BrutalStyle? navigationRailStyle;
 
-  /// The style app-wide of [BrutalSideNavigation], under each one's own `style:`.
+  /// The style of [BrutalSideNavigation], also in a [BrutalScaffold].
   final BrutalStyle? sideNavigationStyle;
 
-  /// The style app-wide of [BrutalTabBar], under each one's own `style:`.
+  /// The style of [BrutalTabBar].
   final BrutalStyle? tabBarStyle;
 
-  /// The style app-wide of [BrutalDialog], under each one's own `style:`.
+  /// The style of [BrutalDialog].
   final BrutalStyle? dialogStyle;
 
-  /// The style app-wide of a [BrutalSheet]'s panel, under each one's own `style:`.
+  /// The style of [BrutalSheet].
   final BrutalStyle? bottomSheetStyle;
 
-  /// The style app-wide of the panel [showBrutalSideSheet] opens, under each one's own `style:`.
+  /// The style of the sheet that [showBrutalSideSheet] opens.
   final BrutalStyle? sideSheetStyle;
 
-  /// The style app-wide of the rows [showBrutalActionSheet] opens, under each one's own `style:`.
+  /// The style of the rows that [showBrutalActionSheet] opens.
   final BrutalStyle? actionSheetStyle;
 
-  /// The style app-wide of [BrutalCalendar], [BrutalDatePicker] and [BrutalDateRangePicker], under each one's own `style:`.
+  /// The style of [BrutalCalendar], also in [BrutalDatePicker] and [BrutalDateRangePicker].
   final BrutalStyle? calendarStyle;
 
-  /// The style app-wide of [BrutalWheelPicker] and [BrutalTimePicker], under each one's own `style:`.
+  /// The style of [BrutalWheelPicker] and [BrutalTimePicker].
   final BrutalStyle? wheelPickerStyle;
 
-  /// The style app-wide of [BrutalColorPicker], under each one's own `style:`.
+  /// The style of [BrutalColorPicker].
   final BrutalStyle? colorPickerStyle;
 
-  /// The style app-wide of [BrutalPopover] and [BrutalHoverCard], under each one's own `style:`.
+  /// The style of [BrutalPopover] and [BrutalHoverCard].
   final BrutalStyle? popoverStyle;
 
-  /// The style app-wide of [BrutalTooltip], under each one's own `style:`.
+  /// The style of [BrutalTooltip].
   final BrutalStyle? tooltipStyle;
 
-  /// The style app-wide of [BrutalSlider] and [BrutalRangeSlider], under each one's own `style:`.
+  /// The style of [BrutalSlider], [BrutalRangeSlider] and the knob of [BrutalDialPicker].
   final BrutalStyle? sliderStyle;
 
-  /// The style app-wide of [BrutalChip], under each one's own `style:`.
+  /// The style of [BrutalChip].
   final BrutalStyle? chipStyle;
 
-  /// The style app-wide of [BrutalRating], under each one's own `style:`.
+  /// The style of [BrutalRating].
   final BrutalStyle? ratingStyle;
 
-  /// The style app-wide of [BrutalFileDrop], under each one's own `style:`.
+  /// The style of [BrutalFileDrop].
   final BrutalStyle? fileDropStyle;
 
-  /// The style app-wide of [BrutalBreadcrumb], under each one's own `style:`.
+  /// The style of [BrutalBreadcrumb].
   final BrutalStyle? breadcrumbStyle;
 
-  /// The style app-wide of [BrutalPagination], under each one's own `style:`.
+  /// The style of [BrutalPagination].
   final BrutalStyle? paginationStyle;
 
-  /// The style app-wide of [BrutalStepProgress], under each one's own `style:`.
+  /// The style of [BrutalStepProgress].
   final BrutalStyle? stepProgressStyle;
 
-  /// The style app-wide of [BrutalPageDots], under each one's own `style:`.
+  /// The style of [BrutalPageDots].
   final BrutalStyle? pageDotsStyle;
 
-  /// The style app-wide of [BrutalMenuBar], under each one's own `style:`.
+  /// The style of [BrutalMenuBar].
   final BrutalStyle? menuBarStyle;
 
-  /// The style app-wide of [BrutalCommandPalette], under each one's own `style:`.
+  /// The style of [BrutalCommandPalette].
   final BrutalStyle? commandPaletteStyle;
 
-  /// The style app-wide of [BrutalDialogAction], under each one's own
-  /// `style:`; null takes [framedButtonStyle] (or [filledButtonStyle] for a
-  /// default action).
+  /// The style of [BrutalDialogAction].
   final BrutalStyle? dialogActionStyle;
 
-  /// The style app-wide of [BrutalFormField]'s box, under each one's own
-  /// `style:`; null takes [textFieldStyle].
+  /// The style of [BrutalFormField]; null uses [textFieldStyle].
   final BrutalStyle? formFieldStyle;
 
-  /// The style app-wide of [BrutalBrand], under each one's own `style:`.
+  /// The style of [BrutalBrand].
   final BrutalStyle? brandStyle;
 
-  /// Whether this is the look in light or dark mode.
+  /// Whether this is a theme for light or dark mode.
   Brightness get brightness => colors.brightness;
 
-  /// The height every control that can share a line takes at [density]:
-  /// 48 standard, 44 comfortable, 40 compact.
+  /// The height of a control at this [density]: 48 at [RawDensity.standard], 44 at [RawDensity.comfortable] and 40 at
+  /// [RawDensity.compact].
   double get controlHeight => BrutalMetrics.controlHeight + density.heightDelta;
 
-  /// The surface's capitals as a fraction of its size: what a label is centred
-  /// by.
+  /// The height of the font's capitals, as a part of its size, by which labels are centred.
   double? get capHeightFactor => typeface.capHeight;
 
-  /// Where the hard shadow stands from its surface in [direction]: [shadow]'s
-  /// offset, its x toward the end side.
+  /// Where the shadow is from its surface in a text of this [direction].
   Offset shadowIn(TextDirection direction) => shadow.shiftIn(direction);
 
-  /// How far the shadow reaches past its surface, below or to a side: the space
-  /// a clipping parent leaves for it.
+  /// How far the shadow goes past its surface at the most.
   double get shadowReach => shadow.offset.dx.abs() > shadow.offset.dy.abs()
       ? shadow.offset.dx.abs()
       : shadow.offset.dy.abs();
 
-  /// The rule's colour where the look draws it in the text colour: [borderColor], else
-  /// [BrutalColors.foreground].
+  /// The colour of borders and lines: [borderColor], else [BrutalColors.foreground].
   Color get ruleColor => borderColor ?? colors.foreground;
 
-  /// The shadow's colour where the look casts it in the text colour: [shadow]'s colour,
-  /// else [BrutalColors.foreground].
+  /// The colour of the shadow: that of [shadow], else [BrutalColors.foreground].
   Color get shadowColor => shadow.color ?? colors.foreground;
 
-  /// The keyboard focus mark's colour over [background]: [focusStyle]'s colour
-  /// when set, else [BrutalColors.focusOnLight] on a background that takes black
-  /// words and [BrutalColors.focusOnDark] on one that takes white.
+  /// The colour of the keyboard focus on a [background]: that of [focusStyle], else [BrutalColors.focusOnLight] or
+  /// [BrutalColors.focusOnDark].
   Color focusColorOn(Color background) =>
       focusStyle.color ??
       (BrutalColors.textOn(background) == const Color(0xFF000000)
           ? colors.focusOnLight
           : colors.focusOnDark);
 
-  /// The keyboard focus mark's colour on the page ([focusColorOn] the paper).
+  /// The colour of the keyboard focus on a page.
   Color get focusColor => focusColorOn(colors.paper);
 
-  /// [words] as the look sets the text it sets in capitals ([lettering]),
-  /// capitals in [locale]'s language ([upperCaseFor]).
+  /// [words] in capitals as in the language of [locale], or as they are with [BrutalLettering.asWritten].
   String letters(String words, {Locale? locale}) =>
       lettering == BrutalLettering.upper ? upperCaseFor(words, locale) : words;
 
-  /// A copy with the given fields replaced. New [colors] recolour the type
-  /// (a custom [textTheme] keeps its own sizes and weights); a new
-  /// [typeface] sets the type in it.
+  /// A copy with the given values replaced. Text styles take new [colors] and a new [typeface] and keep their sizes and
+  /// weights.
   BrutalThemeData copyWith({
     BrutalColors? colors,
     BrutalTextTheme? textTheme,
@@ -1679,7 +1594,7 @@ class BrutalThemeData with Diagnosticable {
     RawTypeface? typeface,
   ) => typeface == null ? type : type.inTypeface(typeface);
 
-  /// Between [a] and [b] at [t], for [AnimatedBrutalTheme].
+  /// A theme between [a] and [b], for [AnimatedBrutalTheme].
   static BrutalThemeData lerp(BrutalThemeData a, BrutalThemeData b, double t) {
     if (identical(a, b)) return a;
     double between(double x, double y) => x + (y - x) * t;
@@ -1894,7 +1809,7 @@ class BrutalThemeData with Diagnosticable {
     );
   }
 
-  /// Every part style by name.
+  /// All component styles with their names.
   List<(String, BrutalStyle?)> get _partStyles => [
     ('filledButtonStyle', filledButtonStyle),
     ('framedButtonStyle', framedButtonStyle),
@@ -2065,31 +1980,27 @@ class BrutalThemeData with Diagnosticable {
   }
 }
 
-/// Brutal's theme over [child]'s subtree, as `Theme` is Material's: every
-/// part below reads [data]. [BrutalApp] (or [BrutalHost] in another app
-/// widget's builder) mounts one for the whole app; one inside a page
-/// restyles that part of it, such as a dark block on a page in light mode. It
-/// also installs what the parts lean on (their default words and icons,
-/// Brutal's scroll bar, the 4 px grid, and the minimum tap targets, 40 for a finger
-/// and 24 for a pointer), so a subtree under any app widget stands alone.
+/// Gives Brutalism's theme to everything below it. [BrutalApp] and [BrutalHost] have one for the whole app; another one
+/// inside a page changes only what it holds.
+///
+/// It also sets the text style, the scrollbar and the smallest tap targets.
 ///
 /// ```dart
 /// BrutalTheme(data: BrutalThemeData.dark(), child: const BrutalBlock(child: Text('Night shift')))
 /// ```
 class BrutalTheme extends StatelessWidget {
-  /// Brutal in [data] for [child].
+  /// Gives [data] to [child].
   const BrutalTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final BrutalThemeData data;
 
-  /// What wears it.
+  /// What uses the theme.
   final Widget child;
 
   static final BrutalThemeData _fallback = BrutalThemeData.light();
 
-  /// The theme above [context], or the look in light mode when there is none, as
-  /// `Theme.of` falls back to its default.
+  /// The theme above [context], or the one for light mode when there is none.
   static BrutalThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallback;
 
@@ -2153,15 +2064,14 @@ class _InheritedBrutalTheme extends InheritedTheme
       theme.data != old.theme.data;
 }
 
-/// [BrutalTheme] that moves to a new [data] smoothly (light to dark, one
-/// density to another), as `AnimatedTheme` does; at once under Reduce
-/// Motion.
+/// A [BrutalTheme] that changes gradually when [data] changes, as `AnimatedTheme` does. With Reduce Motion it changes
+/// at once.
 ///
 /// ```dart
 /// AnimatedBrutalTheme(data: dark ? BrutalThemeData.dark() : BrutalThemeData.light(), child: page)
 /// ```
 class AnimatedBrutalTheme extends ImplicitlyAnimatedWidget {
-  /// Animates to [data] whenever it changes.
+  /// Changes to a new [data] gradually.
   const AnimatedBrutalTheme({
     super.key,
     required this.data,
@@ -2171,10 +2081,10 @@ class AnimatedBrutalTheme extends ImplicitlyAnimatedWidget {
     super.onEnd,
   });
 
-  /// The theme to arrive at.
+  /// The theme.
   final BrutalThemeData data;
 
-  /// What wears it.
+  /// What uses the theme.
   final Widget child;
 
   @override
@@ -2209,27 +2119,25 @@ class _BrutalThemeTween extends Tween<BrutalThemeData> {
   BrutalThemeData lerp(double t) => BrutalThemeData.lerp(begin!, end!, t);
 }
 
-/// Reads Brutal's theme from a [BuildContext].
+/// Reads the theme from a [BuildContext].
 extension BrutalThemeContext on BuildContext {
-  /// [BrutalTheme.of] this context.
+  /// The theme above this context, as [BrutalTheme.of].
   BrutalThemeData get brutalTheme => BrutalTheme.of(this);
 }
 
-/// How a scroll looks under Brutal: a square bar in [thumb] on a desktop
-/// (macOS, Windows, Linux, a browser on one), the stretch on Android, and
-/// nothing of Material's. [BrutalTheme] installs it, so an app's own scroll
-/// views take it under [BrutalApp] and under any other app widget's host;
-/// [BrutalScrollArea] draws its own ruled bar instead.
+/// How scroll views look: with a square scrollbar on macOS, Windows and Linux, and with Android's stretch at the end.
+///
+/// [BrutalTheme] sets it for everything below it. [BrutalScrollArea] has a scrollbar of its own.
 ///
 /// ```dart
 /// ScrollConfiguration(behavior: BrutalScrollBehavior(BrutalTheme.of(context).colors.textMuted), child: ListView(children: const [Text('Stoner')]))
 /// ```
 @immutable
 class BrutalScrollBehavior extends ScrollBehavior {
-  /// A behaviour whose bar is drawn in [thumb].
+  /// Scroll views with a scrollbar in the colour [thumb].
   const BrutalScrollBehavior(this.thumb);
 
-  /// The bar's colour, solid: Brutal draws no tints.
+  /// The colour of the scrollbar.
   final Color thumb;
 
   @override

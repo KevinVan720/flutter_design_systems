@@ -1,15 +1,11 @@
-/// The theme of a route that stands over the page. Not exported.
+/// The theme of what opens above a page. Not exported.
 library;
 
 import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// Dresses a route opened from [context]: in the app's theme as it is at every
-/// moment, or in the theme that stands between the app and [context].
-///
-/// A copy of the theme, read as the route opens, leaves a dialog light in an app
-/// that turns dark under it.
+/// Gives what is opened from [context] the theme that [context] has, also when that changes while it is open.
 Widget Function(Widget child) cyberdeckRouteTheme(
   BuildContext context, {
   bool rootNavigator = true,

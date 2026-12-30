@@ -5,8 +5,8 @@ import '../theme/theme.dart';
 import 'feedback.dart' show HologramSpinner;
 import 'menu.dart' show HologramMenuRow;
 
-/// What a list of options says while its search runs: a small spinner and its
-/// word. Not exported.
+/// What a list shows while its search runs: a small progress ring and a text.
+/// Not exported.
 Widget hologramSearching(BuildContext context) {
   final theme = HologramTheme.of(context);
   return Padding(
@@ -28,8 +28,7 @@ Widget hologramSearching(BuildContext context) {
   );
 }
 
-/// What it says when the search failed: what happened, and Try again as an
-/// option's row, lit while the keys are on it (the focus stays in the field).
+/// What a list shows when its search failed: a text, and a row to try again.
 /// Not exported.
 Widget hologramSearchFailed(BuildContext context, RawSearchError error) {
   final theme = HologramTheme.of(context);

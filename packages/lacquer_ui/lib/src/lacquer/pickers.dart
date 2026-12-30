@@ -113,10 +113,10 @@ class LacquerCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
@@ -131,7 +131,7 @@ class LacquerCalendar extends StatefulWidget {
   /// Called with the span once both its ends are chosen; null turns it off.
   final ValueChanged<LacquerDateRange>? onRangeChanged;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: all between the bounds.
@@ -157,9 +157,8 @@ class LacquerCalendar extends StatefulWidget {
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `fill`, `side` and `iconSize`. Also uses `iconColor` and
+  /// `edge`.
   final LacquerStyle? style;
 
   final bool _range;
@@ -758,25 +757,25 @@ class LacquerDatePicker extends StatelessWidget {
   /// Called with the day chosen; null turns the field off.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Text shown while no day is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: all between the bounds.
@@ -787,10 +786,6 @@ class LacquerDatePicker extends StatelessWidget {
   ///
   /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
   /// its glyphs; and `fixedSize` or `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -900,25 +895,25 @@ class LacquerDateRangePicker extends StatelessWidget {
   /// Called with the span chosen; null turns the field off.
   final ValueChanged<LacquerDateRange>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Text shown while no span is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -930,10 +925,6 @@ class LacquerDateRangePicker extends StatelessWidget {
   ///
   /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
   /// its glyphs; and `fixedSize` or `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1031,13 +1022,13 @@ class LacquerTimeField extends StatelessWidget {
   /// Called with the time typed; null turns the field off.
   final ValueChanged<LacquerTime?>? onChanged;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether it takes seconds too.
@@ -1051,8 +1042,7 @@ class LacquerTimeField extends StatelessWidget {
   /// Also `padding` the space inside it; `textStyle` over its text; `iconSize`
   /// its glyphs; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `foreground`.
   final LacquerStyle? style;
 
   @override
@@ -1136,29 +1126,29 @@ class LacquerDateTimePicker extends StatelessWidget {
   /// Called with the moment typed or chosen; null turns the field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The time the panel offers while [value] is null; null leaves it to be
   /// typed.
   final RawTimeOfDay? initialTime;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Its name for a screen reader when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: all between the bounds.
@@ -1169,8 +1159,7 @@ class LacquerDateTimePicker extends StatelessWidget {
 
   /// Overrides, over [LacquerThemeData.textFieldStyle]: `fill` the well.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `foreground`.
   final LacquerStyle? style;
 
   @override
@@ -1694,7 +1683,7 @@ class LacquerWheelPicker<T> extends StatelessWidget {
   /// An item's text.
   final String Function(T item) labelOf;
 
-  /// Its name to a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many rows show.
@@ -1710,9 +1699,7 @@ class LacquerWheelPicker<T> extends StatelessWidget {
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -1786,7 +1773,7 @@ class LacquerTimePicker extends StatelessWidget {
   /// The minutes it steps by.
   final int minuteInterval;
 
-  /// Its name to a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides: `fill` the sunk well, `side` its border, `shape`, `borderRadius`
@@ -1797,9 +1784,7 @@ class LacquerTimePicker extends StatelessWidget {
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `iconSize`.
   final LacquerStyle? style;
 
   /// What is wrong, under the drums after the seal glyph, as a [LacquerField]
@@ -2014,7 +1999,7 @@ class LacquerRating extends StatefulWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
   @override
@@ -2238,8 +2223,7 @@ class LacquerColorPicker extends StatefulWidget {
   /// Also `shape`, `borderRadius` or `corners` its outline, the lines inside it
   /// concentric; and `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `padding` and `iconSize`. Also uses `edge`.
   final LacquerStyle? style;
 
   @override

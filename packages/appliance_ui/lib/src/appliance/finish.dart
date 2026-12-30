@@ -1,9 +1,6 @@
-/// Appliance's finish and movement, each a value on [ApplianceThemeData]: how
-/// its parts move ([ApplianceMotion]), what its housing is moulded with
-/// ([ApplianceTexture]), how deep its keys travel and how its parting lines
-/// and light read ([ApplianceMoulding]), what its lamps ([ApplianceLampStyle])
-/// and knobs ([ApplianceKnobStyle]) look like, and what its readout windows
-/// are ([ApplianceDisplayKind]).
+/// Settings of [ApplianceThemeData] for how the components are made:
+/// [ApplianceMotion], [ApplianceTexture], [ApplianceMoulding],
+/// [ApplianceLampStyle], [ApplianceKnobStyle] and [ApplianceDisplayKind].
 library;
 
 import 'dart:math' as math;
@@ -12,20 +9,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Appliance's motion, as ui_core's motion tokens: springs from the physics
-/// of its objects. A key goes down firmly and comes back with a little
-/// spring; a switch or a selector's block snaps through to its detent; a lamp
-/// warms up and cools down; a lid rises and settles. Each runs under the
-/// motion mode in force (`RawMotionScope`, the reader's Reduce Motion). A
-/// timed token runs as a critically damped spring that settles in its time,
-/// and [RawMotion.none] lands at once.
+/// How the components move. A [RawMotion] is a spring or a duration, and
+/// [RawMotion.none] moves at once.
 ///
 /// ```dart
 /// ApplianceThemeData.light().copyWith(motion: ApplianceMotion.off)
 /// ```
 @immutable
 class ApplianceMotion with Diagnosticable {
-  /// Appliance's tokens, each replaceable.
+  /// Appliance's own movements, each of which can be replaced.
   const ApplianceMotion({
     this.press = const RawMotion.spring(dampingRatio: 1, stiffness: 2600),
     this.release = const RawMotion.spring(dampingRatio: 0.72, stiffness: 2000),
@@ -35,10 +27,10 @@ class ApplianceMotion with Diagnosticable {
     this.slide = const RawMotion.spring(dampingRatio: 1, stiffness: 520),
   });
 
-  /// Appliance's own motion.
+  /// Appliance's own movements.
   static const ApplianceMotion standard = ApplianceMotion();
 
-  /// No motion: every part lands where it goes at once.
+  /// No movement: everything changes at once.
   static const ApplianceMotion off = ApplianceMotion(
     press: RawMotion.none,
     release: RawMotion.none,
@@ -48,28 +40,26 @@ class ApplianceMotion with Diagnosticable {
     slide: RawMotion.none,
   );
 
-  /// A key going down: firm, no bounce.
+  /// A button going down.
   final RawMotion press;
 
-  /// A key coming back up on its spring: a touch of give, settled within
-  /// 150 ms.
+  /// A button coming up, with a small bounce.
   final RawMotion release;
 
-  /// A switch's cap or a selector's block snapping through to its detent,
-  /// settled within 150 ms.
+  /// The knob of a switch, or the chosen part of a segmented button, moving to
+  /// its new place.
   final RawMotion snap;
 
-  /// A lamp lighting or going out, a tick latching, a print changing colour:
-  /// settled within 150 ms, so a frequent control never lags a finger.
+  /// A light going on or off, a check mark, or a change of colour.
   final RawMotion lamp;
 
-  /// A lid (a dialog, a menu, a select's list) rising and settling.
+  /// A dialog, a menu or the list of a select opening.
   final RawMotion lid;
 
-  /// A sheet sliding up its track.
+  /// A sheet sliding in.
   final RawMotion slide;
 
-  /// A copy with the given tokens replaced.
+  /// A copy with the given values replaced.
   ApplianceMotion copyWith({
     RawMotion? press,
     RawMotion? release,
@@ -86,8 +76,7 @@ class ApplianceMotion with Diagnosticable {
     slide: slide ?? this.slide,
   );
 
-  /// Between [a] and [b] at [t]: like tokens blend, unlike ones step at half
-  /// way.
+  /// The step between [a] and [b] at [t].
   static ApplianceMotion lerp(ApplianceMotion a, ApplianceMotion b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -129,10 +118,8 @@ class ApplianceMotion with Diagnosticable {
   }
 }
 
-/// [motion] as a spring, for Appliance's parts and ui_core's that run on
-/// one: a spring as it is, a timed token as a critically damped spring that
-/// settles (to 1%) in its time, [RawMotion.none] as one stiff enough to land
-/// within a frame.
+/// [motion] as a spring: a duration becomes a spring that stops in that time,
+/// and [RawMotion.none] a very stiff one.
 ({double dampingRatio, double stiffness}) applianceSpringOf(RawMotion motion) =>
     switch (motion) {
       RawSpringMotion(:final dampingRatio, :final stiffness) => (
@@ -148,31 +135,29 @@ class ApplianceMotion with Diagnosticable {
       _ => (dampingRatio: 1, stiffness: 1e6),
     };
 
-/// What a housing's plastic is moulded with.
+/// The texture of the plastic.
 enum ApplianceTextureKind {
-  /// Plain plastic: the housing's light alone.
+  /// Smooth.
   smooth,
 
-  /// A fine moulded speckle, light and dark: Appliance's own.
+  /// A fine grain, which is the default.
   grain,
 
-  /// A coarser spark-eroded stipple, as on a toy's case.
+  /// Coarser dots.
   stipple,
 
-  /// Fine brushed lines across, as on a satin-finished case.
+  /// Fine lines across, as brushed.
   satin,
 
-  /// Raised ribs across, as on a grip.
+  /// Raised ribs across.
   ribbed,
 
-  /// A grid of round holes, as on a speaker grille.
+  /// A grid of round holes, as in front of a loudspeaker.
   perforated,
 }
 
-/// The texture a housing is moulded with: its [kind], how strongly it shows
-/// ([strength], 0 to 1; Appliance's grain at 1) and its pattern's size
-/// ([scale], 1 for Appliance's). It lies under the housing's light, and the
-/// platform's high contrast takes it away whatever it says.
+/// The texture of the page's background and the bars: its [kind], its
+/// [strength] and its size ([scale]). With high contrast there is none.
 ///
 /// ```dart
 /// ApplianceThemeData.light().copyWith(texture: const ApplianceTexture(kind: ApplianceTextureKind.perforated, strength: 0.6))
@@ -186,31 +171,31 @@ class ApplianceTexture with Diagnosticable {
     this.scale = 1,
   }) : decoration = null;
 
-  /// An app's own [decoration] painted over the housing's light in place of
-  /// a moulded texture (an image, a gradient).
+  /// A [decoration] of your own in place of a texture, as an image or a
+  /// gradient.
   const ApplianceTexture.decoration(Decoration this.decoration)
     : kind = ApplianceTextureKind.smooth,
       strength = 1,
       scale = 1;
 
-  /// Appliance's own: the fine grain at full strength.
+  /// Appliance's own texture, a fine grain.
   static const ApplianceTexture grain = ApplianceTexture();
 
-  /// No texture: smooth plastic.
+  /// No texture.
   static const ApplianceTexture none = ApplianceTexture(
     kind: ApplianceTextureKind.smooth,
   );
 
-  /// The pattern moulded in.
+  /// The kind.
   final ApplianceTextureKind kind;
 
-  /// How strongly it shows, 0 (not at all) to 1 (Appliance's grain).
+  /// How strong it is, from 0 (none) to 1.
   final double strength;
 
-  /// The pattern's size: 1 is Appliance's, 2 twice as coarse.
+  /// How large its pattern is: 1 is Appliance's own, 2 is twice as coarse.
   final double scale;
 
-  /// An app's own decoration in place of the pattern, or null.
+  /// A decoration in place of the texture; null uses the texture.
   final Decoration? decoration;
 
   /// Whether anything is drawn.
@@ -218,7 +203,7 @@ class ApplianceTexture with Diagnosticable {
       decoration != null ||
       (kind != ApplianceTextureKind.smooth && strength > 0);
 
-  /// A copy with the given settings replaced.
+  /// A copy with the given values replaced.
   ApplianceTexture copyWith({
     ApplianceTextureKind? kind,
     double? strength,
@@ -229,8 +214,7 @@ class ApplianceTexture with Diagnosticable {
     scale: scale ?? this.scale,
   );
 
-  /// Between [a] and [b] at [t]: the strength and scale blend, the kind
-  /// steps at half way.
+  /// The step between [a] and [b] at [t].
   static ApplianceTexture lerp(
     ApplianceTexture a,
     ApplianceTexture b,
@@ -280,17 +264,15 @@ class ApplianceTexture with Diagnosticable {
   }
 }
 
-/// How Appliance's plastic is moulded: how far a key travels into the
-/// panel when pressed ([travel]), how wide a parting line is ([seamWidth])
-/// and how strong the light from above reads on every surface ([light]: 1
-/// is Appliance's, 0 flat, above 1 deeper).
+/// How far a button goes down ([travel]), how wide the lines between two
+/// surfaces are ([seamWidth]) and how strong the light on them is.
 ///
 /// ```dart
 /// ApplianceThemeData.light().copyWith(moulding: const ApplianceMoulding(travel: 1, seamWidth: 1))
 /// ```
 @immutable
 class ApplianceMoulding with Diagnosticable {
-  /// A moulding.
+  /// A form for the surfaces.
   const ApplianceMoulding({
     this.travel = 1.5,
     this.seamWidth = 2,
@@ -299,25 +281,25 @@ class ApplianceMoulding with Diagnosticable {
     this.light = 1,
   });
 
-  /// Appliance's own.
+  /// Appliance's own form.
   static const ApplianceMoulding standard = ApplianceMoulding();
 
-  /// How far a pressed key travels into the panel.
+  /// How far a pressed button goes down.
   final double travel;
 
-  /// A parting line's width: half a shaded line, half a highlighted one.
+  /// The width of the line between two surfaces, of which half is dark and half
+  /// is light.
   final double seamWidth;
 
-  /// Has no effect: focus draws no border. A raised part's light leaks from
-  /// under it, a window lights its backlight and a printed part a lamp
-  /// beside it.
+  /// Has no effect: the keyboard focus has no border.
   @Deprecated('Focus draws no border. This has no effect.')
   final double focusWidth;
 
-  /// How strong a surface's highlight and shade read: 1 is Appliance's.
+  /// How strong the light and shadow on a surface are: 1 is Appliance's own and
+  /// 0 is flat.
   final double light;
 
-  /// A copy with the given settings replaced.
+  /// A copy with the given values replaced.
   ApplianceMoulding copyWith({
     double? travel,
     double? seamWidth,
@@ -331,7 +313,7 @@ class ApplianceMoulding with Diagnosticable {
     light: light ?? this.light,
   );
 
-  /// Between [a] and [b] at [t].
+  /// The step between [a] and [b] at [t].
   static ApplianceMoulding lerp(
     ApplianceMoulding a,
     ApplianceMoulding b,
@@ -370,53 +352,52 @@ class ApplianceMoulding with Diagnosticable {
   }
 }
 
-/// The shape of an indicator lamp.
+/// The form of the small lights.
 enum ApplianceLampForm {
-  /// A round LED: Appliance's own.
+  /// Round, which is the default.
   dot,
 
-  /// A short pill, lying across.
+  /// A short bar with round ends.
   pill,
 
-  /// A highlighted ring round a dark centre.
+  /// A lit ring round a dark middle.
   ring,
 
-  /// A square LED.
+  /// Square.
   square,
 
-  /// A long bar, lying across.
+  /// A long bar.
   bar,
 }
 
-/// What every indicator lamp looks like: its [form], its [size] (a round
-/// lamp's diameter, a long one's height) and how far its light blooms round
-/// it ([glow]: 1 is Appliance's, 0 none).
+/// How all small lights look: their [form], their [size] and how much they
+/// shine ([glow]).
 ///
 /// ```dart
 /// ApplianceThemeData.light().copyWith(lamp: const ApplianceLampStyle(form: ApplianceLampForm.ring))
 /// ```
 @immutable
 class ApplianceLampStyle with Diagnosticable {
-  /// A lamp style.
+  /// A look for the small lights.
   const ApplianceLampStyle({
     this.form = ApplianceLampForm.dot,
     this.size = 8,
     this.glow = 1,
   });
 
-  /// Appliance's own: a round LED, 8 across.
+  /// Appliance's own: round, 8 wide.
   static const ApplianceLampStyle dot = ApplianceLampStyle();
 
-  /// The lamp's shape.
+  /// The form.
   final ApplianceLampForm form;
 
-  /// A round lamp's diameter; a pill's or bar's height.
+  /// The diameter of a round light, or the height of a long one.
   final double size;
 
-  /// How far the light blooms: 1 is Appliance's, 0 none.
+  /// How much the light shines round it: 1 is Appliance's own and 0 is none.
   final double glow;
 
-  /// A copy with the given settings replaced.
+  /// A copy with the given values replaced.
   ApplianceLampStyle copyWith({
     ApplianceLampForm? form,
     double? size,
@@ -427,8 +408,7 @@ class ApplianceLampStyle with Diagnosticable {
     glow: glow ?? this.glow,
   );
 
-  /// Between [a] and [b] at [t]: size and glow blend, the form steps at half
-  /// way.
+  /// The step between [a] and [b] at [t].
   static ApplianceLampStyle lerp(
     ApplianceLampStyle a,
     ApplianceLampStyle b,
@@ -463,50 +443,50 @@ class ApplianceLampStyle with Diagnosticable {
   }
 }
 
-/// A knob's grip.
+/// The edge of a turning knob.
 enum ApplianceKnobForm {
-  /// A knurled metal ring under a moulded cap: Appliance's own.
+  /// A metal ring with fine grooves, which is the default.
   knurled,
 
-  /// Fluted: broad grooves round its border.
+  /// Broad grooves.
   fluted,
 
-  /// A smooth moulded cap, no ring.
+  /// Smooth, without a ring.
   smooth,
 }
 
-/// How a knob shows where it points.
+/// The mark on a turning knob that shows its value.
 enum ApplianceKnobMark {
-  /// A line from the centre to the border: Appliance's own.
+  /// A line from the middle to the edge, which is the default.
   line,
 
-  /// A dot near the border.
+  /// A dot near the edge.
   dot,
 }
 
-/// What every knob looks like: its grip ([form]) and its pointer ([mark]).
+/// How all turning knobs look: their edge ([form]) and their [mark].
 ///
 /// ```dart
 /// ApplianceThemeData.light().copyWith(knob: const ApplianceKnobStyle(form: ApplianceKnobForm.smooth, mark: ApplianceKnobMark.dot))
 /// ```
 @immutable
 class ApplianceKnobStyle with Diagnosticable {
-  /// A knob style.
+  /// A look for turning knobs.
   const ApplianceKnobStyle({
     this.form = ApplianceKnobForm.knurled,
     this.mark = ApplianceKnobMark.line,
   });
 
-  /// Appliance's own: a knurled ring and a pointer line.
+  /// Appliance's own: a metal ring and a line.
   static const ApplianceKnobStyle knurled = ApplianceKnobStyle();
 
-  /// The grip.
+  /// The edge.
   final ApplianceKnobForm form;
 
-  /// The pointer.
+  /// The mark.
   final ApplianceKnobMark mark;
 
-  /// A copy with the given settings replaced.
+  /// A copy with the given values replaced.
   ApplianceKnobStyle copyWith({
     ApplianceKnobForm? form,
     ApplianceKnobMark? mark,
@@ -528,19 +508,18 @@ class ApplianceKnobStyle with Diagnosticable {
   }
 }
 
-/// What a readout window is: its colours stay [ApplianceColors.display] and
-/// [ApplianceColors.onDisplay]; the kind sets how its figures are highlighted.
+/// How the numbers on a display look. Its colours are [ApplianceColors.display]
+/// and [ApplianceColors.onDisplay].
 enum ApplianceDisplayKind {
-  /// A liquid-crystal window: flat dark figures in light mode, lit ones in dark mode.
-  /// Appliance's own.
+  /// A liquid crystal display, which is the default: flat dark numbers in light
+  /// mode, bright ones in dark mode.
   lcd,
 
-  /// A vacuum-fluorescent window: figures that glow in their own colour,
-  /// in light and dark mode. The glow reads on dark glass: give it a dark
-  /// [ApplianceColors.display] and bright [ApplianceColors.onDisplay] in light mode
-  /// too (`colors.copyWith(display: ..., onDisplay: ...)`).
+  /// A vacuum fluorescent display, with numbers that glow. They need a dark
+  /// [ApplianceColors.display] and a bright [ApplianceColors.onDisplay] in
+  /// light mode too.
   vfd,
 
-  /// An e-text colour window: flat figures, no glow, no glass.
+  /// An e-ink display: flat numbers without a glow.
   eInk,
 }

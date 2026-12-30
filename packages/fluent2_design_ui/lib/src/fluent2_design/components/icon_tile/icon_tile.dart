@@ -9,110 +9,105 @@ import '../../styled.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// The hue an icon tile or a category wears: the [brand], [neutral], or
-/// one of Fluent's thirty named hues (the colourful avatar's), each its
-/// `palette<Name>Background2` fill under its `palette<Name>Foreground2`
-/// glyph, a pair that reads in light and dark. The brand is
-/// `brandBackground2` under `brandForeground2`; neutral Fluent's grey
-/// (laid over the background it stands on) under `neutralForeground3`.
+/// The colours for a [Fluent2IconTile] or a category.
 enum Fluent2Hue {
   /// The brand colour.
   brand,
 
-  /// The neutral grey.
+  /// Grey.
   neutral,
 
-  /// Fluent's shared `darkRed`.
+  /// Dark red.
   darkRed,
 
-  /// Fluent's shared `cranberry`.
+  /// Cranberry.
   cranberry,
 
-  /// Fluent's shared `red`.
+  /// Red.
   red,
 
-  /// Fluent's shared `pumpkin`.
+  /// Pumpkin.
   pumpkin,
 
-  /// Fluent's shared `peach`.
+  /// Peach.
   peach,
 
-  /// Fluent's shared `marigold`.
+  /// Marigold.
   marigold,
 
-  /// Fluent's shared `gold`.
+  /// Gold.
   gold,
 
-  /// Fluent's shared `brass`.
+  /// Brass.
   brass,
 
-  /// Fluent's shared `brown`.
+  /// Brown.
   brown,
 
-  /// Fluent's shared `forest`.
+  /// Forest green.
   forest,
 
-  /// Fluent's shared `seafoam`.
+  /// Seafoam green.
   seafoam,
 
-  /// Fluent's shared `darkGreen`.
+  /// Dark green.
   darkGreen,
 
-  /// Fluent's shared `lightTeal`.
+  /// Light teal.
   lightTeal,
 
-  /// Fluent's shared `teal`.
+  /// Teal.
   teal,
 
-  /// Fluent's shared `steel`.
+  /// Steel blue.
   steel,
 
-  /// Fluent's shared `blue`.
+  /// Blue.
   blue,
 
-  /// Fluent's shared `royalBlue`.
+  /// Royal blue.
   royalBlue,
 
-  /// Fluent's shared `cornflower`.
+  /// Cornflower blue.
   cornflower,
 
-  /// Fluent's shared `navy`.
+  /// Navy blue.
   navy,
 
-  /// Fluent's shared `lavender`.
+  /// Lavender.
   lavender,
 
-  /// Fluent's shared `purple`.
+  /// Purple.
   purple,
 
-  /// Fluent's shared `grape`.
+  /// Grape.
   grape,
 
-  /// Fluent's shared `lilac`.
+  /// Lilac.
   lilac,
 
-  /// Fluent's shared `pink`.
+  /// Pink.
   pink,
 
-  /// Fluent's shared `magenta`.
+  /// Magenta.
   magenta,
 
-  /// Fluent's shared `plum`.
+  /// Plum.
   plum,
 
-  /// Fluent's shared `beige`.
+  /// Beige.
   beige,
 
-  /// Fluent's shared `mink`.
+  /// Mink.
   mink,
 
-  /// Fluent's shared `platinum`.
+  /// Platinum.
   platinum,
 
-  /// Fluent's shared `anchor`.
+  /// Anchor, a dark grey.
   anchor;
 
-  /// This hue's fill and text colour in [t].
+  /// The background and the icon's colour in [t].
   (Color fill, Color ink) of(Fluent2ThemeData t) {
     final s = t.sharedColors;
     return switch (this) {
@@ -170,20 +165,13 @@ enum Fluent2Hue {
   }
 }
 
-/// A glyph on a square of one of Fluent's named hues, the icon tile set
-/// at the start of a list row or a card to say what
-/// kind of thing it is (a folder, a meeting, a plan): [icon] in the
-/// [hue]'s text colour on its fill, [size] across (24 to 48; 40 by default) with
-/// the square avatar's corners and the glyph a step smaller (16 at 24 and
-/// 28, 20 at 32 and 36, 24 at 40 and 44, 28 at 48). Derived: Fluent has no
-/// icon tile; it is the square avatar with a glyph. Read as an image named
-/// [semanticLabel]; with no label it is silent, its row saying what it is.
+/// An icon on a coloured square, for the start of a row or a card.
 ///
 /// ```dart
 /// Fluent2IconTile(Fluent2Icon(Fluent2Icons.folder), hue: Fluent2Hue.cornflower, semanticLabel: 'Folder')
 /// ```
 class Fluent2IconTile extends StatelessWidget {
-  /// A tile showing [icon] on [hue]'s tint.
+  /// A tile with [icon].
   const Fluent2IconTile(
     this.icon, {
     this.hue = Fluent2Hue.brand,
@@ -193,19 +181,19 @@ class Fluent2IconTile extends StatelessWidget {
     super.key,
   });
 
-  /// The glyph on the tile.
+  /// The icon.
   final Widget icon;
 
-  /// The tile's colour.
+  /// The colour.
   final Fluent2Hue hue;
 
-  /// Its side, 24 to 48.
+  /// The width and height, from 24 to 48.
   final double size;
 
-  /// What a screen reader hears; null is silent.
+  /// The name for a screen reader; when null, it isn't read.
   final String? semanticLabel;
 
-  /// The glyph at a tile's [size].
+  /// The size of the icon in a tile of [size].
   static double glyphOf(double size) => size >= 48
       ? 28
       : size >= 40
@@ -214,14 +202,7 @@ class Fluent2IconTile extends StatelessWidget {
       ? 20
       : 16;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.iconTile]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.iconTile], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -278,21 +259,13 @@ class Fluent2IconTile extends StatelessWidget {
   }
 }
 
-/// A day set as a block, the date an agenda's rows and event cards lead
-/// with: the short weekday over the day's number in title3 over the short
-/// month, in caption1, on Fluent's grey with 4 corners; [emphasis]
-/// (today, the day picked) wears the brand's tint (`brandBackground2`
-/// under `brandForeground2`). [compact] drops the weekday. Derived:
-/// composed from Fluent's type ramp and tints. Its names, figures and the
-/// whole date it is read as are the app's (ui_core's localizations, as
-/// Material's date header reads MaterialLocalizations): "Mo 3 Nov", read
-/// "Monday, 3 November 2026", in English; Arabic names and digits in Arabic.
+/// A date as a small block, for the start of a row or a card about an event.
 ///
 /// ```dart
 /// Fluent2DateBlock(date: DateTime(2026, 11, 3), emphasis: true)
 /// ```
 class Fluent2DateBlock extends StatelessWidget {
-  /// A block showing [date]'s month and day.
+  /// A block with [date].
   const Fluent2DateBlock({
     required this.date,
     this.emphasis = false,
@@ -301,23 +274,16 @@ class Fluent2DateBlock extends StatelessWidget {
     super.key,
   });
 
-  /// The date shown.
+  /// The date.
   final DateTime date;
 
-  /// Wear the brand's tint.
+  /// Whether it is in the brand colour, as for today.
   final bool emphasis;
 
-  /// Leave the weekday out.
+  /// Whether it leaves out the weekday.
   final bool compact;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.calendar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.calendar], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

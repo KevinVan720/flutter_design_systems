@@ -53,14 +53,12 @@ class _Shared<T> implements ValueListenable<T> {
 
 final _barFoot = _Shared<double>(0);
 
-/// How far down the screen the menu bar across its top reaches (the bar's bottom edge, in global coordinates); 0 with
-/// none. An alert stands below it: nothing the look raises covers the menu bar, as on the period's desktop.
+/// How far down the menu bar at the top of the screen reaches, so that dialogs open below it; 0 without one.
 ValueListenable<double> get retroDesktopBarFoot => _barFoot;
 
-/// Publishes [child]'s bottom edge, a menu bar's, to [retroDesktopBarFoot] while it runs across the top of the screen
-/// (a bar inside a window, Chisel's, or further down a page doesn't count).
+/// Tells [retroDesktopBarFoot] where the menu bar in [child] ends.
 class RetroDesktopBarFoot extends SingleChildRenderObjectWidget {
-  /// Marks [child] as a menu bar.
+  /// Around a menu bar.
   const RetroDesktopBarFoot({super.key, super.child});
 
   // The top of the screen's room: below the system's own bar, where there is one.
@@ -123,20 +121,18 @@ class _RenderBarFoot extends RenderProxyBox {
 
 final _modals = _Shared<List<Route<Object?>>>(const []);
 
-/// The routes of the look's modal windows open now, oldest first.
+/// The open dialogs and sheets, the oldest first.
 ValueListenable<List<Route<Object?>>> get retroDesktopModals => _modals;
 
 // The look's menus open now: the routes that don't list as modal.
 final _openMenus = <RetroDesktopModalRoute<Object?>>{};
 
-/// Lists a route among [retroDesktopModals] from its push until it pops. [listsAsModal] false leaves it out (a menu or
-/// a popover leaves the window under it active), and a modal window that opens closes it.
+/// A route that is in [retroDesktopModals] while it is open.
 mixin RetroDesktopModalRoute<T> on Route<T> {
-  /// Whether this route is a modal window.
+  /// Whether it makes the window below it inactive; a menu doesn't.
   bool get listsAsModal => true;
 
-  /// Whether a modal window that opened over this menu closed it: the place it was opened from doesn't take the
-  /// focus back from that window.
+  /// Whether a dialog that opened has closed this menu.
   bool get closedByModal => _closedByModal;
   bool _closedByModal = false;
 
@@ -185,12 +181,9 @@ mixin RetroDesktopModalRoute<T> on Route<T> {
   }
 }
 
-/// A ui_core route the look raises (a dialog, a sheet), in its place in its first frame and gone in one while
-/// [retroDesktopTime] is zero, the look's default and its Reduce Motion: its windows stand at once, as the period's
-/// did. With a time, the route's own spring (ζ 1), stiff enough to settle within it ([retroDesktopRouteStiffness]).
-/// ui_core's routes move on springs alone (each gives a simulation); a still route is the look's.
+/// Lets a route open and close at once, or within [retroDesktopTime] if the theme sets one.
 mixin RetroDesktopRouteStill<T> on TransitionRoute<T> {
-  /// The time the theme's motion gives the route, read where it was pushed; zero: none.
+  /// How long it takes; zero is at once.
   Duration get retroDesktopTime;
 
   @override
@@ -200,8 +193,7 @@ mixin RetroDesktopRouteStill<T> on TransitionRoute<T> {
       : super.createSimulation(forward: forward)!;
 }
 
-/// The stiffness of a critically damped spring that settles within [time] (to ui_core's tolerance, a thousandth):
-/// (1 + ωt)·e^(−ωt) = 0.001 at ωt ≈ 9.23, and k = ω². ui_core's default (700) for no time.
+/// The stiffness of a spring that comes to rest within [time].
 double retroDesktopRouteStiffness(Duration time) {
   final seconds = time.inMicroseconds / Duration.microsecondsPerSecond;
   return seconds <= 0 ? 700 : math.pow(9.233 / seconds, 2).toDouble();
@@ -223,10 +215,7 @@ class _AtOnce extends Simulation {
   bool isDone(double time) => true;
 }
 
-/// Whether one of the look's modal windows stands over the place [context] is built in: a window there isn't the
-/// front one. A modal stands over a route of its own navigator that isn't the current one, and over every route of a
-/// navigator nested under the root when it stands in the root. Depends on the context's route, so a part that asks
-/// is built again when a route is pushed over it or popped; listen to [retroDesktopModals] as well.
+/// Whether a dialog or a sheet is above the page of [context].
 bool retroDesktopUnderModal(BuildContext context) {
   final open = retroDesktopModals.value;
   if (open.isEmpty) return false;
@@ -244,14 +233,12 @@ bool retroDesktopUnderModal(BuildContext context) {
   return false;
 }
 
-/// Closes the menus and popovers in [child] (ui_core's anchored overlays, a menu bar's among them) when one of the
-/// look's modal windows opens: the alert stands over the desk alone, as the period's did, not over a menu still
-/// dropped with its row lit.
+/// Closes the menus in [child] when a dialog opens.
 class RetroDesktopClosesUnderModal extends StatefulWidget {
-  /// Closes [child]'s menus when a modal window opens.
+  /// Around [child].
   const RetroDesktopClosesUnderModal({super.key, required this.child});
 
-  /// The menu bar or the popover.
+  /// The menu bar, or a button with a popover.
   final Widget child;
 
   @override
@@ -287,12 +274,12 @@ class _ClosesUnderModalState extends State<RetroDesktopClosesUnderModal> {
       RawMenuAnchorGroup(controller: _menus, child: widget.child);
 }
 
-/// Builds [builder] again whenever a modal window of the look opens or closes.
+/// Builds again when a dialog or a sheet opens or closes.
 class RetroDesktopModalWatch extends StatelessWidget {
-  /// Watches [retroDesktopModals] for [builder].
+  /// Builds [builder].
   const RetroDesktopModalWatch({super.key, required this.builder});
 
-  /// Builds the part; ask [retroDesktopUnderModal] in it.
+  /// Builds the widget; ask [retroDesktopUnderModal] in it.
   final WidgetBuilder builder;
 
   @override

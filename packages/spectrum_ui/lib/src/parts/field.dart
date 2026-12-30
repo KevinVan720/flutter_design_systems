@@ -15,19 +15,20 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Where a field's name stands.
+/// Where the label of a field is.
 ///
 /// {@category Inputs}
 enum SpectrumLabelPosition {
-  /// Over the field.
+  /// Above the field.
   top,
 
-  /// Before it, on the line of its text.
+  /// Before the field.
   side,
 }
 
-/// Fields that belong together, one under another: it gives those in it one
-/// size and one place for their names, and turns them off together.
+/// Fields below each other, with one size and one place for their labels.
+///
+/// To check and save the fields, put it into a Flutter [Form] with a key.
 ///
 /// ```dart
 /// SpectrumForm(
@@ -40,12 +41,9 @@ enum SpectrumLabelPosition {
 /// )
 /// ```
 ///
-/// It checks and saves what is in it as Flutter's [Form] does: give that a key
-/// round it.
-///
 /// {@category Inputs}
 class SpectrumForm extends StatelessWidget {
-  /// A column of [children].
+  /// A form with [children].
   const SpectrumForm({
     super.key,
     required this.children,
@@ -55,19 +53,20 @@ class SpectrumForm extends StatelessWidget {
     this.emphasized = false,
   });
 
-  /// The fields, and what stands between them.
+  /// The fields, and anything between them.
   final List<Widget> children;
 
-  /// How large they are.
+  /// The size of the fields.
   final SpectrumSize size;
 
-  /// Where their names stand.
+  /// Where the labels are.
   final SpectrumLabelPosition labelPosition;
 
-  /// How wide the names are where they stand beside their fields.
+  /// The width of the labels when they are before the fields.
   final double labelWidth;
 
-  /// Whether check boxes, radios and switches that are on are in the accent.
+  /// Whether checkboxes, radio buttons and switches have the accent colour
+  /// while they are on, instead of black.
   final bool emphasized;
 
   @override
@@ -104,9 +103,9 @@ class SpectrumForm extends StatelessWidget {
   }
 }
 
-/// What a [SpectrumForm] tells the fields in it. Not exported.
+/// What a [SpectrumForm] tells its fields.
 class SpectrumFormScope extends InheritedWidget {
-  /// Tells [child].
+  /// Tells it the fields in [child].
   const SpectrumFormScope({
     super.key,
     required this.size,
@@ -116,27 +115,27 @@ class SpectrumFormScope extends InheritedWidget {
     required super.child,
   });
 
-  /// How large the fields are.
+  /// The size of the fields.
   final SpectrumSize size;
 
-  /// Where their names stand.
+  /// Where the labels are.
   final SpectrumLabelPosition labelPosition;
 
-  /// How wide a name beside its field is.
+  /// The width of the labels when they are before the fields.
   final double labelWidth;
 
-  /// Whether what is on is in the accent.
+  /// Whether controls that are on have the accent colour.
   final bool emphasized;
 
-  /// The form round [context], or null.
+  /// The form above [context]; null without one.
   static SpectrumFormScope? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SpectrumFormScope>();
 
-  /// [own], or the size of the form round [context], or medium.
+  /// [own], or the size of the form above [context], or medium.
   static SpectrumSize sizeOf(BuildContext context, SpectrumSize? own) =>
       own ?? maybeOf(context)?.size ?? SpectrumSize.m;
 
-  /// [own], or what the form round [context] says.
+  /// [own], or as the form above [context] says, or false.
   static bool emphasizedOf(BuildContext context, bool? own) =>
       own ?? maybeOf(context)?.emphasized ?? false;
 
@@ -148,16 +147,15 @@ class SpectrumFormScope extends InheritedWidget {
       old.emphasized != emphasized;
 }
 
-/// A control with its name over it, and a line of help or what is wrong under
-/// it.
+/// A label, a help text and an error text for a control that has none, such as
+/// a slider or your own.
 ///
-/// `SpectrumTextField` and `SpectrumPicker` bring their own; use this round
-/// anything else. A control inside one with an [errorText] shows itself as
-/// wrong.
+/// Text fields and pickers have their own. With an [errorText], the control in
+/// it is red too.
 ///
 /// {@category Inputs}
 class SpectrumField extends StatelessWidget {
-  /// [child] with its words.
+  /// A label and texts for [child].
   const SpectrumField({
     super.key,
     this.labelText,
@@ -171,30 +169,32 @@ class SpectrumField extends StatelessWidget {
     required this.child,
   });
 
-  /// Its name.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText]; an empty string marks the
-  /// control without words.
+  /// The error text, shown instead of [helperText]. An empty text makes only
+  /// the control red.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// How large its words are; its form's size when null.
+  /// The size of the label and the texts; when null, that of its form, or
+  /// medium without one.
   final SpectrumSize? size;
 
-  /// The control's focus: a tap on the name gives it.
+  /// The focus node of the control. A press on the label then gives it the
+  /// focus.
   final FocusNode? focusNode;
 
-  /// Whether the name, the control and the help are read as one; decided by
-  /// the control when null.
+  /// Whether a screen reader reads the label, the control and the help text as
+  /// one; when null, the control decides.
   final bool? mergeSemantics;
 
   /// The control.
@@ -224,10 +224,9 @@ class SpectrumField extends StatelessWidget {
   }
 }
 
-/// [child] with a field's words. With [showsLabel] off the name is only heard;
-/// a [group] of check boxes or radios stands further from its words, and shows
-/// a sign before what is wrong. One that [fills] is as wide as its place, where
-/// a group is as wide as its choices. Not exported.
+/// [child] with a label and texts. Without [showsLabel], only a screen reader
+/// gets the label. [group] is for several checkboxes or radio buttons, and with
+/// [fills] the control is as wide as the space.
 Widget spectrumField({
   required SpectrumSize size,
   String? labelText,
@@ -398,9 +397,9 @@ Widget _frame(
   );
 }
 
-/// The star after the name of a field that has to be filled in. Not exported.
+/// The mark after the label of a field that must be filled in.
 class SpectrumRequiredMark extends StatelessWidget {
-  /// A star as large as [part]'s words ask for.
+  /// A mark in the size of [part].
   const SpectrumRequiredMark({
     super.key,
     required this.part,
@@ -410,7 +409,7 @@ class SpectrumRequiredMark extends StatelessWidget {
   /// The field.
   final SpectrumPart part;
 
-  /// The star's colour.
+  /// The colour.
   final Color color;
 
   @override
@@ -440,11 +439,9 @@ class SpectrumRequiredMark extends StatelessWidget {
   );
 }
 
-/// The box of a field: white with a grey edge, which turns black while the
-/// field is typed in; with the keyboard's focus it has the ring too. Not
-/// exported.
+/// The box of a field.
 class SpectrumFieldBox extends StatefulWidget {
-  /// A box round [child].
+  /// A box for [child].
   const SpectrumFieldBox({
     super.key,
     required this.layers,
@@ -458,29 +455,29 @@ class SpectrumFieldBox extends StatefulWidget {
     required this.child,
   });
 
-  /// Its styles, the first wins.
+  /// The styles; the first one wins.
   final List<SpectrumStyle?> layers;
 
-  /// Its states; [WidgetState.focused] while something in it has the focus.
+  /// The states; it is focused while something in it has the focus.
   final Set<WidgetState> states;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// Whether its ends are round, as a search field's.
+  /// Whether its ends are round, as in a search field.
   final bool isPill;
 
-  /// Whether it holds several lines, and what is beside them stands at the
+  /// Whether it has several lines. [leading] and [trailing] are then beside the
   /// first.
   final bool isMultiline;
 
-  /// The room at its start and its end; as its height asks for when null.
+  /// The space at the start and the end; when null, that for its height.
   final EdgeInsetsDirectional? padding;
 
-  /// What stands before the text.
+  /// Something before the text.
   final Widget? leading;
 
-  /// What stands after the text, and after the sign of what is wrong.
+  /// Something after the text and the error icon.
   final Widget? trailing;
 
   /// The text.
@@ -583,52 +580,53 @@ class _SpectrumFieldBoxState extends State<SpectrumFieldBox> {
           minWidth: part.look.minimumSize?.width ?? part.height,
           minHeight: part.look.minimumSize?.height ?? part.heightOf(context),
         ),
-        child: Padding(
-          padding: widget.isMultiline
-              ? const EdgeInsets.symmetric(vertical: 2)
-              : EdgeInsets.zero,
-          child: Row(
-            crossAxisAlignment: widget.isMultiline
-                ? CrossAxisAlignment.start
-                : CrossAxisAlignment.center,
-            children: [
-              SizedBox(width: room?.left ?? 2 + (own?.start ?? side)),
-              if (widget.leading case final lead?) beside(lead),
-              Expanded(child: widget.child),
-              if (wrong)
-                Padding(
-                  padding: EdgeInsetsDirectional.only(start: part.gap),
-                  child: Transform.translate(
-                    offset: Offset(
-                      part.direction == TextDirection.ltr
-                          ? part.iconInset
-                          : -part.iconInset,
-                      0,
-                    ),
-                    child: beside(
-                      SpectrumIcon(
-                        SpectrumIcons.alertTriangle,
-                        size: part.line,
-                        color: c.negative[900],
-                      ),
+        child: Row(
+          crossAxisAlignment: widget.isMultiline
+              ? CrossAxisAlignment.start
+              : CrossAxisAlignment.center,
+          children: [
+            SizedBox(width: room?.left ?? 2 + (own?.start ?? side)),
+            if (widget.leading case final lead?) beside(lead),
+            // Clear of the edge's lines, which are drawn over the box.
+            Expanded(
+              child: Padding(
+                padding: EdgeInsets.symmetric(
+                  vertical: widget.isMultiline ? 2 : 0,
+                ),
+                child: widget.child,
+              ),
+            ),
+            if (wrong)
+              Padding(
+                padding: EdgeInsetsDirectional.only(start: part.gap),
+                child: Transform.translate(
+                  offset: Offset(
+                    part.direction == TextDirection.ltr
+                        ? part.iconInset
+                        : -part.iconInset,
+                    0,
+                  ),
+                  child: beside(
+                    SpectrumIcon(
+                      SpectrumIcons.alertTriangle,
+                      size: part.line,
+                      color: c.negative[900],
                     ),
                   ),
                 ),
-              if (widget.trailing case final end?) beside(end),
-              SizedBox(width: room?.right ?? 2 + (own?.end ?? side)),
-            ],
-          ),
+              ),
+            if (widget.trailing case final end?) beside(end),
+            SizedBox(width: room?.right ?? 2 + (own?.end ?? side)),
+          ],
         ),
       ),
     );
   }
 }
 
-/// A [SpectrumFieldBox] that finds out by itself whether a pointer is over it
-/// and whether something in it has the focus: for a field of several entries.
-/// Not exported.
+/// A [SpectrumFieldBox] that knows itself whether it is hovered or focused.
 class SpectrumFieldShell extends StatefulWidget {
-  /// A box round [child].
+  /// A box for [child].
   const SpectrumFieldShell({
     super.key,
     required this.layers,
@@ -642,25 +640,26 @@ class SpectrumFieldShell extends StatefulWidget {
     required this.child,
   });
 
-  /// Its styles, the first wins.
+  /// The styles; the first one wins.
   final List<SpectrumStyle?> layers;
 
-  /// How large it is.
+  /// The size.
   final SpectrumSize size;
 
-  /// Whether it can be used, and whether what is in it is wrong.
+  /// Whether it can be used, and whether it has an error.
   final bool enabled, isError;
 
-  /// Whether it holds several lines.
+  /// Whether it has several lines. [leading] and [trailing] are then beside the
+  /// first.
   final bool isMultiline;
 
-  /// The room at its start and its end.
+  /// The space at the start and the end.
   final EdgeInsetsDirectional? padding;
 
-  /// What stands before and after the entries.
+  /// Something before and after the content.
   final Widget? leading, trailing;
 
-  /// The entries.
+  /// The content.
   final Widget child;
 
   @override
@@ -699,8 +698,8 @@ class _SpectrumFieldShellState extends State<SpectrumFieldShell> {
   );
 }
 
-/// How the small grey keys at the end of a field stand: how wide each is, how
-/// far from the next and from the field's end. Not exported.
+/// The width of the small buttons at the end of a field, the space between
+/// them, and the space after the last.
 ({double box, double gap, double end}) spectrumFieldKeys(SpectrumPart part) =>
     switch (part.size) {
       SpectrumSize.xs || SpectrumSize.s => (box: part.px(16), gap: 8, end: 2),
@@ -709,11 +708,10 @@ class _SpectrumFieldShellState extends State<SpectrumFieldShell> {
       SpectrumSize.xl => (box: part.px(32), gap: 8, end: 6),
     };
 
-/// A small grey key at the end of a field: a step up or down, an arrow, a
-/// calendar. What takes its press is as high as the field and reaches to the
-/// next. Not exported.
+/// A small grey button at the end of a field, such as to open a calendar. It
+/// doesn't react to a press itself.
 class SpectrumFieldKey extends StatelessWidget {
-  /// A key that shows [sign].
+  /// A button with [sign].
   const SpectrumFieldKey({
     super.key,
     required this.sign,
@@ -721,13 +719,13 @@ class SpectrumFieldKey extends StatelessWidget {
     required this.size,
   });
 
-  /// What is on it.
+  /// The icon.
   final Widget sign;
 
-  /// Its states.
+  /// The states to show.
   final Set<WidgetState> states;
 
-  /// How large its field is.
+  /// The size of the field.
   final SpectrumSize size;
 
   @override
@@ -768,21 +766,21 @@ class SpectrumFieldKey extends StatelessWidget {
   }
 }
 
-/// The room between a field's end and its last [SpectrumFieldKey]. Not exported.
+/// The space after the last [SpectrumFieldKey] of a field.
 double spectrumFieldKeysEnd(SpectrumPart part) {
   final (box: _, :gap, :end) = spectrumFieldKeys(part);
   return end - math.min(gap / 2, end);
 }
 
-/// A plus, or a minus, for a [SpectrumFieldKey]. Not exported.
+/// A plus or a minus for a [SpectrumFieldKey].
 class SpectrumStepMark extends StatelessWidget {
-  /// The mark for a field of [size].
+  /// A plus or a minus for a field of [size].
   const SpectrumStepMark({super.key, required this.isPlus, required this.size});
 
   /// Whether it is a plus.
   final bool isPlus;
 
-  /// How large the field is.
+  /// The size of the field.
   final SpectrumSize size;
 
   @override
@@ -809,12 +807,12 @@ class SpectrumStepMark extends StatelessWidget {
   }
 }
 
-/// The arrow of a field that opens a menu. Not exported.
+/// The arrow of a field that opens a menu.
 class SpectrumOpenMark extends StatelessWidget {
   /// The arrow for a field of [size].
   const SpectrumOpenMark({super.key, required this.size});
 
-  /// How large the field is.
+  /// The size of the field.
   final SpectrumSize size;
 
   @override

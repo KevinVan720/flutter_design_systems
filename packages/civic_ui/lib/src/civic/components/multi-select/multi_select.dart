@@ -13,21 +13,10 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../text-field/text_field.dart';
 
-/// Several answers chosen from a long list: the answers chosen so far
-/// stand over the field, each solid in the action colour with a cross
-/// after its text, and the field below them suggests more as someone
-/// types, in the combobox's list. Where the answers are few, checkboxes
-/// show them all at once and are quicker.
+/// A field to select several options of a long list. The selected ones are
+/// above it and are removed with a press.
 ///
-/// A press on a chosen answer removes it. From the field, Backspace on
-/// nothing typed (or Left at its start) steps back onto the answers, where
-/// Backspace or Delete removes the one with the focus; a screen reader
-/// offers each answer's removal as an action. [maxTags] stops the
-/// suggestions once that many are chosen.
-///
-/// [values] in, [onChanged] out. Reads [CivicStyle] as the text field does
-/// for the field (its `style:`, then [CivicThemeData.textFieldStyle]); the
-/// chosen answers read [CivicThemeData.chipStyle].
+/// For a few options, use a [CivicCheckboxGroup].
 ///
 /// ```dart
 /// CivicMultiSelect<String>(
@@ -38,7 +27,7 @@ import '../text-field/text_field.dart';
 /// )
 /// ```
 class CivicMultiSelect<T extends Object> extends StatelessWidget {
-  /// A multi-select.
+  /// A field to select several of the [options].
   const CivicMultiSelect({
     super.key,
     required this.values,
@@ -58,57 +47,52 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The answers chosen, in the order chosen.
+  /// The selected options, in order.
   final List<T> values;
 
-  /// Called with the answers after each is added or removed.
+  /// Called with the selected options when one is added or removed.
   final ValueChanged<List<T>> onChanged;
 
-  /// The answers offered; the field narrows them by what is typed.
+  /// The options, in order. The typed text filters them.
   final Iterable<T> options;
 
-  /// Looks answers up as someone types, in place of [options].
+  /// Finds the options for the typed text, such as on a server, instead of
+  /// [options].
   final RawOptionSearch<T>? search;
 
-  /// An answer's words; null: its `toString`.
+  /// The text of an option; its `toString` when null.
   final String Function(T option)? displayStringForOption;
 
-  /// The question.
+  /// The label.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the answers are fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The most answers it takes.
+  /// How many options can be selected; no limit when null.
   final int? maxTags;
 
-  /// What a screen reader calls a chosen answer's removal; null: ui_core's
-  /// words ("Remove").
+  /// What a screen reader says for removing an option; "Remove" in the app's
+  /// language when null.
   final String? deleteLabel;
 
-  /// The field's text; the caller disposes it.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes answers.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Overrides for the field's look.
-  ///
-  /// `tapTargetSize` doesn't apply: its chosen answers are chips, whose targets
-  /// [CivicThemeData.chipStyle] sets.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
+  /// The style of the text field, over [CivicThemeData.textFieldStyle]. The
+  /// selected options use [CivicThemeData.chipStyle].
   final CivicStyle? style;
 
   String _say(T option) =>
@@ -213,8 +197,7 @@ class CivicMultiSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A chosen answer: a chip's surface, solid in the action colour, with a
-/// cross after its text; a press removes it.
+/// A selected option.
 class _Chosen extends StatefulWidget {
   const _Chosen({
     required this.label,

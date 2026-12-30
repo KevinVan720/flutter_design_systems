@@ -12,14 +12,13 @@ import '../theme/theme.dart';
 import 'choices.dart';
 import 'common.dart';
 
-/// The nodes of an [AntTree], which are open and which one is chosen.
+/// The items of an [AntTree], and which of them are open and selected.
 ///
 /// {@category Data}
 typedef AntTreeController<T extends Object> = RawTreeController<T>;
 
-/// Rows that hold rows: folders and what is in them.
-///
-/// The arrow keys go up and down, open a row and close it.
+/// A list of items inside items, such as folders and files, which can be opened
+/// and closed.
 ///
 /// ```dart
 /// AntTree<Folder>(
@@ -32,7 +31,7 @@ typedef AntTreeController<T extends Object> = RawTreeController<T>;
 ///
 /// {@category Data}
 class AntTree<T extends Object> extends StatelessWidget {
-  /// The tree of what [controller] holds.
+  /// A tree of the items in [controller].
   const AntTree({
     super.key,
     required this.controller,
@@ -46,32 +45,40 @@ class AntTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes.
+  /// The items, and which of them are open and selected.
   final AntTreeController<T> controller;
 
-  /// A node's words.
+  /// The label of an item.
   final String Function(T node) labelOf;
 
-  /// A node's icon.
+  /// The icon of an item; null for none.
   final Widget? Function(T node, {required bool expanded})? iconOf;
 
-  /// Whether lines join the nodes.
+  /// Whether lines connect the items.
   final bool showLine;
 
-  /// The nodes without others in them that are ticked: each row has a check box
-  /// then, and one that holds others is ticked when all in it are.
+  /// The checked items, without those that have items inside them.
+  ///
+  /// When set, every row has a check box. That of an item with items inside it
+  /// is checked when all of them are.
   final Set<T>? checked;
 
-  /// Called with the nodes that are to be ticked.
+  /// Called with the new checked items.
   final ValueChanged<Set<T>>? onCheckedChanged;
 
-  /// Called with a node that is opened: a double press, or Enter.
+  /// Called when an item without items inside it is pressed, and for any item
+  /// with Enter.
+  ///
+  /// When null, this checks the item in a tree with check boxes. In another
+  /// tree, Enter opens and closes it.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.treeStyle]: the rows, their words and icons.
+  /// The style of the rows, over [AntThemeData.treeStyle].
+  ///
+  /// Doesn't use `minimumSize`.
   final AntStyle? style;
 
   @override

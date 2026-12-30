@@ -16,18 +16,18 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: Last day available.
 - `required ValueChanged<DateTime>? onDateChanged`: Receives the chosen day.
 - `DateTime? selectedDate`: Day marked on the grid.
-- `DateTime? currentDate`: Today; the clock's when null.
-- `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be taken.
+- `DateTime? currentDate`: The day marked as today; null uses the date of the device.
+- `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; null allows all.
 - `bool autofocus = false`
 
-`StudioCalendar.range(…)`: A calendar that takes a span of days, over `months` months side by side. Also takes `required ValueChanged<StudioDateRange>? onRangeChanged`, `StudioDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`StudioCalendar.range(…)`: A calendar to choose the first and the last day of a range in, with `months` months side by side. Also takes `required ValueChanged<StudioDateRange>? onRangeChanged`, `StudioDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 
 `StudioDateRange(…)`
 
-- `required DateTime start`: Its first day.
-- `required DateTime end`: Its last day.
+- `required DateTime start`: The first day.
+- `required DateTime end`: The last day.
 
 ## Choose a day on the calendar
 

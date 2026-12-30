@@ -14,33 +14,30 @@ import 'field.dart';
 import 'opening.dart';
 import 'text_field.dart';
 
-/// One choice of a [NothingSelect].
+/// An option of a [NothingSelect].
 ///
 /// {@category Inputs}
 @immutable
 class NothingSelectItem<T> {
-  /// The choice [value], shown as [label].
+  /// An option for [value], called [label].
   const NothingSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value it stands for.
   final T value;
 
-  /// Its words.
+  /// Its label.
   final String label;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A field that opens a menu of choices and holds one.
-///
-/// [NothingSelect.pill] is a button instead of a field, for a choice over a
-/// list: what it shows, how it is sorted. Its menu is as wide as its longest
-/// choice; a field's is as wide as the field.
+/// A field that opens a menu for choosing one option. Use [NothingSelect.pill]
+/// for a button that does the same, such as above a list.
 ///
 /// ```dart
 /// NothingSelect<Role>(
@@ -56,7 +53,7 @@ class NothingSelectItem<T> {
 ///
 /// {@category Inputs}
 class NothingSelect<T extends Object> extends StatelessWidget {
-  /// The choices [items], at [value].
+  /// A field with [items], of which that of [value] is chosen.
   const NothingSelect({
     super.key,
     required this.items,
@@ -74,7 +71,7 @@ class NothingSelect<T extends Object> extends StatelessWidget {
   }) : semanticLabel = null,
        _pill = false;
 
-  /// A round button that shows [value] and opens the choices.
+  /// A round button that shows [value] and opens the options.
   ///
   /// ```dart
   /// NothingSelect<Shown>.pill(
@@ -106,44 +103,45 @@ class NothingSelect<T extends Object> extends StatelessWidget {
 
   final bool _pill;
 
-  /// The choices, in order.
+  /// The options in their order.
   final List<NothingSelectItem<T>> items;
 
-  /// The one chosen; null for none yet.
+  /// The chosen value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What a screen reader calls a [NothingSelect.pill].
+  /// The name of a [NothingSelect.pill] for a screen reader.
   final String? semanticLabel;
 
-  /// What stands in it while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether a choice has to be made.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The field's states, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// The field's look over [NothingThemeData.selectStyle]: the box,
-  /// its edge, the words, the chevron, the corner, the padding and the cursor.
+  /// The style of the field, over [NothingThemeData.selectStyle]: the
+  /// background, the outline, the text, the arrow, the corners, the space
+  /// inside, the smallest size and the mouse cursor.
   final NothingStyle? style;
 
-  /// The menu's look over [NothingThemeData.menuStyle].
+  /// The style of the menu, over [NothingThemeData.menuStyle].
   final NothingStyle? menuStyle;
 
   String _label(T option) {
@@ -329,7 +327,7 @@ class NothingSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The piece a menu stands on, with its shadow.
+/// The panel of a menu.
 class NothingMenuPanel extends StatelessWidget {
   /// A panel that opens with [animation].
   const NothingMenuPanel({
@@ -341,17 +339,17 @@ class NothingMenuPanel extends StatelessWidget {
     required this.child,
   });
 
-  /// How open it is.
+  /// How far it is open.
   final Animation<double>? animation;
 
-  /// The side toward what opened it, which keeps its place as it grows.
+  /// The side toward what opened it, which stays in its place while it grows.
   final AlignmentGeometry alignment;
 
-  /// Whether it is the short list of a [NothingSelect.pill]: in the light it is
-  /// as grey as the page.
+  /// Whether it is the short list of a [NothingSelect.pill], which is as grey
+  /// as the page in light mode.
   final bool isFilter;
 
-  /// Its look over [NothingThemeData.menuStyle].
+  /// Its style, over [NothingThemeData.menuStyle].
   final NothingStyle? style;
 
   /// The rows.
@@ -382,9 +380,7 @@ class NothingMenuPanel extends StatelessWidget {
   }
 }
 
-/// A row of a menu and of every list that a field opens: a tick stands on the
-/// one chosen, and the one that a press or Return would take is a pale pill,
-/// with the ring of focus once the arrow keys have moved to it.
+/// A row of a menu.
 class NothingMenuRow extends StatelessWidget {
   /// A row in [states].
   const NothingMenuRow({
@@ -399,30 +395,29 @@ class NothingMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
   /// Its states.
   final Set<WidgetState> states;
 
-  /// Whether it is chosen, in a list where rows can be: a tick stands before
-  /// the words, or keeps its room there. With an icon there it stands at the
-  /// row's end. Null in a list of actions.
+  /// Whether it is chosen, which shows a check mark. If the row has an icon,
+  /// the mark is at the end. Null is for a list of actions.
   final bool? chosen;
 
-  /// An icon before the words.
+  /// The icon before the label.
   final Widget? leading;
 
-  /// A key or an icon after them.
+  /// What is after the label, such as a shortcut.
   final Widget? trailing;
 
-  /// Whether it destroys something.
+  /// Whether it deletes something: its label is red.
   final bool isDestructiveAction;
 
-  /// How far the pill stands in from the sides.
+  /// The space between the row's background and the sides of the menu.
   final double inset;
 
-  /// Its look over [NothingThemeData.menuStyle].
+  /// Its style, over [NothingThemeData.menuStyle].
   final NothingStyle? style;
 
   @override
@@ -517,8 +512,7 @@ class NothingMenuRow extends StatelessWidget {
   }
 }
 
-/// One choice in the short list of a [NothingSelect.pill]: the one chosen is a
-/// dark pill with a tick before its words. Not exported.
+/// An option in the list of a [NothingSelect.pill].
 class NothingChoiceRow extends StatelessWidget {
   /// A row in [states].
   const NothingChoiceRow({
@@ -530,19 +524,19 @@ class NothingChoiceRow extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// Its states.
+  /// The states of the row.
   final Set<WidgetState> states;
 
-  /// Whether it is the one chosen.
+  /// Whether it is the chosen one.
   final bool chosen;
 
-  /// Whether its words are as small as a button's.
+  /// Whether its text is as small as that of a button.
   final bool small;
 
-  /// Its look over [NothingThemeData.menuStyle].
+  /// Its style, over [NothingThemeData.menuStyle].
   final NothingStyle? style;
 
   @override
@@ -600,12 +594,12 @@ class NothingChoiceRow extends StatelessWidget {
   }
 }
 
-/// One row of a [NothingMenu]: an action, or a line between actions.
+/// A row of a [NothingMenu]: an action, or a line between actions.
 ///
 /// {@category Actions}
 typedef NothingMenuEntry = RawMenuEntry;
 
-/// A menu of actions that opens from what [builder] draws.
+/// A menu that a button opens.
 ///
 /// ```dart
 /// NothingMenu(
@@ -628,7 +622,7 @@ typedef NothingMenuEntry = RawMenuEntry;
 ///
 /// {@category Actions}
 class NothingMenu extends StatelessWidget {
-  /// A menu of [entries].
+  /// A menu with [entries].
   const NothingMenu({
     super.key,
     required this.entries,
@@ -638,21 +632,20 @@ class NothingMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, in order.
+  /// The entries in their order.
   final List<NothingMenuEntry> entries;
 
-  /// Draws what opens it.
+  /// Builds the button. Open the menu with `anchor.toggle`.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// The edge of what opens it that it lines up with: its start, or its end
-  /// where it stands at the end of a row or a page.
+  /// Whether it lines up with the start, the middle or the end of the button.
   final RawPopoverAlign align;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [NothingThemeData.menuStyle]: the piece, the
-  /// words and the icons.
+  /// Its style, over [NothingThemeData.menuStyle]: the panel, the text, the
+  /// icons and the space inside.
   final NothingStyle? style;
 
   @override
@@ -716,9 +709,8 @@ class NothingMenu extends StatelessWidget {
   }
 }
 
-/// The row of [entry] in a menu; one with a menu of its own ends in an arrow.
-/// With [keepsRoom] a row without an icon or a tick keeps their room, so that
-/// the words line up. Not exported.
+/// The row of [entry] in a menu. With [keepsRoom], a row without an icon or a
+/// check mark leaves space for one, so that the labels line up.
 Widget nothingMenuEntryRow(
   NothingMenuEntry entry,
   Set<WidgetState> states, {
@@ -738,8 +730,8 @@ Widget nothingMenuEntryRow(
   style: style,
 );
 
-/// The rows of [entries], and of the menus they open, that stand in a menu with
-/// an icon or a tick. Not exported.
+/// The rows of [entries] and of their submenus that are in a menu with an icon
+/// or a check mark.
 Set<NothingMenuEntry> nothingRowsWithRoom(List<NothingMenuEntry> entries) => {
   if (entries.any((entry) => entry.leading != null || entry.checked != null))
     ...entries,
@@ -747,7 +739,7 @@ Set<NothingMenuEntry> nothingRowsWithRoom(List<NothingMenuEntry> entries) => {
     if (entry.children case final inner?) ...nothingRowsWithRoom(inner),
 };
 
-/// The piece the rows of a menu stand on. Not exported.
+/// The rows of a menu.
 Widget nothingMenuList(
   RawPopoverInfo info,
   List<Widget> rows, {
@@ -775,9 +767,9 @@ Widget nothingMenuList(
   ),
 );
 
-/// A line between two groups of a menu's rows. Not exported.
+/// The line between two groups of entries.
 class NothingMenuLine extends StatelessWidget {
-  /// The line.
+  /// A line.
   const NothingMenuLine({super.key});
 
   @override
@@ -795,8 +787,7 @@ class NothingMenuLine extends StatelessWidget {
   }
 }
 
-/// The arrow at the end of a field that opens a list, which turns with it. Not
-/// exported.
+/// The arrow at the end of a field that opens a list.
 class NothingOpenArrow extends StatelessWidget {
   /// The arrow of a list that [isOpen] or not.
   const NothingOpenArrow({super.key, required this.isOpen});
@@ -818,8 +809,8 @@ class NothingOpenArrow extends StatelessWidget {
   );
 }
 
-/// The closed field of a select or a date: what is chosen, and [icon] or the
-/// arrow of a list. Not exported.
+/// The closed field of a select or a date, with what is chosen and [icon] or an
+/// arrow.
 Widget nothingChoiceField(
   BuildContext context,
   List<NothingStyle?> layers,

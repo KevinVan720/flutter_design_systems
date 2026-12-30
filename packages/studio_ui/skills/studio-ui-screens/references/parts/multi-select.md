@@ -17,23 +17,23 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: Labels already on the draft.
 - `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
 - `Iterable<T> options = const []`: Labels available to attach.
-- `RawOptionSearch<T>? search`: Finds suggestions for the text typed, in place of filtering `options` (a lookup on a server).
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `required String Function(T) labelOf`: Each value's text.
-- `Widget Function(BuildContext, T)? optionBuilder`: An option's text in the list, in place of `labelOf`'s (which stays its name for typing and a screen reader): a `Text` in the row's lettering, or any widget.
-- `T? Function(String)? onCreate`: Makes a value of typed text; null takes only `options`.
+- `RawOptionSearch<T>? search`: Finds the options for the typed text, in place of `options`.
+- `Duration? debounceDuration`: How long the typing has to stop before `search` runs; null runs it at once.
+- `required String Function(T) labelOf`: The text of a value.
+- `Widget Function(BuildContext, T)? optionBuilder`: Builds an option in the list in place of the text of `labelOf`, which stays its name.
+- `T? Function(String)? onCreate`: Makes a value from the typed text; null only takes `options`.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: What it says while it holds nothing.
-- `String? helperText`: A note under it.
-- `String? errorText`: What is wrong, under it.
-- `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
-- `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
-- `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
-- `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
-- `int? maxTags`: The most values it takes.
-- `bool enabled = true`: Whether it takes input.
-- `bool Function(T)? isOptionEnabled`: Whether `option` may be taken.
-- `String? removeLabel`: A plate's cross's name, before the plate's text ("Remove Interviews"); when null, the localized `RawWidgetsLocalizations.tagInputDeleteLabel` ("Remove").
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `int? maxTags`: How many values it can hold; null sets no limit.
+- `bool enabled = true`: Whether it can be used.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
+- `String? removeLabel`: The name of the button to remove a value, for a screen reader, which reads the value after it; null says "Remove" in the user's language.
 
 ## Tag a draft
 

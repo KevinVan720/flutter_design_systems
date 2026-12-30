@@ -1,5 +1,4 @@
-/// Keys, written as a terminal writes them: `^K` for Control-K, `⏎` for
-/// Return, beside the action they work.
+/// Keyboard shortcuts as text.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,9 +10,7 @@ import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
 
-/// [activator]'s keys as a terminal writes them: `^` for Control, `M-` for
-/// Alt (Meta, as Emacs and readline say), `⌘` for Command, `⇧` for Shift,
-/// then the key (`⏎` Return, `esc`, `tab`, `␣` Space, arrows as `↑↓←→`).
+/// A shortcut as text, such as `^K` for Control and K.
 ///
 /// ```dart
 /// termKeyLabel(const SingleActivator(LogicalKeyboardKey.keyK, control: true)); // ^K
@@ -46,46 +43,36 @@ String _keyName(LogicalKeyboardKey key) {
   return label.length == 1 ? label.toUpperCase() : label.toLowerCase();
 }
 
-/// Whether keys are shown here: where a keyboard and a pointer reach the
-/// app ([RawInput.pointer], from [RawTapTargets]). Under touch there
-/// are no keys to press, so the look leaves them out: a [TermKey] draws
-/// nothing, a button's keys and a menu row's step aside, a status line's
-/// keys go, and so do the keys in the bottom line of a palette, a dialog, a
-/// sheet and a toast. A pane's footer is the app's own text: give keys
-/// there only where this is true.
+/// Whether shortcuts are shown: with a mouse they are, on a touch screen not.
+///
+/// Terminal's components leave them out by themselves. Ask for it where you
+/// write one into a text of your own.
 bool termKeysShown(BuildContext context) =>
     RawTapTargets.of(context).inputOn() == RawInput.pointer;
 
-/// A key or a chord shown beside an action: [keys] in the dim text colour, its
-/// letters in the text's font. A screen reader hears the keys as written,
-/// or, made [TermKey.of] an activator, in the reader's text
-/// (`rawShortcutLabel`: "Ctrl+K" for `^K`). Under touch it draws nothing
-/// ([termKeysShown]).
+/// A keyboard shortcut beside the action it is for. On a touch screen it shows
+/// nothing.
 ///
 /// ```dart
 /// const TermKey('^K');
 /// ```
 class TermKey extends StatelessWidget {
-  /// The key written [keys].
+  /// The shortcut written as [keys].
   const TermKey(this.keys, {super.key, this.style}) : _activator = null;
 
-  /// [activator]'s keys, written as [termKeyLabel] writes them and read
-  /// in the reader's text.
+  /// The shortcut [activator], which a screen reader reads in words.
   TermKey.of(SingleActivator activator, {super.key, this.style})
     : keys = termKeyLabel(activator),
       _activator = activator;
 
   final SingleActivator? _activator;
 
-  /// Overrides, over the theme's [TermComponentThemes.key]: `foreground`
-  /// (the keys' text) and `textStyle` (their weight).
+  /// Its style, over [TermComponentThemes.key].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment` and `textStyle`.
+  /// Doesn't use `sideColor` and `mouseCursor`.
   final TermStyle? style;
 
-  /// The keys, as written: `^K`, `⏎`, `g h`.
+  /// The text of the shortcut, such as `^K`.
   final String keys;
 
   @override

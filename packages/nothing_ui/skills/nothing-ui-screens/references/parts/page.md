@@ -2,7 +2,7 @@
 
 ## `NothingApp`
 
-The app itself: the look in light and dark mode, page motion, toasts.
+The whole app, with light and dark mode and toasts.
 
 `NothingApp(…)`
 
@@ -15,15 +15,15 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `RouteFactory? onUnknownRoute`: As `WidgetsApp.onUnknownRoute`.
 - `NotificationListenerCallback<NavigationNotification>? onNavigationNotification`: As `WidgetsApp.onNavigationNotification`.
 - `List<NavigatorObserver> navigatorObservers = const []`: As `WidgetsApp.navigatorObservers`.
-- `TransitionBuilder? builder`: Builds what stands round every page, inside the theme.
-- `String title = ''`: The app's name, for the system.
-- `GenerateAppTitle? onGenerateTitle`: The app's name in the reader's language, in place of `title`.
-- `Color? color`: The app's colour for the system; the light page's when null.
-- `NothingThemeData? theme`: The light theme; `NothingThemeData.light` when null.
-- `NothingThemeData? darkTheme`: The dark theme; `NothingThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
-- `Locale? locale`: The language; the system's when null.
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
+- `TransitionBuilder? builder`: Builds what is around every page, inside the theme.
+- `String title = ''`: The app's name for the system, such as in the list of open apps.
+- `GenerateAppTitle? onGenerateTitle`: The app's name in the app's language, in place of `title`.
+- `Color? color`: The app's colour for the system; null takes the page's in light mode.
+- `NothingThemeData? theme`: The light theme; null takes `NothingThemeData.light`.
+- `NothingThemeData? darkTheme`: The dark theme; null takes `NothingThemeData.dark`.
+- `Brightness? brightness`: Whether the app is light or dark; null follows the device.
+- `Locale? locale`: The language; null takes the device's.
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The texts of the app, before ui_core's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
 - `LocaleResolutionCallback? localeResolutionCallback`: As `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages the app has.
@@ -39,25 +39,25 @@ The app itself: the look in light and dark mode, page motion, toasts.
 
 ## `NothingSliverAppBar`
 
-The bar of a page that scrolls: the page's name stands large under it and shrinks into it.
+The bar of a page that scrolls, with a large title that moves into it.
 
 `NothingSliverAppBar(…)`
 
-- `required String title`: The page's name.
-- `Widget? leading`: What stands before it, in place of the button back.
-- `List<Widget> actions = const []`: Buttons at its end.
-- `bool automaticallyImplyLeading = true`: Whether a page that can be left gets a button back.
-- `double maxWidth = nothingPageWidth`: How far its name and its buttons stand apart at most: as wide as what the page holds, in the middle of the bar.
+- `required String title`: The title.
+- `Widget? leading`: What is before the title, in place of the back button.
+- `List<Widget> actions = const []`: The buttons at the end.
+- `bool automaticallyImplyLeading = true`: Whether it has a back button on a page that was opened from another one.
+- `double maxWidth = nothingPageWidth`: The largest distance between the title and the buttons: give it the width of the page's content.
 
 ## `NothingSliverPage`
 
-What stands under that bar: one column in the middle, at most 1200 wide.
+The content below that bar: one column in the middle, at most 1200 wide.
 
 `NothingSliverPage(…)`
 
 - `required Widget sliver`
-- `double maxWidth = nothingPageWidth`: How wide the column is at most, without its margins; give the bar over it the same.
-- `EdgeInsetsGeometry? padding`: The room round it, in place of the page's margins and the room at its foot.
+- `double maxWidth = nothingPageWidth`: The largest width of the column, without its margins.
+- `EdgeInsetsGeometry? padding`: The space around it; null takes the page's margins and the space at its bottom.
 
 ## `NothingSliverListGroup`
 
@@ -67,11 +67,11 @@ A group of hundreds of rows in a page that scrolls.
 
 - `required int itemCount`: How many rows there are.
 - `required IndexedWidgetBuilder itemBuilder`: Builds the row at an index.
-- `int? Function(Key)? findChildIndexCallback`: Where the row with a key stands now, so that a row keeps its state when the list changes round it.
+- `int? Function(Key)? findChildIndexCallback`: The index of the row with a key, so that a row keeps its state when the list changes.
 
 ## `NothingPageRoute`
 
-Pushes a page.
+Opens a page with the `Navigator`.
 
 `NothingPageRoute<T>(…)`
 
@@ -84,10 +84,10 @@ Pushes a page.
 
 ## `NothingDestination`
 
-One place of the app shell.
+A page of the app's navigation.
 
 `NothingDestination(…)`
 
-- `required Widget icon`: Its icon.
-- `required String label`: Its name.
-- `String? badge`: A short count: after the name where the names stand beside the icons, a red dot on the icon where they don't.
+- `required Widget icon`: The icon.
+- `required String label`: The label.
+- `String? badge`: A short number after the label in the sidebar.

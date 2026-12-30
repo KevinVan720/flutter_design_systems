@@ -1,20 +1,10 @@
 part of 'heatmap.dart';
 
-/// A value picked on a ruler: hairline ticks, a numbered one every
-/// [majorEvery] steps, the value written over the scale and a 2 px line in
-/// the foreground over the middle.
+/// A ruler to drag, for choosing a number such as a weight. It is as wide as it
+/// is allowed to be.
 ///
-/// The picker is ui_core's [RawRulerPicker]. A drag moves the scale, a fling
-/// coasts on and settles on a step, a mouse wheel or a trackpad scrolls it,
-/// and each step crossed is felt where the platform gives feedback. It is one
-/// Tab stop: the arrows move a step (Right and Up raise it; Left in right to
-/// left), Page Up and Page Down [majorEvery] steps, Home and End the ends. A
-/// screen reader hears a slider: [semanticLabel] (else [label]) and the value
-/// as [valueFormat] writes it. Inside a field in error it reads as invalid and
-/// takes the error ink. Right to left, the values grow to the left.
-///
-/// It fills the width it is given and stands as tall as its words need, the
-/// ticks' numbers written without the unit the value carries.
+/// The arrow keys move it by [step], Page Up and Page Down by [majorEvery]
+/// steps.
 ///
 /// ```dart
 /// MinimalRulerPicker(
@@ -27,7 +17,7 @@ part of 'heatmap.dart';
 /// )
 /// ```
 class MinimalRulerPicker extends StatelessWidget {
-  /// A ruler picking [value] from [min] to [max] in steps of [step].
+  /// A ruler from [min] to [max], at [value].
   const MinimalRulerPicker({
     super.key,
     required this.value,
@@ -47,45 +37,44 @@ class MinimalRulerPicker extends StatelessWidget {
        assert(step > 0, 'a step moves'),
        assert(majorEvery > 0, 'a major tick comes round');
 
-  /// The value under the indicator, from [min] to [max].
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each step the scale settles on; null turns the picker off.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// The step the scale settles on.
+  /// The distance between two values.
   final double step;
 
-  /// How many steps from one labelled tick to the next.
+  /// How many steps there are from one long mark to the next.
   final int majorEvery;
 
-  /// What it sets, over the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label above the value, also the name for a screen reader.
   final String? label;
 
-  /// How the value and the ticks are written, with their unit; null, the
-  /// reader's numbers.
+  /// How the value is written, such as with a unit; null writes only the
+  /// number.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called with the value when a change starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value the scale settles on when a move ends.
+  /// Called with the new value when a change is finished.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The picker's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -420,17 +409,9 @@ class _MinimalRulerFade extends StatelessWidget {
   );
 }
 
-/// A value picked round the gauge's hairline arc, as [MinimalGauge] reads one:
-/// the arc drawn heavier up to the value, a slider's thumb at the value and
-/// the value in the middle.
+/// A dial to turn, for choosing a number such as a temperature.
 ///
-/// The dial is ui_core's [RawDialPicker]: a press or a drag anywhere on it
-/// points the value at the pointer's angle (past the arc's ends, the nearer
-/// end), snapped to [step]. It is one Tab stop: the arrows move a step,
-/// Page Up and Page Down [pageStep] (a tenth of the scale when null), Home
-/// and End the ends. A screen reader hears a slider: [semanticLabel] (else
-/// [label]) and the value as [valueFormat] writes it. The arc runs from the
-/// reading start, the other way round right to left.
+/// The arrow keys move it by [step], Page Up and Page Down by [pageStep].
 ///
 /// ```dart
 /// MinimalDialPicker(
@@ -444,7 +425,7 @@ class _MinimalRulerFade extends StatelessWidget {
 /// )
 /// ```
 class MinimalDialPicker extends StatelessWidget {
-  /// A dial picking [value] from [min] to [max] in steps of [step].
+  /// A dial from [min] to [max], at [value].
   const MinimalDialPicker({
     super.key,
     required this.value,
@@ -465,51 +446,50 @@ class MinimalDialPicker extends StatelessWidget {
   }) : assert(min < max, 'min reaches max'),
        assert(step > 0, 'a step moves');
 
-  /// The value the dial points at, from [min] to [max].
+  /// The value, from [min] to [max].
   final double value;
 
-  /// Called with each step the dial is pointed at; null turns it off.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// The step the dial snaps to.
+  /// The distance between two values.
   final double step;
 
-  /// How far Page Up and Page Down move it; null, a tenth of the scale.
+  /// How far Page Up and Page Down move it; null is a tenth of the range.
   final double? pageStep;
 
-  /// What it sets, under the value; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// The label below the value, also the name for a screen reader.
   final String? label;
 
-  /// How the value and the scale's ends are written, with their unit; null,
-  /// the reader's numbers.
+  /// How the value and the two ends are written, such as with a unit; null
+  /// writes only the number.
   final RawChartValueFormat? valueFormat;
 
-  /// How many labelled ticks stand round the scale, its ends included.
+  /// How many marks stand around the dial, with both ends.
   final int tickCount;
 
-  /// The dial's width and height.
+  /// Its width and height.
   final double size;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Called with the value when a drag or a key starts to move it.
+  /// Called with the value when a change starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value when a move ends.
+  /// Called with the new value when a change is finished.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The dial's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -648,7 +628,7 @@ class _MinimalDialPainter extends CustomPainter {
   final _MinimalDataInk ink;
   final TextScaler scaler;
 
-  /// The scale's least and greatest values, written.
+  /// The text of the lowest and the highest value.
   final (String, String) ends;
 
   @override

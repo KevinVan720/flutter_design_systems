@@ -75,22 +75,22 @@ class OneTagInput<T extends Object> extends StatefulWidget {
   /// The letters that end a tag, besides Enter.
   final List<String> separators;
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -208,13 +208,7 @@ class _OneTagInputState<T extends Object> extends State<OneTagInput<T>> {
             enabled: enabled,
             isError: widget.errorText != null,
             onTap: _focus.requestFocus,
-            padding: EdgeInsets.symmetric(
-              vertical: isTouch
-                  ? 0
-                  : tags.isEmpty
-                  ? 3
-                  : 6,
-            ),
+            padding: EdgeInsets.symmetric(vertical: isTouch ? 0 : 4),
             child: Wrap(
               spacing: 6,
               runSpacing: isTouch ? 0 : 6,

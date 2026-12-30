@@ -1,6 +1,5 @@
-/// The surfaces of Carbon's small choices, for a part built from them: a
-/// radio's and a switch's surface, the tick, the plate under a pointer and
-/// the keyline a small control's box stands on.
+/// The drawn controls of a checkbox, a radio and a switch, without their
+/// behaviour.
 library;
 
 import 'dart:math' as math;
@@ -14,18 +13,16 @@ import '../theme.dart';
 import 'spring.dart';
 import 'styled.dart';
 
-/// The plate under a small choice: none. Carbon's checkbox, radio button
-/// and toggle take no hover or press plate; their focus is Carbon's focus
-/// outline round the box. Kept for a style's [RawStyle.overlayColor].
+/// Always null: Carbon's checkbox, radio and switch have no highlight.
 Color? carbonChoiceOverlay(
   CarbonColors c,
   Set<WidgetState> states, {
   bool showsFocus = true,
 }) => null;
 
-/// A straight tick (or a dash for mixed), drawn on as it appears.
+/// The tick of a checkbox, or the dash when it is partly checked.
 class CarbonChoiceTick extends StatelessWidget {
-  /// A tick for [value] (null: mixed) in [color].
+  /// A tick in [color] for [value].
   const CarbonChoiceTick({
     super.key,
     required this.value,
@@ -33,13 +30,13 @@ class CarbonChoiceTick extends StatelessWidget {
     this.spring,
   });
 
-  /// Ticked, mixed (null) or not.
+  /// Whether it is checked; null for partly.
   final bool? value;
 
-  /// Its text colour.
+  /// Its colour.
   final Color color;
 
-  /// The spring it is drawn on with; null: the theme's state motion.
+  /// The spring it is drawn with; null uses [CarbonMotion.stateSpring].
   final ({double dampingRatio, double stiffness})? spring;
 
   @override
@@ -115,15 +112,13 @@ class _TickPainter extends CustomPainter {
       old.t != t || old.mixed != mixed || old.color != color;
 }
 
-/// A small control's surface beside its text, laid out as wide as its box,
-/// so the box stands on the row's start edge (a column's keyline, where a
-/// field's plane and label start); the plate round it reaches past the
-/// edge outward and the row is the target.
+/// Lays [child] out as wide as a checkbox, so that it lines up with the fields
+/// above it. What is wider may reach out at both sides.
 class CarbonOnKeyline extends StatelessWidget {
-  /// [child] on the keyline.
+  /// Lines [child] up with the fields.
   const CarbonOnKeyline({super.key, required this.child});
 
-  /// The control's surface.
+  /// The control.
   final Widget child;
 
   @override
@@ -138,12 +133,10 @@ class CarbonOnKeyline extends StatelessWidget {
   );
 }
 
-/// Carbon's radio button (`.cds--radio-button__appearance`): an 18 circle
-/// ruled 1 px in `icon-primary`, an 8 dot in `icon-primary` when chosen;
-/// `icon-disabled` when off, the rule in `support-error` when wrong. Focus
-/// draws Carbon's 2 px `focus` ring 1 px out from the circle. No plate.
+/// The circle of a radio, with its dot when [states] has
+/// [WidgetState.selected]. It can't be pressed by itself.
 class CarbonRadioIndicator extends StatelessWidget {
-  /// The surface.
+  /// A circle for [states].
   const CarbonRadioIndicator({
     super.key,
     required this.states,
@@ -154,16 +147,11 @@ class CarbonRadioIndicator extends StatelessWidget {
   /// The radio's states.
   final Set<WidgetState> states;
 
-  /// Whether the surface shows the keyboard's focus; false where the row
-  /// round it shows it.
+  /// Whether it shows the focus; false when the row around it does.
   final bool showsFocus;
 
-  /// The part's style, for [states]: the circle's fill ([RawStyle.backgroundColor]),
-  /// line ([RawStyle.side], else [RawStyle.sideColor]), outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
-  /// size ([RawStyle.fixedSize], at most [RawStyle.maximumSize]); an overlay
-  /// ([RawStyle.overlayColor]); the dot's text colour and side ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]) and the motion it grows on ([RawStyle.motion]).
+  /// Its style, resolved for [states]. `iconColor`, `iconSize` and `motion` are
+  /// the dot's.
   final RawStyleOf? style;
 
   @override
@@ -253,11 +241,12 @@ class _RingPainter extends CustomPainter {
       old.color != color || old.plane != plane || old.direction != direction;
 }
 
-/// Carbon's focus ring round a small control's box: 2 px in `focus`, 1 px
-/// out from it, following its corners: those of [child], where that is a
-/// [CarbonFrame], else of [decoration], else [radius] ([round] for a circle).
+/// A focus ring around [child].
+///
+/// It follows the corners of [decoration], or of a [CarbonFrame] as [child], or
+/// has the given [radius].
 class CarbonChoiceFocus extends StatelessWidget {
-  /// A ring round [child] while [shown].
+  /// A ring around [child] while [shown].
   const CarbonChoiceFocus({
     super.key,
     required this.shown,
@@ -270,16 +259,17 @@ class CarbonChoiceFocus extends StatelessWidget {
   /// Whether the ring shows.
   final bool shown;
 
-  /// The box.
+  /// What it stands around.
   final Widget child;
 
-  /// Whether the box is a circle.
+  /// Whether [child] is a circle.
   final bool round;
 
-  /// The box's corner radius.
+  /// The corner radius of [child].
   final double radius;
 
-  /// The plane the ring goes round, where a style can give it another outline.
+  /// The decoration whose corners the ring follows; null uses the one of
+  /// [child], or [round] and [radius].
   final CarbonDecoration? decoration;
 
   @override
@@ -302,15 +292,10 @@ class CarbonChoiceFocus extends StatelessWidget {
   );
 }
 
-/// Carbon's toggle (`.cds--toggle__switch`): a 48 × 24 pill in
-/// `toggle-off`, `support-success` when on, an 18 knob in `icon-on-color`
-/// 3 in from its ends that slides over Carbon's `fast-01`; disabled, the
-/// pill in `button-disabled` and the knob in `icon-on-color-disabled`.
-/// [small] is Carbon's small toggle: 32 × 16, a 10 knob with Carbon's check
-/// in it when on. Focus draws Carbon's 2 px `focus` ring 1 px out from the
-/// pill. No plate.
+/// The drawn switch, without its behaviour. For one that can be pressed use a
+/// [CarbonSwitch].
 class CarbonSwitchIndicator extends StatelessWidget {
-  /// The surface.
+  /// A switch that is on when [value] is true.
   const CarbonSwitchIndicator({
     super.key,
     required this.states,
@@ -323,32 +308,20 @@ class CarbonSwitchIndicator extends StatelessWidget {
   /// The switch's states.
   final Set<WidgetState> states;
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Overrides, over [CarbonThemeData.switchStyle] (then
-  /// [CarbonThemeData.toggleStyle]), for its state (selected while on):
-  /// the pill's fill ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else
-  /// [RawStyle.sideColor]), outline (a pill unless [RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners] give another),
-  /// [RawStyle.shadows] and size ([RawStyle.fixedSize],
-  /// [RawStyle.minimumSize], [RawStyle.maximumSize]); the knob's text colour
-  /// ([RawStyle.iconColor]) and side ([RawStyle.iconSize]); an overlay
-  /// ([RawStyle.overlayColor]); the motion it slides on ([RawStyle.motion]); and
-  /// what stands under and over the surface ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]).
+  /// Its style, over [CarbonThemeData.switchStyle] and
+  /// [CarbonThemeData.toggleStyle]. `iconColor` and `iconSize` are the thumb's.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `foregroundColor`, `padding` and `textStyle`. Also uses
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// Whether the surface shows the keyboard's focus; false where the row round
-  /// it shows it.
+  /// Whether it shows the focus; false when the row around it does.
   final bool showsFocus;
 
-  /// Carbon's small toggle: 32 × 16.
+  /// Whether it is 32 by 16 in place of 48 by 24.
   final bool small;
 
   @override

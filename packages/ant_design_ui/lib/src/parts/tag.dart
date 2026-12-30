@@ -14,24 +14,23 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'status.dart';
 
-/// How an [AntTag] is coloured.
+/// How an [AntTag] looks.
 ///
 /// {@category Data}
 enum AntTagVariant {
-  /// A pale ground.
+  /// A light background; on a phone the full colour.
   filled,
 
-  /// A pale ground with a line.
+  /// A border.
   outlined,
 
-  /// The full colour with white words.
+  /// The full colour.
   solid,
 }
 
-/// A small word on a coloured ground: a label, a state.
+/// A small label, such as for a status or a category.
 ///
-/// Its colour is one of the twelve ([hue]) or says how something stands
-/// ([status]); it is grey with neither.
+/// Its colour is its [hue] or that of its [status]; without them it is grey.
 ///
 /// ```dart
 /// AntTag(hue: AntHue.purple, child: const Text('Design'))
@@ -39,7 +38,7 @@ enum AntTagVariant {
 ///
 /// {@category Data}
 class AntTag extends StatelessWidget {
-  /// A tag that says [child].
+  /// A tag with [child].
   const AntTag({
     super.key,
     this.icon,
@@ -52,30 +51,31 @@ class AntTag extends StatelessWidget {
     required this.child,
   });
 
-  /// An icon before the word.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// Its colour.
+  /// The colour; null for that of the [status].
   final AntHue? hue;
 
-  /// What it says about something, where it has no [hue].
+  /// The status, which sets the colour when there is no [hue].
   final AntStatus status;
 
-  /// How it is coloured.
+  /// How it looks.
   final AntTagVariant variant;
 
-  /// Takes it away: a cross at its end when given.
+  /// Called when its close button is pressed; null shows no button.
   final VoidCallback? onClose;
 
-  /// What a screen reader calls the cross; the reader's word for removing it
-  /// when null.
+  /// The name of the close button for a screen reader; "Close" in the app's
+  /// language when null.
   final String? closeLabel;
 
-  /// Its look over [AntThemeData.tagStyle]: the ground, the line, the word, the
-  /// corner and the padding.
+  /// Its style, over [AntThemeData.tagStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final AntStyle? style;
 
-  /// The word.
+  /// The text.
   final Widget child;
 
   @override
@@ -281,8 +281,7 @@ class _Cross extends StatelessWidget {
   );
 }
 
-/// A tag that is on or off: grey words that turn white on blue. Several are a
-/// quick filter.
+/// A tag that is on or off, such as to filter a list.
 ///
 /// ```dart
 /// AntCheckableTag(
@@ -294,7 +293,7 @@ class _Cross extends StatelessWidget {
 ///
 /// {@category Data}
 class AntCheckableTag extends StatelessWidget {
-  /// A tag that says [child].
+  /// A tag with [child].
   const AntCheckableTag({
     super.key,
     required this.checked,
@@ -310,25 +309,27 @@ class AntCheckableTag extends StatelessWidget {
   /// Whether it is on.
   final bool checked;
 
-  /// Called with whether it is on; null turns it off for good.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// An icon before the word.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// What a screen reader says in place of the word.
+  /// The name for a screen reader, instead of the text.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.tagStyle].
+  /// Its style, over [AntThemeData.tagStyle].
+  ///
+  /// Doesn't use `minimumSize`.
   final AntStyle? style;
 
-  /// The word.
+  /// The text.
   final Widget child;
 
   @override

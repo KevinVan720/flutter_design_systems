@@ -1,4 +1,5 @@
-/// Navigation and progress through views, drawn as the comic's captions.
+/// The navigation at the side, tabs, page dots, steps, breadcrumbs and page
+/// numbers.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -30,13 +31,14 @@ import 'parts/glyph.dart';
 
 import 'parts/corners.dart';
 
-/// A permanent side navigation panel for a wide layout, [width] wide, beside the page in a `Row`.
+/// The navigation at the side of a desktop, with an icon and a label for each
+/// destination.
 ///
 /// ```dart
 /// ComicNavigationDrawer(destinations: destinations, selectedIndex: 0, onDestinationSelected: select)
 /// ```
 class ComicNavigationDrawer extends StatelessWidget {
-  /// Creates a drawer.
+  /// A drawer with [destinations].
   const ComicNavigationDrawer({
     super.key,
     this.style,
@@ -49,36 +51,32 @@ class ComicNavigationDrawer extends StatelessWidget {
     this.width = 304,
   });
 
-  /// This navigation drawer's style, over [ComicComponentThemes.navigationDrawerStyle]: fill (the drawer), side or edge (its end rule), padding.
+  /// Its style, over [ComicComponentThemes.navigationDrawerStyle].
   ///
-  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `depth`. Also uses
+  /// `shadows` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// How wide it stands where its parent leaves the width open, beside the page in a `Row`; a parent that bounds the
-  /// width (a sheet, a sized column) sets it instead. It is at most the screen less 56, a strip of the page to press
-  /// on, and fills the height it is given.
+  /// The width beside a page. It leaves at least 56 of the window free.
   final double width;
 
-  /// Destinations in reading order.
+  /// The destinations, in order.
   final List<ComicNavItem> destinations;
 
-  /// Current destination's position.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Selects by position, otherwise the destination's own onPressed runs.
+  /// Called with the index of the pressed destination, in place of its own
+  /// `onPressed`.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Optional content above the destinations.
+  /// Something above the destinations, such as the name of the app.
   final Widget? header;
 
-  /// Optional content below the destinations.
+  /// Something below the destinations, such as an account.
   final Widget? footer;
 
-  /// Overrides the localized navigation label.
+  /// The name for a screen reader; "Main" in the app's language when null.
   final String? semanticLabel;
   @override
   Widget build(BuildContext context) {
@@ -197,16 +195,16 @@ class ComicNavigationDrawer extends StatelessWidget {
   }
 }
 
-/// Tabs between views: one trough at the control corner and a field's height, with no dividers, the chosen tab a
-/// thumb (the trough's outline moved in by its border and 2 px) that slides. On a phone every tab takes one width across
-/// the bar; from 600 up each keeps to its text and the bar stands at the start. It scrolls sideways when the tabs need
-/// more space than the row has.
+/// Tabs, of which one is selected.
+///
+/// On a phone they share the full width, in a wider window they are as wide as
+/// their labels. Tabs that don't fit scroll.
 ///
 /// ```dart
 /// ComicTabBar(tabs: ['All', 'Saved'], selectedIndex: 0, onTap: select)
 /// ```
 class ComicTabBar extends StatefulWidget {
-  /// Creates a tab bar, distinct from the app's destination navigation.
+  /// A bar with [tabs].
   const ComicTabBar({
     this.tabWidgets,
     super.key,
@@ -218,31 +216,27 @@ class ComicTabBar extends StatefulWidget {
     this.semanticLabels,
   }) : assert(semanticLabels == null || semanticLabels.length == tabs.length);
 
-  /// The tabs as widgets, one for each of [tabs], drawn in their place: a [Text] is lettered as the string is; any other widget is laid out as given. The strings stay what sizes a tab, and what a screen reader reads unless [semanticLabels] says more.
+  /// The labels as widgets, one for each of [tabs]. A screen reader still reads
+  /// [tabs].
   final List<Widget>? tabWidgets;
 
-  /// What a screen reader hears for each tab, one for each of [tabs], where it says more than the tab's words: a count
-  /// its widget in [tabWidgets] draws as a badge ("Comments, 2 unread"). Null: [tabs]. The words in [tabs] still size
-  /// the tabs, so a name heard longer than it is drawn doesn't make a phone's tabs scroll.
+  /// The name of each tab for a screen reader, when it says more than [tabs],
+  /// such as "Comments, 2 new".
   final List<String>? semanticLabels;
 
-  /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its border), shape, foreground and textStyle (the tabs' words); its size properties set the tabs' height, never under the smallest tap target.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [ComicComponentThemes.tabBarStyle].
   final ComicStyle? style;
 
-  /// Tab labels in reading order.
+  /// The tabs, in order.
   final List<String> tabs;
 
-  /// Current tab position.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Selects a view; absent means disabled.
+  /// Called with the index of the pressed tab; null disables all of them.
   final ValueChanged<int>? onTap;
 
-  /// Overrides the localized group name.
+  /// The name for a screen reader.
   final String? semanticLabel;
   @override
   State<ComicTabBar> createState() => _ComicTabBarState();
@@ -485,16 +479,14 @@ class _ComicTabBarState extends State<ComicTabBar>
   }
 }
 
-/// Page indicators: a small caption mark a page, the current one longer. With [onPageChanged] the row is one control, as
-/// a phone's page control is: a press on a mark goes to its page, the arrow keys step (Home and End to the ends), and
-/// a screen reader adjusts it as a slider. One target, the whole row's height, instead of a row of small ones each
-/// inside its neighbours' reach.
+/// A dot for each page, the current one filled. With [onPageChanged] each goes
+/// to its page.
 ///
 /// ```dart
 /// ComicPageDots(pageCount: 4, selectedIndex: 1, semanticLabel: 'Pages', onPageChanged: select)
 /// ```
 class ComicPageDots extends StatelessWidget {
-  /// Creates page indicators.
+  /// Dots for [pageCount] pages.
   const ComicPageDots({
     super.key,
     this.style,
@@ -504,23 +496,23 @@ class ComicPageDots extends StatelessWidget {
     this.onPageChanged,
   }) : assert(pageCount >= 0);
 
-  /// This page dots's style, over [ComicComponentThemes.paginationStyle]: fill (a dot; at selected, the current one), side or edge (their borders).
+  /// Its style, over [ComicComponentThemes.paginationStyle].
   ///
-  /// `padding` doesn't apply: the dots stand on a fixed pitch, each in its own target.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `padding`.
   final ComicStyle? style;
 
-  /// Number of pages.
+  /// The number of pages.
   final int pageCount;
 
-  /// Current page position.
+  /// The index of the current page. The first is 0.
   final int selectedIndex;
 
-  /// The group's accessible label.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Selects a page; absent means display only.
+  /// Called with the page of the pressed dot; when null, the dots only show the
+  /// page.
   final ValueChanged<int>? onPageChanged;
   @override
   Widget build(BuildContext context) {
@@ -608,7 +600,7 @@ class ComicPageDots extends StatelessWidget {
   }
 }
 
-/// [ComicPageDots] taking presses: one focusable, adjustable row.
+/// The dots of a [ComicPageDots] that can be pressed.
 class _ChoosingDots extends StatefulWidget {
   const _ChoosingDots({
     required this.count,
@@ -630,7 +622,7 @@ class _ChoosingDots extends StatefulWidget {
 class _Step extends Intent {
   const _Step(this.to);
 
-  /// A page index, or one of the ends: [_first] and [_last]; otherwise a step from the current page.
+  /// [_first], [_last], or how many pages to go forward.
   final int to;
 }
 
@@ -782,13 +774,14 @@ class _ChoosingDotsState extends State<_ChoosingDots> {
   }
 }
 
-/// Progress along a finite sequence; display only, not a row of buttons.
+/// Numbered steps along a line: completed ones are checked, the current one is
+/// filled.
 ///
 /// ```dart
 /// ComicStepProgress(count: 3, currentStep: 1, name: Text('Your order'))
 /// ```
 class ComicStepProgress extends StatelessWidget {
-  /// Creates step progress.
+  /// Steps up to [currentStep].
   const ComicStepProgress({
     super.key,
     this.style,
@@ -800,23 +793,19 @@ class ComicStepProgress extends StatelessWidget {
        assert(currentStep >= 0),
        assert(currentStep < count);
 
-  /// This step progress's style, over [ComicComponentThemes.stepProgressStyle]: fill (a step; at selected, the steps done), foreground and textStyle (the name), side or edge, shape and padding (each step).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [ComicComponentThemes.stepProgressStyle].
   final ComicStyle? style;
 
-  /// Total steps.
+  /// The number of steps.
   final int count;
 
-  /// Current zero-based position.
+  /// The index of the current step. The first is 0.
   final int currentStep;
 
-  /// The sequence's name.
+  /// The name of the whole task, for a screen reader.
   final Widget name;
 
-  /// An optional description of the current step.
+  /// The name of the current step, shown above the steps; [name] when null.
   final Widget? phase;
   @override
   Widget build(BuildContext context) {
@@ -914,15 +903,16 @@ class ComicStepProgress extends StatelessWidget {
   }
 }
 
-/// A narrow side rail of destinations for a medium or wide window: each an icon in its indicator over its short word,
-/// the current one highlighted as the phone's [ComicNavigationBar] highlights it. [leading] (a logo, an act) stands above them and
-/// [trailing] below. A phone keeps the bottom bar; a window wide enough for whole labels takes [ComicNavigationDrawer].
+/// The narrow navigation at the side of a tablet, with an icon and a label for
+/// each destination.
+///
+/// On a phone, use a [ComicNavigationBar].
 ///
 /// ```dart
 /// ComicNavigationRail(destinations: destinations, selectedIndex: 0, onDestinationSelected: select)
 /// ```
 class ComicNavigationRail extends StatelessWidget {
-  /// Creates a rail. The host chooses when the window is wide enough.
+  /// A rail with [destinations].
   const ComicNavigationRail({
     super.key,
     this.style,
@@ -934,31 +924,29 @@ class ComicNavigationRail extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This navigation rail's style, over [ComicComponentThemes.navigationRailStyle]: fill (the rail), side or edge (its end rule), padding.
+  /// Its style, over [ComicComponentThemes.navigationRailStyle].
   ///
-  /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foregroundColor`, `textStyle` and `depth`. Also uses
+  /// `shadows` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// Destinations in reading order.
+  /// The destinations, in order.
   final List<ComicNavItem> destinations;
 
-  /// Current destination's position.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Selects by position, otherwise the destination's own onPressed runs.
+  /// Called with the index of the pressed destination, in place of its own
+  /// `onPressed`.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Optional content above the destinations.
+  /// Something above the destinations, such as a logo.
   final Widget? leading;
 
-  /// Optional content below the destinations.
+  /// Something below the destinations.
   final Widget? trailing;
 
-  /// Overrides the localized navigation label.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -1055,29 +1043,30 @@ class ComicNavigationRail extends StatelessWidget {
   }
 }
 
-/// One step of a [ComicBreadcrumb] trail: its text and where a press goes. The last step is the current page.
+/// A page in a [ComicBreadcrumb].
 @immutable
 class ComicCrumb {
-  /// Creates a crumb.
+  /// A page with [label].
   const ComicCrumb(this.label, {this.labelWidget, this.onPressed});
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// The label as a widget, shown in place of [label]. A screen reader still
+  /// reads [label].
   final Widget? labelWidget;
 
   /// The page's name.
   final String label;
 
-  /// Goes to that page. Null: not pressable.
+  /// Called when pressed; null for the current page, which is no link.
   final VoidCallback? onPressed;
 }
 
-/// Where a page sits in a hierarchy: each ancestor a link, the current page last and plain. It wraps on a phone.
+/// The path from the first page to the current one, with a link to each page.
 ///
 /// ```dart
 /// ComicBreadcrumb([ComicCrumb('Shop', onPressed: shop), ComicCrumb('Comics', onPressed: comics), ComicCrumb('Issue 12')])
 /// ```
 class ComicBreadcrumb extends StatelessWidget {
-  /// Creates a trail.
+  /// A breadcrumb with [items].
   const ComicBreadcrumb(
     this.items, {
     super.key,
@@ -1085,19 +1074,16 @@ class ComicBreadcrumb extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This breadcrumb's style, over [ComicComponentThemes.breadcrumbStyle]: foreground and textStyle (the steps; links keep the group colour).
+  /// Its style, over [ComicComponentThemes.breadcrumbStyle].
   ///
-  /// `side` doesn't apply: a crumb is a link, with no border.
-  ///
-  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// Doesn't use `backgroundColor`, `sideColor` and `side`. Also uses
   /// `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The steps, the root first and the current page last.
+  /// The pages, the current one last.
   final List<ComicCrumb> items;
 
-  /// Overrides the localized trail name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -1213,15 +1199,15 @@ class ComicBreadcrumb extends StatelessWidget {
   }
 }
 
-/// Pages of a long list: a step back, the page numbers around the current one (the first and last always, a gap
-/// marked between), and a step on. Where the numbers don't fit, it says "Page 3 of 12" between the steps. [page] is
-/// zero-based.
+/// Buttons for the pages of a long list, and for the previous and the next one.
+///
+/// Without space for all pages it leaves some out.
 ///
 /// ```dart
 /// ComicPagination(pageCount: 12, page: 2, onPageChanged: (i) => setState(() => page = i))
 /// ```
 class ComicPagination extends StatelessWidget {
-  /// Creates a pager.
+  /// Buttons for [pageCount] pages.
   const ComicPagination({
     super.key,
     this.style,
@@ -1233,26 +1219,25 @@ class ComicPagination extends StatelessWidget {
   }) : assert(pageCount >= 1),
        assert(page >= 0 && page < pageCount);
 
-  /// This pagination's style, over [ComicComponentThemes.paginationStyle]: fill (the steps), foreground (their numbers), side or edge (their borders), shape.
+  /// Its style, over [ComicComponentThemes.paginationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ComicStyle? style;
 
-  /// How many pages there are.
+  /// The number of pages.
   final int pageCount;
 
-  /// The current page, from zero.
+  /// The current page; the first is 0.
   final int page;
 
-  /// Goes to a page; null disables the pager.
+  /// Called with the page to go to; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// How many numbers stand either side of the current one.
+  /// How many page numbers show on each side of the current one. Fewer show
+  /// when there is no space.
   final int window;
 
-  /// The pager's accessible name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

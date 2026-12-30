@@ -19,19 +19,19 @@ A combobox is a field that suggests matching items from a list as people type.
 - `ValueChanged<String>? onChanged`: Told the text as the user types.
 - `ValueChanged<String>? onSubmitted`: Told the text when the user submits it (Enter); the field keeps the focus.
 - `ExpressiveComboboxFilter<T>? filter`: Which options the menu shows for the text typed; a case-insensitive "label contains the text" when null.
-- `TextEditingController? controller`: The field's text.
-- `FocusNode? focusNode`: The field's focus.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `ExpressiveMenuController? menuController`: Opens and closes the menu from the app.
 - `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: The field's container: filled or outlined.
 - `bool rounded = false`: Expressive's rounded field shape.
 - `bool tonal = false`: Expressive's tonal field colours.
 - `String? labelText`: Names the field.
-- `String? hintText`: Shown in the field while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `Widget? leading`: A leading icon in the field.
-- `String? helperText`: A line under the field.
-- `String? errorText`: An error line under the field, in the error colours.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool enabled = true`: Whether the combobox can be used.
-- `bool autofocus = false`: Whether the field takes focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard the field asks for.
 - `TextInputAction? textInputAction`: The keyboard's action button.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalizes.
@@ -53,7 +53,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `Widget? labelWidget`: The menu's row in place of `label`'s text (Material's `DropdownMenuEntry.labelWidget`); a `Text` is drawn in the menu's lettering, any other widget as given.
 - `Widget? icon`: A leading glyph in the menu.
 - `Widget? supportingText`: A second line under the label in the menu.
-- `bool enabled = true`: Whether the option can be chosen.
+- `bool enabled = true`: Whether it can be chosen.
 
 `ExpressiveTextFieldKind`: `filled`, `outlined`
 

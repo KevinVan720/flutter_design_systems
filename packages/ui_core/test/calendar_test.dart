@@ -260,6 +260,50 @@ void main() {
     expect(c.focusedDay, DateTime(2025, 3, 14));
   });
 
+  for (final mode in RawCalendarMode.values) {
+    testWidgets('a key on a day that can\'t be chosen calls nothing, '
+        '${mode.name}', (tester) async {
+      final c = _controller(
+        mode: mode,
+        selectable: (d) => d.weekday != DateTime.sunday,
+      );
+      final node = FocusNode();
+      addTearDown(node.dispose);
+      addTearDown(c.dispose);
+      final said = <DateTime>[];
+      await tester.pumpWidget(
+        harness(
+          RawCalendarDatePicker(
+            controller: c,
+            focusNode: node,
+            onChanged: said.add,
+            dayBuilder: _day,
+            headerBuilder: (context, header) => Text(header.label),
+          ),
+        ),
+      );
+      node.requestFocus();
+      await tester.pump();
+      c.focus(DateTime(2026, 2)); // a Sunday
+      await tester.pump();
+      for (final key in const [
+        LogicalKeyboardKey.enter,
+        LogicalKeyboardKey.numpadEnter,
+        LogicalKeyboardKey.space,
+      ]) {
+        await tester.sendKeyEvent(key);
+      }
+      expect(said, isEmpty);
+      expect(c.selectedDate, isNull);
+      expect(c.selectedRange, isNull);
+      expect(c.selectedDates, isEmpty);
+
+      await tester.sendKeyEvent(LogicalKeyboardKey.arrowRight);
+      await tester.sendKeyEvent(LogicalKeyboardKey.enter);
+      expect(said, [DateTime(2026, 2, 2)]);
+    });
+  }
+
   testWidgets('a waiting range\'s preview ends on the pointer\'s day or the '
       'keyboard\'s, across weeks; before the start it ends nowhere', (
     tester,

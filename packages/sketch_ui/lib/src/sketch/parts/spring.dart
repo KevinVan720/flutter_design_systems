@@ -3,9 +3,10 @@
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// Builds [builder] with a value that springs to [value].
+/// Builds [builder] with a number that moves to [value]. With Reduce Motion it
+/// is there at once.
 class SketchSpringValue extends StatefulWidget {
-  /// Springs to [value].
+  /// A number that moves to [value].
   const SketchSpringValue({
     super.key,
     required this.value,
@@ -14,17 +15,17 @@ class SketchSpringValue extends StatefulWidget {
     this.child,
   });
 
-  /// Where the value goes.
+  /// The number to move to.
   final double value;
 
-  /// The spring it runs on.
+  /// The spring.
   final ({double dampingRatio, double stiffness}) spring;
 
-  /// Builds with the value as it moves.
+  /// Builds the widget for the current number.
   final Widget Function(BuildContext context, double value, Widget? child)
   builder;
 
-  /// What [builder] is given, built once.
+  /// A widget that [builder] gets; it isn't built again as the number moves.
   final Widget? child;
 
   @override

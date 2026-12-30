@@ -11,10 +11,10 @@ import 'common.dart';
 import 'field.dart';
 import 'text_field.dart';
 
-/// A field for a number, with a minus and a plus at its end.
+/// A text field for a number, with buttons for less and more.
 ///
-/// The arrow keys step it too, Page Up and Page Down by [pageStep], and the
-/// keys can be held.
+/// The up and down arrow keys change it by [step], Page Up and Page Down by
+/// [pageStep].
 ///
 /// ```dart
 /// SpectrumNumberField(
@@ -28,7 +28,7 @@ import 'text_field.dart';
 ///
 /// {@category Inputs}
 class SpectrumNumberField extends StatelessWidget {
-  /// A field at [value].
+  /// A field for [value].
   const SpectrumNumberField({
     super.key,
     required this.value,
@@ -55,73 +55,74 @@ class SpectrumNumberField extends StatelessWidget {
     this.style,
   });
 
-  /// The number; empty when null.
+  /// The number; null for an empty field.
   final double? value;
 
-  /// Called with the number as it is taken, null for none; null turns the field
-  /// off.
+  /// Called with the new number, and with null when the field is emptied; null
+  /// disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The least it takes.
+  /// The lowest number.
   final double? min;
 
-  /// The most it takes.
+  /// The highest number.
   final double? max;
 
-  /// How much one press or an arrow key changes it.
+  /// How much a button or an arrow key changes it.
   final double step;
 
-  /// How much Page Up and Page Down change it; ten steps when null.
+  /// How much Page Up and Page Down change it; ten times [step] when null.
   final double? pageStep;
 
-  /// How many digits stand after the point; as many as the [step] has when
-  /// null.
+  /// How many decimals it shows; as many as [step] has when null.
   final int? fractionDigits;
 
-  /// What stands before the number and is not part of it, such as a currency.
+  /// Something before the number, such as a currency.
   final Widget? prefix;
 
-  /// What stands after it: a unit.
+  /// Something after the number, such as a unit.
   final Widget? suffix;
 
-  /// Whether the minus and the plus show.
+  /// Whether it has the buttons for less and more.
   final bool showStepper;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
-  /// Its name, over it.
+  /// The label.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// What a screen reader says for a number: "12 hours".
+  /// Writes the number for a screen reader, such as "12 hours".
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Its text; its own when null.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the
-  /// number, the corner and the least size.
+  /// Its style, over [SpectrumThemeData.textFieldStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `mouseCursor`.
   final SpectrumStyle? style;
 
   @override

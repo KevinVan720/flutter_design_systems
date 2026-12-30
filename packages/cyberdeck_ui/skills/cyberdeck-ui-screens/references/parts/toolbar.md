@@ -14,7 +14,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 `CyberdeckButtonGroup(…)`
 
 - `required List<Widget> children`: Bold, Italic and Underline icon buttons that invert while `isSelected`, and Clear formatting.
-- `double spacing = CyberdeckSpacing.small`: Horizontal and vertical gap between controls.
+- `double spacing = CyberdeckSpacing.small`: The space between them, also between two rows.
 - `bool framed = false`: Sets the controls on a quiet cut bar.
 - `String? semanticLabel`: Names the toolbar for assistive technology.
 

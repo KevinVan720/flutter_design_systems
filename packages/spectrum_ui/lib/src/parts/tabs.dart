@@ -13,12 +13,12 @@ import 'glide_row.dart';
 import 'menu.dart';
 import 'opening.dart';
 
-/// One tab of [SpectrumTabs].
+/// A tab of a [SpectrumTabs].
 ///
 /// {@category Navigation}
 @immutable
 class SpectrumTab {
-  /// A tab shown as [label].
+  /// A tab with [label].
   const SpectrumTab({
     required this.label,
     this.semanticLabel,
@@ -26,28 +26,28 @@ class SpectrumTab {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// What a screen reader says for them: "Comments, 2 unread" for
-  /// "Comments (2)"; the [label] when null.
+  /// The name for a screen reader, such as "Comments, 2 unread" for "Comments
+  /// (2)"; the label when null.
   final String? semanticLabel;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// How high the tabs of [SpectrumTabs] are.
+/// The height of the tabs of a [SpectrumTabs].
 ///
 /// {@category Navigation}
 enum SpectrumTabDensity {
-  /// 48, for the parts of a page.
+  /// 48 high, for a page.
   regular(48, 32),
 
-  /// 32, for the parts of a panel.
+  /// 32 high, for a panel.
   compact(32, 24);
 
   const SpectrumTabDensity(this._height, this._gap);
@@ -55,11 +55,10 @@ enum SpectrumTabDensity {
   final double _height, _gap;
 }
 
-/// The names of a page's parts in a row, a line under the one that shows; it
-/// slides to the next.
+/// A row of tabs that show different content in the same place.
 ///
-/// Where the names do not fit beside each other they become one name with an
-/// arrow, which opens a menu of all of them.
+/// It has only the tabs: build the content for [selectedIndex] yourself.
+/// Without space for all of them, it shows the selected one with a menu.
 ///
 /// ```dart
 /// SpectrumTabs(
@@ -71,7 +70,7 @@ enum SpectrumTabDensity {
 ///
 /// {@category Navigation}
 class SpectrumTabs extends StatelessWidget {
-  /// The [tabs], at [selectedIndex].
+  /// A row with [tabs].
   const SpectrumTabs({
     super.key,
     required this.tabs,
@@ -86,23 +85,26 @@ class SpectrumTabs extends StatelessWidget {
   /// The tabs, in order.
   final List<SpectrumTab> tabs;
 
-  /// Which one shows.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null turns them off.
+  /// Called with the index of the pressed tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// How high they are.
+  /// The height of the tabs.
   final SpectrumTabDensity density;
 
-  /// In a row over the page, or in a column beside it.
+  /// Whether the tabs are in a row or in a column.
   final Axis direction;
 
-  /// What a screen reader calls them.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Their look over [SpectrumThemeData.tabStyle]: the words and the icons;
-  /// [SpectrumStyle.sideColor] in [WidgetState.selected] is the line.
+  /// The style of the tabs, over [SpectrumThemeData.tabStyle]; `sideColor` is
+  /// the line at the selected one.
+  ///
+  /// Set only this, `foregroundColor`, `textStyle`, `iconColor`, `iconSize` and
+  /// `mouseCursor`.
   final SpectrumStyle? style;
 
   @override
@@ -334,9 +336,9 @@ class SpectrumTabs extends StatelessWidget {
   }
 }
 
-/// Words without a box that show the keyboard's focus. Not exported.
+/// The focus ring for a text without a background.
 class SpectrumSurfaceRing extends StatelessWidget {
-  /// [child] in [part]'s states.
+  /// A ring around [child].
   const SpectrumSurfaceRing({
     super.key,
     required this.part,
@@ -344,13 +346,13 @@ class SpectrumSurfaceRing extends StatelessWidget {
     required this.child,
   });
 
-  /// The part.
+  /// The states and the style.
   final SpectrumPart part;
 
-  /// Its corner; a small one when null.
+  /// The radius of the corners; a small one when null.
   final double? radius;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override

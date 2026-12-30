@@ -625,7 +625,11 @@ void main() {
         find.byKey(const ValueKey('tin.face')),
         paints
           ..path(color: _default)
-          ..circle(color: const Color(0xFF222222)),
+          ..something(
+            (method, arguments) =>
+                method == #drawVertices &&
+                (arguments.last as Paint).color.toARGB32() == 0xFF222222,
+          ),
       );
     });
   });

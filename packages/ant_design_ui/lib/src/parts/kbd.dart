@@ -5,8 +5,9 @@ import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
 
-/// A key of the keyboard, in a sentence or beside what it does. In a menu's row
-/// give the shortcut to the row instead.
+/// A key of the keyboard in a text.
+///
+/// For a shortcut in a menu, use [AntDropdownItem.extra].
 ///
 /// ```dart
 /// const AntKbd('⌘K')
@@ -14,13 +15,13 @@ import '../theme/theme.dart';
 ///
 /// {@category Containers}
 class AntKbd extends StatelessWidget {
-  /// The key [label].
+  /// A key with [label].
   const AntKbd(this.label, {super.key, this.semanticLabel});
 
-  /// What is on the key.
+  /// The name of the key.
   final String label;
 
-  /// What a screen reader says in its place.
+  /// The name for a screen reader, such as "Command" for "⌘".
   final String? semanticLabel;
 
   @override

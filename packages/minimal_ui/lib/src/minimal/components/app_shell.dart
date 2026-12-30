@@ -21,44 +21,18 @@ import 'navigation.dart';
 import 'shell_action.dart';
 import 'nav_item.dart';
 
-/// The frame of an app: its places along the bottom of a phone, down a rail
-/// on a tablet, in a sidebar on a desktop, and its pages beside or above
-/// them.
+/// The frame of an app: its pages in a bar at the bottom of a phone, in a rail
+/// on a tablet or in a sidebar on a desktop. The width decides, as
+/// [MinimalLayout] says.
 ///
-/// The shell reads its own width against Minimal's two breakpoints, the
-/// same ones [MinimalLayout] keeps: under [MinimalLayout.compact] the places
-/// stand in a bar along the bottom, a glyph over each label; up to
-/// [MinimalLayout.expanded] in a rail at the start edge; from there in a
-/// sidebar [sidebarWidth] wide, [header] at its head. The current place is
-/// said in type alone, its glyph and label in the full text colour.
-///
-/// [MinimalAppShell.branches] gives each place a navigator of its own, so
-/// a page pushed on one keeps the rail or the sidebar beside it while the
-/// phone's bar steps away for it, and back pops it before it leaves the
-/// place. Choosing the current place again
-/// returns it to its first page. The plain constructor stands [body], the
-/// app's own, beside the places.
-///
-/// A screen reader hears the places as tabs, the current one selected, each
-/// with its place ("Tab 1 of 3"); a sidebar is the navigation menu. The
-/// places are one Tab stop, the arrow keys walking them, and F6 moves
-/// between them and the page. Toasts stand above the bar and beside the
-/// rail or the sidebar.
-///
-/// [action] is the app's one act from every place: the square at the bar's
-/// end, at the top of the rail, or a button under the sidebar's head.
-///
-/// [extended] false folds the sidebar to the rail at any wide width, as
-/// Flutter's `NavigationRail.extended` does, the pages keeping their state
-/// and taking the space; with [onExtendedChanged] the sidebar's head and the
-/// folded rail's top hold a key that folds and unfolds it. Keep the answer
-/// in the app's settings to open the app as the person left it.
+/// With [MinimalAppShell.branches] each page has its own navigator, so what was
+/// opened in it is still there when the reader comes back.
 ///
 /// ```dart
 /// MinimalAppShell.branches(destinations: const [MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'), MinimalNavItem(Icon(LucideIcons.settings), 'Settings')], selectedIndex: place, onDestinationSelected: (index) => setState(() => place = index), branches: [(context) => const BooksPage(), (context) => const SettingsPage()])
 /// ```
 class MinimalAppShell extends StatelessWidget {
-  /// A shell round the app's own [body].
+  /// A shell around [body], for an app that changes the page itself.
   const MinimalAppShell({
     super.key,
     required this.destinations,
@@ -74,9 +48,8 @@ class MinimalAppShell extends StatelessWidget {
        navigatorKeys = null,
        backBehavior = RawBranchBackBehavior.firstDestination;
 
-  /// A shell whose places each keep a navigator of their own, starting on
-  /// its [branches] page: a page pushed on a place keeps the rail or the
-  /// sidebar, and back pops it, then goes where [backBehavior] says.
+  /// A shell that shows the page of [branches] with the index [selectedIndex],
+  /// each with its own navigator.
   const MinimalAppShell.branches({
     super.key,
     required this.destinations,
@@ -92,59 +65,54 @@ class MinimalAppShell extends StatelessWidget {
     this.onExtendedChanged,
   }) : body = null;
 
-  /// The places, in order.
+  /// The pages.
   final List<MinimalNavItem> destinations;
 
-  /// The current place.
+  /// The index of the current page.
   final int selectedIndex;
 
-  /// Reports the place chosen, the current one again included; null
-  /// disables them all.
+  /// Called with the index of the page that is pressed, also for the current
+  /// one; null disables them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// The app's pages; null with [branches].
+  /// The current page; null with [branches].
   final Widget? body;
 
-  /// Each place's first page; null with [body].
+  /// The first screen of each page; null with [body].
   final List<WidgetBuilder>? branches;
 
-  /// The places' navigators' keys, to push onto a place from outside it;
-  /// null keeps the shell's own.
+  /// The keys of the pages' navigators, to open something in one from
+  /// elsewhere; null creates them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place's first page.
+  /// Where the back button goes from the first screen of a page.
   final RawBranchBackBehavior backBehavior;
 
-  /// The app's one act from every place.
+  /// The most important action of the app, as a button on every page.
   final MinimalShellAction? action;
 
-  /// What stands at the sidebar's head, a bar tall: the app's name, a
-  /// workspace switch. The shell insets it to the sidebar's gutter, as the
-  /// items under it: pass bare content (a `Text`), no padding of its own.
-  /// The bar and the rail leave it out.
+  /// Something at the top of the sidebar, such as the app's name. The bar and
+  /// the rail don't show it.
   final Widget? header;
 
-  /// The sidebar's width.
+  /// The width of the sidebar.
   final double sidebarWidth;
 
-  /// Whether a wide shell shows the sidebar (true) or folds it to the rail
-  /// (false). The bar and the rail of narrower widths stay as they are.
+  /// Whether a wide window has the sidebar; if not, it has the rail.
   final bool extended;
 
-  /// Called with the [extended] the person asks for from the key at the
-  /// sidebar's head or the folded rail's top; null: no key, the caller
-  /// alone folds it.
+  /// Called with the new value of [extended] by a button that folds the
+  /// sidebar; null leaves the button out.
   ///
   /// ```dart
   /// MinimalAppShell(destinations: const [MinimalNavItem(Icon(LucideIcons.bookOpen), 'Books'), MinimalNavItem(Icon(LucideIcons.settings), 'Settings')], selectedIndex: place, onDestinationSelected: go, extended: wide, onExtendedChanged: (value) => setState(() => wide = value), body: const BooksPage())
   /// ```
   final ValueChanged<bool>? onExtendedChanged;
 
-  /// The sidebar's width unless [sidebarWidth] says otherwise.
+  /// The width of the sidebar when none is given.
   static const double defaultSidebarWidth = 248;
 
-  /// How the places stand at [width]: a bar under [MinimalLayout.compact],
-  /// a rail under [MinimalLayout.expanded], a sidebar from there.
+  /// Whether a window of [width] has the bar, the rail or the sidebar.
   static RawNavigationMode modeFor(double width) =>
       width < MinimalLayout.compact
       ? RawNavigationMode.bar
@@ -258,7 +226,7 @@ class MinimalAppShell extends StatelessWidget {
     );
   }
 
-  /// The style the theme gives the places in [mode].
+  /// The theme's style for [mode].
   MinimalStyle? _styleIn(MinimalThemeData t, RawNavigationMode mode) =>
       switch (mode) {
         RawNavigationMode.rail => t.components.navigationRail,
@@ -307,7 +275,7 @@ class MinimalAppShell extends StatelessWidget {
     final so = RawStyleOf([_styleIn(t, mode)], const {});
     final rule = so.rule(t.rule);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.card,
         border: rtl ? Border(left: rule) : Border(right: rule),
         boxShadow: so.lift(t, null),
@@ -376,7 +344,7 @@ class MinimalAppShell extends StatelessWidget {
           room.vertical +
           safeBottom,
       padding: room + EdgeInsets.only(bottom: safeBottom - foot),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.background,
         border: Border(top: so.rule(t.rule)),
         boxShadow: so.lift(t, null),

@@ -1,6 +1,4 @@
-/// A scroll area, headless: a scroll view with a scrollbar its builders paint.
-/// The thumb drags, a press on the track pages toward it, and the area is a
-/// tab stop the arrows, Page Up and Down, Home and End scroll.
+/// A scroll view with a scrollbar that you draw.
 library;
 
 import 'dart:async';
@@ -15,27 +13,26 @@ import 'focus_shown.dart';
 import 'internal/key_owner.dart';
 import 'motion.dart';
 
-/// When a [RawScrollArea]'s scrollbar shows.
+/// When the scrollbar of a [RawScrollArea] shows.
 ///
 /// {@category Layout}
 enum RawScrollbarVisibility {
   /// While it scrolls, and while a pointer is over the scrollbar.
   auto,
 
-  /// Always, while there is anything to scroll.
+  /// Always, when there is something to scroll.
   always,
 
-  /// Never (the area still scrolls by keyboard).
+  /// Never. The content can still be scrolled.
   never,
 }
 
-/// A scrollbar's geometry and state, for the thumb and track builders to
-/// paint.
+/// What you get to draw the thumb or the track of a scrollbar.
 ///
 /// {@category Layout}
 @immutable
 class RawScrollbarThumbDetails {
-  /// The scrollbar's state; the area makes it.
+  /// Made by the scroll area.
   const RawScrollbarThumbDetails({
     required this.axis,
     required this.trackExtent,
@@ -45,28 +42,27 @@ class RawScrollbarThumbDetails {
     required this.states,
   });
 
-  /// Which way it runs.
+  /// The direction of the scrollbar.
   final Axis axis;
 
-  /// The track's length.
+  /// The length of the track.
   final double trackExtent;
 
-  /// The thumb's length.
+  /// The length of the thumb.
   final double thumbExtent;
 
-  /// The thumb's distance from the track's start.
+  /// The distance of the thumb from the start of the track.
   final double thumbOffset;
 
-  /// Whether the builder should show it (fade it out when false).
+  /// Whether to show it; fade it out when this is false.
   final bool visible;
 
-  /// [WidgetState.hovered] while a pointer is over it,
-  /// [WidgetState.dragged] (and [WidgetState.pressed]) while the thumb is
-  /// dragged.
+  /// The scrollbar's states: [WidgetState.hovered], and [WidgetState.dragged]
+  /// with [WidgetState.pressed] while the thumb is dragged.
   final Set<WidgetState> states;
 }
 
-/// Paints a scrollbar's thumb or track.
+/// Builds the thumb or the track of a scrollbar.
 ///
 /// {@category Layout}
 typedef RawScrollbarThumbBuilder = Widget Function(
@@ -74,8 +70,8 @@ typedef RawScrollbarThumbBuilder = Widget Function(
   RawScrollbarThumbDetails thumb,
 );
 
-/// Paints around a [RawScrollArea] ([area]), from its states:
-/// [WidgetState.focused] while the keyboard is on it.
+/// Builds what is round the scroll view [area], such as a focus ring for
+/// [WidgetState.focused].
 ///
 /// {@category Layout}
 typedef RawScrollAreaFrameBuilder = Widget Function(
@@ -84,11 +80,11 @@ typedef RawScrollAreaFrameBuilder = Widget Function(
   Widget area,
 );
 
-/// [child], a scroll view on [controller], with a scrollbar from
-/// [thumbBuilder] (and [trackBuilder]) on its end edge (or bottom).
+/// Gives the scroll view in [child] a scrollbar that [thumbBuilder] draws, in
+/// place of the app's.
 ///
-/// The area turns off the app's own scrollbar for its scroll view (the one on
-/// [controller]); a scroll view nested in [child] keeps it.
+/// Give the same [controller] to the scroll view. Tab reaches the area, and the
+/// arrow keys, Page Up, Page Down, Home and End scroll it ([focusable]).
 ///
 /// ```dart
 /// RawScrollArea(
@@ -104,7 +100,7 @@ typedef RawScrollAreaFrameBuilder = Widget Function(
 ///
 /// {@category Layout}
 class RawScrollArea extends StatefulWidget {
-  /// A scroll area around [child], which scrolls on [controller].
+  /// A scroll view [child] with a scrollbar.
   const RawScrollArea({
     super.key,
     required this.controller,
@@ -128,64 +124,61 @@ class RawScrollArea extends StatefulWidget {
        assert(step > 0),
        assert(thumbLength == null || thumbLength >= 0);
 
-  /// The controller [child] scrolls on: give [child] the same one. The
-  /// caller makes it, keeps it across rebuilds and disposes it.
+  /// The scroll controller, which you dispose. Give it to the scroll view in
+  /// [child] too.
   final ScrollController controller;
 
-  /// Paints the thumb.
+  /// Builds the thumb.
   final RawScrollbarThumbBuilder thumbBuilder;
 
-  /// Paints the track; null: none.
+  /// Builds the track; null for none.
   final RawScrollbarThumbBuilder? trackBuilder;
 
   /// The scroll view.
   final Widget child;
 
-  /// The scroll view's axis.
+  /// The direction in which it scrolls.
   final Axis axis;
 
-  /// The scrollbar's breadth (its pointer target too).
+  /// The width of the scrollbar, and of the area where a pointer can grab it.
   final double thickness;
 
-  /// The thumb's least length.
+  /// The smallest length of the thumb.
   final double minThumbLength;
 
-  /// The thumb's length, whatever the content's (no longer than the track);
-  /// null: in proportion to the view's share of the content, at least
-  /// [minThumbLength].
+  /// The length of the thumb; null shows how much of the content is in view,
+  /// but at least [minThumbLength].
   ///
-  /// A fixed thumb (a box that slides, as a desktop of the nineties drew
-  /// it) keeps its size over a lazy list, whose content's length is an
-  /// estimate that changes as rows build: a proportional thumb grows and
-  /// shrinks as the list scrolls.
+  /// Set it for a long list that builds its rows as it scrolls, where the thumb
+  /// would change its length all the time.
   final double? thumbLength;
 
   /// When the scrollbar shows.
   final RawScrollbarVisibility visibility;
 
-  /// How long it stays after scrolling stops ([RawScrollbarVisibility.auto]).
+  /// How long it stays after scrolling, with [RawScrollbarVisibility.auto].
   final Duration timeToFade;
 
-  /// Whether the area is a tab stop that scrolls by keyboard (on for a
-  /// region with nothing focusable in it).
+  /// Whether Tab reaches the area, so that the keyboard can scroll it. It is
+  /// needed when nothing inside takes the focus.
   final bool focusable;
 
-  /// The area's focus.
+  /// The focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether the area takes focus when it first appears (with [focusable]).
+  /// Whether it takes the focus when it first appears. Needs [focusable].
   final bool autofocus;
 
   /// How far an arrow key scrolls.
   final double step;
 
-  /// What a screen reader calls the area.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Paints around the area, its states [WidgetState.focused] while the
-  /// keyboard is on it (its focus ring); null: nothing.
+  /// Builds what is round the scroll view, such as a focus ring; null for
+  /// nothing.
   final RawScrollAreaFrameBuilder? frameBuilder;
 
   @override

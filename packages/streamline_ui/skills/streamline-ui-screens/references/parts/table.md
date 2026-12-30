@@ -23,8 +23,8 @@ A table sets the same facts of several items side by side.
 `StreamlineTableColumn(label, …)`
 
 - `String label`: The heading.
-- `int flex = 1`: Its share of the width the columns do not need.
-- `bool numeric = false`: Whether its cells line up at the end, as figures do.
+- `int flex = 1`: Its share of the width that the columns don't need.
+- `bool numeric = false`: Whether its cells line up at the end, as numbers do.
 
 Used with it: [`StreamlineButton`](button.md).
 

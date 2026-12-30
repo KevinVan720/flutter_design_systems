@@ -1,5 +1,4 @@
-/// A password field in Ledger's hand: the field on its rule with the eye
-/// that shows what was typed, over ui_core's [RawPasswordReveal].
+/// A text field for a password.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,21 +13,13 @@ import '../text-field/text_field.dart';
 
 import '../../parts/end_glyph.dart';
 
-/// A password written on the rule, as [LedgerTextField] is, its letters
-/// hidden as dots, with the eye at its end that shows them and hides them
-/// again: the eye says "Show password" or "Hide password" and the field
-/// keeps its focus and its caret as it flips. With [hideOnBlur] a shown
-/// password hides when focus leaves the field. [autofillHints] default to
-/// a password's, so a password manager offers to fill it.
-///
-/// The [controller] and [focusNode] are the caller's to dispose when given;
-/// when not, the field makes its own and disposes them.
+/// A text field for a password, with a button that shows it.
 ///
 /// ```dart
 /// LedgerPasswordField(labelText: 'Password', helperText: 'At least 12 characters', controller: password)
 /// ```
 class LedgerPasswordField extends StatefulWidget {
-  /// A password field [labelText]led.
+  /// A password field labelled [labelText].
   const LedgerPasswordField({
     this.labelText,
     this.hintText,
@@ -51,69 +42,63 @@ class LedgerPasswordField extends StatefulWidget {
     super.key,
   });
 
-  /// The small capitals over the rule.
+  /// The label above it.
   final String? labelText;
 
-  /// The tertiary text colour's text while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The note under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the rule in the vermilion; it replaces [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The text typed; null: the field's own.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// The field's focus; null: the field's own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the label carries the required mark.
+  /// Whether something must be typed.
   final bool isRequired;
 
-  /// Whether it takes text; false holds it, and its eye, in the tertiary text colour.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether a shown password hides when focus leaves the field.
+  /// Whether a password that is shown is hidden again when the field loses the
+  /// focus.
   final bool hideOnBlur;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// What a password manager fills it with.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// Called as the text changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key is pressed.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the text when the enclosing `RawForm` (or Flutter's `Form`)
-  /// validates, as `TextFormField`'s validator does: the text it returns
-  /// show under the field as its [errorText] would. Null, with [onSaved]
-  /// null too: the field takes no part in a form.
+  /// Checks the text in a form and returns an error text, or null when it is
+  /// right.
   final FormFieldValidator<String>? validator;
 
-  /// Given the text when the enclosing form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs before the form is submitted; null: as the form
-  /// says.
+  /// When [validator] is called before the form is sent; null follows the form.
   final AutovalidateMode? autovalidateMode;
 
-  /// The field's look, over `components.textField`. Its `edge` is the rule's
-  /// colour, `fill` a paper behind the written line, `padding` round the line,
-  /// `foreground` the text colour and `textStyle` the text's; a field is
-  /// `focused`, `error` or `disabled` as it stands.
+  /// Its style, over [LedgerComponentThemes.textField]. `sideColor` is the line
+  /// below the text.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override

@@ -1,6 +1,4 @@
-/// Actions beyond the one button: buttons side by side, toggles in one pair
-/// of brackets, a button with a menu of the same action's variants, and a
-/// link in running text.
+/// Buttons in a row, toggles, a button with a menu, and a link.
 library;
 
 import 'dart:math' as math;
@@ -22,8 +20,7 @@ import '../style.dart';
 import '../theme.dart';
 import 'pane.dart';
 
-/// Buttons on one line, a cell apart, as a program's toolbar prints them:
-/// `[ rerun ] [ cancel ] [ logs ]`. Where the line is short they wrap.
+/// Buttons side by side, which wrap where they don't fit.
 ///
 /// ```dart
 /// TermButtonGroup(
@@ -35,7 +32,7 @@ import 'pane.dart';
 /// )
 /// ```
 class TermButtonGroup extends StatelessWidget {
-  /// [children] on one line.
+  /// A row of [children].
   const TermButtonGroup({
     super.key,
     required this.children,
@@ -46,20 +43,14 @@ class TermButtonGroup extends StatelessWidget {
   /// The buttons.
   final List<Widget> children;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over the theme's [TermComponentThemes.buttonGroup]: a frame
-  /// round the buttons (`fill`, `side`, `shape`, `borderRadius`,
-  /// `corners`) and the space inside it (`padding`; half a cell when
-  /// framed). The buttons in a framed group take its corners less that
-  /// space, unless their own `style:` gives a shape. None by default: the
-  /// buttons stand on the line a cell apart.
+  /// Its style, over [TermComponentThemes.buttonGroup]. There is no frame until
+  /// you give one.
   ///
-  /// `mouseCursor` doesn't apply: the group takes no press; each button reads its own.
-  ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Uses only `backgroundColor`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `padding`.
   final TermStyle? style;
 
   @override
@@ -106,24 +97,15 @@ class TermButtonGroup extends StatelessWidget {
   }
 }
 
-/// The controls that act on one thing (an editor's formatting, a run's
-/// actions) on one line, a cell apart, as a program's toolbar prints them:
-/// `[B] [I] [U] [ clear ]`. Put [TermIconButton]s (in inverse video while
-/// `selected`), [TermButton]s and a [TermToggleGroup] in it.
+/// A row of controls that belong together, such as those that format a text.
 ///
-/// The line is one tab stop: Tab lands on the control used last (the first
-/// at first), the next Tab leaves. Left and Right ([direction]'s arrows,
-/// mirrored right to left) move the cursor between the controls and wrap,
-/// Home and End go to the ends, turned-off controls are passed over and a
-/// text field keeps its own arrows. A screen reader hears a group named
-/// [semanticLabel] round the controls' own nodes. Built on ui_core's
-/// RawToolbar.
+/// For the keyboard it is one stop: the arrow keys move between the controls.
 ///
 /// ```dart
 /// TermToolbar(semanticLabel: 'formatting', children: [TermIconButton(glyph: Text('B'), semanticLabel: 'bold', selected: bold, onPressed: toggleBold)])
 /// ```
 class TermToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A row of [children].
   const TermToolbar({
     super.key,
     required this.children,
@@ -132,18 +114,17 @@ class TermToolbar extends StatelessWidget {
     this.overflowBuilder,
   });
 
-  /// The controls, in order.
+  /// The controls, such as [TermIconButton]s.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar ("formatting").
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Along the line (the default) or down.
+  /// Whether they are side by side or below each other.
   final Axis direction;
 
-  /// Builds a "more" control for the controls that do not fit (a
-  /// [TermMenu] of them, say), given the indexes of the hidden
-  /// [children]; null: the line scrolls along instead.
+  /// Builds a button for the controls that don't fit, by their indexes in
+  /// [children]; null makes the row scroll.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
   @override
@@ -198,14 +179,8 @@ class TermToolbar extends StatelessWidget {
   }
 }
 
-/// Toggles in one pair of brackets, `[ list │ tiles │ log ]`, each chosen
-/// one in inverse video: one choice ([multiSelectionEnabled] false, a
-/// segmented control) or each on its own (a toggle group).
-///
-/// One choice that is never empty is a group of radios: one Tab stop, on
-/// the chosen one; all four arrows move and choose, round the ends and past
-/// one turned off; Home and End choose the first and the last. Otherwise
-/// the arrows move along it, and Space and Return press.
+/// A few options in one pair of brackets, to choose one or, with
+/// [multiSelectionEnabled], several.
 ///
 /// ```dart
 /// TermToggleGroup<String>(
@@ -216,7 +191,7 @@ class TermToolbar extends StatelessWidget {
 /// )
 /// ```
 class TermToggleGroup<T> extends StatelessWidget {
-  /// Toggles over [options].
+  /// A choice from [options].
   const TermToggleGroup({
     super.key,
     required this.options,
@@ -231,43 +206,37 @@ class TermToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides, over the theme's [TermComponentThemes.toggleGroup]: `fill`
-  /// (the chosen cells), `foreground` (the text) and `edge` (the
-  /// brackets).
+  /// Its style, over [TermComponentThemes.toggleGroup]. `backgroundColor` is
+  /// that of the chosen options, `sideColor` that of the brackets.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
-  /// The choices, in order.
+  /// The options.
   final List<T> options;
 
-  /// The chosen ones.
+  /// The chosen options.
   final Set<T> selected;
 
-  /// Called with the new choice; null disables the group.
+  /// Called with the new choice; null disables them.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// The text for an option: what a screen reader hears, and what the
-  /// group measures to decide whether it fits on one line.
+  /// The label of an option; a screen reader reads it too.
   final String Function(T value) labelOf;
 
-  /// An option's surface in place of [labelOf]'s text: an icon, an icon and
-  /// text. A [Text] is drawn in the group's text; any other widget laid
-  /// out as given on whole cells.
+  /// Builds what is shown for an option in place of its label, such as an icon.
   final Widget Function(T value)? labelBuilder;
 
-  /// Whether each toggles on its own.
+  /// Whether several can be chosen.
   final bool multiSelectionEnabled;
 
-  /// Whether the last chosen one may be pressed off.
+  /// Whether pressing the only chosen one clears it.
   final bool emptySelectionAllowed;
 
-  /// Whether an option can be pressed; null: every one.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -608,9 +577,7 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
   }
 }
 
-/// A button with a menu of the same action's other ways:
-/// `[ deploy ][▾]`. The label runs [onPressed]; the arrow opens [actions]
-/// under it, revealed in place.
+/// A button for one action, with a menu of similar ones beside it.
 ///
 /// ```dart
 /// TermSplitButton(
@@ -620,7 +587,7 @@ class _ToggleRadiosState<T> extends State<_ToggleRadios<T>> {
 /// )
 /// ```
 class TermSplitButton extends StatelessWidget {
-  /// A split button running [onPressed], its menu [actions].
+  /// A button that calls [onPressed], with [actions] in its menu.
   const TermSplitButton({
     super.key,
     required this.label,
@@ -631,29 +598,25 @@ class TermSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// Overrides for both halves, over the theme's
-  /// [TermComponentThemes.splitButton]: `fill`, `foreground`, `edge` and
-  /// `textStyle`, as a [TermButton] reads them. The menu's rows read
-  /// [TermComponentThemes.menu].
+  /// Its style, over [TermComponentThemes.splitButton]. The rows of the menu
+  /// take [TermComponentThemes.menu].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
-  /// The main half's text.
+  /// Its label.
   final Widget label;
 
-  /// What the main half does; null disables it (the menu stays).
+  /// Called when the button is pressed; null disables it, but not its menu.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The actions in the menu.
   final List<RawSplitAction> actions;
 
-  /// Whether it is the screen's primary action, filled in the accent.
+  /// Whether it is filled, as [TermButton.filled] is.
   final bool filled;
 
-  /// What a screen reader calls the arrow.
+  /// The name of the menu button for a screen reader.
   final String? menuLabel;
 
   @override
@@ -754,30 +717,25 @@ class TermSplitButton extends StatelessWidget {
   }
 }
 
-/// A link in running text: its text underlined in the accent, a press in
-/// inverse video of the text colour, the keyboard's focus the cursor, a
-/// block of the accent half a cell past the text each side. A screen
-/// reader hears a link.
+/// A link in a text.
 ///
 /// ```dart
 /// TermLink(label: Text('the docs'), onPressed: () {})
 /// ```
 class TermLink extends StatelessWidget {
-  /// A link saying [label].
+  /// A link that says [label].
   const TermLink({super.key, required this.label, this.onPressed, this.style});
 
-  /// Overrides, over the theme's [TermComponentThemes.link]: `fill` (the
-  /// block under focus and a press) and `foreground` (the text).
+  /// Its style, over [TermComponentThemes.link]. `backgroundColor` is that of a
+  /// press and of the focus.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `sideColor`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   /// Its text.
   final Widget label;
 
-  /// Where it goes; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   @override

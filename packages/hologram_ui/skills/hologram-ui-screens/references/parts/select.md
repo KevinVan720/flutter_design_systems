@@ -19,18 +19,18 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Called with the value chosen; null turns it off.
 - `String? labelText`: The label over it.
 - `String? hintText`: Words shown while nothing is chosen.
-- `String? helperText`: Help under it.
-- `String? errorText`: The error under it.
-- `bool required = false`: Whether a value is required.
-- `FocusNode? focusNode`: The focus node.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool required = false`: Whether it has to be filled in.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `RawStyle? menuStyle`: Overrides for the list, over `HologramThemeData.menuStyle`.
 
 ## Its pieces
 
 `HologramSelectItem<T>(…)`
 
-- `required T value`: The value it chooses.
-- `required String label`: Its words.
+- `required T value`: The value to choose.
+- `required String label`: The text.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

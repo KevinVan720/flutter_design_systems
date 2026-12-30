@@ -26,27 +26,26 @@ import 'press.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
-/// One place in a [RetroDesktopBreadcrumb] trail.
+/// A step of a [RetroDesktopBreadcrumb].
 @immutable
 class RetroDesktopBreadcrumbItem {
-  /// Creates a [RetroDesktopBreadcrumbItem].
+  /// A step called [label].
   const RetroDesktopBreadcrumbItem(this.label, {this.onPressed});
 
-  /// The place's name.
+  /// Its label.
   final String label;
 
-  /// Goes to this place; null leaves it as text.
+  /// Called when pressed; null makes it a text.
   final VoidCallback? onPressed;
 }
 
-/// The trail of folders above the current page, as a file browser's path bar reads: quiet names joined by small
-/// triangles, the last one the page you are on. A place with [RetroDesktopBreadcrumbItem.onPressed] is a link.
+/// Where a page is in an app, as links to the pages above it.
 ///
 /// ```dart
 /// RetroDesktopBreadcrumb(items: [RetroDesktopBreadcrumbItem('Everything', onPressed: () {}), RetroDesktopBreadcrumbItem('Letters')])
 /// ```
 class RetroDesktopBreadcrumb extends StatelessWidget {
-  /// Creates a [RetroDesktopBreadcrumb].
+  /// The steps of [items].
   const RetroDesktopBreadcrumb({
     super.key,
     this.style,
@@ -54,17 +53,16 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The places, outermost first; the last is the current page.
+  /// The steps, the current page last.
   final List<RetroDesktopBreadcrumbItem> items;
 
-  /// The trail's accessible name; defaults to the localized "Breadcrumbs".
+  /// The name for a screen reader; null says "Breadcrumbs" in the app's language.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -170,15 +168,13 @@ class RetroDesktopBreadcrumb extends StatelessWidget {
   }
 }
 
-/// Page numbers between a back and a next arrow, the current page lit. Long
-/// runs fold into an ellipsis around the first, the last and the pages beside
-/// the current one, so the pager stays one line on a phone.
+/// Buttons for the pages of a long list. Where there are too many, some are left out in the middle.
 ///
 /// ```dart
 /// RetroDesktopPagination(count: 12, page: 3, onChanged: (_) {})
 /// ```
 class RetroDesktopPagination extends StatelessWidget {
-  /// Creates a [RetroDesktopPagination].
+  /// Buttons for [count] pages.
   const RetroDesktopPagination({
     super.key,
     required this.count,
@@ -192,27 +188,21 @@ class RetroDesktopPagination extends StatelessWidget {
   /// How many pages there are.
   final int count;
 
-  /// The current page, from zero.
+  /// The open page; the first is 0.
   final int page;
 
-  /// Reports the page chosen; null shows the pager without acting.
+  /// Called with the page that is pressed; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// The pager's accessible name; defaults to the localized "Pages".
+  /// The name for a screen reader; null says "Pages" in the app's language.
   final String? semanticLabel;
 
-  /// Overrides the page buttons' component theme.
+  /// Its style, over [RetroDesktopThemeData.paginationTheme].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
-  /// The pages shown, with null where a run of pages folds. [most] is how
-  /// many places the row has for numbers and folds: under seven only the
-  /// first, the current and the last page stay.
+  /// The pages that get a button, with null where some are left out. [most] is how many places there are.
   static List<int?> shown(int count, int page, {int most = 7}) {
     if (count <= most) return [for (var i = 0; i < count; i++) i];
     final keep = most < 7
@@ -393,18 +383,15 @@ class RetroDesktopPagination extends StatelessWidget {
   }
 }
 
-/// A row of pixel stars: filled up to the value, outlined after it. ui_core's [RawRating] carries it: one tab stop,
-/// the arrows a star at a time, Home or 0 none, End all, a digit that many; a drag sweeps across; a screen reader hears
-/// a slider it can step. A tap on the stars already given clears them, as before. [onChanged] null shows a still
-/// reading, a compact row for a review or a product. [enabled] false keeps the stars at their chosen size and spacing,
-/// dimmed, and takes no input. The filled stars take the highlight: they are the chosen value. The pointer resting on
-/// them lights nothing, as on the period's desktop.
+/// A rating with stars, to read or, with [onChanged], to give.
+///
+/// Pressing the star that is chosen already takes the rating back to none.
 ///
 /// ```dart
 /// RetroDesktopRating(semanticLabel: 'Your rating', value: 4, onChanged: (_) {})
 /// ```
 class RetroDesktopRating extends StatefulWidget {
-  /// Creates a [RetroDesktopRating].
+  /// A rating of [value] stars.
   const RetroDesktopRating({
     super.key,
     this.style,
@@ -416,27 +403,25 @@ class RetroDesktopRating extends StatefulWidget {
   }) : assert(max > 0),
        assert(value >= 0 && value <= max);
 
-  /// Whether a rating that takes input ([onChanged] set) accepts it now; when
-  /// false it is drawn as it would be, dimmed.
+  /// Whether it can be changed; if false it is dimmed.
   final bool enabled;
 
-  /// The rating's accessible name.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The stars given, whole numbers when chosen; a reading may be fractional.
+  /// How many stars are filled; a part of one is possible in a rating to read.
   final double value;
 
-  /// The most stars.
+  /// How many stars there are.
   final int max;
 
-  /// Reports the stars chosen; null shows a still reading.
+  /// Called with the chosen number of stars; null makes it a rating to read.
   final ValueChanged<int>? onChanged;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `sideColor`, `overlayColor`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   State<RetroDesktopRating> createState() => _RatingState();
@@ -695,10 +680,10 @@ class _StarPainter extends RetroDesktopPixelPainter {
   final Color fill, line;
   final bool rtl;
 
-  /// The unlit body's colour while held; null leaves it open.
+  /// The colour of an empty star while it is held; null leaves it empty.
   final Color? body;
 
-  /// How far a held star sinks, down and toward the end (away from the light).
+  /// How far a star moves while it is held.
   final double sink;
 
   static const _rows = [
@@ -754,15 +739,15 @@ class _StarPainter extends RetroDesktopPixelPainter {
       old.sink != sink;
 }
 
-/// A sunken well that takes files: drop them on it, or choose them with its
-/// button. It lights while something is held over it ([active]: the app's
-/// drop listener sets it), and lists what was taken with a way to remove each.
+/// A panel to drop files on, with a button to choose them and a list of those chosen.
+///
+/// It opens no files itself: set [active] while your app has a file over it, and give the [files].
 ///
 /// ```dart
 /// RetroDesktopFileUpload(semanticLabel: 'Attachments', onChoose: () {}, files: const ['notes.txt'])
 /// ```
 class RetroDesktopFileUpload extends StatelessWidget {
-  /// Creates a [RetroDesktopFileUpload].
+  /// A panel for files.
   const RetroDesktopFileUpload({
     super.key,
     required this.semanticLabel,
@@ -775,36 +760,30 @@ class RetroDesktopFileUpload extends StatelessWidget {
     this.errorText,
   });
 
-  /// What is wrong, said under the drop area as a field says it, the warning sign leading the words; the drop area's box
-  /// takes the heavier edge, and a screen reader hears it as invalid, the words as its hint. Inside a
-  /// [RetroDesktopFormField], leave it null and give the field the error.
+  /// The error text under it. In a [RetroDesktopFormField] give the error to that instead.
   final String? errorText;
 
-  /// What the files are for; also the well's accessible name.
+  /// The name for a screen reader, such as what the files are for.
   final String semanticLabel;
 
-  /// A line under the invitation (kinds and sizes taken).
+  /// The text below the title, such as which files can be used.
   final String? hint;
 
-  /// Opens the system's file chooser; null hides the button.
+  /// Called when the button is pressed; null shows no button.
   final VoidCallback? onChoose;
 
-  /// Whether something is held over the well.
+  /// Whether a file is held over it.
   final bool active;
 
-  /// The names of the files taken so far.
+  /// The names of the chosen files.
   final List<String> files;
 
-  /// Removes the file at an index; null leaves the list fixed.
+  /// Called with the place in [files] of the one to remove; null shows no buttons for it.
   final ValueChanged<int>? onRemove;
 
-  /// Overrides the well's component theme.
+  /// Its style, over [RetroDesktopThemeData.wellTheme].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
   @override

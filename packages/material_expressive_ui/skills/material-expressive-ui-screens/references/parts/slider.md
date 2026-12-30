@@ -27,7 +27,7 @@ A slider sets a value by moving a handle along a track.
 - `String Function(double)? valueLabel`: The value as the indicator and a screen reader show it; no indicator when null.
 - `String? semanticLabel`: Names the volume control.
 - `FocusNode? focusNode`: The slider's focus node.
-- `bool autofocus = false`: Whether the slider takes focus when first built.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The cursor over the track and the handle; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
 
 ## Its pieces

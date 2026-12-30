@@ -1,4 +1,4 @@
-/// Brutal's scatter: [BrutalScatter], points on two scales as ruled square blocks.
+/// [BrutalScatter], points on two number axes.
 library;
 
 import 'dart:math' as math;
@@ -20,32 +20,23 @@ export 'package:ui_core/ui_core.dart'
         RawChartSeries,
         RawChartValueFormat;
 
-/// Points on two number scales (weight by height, time by distance), drawn
-/// as Brutal draws a line chart's markers: each a square block in its
-/// series' colour (blue, pink, the lead block's, violet), ruled in the text
-/// colour, over a dashed muted grid with heavy text-colour axes at the
-/// theme's rule width. The x scale is rounded out so no block sits on the
-/// edge; the y scale fits the data (it need not reach zero). A legend names
-/// the series when there are two or more.
+/// Points on two number axes, such as weight by height, as squares in the
+/// colour of their series. The vertical axis needn't start at zero. With two or
+/// more series there is a legend.
 ///
-/// A mouse picks the nearest point in both directions, a finger scrubs, a
-/// tap holds; the picked block turns to the signal and lifts on its hard
-/// shadow over a dashed guide down to the x axis, and a ruled block reads
-/// it. The keyboard (one tab stop): Left and Right step along x, Up and
-/// Down to the next series, Home and End, Escape lets go; Brutal's focus
-/// mark stands on the chart while the keys are on it. A screen reader
-/// hears [semanticLabel] and the data in a sentence, or the picked point;
-/// "Show data table" calls [onShowTable].
-///
-/// {@category Charts}
-///
-/// Each series' points go in x order.
+/// The pointer, a finger or the arrow keys select a point, and its values are
+/// shown beside it. A screen reader reads a sentence about the values, or the
+/// selected point.
 ///
 /// ```dart
 /// BrutalScatter(semanticLabel: 'Steps by sleep', formatX: (h) => '$h h', series: const [RawChartSeries(label: 'Days', points: [RawChartPoint(6, 4200), RawChartPoint(7.5, 8100), RawChartPoint(8, 9600)])])
 /// ```
+///
+/// The points of each series must be in the order of their x values. {code}
+///
+/// {@category Charts}
 class BrutalScatter extends StatelessWidget {
-  /// A scatter of [series].
+  /// A chart of [series].
   const BrutalScatter({
     super.key,
     required this.series,
@@ -62,35 +53,35 @@ class BrutalScatter extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The data: each series' points in order along x.
+  /// The series, with their points in the order of their x values.
   final List<RawChartSeries> series;
 
-  /// Its name, said first ("Steps by sleep").
+  /// The name for a screen reader, such as "Steps by sleep".
   final String semanticLabel;
 
-  /// How an x value is written on the axis and in the readout.
+  /// Writes an x value.
   final String Function(double value)? formatX;
 
-  /// How a y value is written on the axis and in the readout.
+  /// Writes a y value.
   final String Function(double value)? formatY;
 
-  /// How a value is written for a screen reader and the readout, in place
+  /// Writes a y value for a screen reader and beside a selected point, instead
   /// of [formatY].
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader.
+  /// A sentence about the values for a screen reader.
   final String? semanticSummary;
 
-  /// The plot's height, its axes' words included.
+  /// The height with the labels of the axes.
   final double height;
 
-  /// Called with the point picked, or null when none is.
+  /// Called with the selected point, or null for none.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Which touches and clicks pick a point.
+  /// Which taps and drags select a point.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Shows the values as a table, for a screen reader; null doesn't offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -539,8 +530,8 @@ Widget _block(BrutalThemeData theme, Widget child) => IgnorePointer(
   ),
 );
 
-/// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// Puts the box with the values above its point, or below it when there is no
+/// room.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -570,8 +561,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point in a ruled block: the x value over the series'
-/// swatch, its name and the y value.
+/// The box with the values of the selected point.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.title,

@@ -11,9 +11,9 @@ import 'select.dart' show auroraOpeningMotion;
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
-/// The piece a popover, a hover card and a tour's card stand on. Not exported.
+/// The surface of a popover, a hover card or a step of a tour.
 class AuroraFloating extends StatelessWidget {
-  /// A piece holding [child].
+  /// A surface with [child].
   const AuroraFloating({
     super.key,
     this.animation,
@@ -23,16 +23,16 @@ class AuroraFloating extends StatelessWidget {
     required this.child,
   });
 
-  /// How open it is; always, when null.
+  /// How far it is open; null is always open.
   final Animation<double>? animation;
 
-  /// Whether it stands over what opened it.
+  /// Whether it is above what opened it.
   final bool above;
 
-  /// Whether the side toward what opened it is lit.
+  /// Whether the edge next to what opened it is lit.
   final bool lit;
 
-  /// Its look over [AuroraThemeData.popoverStyle].
+  /// Its style, over [AuroraThemeData.popoverStyle].
   final AuroraStyle? style;
 
   /// What is on it.
@@ -84,13 +84,10 @@ RawPopoverPlacement _placementOf(RawPopoverAlign align) => RawPopoverPlacement(
   preferredExtent: 240,
 );
 
-/// A piece that opens from a button and holds what the app puts on it: a
-/// filter, a short form, an explanation.
+/// A small panel that a button opens, for a filter or a short form.
 ///
-/// [builder] builds the button and opens the popover with its anchor's
-/// `toggle`. A press outside, Escape or the `close` that [content] is given
-/// close it, and the focus goes back to the button. For a list of actions take
-/// an [AuroraMenu].
+/// [builder] builds the button and opens the panel with `anchor.toggle`. For a
+/// list of actions, use an [AuroraMenu].
 ///
 /// ```dart
 /// AuroraPopover(
@@ -105,7 +102,7 @@ RawPopoverPlacement _placementOf(RawPopoverAlign align) => RawPopoverPlacement(
 ///
 /// {@category Overlays}
 class AuroraPopover extends StatelessWidget {
-  /// A popover of [content] that opens from what [builder] builds.
+  /// A panel with [content] that opens from what [builder] builds.
   const AuroraPopover({
     super.key,
     required this.builder,
@@ -119,22 +116,21 @@ class AuroraPopover extends StatelessWidget {
   /// Builds the button.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Builds what is on it; `close` closes it.
+  /// Builds what is on it. Call `close` to close it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How it lines up with what opens it: with its start, its middle or its end.
-  /// At the end of a page a popover that ends with its button is
-  /// [RawPopoverAlign.end].
+  /// Whether it lines up with the start, the middle or the end of the button.
+  /// Use [RawPopoverAlign.end] for a button at the end of the page.
   final RawPopoverAlign align;
 
-  /// How wide it is at most.
+  /// Its greatest width.
   final double width;
 
-  /// Its look over [AuroraThemeData.popoverStyle]: the light, the face, the
-  /// words, the corner and the padding.
+  /// Its style, over [AuroraThemeData.popoverStyle]: the light, the background,
+  /// the text, the corners and the space inside.
   final AuroraStyle? style;
 
   @override
@@ -174,10 +170,9 @@ class AuroraPopover extends StatelessWidget {
   }
 }
 
-/// A look ahead at what [child] stands for, while a pointer rests on it or it
-/// has keyboard focus: a person's card over their name.
-///
-/// A finger never sees it, so nothing may be found only there.
+/// A preview that opens when the mouse is over [child] or it has the keyboard
+/// focus, such as a profile for a name. It can't be opened with a finger, so
+/// show what is on it elsewhere too.
 ///
 /// ```dart
 /// AuroraHoverCard(
@@ -188,7 +183,7 @@ class AuroraPopover extends StatelessWidget {
 ///
 /// {@category Overlays}
 class AuroraHoverCard extends StatelessWidget {
-  /// [child], with [card] beside it.
+  /// A card for [child], built by [card].
   const AuroraHoverCard({
     super.key,
     required this.card,
@@ -200,14 +195,14 @@ class AuroraHoverCard extends StatelessWidget {
   /// Builds the card.
   final WidgetBuilder card;
 
-  /// How wide the card is at most.
+  /// The greatest width of the card.
   final double width;
 
-  /// The card's look over [AuroraThemeData.popoverStyle]: the face, the words,
-  /// the corner and the padding.
+  /// The style of the card, over [AuroraThemeData.popoverStyle]: the
+  /// background, the text, the corners and the space inside.
   final AuroraStyle? style;
 
-  /// What the pointer rests on.
+  /// What the card is for.
   final Widget child;
 
   @override

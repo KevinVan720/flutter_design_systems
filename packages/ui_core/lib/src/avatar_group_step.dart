@@ -2,25 +2,15 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// How far it is from one avatar of a group to the next, so that no letter of a
-/// name lies under the avatar beside it.
+/// The distance between the avatars of a group at which none covers the
+/// initials of the one beside it.
 ///
-/// Avatars overlap as much as the design likes: [step] is that distance, from
-/// the start of one to the start of the next. Where the initials of an avatar
-/// are too wide for it, the avatars stand farther apart, up to where the ring of
-/// the one on top ends [clearance] short of the letters. One distance serves the
-/// whole row, and the widest initials decide it, so the avatars stay evenly
-/// apart.
+/// It returns [step], the distance you want, or more if the initials need it.
+/// [size] is the diameter without the [ring], and [initials] has the text and
+/// style of each avatar that is partly covered.
 ///
-/// [size] is an avatar's diameter (or side) without its ring, and [ring] how
-/// wide the ring is round it, 0 for none. [initials] are the letters of every
-/// avatar that another one covers, each with the style its [Text] is given, its
-/// font size as drawn: an avatar with a picture has none, and neither has the
-/// one on top. A design that scales letters down to fit says with [drawnWidth]
-/// how wide letters of a given width come out.
-///
-/// It serves a group whose first avatar is on top as well as one whose last is:
-/// the letters stand in the middle, so both sides are as far from them.
+/// If you scale long initials down, return their width from [drawnWidth].
+/// [clearance] is the smallest space between the initials and the next avatar.
 ///
 /// ```dart
 /// final step = avatarGroupStep(

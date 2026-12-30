@@ -1,6 +1,8 @@
 // The words of every field stand in its middle, and what stands beside them on
 // the same line does too.
+import 'package:flutter_test/flutter_test.dart';
 import 'package:spectrum_ui/spectrum_ui.dart';
+import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -28,4 +30,88 @@ void main() {
           SpectrumTagInput<String>(values: [words.text], onChanged: (_) {}),
     },
   );
+  testFieldHeight(
+    loadFonts: () => loadFontManifest(package: 'spectrum_ui'),
+    app: (child) => SpectrumApp(home: child),
+    fields: {
+      'text field': () => SpectrumTextField(controller: _words('')),
+      'text field with a sign': () =>
+          SpectrumTextField(controller: _words('Hall'), suffix: _sign),
+      'text field with a button': () => SpectrumTextField(
+        controller: _words('Hall'),
+        suffix: SpectrumActionButton(
+          semanticLabel: 'Send',
+          onPressed: () {},
+          child: _sign,
+        ),
+      ),
+      'message field': () => SpectrumTextField(
+        controller: _words('Hall'),
+        minLines: 1,
+        maxLines: 6,
+      ),
+      'message field with a button': () => SpectrumTextField(
+        controller: _words('Hall'),
+        minLines: 1,
+        maxLines: 6,
+        suffix: SpectrumActionButton(
+          semanticLabel: 'Send',
+          onPressed: () {},
+          child: _sign,
+        ),
+      ),
+      'search field': () => SpectrumSearchField(controller: _words('')),
+      'search field with words': () =>
+          SpectrumSearchField(controller: _words('Hall')),
+      'password field': () => SpectrumPasswordField(controller: _words('Hall')),
+      'number field': () => SpectrumNumberField(value: 2, onChanged: (_) {}),
+      'date field': () =>
+          SpectrumDateField(value: DateTime(2026, 6, 18), onChanged: (_) {}),
+      'date picker': () => SpectrumDatePicker(
+        value: DateTime(2026, 6, 18),
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'date range picker': () => SpectrumDateRangePicker(
+        value: null,
+        onChanged: (_) {},
+        firstDate: DateTime(2020),
+        lastDate: DateTime(2030),
+      ),
+      'time field': () => SpectrumTimeField(value: null, onChanged: (_) {}),
+      'tag input': () =>
+          SpectrumTagInput<String>(values: const [], onChanged: (_) {}),
+      'tag input with a tag': () =>
+          SpectrumTagInput<String>(values: const ['Hall'], onChanged: (_) {}),
+      'combobox': () =>
+          SpectrumComboBox<String>(options: const ['Hall'], onSelected: (_) {}),
+      'combobox with a value': () => SpectrumComboBox<String>(
+        options: const ['Hall'],
+        value: 'Hall',
+        onSelected: (_) {},
+      ),
+      'select': () => SpectrumPicker<int>(
+        items: [const SpectrumPickerItem(value: 0, label: 'Hall')],
+        value: 0,
+        onChanged: (_) {},
+      ),
+      'text field with a field\'s button': () => SpectrumTextField(
+        controller: _words('Hall'),
+        suffix: SpectrumFieldButton(
+          icon: _sign,
+          semanticLabel: 'Send',
+          onPressed: () {},
+        ),
+      ),
+    },
+  );
 }
+
+TextEditingController _words(String text) {
+  final words = TextEditingController(text: text);
+  addTearDown(words.dispose);
+  return words;
+}
+
+const Widget _sign = SizedBox.square(dimension: 16);

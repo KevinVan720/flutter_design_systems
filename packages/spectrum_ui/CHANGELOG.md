@@ -2,8 +2,10 @@
 
 ### Added
 
-- `SpectrumStatGroup` round `SpectrumStat`s that stand beside each other draws their figures in one size. Each shrank
-  to its own tile, so the longer figure was the smaller one.
+- `SpectrumStatGroup` round `SpectrumStat`s that stand side by side shows their numbers in one size. Each shrank to fit
+  its own tile, so the longer number was the smaller one.
+- The skill `spectrum-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
 
 ### Changed
 
@@ -22,9 +24,15 @@
   say, were read as part of its name.
 - The examples of `SpectrumToolbar`, `SpectrumSwipeActions`, `SpectrumSectionHeader`, `SpectrumTag` and
   `showSpectrumImageViewer` compile. Most named a button this package does not have.
-- The light round a focused `SpectrumPromptField` and the shadows of small parts cost a phone's browser less: the
+- The light round a focused `SpectrumPromptField` and the shadows of small components cost a phone's browser less: the
   engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are drawn
   without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+- A `SpectrumTextField` that grows with its lines is as high with one of them as the other fields. It was 4 px higher.
+  So is a `SpectrumTagInput` under a finger; it was 2 px higher.
+- A `SpectrumActionButton` in a `SpectrumTextField` leaves the field's edge free, 4 px over and under it. It covered the
+  edge.
+- At 200 % text size a `SpectrumTagInput` is as high as a `SpectrumTextField`. It was 6 px higher.
+- A screen reader hears the `semanticLabel` of a `SpectrumDateRangePicker`.
 
 ## 1.1.1
 

@@ -8,11 +8,11 @@ The fields of a form, checked together.
 
 ## `GlossTextFormField`
 
-A field with its name, checked by its form.
+A field with a label, checked by its form.
 
 `GlossTextFormField(…)`
 
-- `TextEditingController? controller`: The text's controller, when the page keeps one; without it the field keeps its own, started at the initial value.
+- `TextEditingController? controller`: The text; null creates a controller that starts with `initialValue`.
 - `String? initialValue`
 - `FocusNode? focusNode`
 - `Widget? label`
@@ -34,7 +34,7 @@ A field with its name, checked by its form.
 - `bool autofocus = false`
 - `int? maxLines = 1`
 - `int? minLines`
-- `ValueChanged<String>? onChanged`: Called as the text changes, and with the initial words when the form resets.
+- `ValueChanged<String>? onChanged`: Called when the text changes, also when the form resets.
 - `ValueChanged<String>? onFieldSubmitted`
 - `FormFieldSetter<String>? onSaved`: An optional method to call with the final value when the form is saved via `FormState.save`.
 - `FormFieldValidator<String>? validator`: An optional method that validates an input.
@@ -44,17 +44,17 @@ A field with its name, checked by its form.
 
 ## `GlossHoldToConfirm`
 
-A key that has to be held, for a step that should never happen by accident.
+A button that has to be held, for a step that should never happen by accident.
 
 `GlossHoldToConfirm(…)`
 
-- `required String label`: The words on the key: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
-- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The icon before the words; null: none.
-- `bool isDestructiveAction = false`: Whether it deletes something: its words and the gel are ruby.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: The label, saying what holding does.
+- `required RawConfirmCallback? onConfirm`: Called once it is full; null disables the button.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it has to be held.
+- `String? workingLabel`: The label while `onConfirm`'s Future runs; "Working" when null.
+- `String? doneLabel`: The label when it is done; "Done" when null.
+- `Widget? icon`: The icon before the label.
+- `bool isDestructiveAction = false`: Whether it destroys something, which makes it red.
+- `RawConfirmErrorCallback? onError`: Called with what `onConfirm` failed with; when null, Flutter reports the error.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

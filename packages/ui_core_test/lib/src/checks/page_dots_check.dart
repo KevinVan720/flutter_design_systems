@@ -1,24 +1,10 @@
 part of '../checks.dart';
 
-/// Whether each dot of a row of page dots (a carousel's, a paged view's)
-/// stands out from the background it is drawn on, measured: the dot that isn't
-/// the current page shows no mark of its state, so only its own drawing tells
-/// a page is there, which WCAG holds to 3:1 (1.4.11, the graphics a control
-/// needs to be understood).
+/// Measures the contrast of each page dot, such as below a carousel, with its
+/// background.
 ///
-/// Each row is a widget of the type [dots] names (the design system's page
-/// dots), read in the pixels the screen draws. Its background is the
-/// commonest colour in its box (the row is mostly the background between its
-/// dots); each dot is a run of pixels apart from the background, joined side
-/// by side, with any run it overlaps (a ring round a lens is one dot), words
-/// in the row ("2 of 5") left out; and each is read as the colour of its
-/// drawing that stands out most from the background, over at least a line a
-/// pixel wide and four long (a speck of smoothing is no dot's edge), against
-/// that background:
-/// `page dot 3 of 5: #c8c8c8 on #ffffff reads 1.66:1`. A report lists every
-/// reading as an advisory and a reading under [failUnder] as a problem. A row
-/// on no one colour (a picture, a gradient) is left out, as is one an overlay
-/// drawn after it covers.
+/// It lists each reading in [DesignReport.advisories], and one below
+/// [failUnder] as a problem. Dots over a picture or a gradient aren't checked.
 ///
 /// ```dart
 /// final report = await tester.runDesignCheck(
@@ -28,8 +14,7 @@ part of '../checks.dart';
 /// ```
 @immutable
 class DesignPageDotsCheck implements DesignCheck {
-  /// A check of the rows of [dots] under what it reads, failing under
-  /// [failUnder].
+  /// Creates the check.
   const DesignPageDotsCheck({
     this.label = '',
     required this.dots,
@@ -37,27 +22,24 @@ class DesignPageDotsCheck implements DesignCheck {
     this.pixelRatio = 3,
   });
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// The widget type of a row of page dots.
+  /// The type of the widget that draws a row of page dots.
   final Type dots;
 
-  /// The ratio under which a dot's reading is a problem: 3, WCAG's for the
-  /// graphics a control needs.
+  /// The smallest contrast of a dot. WCAG asks for 3.
   final double failUnder;
 
-  /// The scale the rows are drawn at to read their pixels, 3 at least.
+  /// The pixel ratio at which the check draws the dots; at least 3 is used.
   final double pixelRatio;
 
   @override
   Future<DesignReport> checkOn(WidgetTester tester, {Finder? at}) =>
       check(_testedContext(tester, at), runAsync: tester.runAsync);
 
-  /// Reads every row of [dots] shown under [context]. A test passes its
-  /// tester's `runAsync` (reading pixels takes real time); null reads them
-  /// directly.
+  /// Checks the rows of [dots] under [context]. In a widget test, give it
+  /// `tester.runAsync`, or use [DesignChecks.runDesignCheck], which does so.
   Future<DesignReport> check(
     BuildContext context, {
     Future<T?> Function<T>(Future<T> Function() work)? runAsync,

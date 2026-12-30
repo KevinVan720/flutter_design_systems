@@ -16,15 +16,15 @@ A range slider sets a lowest and a highest value on one track.
 - `required Widget label`: Names the price range.
 - `required LedgerRangeValues values`: Lower and upper prices on the track.
 - `required ValueChanged<LedgerRangeValues>? onChanged`: Receives the updated bounds.
-- `ValueChanged<LedgerRangeValues>? onChangeEnd`: Called when a drag or a key press settles.
-- `double min = 0`: The lowest value.
+- `ValueChanged<LedgerRangeValues>? onChangeEnd`: Called when a drag or a key press is over.
+- `double min = 0`: The least value.
 - `double max = 1`: Largest allowed price.
-- `int? divisions`: How many steps the range is cut into; null is continuous.
-- `double minGap = 0`: The least the two knobs keep apart.
+- `int? divisions`: How many steps there are; null for any value.
+- `double minGap = 0`: The least distance between the two values.
 - `String Function(double)? format`: Formats the selected price in dollars.
-- `String? unit`: The word after the span ("days").
-- `String? startLabel`: What a screen reader calls the lower knob; null: ui_core's word.
-- `String? endLabel`: What a screen reader calls the upper knob; null: ui_core's word.
+- `String? unit`: The unit after the values, such as "days".
+- `String? startLabel`: The name of the lower thumb for a screen reader; null takes one in the app's language.
+- `String? endLabel`: The name of the upper thumb for a screen reader; null takes one in the app's language.
 
 ## Choose a price range
 

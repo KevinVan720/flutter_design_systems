@@ -1,9 +1,4 @@
-/// Studio's choices: [StudioCheckbox] (a latching square key whose check
-/// lights), [StudioCheckRow] (a checkbox and its text as one target),
-/// [StudioRadio] (a round latching key with a lamp), [StudioRadioGroup]
-/// (radios and their text, one choice, one Tab stop), [StudioSwitch]
-/// (a slide toggle whose slot lights behind its cap) and
-/// [StudioSegmentedButton] (a bank of latching keys in a recess).
+/// Checkboxes, radio buttons, switches and segmented buttons.
 library;
 
 import 'dart:math' as math;
@@ -26,22 +21,14 @@ import 'theme.dart';
 import 'lettering.dart';
 import 'pointer_light.dart';
 
-/// A checkbox: a small square key that latches in when checked, its check
-/// lit in the indicator light. A press sinks it; letting go latches it in or
-/// lets it out.
-///
-/// A null [onChanged] disables it. [isError] lights its edge in the danger
-/// colour. Its tap target is the platform's minimum round its 24 px key; with
-/// text beside it, use a [StudioCheckRow], whose whole row is the target.
-///
-/// Reads [style]'s `fill` and `foreground` (the check's light), then
-/// [StudioComponentThemes.checkbox].
+/// A checkbox. It stays down when checked, with its check mark lit. For a
+/// checkbox with a label, use [StudioCheckRow].
 ///
 /// ```dart
 /// StudioCheckbox(value: explicit, onChanged: (v) => setState(() => explicit = v), semanticLabel: 'Explicit')
 /// ```
 class StudioCheckbox extends StatelessWidget {
-  /// A checkbox showing [value].
+  /// A checkbox with [value].
   const StudioCheckbox({
     super.key,
     required this.value,
@@ -57,18 +44,17 @@ class StudioCheckbox extends StatelessWidget {
   /// Whether it is checked.
   final bool value;
 
-  /// Whether it shows mixed instead of [value]: the key latched in with a
-  /// lit dash, heard as mixed. A "Select all" over a set some of whose boxes
-  /// are checked shows it; a press then hands [onChanged] `!value`.
+  /// Whether it shows a dash instead of [value], as for "Select all" when only
+  /// some are. A press then calls [onChanged] with the opposite of [value].
   final bool mixed;
 
   /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Whether what it answers is wrong.
+  /// Whether it shows an error.
   final bool isError;
 
-  /// What a screen reader calls it, when no row names it.
+  /// The name for a screen reader, when nothing beside it names it.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -79,13 +65,11 @@ class StudioCheckbox extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.checkbox].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding`, `textStyle` and `iconSize`. Also uses
+  /// `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
-  /// The key's side.
+  /// The width and height of the box.
   static const double size = 24;
 
   @override
@@ -225,18 +209,14 @@ class _CheckKey extends StatelessWidget {
   }
 }
 
-/// A checkbox and its text as one target and one spoken control: a press
-/// anywhere on the row latches the key in or out, and keyboard focus lights
-/// the key's own edge. [note] stands under the text. A null [onChanged]
-/// disables it; [isError] lights the key's edge in the danger colour.
-///
-/// Reads [style] as [StudioCheckbox] does.
+/// A checkbox with a label, which can be pressed too, and an optional [note]
+/// below the label.
 ///
 /// ```dart
 /// StudioCheckRow(label: Text('Done'), value: done, onChanged: (v) => setState(() => done = v))
 /// ```
 class StudioCheckRow extends StatelessWidget {
-  /// A row checking [label].
+  /// A checkbox with [label].
   const StudioCheckRow({
     super.key,
     required this.label,
@@ -250,14 +230,13 @@ class StudioCheckRow extends StatelessWidget {
     this.mixed = false,
   });
 
-  /// What it checks.
+  /// The label.
   final Widget label;
 
-  /// Whether the key shows mixed instead of [value], as
-  /// [StudioCheckbox.mixed].
+  /// Whether it shows a dash instead of [value], as [StudioCheckbox.mixed].
   final bool mixed;
 
-  /// A line under [label]; none when null.
+  /// A line below [label]; null has none.
   final Widget? note;
 
   /// Whether it is checked.
@@ -266,7 +245,7 @@ class StudioCheckRow extends StatelessWidget {
   /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Whether what it answers is wrong.
+  /// Whether it shows an error.
   final bool isError;
 
   /// {@macro design.focusNode}
@@ -275,12 +254,9 @@ class StudioCheckRow extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The key's style, over [StudioComponentThemes.checkbox].
+  /// The style of the button, over [StudioComponentThemes.checkbox].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -511,20 +487,14 @@ class _CheckPainter extends CustomPainter {
       old.t != t || old.lit != lit || old.unlit != unlit || old.mixed != mixed;
 }
 
-/// A radio button: a round key that latches in when chosen, its lamp lit.
-/// Choosing another in the group lets it out.
-///
-/// [groupValue] is the group's choice; it is chosen when that is [value].
-/// A null [onChanged] disables it.
-///
-/// Reads [style]'s `fill` and `foreground` (the lamp's light), then
-/// [StudioComponentThemes.radio].
+/// A radio button. The chosen one stays down, with its light on. For several
+/// with labels, use [StudioRadioGroup].
 ///
 /// ```dart
 /// StudioRadio<String>(value: 'mp3', groupValue: format, onChanged: (v) => setState(() => format = v), semanticLabel: 'MP3')
 /// ```
 class StudioRadio<T> extends StatelessWidget {
-  /// A radio for [value] in a group showing [groupValue].
+  /// A radio button for [value], chosen when that is [groupValue].
   const StudioRadio({
     super.key,
     required this.value,
@@ -537,16 +507,16 @@ class StudioRadio<T> extends StatelessWidget {
     this.isError = false,
   });
 
-  /// What choosing it sets.
+  /// The value it stands for.
   final T value;
 
-  /// The group's choice.
+  /// The chosen value.
   final T? groupValue;
 
   /// Called with [value] when it is chosen; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls it, when no row names it.
+  /// The name for a screen reader, when nothing beside it names it.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -557,14 +527,12 @@ class StudioRadio<T> extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.radio].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding`, `textStyle` and `iconSize`. Also uses
+  /// `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
-  /// Whether the choice is wrong: the key takes the danger light on its edge, as a checkbox's `isError` lights its
-  /// box, and a screen reader hears it as invalid. A radio inside a [StudioFormField] in error shows it too.
+  /// Whether it shows an error. In a [StudioFormField] with an error it does
+  /// too.
   final bool isError;
 
   @override
@@ -672,24 +640,16 @@ class _RadioKey extends StatelessWidget {
   }
 }
 
-/// Radios and their text, one choice of [options]: each row a round key
-/// that latches in when chosen, its lamp lit, beside its text, the whole
-/// row one target. Tab reaches the group once, at its choice (the first
-/// choice that can be made, while none is or the chosen one is turned off);
-/// the arrows choose the next or the previous (mirrored right to left) and
-/// wrap, as Flutter's RadioGroup does, and Home and End choose its ends; a
-/// screen reader hears a radio group of radios. A null [onChanged] disables
-/// it.
+/// Radio buttons with labels, of which one can be chosen.
 ///
-/// Built on Flutter's RadioGroup, each row a RawRadio, with ui_core's
-/// RawRadioGroupTraversal inside the group. Reads [style] as [StudioRadio]
-/// does.
+/// Tab goes to the chosen one. The arrow keys choose the next or the previous,
+/// Home and End the first or the last.
 ///
 /// ```dart
 /// StudioRadioGroup<String>(options: const ['mp3', 'aac', 'wav'], value: format, labelOf: (f) => f.toUpperCase(), onChanged: (f) => setState(() => format = f))
 /// ```
 class StudioRadioGroup<T> extends StatelessWidget {
-  /// A group of [options], [value] chosen.
+  /// Radio buttons for [options], of which [value] is chosen.
   const StudioRadioGroup({
     super.key,
     required this.options,
@@ -705,48 +665,41 @@ class StudioRadioGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// The one chosen; none when null.
+  /// The chosen option; null when none is.
   final T? value;
 
-  /// The text beside a choice's key, which a screen reader says too.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// What shows after a choice's text, as `RadioListTile.secondary` does
-  /// (a palette's swatches); null or a null return shows nothing. It only
-  /// shows: a screen reader hears the text.
+  /// A widget after the label of an option, as a [StudioPaletteSwatch]; null
+  /// for none. A screen reader doesn't read it.
   final Widget? Function(T value)? secondaryOf;
 
-  /// Called with the choice the reader makes; null disables the group.
+  /// Called with the option the user chose; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// Whether a choice can be made; null: all can.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// Which way the rows run, and which arrows move along them: a column
-  /// by default.
+  /// Whether it is a column or a row.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What is wrong, under the group beside a lit lamp, as under a text
-  /// field; every key's edge lights in the danger colour and each radio is
-  /// heard as invalid. Empty marks the group invalid with the lamp alone.
+  /// The error text below the group; all radio buttons show the error too. An
+  /// empty text shows the error without a text.
   final String? errorText;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it
-  /// marks the group invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// The keys' style, over [StudioComponentThemes.radio].
+  /// The style of each button, over [StudioComponentThemes.radio].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -990,21 +943,14 @@ class _StudioRadioRow<T> extends StatelessWidget {
   }
 }
 
-/// A switch: a metal cap in a dark slot, thrown from one end to the other.
-/// On, the slot behind the cap lights in the indicator light. The cap can be
-/// dragged; let go, it snaps to the nearer end (or the way it was flung).
-///
-/// A null [onChanged] disables it.
-///
-/// Reads [style]'s `fill` (the lit slot), its sizes (the slot's, the cap standing in it a lip in), its `side`,
-/// `shape`, `borderRadius`, `corners`, `depth` and `shadows` (the slot's, the window and the cap concentric
-/// in it) and `tapTargetSize`, then [StudioComponentThemes.switchTheme].
+/// A switch. The slot behind the knob is lit when it is on. It can be dragged
+/// too.
 ///
 /// ```dart
 /// StudioSwitch(value: notify, onChanged: (v) => setState(() => notify = v), semanticLabel: 'New episodes')
 /// ```
 class StudioSwitch extends StatefulWidget {
-  /// A switch showing [value].
+  /// A switch with [value].
   const StudioSwitch({
     super.key,
     required this.value,
@@ -1021,7 +967,7 @@ class StudioSwitch extends StatefulWidget {
   /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it, when no row names it.
+  /// The name for a screen reader, when nothing beside it names it.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -1032,18 +978,18 @@ class StudioSwitch extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.switchTheme].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foregroundColor`, `iconColor`, `padding`, `alignment`,
+  /// `textStyle`, `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`. Also uses `tapTargetSize`.
   final StudioStyle? style;
 
-  /// The slot's size.
+  /// The size of the slot.
   static const Size size = Size(52, 28);
 
-  /// The cap's size.
+  /// The size of the knob.
   static const Size capSize = Size(24, 22);
 
-  /// The lip between the slot and the cap.
+  /// The space between the slot and the knob.
   static const double lip = 3;
 
   @override
@@ -1424,10 +1370,10 @@ class _SwitchPainter extends CustomPainter {
       !listEquals(old.shadows, shadows);
 }
 
-/// One key of a [StudioSegmentedButton].
+/// One button of a [StudioSegmentedButton].
 @immutable
 class StudioSegment<T> {
-  /// A key for [value], legend [label].
+  /// A button for [value] with [label].
   const StudioSegment({
     required this.value,
     required this.label,
@@ -1435,38 +1381,31 @@ class StudioSegment<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it sets.
+  /// The value it stands for.
   final T value;
 
-  /// Its legend.
+  /// Its label.
   final Widget label;
 
-  /// A glyph before the legend.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader calls it, when not its [label].
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 }
 
-/// A segmented button: a bank of latching keys set in a recess, one latched
-/// in at a time with its lamp lit. The keys are inset 4 px from the recess,
-/// their corners concentric with its own. A screen reader hears a group of
-/// radios, the latched key checked. Tab reaches the bank once, at its latched
-/// key; the arrows latch the next or the previous key and wrap, as Flutter's
-/// RadioGroup does, and Home and End latch its ends.
+/// A segmented button: buttons side by side, of which one is chosen and has its
+/// light on. A screen reader reads them as radio buttons.
 ///
-/// Below 600 logical pixels, the bank spans its column unless [expand]
-/// overrides this. Keys make space for the system text size and wrap onto
-/// additional rows when their legends no longer fit side by side.
-///
-/// Reads [style]'s `fill`, `foreground`, `padding`, `minimumSize` and
-/// `textStyle`, then [StudioComponentThemes.segmentedButton].
+/// Tab goes to the chosen one. The arrow keys choose the next or the previous,
+/// Home and End the first or the last. When the labels don't fit side by side,
+/// the buttons go on in another row.
 ///
 /// ```dart
 /// StudioSegmentedButton<double>(segments: const [StudioSegment(value: 1, label: Text('1×')), StudioSegment(value: 1.5, label: Text('1.5×'))], value: speed, onChanged: (v) => setState(() => speed = v))
 /// ```
 class StudioSegmentedButton<T> extends StatefulWidget {
-  /// A bank over [segments], [value] latched in.
+  /// Buttons for [segments], of which the one for [value] is chosen.
   const StudioSegmentedButton({
     super.key,
     required this.segments,
@@ -1477,27 +1416,25 @@ class StudioSegmentedButton<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The keys, in order.
+  /// The buttons, in order.
   final List<StudioSegment<T>> segments;
 
-  /// The latched key's value.
+  /// The chosen value.
   final T value;
 
-  /// Called with the value chosen; null disables the bank.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it spans its column; null: below 600 px wide it does.
+  /// Whether it fills the available width; null does so in a window under 600
+  /// wide.
   final bool? expand;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [StudioComponentThemes.segmentedButton].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1821,22 +1758,18 @@ class _StudioSegmentedButtonState<T> extends State<StudioSegmentedButton<T>> {
   }
 }
 
-/// A palette as a settings choice shows it: a small plate of the palette's
-/// metal, raised under Studio's light and edged in the groove, with its lamp
-/// lit on it, in light or dark mode. The relief and the groove edge it on any
-/// panel, a metal as pale or as dark as the panel included. Sized for a
-/// radio group's [StudioRadioGroup.secondaryOf], a menu row or a segment
-/// ([size], 36 by 20). Silent to a screen reader: the row names the palette.
+/// A small preview of a colour palette: its metal with its light, for a list of
+/// palettes to choose from. It fits a menu row, a segment or
+/// [StudioRadioGroup.secondaryOf]. A screen reader doesn't read it.
 ///
-/// It reads a [RawNamedPalette]'s swatches as Studio's own give them: the
-/// first the lamp, the last the metal (one swatch is a lamp on the theme's
-/// own panel).
+/// The first of the palette's colours is the light and the second the metal; a
+/// single one is the light on the theme's own panel.
 ///
 /// ```dart
 /// StudioRadioGroup<RawNamedPalette>(options: palettes, value: palette, labelOf: (p) => p.label, secondaryOf: (p) => StudioPaletteSwatch(palette: p), onChanged: (p) => setState(() => palette = p))
 /// ```
 class StudioPaletteSwatch extends StatelessWidget {
-  /// A swatch of [palette]'s lamp and metal.
+  /// A preview of [palette].
   const StudioPaletteSwatch({
     super.key,
     required this.palette,
@@ -1845,21 +1778,15 @@ class StudioPaletteSwatch extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.paletteSwatch].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// The palette shown.
+  /// The palette.
   final RawNamedPalette palette;
 
-  /// Which surface of [palette] to show; null for the theme's (the one the app
-  /// shows now).
+  /// Whether it shows the palette in light or dark mode; null uses the theme's.
   final Brightness? brightness;
 
-  /// The plate's size: 36 by 20.
+  /// The size.
   static const Size size = Size(36, 20);
 
   @override
@@ -1875,7 +1802,7 @@ class StudioPaletteSwatch extends StatelessWidget {
     final c = theme.colors;
     final swatches = palette.swatchesFor(brightness ?? c.brightness);
     final lamp = swatches.isEmpty ? c.indicator : swatches.first;
-    final metal = swatches.length > 1 ? swatches.last : c.panel;
+    final metal = swatches.length > 1 ? swatches[1] : c.panel;
     final corner = BorderRadius.circular(theme.radiusCap);
     return ExcludeSemantics(
       child: SizedBox.fromSize(

@@ -1,5 +1,4 @@
-/// A one-time code in Ledger's hand: its figures each written on a short
-/// rule, over ui_core's [RawOtpField].
+/// A field for a code of a few digits.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,23 +13,15 @@ import '../../style.dart';
 import '../../parts/styled.dart';
 import '../../parts/corners.dart';
 
-/// A one-time code (a bank's six figures, a card's PIN): each figure in the
-/// serif on its own short rule, the code's halves parted by a wider gap,
-/// its [labelText] in the small capitals over them and its [helperText] or [errorText]
-/// under, as every Ledger field. The slot the next figure goes in rules the
-/// accountant's double rule while the field has focus, drawn in from the
-/// reading start as a pen draws it, with the caret standing on it; an
-/// error rules every slot in the vermilion. One input under the slots, so
-/// a pasted code or an offered one fills them all, the figures read left
-/// to right in either direction, and a screen reader hears one field.
-/// [onCompleted] runs when the last slot fills. [obscureText] writes a
-/// bead for each figure (a PIN).
+/// A field for a code of a few digits, such as one sent by text message.
+///
+/// A pasted code fills all its boxes.
 ///
 /// ```dart
 /// LedgerCodeField(labelText: 'Code from your bank', length: 6, onCompleted: (code) {})
 /// ```
 class LedgerCodeField extends StatefulWidget {
-  /// A code field of [length] slots.
+  /// A field for a code of [length] digits.
   const LedgerCodeField({
     this.length = 6,
     this.labelText,
@@ -48,47 +39,45 @@ class LedgerCodeField extends StatefulWidget {
     super.key,
   }) : assert(length >= 1);
 
-  /// How many figures.
+  /// How many digits the code has.
   final int length;
 
-  /// The small capitals over the slots.
+  /// The label above it.
   final String? labelText;
 
-  /// The note under the slots.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The code; null: the field's own.
+  /// Holds the code; null creates one.
   final RawOtpController? controller;
 
-  /// The field's focus; null: the field's own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes figures.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether each figure is written as a bead.
+  /// Whether to show a dot for each digit.
   final bool obscureText;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// What a screen reader calls it; null: the [labelText], else "One-time code".
+  /// The name for a screen reader; null reads the [labelText].
   final String? semanticLabel;
 
-  /// Called as the code changes.
+  /// Called with the new code.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the code when its last slot fills.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// Its look, over `components.textField`.
+  /// Its style, over [LedgerComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -215,7 +204,7 @@ class _LedgerCodeFieldState extends State<LedgerCodeField> {
           ),
           padding: so.padding(Directionality.of(context)),
           decoration: boxed
-              ? BoxDecoration(
+              ? RawBoxDecoration(
                   color: so.backgroundColor,
                   borderRadius: ledgerRadius(t, so, RawCorner.none),
                   border: ring == null ? null : Border.fromBorderSide(ring),

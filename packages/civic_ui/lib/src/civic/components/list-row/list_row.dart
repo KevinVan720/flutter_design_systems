@@ -16,29 +16,12 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../avatar/avatar.dart';
 
-/// A row of a list: its [title] in bold text colour, a [subtitle] (its meta line)
-/// under it, a [leading] glyph before them, a [trailing] status (a
-/// [CivicTag]). On a phone (a window narrower than [CivicLayout.medium]) the
-/// status stands on a line of its own under the title, every row of the list
-/// alike. On a wider window it stands at the end, however narrow the list's
-/// column, the title and the meta line wrapping beside it between their
-/// words; only a status wider than two fifths of the row, or a word too wide
-/// for the space beside it, stands under the title there.
-/// A row that goes somewhere ([onTap]) is pressed whole, at least 56 high,
-/// and ends in a chevron in the action colour pointing the way the text
-/// read; never an underlined link. A pointer over it greys the row, a press
-/// a step deeper; a keyboard focus lays the whole row on the yellow plate
-/// over the text colour bar.
+/// A row of a list, with a [title] and what belongs to it.
 ///
-/// Rows stand in a [CivicListGroup], white on the page's background, hairlines
-/// between them; a row on its own stands over a rule ([showRule]). The row
-/// whose record stands open beside the list ([selected], a tablet's list and
-/// record) is marked as the side navigation's current place is: on the
-/// action's tint, the inset rule in the action colour at its start.
+/// With [onTap] the whole row is a link; set [opensInPlace] when it opens a
+/// dialog or a sheet.
 ///
-/// Reads [CivicStyle]'s foreground (the title, by state), padding and
-/// textStyle (the title): its `style:`, then [CivicThemeData.listRowStyle].
-/// The rule, the chevron and the focus plate are the look's.
+/// Put rows into a [CivicListGroup].
 ///
 /// ```dart
 /// CivicListGroup(
@@ -53,7 +36,7 @@ import '../avatar/avatar.dart';
 /// )
 /// ```
 class CivicListRow extends StatelessWidget {
-  /// A row.
+  /// A row with [title].
   const CivicListRow({
     super.key,
     required this.title,
@@ -72,70 +55,59 @@ class CivicListRow extends StatelessWidget {
     this.focusNode,
   });
 
-  /// What it is.
+  /// The title.
   final Widget title;
 
-  /// What else to know, under the title.
+  /// A second line under the title.
   final Widget? subtitle;
 
-  /// What stands before the text: a glyph, a picture or a monogram (an
-  /// [Icon], an [Image], a [CivicAvatar]), or a control (a [CivicCheckbox]).
+  /// Something before the title, such as an icon, an avatar or a checkbox.
   ///
-  /// A screen reader leaves a glyph, a picture or a monogram out of the
-  /// row's name, which it would only repeat: what it means goes in the
-  /// [title], or in the [trailing] status. Any other leading is heard. A
-  /// control keeps its state, its action and its focus: in a row of words
-  /// the row takes them, as a checkbox list tile does, so the row reads
-  /// "checked" and a tap on it ticks the box; in a row that goes somewhere
-  /// ([onTap]) the control keeps a node of its own beside the row's. Wrap a
-  /// leading of your own that only repeats the title in an
-  /// [ExcludeSemantics].
+  /// A screen reader skips an [Icon], an [Image] and a [CivicAvatar], so say in
+  /// [title] what it means. Put another picture into an [ExcludeSemantics].
+  /// Without [onTap], a press on the row changes a checkbox.
   final Widget? leading;
 
-  /// A status at the end, read in the row's name after its text.
+  /// Something after the title, such as a [CivicTag]. On a phone it is below
+  /// the title.
   final Widget? trailing;
 
-  /// Called on a press; null leaves it a row of words.
+  /// Called when pressed; null makes it no link.
   final VoidCallback? onTap;
 
-  /// Whether [onTap] opens something on this page (a dialog, a sheet, a
-  /// viewer) rather than going somewhere: a screen reader then hears the row
-  /// as a button, not a link. It looks and presses the same.
+  /// Whether [onTap] opens something on this page, such as a dialog. A screen
+  /// reader then calls it a button, not a link.
   final bool opensInPlace;
 
-  /// Whether a rule stands under it, on its own; in a [CivicListGroup] the
-  /// group draws the hairlines.
+  /// Whether it has a line below it. In a [CivicListGroup] the group draws the
+  /// lines.
   final bool showRule;
 
-  /// Whether a row that goes somewhere ends in a chevron.
+  /// Whether a row with [onTap] has an arrow or [endIcon] at its end.
   final bool showChevron;
 
-  /// The glyph the row ends in in place of the chevron that points the way
-  /// the text reads: a row that opens something in place (a fold of
-  /// filters) ends in a chevron down, or up while it is open.
+  /// The icon at the end; an arrow when null.
   final Widget? endIcon;
 
-  /// Whether its record stands open beside the list.
+  /// Whether its page is open beside the list. Only for a row with [onTap].
   final bool selected;
 
-  /// What a screen reader says for the whole row; null merges its text.
+  /// The name for a screen reader; all texts of the row when null.
   final String? semanticLabel;
 
-  /// What a row that goes somewhere holds, read after its name ("Current
-  /// step"); null reads nothing more. A row of words reads all its text.
+  /// A value that a screen reader says after the name, such as "Current step".
+  /// Only for a row with [onTap].
   final String? semanticValue;
 
-  /// Overrides for this row's look.
+  /// Its style, over [CivicThemeData.listRowStyle].
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `fill`, `edge` and `shadows`.
   final CivicStyle? style;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// The least a row that goes somewhere stands: a finger's row.
+  /// The least height of a row with [onTap].
   static const double minHeight = 56;
 
   @override
@@ -356,7 +328,7 @@ class CivicListRow extends StatelessWidget {
   }
 }
 
-/// The inset rule at the start of the row whose record stands open.
+/// The line beside the selected row.
 class _StartMark extends CustomPainter {
   _StartMark({required this.color, required this.direction});
 
@@ -378,16 +350,7 @@ class _StartMark extends CustomPainter {
       old.color != color || old.direction != direction;
 }
 
-/// A group of rows on a card: white (in dark mode, slate) on the page's background,
-/// its corners a little rounded, no stroke round it, hairlines between its
-/// rows from their words' start (a child that draws nothing, a row left
-/// out, takes no hairline); a [title] over it, outside the card, says
-/// what they are. A list of things (applications, tasks, settings, search
-/// results) stands in one, as an app's lists do.
-///
-/// Reads [CivicStyle]'s fill, side and shape or corners (the card): its
-/// `style:`, then [CivicThemeData.listGroupStyle], then
-/// [CivicThemeData.cardStyle].
+/// A card with rows and lines between them.
 ///
 /// ```dart
 /// CivicListGroup(
@@ -401,7 +364,7 @@ class _StartMark extends CustomPainter {
 /// )
 /// ```
 class CivicListGroup extends StatelessWidget {
-  /// A group of [children], most often [CivicListRow]s.
+  /// A card with [children].
   const CivicListGroup({
     super.key,
     required this.children,
@@ -409,16 +372,17 @@ class CivicListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows.
+  /// The rows, usually [CivicListRow]s.
   final List<Widget> children;
 
-  /// What the rows are, over the card.
+  /// The title above the card.
   final Widget? title;
 
-  /// Overrides for this group's card.
+  /// Its style, over [CivicThemeData.listGroupStyle] and then
+  /// [CivicThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `padding`, `textStyle`, `iconSize` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override
@@ -475,8 +439,7 @@ class CivicListGroup extends StatelessWidget {
   }
 }
 
-/// A group's rows, full width, a hairline from the text's start between
-/// each two that draw something.
+/// The rows of a group with lines between them.
 class _Ruled extends MultiChildRenderObjectWidget {
   const _Ruled({required this.color, required super.children});
 
@@ -624,7 +587,7 @@ class _RenderRuled extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// Says to the rows under it that they stand in a [CivicListGroup].
+/// Tells the rows below it that they are in a [CivicListGroup].
 class _GroupScope extends InheritedWidget {
   const _GroupScope({required super.child});
 
@@ -635,12 +598,8 @@ class _GroupScope extends InheritedWidget {
   bool updateShouldNotify(_GroupScope oldWidget) => false;
 }
 
-/// A row's line: its leading glyph, its text and its chevron side by side;
-/// in a row narrower than [_RenderRowLine._glyphsBeside] at the body's own
-/// size (a phone at a large text size), the glyphs on a line of their own
-/// over the text, the leading one at the start and the chevron at the end,
-/// so the text takes the row's whole width and keep a long word whole. The
-/// same in every row of a list, whatever its text.
+/// Places the icons of a row beside its text, or above it when the row is
+/// narrow.
 class _RowLine extends MultiChildRenderObjectWidget {
   _RowLine({
     required this.gap,
@@ -691,12 +650,11 @@ class _RenderRowLine extends RenderBox
     this._hasEnd,
   );
 
-  /// The narrowest row, in points at the body's own size, that keeps its
-  /// glyphs beside its text: a phone's row at about 1.7 times the text and
-  /// more stands them over the text.
+  /// The least width of a row, at the normal text size, with its icons beside
+  /// the text.
   static const double _glyphsBeside = 200;
 
-  /// Between the glyphs' line and the text under it.
+  /// The space between the icons and the text below them.
   static const double _lines = CivicSpacing.s8;
 
   double _gap;
@@ -743,7 +701,7 @@ class _RenderRowLine extends RenderBox
   RenderBox get _words => _hasLeading ? childAfter(firstChild!)! : firstChild!;
   RenderBox? get _end => _hasEnd ? lastChild : null;
 
-  /// Whether the glyphs stand over the text in a row [width] wide.
+  /// Whether the icons are above the text in a row of [width].
   bool _over(double width) =>
       (_hasLeading || _hasEnd) &&
       width.isFinite &&
@@ -874,13 +832,8 @@ class _RenderRowLine extends RenderBox
       defaultHitTestChildren(result, position: position);
 }
 
-/// A row's title, its meta line and its status. On a phone ([phone]) the
-/// status stands on its own line under the title, at the start, and the meta
-/// line under it, every row of a list alike. On a wider window they stand
-/// side by side (the title over the meta line, the status at the end), the
-/// words wrapping between their words beside the status; they stack there
-/// too only when the status would take more than [_RenderBeside._share] of
-/// the row or a word would not fit beside it.
+/// Places the title, the second line and the widget at the end of a row. On a
+/// phone, or when they don't fit, the widget is below the title.
 class _Beside extends MultiChildRenderObjectWidget {
   _Beside({
     required this.gap,
@@ -894,7 +847,7 @@ class _Beside extends MultiChildRenderObjectWidget {
 
   final double gap;
 
-  /// Whether the window is a phone's: the status stands under the title.
+  /// Whether the window is as narrow as a phone.
   final bool phone;
   final bool hasSubtitle;
   final bool hasStatus;
@@ -933,13 +886,13 @@ class _RenderBeside extends RenderBox
     this._hasStatus,
   );
 
-  /// The most of the row's width the status takes beside the text.
+  /// The greatest part of the row's width for the widget at the end.
   static const double _share = 0.4;
 
-  /// Between the title and the meta line.
+  /// The space between the title and the second line.
   static const double _lines = CivicSpacing.s4;
 
-  /// Round the status when it stands under the title.
+  /// The space around the widget below the title.
   static const double _round = CivicSpacing.s8;
 
   bool _phone;
@@ -989,10 +942,7 @@ class _RenderBeside extends RenderBox
   double get _statusWidth =>
       _status?.getMaxIntrinsicWidth(double.infinity) ?? 0;
 
-  /// Whether the status stands under the title in a row [width] wide: on a
-  /// phone, or where it would take more than its share of the row or a word
-  /// of the title or the meta line would not fit beside it. Beside it the
-  /// words wrap between their words.
+  /// Whether the widget is below the title in a row of [width].
   bool _stacks(double width) {
     if (_status == null || !width.isFinite) return false;
     if (_phone) return true;

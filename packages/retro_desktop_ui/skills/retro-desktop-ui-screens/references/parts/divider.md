@@ -16,7 +16,7 @@ A divider is a line between two parts of a page.
 - `double indent = 0`: Space before the divider in reading order.
 - `double endIndent = 0`: Space after the divider in reading order.
 
-`RetroDesktopDivider.etched(…)`: Creates an etched separator: the divider theme's edge colour over its fill.
+`RetroDesktopDivider.etched(…)`: An engraved line: a dark one with a light one below it.
 
 Used with it: [`RetroDesktopButton`](button.md), [`RetroDesktopSurface`](page.md).
 

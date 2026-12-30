@@ -1,8 +1,4 @@
-/// Brutal's other ways to choose: [BrutalSlider] and [BrutalRangeSlider]
-/// (a ruled track filled with text colour, square raised thumbs that press into
-/// their shadows while dragged), [BrutalChip] (a ruled cell that goes text colour
-/// when chosen), [BrutalRating] (cells on shared rules, a star in each) and
-/// [BrutalFileDrop] (a box that takes files).
+/// [BrutalSlider], [BrutalRangeSlider], [BrutalChip], [BrutalRating] and [BrutalFileDrop].
 library;
 
 import 'dart:math' as math;
@@ -20,22 +16,19 @@ import 'surface.dart';
 import 'theme.dart';
 import 'shared/slot.dart';
 
-/// A thumb's side.
+/// The size of a knob.
 const double _thumb = 28;
 
-/// The track's height.
+/// The height of the track.
 const double _track = 12;
 
-/// The space a thumb's tap takes, and a slider's height: the finger's tap
-/// minimum ([RawTapTargets.touch]) under a pointer too, so a slider stands as
-/// tall in every input.
+/// The height of a slider and the tap target of its knob, which is that for a finger also with the pointer.
 double _reachOf(BuildContext context) => RawTapTargets.of(context).touch.height;
 
-/// A slider's width where nothing bounds it (in a row).
+/// The width of a slider where there is no limit, as in a row.
 const double _rowWidth = 200;
 
-/// A slider's ruled track, text colour from [start] to [end] (fractions from the
-/// start edge).
+/// The track of a slider, filled from [start] to [end].
 class _Track extends StatelessWidget {
   const _Track({
     required this.start,
@@ -88,8 +81,7 @@ class _Track extends StatelessWidget {
   }
 }
 
-/// A slider's thumb in [states]: a square raised surface that presses home
-/// into its shadow while it is dragged or pressed.
+/// The knob of a slider, which moves into its shadow while it is dragged.
 Widget _thumbFace(
   BrutalThemeData theme,
   Set<WidgetState> states,
@@ -127,22 +119,16 @@ Widget _thumbFace(
   );
 }
 
-/// One value along a ruled track: the track text colours from its start to the
-/// thumb, a square raised surface that presses into its shadow while dragged.
-/// A press on the track moves the thumb there. The arrows step it, Page Up
-/// and Down by a tenth, Home and End to its ends.
+/// A slider for one value.
 ///
-/// A null [onChanged] disables it.
-///
-/// Reads [style]'s `fill` (the track's and the thumb's background), `edge` (their
-/// rules) and `foreground` (the run of text colour) in its states, then
-/// [BrutalThemeData.sliderStyle]'s.
+/// A tap on the track moves the knob there. The arrow keys change the value by a step, Page Up and Page Down by a
+/// tenth, and Home and End go to the ends.
 ///
 /// ```dart
 /// BrutalSlider(value: volume, semanticLabel: 'Volume', onChanged: (v) => setState(() => volume = v))
 /// ```
 class BrutalSlider extends StatefulWidget {
-  /// A slider at [value].
+  /// A slider that shows [value].
   const BrutalSlider({
     super.key,
     required this.value,
@@ -160,39 +146,35 @@ class BrutalSlider extends StatefulWidget {
   /// The value.
   final double value;
 
-  /// Called as it moves; null disables it.
+  /// Called with each new value; null disables the slider.
   final ValueChanged<double>? onChanged;
 
   /// The least value.
   final double min;
 
-  /// The most.
+  /// The greatest value.
   final double max;
 
-  /// How many steps it snaps to, when it snaps.
+  /// The number of steps; null for any value.
   final int? divisions;
 
-  /// Called when a drag ends.
+  /// Called when the user lets go.
   final ValueChanged<double>? onChangeEnd;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How a screen reader says a value.
+  /// Writes a value for a screen reader.
   final String Function(double value)? semanticFormatterCallback;
 
   /// Its style, over [BrutalThemeData.sliderStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` and `sideColor` for the track and the knob, and `foregroundColor` for the filled part.
+  /// Doesn't use `padding` and `textStyle`.
   final BrutalStyle? style;
 
-  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// thumb, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor, which can depend on the state as a [WidgetStateMouseCursor]; null uses a pointing hand on the
+  /// track, an open hand on the knob and a closed one while it is dragged.
   final MouseCursor? mouseCursor;
 
   @override
@@ -239,8 +221,7 @@ class _BrutalSliderState extends State<BrutalSlider> {
     return thumb ? SystemMouseCursors.grab : SystemMouseCursors.click;
   }
 
-  /// The value the drag last set: a drag can end before the parent has
-  /// built with it.
+  /// The last value of the drag, which can end before the app has shown it.
   double? _last;
 
   void _setPressed(bool pressed) {
@@ -367,20 +348,20 @@ class _BrutalSliderState extends State<BrutalSlider> {
   }
 }
 
-/// A span on a [BrutalRangeSlider]'s track: its [start] and [end] values.
+/// The two values of a [BrutalRangeSlider].
 ///
 /// ```dart
 /// const BrutalRangeValues(10, 40)
 /// ```
 @immutable
 class BrutalRangeValues {
-  /// The span from [start] to [end].
+  /// The values [start] and [end].
   const BrutalRangeValues(this.start, this.end);
 
-  /// The lower end.
+  /// The lower value.
   final double start;
 
-  /// The upper end.
+  /// The higher value.
   final double end;
 
   @override
@@ -394,18 +375,14 @@ class BrutalRangeValues {
   String toString() => 'BrutalRangeValues($start, $end)';
 }
 
-/// A span along a ruled track: text colour between two square thumbs, each a
-/// slider of its own to the keyboard and a screen reader. The thumb moved
-/// last stands on top.
-///
-/// Reads [style] as [BrutalSlider] does, then
-/// [BrutalThemeData.sliderStyle].
+/// A slider with two knobs for a range of values. Each knob has its own keyboard focus and its own name for a screen
+/// reader.
 ///
 /// ```dart
 /// BrutalRangeSlider(values: const BrutalRangeValues(10, 40), min: 0, max: 60, startLabel: 'Lowest price', endLabel: 'Highest price', onChanged: (v) => setState(() => price = v))
 /// ```
 class BrutalRangeSlider extends StatelessWidget {
-  /// A range slider over [values].
+  /// A slider that shows [values].
   const BrutalRangeSlider({
     super.key,
     required this.values,
@@ -419,35 +396,33 @@ class BrutalRangeSlider extends StatelessWidget {
     this.style,
   });
 
-  /// The span, as Flutter's `RangeSlider` takes it.
+  /// The two values.
   final BrutalRangeValues values;
 
-  /// Called as either end moves; null disables it.
+  /// Called with the new values when one of them changes; null disables the slider.
   final ValueChanged<BrutalRangeValues>? onChanged;
 
   /// The least value.
   final double min;
 
-  /// The most.
+  /// The greatest value.
   final double max;
 
-  /// How many steps it snaps to.
+  /// The number of steps; null for any value.
   final int? divisions;
 
-  /// What a screen reader calls the lower thumb.
+  /// The name of the lower knob for a screen reader.
   final String? startLabel;
 
-  /// What a screen reader calls the upper thumb.
+  /// The name of the higher knob for a screen reader.
   final String? endLabel;
 
-  /// How a screen reader says a value.
+  /// Writes a value for a screen reader.
   final String Function(double value)? semanticFormatterCallback;
 
   /// Its style, over [BrutalThemeData.sliderStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -505,20 +480,14 @@ class BrutalRangeSlider extends StatelessWidget {
   }
 }
 
-/// A choice that stays on: words (and a glyph) in a ruled cell, flat; text colour
-/// with paper words while [selected]. A press goes text colour too. A null
-/// [onSelected] greys it. At a larger text size the cell grows with its
-/// words, keeping them clear of its rules, as Material's filter chip does.
-///
-/// Reads [style]'s `fill` (while chosen or pressed), `foreground`, `edge`,
-/// `padding`, `minimumSize` (its height), `textStyle` and `iconSize` in its
-/// states, chosen among them, then [BrutalThemeData.chipStyle]'s.
+/// A small button that stays on, as for a filter. While it is [selected] or pressed, its colours are turned over. It
+/// grows with the user's text size.
 ///
 /// ```dart
 /// BrutalChip(label: Text('Free'), selected: free, onSelected: (on) => setState(() => free = on))
 /// ```
 class BrutalChip extends StatelessWidget {
-  /// A chip reading [label].
+  /// A chip with a [label].
   const BrutalChip({
     super.key,
     required this.label,
@@ -529,30 +498,28 @@ class BrutalChip extends StatelessWidget {
     this.style,
   });
 
-  /// The text.
+  /// The label.
   final Widget label;
 
   /// Whether it is on.
   final bool selected;
 
-  /// Called with the new state; null disables it.
+  /// Called with the new state; null disables the chip.
   final ValueChanged<bool>? onSelected;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
   /// Its style, over [BrutalThemeData.chipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` while it is on or pressed, `foregroundColor`, `sideColor`, `padding`, the height of
+  /// `minimumSize`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
-  /// Its height at the reader's own text size; it grows with larger text.
+  /// The height at the normal text size.
   static const double height = 36;
 
   @override
@@ -688,27 +655,16 @@ class BrutalChip extends StatelessWidget {
   }
 }
 
-/// A score out of [max]: cells on shared rules in one flat strip, a star in
-/// each; the cells up to [value] are text colour with a paper star. A null
-/// [onChanged] greys it.
+/// A rating in stars, out of [max].
 ///
-/// The behaviour is ui_core's ([RawRating]): a tap sets the cell tapped,
-/// a drag sweeps along the strip, and a pointer resting over it text colours the
-/// cells up to it, the score it would set. It is one tab stop: Right and Up
-/// raise the score, Left and Down lower it (mirrored right to left), End
-/// fills it, Home or 0 clears it, a digit sets that many. A screen reader
-/// hears a slider, "Your rating, 3 of 5", and steps it.
-///
-/// Reads [style]'s `fill` (the strip's background at rest, a highlighted cell's when
-/// scored or pressed), `edge` (the rules), `foreground` (a star at rest),
-/// `minimumSize` (a cell's side) and `iconSize`, then
-/// [BrutalThemeData.ratingStyle]'s.
+/// A tap on a star sets the rating, and a drag changes it. With the keyboard, the arrow keys change it, End fills it,
+/// Home or 0 clears it, and a digit sets it.
 ///
 /// ```dart
 /// BrutalRating(value: stars, semanticLabel: 'Your rating', onChanged: (v) => setState(() => stars = v))
 /// ```
 class BrutalRating extends StatelessWidget {
-  /// A rating at [value].
+  /// A rating that shows [value].
   const BrutalRating({
     super.key,
     required this.value,
@@ -718,24 +674,22 @@ class BrutalRating extends StatelessWidget {
     this.style,
   });
 
-  /// The score, 0 to [max].
+  /// The rating, 0 to [max].
   final int value;
 
-  /// Called with the score set; null disables it.
+  /// Called with the new rating; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// The most it can be.
+  /// The greatest rating.
   final int max;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.ratingStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` and `foregroundColor` for a star in its state, `sideColor`, `minimumSize` for the size of a
+  /// cell, `iconSize` and `tapTargetSize`. Doesn't use `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -839,38 +793,32 @@ class BrutalRating extends StatelessWidget {
   }
 }
 
-/// A file a [BrutalFileDrop] holds.
+/// A file of a [BrutalFileDrop].
 @immutable
 class BrutalFile {
-  /// A file called [name], of [bytes].
+  /// A file with a [name] and its size in [bytes].
   const BrutalFile({required this.name, required this.bytes, this.progress});
 
-  /// Its name.
+  /// The name.
   final String name;
 
-  /// Its size.
+  /// The size.
   final int bytes;
 
-  /// How much of it has gone up, 0 to 1; null once it is up.
+  /// How much of the file is uploaded, 0 to 1; null when it is done.
   final double? progress;
 }
 
-/// Where files go: a box in a dashed rule that a press opens the picker
-/// from ([onChoose]), then a row for each file it holds, each with its size
-/// (or how far up it is) and a button that takes it out ([onRemove]). The
-/// package takes no drops itself: an app that does sets [dragging] while a
-/// file is over the box, and its rule goes heavy, as under a pointer.
+/// A box to add files, with a row for each file below it. A tap calls [onChoose], and a button in each row removes the
+/// file.
 ///
-/// Reads [style]'s `fill` (the box at rest; pressed, it goes text colour), `edge`
-/// (the dashed rule and each file's), `foreground`, `padding`, `textStyle`
-/// (the call to action) and `iconSize` in its states, then
-/// [BrutalThemeData.fileDropStyle]'s.
+/// The package doesn't take dropped files itself. An app that does sets [dragging] while a file is over the box.
 ///
 /// ```dart
 /// BrutalFileDrop(labelText: 'Proof of student status', hintText: 'A photo or a PDF, up to 10 MB', files: files, onChoose: pick, onRemove: (f) => setState(() => files.remove(f)))
 /// ```
 class BrutalFileDrop extends StatelessWidget {
-  /// A file box.
+  /// A box to add files.
   const BrutalFileDrop({
     super.key,
     required this.onChoose,
@@ -884,42 +832,35 @@ class BrutalFileDrop extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the picker; null disables the box.
+  /// Called on a tap, to choose files; null disables the box.
   final VoidCallback? onChoose;
 
-  /// The call to action in the box: its text under the arrow, and the
-  /// first words a screen reader says for the box after [labelText]; null
-  /// says [BrutalLocalizations.chooseFileLabel] ("Choose a file").
+  /// The label in the box; null uses [BrutalLocalizations.chooseFileLabel].
   final String? buttonLabel;
 
-  /// The files it holds.
+  /// The files.
   final List<BrutalFile> files;
 
-  /// Takes a file out.
+  /// Called with a file that the user removes; null shows no button.
   final ValueChanged<BrutalFile>? onRemove;
 
-  /// The text over the box.
+  /// The label above the box.
   final String? labelText;
 
-  /// What it takes, under the call to action.
+  /// Which files can be added, below the label in the box.
   final String? hintText;
 
-  /// What is wrong, under the box, as a text field shows it: its rule goes
-  /// red and it says it is invalid. Empty, the rule alone goes red (the
-  /// words stand elsewhere). A [BrutalFormField] round it does the same
-  /// with its own error.
+  /// The error text below the box, with a red border. An empty one shows only the border. In a [BrutalFormField] it
+  /// also shows the error of that one.
   final String? errorText;
 
-  /// Whether a dragged file is over the box: its rule goes heavy, as under a
-  /// pointer, until the file leaves or is let go. An off box stays as it is.
+  /// Whether a file is being dragged over the box. Its border is then thicker, unless the box is disabled.
   final bool dragging;
 
-  /// Its style, over [BrutalThemeData.fileDropStyle].
+  /// The style of the box, over [BrutalThemeData.fileDropStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `foregroundColor`, `sideColor` for its border and that of each file, `padding`,
+  /// `textStyle` for the label, `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   static const String _dot = ' · ';
@@ -1175,8 +1116,7 @@ class BrutalFileDrop extends StatelessWidget {
   }
 }
 
-/// A box filled with [fill] in a dashed square rule (8 on, 6 off), and the
-/// focus rule outside it when [focus] is given.
+/// Draws a box in the colour [fill] with a dashed border, and a border for the keyboard focus outside it with [focus].
 class _DashedRule extends CustomPainter {
   _DashedRule({
     required this.color,
@@ -1241,14 +1181,11 @@ class _DashedRule extends CustomPainter {
       old.focus != focus;
 }
 
-/// Shows a part's focus as the last input decides (ui_core's
-/// [RawFocusShown]): a key that moves the focus shows it, a tap or a click
-/// that focuses the part doesn't, and the mark follows a later change of
-/// input without a rebuild from above.
+/// Shows the focus of a component only while the user uses the keyboard ([RawFocusShown]).
 class _FocusShownScope extends StatefulWidget {
   const _FocusShownScope({required this.builder});
 
-  /// Builds the part, [shown] whether its focus shows.
+  /// Builds the component; [shown] says whether to show the focus.
   final Widget Function(BuildContext context, bool shown) builder;
 
   @override

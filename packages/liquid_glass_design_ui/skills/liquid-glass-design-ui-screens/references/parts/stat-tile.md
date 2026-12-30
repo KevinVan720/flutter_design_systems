@@ -27,13 +27,13 @@ A stat tile shows one figure with its name, and often its change.
 - `EdgeInsetsGeometry? padding`: The room between the card's edge and what it says; 18 all round when null, and 12 with a Mac's sizes (`GlassSizes`).
 - `VoidCallback? onPressed`: Called after a tap, Enter or Space; the stat is a button when it is set.
 - `bool enabled = true`: Whether it can be used: at half its strength when not, and it takes no press.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
 ## Read the week's figures
 
-Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. The figures share one baseline even where a name wraps.
+Three tiles. Revenue rose 12% on last month, a good change. Refunds fell 25%: a fall is good for refunds, so the tile shows it as good too. Focus time writes its units smaller beside the figure. Side by side the tiles are equally high and their numbers have one size; where there is no room, they go under each other.
 
 ```dart
 import 'package:flutter/widgets.dart';

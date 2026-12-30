@@ -9,28 +9,18 @@ import '../link/link.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatMessage, RawChatRunPosition, RawChatSide, RawChatStatus;
 
-/// One chat message: a card's rounded plate, the white surface for an
-/// incoming message at the reading start, the action blue for the app
-/// user's own at the end, at most four fifths of the width.
+/// A message in a chat, with its sender, time and status.
 ///
-/// A run of one sender's messages ([position]; work it out from a list with
-/// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
-/// name in label type over the first incoming one, the time and the
-/// [status] (its glyph and words, in small type) under the last, and a step
-/// of space after it. A message that could not be sent is edged in the
-/// danger colour and says "Not sent" in it, with a Try again link when
-/// [onRetry] is given.
+/// Several messages of one person in a row are closer together, with the name
+/// above the first and the time below the last; set [position] for this.
 ///
-/// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
-/// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
-/// again action. Wrap it in a [CivicContextMenu] for Copy, Reply and
-/// Delete on a long press, a right click or the menu key.
+/// For a menu with "Copy" or "Delete", put it into a [CivicContextMenu].
 ///
 /// ```dart
 /// CivicMessageBubble(side: RawChatSide.outgoing, text: 'See you at six', time: sentAt, status: RawChatStatus.read)
 /// ```
 class CivicMessageBubble extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message with [text].
   const CivicMessageBubble({
     super.key,
     required this.side,
@@ -44,36 +34,36 @@ class CivicMessageBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Whose message it is: [RawChatSide.outgoing] for the app user's own.
+  /// Whether the user or somebody else wrote it; [RawChatSide.outgoing] is the
+  /// user.
   final RawChatSide side;
 
-  /// The message's words, drawn and heard.
+  /// The text, also for a screen reader.
   final String text;
 
-  /// What the bubble shows in place of [text] (a picture, a link's card);
-  /// [text] is still what a screen reader hears.
+  /// Shown instead of [text], such as a picture; a screen reader still says
+  /// [text].
   final Widget? child;
 
-  /// Where it stands in its sender's run.
+  /// Its place among the messages of one person in a row.
+  /// [RawChatMessage.runPositionsOf] finds it for a whole list.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, named over the first of a run.
+  /// The name of the other person, above the first message in a row.
   final String? sender;
 
-  /// When it was sent, under the last of a run in the reader's clock.
+  /// The time, below the last message in a row.
   final DateTime? time;
 
-  /// How far the app user's own message got.
+  /// Whether the user's message was sent, delivered or read, or has failed.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again link and action.
+  /// Called to send a failed message again; null shows no link for it.
   final VoidCallback? onRetry;
 
-  /// Overrides: its plate ([RawStyle.backgroundColor]), its words
-  /// ([RawStyle.foregroundColor]), its edge ([RawStyle.side]) and the space
-  /// inside it ([RawStyle.padding]).
+  /// Its style.
   ///
-  /// Reads only `fill`, `foreground`, `side` and `padding`.
+  /// Uses only `fill`, `foreground`, `side` and `padding`.
   final CivicStyle? style;
 
   @override

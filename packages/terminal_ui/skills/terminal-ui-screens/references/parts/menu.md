@@ -16,20 +16,20 @@ A menu is a list of commands or choices that opens from a button.
 
 - `required RawOverlayAnchorBuilder anchorBuilder`: Builds the open button.
 - `required List<TermMenuItem> items`: Commands shown inside the menu. `checked` marks the one in force.
-- `int cols = 28`: Its width in cells.
-- `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with what opened it: at the end for a button at the end of a page.
+- `int cols = 28`: Its width, in cells.
+- `RawPopoverAlign align = RawPopoverAlign.start`: Which side of the button it is aligned with.
 - `String? semanticLabel`: Names the menu.
 
 ## Its pieces
 
 `TermMenuItem(…)`
 
-- `required Widget label`: Its text.
-- `required VoidCallback? onPressed`: What it does; null disables it.
-- `Widget? leading`: A sign before its text, in the text's colour; a destructive item's stands in place of the `✗`.
-- `bool? checked`: Whether it is the choice in force: a mark before it, and its row in inverse video.
-- `String? shortcut`: The key that does the same, dim at the end.
-- `bool isDestructiveAction = false`: Whether it destroys something: in the danger colour.
+- `required Widget label`: Its label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? leading`: The icon before its label.
+- `bool? checked`: Whether it is the chosen one; null for an entry that isn't a choice.
+- `String? shortcut`: A shortcut that is shown at its end.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
 
 Used with it: [`TermButton`](button.md).
 

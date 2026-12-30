@@ -6,19 +6,8 @@ import '../../parts/fit_words.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// What a list or a page says when it has nothing to show, or cannot show
-/// it: a [title] in a heading's weight that says so plainly ("No
-/// applications yet", "No results for 'Harbour'", "Sorry, the service is
-/// unavailable"), then [children]: what it means and what to try, then
-/// [actions], what the reader can do, as far under the text as a page's
-/// Continue stands. No picture: the text does the work.
-///
-/// [announce] says the title to a screen reader as it appears, for a
-/// state that replaces a list the reader was in (a search that found
-/// nothing).
-///
-/// Reads [CivicStyle]'s foreground and textStyle (the title's words): its
-/// `style:`, then [CivicThemeData.emptyStateStyle].
+/// A message for a list or a page that has nothing to show, such as "No
+/// applications yet".
 ///
 /// ```dart
 /// CivicEmptyState(
@@ -30,7 +19,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicEmptyState extends StatelessWidget {
-  /// What there is not.
+  /// A message with [title].
   const CivicEmptyState({
     super.key,
     required this.title,
@@ -41,26 +30,25 @@ class CivicEmptyState extends StatelessWidget {
     this.style,
   });
 
-  /// What there is not, in a sentence.
+  /// The message, in a sentence.
   final Widget title;
 
-  /// What it means and what to try, a paragraph apart.
+  /// What it means and what to try.
   final List<Widget> children;
 
-  /// What the reader can do (try again, apply): a button, then any link
-  /// for another way.
+  /// Buttons and links for what the user can do.
   final List<Widget> actions;
 
-  /// Whether a screen reader hears [title] as it appears.
+  /// Whether a screen reader says [title] when it appears, such as when a
+  /// search finds nothing.
   final bool announce;
 
-  /// Whether [title] is the page's heading: a page that is only this
-  /// state (the service unavailable).
+  /// Whether [title] is the heading of the page.
   final bool isPageHeading;
 
-  /// Overrides for this state's look.
+  /// Its style, over [CivicThemeData.emptyStateStyle].
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `textStyle`.
   final CivicStyle? style;
 

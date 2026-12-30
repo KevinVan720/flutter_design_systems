@@ -13,7 +13,7 @@ import 'popover.dart';
 
 const Color _white = Color(0xFFFFFFFF);
 
-/// A small square of a colour that opens an [AntColorPanel] to choose another.
+/// A button that shows a colour and opens an [AntColorPanel] to choose another.
 ///
 /// ```dart
 /// AntColorPicker(
@@ -26,7 +26,7 @@ const Color _white = Color(0xFFFFFFFF);
 ///
 /// {@category Inputs}
 class AntColorPicker extends StatelessWidget {
-  /// A picker at [value].
+  /// A colour picker.
   const AntColorPicker({
     super.key,
     required this.value,
@@ -42,26 +42,27 @@ class AntColorPicker extends StatelessWidget {
   /// The colour.
   final Color value;
 
-  /// Called with the colour as it changes; null turns it off.
+  /// Called with the colour while it changes; null disables it.
   final ValueChanged<Color>? onChanged;
 
-  /// Whether it can be made clear.
+  /// Whether the opacity can be chosen too.
   final bool showAlpha;
 
-  /// Whether its number stands beside the square.
+  /// Whether its number, such as #1677FF, is shown beside it.
   final bool showText;
 
-  /// Colours to choose from, by their names, under the panel.
+  /// Colours to choose from, shown below the panel, with their names.
   final Map<String, Color>? presets;
 
-  /// How high it is.
+  /// The size.
   final AntSize size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its look over [AntThemeData.colorPickerStyle]: the box, its line, the
-  /// corner and the words.
+  /// Its style, over [AntThemeData.colorPickerStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final AntStyle? style;
 
   @override
@@ -203,10 +204,9 @@ class _FollowingState extends State<_Following> {
   });
 }
 
-/// All colours: a field of shades, a slider for the hue, one for how clear it
-/// is ([showAlpha]), and a field for its number.
+/// A panel to choose any colour or type its number.
 ///
-/// An [AntColorPicker] opens one; in a form it can stand by itself.
+/// An [AntColorPicker] opens one from a button.
 ///
 /// ```dart
 /// AntColorPanel(
@@ -217,7 +217,7 @@ class _FollowingState extends State<_Following> {
 ///
 /// {@category Inputs}
 class AntColorPanel extends StatefulWidget {
-  /// A panel at [value].
+  /// A panel that shows [value].
   const AntColorPanel({
     super.key,
     required this.value,
@@ -229,13 +229,13 @@ class AntColorPanel extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// Called with the colour as it changes.
+  /// Called with the new colour while it changes.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it can be made clear.
+  /// Whether the opacity can be chosen too.
   final bool showAlpha;
 
-  /// Colours to choose from, by the names a screen reader says.
+  /// Colours to choose from, with their names for a screen reader.
   final Map<String, Color>? presets;
 
   @override

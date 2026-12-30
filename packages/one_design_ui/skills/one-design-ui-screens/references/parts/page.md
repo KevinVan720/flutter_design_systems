@@ -21,7 +21,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `Color? color`: The app's colour for the system; the look's blue when null.
 - `OneThemeData? theme`: The light theme; `OneThemeData.light` when null.
 - `OneThemeData? darkTheme`: The dark theme; `OneThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `OneFeel? feel`: The look's feel in both themes, in place of their own.
 - `Locale? locale`: The language; the system's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
@@ -127,7 +127,7 @@ The look in a MaterialApp or another app widget, in its builder.
 - `required Widget child`: The app's pages.
 - `OneThemeData? theme`: The light theme; `OneThemeData.light` when null.
 - `OneThemeData? darkTheme`: The dark theme; `OneThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `OneFeel? feel`: The look's feel in both themes, in place of their own.
 - `ScrollBehavior scrollBehavior = const OneScrollBehavior()`: How the scroll views in it scroll.
 
@@ -171,7 +171,7 @@ An icon with round lines.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
 - `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in One UI's own theme, it does).
 
 ## Its pieces

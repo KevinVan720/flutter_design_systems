@@ -1,17 +1,16 @@
-/// Focus that ui_core gives back by itself (a closed surface returning it),
-/// not focus the user gave: a field's list does not open on it. Inside
-/// ui_core; not exported.
+/// Marks focus that ui_core gives back, such as when a popover closes, so that
+/// a field doesn't open its list again. Inside ui_core; not exported.
 library;
 
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
 
-/// Focus given back by ui_core, which a field's list does not open on.
+/// Gives the focus back.
 abstract final class RawQuietFocus {
   static FocusNode? _node;
 
-  /// Focuses [node], noted as given back.
+  /// Focuses [node] and marks it as given back.
   static void restore(FocusNode node) {
     _node = node;
     node.requestFocus();
@@ -22,7 +21,7 @@ abstract final class RawQuietFocus {
     });
   }
 
-  /// Whether the primary focus is one being given back.
+  /// Whether the focus is being given back.
   static bool get isRestoring {
     final node = _node;
     final primary = FocusManager.instance.primaryFocus;

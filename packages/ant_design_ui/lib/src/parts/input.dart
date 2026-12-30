@@ -14,6 +14,7 @@ import 'button.dart';
 import 'common.dart';
 import 'compact.dart';
 import 'field.dart';
+import 'in_field.dart';
 
 /// A field for text: a white box with a grey line, which turns blue under a
 /// pointer and gets a pale band while it is typed in.
@@ -73,25 +74,25 @@ class AntInput extends StatefulWidget {
     this.required = false,
   });
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What stands in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it when it has no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// What stands before the text and is not part of it: an icon, or words such
@@ -147,7 +148,7 @@ class AntInput extends StatefulWidget {
   /// Whether it can be read and copied but not changed.
   final bool readOnly;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The most lines it shows; null grows with the text.
@@ -378,7 +379,7 @@ class AntEntryBox extends StatefulWidget {
   /// How its box looks.
   final AntFieldVariant variant;
 
-  /// What stands in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Whether it holds several lines.
@@ -503,6 +504,28 @@ class _AntEntryBoxState extends State<AntEntryBox> {
       size: part.type.small.fontSize!,
       color: c.textQuaternary,
     );
+    final room = part.padding(
+      EdgeInsets.symmetric(
+        horizontal: antFieldEdge(part, widget.variant),
+        vertical: (part.height - line).clamp(0, 99) / 2,
+      ),
+    );
+    // What stands beside the words has the middle of their first line and is no
+    // higher than a field of one line, a button too.
+    final high =
+        MediaQuery.textScalerOf(context).scale(style.fontSize!) *
+            style.height! +
+        room.vertical;
+    Widget beside(Widget child) => ConstrainedBox(
+      constraints: BoxConstraints(
+        minHeight: widget.multiline ? high : 0,
+        maxHeight: high,
+      ),
+      child: AntInField(
+        most: high - 8,
+        child: Center(widthFactor: 1, heightFactor: 1, child: child),
+      ),
+    );
     final box = AntSurface(
       face: corners == null || face.corners != null
           ? face
@@ -513,42 +536,50 @@ class _AntEntryBoxState extends State<AntEntryBox> {
           minHeight: least?.height ?? part.height,
         ),
         child: Padding(
-          padding: part.padding(
-            EdgeInsets.symmetric(
-              horizontal: antFieldEdge(part, widget.variant),
-              vertical: (part.height - line).clamp(0, 99) / 2,
-            ),
-          ),
+          padding: EdgeInsets.only(left: room.left, right: room.right),
           child: Row(
             crossAxisAlignment: widget.multiline
                 ? CrossAxisAlignment.start
                 : CrossAxisAlignment.center,
             children: [
               if (widget.prefix case final own?)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(end: 4),
-                  child: _aside(part, style, own),
+                beside(
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(end: 4),
+                    child: _aside(part, style, own),
+                  ),
                 ),
-              Expanded(child: entry),
+              Expanded(
+                child: Padding(
+                  padding: EdgeInsets.only(top: room.top, bottom: room.bottom),
+                  child: entry,
+                ),
+              ),
               if (cross != null)
                 AntReach(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4),
-                    child: cross,
+                  child: beside(
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4),
+                      child: cross,
+                    ),
                   ),
                 ),
               if (count != null)
-                Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 4),
-                  child: ExcludeSemantics(
-                    child: DefaultTextStyle(style: note, child: count),
+                beside(
+                  Padding(
+                    padding: const EdgeInsetsDirectional.only(start: 4),
+                    child: ExcludeSemantics(
+                      child: DefaultTextStyle(style: note, child: count),
+                    ),
                   ),
                 ),
               if (widget.suffix case final own?)
                 AntReach(
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.only(start: 4),
-                    child: _aside(part, style, own),
+                  child: beside(
+                    Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 4),
+                      child: _aside(part, style, own),
+                    ),
                   ),
                 ),
             ],
@@ -820,16 +851,16 @@ class AntSearch extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Its name for a screen reader, where no [labelText] shows one; "Search" in
@@ -859,7 +890,7 @@ class AntSearch extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [AntThemeData.inputStyle].

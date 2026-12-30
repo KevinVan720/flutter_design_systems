@@ -8,13 +8,13 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'sparkline.dart';
 
-/// Which way a figure moved.
+/// Whether a number went up, went down or stayed the same.
 ///
 /// {@category Charts}
 typedef NothingStatTrend = RawStatTrend;
 
-/// Stats beside each other whose figures are drawn in one size: as small as
-/// the one that needs it most.
+/// Gives several [NothingStat]s beside each other the same text size for their
+/// numbers.
 ///
 /// ```dart
 /// NothingStatGroup(
@@ -27,10 +27,8 @@ typedef NothingStatTrend = RawStatTrend;
 /// {@category Charts}
 typedef NothingStatGroup = RawStatGroup;
 
-/// One figure with its name, how it moved, and its last values as a line.
-///
-/// Stats beside each other go in a [NothingStatGroup]: their figures are drawn
-/// in one size, where each alone shrinks to its own tile.
+/// A number with its name, how it has changed, and its last values as a line.
+/// Put several beside each other into a [NothingStatGroup].
 ///
 /// ```dart
 /// NothingStat(
@@ -45,7 +43,7 @@ typedef NothingStatGroup = RawStatGroup;
 ///
 /// {@category Charts}
 class NothingStat extends StatelessWidget {
-  /// The figure [value] named [label].
+  /// The number [value], called [label].
   const NothingStat({
     super.key,
     required this.label,
@@ -60,36 +58,36 @@ class NothingStat extends StatelessWidget {
     this.style,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What it counts.
+  /// The name of the number.
   final String label;
 
-  /// The figure in words.
+  /// The number as text.
   final String value;
 
-  /// How much it moved, without a sign: the arrow and the sign come from
+  /// How much it has changed, without a plus or a minus: those come from
   /// [trend].
   final String? change;
 
-  /// Which way it moved.
+  /// Whether it went up or down.
   final NothingStatTrend? trend;
 
-  /// Whether more is good: false for costs, faults, waiting.
+  /// Whether going up is good; false for costs or errors.
   final bool increaseIsPositive;
 
-  /// What it moved against.
+  /// What it is compared with, such as "last week".
   final String? comparison;
 
-  /// A note under it.
+  /// A note below it.
   final String? footnote;
 
-  /// Its last values, the oldest first, drawn as a line.
+  /// The last values, the oldest first, shown as a line.
   final List<double>? history;
 
-  /// What the line says, for a screen reader.
+  /// The description of that line for a screen reader.
   final String? historySummary;
 
-  /// Its look over [NothingThemeData.statStyle]: the words
-  /// ([NothingStyle.textStyle] is the figure's) and the room round them.
+  /// Its style, over [NothingThemeData.statStyle]: the text, with
+  /// [NothingStyle.textStyle] for the number, and the space around it.
   final NothingStyle? style;
 
   @override

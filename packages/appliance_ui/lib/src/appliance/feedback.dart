@@ -1,8 +1,5 @@
-/// Appliance's feedback: [ApplianceProgressBar] (a slot lit as far as the
-/// work has gone), [ApplianceProgressRing] (a dial's ring lit round),
-/// [ApplianceSkeleton] (unlit plates where words will be),
-/// [ApplianceStatusView] (a whole page's outcome, under its lamp) and
-/// [ApplianceMeter] (a needle over a printed scale).
+/// Progress and results: [ApplianceProgressBar], [ApplianceProgressRing],
+/// [ApplianceSkeleton], [ApplianceStatusView] and [ApplianceMeter].
 library;
 
 import 'dart:math' as math;
@@ -21,18 +18,17 @@ import 'shared/spring_value.dart';
 import 'shared/window.dart';
 import 'theme.dart';
 
-/// Whether the platform asks for less motion.
+/// Whether the user has asked for less movement.
 bool _still(BuildContext context) => rawReduceMotionOf(context);
 
-/// A progress bar: a dark slot cut in the panel, lit in the signal colour
-/// as far as the work has gone. With no [value] a highlighted run sweeps along it
-/// (it stands still, half lit, under Reduce Motion).
+/// A progress bar. Without a [value] a light moves along it; with Reduce Motion
+/// it stands still.
 ///
 /// ```dart
 /// ApplianceProgressBar(value: 0.4, semanticLabel: 'Uploading')
 /// ```
 class ApplianceProgressBar extends StatefulWidget {
-  /// A bar at [value] (0 to 1), or sweeping when null.
+  /// A bar with [value], or one that moves without it.
   const ApplianceProgressBar({
     super.key,
     this.value,
@@ -41,20 +37,19 @@ class ApplianceProgressBar extends StatefulWidget {
     this.style,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
-  /// How far, 0 to 1; null while unknown.
+  /// How far it is, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// What is under way, for a screen reader.
+  /// The name for a screen reader, as what is going on.
   final String? semanticLabel;
 
-  /// The slot's height.
+  /// The height.
   final double height;
 
-  /// Its style: `fill` (the slot) and `foreground` (its light), over
-  /// [ApplianceThemeData.progressStyle].
+  /// Its style, over [ApplianceThemeData.progressStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `side`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -209,15 +204,14 @@ class _SlotBarPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A progress ring: a dial's dark ring, lit round in the signal colour as
-/// far as the work has gone; with no [value] a highlighted arc turns in it (still,
-/// a quarter lit, under Reduce Motion).
+/// A progress ring. Without a [value] a light turns in it; with Reduce Motion
+/// it stands still.
 ///
 /// ```dart
 /// ApplianceProgressRing(value: 0.7, semanticLabel: 'Saving')
 /// ```
 class ApplianceProgressRing extends StatefulWidget {
-  /// A ring at [value] (0 to 1), or turning when null.
+  /// A ring with [value], or one that turns without it.
   const ApplianceProgressRing({
     super.key,
     this.value,
@@ -227,23 +221,22 @@ class ApplianceProgressRing extends StatefulWidget {
     this.style,
   }) : assert(value == null || (value >= 0 && value <= 1));
 
-  /// How far, 0 to 1; null while unknown.
+  /// How far it is, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// What is under way, for a screen reader.
+  /// The name for a screen reader, as what is going on.
   final String? semanticLabel;
 
-  /// Its diameter.
+  /// The diameter.
   final double size;
 
-  /// The ring's width.
+  /// The width of the line.
   final double stroke;
 
-  /// Its style: `fill` (the dark ring) and `foreground` (its lit arc), over
-  /// [ApplianceThemeData.progressStyle].
+  /// Its style, over [ApplianceThemeData.progressStyle].
   ///
-  /// Reads only `fill`, `foreground`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -370,15 +363,14 @@ class _RingPainter extends CustomPainter {
       old.light != light;
 }
 
-/// A skeleton: unlit plates pressed into the panel where words and
-/// pictures will stand, breathing slowly while they load (still under
-/// Reduce Motion). Give it the shape the content will take.
+/// A placeholder for content that is loading, which fades slowly in and out;
+/// with Reduce Motion it stands still. Give it the size of the content.
 ///
 /// ```dart
 /// const ApplianceSkeleton(width: 160, height: 14)
 /// ```
 class ApplianceSkeleton extends StatefulWidget {
-  /// A plate [width] by [height] (null: as wide as it is let).
+  /// A placeholder of [width] and [height].
   const ApplianceSkeleton({
     super.key,
     this.width,
@@ -387,23 +379,20 @@ class ApplianceSkeleton extends StatefulWidget {
     this.style,
   });
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the available width, or is 160 where that has no
+  /// limit, as in a [Row].
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Whether it is round (an avatar's place).
+  /// Whether it is round, as for an avatar.
   final bool circle;
 
-  /// Its style: `fill` (the unlit plate), over
-  /// [ApplianceThemeData.progressStyle].
+  /// Its style, over [ApplianceThemeData.progressStyle].
   ///
-  /// `depth` doesn't apply: a skeleton is pressed flat into the panel.
-  ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `shadows`.
+  /// Uses only `backgroundColor`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -487,30 +476,29 @@ class _ApplianceSkeletonState extends State<ApplianceSkeleton>
   }
 }
 
-/// What an [ApplianceStatusView] reports.
+/// What an [ApplianceStatusView] shows.
 enum ApplianceStatus {
-  /// It worked: the lamp in green.
+  /// Something worked, with a green light.
   success,
 
-  /// It failed: the lamp in red.
+  /// Something failed, with a red light.
   error,
 
-  /// Something to know: the lamp lit in the signal colour.
+  /// Something to know, with a light in the accent colour.
   info,
 
-  /// Still working: the ring turning.
+  /// Something is going on, with a ring that turns.
   working,
 }
 
-/// A status view: a whole page's outcome. A large lamp (or a turning ring
-/// while it works) in a sunk bezel, a heading, what happened, and the keys
-/// that go on from it.
+/// The result of an action on a whole page, as a payment: a large light or a
+/// ring, a title, a message and buttons.
 ///
 /// ```dart
 /// ApplianceStatusView(status: ApplianceStatus.error, title: const Text('Payment failed'), message: const Text('Your card was declined. Nothing was taken.'))
 /// ```
 class ApplianceStatusView extends StatelessWidget {
-  /// A [status] report.
+  /// A page for [status].
   const ApplianceStatusView({
     super.key,
     required this.status,
@@ -520,25 +508,22 @@ class ApplianceStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// What it reports.
+  /// What it shows.
   final ApplianceStatus status;
 
-  /// The heading: a [Text] in Appliance's heading surface, or any widget as
-  /// given.
+  /// The title: a [Text] or any widget.
   final Widget title;
 
-  /// What happened.
+  /// A text below the title, as what happened.
   final Widget? message;
 
-  /// Keys that go on from it, the main one first.
+  /// Buttons below, the main one first.
   final List<Widget> actions;
 
-  /// Its style: `fill` (the sunk bezel) and `foreground` (the lamp), over
-  /// [ApplianceThemeData.displayStyle].
+  /// Its style, over [ApplianceThemeData.displayStyle]; `backgroundColor` is
+  /// round the light and `foregroundColor` is for the light.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `padding`.
   final ApplianceStyle? style;
 
   @override
@@ -636,15 +621,14 @@ class ApplianceStatusView extends StatelessWidget {
   }
 }
 
-/// A meter: a needle over a printed scale in a small window, as a gauge on
-/// a panel reads. The scale's last stretch from [high] is printed red;
-/// the needle swings to a new reading on the lamp's spring.
+/// A gauge with a needle, as for the space used. The end of its scale, from
+/// [high], is red.
 ///
 /// ```dart
 /// ApplianceMeter(value: 0.62, label: const Text('Storage'), valueText: '6.2 of 10 GB')
 /// ```
 class ApplianceMeter extends StatelessWidget {
-  /// A meter reading [value] (0 to 1).
+  /// A gauge with [value], from 0 to 1.
   const ApplianceMeter({
     super.key,
     required this.value,
@@ -663,12 +647,11 @@ class ApplianceMeter extends StatelessWidget {
        assert(value >= 0 && value <= 1),
        assert(high > 0 && high <= 1);
 
-  /// A meter of several [parts]: a display with a bar for each, as long as its
-  /// share, and under it each one's name and amount. The bars stand in the
-  /// display's two inks: whole, then in strokes, then in rows.
+  /// A meter for several [parts] of a whole: a display with a bar for each, and
+  /// their names and values below.
   ///
-  /// The pointer, a tap or the arrow keys pick a part: an arrow in the display points
-  /// at it, and the others are dimmed.
+  /// The pointer, a tap or the arrow keys pick a part, and the others become
+  /// fainter.
   ///
   /// ```dart
   /// ApplianceMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256)
@@ -689,55 +672,48 @@ class ApplianceMeter extends StatelessWidget {
        width = double.infinity,
        direction = Axis.vertical;
 
-  /// The parts, in order ([ApplianceMeter.parts]); null: it measures one thing.
+  /// The parts, in order; null for a gauge with one [value].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The whole; null, or less than the sum of [parts], uses that sum.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty display.
+  /// The name of what is left of [total], as "Free", which can then be picked
+  /// too; null leaves it empty.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes the value of each, as "84.2 GB"; null writes the number in the
+  /// user's language.
   final String Function(double value)? formatValue;
 
-  /// Whether each part's name and value stand under the display.
+  /// Whether the names and values stand below the display.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the picked part, with the length of [parts] for
+  /// what is left, and with null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The reading, 0 to 1.
+  /// The value, from 0 to 1.
   final double value;
 
-  /// What it measures: a [Text] printed as a legend, or any widget as given.
+  /// The label: a [Text] or any widget.
   final Widget label;
 
-  /// The reading in words ("6.2 of 10 GB"); the percentage otherwise.
+  /// The value as text, as "6.2 of 10 GB"; null writes it in percent.
   final String? valueText;
 
-  /// Where the red stretch begins, 0 to 1.
+  /// Where the red end of the scale begins, from 0 to 1.
   final double high;
 
-  /// The window's width.
+  /// The width of the gauge.
   final double width;
 
-  /// How the window and its words stand: [Axis.vertical], the legend and
-  /// the figure centred under the window, as a gauge on a panel is printed;
-  /// [Axis.horizontal], the two beside the window at its reading end, from
-  /// its start. A meter in a form's column takes horizontal, where words
-  /// centred under the window float in the column's middle.
+  /// Whether the label and the value stand below the gauge or beside it. Beside
+  /// it suits a form.
   final Axis direction;
 
-  /// Its style: `fill` (the window) and `foreground` (the needle), over
-  /// [ApplianceThemeData.displayStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [ApplianceThemeData.displayStyle]; `foregroundColor` is
+  /// for the needle.
   final ApplianceStyle? style;
 
   @override

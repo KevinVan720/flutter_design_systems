@@ -9,7 +9,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The light of a panel that stands for something running.
+/// The light of a card for something that is running.
 const AuroraFlare auroraRunningFlare = AuroraFlare(
   width: 0.90,
   height: 104,
@@ -17,13 +17,10 @@ const AuroraFlare auroraRunningFlare = AuroraFlare(
   curtain: 26,
 );
 
-/// A section of a page on a quiet grey panel.
+/// A section of a page, on a panel. With [onTap] all of it can be pressed.
 ///
-/// With [running] it stands for something that goes on now, such as a timer:
-/// a curtain of colours hangs over its lower edge and drifts slowly. One on a
-/// page. Without light it has a white edge, so give what runs words too.
-///
-/// With [onTap] the whole panel is pressed.
+/// With [running] it stands for something that is going on now, such as a
+/// timer. Use one of these on a page, and say in its text that it is running.
 ///
 /// ```dart
 /// AuroraCard(
@@ -34,7 +31,7 @@ const AuroraFlare auroraRunningFlare = AuroraFlare(
 ///
 /// {@category Containers}
 class AuroraCard extends StatelessWidget {
-  /// A panel round [child].
+  /// A panel around [child].
   const AuroraCard({
     super.key,
     required this.child,
@@ -46,26 +43,26 @@ class AuroraCard extends StatelessWidget {
     this.style,
   });
 
-  /// What stands on it.
+  /// What is on it.
   final Widget child;
 
-  /// Called on a press on the panel; null for one that is not pressed.
+  /// Called when it is pressed; null: it can't be pressed.
   final VoidCallback? onTap;
 
-  /// Whether it stands for something that goes on now.
+  /// Whether it stands for something that is going on now.
   final bool running;
 
-  /// What a screen reader says in place of what is on it.
+  /// The name for a screen reader, in place of what is on it.
   final String? semanticLabel;
 
-  /// Its focus when it is pressed; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states when it is pressed, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AuroraThemeData.cardStyle]: the light, the panel, the
-  /// corner, the padding and the cursor.
+  /// Its style, over [AuroraThemeData.cardStyle]: the light, the panel, the
+  /// corners, the space inside and the mouse cursor.
   final AuroraStyle? style;
 
   @override

@@ -1,11 +1,11 @@
 # frosted_ui
 
-Frosted Glass is a design system for Flutter made of translucent panes rimmed with light over a pale canvas tinted with
-colour, one solid button for each page's main action, across a full set of navigation, forms, lists, overlays, amounts
-and charts, in Opal's colours in light and dark mode or in a palette built from a colour of your own.
+A glassmorphic design system for Flutter: panels of frosted glass with bright edges over a softly coloured background,
+and one solid button. Numbers are set large, and the solid button is for the main action. It suits an app with few
+things on a page and a calm look, such as money, weather or health.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="71.9%" alt="Frosted Glass on a 1024 × 768 desktop in light mode: a project's talk with three pictures on panes of glass, over a canvas of rose, gold and violet.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/desktop_light.webp" width="71.9%" alt="Frosted Glass on a 1024 × 768 desktop in light mode: a project's chat with three pictures on panes of glass, over a canvas of rose, gold and violet.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_light.webp" width="26%" alt="Frosted Glass on a 402 × 874 phone in light mode: questions from agents on a pane of glass, a solid black button for each answer.">
 </p>
 <p>
@@ -13,19 +13,36 @@ and charts, in Opal's colours in light and dark mode or in a palette built from 
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/phone_dark.webp" width="26%" alt="Frosted Glass on a 402 × 874 phone in dark mode: the hours of people and agents on panes of glass, and who worked on what.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted) · [API
-reference](https://pub.dev/documentation/frosted_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted) · [API reference](https://pub.dev/documentation/frosted_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=frosted&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/frosted_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
 ```sh
-flutter pub add frosted_ui
+flutter pub add frosted_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Frosted Glass:
-`dart run skills@ get --skill frosted-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+`lucide_icons_flutter` has the icons that the examples use.
+
+For a coding agent, the package has a skill: `dart run skills@ get --skill frosted-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -36,139 +53,39 @@ void main() => runApp(
   const FrostedApp(
     home: FrostedScaffold(
       topBar: FrostedAppBar(title: Text('Books')),
-      body: FrostedListTile(title: Text('Stoner'), meta: Text('John Williams')),
+      body: FrostedListTile(title: Text('Middlemarch')),
     ),
   ),
 );
 ```
 
-`FrostedApp` is the whole app: the look's theme in light and dark mode, its page motion, its thin scroll bar on a
-desktop, its words and each language's reading direction, with no other import.
+`FrostedApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `FrostedHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | host, app shell, wordmark, scaffold, page, app bar, tab bar, navigation bar, navigation rail, navigation drawer, breadcrumb, pagination, step progress, page dots, menu bar, command |
-| Forms | button, icon button, button row, button group, split button, toggle group, link, kbd, form field, text field, text form field, text area, password field, search field, number field, amount field, checkbox group, date-time picker, date range field, ruler picker, dial picker and more |
-| Lists and data | row group, list section, list tile, settings group, form section, switch row, check row, value row, form row, picker row, description list, key value, swipe actions, reorderable list view, tree view, table, accordion, message bubble, animated rows, follow end, code block, sound bars and more |
-| Overlays | dialog, action sheet, context menu, popover, hover card, tooltip, tour |
-| Feedback | toast, tag, badge, banner, empty state, error state, loading state, skeleton, linear progress indicator, circular progress indicator, meter, timeline, work mark, swap, counter, arriving text |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `FrostedBackdropView` and `FrostedSurface`, for glass of your own.
 
-Opal is the default: `FrostedThemeData.opal(brightness)`, a solid button under pastel tints of colour on a pale canvas
-in light mode and on deep glass in dark mode, which `FrostedApp` and `FrostedHost` use when you give no theme.
+## Documentation
 
-```dart
-FrostedApp(
-  theme: FrostedThemeData.from(accent: const Color(0xFF00834A)),
-  darkTheme: FrostedThemeData.from(
-    accent: const Color(0xFF00834A),
-    brightness: Brightness.dark,
-  ),
-  home: const FrostedScaffold(
-    topBar: FrostedAppBar(title: Text('Books')),
-    body: FrostedListTile(title: Text('Stoner')),
-  ),
-)
-```
+- [Frosted Glass's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/frosted/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/frosted_ui/latest/)
 
-## Make it yours
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-Every value Frosted Glass draws is open.
+## Licence
 
-- **Light and dark.** `FrostedApp(brightness:)` left null follows the platform; `Brightness.light` or
-  `Brightness.dark` pins it.
-- **Your own colours.** `FrostedThemeData.from(accent:, brightness:)` builds a palette from one accent, and
-  `FrostedApp(theme:, darkTheme:)` (and `FrostedHost`'s) takes the two themes.
-- **Glass.** `thickness:` (`FrostedGlassThickness.ultraThin` to `.ultraThick`) moves every glass's blur and tint
-  together.
-- **Backdrop and light.** `backdrop:` is what the glass shows: `FrostedBackdrop.dawn()` (the palette's three tints,
-  the default), `.night()` (a night sky), `.plain([color])`, `.image(provider)` (your app's picture) or
-  `.decoration(decoration)` (any `Decoration`: a gradient, a pattern).
-- **Density.** `FrostedDensity.standard`, `.comfortable` (one step tighter, as Flutter's `VisualDensity` names it) and
-  `.compact` (two steps); a positive step, `FrostedDensity(horizontal: 1, vertical: 1)`, is roomier.
-- **Corners.** `shapeScheme` holds the corner steps (6, 10, 12, 18 and 22).
-- **One part's corners and shape.** `FrostedStyle(corners:)` names a step per corner (`RawCorners` by start and end,
-  so they turn right to left).
-- **Type.** `typeface:` and `displayTypeface:` take a `RawTypeface` (family, package, cap height): a brand's own
-  typefaces, or typefaces for a script the bundled ones lack.
-- **Motion.** `motion: FrostedMotion(fast:, base:, slow:, curve:)` sets every timing; `FrostedMotion.still` stills
-  them.
-- **Words and glyphs as widgets.** Every label, title, message and glyph takes a widget.
-- **Component themes and states.** Each part has its part theme in the theme's `components` (`copyWith(components:
-  theme.components.copyWith(listTile: FrostedStyle(...)))`), or takes a `FrostedStyle` as its `style:`.
-- **One subtree.** `FrostedTheme(data:)` themes a subtree, `AnimatedFrostedTheme` eases between two, and
-  `FrostedTheme.of(context)` reads the theme in scope.
-- **Presets.** `example/lib/presets/frosted_presets.dart` builds five from the public API, as code to copy: Studio,
-  Wallpaper, Porcelain, Thick glass and Clear.
-
-## Surfaces
-
-Every glass face tells what stands on it that it is glass, and which: `FrostedOnGlass.maybeOf(context)` gives a card's
-sheer glass, a section's pane, a sheet's or a dialog's slab, a bar's (`material`), null on the page. On glass, a
-glass face is raised a step (its recipe's raised tint, no blur of its own), and a glass button is shaded into it with
-no shadow. That is a choice, `FrostedMerge`: `separate` stands a part as on the page. Choose it on a face
-(`merge:` on `FrostedGlass`), for a subtree or one part (`FrostedMergeScope`), or by kind in the theme
-(`FrostedButton`, `FrostedGlass`). An app's own host that draws glass wraps its content in a `FrostedOnGlass`,
-and the parts inside stand on it as on the look's card:
-
-```dart
-FrostedThemeData.opal().copyWith(
-  merges: const FrostedMerges(byKind: {FrostedButton: FrostedMerge.separate}),
-);
-
-FrostedOnGlass(
-  material: FrostedMaterial.sheer,
-  child: FrostedButton.glass(onPressed: () {}, child: const Text('Share')),
-)
-```
-
-## Good to know
-
-- **Imports.** `package:frosted_ui/frosted_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core
-  types the parts take, so a page needs no other import; name icons from
-  `package:lucide_icons_flutter/lucide_icons.dart`. `package:frosted_ui/frosted_parts.dart` carries what a part is
-  built from, for parts of your own.
-- **The app and the host.** `FrostedApp` (or `FrostedApp.router`) mounts `FrostedHost` over its navigator.
-- **The shell.** `FrostedAppShell` puts its destinations (`FrostedNavItem(Icon(FrostedGlyphs.house), Text('Home'))`,
-  with a `selectedIcon` for the chosen one) in a floating glass tab bar at a phone's foot and in a sidebar from 1024
-  wide.
-- **Pages and rows.** A `FrostedScaffold` is a top bar, a body and a `footer` for the page's buttons; `maxWidth` holds
-  all three to one column, in the middle of the window or next to the shell's sidebar.
-- **Forms.** `FrostedTextFormField` is a Flutter `FormField`: in a `Form`, `validate()` shows its error under it, and
-  `save()` and `reset()` reach it.
-- **Dates and amounts.** `FrostedDateField` shows its day as "Nov 9, 2026" and opens the look's calendar.
-- **Keyboard and focus.** Every control takes a `focusNode` and `autofocus`; Tab moves on, Enter and Space act, the
-  arrow keys move a slider and a rating, and a radio group or a one-at-a-time toggle group is one Tab stop whose
-  arrows choose.
-- **Pointer and keyboard, said in glass.** Under a pointer a part's frost clears a little, its rim catches half the
-  light and its face takes one step toward the middle; while the keyboard holds it the frost clears in full, the rim is
-  lit, a filled part's solid glass lets more light through, and in light mode the part lifts off the page. A link
-  answers in its words, a page's dot and a slider's knob in their size. No colour and no ring of its own.
-- **Contrast.** Words read on their glass, in light and dark mode, focused or not.
-- **How much glass.** The panes of a page share one blur, so ten cards cost a phone about what one does, and a list is
-  one pane with rows (`FrostedListSection`). Buttons and fields in a card blur nothing. Every bar, menu and sheet over
-  the page adds a blur of its own, so keep to the bars that `FrostedScaffold` and `FrostedAppShell` bring.
-- **Glass on the web.** Two parts blur what is behind them, each in its own clip: the navigation bar and the frost
-  under the top bar.
-- **Text size and motion.** Pages lay out up to 200% text and controls grow taller rather than cut their words.
-- **Touch.** Targets are 40 px or more (ui_core's minimum, WCAG 2.2's minimum); chips in a group reach into the room
-  between them.
-- **Languages and right to left.** Under a right-to-left `Directionality` every part mirrors; figures, times, keycaps,
-  the wordmark and charts' time axes stay left to right.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0 and
-lucide_icons_flutter.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Bricolage Grotesque, DM Sans and DM Mono use the SIL Open Font License
-1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are
-in `THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Bricolage Grotesque, DM Sans and DM Mono come with the package under the SIL Open Font License 1.1, and
+the icons are Lucide's (ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

@@ -22,9 +22,9 @@ A grouped list puts rows that belong together under one name.
 
 `CyberdeckListHeader(…)`
 
-- `Widget? indexLabel`: Label for the start index column (e.g.
-- `required Widget titleLabel`: Label for the primary content column.
-- `Widget? trailingLabel`: Optional label for the trailing status / value column.
+- `Widget? indexLabel`: The title of the first column, such as "No.".
+- `required Widget titleLabel`: The title of the main column.
+- `Widget? trailingLabel`: The title of the last column.
 
 Used with it: [`CyberdeckListTile`](list-row.md).
 

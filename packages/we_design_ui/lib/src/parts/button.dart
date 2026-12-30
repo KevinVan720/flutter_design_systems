@@ -12,20 +12,20 @@ import 'common.dart';
 import 'foot.dart';
 import 'ring.dart';
 
-/// How large a [WeButton] is.
+/// The size of a [WeButton].
 ///
 /// {@category Actions}
 enum WeButtonSize {
-  /// 48 high and at least 184 wide: the action of a page or a sheet.
+  /// 48 tall, for the button of a page or a sheet.
   large,
 
-  /// 40 high and at least 184 wide.
+  /// 40 tall.
   medium,
 
-  /// 32 high, as wide as its words: in a row or a card.
+  /// 32 tall, for a button in a row or a card.
   small,
 
-  /// 28 high: beside small text.
+  /// 28 tall, for a button beside small text.
   mini;
 
   double get _height => switch (this) {
@@ -47,17 +47,12 @@ enum WeButtonSize {
 
 enum _Kind { plain, primary, text }
 
-/// A button: words on a quiet grey ground, in the middle of its place.
+/// A button with a label. It is grey; use [WeButton.primary] for the main
+/// button, and [WeButton.text] for one without a background.
 ///
-/// [WeButton.primary] is the one main action of a page, white on green, or on
-/// red when it destroys something. [WeButton.text] is words alone in the
-/// colour of a link. A large one is at least 184 wide and at most 280, however
-/// wide the page is: only with [expand] it takes the whole width, as two beside
-/// each other do.
+/// A large or medium one isn't as wide as the page, unless you set [expand].
 ///
-/// At the foot of a [WeDialog] it is words in a cell, whatever its size.
-///
-/// While [loading] a ring turns before its words and a press does nothing.
+/// In a [WeDialog] it is a cell at the bottom, whatever its [size].
 ///
 /// ```dart
 /// WeButton.primary(
@@ -68,7 +63,7 @@ enum _Kind { plain, primary, text }
 ///
 /// {@category Actions}
 class WeButton extends StatelessWidget {
-  /// A second action, on grey.
+  /// A grey button.
   const WeButton({
     super.key,
     required this.onPressed,
@@ -86,7 +81,7 @@ class WeButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.plain;
 
-  /// The main action, on green.
+  /// A green button, for the main button of a page.
   const WeButton.primary({
     super.key,
     required this.onPressed,
@@ -104,7 +99,7 @@ class WeButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// Words without a ground, as wide as they are.
+  /// A button without a background, in the colour of a link.
   const WeButton.text({
     super.key,
     required this.onPressed,
@@ -124,45 +119,47 @@ class WeButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Called on a press; null turns the button off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: red words, or a red ground for the main
-  /// action.
+  /// Whether it deletes something. It is then red.
   final bool isDestructiveAction;
 
-  /// Whether its work goes on.
+  /// Whether it is busy: it shows a spinner, and a press does nothing.
   final bool loading;
 
-  /// How large it is.
+  /// The size.
   final WeButtonSize size;
 
-  /// Whether it takes the whole width of its place.
+  /// Whether it takes all the width there is. Without it, a large or medium one
+  /// is at most 280 wide.
   final bool expand;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.buttonStyle]: the ground, its edge, the words,
-  /// the icon, the corner, the padding, the least size and the cursor.
+  /// Its style, over [WeThemeData.buttonStyle].
+  ///
+  /// [WeButton.text] takes `side` and `shadows` only from here, not from the
+  /// theme.
   final WeStyle? style;
 
   @override
@@ -362,12 +359,9 @@ class WeButton extends StatelessWidget {
 
 enum _IconKind { plain, filled, primary }
 
-/// A button that is an icon alone, as in the bar of a page: half as strong
-/// while it is held.
+/// A button that is only an icon.
 ///
-/// [WeIconButton.filled] stands on a grey square with round corners,
-/// [WeIconButton.primary] on a green one. With [isSelected] it is a toggle,
-/// green while it is on.
+/// With [isSelected] it is a button that is on or off.
 ///
 /// ```dart
 /// WeIconButton(
@@ -379,7 +373,7 @@ enum _IconKind { plain, filled, primary }
 ///
 /// {@category Actions}
 class WeIconButton extends StatelessWidget {
-  /// The icon alone.
+  /// A button without a background.
   const WeIconButton({
     super.key,
     required this.icon,
@@ -393,7 +387,7 @@ class WeIconButton extends StatelessWidget {
     this.style,
   }) : _kind = _IconKind.plain;
 
-  /// On a grey square.
+  /// A button with a grey background.
   const WeIconButton.filled({
     super.key,
     required this.icon,
@@ -407,7 +401,7 @@ class WeIconButton extends StatelessWidget {
     this.style,
   }) : _kind = _IconKind.filled;
 
-  /// The main action, on a green square.
+  /// A green button, for the main button of a page.
   const WeIconButton.primary({
     super.key,
     required this.icon,
@@ -426,29 +420,31 @@ class WeIconButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// What it does, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether it is on, for one that toggles; null for one that acts.
+  /// Whether it is on, for a button that is on or off; null for another one.
   final bool? isSelected;
 
-  /// Whether its work goes on.
+  /// Whether it is busy: it shows a spinner, and a press does nothing.
   final bool loading;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [WeThemeData.iconButtonStyle]: the ground, its edge, the
-  /// icon and its size, the corner, the least size and the cursor.
+  /// Its style, over [WeThemeData.iconButtonStyle].
+  ///
+  /// Doesn't use `textStyle` and `padding`, and [WeIconButton.new] takes `side`
+  /// and `shadows` only from here, not from the theme.
   final WeStyle? style;
 
   @override

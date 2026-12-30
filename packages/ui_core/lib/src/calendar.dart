@@ -1,17 +1,4 @@
-/// A calendar, headless: an inline month grid and its model, for a date
-/// picker, a date range picker and an inline calendar.
-///
-/// [RawCalendarController] holds the shown month, the keyboard's day,
-/// and the selection: one day, a range (first tap the start, second the
-/// end, a pointer resting on a day previews the range) or several days.
-/// [RawCalendarDatePicker] lays out one or more months as grids of days
-/// that its day builder paints, with one tab stop: arrows move a day or a
-/// week, Home and End to the week's ends, Page Up and Down a month (with
-/// Shift a year), Enter or Space selects; moving off a month's edge turns
-/// the page, so a range can span months, and a scroll view round the grid
-/// scrolls the least that shows the day the keyboard moved to. Dates are
-/// calendar days (local midnight); arithmetic goes through the day of the
-/// month, so a daylight-saving change never skips or repeats a day.
+/// A calendar in which the user selects a day, several days or a range of days.
 library;
 
 import 'dart:math' as math;
@@ -55,8 +42,8 @@ bool _sameDay(DateTime? a, DateTime? b) =>
     a.month == b.month &&
     a.day == b.day;
 
-/// A range of days, [start] to [end] inclusive; [end] is null while only
-/// the start is chosen.
+/// A range of days from [start] to [end], both included. [end] is null while
+/// the user has selected only the start.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -69,20 +56,20 @@ class RawDateRange {
   /// The first day.
   final DateTime start;
 
-  /// The last day, or null while the range is half chosen.
+  /// The last day; null while only the start is selected.
   final DateTime? end;
 
-  /// Whether both ends are chosen.
+  /// Whether both ends are selected.
   bool get isComplete => end != null;
 
-  /// Whether [day] is in it (its start alone while half chosen).
+  /// Whether [day] is in the range. Without an [end], only [start] is.
   bool contains(DateTime day) {
     final d = dateOnly(day);
     final e = end ?? start;
     return !d.isBefore(start) && !d.isAfter(e);
   }
 
-  /// How many days it spans, a daylight-saving change aside.
+  /// The number of days.
   int get dayCount {
     final e = end ?? start;
     return DateTime.utc(
@@ -104,11 +91,10 @@ class RawDateRange {
   String toString() => 'RawDateRange($start, $end)';
 }
 
-/// A range with a name, which [RawNamedDateRanges] offers beside a calendar:
-/// "Last 7 days". One press chooses both its ends.
+/// A range of days with a name, such as "Last 7 days", for
+/// [RawNamedDateRanges].
 ///
-/// Its days are counted from today, the [RawCalendarController.currentDate] a
-/// test can set. A week starts on the calendar's own first day.
+/// The days are counted from [RawCalendarController.currentDate].
 ///
 /// ```dart
 /// final ranges = [
@@ -125,50 +111,52 @@ class RawDateRange {
 /// {@category Forms & fields}
 @immutable
 class RawNamedDateRange {
-  /// A range called [label] whose days [rangeOf] works out.
+  /// A range named [label], with the days that [rangeOf] returns.
   const RawNamedDateRange(this.label, this.rangeOf);
 
-  /// Today alone.
+  /// Today.
   const RawNamedDateRange.today(this.label) : rangeOf = _today;
 
-  /// Yesterday alone.
+  /// Yesterday.
   const RawNamedDateRange.yesterday(this.label) : rangeOf = _yesterday;
 
-  /// The last [days] days, today the last of them.
+  /// The last [days] days, including today.
   RawNamedDateRange.lastDays(int days, this.label)
     : assert(days > 0),
       rangeOf = ((today, _) => RawDateRange(_addDays(today, 1 - days), today));
 
-  /// The whole week today is in.
+  /// This whole week.
   const RawNamedDateRange.thisWeek(this.label) : rangeOf = _thisWeek;
 
-  /// The week before.
+  /// The whole week before this one.
   const RawNamedDateRange.lastWeek(this.label) : rangeOf = _lastWeek;
 
-  /// The whole month today is in.
+  /// This whole month.
   const RawNamedDateRange.thisMonth(this.label) : rangeOf = _thisMonth;
 
-  /// The month before.
+  /// The whole month before this one.
   const RawNamedDateRange.lastMonth(this.label) : rangeOf = _lastMonth;
 
-  /// The whole quarter today is in, the first from January to March.
+  /// This whole quarter, such as January to March.
   const RawNamedDateRange.thisQuarter(this.label) : rangeOf = _thisQuarter;
 
-  /// The quarter before.
+  /// The whole quarter before this one.
   const RawNamedDateRange.lastQuarter(this.label) : rangeOf = _lastQuarter;
 
-  /// The whole year today is in.
+  /// This whole year.
   const RawNamedDateRange.thisYear(this.label) : rangeOf = _thisYear;
 
-  /// The year before.
+  /// The whole year before this one.
   const RawNamedDateRange.lastYear(this.label) : rangeOf = _lastYear;
 
-  /// Its name.
+  /// The name.
   final String label;
 
-  /// Its days, from today and the day a week starts on ([DateTime.monday] …
-  /// [DateTime.sunday]). The calendar cuts them to the days it offers: with
-  /// today its last day, "This month" ends today.
+  /// Returns the days, from today and the first day of the week
+  /// ([DateTime.monday] to [DateTime.sunday]).
+  ///
+  /// Days outside the calendar's limits are left out: when today is its last
+  /// day, "This month" ends today.
   final RawDateRange Function(DateTime today, int firstWeekday) rangeOf;
 
   static RawDateRange _today(DateTime today, int _) =>
@@ -216,12 +204,12 @@ class RawNamedDateRange {
       _months(today.year - 1, 1, 12);
 }
 
-/// A range with a name as [RawNamedDateRanges.rangeBuilder] builds it.
+/// What [RawNamedDateRanges.rangeBuilder] gets to build the button of a range.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawNamedDateRangeDetails {
-  /// A range's details; the calendar makes them.
+  /// Made by [RawNamedDateRanges].
   const RawNamedDateRangeDetails({
     required this.label,
     required this.range,
@@ -230,28 +218,27 @@ class RawNamedDateRangeDetails {
     required this.focusNode,
   });
 
-  /// Its name ([RawNamedDateRange.label]).
+  /// The name of the range.
   final String label;
 
-  /// The days a press chooses, cut to those the calendar offers; null where it
-  /// offers none of them, or not one of its ends, and the range is disabled.
+  /// The days that a press selects; null when they can't be selected, and the
+  /// button is disabled.
   final RawDateRange? range;
 
-  /// Whether it is the range chosen now, by a press here or on its days. Where
-  /// two have the same days, the one pressed.
+  /// Whether it is the selected range, also when its days were selected in the
+  /// calendar.
   final bool selected;
 
-  /// Chooses it; null while it is disabled.
+  /// Selects the range; null when it is disabled.
   final VoidCallback? onPressed;
 
-  /// The focus node its button takes, with which the arrow keys reach it.
+  /// The focus node for the button, which the arrow keys need.
   final FocusNode focusNode;
 }
 
-/// Builds the button of a range with a name, such as a design system's chip or
-/// list row: it takes the details' [RawNamedDateRangeDetails.onPressed] and
-/// [RawNamedDateRangeDetails.focusNode], and shows and says whether it is
-/// selected.
+/// Builds the button of a range. Give it [RawNamedDateRangeDetails.onPressed]
+/// and [RawNamedDateRangeDetails.focusNode], and tell a screen reader whether
+/// it is selected.
 ///
 /// {@category Forms & fields}
 typedef RawNamedDateRangeBuilder = Widget Function(
@@ -259,16 +246,11 @@ typedef RawNamedDateRangeBuilder = Widget Function(
   RawNamedDateRangeDetails range,
 );
 
-/// Ranges to choose by their names beside or over a [RawCalendarDatePicker]
-/// that chooses a range, headless: "Last 7 days", "This month".
+/// Buttons for ranges with a name, such as "Last 7 days", beside a
+/// [RawCalendarDatePicker] with the same [controller].
 ///
-/// It shares the calendar's [controller]. A press chooses both ends of a range
-/// there and turns to them. The one with the days chosen now is marked, also
-/// when they were chosen in the calendar. They are one tab stop: the arrow
-/// keys, Home and End move between them, Enter or Space chooses. A screen
-/// reader hears the name, its days and whether it is chosen. In a row that
-/// scrolls the one marked is in sight, and the row runs out through the padding
-/// round it, to the edge of the page or the panel it stands on.
+/// A press selects the range in the calendar. The [controller] must have
+/// [RawCalendarMode.range].
 ///
 /// ```dart
 /// Row(
@@ -293,7 +275,7 @@ typedef RawNamedDateRangeBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawNamedDateRanges extends StatefulWidget {
-  /// The [ranges] of the calendar with [controller].
+  /// Buttons for the [ranges].
   const RawNamedDateRanges({
     super.key,
     required this.controller,
@@ -309,42 +291,40 @@ class RawNamedDateRanges extends StatefulWidget {
     this.layoutBuilder,
   });
 
-  /// The calendar's days, today and the range chosen
-  /// ([RawCalendarMode.range]). A range is cut to the days it offers.
+  /// The calendar's controller, with [RawCalendarMode.range].
   final RawCalendarController controller;
 
   /// The ranges, in order.
   final List<RawNamedDateRange> ranges;
 
-  /// Called with the range pressed, after [controller] took it.
+  /// Called with the range that was pressed, after [controller] has taken it.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// How many months the calendar shows at once
-  /// ([RawCalendarDatePicker.months]).
+  /// How many months the calendar shows ([RawCalendarDatePicker.months]).
   final int months;
 
-  /// The day a week starts on ([DateTime.monday] … [DateTime.sunday]), as in
-  /// the calendar; null: [RawWidgetsLocalizations.firstDayOfWeek].
+  /// The first day of the week, as in the calendar: [DateTime.monday] to
+  /// [DateTime.sunday]. Null uses [RawWidgetsLocalizations.firstDayOfWeek].
   final int? firstWeekday;
 
-  /// A day's name for a screen reader; null:
+  /// The name of a day for a screen reader; null uses
   /// [RawWidgetsLocalizations.formatFullDate].
   final String Function(DateTime day)? dayLabel;
 
-  /// The cursor over a range's button; null: [RawButton]'s.
+  /// The mouse cursor over a button; null uses [RawButton]'s.
   final MouseCursor? mouseCursor;
 
-  /// Builds one range's button; null shows its name.
+  /// Builds the button of a range; null shows only its name.
   final RawNamedDateRangeBuilder? rangeBuilder;
 
-  /// Whether they stand one under the other, each as wide as the widest, or in
-  /// a row that scrolls.
+  /// Whether the buttons stand in a column, each as wide as the widest, or in a
+  /// row that scrolls.
   final Axis direction;
 
-  /// The room between two of them.
+  /// The space between two buttons.
   final double spacing;
 
-  /// Lays the ranges out in another way than [direction] and [spacing] do.
+  /// Lays out the buttons, in place of [direction] and [spacing].
   final Widget Function(BuildContext context, List<Widget> ranges)?
   layoutBuilder;
 
@@ -674,25 +654,22 @@ class _RenderRunsOut extends RenderProxyBox {
   }
 }
 
-/// How a calendar selects.
+/// What the user can select in a calendar.
 ///
 /// {@category Forms & fields}
 enum RawCalendarMode {
   /// One day.
   single,
 
-  /// A range: the first press the start, the next the end.
+  /// A range: the first press sets the start, the second the end.
   range,
 
-  /// Any set of days, each press toggling one.
+  /// Several days: a press adds or removes one.
   multiple,
 }
 
-/// A calendar's state: the shown month, the keyboard's day and the
-/// selection.
-///
-/// The caller makes it (a State's field, say), keeps it across rebuilds
-/// and disposes it; a widget it is given to only listens to it.
+/// Holds what a calendar shows and what is selected in it. You create it and
+/// dispose it.
 ///
 /// ```dart
 /// RawCalendarController(firstDate: DateTime(2026), lastDate: DateTime(2027))
@@ -700,9 +677,8 @@ enum RawCalendarMode {
 ///
 /// {@category Forms & fields}
 class RawCalendarController extends ChangeNotifier {
-  /// A calendar between [firstDate] and [lastDate]. It opens on the month of
-  /// `initialMonth`, else of the selection (its earliest day), else of
-  /// [currentDate].
+  /// A calendar from [firstDate] to [lastDate]. It opens on `initialMonth`, or
+  /// else on the month of the selection or of [currentDate].
   RawCalendarController({
     required DateTime firstDate,
     required DateTime lastDate,
@@ -730,19 +706,19 @@ class RawCalendarController extends ChangeNotifier {
     _month = _monthOf(_focused);
   }
 
-  /// The earliest day it offers.
+  /// The first day that can be selected.
   final DateTime firstDate;
 
-  /// The latest day it offers.
+  /// The last day that can be selected.
   final DateTime lastDate;
 
-  /// How it selects.
+  /// What the user can select.
   final RawCalendarMode mode;
 
-  /// Which days can be chosen, beside the bounds; null for all.
+  /// Which days can be selected, within the limits; null allows all.
   final bool Function(DateTime day)? selectable;
 
-  /// Today, marked in the grid.
+  /// Today.
   final DateTime currentDate;
 
   late DateTime _month;
@@ -758,36 +734,37 @@ class RawCalendarController extends ChangeNotifier {
       ? lastDate
       : d;
 
-  /// The first shown month (its first day).
+  /// The first day of the month shown, or of the first one of several.
   DateTime get month => _month;
 
   /// The day the keyboard is on.
   DateTime get focusedDay => _focused;
 
-  /// The chosen day ([RawCalendarMode.single]).
+  /// The selected day, with [RawCalendarMode.single]; null for none.
   DateTime? get selectedDate => _selected;
 
-  /// The chosen range ([RawCalendarMode.range]).
+  /// The selected range, with [RawCalendarMode.range]; null for none.
   RawDateRange? get selectedRange => _range;
 
-  /// The chosen days ([RawCalendarMode.multiple]), in order.
+  /// The selected days in order, with [RawCalendarMode.multiple].
   List<DateTime> get selectedDates => _days.toList()..sort();
 
-  /// The day a pointer rests on (or the keyboard's day) while a range waits
-  /// for its end, which [preview] runs to; the picker sets it.
+  /// The day under the pointer or the keyboard in a calendar for ranges. The
+  /// [preview] ends on it.
   DateTime? get hovered => _hovered;
 
-  /// Whether [day] is inside the bounds and [selectable].
+  /// Whether [day] can be selected: it is within the limits and [selectable].
   bool isSelectable(DateTime day) {
     final d = dateOnly(day);
     if (d.isBefore(firstDate) || d.isAfter(lastDate)) return false;
     return selectable?.call(d) ?? true;
   }
 
-  /// Whether an earlier month can be shown.
+  /// Whether there is an earlier month to show.
   bool get canGoBack => _month.isAfter(_monthOf(firstDate));
 
-  /// Whether a later month can be shown ([months] shown at once).
+  /// Whether there is a later month to show, when the calendar shows [months]
+  /// at once.
   bool canGoForward([int months = 1]) =>
       _addMonths(_month, months - 1).isBefore(_monthOf(lastDate));
 
@@ -800,7 +777,8 @@ class RawCalendarController extends ChangeNotifier {
     _month = latest.isBefore(earliest) ? earliest : latest;
   }
 
-  /// Shows the month [delta] months on, the keyboard's day moving with it.
+  /// Moves on by [delta] months, or back when it is negative. Does nothing past
+  /// the limits.
   void turn(int delta) {
     final next = _monthOf(_addMonths(_month, delta));
     if (next.isBefore(_monthOf(firstDate)) ||
@@ -812,8 +790,8 @@ class RawCalendarController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Puts the keyboard on [day], turning to its month when it is not shown
-  /// ([months] shown at once).
+  /// Moves the keyboard to [day] and shows its month. [months] is how many the
+  /// calendar shows at once.
   void focus(DateTime day, {int months = 1}) {
     final d = _clamp(dateOnly(day));
     _focused = d;
@@ -826,11 +804,11 @@ class RawCalendarController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Moves the keyboard's day by [days].
+  /// Moves the keyboard by [days].
   void moveFocus(int days, {int months = 1}) =>
       focus(_addDays(_focused, days), months: months);
 
-  /// Moves the keyboard's day by [delta] months.
+  /// Moves the keyboard by [delta] months.
   void moveFocusMonths(int delta, {int months = 1}) =>
       focus(_addMonths(_focused, delta), months: months);
 
@@ -842,8 +820,11 @@ class RawCalendarController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Selects [day] as the mode says: the day; the range's start, then its
-  /// end (a day before the start starts again there); or a day toggled.
+  /// Does what a press on [day] does: selects it, sets the start or the end of
+  /// a range, or adds or removes the day. A day before the start becomes the
+  /// new start.
+  ///
+  /// Does nothing when the day can't be selected.
   void select(DateTime day) {
     final d = dateOnly(day);
     if (!isSelectable(d)) return;
@@ -865,10 +846,10 @@ class RawCalendarController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// Chooses the whole of [range] ([RawCalendarMode.range]), cut to the days
-  /// it offers, and shows its last day, its first too where the [months] shown
-  /// at once have room for both. A range with none of its days offered, or an
-  /// end that can't be chosen, changes nothing.
+  /// Selects [range], without days outside the limits, and shows it. [months]
+  /// is how many the calendar shows at once.
+  ///
+  /// Does nothing when the first or the last day can't be selected.
   void selectRange(RawDateRange range, {int months = 1}) {
     assert(mode == RawCalendarMode.range, 'This calendar chooses no range.');
     final offered = _offered(range);
@@ -903,7 +884,8 @@ class RawCalendarController extends ChangeNotifier {
     notifyListeners();
   }
 
-  /// The range a waiting start and a resting pointer preview, or null.
+  /// The days from the start of a range to the day under the pointer or the
+  /// keyboard, while the range has no end; otherwise null.
   RawDateRange? get preview {
     final r = _range;
     final h = _hovered;
@@ -914,8 +896,8 @@ class RawCalendarController extends ChangeNotifier {
     return RawDateRange(r.start, h);
   }
 
-  /// [day] as the grid paints it, its number written as [label] (see
-  /// [RawCalendarDayDetails.label]; null: in ASCII digits).
+  /// What the day builder gets for [day] in the month of [inMonth]. [label] is
+  /// its number as text; null writes it with the digits 0 to 9.
   RawCalendarDayDetails dayOf(
     DateTime day, {
     required DateTime inMonth,
@@ -946,8 +928,9 @@ class RawCalendarController extends ChangeNotifier {
     );
   }
 
-  /// The weeks of [month] as the grid shows them, each seven days, starting
-  /// on [firstWeekday] ([DateTime.monday] … [DateTime.sunday]).
+  /// The weeks of [month], seven days each, filled with days of the months
+  /// beside it. A week starts on [firstWeekday], from [DateTime.monday] to
+  /// [DateTime.sunday].
   List<List<DateTime>> weeksOf(DateTime month, int firstWeekday) {
     final first = _monthOf(month);
     final lead = (first.weekday - firstWeekday) % 7;
@@ -962,12 +945,12 @@ class RawCalendarController extends ChangeNotifier {
   }
 }
 
-/// One day as the grid paints it.
+/// What [RawCalendarDatePicker.dayBuilder] gets to draw a day.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawCalendarDayDetails {
-  /// A day; the controller makes these.
+  /// Made by the calendar.
   const RawCalendarDayDetails({
     required this.date,
     required this.inMonth,
@@ -983,62 +966,51 @@ class RawCalendarDayDetails {
     this._label,
   });
 
-  /// The calendar day it stands for.
+  /// The date.
   final DateTime date;
 
-  /// Whether it belongs to the month around it (else a neighbour's, shown
-  /// to fill the week).
+  /// Whether it belongs to the month shown, and not to the one before or after.
   final bool inMonth;
 
   /// Whether it is today.
   final bool isToday;
 
-  /// Whether it is chosen (a range's ends count).
+  /// Whether it is selected. Of a range, only the first and the last day are;
+  /// see [inRange].
   final bool selected;
 
-  /// Whether a range starts on it, a waiting one's too (a start chosen, no
-  /// end yet).
+  /// Whether it is the first day of the range, also while the range has no end.
   final bool isRangeStart;
 
-  /// Whether a range ends on it.
+  /// Whether it is the last day of the range.
   final bool isRangeEnd;
 
-  /// Whether a whole range covers it.
+  /// Whether it is in a range that has both ends, or is one of them.
   final bool inRange;
 
-  /// Whether the preview of a range waiting for its end covers it: from the
-  /// waiting start ([isRangeStart]) to the preview's end ([isPreviewEnd]).
+  /// Whether it is in the preview of a range that has no end yet, from
+  /// [isRangeStart] to [isPreviewEnd].
   final bool inPreview;
 
-  /// Whether the preview of a range waiting for its end ends on it: the day
-  /// the pointer rests on, or the keyboard's day, when it is on or after
-  /// the start. A day builder draws it as it draws a finished range's end
-  /// ([isRangeEnd]), with no need to read the controller. On the start
-  /// itself, both [isRangeStart] and this are true.
+  /// Whether the preview ends on it. Draw it as the end of a range. On a
+  /// preview of one day it is also [isRangeStart].
   final bool isPreviewEnd;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// Whether the keyboard is on it (ring it while the grid has focus; the
-  /// cell's states carry [WidgetState.focused] then).
+  /// Whether the keyboard is on it, also while the calendar doesn't have the
+  /// focus. For a focus ring, use [WidgetState.focused].
   final bool focused;
 
-  /// The day's number as the grid writes it, in the app's digits: what
-  /// [RawWidgetsLocalizations.formatDecimal] writes for the day of the month
-  /// (English's 20, Arabic's ٢٠), as Material's day picker writes it.
-  ///
-  /// A [RawCalendarDatePicker.dayBuilder] paints this rather than
-  /// `'${date.day}'`, which stays in ASCII digits in every language. A day
-  /// made without one reads its number in ASCII digits. A screen reader says
-  /// the whole date instead ([RawCalendarDatePicker.dayLabel]).
+  /// The number of the day, in the digits of the user's language. Show this and
+  /// not `'${date.day}'`.
   String get label => _label ?? '${date.day}';
   final String? _label;
 }
 
-/// Paints one day for its [states] ([WidgetState.selected] when chosen,
-/// [WidgetState.focused] while the keyboard is on it, hovered, pressed,
-/// disabled).
+/// Builds a day for its [states]: selected, focused (by the keyboard), hovered,
+/// pressed or disabled.
 ///
 /// {@category Forms & fields}
 typedef RawCalendarDayBuilder = Widget Function(
@@ -1047,12 +1019,13 @@ typedef RawCalendarDayBuilder = Widget Function(
   Set<WidgetState> states,
 );
 
-/// A month's header, as [RawCalendarDatePicker.headerBuilder] gets it.
+/// What [RawCalendarDatePicker.headerBuilder] gets to draw the header of a
+/// month.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawCalendarHeaderDetails {
-  /// A header for [month].
+  /// Made by the calendar.
   const RawCalendarHeaderDetails({
     required this.month,
     required this.label,
@@ -1060,22 +1033,26 @@ class RawCalendarHeaderDetails {
     required this.next,
   });
 
-  /// The month (its first day).
+  /// The first day of the month.
   final DateTime month;
 
-  /// Its name ("March 2026").
+  /// The name of the month, such as "March 2026".
   final String label;
 
-  /// Shows the month before; null at the first month (the first shown
-  /// month's header only).
+  /// Shows the month before. Null when there is none, and for all but the first
+  /// of several months.
   final VoidCallback? previous;
 
-  /// Shows the month after; null at the last (the last shown month's
-  /// header only).
+  /// Shows the month after. Null when there is none, and for all but the last
+  /// of several months.
   final VoidCallback? next;
 }
 
-/// One or more month grids over a [RawCalendarController].
+/// A calendar of one or more months in which the user selects days;
+/// [controller] holds the selection.
+///
+/// With the keyboard, the arrow keys move by a day or a week, and Page Up and
+/// Page Down by a month.
 ///
 /// ```dart
 /// RawCalendarDatePicker(
@@ -1087,7 +1064,7 @@ class RawCalendarHeaderDetails {
 /// {@category Recipes}
 /// {@category Forms & fields}
 class RawCalendarDatePicker extends StatefulWidget {
-  /// A calendar over [controller].
+  /// A calendar with [controller].
   const RawCalendarDatePicker({
     super.key,
     required this.controller,
@@ -1113,82 +1090,70 @@ class RawCalendarDatePicker extends StatefulWidget {
        ),
        assert(minDayWidth >= 0);
 
-  /// The model: the shown month, the keyboard's day and the selection.
-  /// The caller makes it, keeps it across
-  /// rebuilds and disposes it.
+  /// Holds the month shown and the selection. You create it and dispose it.
   final RawCalendarController controller;
 
-  /// The cursor over a day; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over what presses, the one under it over what does not.
+  /// The mouse cursor over a day; a [WidgetStateMouseCursor] can differ by
+  /// state. Null uses the click cursor over days that can be selected.
   final MouseCursor? mouseCursor;
 
-  /// Paints a day.
+  /// Builds a day.
   ///
-  /// The day stands in a tap target at least as tall as the minimum tap
-  /// target (what [RawTapTargets.of] and [RawTapTargets.sizeOn] read: 40 by
-  /// 40 for a finger and 24 by 24 for a pointer, unless the design system's
-  /// [RawTapTargetScope] sets its own), as wide as its column. A smaller
-  /// visible box is centred in it, and a tap anywhere in it picks the day. A
-  /// visible box that draws the grid's rules (borders that meet the next
-  /// row's) is built at the minimum tap target's height, or the rules gap
-  /// between rows.
+  /// It is centred in its tap target, which is as wide as the column and at
+  /// least as high as the smallest tap target ([RawTapTargets.sizeOn]). Build
+  /// it that high if the borders of two weeks should meet.
   final RawCalendarDayBuilder dayBuilder;
 
-  /// Paints a month's header; null shows its label.
+  /// Builds the header of a month; null shows only its name, without buttons to
+  /// change the month.
   final Widget Function(BuildContext context, RawCalendarHeaderDetails header)?
   headerBuilder;
 
-  /// Paints a weekday's heading ([DateTime.monday] …).
+  /// Builds the heading of a weekday, from [DateTime.monday] on; null shows its
+  /// label.
   final Widget Function(BuildContext context, int weekday, String label)?
   weekdayBuilder;
 
-  /// Lays out the months side by side or stacked; null puts them in a row.
+  /// Lays out several months; null puts them side by side.
   final Widget Function(BuildContext context, List<Widget> months)?
   monthsBuilder;
 
-  /// How many months show at once (two for a range picker on a wide
-  /// screen). They open on ones with days to choose: with the last day in
-  /// December, two show November and December.
+  /// How many months show at once, such as two for a range on a wide screen.
   final int months;
 
-  /// The day a week starts on ([DateTime.monday] … [DateTime.sunday]). Null
-  /// takes it from [RawWidgetsLocalizations.firstDayOfWeek], as
-  /// `CalendarDatePicker` takes it from its localizations.
+  /// The first day of the week, from [DateTime.monday] to [DateTime.sunday];
+  /// null uses [RawWidgetsLocalizations.firstDayOfWeek].
   final int? firstWeekday;
 
-  /// Called with the day a press or Enter chose, after [controller] took
-  /// it: the controller holds what it made of it (a date, a range's end, a
-  /// day added or taken away).
+  /// Called with the day the user selected, after [controller] has taken it.
+  /// Read the new selection from [controller].
   final ValueChanged<DateTime>? onChanged;
 
-  /// The grid's one focus.
+  /// The calendar's focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether the grid takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// A day's name for a screen reader; null:
+  /// The name of a day for a screen reader; null uses
   /// [RawWidgetsLocalizations.formatFullDate].
   final String Function(DateTime day)? dayLabel;
 
-  /// A month's name; null:
-  /// [RawWidgetsLocalizations.formatMonthYear].
+  /// The name of a month; null uses [RawWidgetsLocalizations.formatMonthYear].
   final String Function(DateTime month)? monthLabel;
 
-  /// A weekday's short heading; null:
+  /// The heading of a weekday; null uses
   /// [RawWidgetsLocalizations.formatShortWeekday].
   final String Function(int weekday)? weekdayLabel;
 
-  /// Whether days of the neighbouring months fill the first and last weeks
-  /// (they cannot be focused by a screen reader's swipe and read as such).
+  /// Whether the first and last week also show days of the months beside. A
+  /// screen reader skips those.
   final bool showOutsideDays;
 
-  /// A day's least width, its touch target: where seven do not fit the
-  /// month's width, each day keeps it and overhangs its seventh, centred
-  /// (Compose's `minimumInteractiveComponentSize`). 0, the default, keeps
-  /// each day to its seventh.
+  /// The smallest width of a day. When seven don't fit in the width, they
+  /// overlap. 0 keeps each day in its column.
   final double minDayWidth;
 
   @override
@@ -1356,6 +1321,8 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
   }
 
   void _select(DateTime day) {
+    // The keyboard's day can be one that can't be chosen: Enter does nothing there.
+    if (!widget.controller.isSelectable(day)) return;
     widget.controller.select(day);
     widget.onChanged?.call(day);
   }
@@ -1581,8 +1548,8 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
   }
 }
 
-/// [child] at least [width] wide, centred on the width it is given: a day
-/// that overhangs its seventh where seven do not fit.
+/// Makes [child] at least [width] wide, and centres it when that is more than
+/// there is.
 class _AtLeastWide extends SingleChildRenderObjectWidget {
   const _AtLeastWide({required this.width, required super.child});
 

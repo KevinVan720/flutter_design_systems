@@ -18,7 +18,7 @@ Step progress shows the steps of a task and which one people are at.
 - `required int index`: Which of `steps` is now; those before it are done.
 - `ValueChanged<int>? onStepPressed`: Called with a step that is done when it is pressed, to go back to it; null when steps that are done can't be gone back to.
 - `bool enabled = true`: Whether it can be used; false while the task works, and it fades.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md).
 

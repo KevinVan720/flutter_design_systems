@@ -82,22 +82,22 @@ child: RawButton(
 ## Style: `RawStyle` and `RawStyleOf`
 
 `RawStyle` is a part's style, as Material's `ButtonStyle` is a button's, with
-`copyWith`, `merge` and `lerp`. Its slots, each resolved for the part's
-states where a state can change it: colours (`fill`, `foreground`,
-`iconColor`, `edge`, `overlay`); the outline (`side`, and `shape`, any
-`OutlinedBorder` as given, or `borderRadius`, or `corners`, steps on a
+`copyWith`, `merge` and `lerp`. Its slots, each resolved for the part's states
+where a state can change it: colours (`backgroundColor`, `foregroundColor`,
+`iconColor`, `sideColor`, `overlayColor`); the outline (`side`, and `shape`,
+any `OutlinedBorder` as given, or `borderRadius`, or `corners`, steps on a
 `RawCornerScale`); size and place (`padding`, `minimumSize`, `maximumSize`,
 `fixedSize`, `alignment`, `tapTargetSize`); `textStyle`, `iconSize`,
 `mouseCursor`; `depth` (the design's own relief) and `shadows`; `motion`;
 `backgroundBuilder` and `foregroundBuilder`; and `slots`, the design's own,
 each keyed by a `RawStyleSlot` and read with `RawStyleOf.slot` (a relief, a
-grain), so a design never subclasses `RawStyle`. `RawStyle.from(fill:,
-foreground:, ...)` builds one from single colours in the design's
-`RawStateTones`, as `ButtonStyle.styleFrom` does. Every value is drawn as
-given. A shadow a face paints itself, with `MaskFilter.blur`, has a sigma
-over 0.5: a phone's renderer takes 0.5 or less for no blur and then blurs it
-the long way in every frame, while 0.51 looks the same. A design may give
-`RawStyle` its own name and put a slot per part in its theme:
+grain), so a design never subclasses `RawStyle`.
+`RawStyle.from(backgroundColor:, foregroundColor:, ...)` builds one from single
+colours in the design's `RawStateTones`, as `ButtonStyle.styleFrom` does. Every
+value is drawn as given. A shadow a face paints itself, with `MaskFilter.blur`,
+has a sigma over 0.5: a phone's renderer takes 0.5 or less for no blur and then
+blurs it the long way in every frame, while 0.51 looks the same. A design may
+give `RawStyle` its own name and put a slot per part in its theme:
 
 ```dart
 typedef TendStyle = RawStyle;

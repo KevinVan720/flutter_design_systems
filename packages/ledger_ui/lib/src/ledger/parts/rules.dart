@@ -4,11 +4,8 @@ import '../book_marks.dart';
 import '../chrome_metrics.dart';
 import '../theme.dart';
 
-/// The rule over a total, as the theme's [LedgerRules.totals] draws it: two
-/// rules 4 apart (Ledger's own), one, or none, in the head rule's colour,
-/// standing 4 tall either way so the total keeps its place. Says nothing.
-/// [color] draws it in another ink (a picker in error closes on the danger
-/// red). Plumbing of the totals.
+/// The line above a total, as [LedgerRules.totals] of the theme sets it;
+/// [color] replaces its colour.
 Widget ledgerTotalRule(LedgerThemeData t, {Color? color}) => ExcludeSemantics(
   child: Container(
     height: LedgerChromeMetrics.doubleRule,
@@ -27,9 +24,8 @@ Widget ledgerTotalRule(LedgerThemeData t, {Color? color}) => ExcludeSemantics(
   ),
 );
 
-/// [figure] closed as an accountant closes a column, where the theme asks
-/// for it ([LedgerRules.underlineTotals]): two rules under it, 2 apart, in
-/// the head rule's colour. Plumbing of the totals.
+/// A total with two lines below it, if [LedgerRules.underlineTotals] of the
+/// theme asks for them.
 Widget ledgerClosedFigure(LedgerThemeData t, Widget figure) =>
     !t.marks.rules.underlineTotals
     ? figure
@@ -50,14 +46,9 @@ Widget ledgerClosedFigure(LedgerThemeData t, Widget figure) =>
 const double _apart = 2;
 const double _under = 1;
 
-/// The paper under a page, as the theme's [LedgerPaper.grain] lays it, and
-/// the red double margin rule down its start ([LedgerRules.margin]) at
-/// [margin] from the start edge: laid lines (close lines across, chain
-/// lines down), feint lines every 24, or a grid every 16, in the faint
-/// rule's colour. Plumbing of the screen.
+/// Paints the lines of the paper behind a page.
 class LedgerPaperPainter extends CustomPainter {
-  /// The paper's [grain] in [color], with the margin rule in [marginColor]
-  /// at [margin] from the start ([rtl]: from the right).
+  /// Paints [grain] in [color].
   const LedgerPaperPainter({
     required this.grain,
     required this.color,
@@ -66,22 +57,22 @@ class LedgerPaperPainter extends CustomPainter {
     this.margin,
   });
 
-  /// The grain.
+  /// Which lines there are.
   final LedgerPaperGrain grain;
 
-  /// The grain's colour.
+  /// The colour of the lines.
   final Color color;
 
-  /// Where the margin rule stands from the start edge; null draws none.
+  /// Where the line at the start of the page is; null for none.
   final double? margin;
 
-  /// The margin rule's colour.
+  /// The colour of that line.
   final Color marginColor;
 
-  /// Whether the start is the right edge.
+  /// Whether the start is at the right.
   final bool rtl;
 
-  /// Whether the [paper] (and [rules]) under a page draw anything.
+  /// Whether there is anything to paint.
   static bool draws(LedgerPaper paper, LedgerRules rules) =>
       paper.grain != LedgerPaperGrain.plain || rules.margin;
 

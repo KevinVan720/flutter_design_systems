@@ -2,21 +2,39 @@
 
 ### Added
 
-- `RawStatGroup` round `ComicStat`s that stand beside each other draws their figures in one size. Each shrank to its
-  own tile, so the longer figure was the smaller one.
+- `RawStatGroup` round `ComicStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
+- The skill `comic-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
+  package's.
 
 ### Fixed
 
 - The arrows of a `ComicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The figures of a `ComicDateTimePicker` stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
+- The digits of a `ComicDateTimePicker` stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
 - An arrow key goes on from the value in the list of a `ComicSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.
 - In a `ComicMenu` with a chosen item the arrow keys go on from that item, too.
 - Right to left the hint of an empty `ComicTextField` moves in by a letter's space as the caret shows, as left to right.
-  The caret stands at the field's edge there, and the words begin where the hint did.
-- The numbers of a `ComicPagination` and the words of a `ComicSegmentedButton` turn as the yellow comes to them. They
-  turned before it was there, dark on the dark ground in dark mode.
+  The caret stands at the field's edge there, and the text begins where the hint did.
+- The numbers of a `ComicPagination` and the labels of a `ComicSegmentedButton` change colour as the yellow comes to
+  them. They changed before it was there, dark on the dark background in dark mode.
+- The lists of a `ComicCombobox` and a `ComicMultiSelect` are a `ComicSelect`'s: the row under the pointer is shaded,
+  and the row the arrow keys are on has a print inside its outline. Both had a bar at their start. A list that opens
+  upwards keeps the same gap of paper from its field as one that opens downwards.
+- A press beside the tags of a `ComicMultiSelect` goes to its field. Only the row one types in took it.
+- With compact density a `ComicInputGroup`, a `ComicNumberField` and a `ComicMultiSelect` are as high as a
+  `ComicTextField`, 40. They were 44. Inside a thick line a button makes an input group no higher.
+- A `ComicIconButton` in a `ComicTextField` or a `ComicInputGroup` stands clear of the field's thick line, with its
+  print. It is smaller there, and so is its icon.
+- All of a `ComicInputGroup` and of a `ComicMultiSelect` is the target that a screen reader outlines, its thick line too,
+  as a `ComicTextField` is. It was 40 in the middle of 48.
+- At 200 % text size a `ComicInputGroup` and a `ComicMultiSelect` grow as a `ComicTextField` does. They stayed 48.
+- A page in pen and halftone scrolls in a phone's browser. The outlines a `ComicPen` swells and shakes, the lines of
+  `ComicLines` and `ComicCrosshatch`, the dots of `ComicDots` and the grains of `ComicStipple` were drawn one by one
+  in every frame, most of the time a frame has. An outline and a tone are one draw each now and look the same.
+  Only the grains of a stipple lie elsewhere, as many of them.
+- An `IntrinsicHeight` round a row of `ComicStat`s makes them equally high. It was an error in Flutter.
 
 ## 5.11.1
 

@@ -18,18 +18,15 @@ import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
-/// How a radio group lays out, Fluent's RadioGroup `layout`: [vertical]
-/// one radio a line, [horizontal] side by side (wrapping on a narrow
-/// window), [horizontalStacked] side by side with each label under its
-/// circle.
+/// How the options of a radio group are laid out.
 enum Fluent2RadioLayout {
-  /// One radio under another.
+  /// One below the other.
   vertical,
 
-  /// Side by side, each label after its radio.
+  /// Side by side.
   horizontal,
 
-  /// Side by side, each label under its radio.
+  /// Side by side, with each label below its circle.
   horizontalStacked,
 }
 
@@ -62,23 +59,17 @@ class _RadioScope extends InheritedWidget {
       invalid != old.invalid;
 }
 
-/// One choice of a [Fluent2RadioGroup], Fluent's Radio: the 16 circle 8 in
-/// from its edges, its [label] 4 after it in body1 (under it in a
-/// stacked group). Unchosen, the accessible stroke with the label in the
-/// third text colour; chosen, the brand stroke round the brand dot (10) with the
-/// label in the first. [enabled] false draws this one inert.
+/// An option of a [Fluent2RadioGroup]; it doesn't work outside one.
 ///
-/// [style] restyles the circle over `Fluent2ThemeData.radioTheme`, in its
-/// states (selected while chosen, hovered, pressed, disabled): `edge` or
-/// `side` (the ring), `foreground` (the dot), `fill` (inside the ring),
-/// `shape` (else a circle),
-/// `minimumSize` (the ring's side) and `textStyle` (the label's).
+/// In its [style], `sideColor` is the ring, `foregroundColor` the dot,
+/// `backgroundColor` the inside of the ring, `minimumSize` the size of the ring
+/// and `textStyle` the label.
 ///
 /// ```dart
 /// Fluent2Radio('weekly', Text('Weekly digest'))
 /// ```
 class Fluent2Radio<T> extends StatelessWidget {
-  /// A radio for [value], labelled [label].
+  /// An option for [value] with [label].
   const Fluent2Radio(
     this.value,
     this.label, {
@@ -88,24 +79,22 @@ class Fluent2Radio<T> extends StatelessWidget {
     super.key,
   });
 
-  /// What choosing it sets the group's value to.
+  /// The value it stands for.
   final T value;
 
-  /// Its text.
+  /// The label.
   final Widget label;
 
-  /// What shows after its text, as `RadioListTile.secondary` does: a
-  /// palette's swatches, say. It only shows; a screen reader hears [label].
+  /// Shown after the label, such as a colour sample. A screen reader doesn't
+  /// read it.
   final Widget? secondary;
 
-  /// False draws it inert in the disabled text colours.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// This radio's own look, slot by slot, over the radio theme.
+  /// Its style, over [Fluent2ThemeData.radioTheme].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Doesn't use `iconSize`.
   final Fluent2Style? style;
 
   @override
@@ -392,20 +381,14 @@ class Fluent2Radio<T> extends StatelessWidget {
   }
 }
 
-/// A group of [Fluent2Radio] options with one selected [value].
-///
-/// The group is Flutter's [RadioGroup], each option a `RawRadio`, with
-/// ui_core's [RawRadioGroupTraversal] round them. Tab enters on the selected
-/// radio if it is enabled, or the first enabled radio in reading order.
-/// Arrow keys move focus and selection together, skipping disabled options
-/// and wrapping at either end, Left and Right swapped right to left. The group uses
-/// [label] or its enclosing field's label. A null [onChanged] disables it.
+/// A list of options from which the user selects one. For many options, use
+/// [Fluent2Select].
 ///
 /// ```dart
 /// Fluent2RadioGroup<String>(label: Text('Digest'), value: digest, onChanged: (v) => setState(() => digest = v), options: const [Fluent2Radio('daily', Text('Daily')), Fluent2Radio('weekly', Text('Weekly'))])
 /// ```
 class Fluent2RadioGroup<T> extends StatefulWidget {
-  /// A group of [options], one chosen.
+  /// A group with [options], of which [value] is selected.
   const Fluent2RadioGroup({
     required this.options,
     required this.value,
@@ -417,36 +400,28 @@ class Fluent2RadioGroup<T> extends StatefulWidget {
     super.key,
   });
 
-  /// The radios, in order.
+  /// The options, in order.
   final List<Fluent2Radio<T>> options;
 
-  /// The chosen radio's value; null chooses none.
+  /// The value of the selected option; null when none is.
   final T? value;
 
-  /// Called with the value of the radio chosen; null puts the group out of use.
+  /// Called with the value of the selected option; null disables the group.
   final ValueChanged<T>? onChanged;
 
-  /// The group's label, drawn over it (a [Fluent2Label]) and spoken as
-  /// its name; null shows none, and a [Fluent2FormField] round it draws its
-  /// own.
+  /// The label above the options; when null, the one of the form field around
+  /// it.
   final Widget? label;
 
-  /// Fluent's `layout`: the radios under one another or side by side.
+  /// How the options are laid out.
   final Fluent2RadioLayout layout;
 
-  /// Whether its value is wrong: each radio's ring turns red (`paletteRedBorder2`), as an
-  /// invalid input's stroke does, and each radio, and it says it is
-  /// invalid. A `Fluent2FormField` whose validation is an error does the same.
+  /// Whether the circles are red for an error. A form field with an error sets
+  /// it too.
   final bool invalid;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.radio].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.radio].
   final Fluent2Style? style;
 
   @override
@@ -544,8 +519,7 @@ class _Fluent2RadioGroupState<T> extends State<Fluent2RadioGroup<T>> {
   }
 }
 
-/// A radio of the group round it, on Flutter's `RawRadio`: its states for
-/// [builder], the keys' focus shown after a key only, as a press shows it.
+/// An option that can be pressed.
 class _RadioPress<T> extends StatefulWidget {
   const _RadioPress({
     required this.value,
@@ -623,12 +597,7 @@ class _RadioPressState<T> extends State<_RadioPress<T>> {
   }
 }
 
-/// WinUI's radio circle: the outer ellipse (20, a 1 stroke) and the dot,
-/// 12 at rest, 14 under the pointer, 10 pressed and 14 out of use
-/// (`CheckGlyph`, over `ControlNormalAnimationDuration` on
-/// `ControlFastOutSlowInKeySpline`, 167 ms going out of use); pressed while
-/// unchosen, the pressed dot grows to 10 over 167 ms (`PressedCheckGlyph`).
-/// At once under Reduce Motion.
+/// The circle in the Windows flavor.
 class _WinRadioCircle extends StatelessWidget {
   const _WinRadioCircle({
     required this.chosen,

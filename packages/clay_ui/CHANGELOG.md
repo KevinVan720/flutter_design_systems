@@ -2,10 +2,12 @@
 
 ### Added
 
-- `RawStatGroup` round `ClayStat`s that stand beside each other draws their figures in one size. Each shrank to its own
-  tile, so the longer figure was the smaller one.
-- `AnimatedClaySurface.builder` builds what stands on the surface with the foreground of the moment, for words on a
-  surface that goes from light to dark: they change on the way, when both colours can be read.
+- `RawStatGroup` round `ClayStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
+  tile, so the longer number was the smaller one.
+- `AnimatedClaySurface.builder` builds the content of the surface with the current foreground colour, for text on a
+  surface that goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
+- The skill `clay-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
+  package's.
 
 ### Fixed
 
@@ -13,15 +15,23 @@
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The last step of a `ClayBreadcrumb` stands on one line with the links before it. It was half a pixel lower.
 - The last step of a `ClayBreadcrumb` is as far from its arrow as the others. It was 4 px nearer.
-- The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
-  than from the minutes. A press beside them goes to the nearest.
+- The digits of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than
+  from the minutes. A press beside them goes to the nearest.
 - The row under the pointer keeps inside its menu, its list of options, its command palette and its card in a theme with
   corners rounder than Clay's own. It reached out of them at the corners.
-- The figure of a day in a `ClayCalendar` can be read as the day is chosen. In dark mode it was gone while the ball
+- The number of a day in a `ClayCalendar` can be read as the day is chosen. In dark mode it was gone while the ball
   coloured.
 - The glow of what has the focus, the light along a glazed part and the shadow of a mention cost a phone's browser
   less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
   drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same, in a shape of your own too.
+- The lists of a `ClayCombobox` and a `ClayTagInput` are a `ClaySelect`'s: rows as high, one row lit at a time, and the
+  arrow keys go on from the row the pointer is on.
+- A `ClayTagInput` stays as high as a `ClayTextField` under a pointer when it has a tag. It grew by 2 px.
+- A `ClayIconButton` or a `ClayButton` in a `ClayTextField` or a `ClayInputGroup` leaves the field's edge free, 4 px
+  over and under it. It was 2 px from it, or on it.
+- At 200 % text size a `ClayTagInput` grows as a `ClayTextField` does, 72 high under a finger. It stayed 48.
+- A `ClayDatePicker` and a `ClayDateRangePicker` show a `hint` given as a widget. They left it out.
+- An `IntrinsicHeight` round a row of `ClayStat`s with a `history` makes them equally high. It was an error in Flutter.
 
 ## 5.9.1
 

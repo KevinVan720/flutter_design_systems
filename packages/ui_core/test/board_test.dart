@@ -824,10 +824,10 @@ void main() {
     await key(tester, LogicalKeyboardKey.space);
     await key(tester, LogicalKeyboardKey.escape);
     expect(said, [
-      'Picked up, todo, 2 of 3',
+      'Picked up, b, todo, 2 of 3',
       'todo, 1 of 3',
       'Put down, todo, 1 of 3',
-      'Picked up, todo, 1 of 3',
+      'Picked up, b, todo, 1 of 3',
       'Put back',
     ]);
     said.clear();
@@ -851,7 +851,7 @@ void main() {
     );
     await tester.pumpAndSettle();
     expect(lists['done'], ['b']);
-    expect(said, ['done, 1 of 1']);
+    expect(said, ['b, done, 1 of 1']);
     semantics.dispose();
   });
 

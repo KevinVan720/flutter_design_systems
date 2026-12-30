@@ -10,21 +10,10 @@ import '../../parts/style_slots.dart';
 import '../../theme.dart';
 import '../link/link.dart';
 
-/// What can be done to the rows picked in a list or a table: while
-/// [count] is more than 0 a band on the page's grey, an action-blue rule
-/// along its top, says how many are picked ("2 items selected", or
-/// [label]), then the [actions] in words (secondary [CivicButton]s:
-/// "Renew", "Cancel permits"), then a link that clears the picking
-/// ([onClear]). It opens and closes on Civic's panel spring as the first
-/// row is picked and the last let go; the count is said again to a screen
-/// reader each time it changes.
+/// A bar with actions for the selected rows of a list or a table. It says how
+/// many are selected and is hidden while [count] is 0.
 ///
-/// Stand it over or under the list it acts on, in the page's flow, not
-/// over the rows. An act that cannot be undone asks first (a
-/// [CivicDialog]).
-///
-/// Reads [CivicStyle]'s fill (the band), edge (the rule) and textStyle
-/// (the count): its `style:`, then [CivicThemeData.actionBarStyle].
+/// Place it above or below the list.
 ///
 /// ```dart
 /// CivicActionBar(
@@ -36,7 +25,7 @@ import '../link/link.dart';
 /// )
 /// ```
 class CivicActionBar extends StatefulWidget {
-  /// An action bar for [count] picked rows.
+  /// A bar for [count] selected rows.
   const CivicActionBar({
     super.key,
     required this.count,
@@ -47,29 +36,26 @@ class CivicActionBar extends StatefulWidget {
     this.style,
   }) : assert(count >= 0);
 
-  /// How many rows are picked; at 0 the bar closes.
+  /// How many rows are selected; 0 hides the bar.
   final int count;
 
-  /// What can be done to them, in words.
+  /// The buttons.
   final List<Widget> actions;
 
-  /// Lets go of every row; null: no clear link.
+  /// Called to select nothing; null shows no link for it.
   final VoidCallback? onClear;
 
-  /// The count in words; null: "2 items selected" in the reader's language.
+  /// The text with the number; "2 items selected" in the app's language when
+  /// null.
   final Widget? label;
 
-  /// The clear link's words; null: "Clear" in the reader's language.
+  /// The label of the link that selects nothing; "Clear" in the app's language
+  /// when null.
   final String? clearLabel;
 
-  /// Overrides for this bar's look.
+  /// Its style, over [CivicThemeData.actionBarStyle].
   ///
-  /// `depth` doesn't apply: the band lies flat on the page, with no solid edge
-  /// to stand on.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `shadows`.
+  /// Doesn't use `foreground` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -116,7 +102,7 @@ class _CivicActionBarState extends State<CivicActionBar> {
       so,
       DecoratedBox(
         decoration: civicGivesOutline(so)
-            ? ShapeDecoration(
+            ? RawShapeDecoration(
                 color: so.backgroundColor ?? t.surface,
                 shape: civicShape(
                   t,
@@ -126,7 +112,7 @@ class _CivicActionBarState extends State<CivicActionBar> {
                 ),
                 shadows: so.shadows,
               )
-            : BoxDecoration(
+            : RawBoxDecoration(
                 color: so.backgroundColor ?? t.surface,
                 border: Border(
                   top: BorderSide(

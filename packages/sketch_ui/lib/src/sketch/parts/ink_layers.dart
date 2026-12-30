@@ -1,7 +1,4 @@
-/// A group's frame with its paper and its line laid apart and its rows
-/// between them: [SketchDecorationPainter] draws each layer, and the line's
-/// outline clips what the rows and the paper draw (not where the rows are
-/// tapped).
+/// Sketch's frame round rows, and the colour behind a row.
 library;
 
 import 'dart:math' as math;
@@ -125,12 +122,10 @@ Path _outline(
   return outline;
 }
 
-/// A group's frame: its paper behind [child], [child] clipped to the line's
-/// edge, and the line drawn over it, so a row that slides (a swipe) or
-/// takes an overlay stays inside the wall, and the line runs whole past every
-/// row.
+/// A frame around rows that cuts them off at its outline, such as a row that is
+/// swiped. Its border is above the rows.
 class SketchWallFrame extends StatelessWidget {
-  /// A frame of [decoration] round [child].
+  /// A frame of [decoration] around [child].
   const SketchWallFrame({
     super.key,
     required this.decoration,
@@ -138,10 +133,10 @@ class SketchWallFrame extends StatelessWidget {
     required this.child,
   });
 
-  /// What to draw.
+  /// How the frame looks.
   final SketchDecoration decoration;
 
-  /// The seed its lines are drawn from.
+  /// The number that decides how the outline wobbles. See [sketchSeed].
   final int seed;
 
   /// The rows.
@@ -319,11 +314,10 @@ class _Wall extends CustomClipper<Path> {
       old.effects != effects;
 }
 
-/// An overlay laid by hand behind [child]: [color] (none when null) on paper
-/// whose edge is the pencil's, never ruled: a row's hover or choice, a
-/// chosen cell's tint.
+/// A colour behind [child] with an edge that is drawn by hand, such as for a
+/// hovered or chosen row.
 class SketchHandHighlight extends StatelessWidget {
-  /// An overlay of [color] behind [child].
+  /// [color] behind [child].
   const SketchHandHighlight({
     super.key,
     required this.color,
@@ -333,21 +327,19 @@ class SketchHandHighlight extends StatelessWidget {
     this.bleed = EdgeInsets.zero,
   });
 
-  /// The overlay; null or clear: none.
+  /// The colour; null shows none.
   final Color? color;
 
-  /// What stands on it.
+  /// The content.
   final Widget child;
 
-  /// The seed its edge is drawn from.
+  /// The number that decides how the edge wobbles. See [sketchSeed].
   final int seed;
 
-  /// Its corners' radius.
+  /// The radius of its corners.
   final double radius;
 
-  /// How far it reaches past [child]'s box on each side: under a clip or a
-  /// line it meets (a segmented row's), so its hand edge never leaves a
-  /// strip of paper inside that line.
+  /// How far it reaches outside [child] on each side.
   final EdgeInsets bleed;
 
   @override

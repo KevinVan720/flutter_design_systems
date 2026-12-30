@@ -14,14 +14,14 @@ A one-time code field takes a code of a known length, with a place for each char
 `TermOtpField(…)`
 
 - `int length = 6`: Number of digits expected.
-- `RawOtpController? controller`: The code; one given is the caller's to dispose.
+- `RawOtpController? controller`: The code; null creates one.
 - `FocusNode? focusNode`
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
-- `ValueChanged<String>? onCompleted`: Called when the last cell fills.
+- `ValueChanged<String>? onCompleted`: Called with the code when it is complete.
 - `bool autofocus = false`
-- `bool enabled = true`: Whether it takes input.
-- `String? errorText`: What is wrong with the code, said on the line under it after a `✗` in the danger colour, every bracket in that colour while it is given; null: nothing is.
-- `bool obscureText = false`: Whether each character is written `*`.
+- `bool enabled = true`: Whether it can be used.
+- `String? errorText`: The error text under it.
+- `bool obscureText = false`: Whether the characters are hidden.
 - `String? semanticLabel`: Names the single code entry.
 
 ## Enter a code

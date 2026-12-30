@@ -11,10 +11,10 @@ import 'chart_parts.dart';
 import 'charts.dart';
 import 'common.dart';
 
-/// One reading on a round scale: a load, a level, a score.
+/// A value on a round scale, such as a load or a score.
 ///
-/// A hand points at it. With [low], [high] and [optimum] given, a reading that
-/// needs a look is gold and one that is wrong is red.
+/// With [low], [high] and [optimum], the colour shows whether the value is
+/// good: green, yellow or red.
 ///
 /// ```dart
 /// AntGauge(
@@ -26,7 +26,7 @@ import 'common.dart';
 ///
 /// {@category Charts}
 class AntGauge extends StatelessWidget {
-  /// A gauge at [value] between [min] and [max].
+  /// A gauge for [value].
   const AntGauge({
     super.key,
     required this.value,
@@ -43,41 +43,44 @@ class AntGauge extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is not under max');
 
-  /// The reading.
+  /// The value; outside [min] and [max] it is shown at the end.
   final double value;
 
-  /// The least it can be.
+  /// The lowest value.
   final double min;
 
-  /// The most it can be.
+  /// The highest value.
   final double max;
 
-  /// Under this the reading is low.
+  /// Below this the value is low; null for no such limit.
   final double? low;
 
-  /// Over this the reading is high.
+  /// Above this the value is high; null for no such limit.
   final double? high;
 
-  /// The best reading: it says which end of the scale is the good one.
+  /// The best value. It decides whether low or high is good; the middle when
+  /// null.
   final double? optimum;
 
-  /// Words under the figure.
+  /// The label under the value.
   final Widget? label;
 
-  /// Its width.
+  /// The width. The height is a little less.
   final double size;
 
-  /// How the value is written; its share of the scale when null.
+  /// How the value is written; as a percentage of the scale when null.
   final AntChartValueFormat? valueFormat;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The reading for a screen reader; as it is written when null.
+  /// What a screen reader says for the value; the shown value when null.
   final String? semanticValue;
 
-  /// Its look over [AntThemeData.chartStyle]: the arc
-  /// ([AntStyle.backgroundColor]) and the words.
+  /// Its style, over [AntThemeData.chartStyle].
+  ///
+  /// Uses only `backgroundColor`, the colour of the value, then the same for
+  /// good and bad ones, `foregroundColor` and `textStyle`.
   final AntStyle? style;
 
   // Room outside the arc for the figures of the scale.

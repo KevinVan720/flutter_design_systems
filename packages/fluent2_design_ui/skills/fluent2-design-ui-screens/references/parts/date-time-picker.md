@@ -13,15 +13,15 @@ A date-time picker takes a day and a time as one answer.
 
 `Fluent2DateTimePicker(…)`
 
-- `required DateTime? value`: The day and the time; null while none is chosen.
-- `required ValueChanged<DateTime?>? onChanged`: Called with the day at the time once both are whole; null turns the field off.
-- `required DateTime firstDate`: The earliest day it takes.
-- `required DateTime lastDate`: The latest day it takes.
+- `required DateTime? value`: The day and the time; null while there is none.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the new value once both the day and the time are complete; null disables it.
+- `required DateTime firstDate`: The first day that can be picked.
+- `required DateTime lastDate`: The last day that can be picked.
 - `DateTime? today`: Today, marked in the calendar.
 - `RawTimeOfDay? initialTime`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
 - `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
-- `String? semanticLabel`: What a screen reader calls the field; null: its form field's label.
-- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: The input's appearance, as `Fluent2TextField`'s.
+- `String? semanticLabel`: The name for a screen reader; when null, the label of the form field around it.
+- `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`: How its box is drawn.
 - `bool invalid = false`: Whether the value is wrong, drawn as the input's error, outside a form field.
 
 ## Its pieces

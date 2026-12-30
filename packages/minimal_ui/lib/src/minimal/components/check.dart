@@ -13,31 +13,17 @@ import '../theme.dart';
 import 'pressable.dart';
 import '../helpers/pointer_tint.dart';
 
-/// Minimal's checkbox: a 16 px square with small corners that fills with
-/// the accent and a drawn tick when [value] is true — a checklist item, an
-/// agreement, a row picked for a bulk action. (A task's status glyph — the
-/// dashed ring, the half, the filled check — is `MinimalStatusIcon`'s job.)
+/// A checkbox, for a choice or a fact, such as agreeing or picking rows. Use a
+/// [MinimalSwitch] for a setting that changes at once.
 ///
-/// It is not [MinimalSwitch]: a switch applies a setting the moment it moves;
-/// a check records a choice or a fact. The fill and the tick cross in
-/// [MinimalMotion.fast] with no bounce and no scale.
-///
-/// A null [onChanged] disables it, as Flutter's `Checkbox`: it dims and
-/// swallows taps. A tick that is a picture rather than a control (a row
-/// that is itself the control, a finished line's tick) is a
-/// [MinimalCheckMark]. Give a check that stands without words a [semanticLabel].
-/// The hit area pads out to the minimum tap target.
-///
-/// [style] dresses one check, `components.checkbox` every one, resolved
-/// with [WidgetState.selected] when ticked: fill, foreground (the tick),
-/// edge or side, overlay and shape (else `shapes.mark`, scaled with
-/// [size]). `t.borderWidth` is its edge.
+/// Without a label beside it, give it a [semanticLabel]. To only show a tick,
+/// use a [MinimalCheckMark].
 ///
 /// ```dart
 /// MinimalCheckbox(value: done, semanticLabel: 'Meditate', onChanged: (v) => setState(() => done = v))
 /// ```
 class MinimalCheckbox extends StatelessWidget {
-  /// A checkbox showing [value].
+  /// A checkbox that is checked when [value] is true.
   const MinimalCheckbox({
     super.key,
     required this.value,
@@ -54,39 +40,34 @@ class MinimalCheckbox extends StatelessWidget {
   /// Whether it is checked.
   final bool value;
 
-  /// Whether it shows mixed instead of [value]: a dash on the filled square,
-  /// heard as mixed. A "Select all" over a set some of whose boxes are
-  /// checked shows it; a press then hands [onChanged] `!value`.
+  /// Whether it is partly checked, as for "Select all" with some selected.
+  /// Pressing it calls [onChanged] with the opposite of [value].
   final bool mixed;
 
-  /// Reports the new value; null disables the check.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The square's side; 16 in rows and forms, 20 for a lone agreement.
+  /// Its width and height.
   final double size;
 
-  /// What is being checked, announced (never printed).
-  ///
-  /// Leave it null inside a [MinimalFormField]: the field's label names the
-  /// control, and a second name would be read twice.
+  /// The name for a screen reader. Leave it null in a [MinimalFormField], whose
+  /// label is read.
   final String? semanticLabel;
 
-  /// This check's style, over `components.checkbox`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
+  /// Its style, over [MinimalComponentThemes.checkbox]. `foregroundColor` is
+  /// the tick's colour.
+  ///
+  /// Doesn't use `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
-  /// Its focus node, for a caller that moves focus to it (the first
-  /// agreement still to tick); null keeps one of its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// Whether its value is wrong (shadcn/ui's `aria-invalid`): its border in
-  /// the destructive colour, its focus ring too, and heard as invalid. A
-  /// checkbox takes no message of its own; a [MinimalFormField] round it
-  /// says what is wrong, and marks it wrong as this does.
+  /// Whether its value is wrong: the border is red. A [MinimalFormField] around
+  /// it does this for you and shows the error text.
   final bool invalid;
 
   @override
@@ -154,18 +135,14 @@ class MinimalCheckbox extends StatelessWidget {
   }
 }
 
-/// A checkbox's square and tick as a picture, not a control: a row that is
-/// itself the control (a picker's option, a bulk-select row) shows its
-/// state with one, and so does a finished line's tick. It renders at full
-/// colour, takes no press and no focus, and lets taps through to what holds
-/// it; [semanticLabel] announces it. It wears `components.checkbox` as
-/// [MinimalCheckbox] does, so the two read as one part.
+/// The box of a checkbox that can't be pressed, for a row that is itself the
+/// control.
 ///
 /// ```dart
 /// MinimalCheckMark(value: picked)
 /// ```
 class MinimalCheckMark extends StatelessWidget {
-  /// A check mark showing [value].
+  /// A box that is checked when [value] is true.
   const MinimalCheckMark({
     super.key,
     required this.value,
@@ -174,18 +151,20 @@ class MinimalCheckMark extends StatelessWidget {
     this.style,
   });
 
-  /// Whether it is ticked.
+  /// Whether it is checked.
   final bool value;
 
-  /// The square's side.
+  /// Its width and height.
   final double size;
 
-  /// What it marks, announced (never printed).
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// This mark's style, over `components.checkbox`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [MinimalComponentThemes.checkbox].
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final MinimalStyle? style;
 
   @override
@@ -217,10 +196,8 @@ class MinimalCheckMark extends StatelessWidget {
   }
 }
 
-/// The square's outline in [box]: a layer's `shape` or `borderRadius` as
-/// given; else its `corners` (or the theme's extra small step, to 5: rounder,
-/// a box of 16 reads as a radio) scaled with the square's shorter side, as
-/// drawn at 16.
+/// The shape of the box, its corners at most 5 so that it doesn't look like a
+/// radio.
 OutlinedBorder _outline(MinimalThemeData t, RawStyleOf so, Size box) =>
     so.shape ??
     so.radiusOutline(t) ??
@@ -233,8 +210,7 @@ OutlinedBorder _outline(MinimalThemeData t, RawStyleOf so, Size box) =>
       box.shortestSide / 16,
     );
 
-/// The square and its tick for [states]; the fill and the tick cross in
-/// [MinimalMotion.fast].
+/// The box and its tick.
 class _CheckFace extends StatelessWidget {
   const _CheckFace({
     required this.value,
@@ -292,8 +268,7 @@ class _CheckFace extends StatelessWidget {
   }
 }
 
-/// The tick, drawn rather than borrowed so its corner lands where the square
-/// needs it at any [MinimalCheckbox.size], stroked at the theme's icon weight.
+/// Paints the tick, or the dash of a partly checked box.
 class _TickPainter extends CustomPainter {
   const _TickPainter(this.color, this.stroke, {this.mixed = false});
 

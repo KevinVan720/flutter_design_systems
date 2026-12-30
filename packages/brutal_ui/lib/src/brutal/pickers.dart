@@ -1,9 +1,5 @@
-/// Brutal's pickers. [BrutalCalendar] is a month as a table: the bar, the
-/// weekdays and the days all cells on shared rules, the chosen day text colour and a
-/// span's middle the lead block's colour. [BrutalDatePicker] and [BrutalDateRangePicker] are a
-/// field that drops one; [BrutalWheelPicker] and [BrutalTimePicker] are flat
-/// wheels between two heavy rules; [BrutalColorPicker] is a ruled field of
-/// colour with a hue track and the colour's code.
+/// [BrutalCalendar], [BrutalDatePicker], [BrutalDateRangePicker],
+/// [BrutalWheelPicker], [BrutalTimePicker] and [BrutalColorPicker].
 library;
 
 import 'dart:math' as math;
@@ -29,15 +25,15 @@ export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A span of days, from [start] to [end]: what [BrutalCalendar] and
-/// [BrutalDateRangePicker] take and report.
+/// A range of days from [start] to [end], for a [BrutalCalendar] or a
+/// [BrutalDateRangePicker].
 ///
 /// ```dart
 /// BrutalDateRange(start: DateTime(2026, 11, 14), end: DateTime(2026, 11, 16))
 /// ```
 @immutable
 class BrutalDateRange {
-  /// A span from [start] to [end]; [end] is not before [start].
+  /// A range from [start] to [end], which must not be before [start].
   BrutalDateRange({required this.start, required this.end})
     : assert(!end.isBefore(start));
 
@@ -47,7 +43,7 @@ class BrutalDateRange {
   /// The last day.
   final DateTime end;
 
-  /// How long the span is.
+  /// The time from [start] to [end].
   Duration get duration => end.difference(start);
 
   @override
@@ -61,15 +57,14 @@ class BrutalDateRange {
   String toString() => 'BrutalDateRange($start, $end)';
 }
 
-/// A time of day, an hour from 0 to 23 and a minute: what [BrutalTimePicker]
-/// takes and reports.
+/// A time of day, for a [BrutalTimePicker].
 ///
 /// ```dart
 /// const BrutalTime(hour: 19, minute: 30)
 /// ```
 @immutable
 class BrutalTime {
-  /// The time [hour]:[minute] on a 24-hour clock.
+  /// The time [hour]:[minute], with 24 hours a day.
   const BrutalTime({required this.hour, required this.minute})
     : assert(hour >= 0 && hour < 24),
       assert(minute >= 0 && minute < 60);
@@ -93,11 +88,11 @@ class BrutalTime {
       "${minute.toString().padLeft(2, '0')})";
 }
 
-/// Draws a rule [width] wide along a cell's top and start sides; the table
-/// round the cells draws the end and bottom ones.
-/// A cell's top and start rules. Each runs on a device [pixel] past the
-/// cell's end and foot, under the next cell's rule, so where two cells meet
-/// on a fraction of a pixel their rules overlap rather than share it.
+/// Draws the line at the top and the start of a cell, [width] wide. The table
+/// draws those at its end and its bottom.
+///
+/// Each line goes a [pixel] further than its cell, below the line of the next
+/// one, so that no gap shows between them.
 class _TopStart extends CustomPainter {
   _TopStart(this.color, this.direction, this.width, this.pixel);
 
@@ -127,9 +122,8 @@ class _TopStart extends CustomPainter {
       old.pixel != pixel;
 }
 
-/// A cell's fill, from a device [pixel] under its own top and start rules to
-/// a pixel past its end and foot, as [_TopStart]'s rules run, so a chosen day
-/// meets the rules round it with no seam of the page between.
+/// Draws the colour of a cell. It goes a [pixel] below the lines around it, so
+/// that no gap shows between them.
 class _Fill extends CustomPainter {
   _Fill(this.color, this.direction, this.width, this.pixel);
 
@@ -161,8 +155,8 @@ class _Fill extends CustomPainter {
       old.pixel != pixel;
 }
 
-/// A cell of the calendar's table: its top and start rules, [fill] inside
-/// them, [child] centred in what is left.
+/// A cell of the calendar with its lines, its colour and its content in the
+/// middle.
 class _Cell extends StatelessWidget {
   const _Cell({
     required this.height,
@@ -222,7 +216,7 @@ class _Cell extends StatelessWidget {
   }
 }
 
-/// The table's end and bottom rules round [child].
+/// The lines at the end and the bottom of the table around [child].
 class _Table extends StatelessWidget {
   const _Table({required this.rule, required this.width, required this.child});
 
@@ -265,32 +259,21 @@ class _EndBottom extends CustomPainter {
       old.color != color || old.direction != direction || old.width != width;
 }
 
-/// A month (or, with [months], several side by side) as a table of cells
-/// on shared rules: a bar with the month and its two turns, the weekdays,
-/// the days. The chosen day is text colour with paper figures; today's figures are
-/// heavy over a bar; the keyboard's day carries the inset focus rule.
+/// A calendar to choose a day, or with [BrutalCalendar.range] a range of days.
 ///
-/// The unnamed constructor chooses one day; [BrutalCalendar.range] a span,
-/// its ends text colour and its middle [BrutalColors.lead] (a span waiting for its end shows the
-/// same, to the day under the pointer). A null callback greys every day.
+/// It shows a month as a table, or several beside each other. The selected day
+/// is filled, the days of a range have the colour [BrutalColors.lead], and
+/// today is bold with a line below it.
 ///
-/// The arrows move by a day and a week, Page Up and Down by a month, Enter
-/// chooses. Its text and figures grow with the reader's text to twice
-/// their size, as Material's calendar's do, and keep that size beyond, so a
-/// two-digit day stays inside its cell.
-///
-/// Reads [style]'s `edge` (every rule), `fill` (a chosen day or a span's
-/// end, selected among its states; its figures take black or white by
-/// contrast), `foreground` (the month's other days), `textStyle` (the
-/// figures) and `iconSize` (the turns), then
-/// [BrutalThemeData.calendarStyle]'s. A pressed day stays text colour and a span's
-/// middle [BrutalColors.lead].
+/// The arrow keys go to another day or week, Page Up and Page Down to another
+/// month, and Enter chooses. The text grows with the user's text size up to
+/// twice its size.
 ///
 /// ```dart
 /// BrutalCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
 /// ```
 class BrutalCalendar extends StatefulWidget {
-  /// A calendar that chooses one day.
+  /// A calendar to choose one day.
   const BrutalCalendar({
     super.key,
     required this.firstDate,
@@ -307,7 +290,8 @@ class BrutalCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar that chooses a span, over [months] months side by side.
+  /// A calendar to choose a range of days, with this many [months] beside each
+  /// other.
   const BrutalCalendar.range({
     super.key,
     required this.firstDate,
@@ -324,36 +308,37 @@ class BrutalCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day that may be chosen.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day chosen.
+  /// The selected day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null greys the days.
+  /// Called with the chosen day; null disables the calendar.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The span chosen.
+  /// The selected range.
   final BrutalDateRange? selectedRange;
 
-  /// Called once a span has both ends; null greys the days.
+  /// Called with the range when both of its ends are chosen; null disables the
+  /// calendar.
   final ValueChanged<BrutalDateRange>? onRangeChanged;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// Whether a day inside the bounds may be chosen.
+  /// Whether a day between [firstDate] and [lastDate] can be chosen; null
+  /// allows all.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months stand side by side.
+  /// How many months are beside each other.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by their names, such as "Last 7 days", beside the months,
+  /// or above them when there is no room.
   final List<RawNamedDateRange> namedRanges;
 
   /// {@macro design.autofocus}
@@ -361,11 +346,10 @@ class BrutalCalendar extends StatefulWidget {
 
   /// Its style, over [BrutalThemeData.calendarStyle].
   ///
-  /// `padding` doesn't apply: its days meet its frame's rules.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-  /// `tapTargetSize`.
+  /// Uses only `backgroundColor` for the selected day, `foregroundColor` for
+  /// the others, `sideColor` and `side` for the lines, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `textStyle` for the days, `iconSize` for the
+  /// arrows, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   final bool _range;
@@ -690,9 +674,8 @@ class _BrutalCalendarState extends State<BrutalCalendar> {
   static const double _maxTextScale = 2;
 }
 
-/// A field-shaped trigger: its text (or the hint) and a glyph in a cell of
-/// its own, the focus rule while its panel is open. It reads
-/// [BrutalThemeData.textFieldStyle] as every field's box does.
+/// A field that opens a calendar, with its text and an icon. It uses
+/// [BrutalThemeData.textFieldStyle], as all fields do.
 class _PickerField extends StatelessWidget {
   const _PickerField({
     required this.anchor,
@@ -833,17 +816,11 @@ class _PickerField extends StatelessWidget {
   }
 }
 
-/// The panel a picker drops: one raised panel, as a menu's, in the look's
-/// rule on the hard text colour shadow, its background and rule from [layers], the
-/// calendar's ruled table inside at the look's medium inset. It stands over
-/// the form as one surface: where it opens above its field its own fill and
-/// rule end it, not the table's first rule over the text beneath.
+/// The box with the calendar that a field opens.
 ///
-/// It stands as wide as its field, edge to edge with it, as a select's list
-/// does (never under the least its [months] and its inset take), while the
-/// field is at most half again the panel's own width; under a wider field (a
-/// desk window's form) it stands at its own width from the field's start,
-/// 360 a month, as Material's docked date picker does.
+/// It is as wide as its field, but at least wide enough for its [months]. When
+/// the field is more than one and a half times as wide as the box would be, the
+/// box keeps its own width of 360 for each month.
 Widget _panel(
   BuildContext context,
   RawPopoverInfo info,
@@ -903,8 +880,7 @@ Widget _panel(
 // its calendar stand edge to edge with it.
 const double _fieldWideUpTo = 1.5;
 
-/// A label, a field and its message round [field], as the look's fields
-/// stand.
+/// A [field] with its label, help text and error.
 Widget _labelled(
   Widget field, {
   required String? label,
@@ -925,22 +901,16 @@ Widget _labelled(
   child: field,
 );
 
-/// A date in a field: a press drops a [BrutalCalendar] under it, and a
-/// chosen day closes it. A null [onChanged] disables it.
+/// A field for a date that opens a [BrutalCalendar]. Choosing a day closes it.
 ///
-/// The field writes its day as the app's language writes a date in a field
-/// ([RawWidgetsLocalizations.formatMediumDate]): "Oct 2, 2026" in English,
-/// "2 Oct 2026" in British English.
-///
-/// The field reads [BrutalThemeData.textFieldStyle] as every field does;
-/// the panel and its calendar read [style], then
-/// [BrutalThemeData.calendarStyle], as [BrutalCalendar] does.
+/// The date is written as in the user's language, such as "Oct 2, 2026" in
+/// American English.
 ///
 /// ```dart
 /// BrutalDatePicker(labelText: 'Date', value: day, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => day = d))
 /// ```
 class BrutalDatePicker extends StatelessWidget {
-  /// A date field.
+  /// A field for a date.
   const BrutalDatePicker({
     super.key,
     required this.value,
@@ -958,49 +928,48 @@ class BrutalDatePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The date chosen.
+  /// The date; null for none.
   final DateTime? value;
 
-  /// Called with the date chosen; null disables it.
+  /// Called with the chosen date; null disables the field.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day that may be chosen.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text over the field.
+  /// The label above the field.
   final String? labelText;
 
-  /// What the empty field says; null says the reader's word for picking a
-  /// date (`RawWidgetsLocalizations.datePickerHelpText`, "Select date").
+  /// The text in the empty field; null uses "Select date" in the user's
+  /// language.
   final String? hintText;
 
-  /// Help under the field.
+  /// The help text below the field.
   final String? helperText;
 
-  /// What is wrong, under the field in red.
+  /// The error text below the field.
   final String? errorText;
 
-  /// The label as a widget, over [labelText]; a [Text] reads as its text.
+  /// A label of your own, instead of [labelText].
   final Widget? label;
 
-  /// The help as a widget, over [helperText].
+  /// A help text of your own, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, over [errorText]; it marks the box as an error.
+  /// An error of your own, instead of [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// The calendar's style, over [BrutalThemeData.calendarStyle].
+  /// The style of the calendar and its box, over
+  /// [BrutalThemeData.calendarStyle]. The field uses
+  /// [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
@@ -1098,19 +1067,14 @@ class BrutalDatePicker extends StatelessWidget {
   }
 }
 
-/// A span of dates in a field: a press drops a [BrutalCalendar.range] (two
-/// months side by side from 600 px wide), and a span with both ends closes
-/// it.
-///
-/// The field reads [BrutalThemeData.textFieldStyle] as every field does;
-/// the panel and its calendar read [style], then
-/// [BrutalThemeData.calendarStyle], as [BrutalCalendar] does.
+/// A field for a range of dates that opens a [BrutalCalendar.range], with two
+/// months in a window of 600 or wider. Choosing both ends closes it.
 ///
 /// ```dart
 /// BrutalDateRangePicker(labelText: 'Dates', value: span, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (r) => setState(() => span = r))
 /// ```
 class BrutalDateRangePicker extends StatelessWidget {
-  /// A date span field.
+  /// A field for a range of dates.
   const BrutalDateRangePicker({
     super.key,
     required this.value,
@@ -1129,54 +1093,52 @@ class BrutalDateRangePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The span chosen.
+  /// The range; null for none.
   final BrutalDateRange? value;
 
-  /// Called with the span chosen; null disables it.
+  /// Called with the chosen range; null disables the field.
   final ValueChanged<BrutalDateRange>? onChanged;
 
-  /// The first day that may be chosen.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text over the field.
+  /// The label above the field.
   final String? labelText;
 
-  /// What the empty field says; null says the reader's word for picking a
-  /// date (`RawWidgetsLocalizations.datePickerHelpText`, "Select date").
+  /// The text in the empty field; null uses "Select date" in the user's
+  /// language.
   final String? hintText;
 
-  /// Help under the field.
+  /// The help text below the field.
   final String? helperText;
 
-  /// What is wrong, under the field in red.
+  /// The error text below the field.
   final String? errorText;
 
-  /// The label as a widget, over [labelText]; a [Text] reads as its text.
+  /// A label of your own, instead of [labelText].
   final Widget? label;
 
-  /// The help as a widget, over [helperText].
+  /// A help text of your own, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, over [errorText]; it marks the box as an error.
+  /// An error of your own, instead of [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null uses the date of the device.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// calendar, or above it when there is no room.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The calendar's style, over [BrutalThemeData.calendarStyle].
+  /// The style of the calendar and its box, over
+  /// [BrutalThemeData.calendarStyle]. The field uses
+  /// [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   // The span as the date field writes a day ("Dec 18, 2026"), the first
@@ -1307,21 +1269,12 @@ class BrutalDateRangePicker extends StatelessWidget {
 // A wheel's row.
 const double _wheelRow = 40;
 
-/// Flat wheels, a column of each of [labels]' rows, on shared rules: rows
-/// that scroll and snap, the middle one heavy between two rules. ui_core's
-/// [RawPicker] turns them and gives each column its keys (Up and
-/// Down, Page Up and Down, Home and End, a typed name, Left and Right to the
-/// next column) and a screen reader's adjustable value, named [names]. A
-/// column [widths] gives none of shares the space left.
+/// Several wheels beside each other, one for each list of [labels], with lines
+/// between them. [names] are their names for a screen reader, and a wheel
+/// without a width in [widths] shares the space that is left.
 ///
-/// Their rows keep their size at any text size, as Cupertino's wheels do
-/// (a row's pitch is the wheel's, and a larger figure would cut its
-/// neighbours).
-///
-/// The wheels win a drag that starts on them, the page under them keeps
-/// still: the rule between two columns is shared, half of it in each
-/// column's reach (the later column draws it whole), and a mouse turns them
-/// as a finger does.
+/// The rows keep their size at any text size, as in Cupertino's wheels. A drag
+/// that starts on a wheel turns it and doesn't scroll the page.
 Widget _wheels(
   BuildContext context, {
   required List<List<String>> labels,
@@ -1494,22 +1447,18 @@ Widget _wheels(
   );
 }
 
-/// A flat wheel of [items] in a ruled box: rows that scroll and snap, the
-/// chosen one heavy between two rules. The wheel is ui_core's
-/// ([RawPicker]): Up and Down move it from the keyboard, Page Up and
-/// Down by five, Home and End to the ends, and typing goes to the next item
-/// starting with the letters; a key or a new [value] turns it on a spring. A
-/// screen reader hears an adjustable value.
+/// A wheel to choose one of several values. The selected one stands in the
+/// middle between two lines.
 ///
-/// Reads [style]'s `fill` (the box), `edge` (its rule and the band's),
-/// `foreground` (the chosen row) and `textStyle` (the rows' family and
-/// spacing; the sizes stay), then [BrutalThemeData.wheelPickerStyle]'s.
+/// The arrow keys go to the next value, Page Up and Page Down five further,
+/// Home and End to the ends, and typing goes to the value that starts with the
+/// letters.
 ///
 /// ```dart
 /// BrutalWheelPicker<int>(items: const [1, 2, 3, 4, 5, 6], value: count, labelOf: (n) => '$n', semanticLabel: 'Tickets', onChanged: (n) => setState(() => count = n))
 /// ```
 class BrutalWheelPicker<T> extends StatelessWidget {
-  /// A wheel over [items].
+  /// A wheel with [items].
   const BrutalWheelPicker({
     super.key,
     required this.items,
@@ -1522,33 +1471,32 @@ class BrutalWheelPicker<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What may be chosen, top to bottom.
+  /// The values, from the top.
   final List<T> items;
 
-  /// The one chosen.
+  /// The selected value.
   final T value;
 
-  /// Called as the wheel settles on another; null disables it.
+  /// Called with the new value when the wheel stops; null disables the wheel.
   final ValueChanged<T>? onChanged;
 
-  /// Each item's words.
+  /// The text of a value.
   final String Function(T item) labelOf;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows show.
+  /// How many rows are shown.
   final int visibleRows;
 
-  /// Its width.
+  /// The width.
   final double width;
 
   /// Its style, over [BrutalThemeData.wheelPickerStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `sideColor` for the border and the two lines,
+  /// `foregroundColor` for the selected value, `padding`, and `textStyle` for
+  /// the values, whose size stays.
   final BrutalStyle? style;
 
   @override
@@ -1618,17 +1566,14 @@ class BrutalWheelPicker<T> extends StatelessWidget {
   }
 }
 
-/// A time of day as two flat wheels on a shared rule, hours and minutes
-/// (every [minuteInterval] minutes), on a 24-hour clock.
-///
-/// Reads [style] as [BrutalWheelPicker] does, then
-/// [BrutalThemeData.wheelPickerStyle].
+/// A time of day on two wheels, one for the hours and one for the minutes, with
+/// 24 hours a day.
 ///
 /// ```dart
 /// BrutalTimePicker(value: const BrutalTime(hour: 19, minute: 30), onChanged: (t) => setState(() => doors = t))
 /// ```
 class BrutalTimePicker extends StatelessWidget {
-  /// A time picker at [value].
+  /// A time picker that shows [value].
   const BrutalTimePicker({
     super.key,
     required this.value,
@@ -1642,26 +1587,22 @@ class BrutalTimePicker extends StatelessWidget {
   /// The time.
   final BrutalTime value;
 
-  /// Called as either wheel settles; null disables it.
+  /// Called with the new time when a wheel stops; null disables the picker.
   final ValueChanged<BrutalTime>? onChanged;
 
-  /// The minutes' step.
+  /// The step of the minutes.
   final int minuteInterval;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What is wrong, under it, as a text field shows it: its rule goes red.
-  /// Empty, the rule alone goes red (the words stand elsewhere). A
-  /// [BrutalFormField] round it does the same with its own error.
+  /// The error text below the picker, with a red border. An empty one shows
+  /// only the border. In a [BrutalFormField] it also shows the error of that
+  /// one.
   final String? errorText;
 
-  /// Its style, over [BrutalThemeData.wheelPickerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Its style, over [BrutalThemeData.wheelPickerStyle], as that of a
+  /// [BrutalWheelPicker].
   final BrutalStyle? style;
 
   @override
@@ -1775,23 +1716,16 @@ class BrutalTimePicker extends StatelessWidget {
   }
 }
 
-/// A colour: a ruled field of its brightness and saturation for the hue,
-/// a ruled hue track under it, and a cell of the colour beside its code.
-/// Each thumb is a small square in the text colour with a paper rule. The arrows move
-/// the thumbs.
+/// A colour picker: an area for saturation and brightness, a track for the hue,
+/// and the colour with its code.
 ///
-/// Reads [style]'s `edge` (every rule), `fill` (the background under the
-/// tracks) and `textStyle` (the code), then
-/// [BrutalThemeData.colorPickerStyle]'s.
-///
-/// A null [onChanged] turns it off: its rules and thumbs go to the
-/// turned-off grey, and it takes no pointer and no focus.
+/// The arrow keys move the knobs.
 ///
 /// ```dart
 /// BrutalColorPicker(value: tint, onChanged: (c) => setState(() => tint = c))
 /// ```
 class BrutalColorPicker extends StatefulWidget {
-  /// A colour picker at [value].
+  /// A colour picker that shows [value].
   const BrutalColorPicker({
     super.key,
     required this.value,
@@ -1803,17 +1737,16 @@ class BrutalColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// Called as it changes; null, it is turned off.
+  /// Called with each new colour; null disables the picker.
   final ValueChanged<Color>? onChanged;
 
-  /// Whether it has an opacity track.
+  /// Whether there is a track for the opacity.
   final bool showAlpha;
 
   /// Its style, over [BrutalThemeData.colorPickerStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `sideColor` for the borders, `backgroundColor`, and `textStyle` for
+  /// the code. Doesn't use `foregroundColor` and `padding`.
   final BrutalStyle? style;
 
   @override

@@ -1,12 +1,8 @@
-/// What a pointer resting on a part draws: Brutal's hover.
+/// What components do when the pointer is over them.
 ///
-/// A part on a hard shadow slides half way into it, and the press takes it
-/// home. A flat part's rule goes heavy: a box in its own rule (a field, a
-/// chip, a checkbox) takes a second rule's width round it, and a cell of a
-/// ruled group (a row, a day) takes a rule round it inside its edges, the mark
-/// a menu's row takes. Names beside each other that one chooses between (tabs,
-/// segments, the places of a bar or a rail) take nothing. Nothing is tinted: Brutal has two
-/// inks, and a held part turns them over.
+/// A component with a hard shadow moves half way into it. A flat one with its
+/// own border gets a thicker border, and a cell of a group gets a border inside
+/// its edges. Tabs, segments and the items of a navigation bar don't change.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -17,15 +13,15 @@ import '../theme.dart';
 import 'keyed_row.dart';
 import 'outside.dart';
 
-/// Whether [states] are a pointer resting on a part it could press: under
-/// it, in use and not held.
+/// Whether [states] say that the pointer is over a component that is enabled
+/// and not pressed.
 bool brutalPointed(Set<WidgetState> states) =>
     states.contains(WidgetState.hovered) &&
     !states.contains(WidgetState.disabled) &&
     !states.contains(WidgetState.pressed);
 
-/// How far a part on a hard shadow has slid into it in [states]: home while
-/// held, half way under a pointer.
+/// How far a component has moved into its shadow in these [states]: all the way
+/// while pressed, and half way with the pointer over it.
 double brutalTravel(Set<WidgetState> states) =>
     states.contains(WidgetState.disabled)
     ? 0
@@ -35,14 +31,12 @@ double brutalTravel(Set<WidgetState> states) =>
     ? 0.5
     : 0;
 
-/// A flat cell, [child], with what marks it in [states]: the keyboard's bar
-/// inside its lower edge in [focus], or, under a pointer, a rule round it
-/// inside its edges in [ink], unless [pointer] is false. Nothing at rest.
+/// A cell with a bar along its lower edge while it has the keyboard focus, or a
+/// border while the pointer is over it, unless [pointer] is false.
 ///
-/// The rule takes the corners of the frame that the cell stands in
-/// ([BrutalRowsIn]).
+/// The border follows the corners of the group ([BrutalRowsIn]).
 class BrutalCellMark extends StatelessWidget {
-  /// The mark of a cell in [states].
+  /// A cell in these [states].
   const BrutalCellMark(
     this.states, {
     super.key,
@@ -52,16 +46,16 @@ class BrutalCellMark extends StatelessWidget {
     required this.child,
   });
 
-  /// The cell's states.
+  /// The states of the cell.
   final Set<WidgetState> states;
 
-  /// The colour of the keyboard's bar.
+  /// The colour of the bar for the keyboard focus.
   final Color focus;
 
-  /// The colour of the rule under a pointer.
+  /// The colour of the border under the pointer.
   final Color ink;
 
-  /// Whether a pointer marks the cell.
+  /// Whether the cell changes under the pointer.
   final bool pointer;
 
   /// The cell.
@@ -78,12 +72,11 @@ class BrutalCellMark extends StatelessWidget {
   );
 }
 
-/// A flat box in its own rule (a field, a chip, a checkbox), moving to
-/// [decoration] as an [AnimatedBrutalSurface] does. Under a pointer its rule
-/// goes heavy: a second rule's width round it, outside its edges, so what
-/// stands in it keeps its room.
+/// An [AnimatedBrutalSurface] for a flat box with a border, such as a field, a
+/// chip or a checkbox. Under the pointer the border gets thicker towards the
+/// outside, so that the content keeps its place.
 class BrutalRuledSurface extends StatelessWidget {
-  /// [child] on a surface that moves to [decoration], in [states].
+  /// A surface with [child] that changes to [decoration], in these [states].
   const BrutalRuledSurface({
     super.key,
     required this.states,
@@ -93,20 +86,20 @@ class BrutalRuledSurface extends StatelessWidget {
     this.child,
   });
 
-  /// The part's states.
+  /// The states of the component.
   final Set<WidgetState> states;
 
-  /// The surface to arrive at.
+  /// How it looks.
   final BrutalSurfaceDecoration decoration;
 
-  /// How it moves: null for the theme's [BrutalMotion.press].
+  /// The animation; null uses [BrutalMotion.press].
   final RawMotion? motion;
 
-  /// Whether [child] is cut to the surface's shape
-  /// ([BrutalSurface.clipBehavior]).
+  /// Whether [child] is cut to the shape of the surface, as
+  /// [BrutalSurface.clipBehavior].
   final Clip clipBehavior;
 
-  /// What stands on the surface.
+  /// The content.
   final Widget? child;
 
   @override
@@ -139,10 +132,10 @@ class BrutalRuledSurface extends StatelessWidget {
   }
 }
 
-/// A second rule round a box, outside its edges: [width] of [color] along
-/// its [shape] (a square box's when null).
+/// Draws a second border around a box: [width] wide in [color], in its [shape],
+/// or square when that is null.
 class BrutalHeavyRulePainter extends CustomPainter {
-  /// A rule of [width] in [color] round the box.
+  /// A border of this [width] and [color].
   BrutalHeavyRulePainter({
     required this.color,
     required this.width,
@@ -150,16 +143,16 @@ class BrutalHeavyRulePainter extends CustomPainter {
     this.direction = TextDirection.ltr,
   });
 
-  /// The colour of the rule.
+  /// The colour of the border.
   final Color color;
 
-  /// How wide it is.
+  /// The width of the border.
   final double width;
 
-  /// The box's outline.
+  /// The shape of the box.
   final OutlinedBorder? shape;
 
-  /// The direction [shape] is read in.
+  /// The text direction for the [shape].
   final TextDirection direction;
 
   @override

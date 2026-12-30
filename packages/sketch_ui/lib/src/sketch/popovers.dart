@@ -1,6 +1,4 @@
-/// Sketch's floating paper anchored to a part: a menu under a key, a menu
-/// at the pointer, a popover, a hover card and a tooltip, each a sheet of
-/// paper with a darker pencil drawn round it.
+/// Sketch's menus, popovers, hover cards and tooltips.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,13 +14,12 @@ import 'parts/styled.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
-/// One item of a [SketchMenu], a [SketchContextMenu] or a
-/// [SketchMenuBar]'s menu.
+/// An action in a menu.
 ///
 /// {@category Overlays}
 @immutable
 class SketchMenuItem {
-  /// An item named [label] that does [onPressed]; null shows it off.
+  /// An action with [label].
   const SketchMenuItem({
     required this.label,
     required this.onPressed,
@@ -35,29 +32,32 @@ class SketchMenuItem {
   /// Its text.
   final String label;
 
-  /// Whether it is the choice in force: a tick at its end, and a screen reader
-  /// says so. Null where the item is no choice.
+  /// Whether it is checked, with a tick at its end; null for an action that is
+  /// no choice.
   final bool? checked;
 
-  /// What it does; null shows it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘D), after the text.
+  /// The keyboard shortcut to show at the end, such as "⌘D". The menu doesn't
+  /// listen for it.
   final String? shortcut;
 
-  /// Whether it destroys something: its text in the danger colour.
+  /// Whether it destroys something. Its label is then red.
   final bool isDestructiveAction;
 
   @override
   String toString() => 'SketchMenuItem($label)';
 }
 
-/// A menu that floats under the key [builder] makes: a sheet of paper, its
-/// items as rows shaded under the pointer and the keys. Down on the key
-/// opens it; the arrows walk it; Escape closes it.
+/// A menu that opens below a button. [builder] makes the button, which calls
+/// `toggle`.
+///
+/// The down arrow key opens it too. The arrow keys move through the items, and
+/// Escape closes it.
 ///
 /// ```dart
 /// SketchMenu(items: [SketchMenuItem(label: 'Rename', onPressed: rename)], builder: (context, toggle, open) => SketchIconButton(icon: const SketchIcon(SketchIcons.ellipsis), semanticLabel: 'More', onPressed: toggle))
@@ -65,7 +65,7 @@ class SketchMenuItem {
 ///
 /// {@category Overlays}
 class SketchMenu extends StatelessWidget {
-  /// A menu of [items] under [builder]'s key.
+  /// A menu with [items].
   const SketchMenu({
     super.key,
     required this.items,
@@ -75,17 +75,18 @@ class SketchMenu extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The items, in order.
   final List<SketchMenuItem> items;
 
-  /// The key that opens it: given the toggle and whether it is open.
+  /// Builds the button, with a function that opens and closes the menu and
+  /// whether it is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it lines up with the key's end rather than its start.
+  /// Whether the menu is at the end of the button instead of its start.
   final bool alignEnd;
 
   // The item the keys start on: the choice in force, else the first that can
@@ -97,23 +98,11 @@ class SketchMenu extends StatelessWidget {
     return chosen < 0 ? items.indexWhere((x) => x.onPressed != null) : chosen;
   }
 
-  /// Overrides, over [SketchThemeData.menuStyle]: the sheet's paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
-  /// 360 tall at most of its own) and the spring it opens on
-  /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its height
-  /// ([RawStyle.minimumSize]) and its pointer ([RawStyle.mouseCursor]).
+  /// The style; it overrides [SketchThemeData.menuStyle]. `overlayColor`,
+  /// `foregroundColor`, `textStyle`, `iconColor`, `iconSize`, `padding` and
+  /// `mouseCursor` are for the items, in each state.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows` and `motion`.
+  /// Doesn't use `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -219,8 +208,8 @@ class SketchMenu extends StatelessWidget {
   }
 }
 
-/// A menu at the pointer: a right click, a long press or the keyboard's
-/// menu key on [child] floats [items] there on a sheet of paper.
+/// A menu for [child], opened at the pointer by a right click, a long press or
+/// the menu key.
 ///
 /// ```dart
 /// SketchContextMenu(items: [SketchMenuItem(label: 'Mark as read', onPressed: markRead)], child: const Text('The Salt Orchard'))
@@ -228,7 +217,7 @@ class SketchMenu extends StatelessWidget {
 ///
 /// {@category Overlays}
 class SketchContextMenu extends StatelessWidget {
-  /// [items] for a menu at the pointer over [child].
+  /// A menu of [items] for [child].
   const SketchContextMenu({
     super.key,
     required this.items,
@@ -239,42 +228,28 @@ class SketchContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The items, in order.
   final List<SketchMenuItem> items;
 
-  /// What it is the menu of.
+  /// The widget the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader calls the region the menu opens over, for a
-  /// [child] of several parts each heard inside it; null: the words of the
-  /// parts in it. Not used with [mergeSemantics].
+  /// The name for a screen reader of a [child] that holds several things; null
+  /// uses the text in it. Not used with [mergeSemantics].
   final String? regionLabel;
 
-  /// Whether [child] and the menu's "Show menu" are heard as one node, the
-  /// child's words and actions with the menu's: for a child that is one
-  /// thing (a message, a file's tile). False by default.
+  /// Whether a screen reader gets [child] and its menu as one item. Set it for
+  /// a child that is a single thing, such as a message.
   final bool mergeSemantics;
 
-  /// Overrides, over [SketchThemeData.menuStyle]: the sheet's paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
-  /// 420 tall at most of its own) and the spring it opens on
-  /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its space ([RawStyle.padding]) and its height
-  /// ([RawStyle.minimumSize]).
+  /// The style; it overrides [SketchThemeData.menuStyle]. `overlayColor`,
+  /// `foregroundColor`, `textStyle`, `iconColor`, `iconSize` and `padding` are
+  /// for the items, in each state.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -381,8 +356,8 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// A popover: a sheet of paper floating beside the key [builder] makes,
-/// holding [content]; a tap beside it or Escape closes it.
+/// A small panel with [content] that opens beside a button. [builder] makes the
+/// button, which calls `toggle`. Escape or a press outside closes it.
 ///
 /// ```dart
 /// SketchPopover(builder: (context, toggle, open) => SketchButton(onPressed: toggle, child: const Text('Streak')), content: (context, close) => const Text('Nine days running'))
@@ -390,7 +365,7 @@ class _Card extends StatelessWidget {
 ///
 /// {@category Overlays}
 class SketchPopover extends StatelessWidget {
-  /// A popover of [content] beside [builder]'s key.
+  /// A popover that opens from the button of [builder].
   const SketchPopover({
     super.key,
     required this.builder,
@@ -402,38 +377,32 @@ class SketchPopover extends StatelessWidget {
     this.style,
   });
 
-  /// The key that opens it: given the toggle and whether it is open.
+  /// Builds the button, with a function that opens and closes the panel and
+  /// whether it is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What it holds, given a way to close it.
+  /// Builds the content, with a function that closes the panel.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Which side of the key it floats on.
+  /// The side of the button where it opens; the opposite one when there is no
+  /// space.
   final RawPopoverSide side;
 
-  /// Whether it lines up with the key's end rather than its start, as for a key
-  /// at the end of a page.
+  /// Whether the panel is at the end of the button instead of its start.
   final bool alignEnd;
 
-  /// Its width; null: the style's [RawStyle.fixedSize] width, else 280.
+  /// The width; null uses the style's, or else 280.
   final double? width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its space
-  /// ([RawStyle.padding]), its size, the text in it
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
-  /// opens on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
-  /// takes no press.
+  /// The style; it overrides [SketchThemeData.popoverStyle]. `overlayColor`
+  /// does nothing.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -482,8 +451,8 @@ class SketchPopover extends StatelessWidget {
   }
 }
 
-/// A hover card: a sheet of paper that floats under [child] while the
-/// pointer rests on it (or the keys are on it), holding [content].
+/// A small panel with [content] that opens while the pointer rests on [child].
+/// The keyboard focus and a long press open it too.
 ///
 /// ```dart
 /// SketchHoverCard(content: (context) => const Text('Mira Okafor, b. 1979'), child: SketchLink(const Text('Mira Okafor'), onPressed: openAuthor))
@@ -491,7 +460,7 @@ class SketchPopover extends StatelessWidget {
 ///
 /// {@category Overlays}
 class SketchHoverCard extends StatelessWidget {
-  /// A card of [content] over [child].
+  /// A hover card for [child].
   const SketchHoverCard({
     super.key,
     required this.child,
@@ -501,30 +470,23 @@ class SketchHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// What it is the card of.
+  /// The widget that opens it.
   final Widget child;
 
-  /// What it holds.
+  /// Builds the content.
   final WidgetBuilder content;
 
-  /// Its width; null: the style's [RawStyle.fixedSize] width, else 280.
+  /// The width; null uses the style's, or else 280.
   final double? width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.popoverStyle]: the sheet's paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its space
-  /// ([RawStyle.padding]), its size, the text in it
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
-  /// floats in on ([RawStyle.motion]). `overlay` doesn't apply: a sheet of paper
-  /// takes no press.
+  /// The style; it overrides [SketchThemeData.popoverStyle]. `overlayColor`
+  /// does nothing.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -567,16 +529,12 @@ class SketchHoverCard extends StatelessWidget {
   }
 }
 
-/// A tooltip: a small note in print on raised paper, floating above
-/// [child] once the pointer rests on it, or on a long press. Escape hides
-/// it. Where no overlay stands over it, it names [child] for a screen
-/// reader alone.
+/// A tooltip: a short text above [child] when the pointer rests on it, when it
+/// gets the keyboard focus, or on a long press. Escape and a press on [child]
+/// hide it.
 ///
-/// As Material's tooltip, it hides when its control takes a press (a click,
-/// or Enter or Space on the focused control) and stays hidden until the
-/// pointer or the focus leaves the control; and it never stands over the
-/// surface its control opened: a [SketchMenu]'s or a [SketchPopover]'s key
-/// keeps its note hidden while the surface is open.
+/// It needs an [Overlay] above it; without one, only a screen reader gets the
+/// text.
 ///
 /// ```dart
 /// SketchTooltip(message: 'Pages read today', child: const Text('42'))
@@ -584,7 +542,7 @@ class SketchHoverCard extends StatelessWidget {
 ///
 /// {@category Overlays}
 class SketchTooltip extends StatelessWidget {
-  /// A tooltip saying [message] over [child].
+  /// A tooltip for [child] with [message].
   const SketchTooltip({
     super.key,
     required this.message,
@@ -593,28 +551,21 @@ class SketchTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// What it says: what a screen reader hears, and what the note shows
-  /// unless [content] is given.
+  /// The text, which a screen reader reads too.
   final String message;
 
-  /// What the note shows instead of [message] (a [Text] takes the small
-  /// reading hand): rich text, a key's shortcut beside them.
+  /// A widget to show in place of [message], such as a text with a keyboard
+  /// shortcut. A screen reader still reads [message].
   final Widget? content;
 
-  /// What it is the tooltip of.
+  /// The widget it explains.
   final Widget child;
 
-  /// Overrides, over [SketchThemeData.tooltipStyle]: the note's paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its space
-  /// ([RawStyle.padding]), its size (260 wide at most of its own) and its
-  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]). `overlay` and
-  /// `motion` don't apply: the note takes no press, and fades.
+  /// The style; it overrides [SketchThemeData.tooltipStyle]. A tooltip is at
+  /// most 260 wide by default. `overlayColor` and `motion` do nothing.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

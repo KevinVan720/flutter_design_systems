@@ -2,13 +2,9 @@ import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
 
-/// The text of an action that destroys something, the danger's glyph,
-/// `✗`, a cell before them, in their text colour. In a palette of one text colour the
-/// danger colour is the text colour, so the glyph is what tells `delete` from
-/// `keep`; in the rest it says it again, as nothing is said by colour
-/// alone. A screen reader hears the text alone. [marked] false: [child].
+/// The label of an action that deletes something, with a "✗" before it.
 class TermDangerMarked extends StatelessWidget {
-  /// [child], the text, marked when [marked].
+  /// Shows [child], with the mark if [marked].
   const TermDangerMarked({
     super.key,
     required this.marked,
@@ -16,13 +12,13 @@ class TermDangerMarked extends StatelessWidget {
     required this.child,
   });
 
-  /// Whether the action destroys something.
+  /// Whether the action deletes something.
   final bool marked;
 
-  /// The text's style, the glyph's too.
+  /// The text style of the mark.
   final TextStyle style;
 
-  /// The text.
+  /// The label.
   final Widget child;
 
   @override

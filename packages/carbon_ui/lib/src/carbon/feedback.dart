@@ -1,6 +1,4 @@
-/// Carbon's status: tags (a small flat plane of words in its tone, a pip
-/// in its tone's shape before them) and a progress bar (a thin track filled
-/// with the accent up to its value).
+/// Tags and progress bars.
 library;
 
 import 'package:flutter/rendering.dart';
@@ -15,9 +13,7 @@ import 'layer.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
-/// What a [CarbonTag] says about its thing. Each tone has its own pip, so
-/// it never rests on colour alone: success a filled dot, info a ring,
-/// warning a filled square, danger a hollow square, neutral a dash.
+/// What something means: a fact, good news, a warning or an error. It gives a tag, a banner or a toast its colour.
 ///
 /// {@category Feedback}
 enum CarbonTone {
@@ -27,76 +23,75 @@ enum CarbonTone {
   /// Something to know.
   info,
 
-  /// Done, well.
+  /// Something went well.
   success,
 
-  /// Needs a look.
+  /// Something needs attention.
   warning,
 
-  /// Wrong, or lost.
+  /// Something is wrong.
   danger,
 }
 
-/// Carbon's tag colours (`Tag`'s `type`), each from `@carbon/themes`'
-/// tag tokens (`tag-background-*`, `tag-color-*`, `tag-hover-*`).
+/// The colours of a [CarbonTag], by Carbon's own names. They follow light and dark mode.
 ///
 /// {@category Feedback}
 enum CarbonTagType {
-  /// `red`: errors, critical or urgent things.
+  /// Red, such as for errors.
   red,
 
-  /// `magenta`.
+  /// Magenta.
   magenta,
 
-  /// `purple`: special status, priority.
+  /// Purple, such as for a priority.
   purple,
 
-  /// `blue`: information.
+  /// Blue, such as for information.
   blue,
 
-  /// `cyan`.
+  /// Cyan.
   cyan,
 
-  /// `teal`.
+  /// Teal.
   teal,
 
-  /// `green`: success, approved, active.
+  /// Green, such as for something approved.
   green,
 
-  /// `gray`: Carbon's default; neutral.
+  /// Grey, for something neutral.
   gray,
 
-  /// `cool-gray`.
+  /// A cool grey.
   coolGray,
 
-  /// `warm-gray`.
+  /// A warm grey.
   warmGray,
 
-  /// `high-contrast`: `background-inverse` with `text-inverse`.
+  /// Dark in light mode, and light in dark mode.
   highContrast,
 
-  /// `outline`: the page's background ringed in `background-inverse`.
+  /// The colour of the page, with a border.
   outline,
 }
 
-/// Carbon's tag sizes: `sm` 18, `md` 24 (the default), `lg` 32.
+/// The sizes of a [CarbonTag].
 ///
 /// {@category Feedback}
 enum CarbonTagSize {
   /// 18 high.
   sm,
 
-  /// 24 high.
+  /// 24 high, the default.
   md,
 
   /// 32 high.
   lg,
 }
 
-/// A tag's colours: its plane, words, plane under a pointer and frame.
+/// The colours of a tag.
 typedef _CarbonTagInk = ({Color fill, Color ink, Color hover, Color? line});
 
-/// The colours Carbon gives a tag of [type] in [c].
+/// The colours of a tag of [type].
 _CarbonTagInk _carbonTagInk(CarbonColors c, CarbonTagType type) =>
     switch (type) {
       CarbonTagType.red => (
@@ -173,26 +168,18 @@ _CarbonTagInk _carbonTagInk(CarbonColors c, CarbonTagType type) =>
       ),
     };
 
-/// A tag's height for [size]: Carbon's 18, 24, 32.
+/// The height of a tag of [size].
 double _carbonTagHeight(CarbonTagSize size) => switch (size) {
   CarbonTagSize.sm => 18,
   CarbonTagSize.md => 24,
   CarbonTagSize.lg => 32,
 };
 
-/// Carbon's tag (`Tag`, `DismissibleTag`): words in `label-01` on a
-/// 16-round pill in its [type]'s colours, 8 in from its ends (12 at `lg`),
-/// at most 208 wide at 100 % text, the text cut with an ellipsis. Words
-/// that are cut show whole as Carbon's definition tooltip does: the tag's
-/// words become a tab stop, and keyboard focus or a press shows them under the tag on
-/// the high-contrast plane until Escape, a press elsewhere or the focus
-/// leaving. An [icon] (16) stands
-/// 4 before the text. With [onClose] it is Carbon's dismissible tag: a
-/// round close key as high as the tag at its end, washed in the type's
-/// hover colour under a pointer, ringed 1 px in `focus` on the keyboard.
+/// A small label that says something about what it stands beside, such as a status. With [onClose] it has a button that
+/// removes it.
 ///
-/// [type] picks Carbon's colour; without it [tone] does: neutral `gray`,
-/// info `blue`, success `green`, warning `purple`, danger `red`.
+/// [type] sets the colour; without it [tone] does. A tag gets no wider than 208: a longer text is cut, and pressing it
+/// or moving the focus to it shows all of it.
 ///
 /// ```dart
 /// const CarbonTag(label: Text('Reading'), tone: CarbonTone.info)
@@ -200,7 +187,7 @@ double _carbonTagHeight(CarbonTagSize size) => switch (size) {
 ///
 /// {@category Feedback}
 class CarbonTag extends StatelessWidget {
-  /// A tag.
+  /// A tag labelled [label].
   const CarbonTag({
     super.key,
     required this.label,
@@ -215,53 +202,40 @@ class CarbonTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its text, in `label-01` on one line (a [Text] takes it).
+  /// Its label, usually a [Text], on one line.
   final Widget label;
 
-  /// Its name to a screen reader; null: [label]'s words.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// What it says about its thing, when no [type] is given.
+  /// What it means, which gives it its colour when there is no [type].
   final CarbonTone tone;
 
-  /// Carbon's colour; null: from [tone].
+  /// Its colour; null uses the one of [tone].
   final CarbonTagType? type;
 
-  /// Carbon's size.
+  /// Its size.
   final CarbonTagSize size;
 
-  /// A 16 glyph before the text (Carbon's `renderIcon`).
+  /// An icon before the label.
   final IconData? icon;
 
-  /// Called by the close key; null: no close key.
+  /// Called by its close button; null for a tag without one.
   final VoidCallback? onClose;
 
-  /// The close key's name to a screen reader, before the tag's words
-  /// (Dismiss Design). Left at Dismiss, another language hears ui_core's word
-  /// for it, the tag's words after it (Schließen, Design in German).
+  /// What a screen reader calls the close button, before the label: "Dismiss Design". "Dismiss" is translated by
+  /// itself; a word of your own isn't.
   final String closeSemanticLabel;
 
-  /// Whether it is on; off, it is `layer` with `text-disabled`.
+  /// Whether it is enabled. Its close button can't be pressed when it isn't.
   final bool enabled;
 
-  /// Overrides, over [CarbonThemeData.tagStyle]: its plane
-  /// ([RawStyle.backgroundColor]), a frame ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), the space inside
-  /// ([RawStyle.padding]), its size ([RawStyle.minimumSize],
-  /// [RawStyle.maximumSize], [RawStyle.fixedSize]) and what stands under
-  /// and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]).
+  /// Its style, over [CarbonThemeData.tagStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `overlayColor`. Also uses `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
-  /// The Carbon colour a [tone] stands for.
+  /// The colour of a [tone].
   static CarbonTagType typeOf(CarbonTone tone) => switch (tone) {
     CarbonTone.neutral => CarbonTagType.gray,
     CarbonTone.info => CarbonTagType.blue,
@@ -447,10 +421,10 @@ class _TagClose extends StatelessWidget {
   );
 }
 
-/// Carbon's progress bar (`ProgressBar`): an optional [label] in
-/// `body-compact-01` 8 over an 8-high track in `border-subtle` (4 with
-/// [small]), filled with `interactive` from its start up to [value], 0 to
-/// 1, and an optional [helperText] in `helper-text-01` 8 under it.
+/// A bar that shows how much of a task is done.
+///
+/// For how much of something is used, such as storage, use a [CarbonMeter]; while it isn't known how much is done, a
+/// [CarbonSpinner].
 ///
 /// ```dart
 /// CarbonProgressBar(value: 0.62, label: 'Uploading', semanticLabel: 'Pages read')
@@ -458,7 +432,7 @@ class _TagClose extends StatelessWidget {
 ///
 /// {@category Feedback}
 class CarbonProgressBar extends StatelessWidget {
-  /// A progress bar at [value].
+  /// A bar at [value].
   const CarbonProgressBar({
     super.key,
     required this.value,
@@ -470,34 +444,28 @@ class CarbonProgressBar extends StatelessWidget {
     this.style,
   });
 
-  /// How far, 0 to 1.
+  /// How much is done, from 0 to 1.
   final double value;
 
-  /// Carbon's `label`, over the track.
+  /// The label above it.
   final String? label;
 
-  /// Carbon's `helperText`, under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Carbon's `small` size: a 4-high track.
+  /// Whether it is 4 high instead of 8.
   final bool small;
 
-  /// What it measures, for a screen reader; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// The fill's colour; the style's [RawStyle.foregroundColor], else
-  /// `interactive`, when null.
+  /// The colour of the filled length; null uses the style's `foregroundColor`, or the accent colour.
   final Color? color;
 
-  /// Overrides, over [CarbonThemeData.progressStyle]: the track
-  /// ([RawStyle.backgroundColor]), a frame ([RawStyle.side] colour, else
-  /// [RawStyle.sideColor]), the fill's text colour ([RawStyle.foregroundColor]), the track's
-  /// height and width ([RawStyle.fixedSize], [RawStyle.minimumSize],
-  /// [RawStyle.maximumSize]) and the motion the fill grows on
-  /// ([RawStyle.motion]).
+  /// Its style, over [CarbonThemeData.progressStyle]. `foregroundColor` is the filled length.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `motion`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `side`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `motion`.
   final CarbonStyle? style;
 
   @override

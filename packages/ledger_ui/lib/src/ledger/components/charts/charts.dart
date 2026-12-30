@@ -15,55 +15,48 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A line across a plot at [value], its [label] at the plot's end above it
-/// ($2k, 60k).
+/// A line across a chart with its value.
 ///
 /// ```dart
 /// LedgerGridLine(2000, '\$2k')
 /// ```
 class LedgerGridLine {
-  /// A line at [value], labelled [label].
+  /// A line at [value] that says [label].
   const LedgerGridLine(this.value, this.label);
 
-  /// Where the line stands, on the plot's scale.
+  /// The value at which the line is.
   final double value;
 
-  /// The scale's text for it, at the plot's end.
+  /// The text at the end of the line.
   final String label;
 }
 
-/// A day ringed on a month's plot and labelled: a payday above
-/// its point, a card's payment [below] it.
+/// A day on a chart with a text, such as a payday.
 ///
 /// ```dart
 /// LedgerChartMark(23, 'Pay +\$3,412.50')
 /// ```
 class LedgerChartMark {
-  /// A ringed [day] labelled [text], above its point unless [below].
+  /// A mark at [day] that says [text].
   const LedgerChartMark(this.day, this.text, {this.below = false});
 
-  /// The day of the month (its index on a month's bars).
+  /// The day of the month; in [LedgerMonthBars], the index of a bar.
   final int day;
 
-  /// The mark's text.
+  /// The text.
   final String text;
 
-  /// Whether the text stands under the point (a card's payment) rather than
-  /// over it.
+  /// Whether the text is below the point.
   final bool below;
 }
 
-/// A note hung on a plot's point on a leader [lift] above it:
-/// the rent's jump on day 1, a large bill's step; its `**strong**` run in
-/// the text colour. [deskLift] stands it on the desktop's plot, and [deskText]
-/// text it there (a phone's note may break where the desktop's runs on).
+/// A note above a point of a chart. Text between `**` is darker.
 ///
 /// ```dart
 /// LedgerChartNote(0, '**Rent**\n\$1,150.00 · Nov 1', lift: 40, deskLift: 46, deskText: '**Rent** \$1,150.00 · Nov 1')
 /// ```
 class LedgerChartNote {
-  /// A note on point [index]; [deskLift] and [deskText] default to [lift] and
-  /// [text].
+  /// A note at the point [index].
   const LedgerChartNote(
     this.index,
     this.text, {
@@ -73,19 +66,19 @@ class LedgerChartNote {
   }) : deskLift = deskLift ?? lift,
        deskText = deskText ?? text;
 
-  /// Which point it hangs on (a step's index; 0 for the first day).
+  /// The point it belongs to.
   final int index;
 
-  /// The note's text, its `**strong**` run in the text colour.
+  /// The text on a phone.
   final String text;
 
-  /// How far above its point the note stands, on a leader.
+  /// How far above the point it is on a phone.
   final double lift;
 
-  /// The lift on the desktop's plot.
+  /// How far above the point it is from 1024 wide.
   final double deskLift;
 
-  /// The note's text on the desktop.
+  /// The text from 1024 wide.
   final String deskText;
 }
 
@@ -109,10 +102,7 @@ class _Engraving extends CustomPainter {
 // (height over width), its scale's gutter, the hatch's pitch and stroke.
 typedef _Spec = ({double w, double h, double gut, double hatch, double sw});
 
-/// A plot label's words, set left to right in any page so a figure's sign
-/// and a date's words keep their order; [toPoint] sets their lines against
-/// the side their point stands on (the end, as the plot is drawn, which a
-/// right-to-left page mirrors).
+/// The texts of a chart, always written from left to right.
 Widget _words(
   Widget Function(TextAlign? align) words, {
   bool toPoint = false,
@@ -298,10 +288,7 @@ LedgerPlotLabel _markLabel(
         ),
       );
 
-/// The day ruler's labels as `art.day_ruler` picks them: the 1st, the 8th,
-/// the 15th, the 22nd (unless today is within 4 of it), today and the
-/// last day; today read "Today" on the desktop (the shared text's
-/// [RawWidgetsLocalizations.currentDateLabel]).
+/// The days written below a chart: every seventh one, today and the last.
 List<LedgerRulerMark> _dayRuler(
   BuildContext context,
   double Function(int day) x,
@@ -324,9 +311,7 @@ List<LedgerRulerMark> _dayRuler(
       ),
 ];
 
-/// A day of [month] as a ruler labels it: the 1st with the month's short
-/// name, in the reader's language ("Oct 1"; German "1. Okt."), another day by
-/// its figure in the reader's digits ("8"; Arabic "٨").
+/// A day as it is written below a chart; the first one has its month.
 String _rulerDay(BuildContext context, DateTime month, int day) {
   final words = RawWidgetsLocalizations.of(context);
   return day == 1
@@ -334,7 +319,7 @@ String _rulerDay(BuildContext context, DateTime month, int day) {
       : words.formatDecimal(day);
 }
 
-/// A month's chart and the day ruler under it, as `.chart` stands them.
+/// A chart with its days below it.
 class _WithRuler extends StatelessWidget {
   const _WithRuler({required this.plot, required this.ruler});
 
@@ -363,8 +348,7 @@ class _WithRuler extends StatelessWidget {
   }
 }
 
-/// A figure as a chart's picked point reads it: whole, or to two places,
-/// in the reader's digits.
+/// A number as a screen reader reads it.
 String _figure(BuildContext context, double v) {
   final words = RawWidgetsLocalizations.of(context);
   return v == v.roundToDouble()
@@ -372,16 +356,7 @@ String _figure(BuildContext context, double v) {
       : words.formatDecimal(v, fractionDigits: 2);
 }
 
-/// A Ledger plot stood in ui_core's chart, which picks a point (a pointer,
-/// a finger, the arrow keys once focused) and says the chart's [label], its
-/// [summary] and each value picked to a screen reader, whose "Show data
-/// table" opens the table of the chart around it ([_ShowTable]). The plot
-/// reads in the page's direction, mirrored right to left as [LedgerPlot]
-/// draws it, and the chart picks and steps with it. [draw] draws it with
-/// the point picked and, while the keys' focus shows, the point they are on
-/// (the one picked, or before the first arrow the first); [inset] is the
-/// plot's room round the first and last points, at its size, left to right.
-/// Each value stands at [xs], or by its place from [firstX].
+/// A chart whose points can be picked with a mouse, a finger or the arrow keys.
 Widget _pickable(
   BuildContext context, {
   required String label,
@@ -451,14 +426,13 @@ Widget _pickable(
   );
 }
 
-/// A day of [month] as a screen reader hears a picked point's ("Oct 8").
+/// A day of [month] as a screen reader reads it.
 String Function(double x) _dayWords(BuildContext context, DateTime month) =>
     (x) =>
         RawWidgetsLocalizations.of(context)
             .formatShortMonthDay(DateTime(month.year, month.month, x.round()));
 
-/// A month plot's room round its first day's point and its last's: the
-/// days stand [x] across the plot before its scale's [gutter].
+/// The space around the days of a chart.
 EdgeInsets _dayInset(Size size, double gutter, int days, int count) {
   final wp = size.width - gutter;
   return EdgeInsets.only(
@@ -467,16 +441,13 @@ EdgeInsets _dayInset(Size size, double gutter, int days, int count) {
   );
 }
 
-/// A picked point as the engraving marks it: an ink ring, wider than a
-/// month's, and a dashed drop to the base line [yb].
+/// Paints the point that is picked.
 void _pickedPoint(Canvas c, Offset p, double yb, Color ink, Color paper) {
   ledgerDrop(c, p, Offset(p.dx, yb), ink, width: .8);
   ledgerRing(c, p, ink, paper, radius: 3.6, width: 1.5);
 }
 
-/// [text] ruled under while the keys' focus is on its mark ([on]), as a
-/// Ledger control shows its focus: the double rule in ink, [lift] up into
-/// the room under the words.
+/// [text], underlined while its point has the focus.
 Widget _ruled(LedgerThemeData t, Widget text, bool on, {double lift = 0}) => on
     ? LedgerFocusRing(
         borderRadius: BorderRadius.zero,
@@ -486,7 +457,7 @@ Widget _ruled(LedgerThemeData t, Widget text, bool on, {double lift = 0}) => on
       )
     : text;
 
-/// One series of [values], each at [xs] or by its place from [firstX].
+/// The values as a series of ui_core's chart.
 RawChartSeries _seriesOf(
   String label,
   List<double> values, {
@@ -500,8 +471,7 @@ RawChartSeries _seriesOf(
   ],
 );
 
-/// [chart] with the data table of its [values] under it
-/// ([LedgerChartWithTable]), each named as the chart says it.
+/// [chart] with the table of its [values].
 Widget _tabled(
   BuildContext context, {
   required bool toggle,
@@ -536,21 +506,13 @@ const double _figureRoom = 40;
 // A plot's width with no bound, as LedgerPlot takes it.
 const double _plotFallbackWidth = 342;
 
-/// The net worth over a year of month ends (`art.net_worth`): an engraved
-/// area under the dark line, each month ringed, today's point green with
-/// its halo and a dotted drop, the [grid] dotted across with its scale,
-/// and today's [endLabel] beside its point; [months] keys each month under
-/// it (the last green), each key centred under its point and whole however
-/// narrow its slot (an empty key draws nothing, so a day's or a year's
-/// range can key only some points). Sized by its width: Ledger's 342
-/// by 168 on a phone, 712 by 330 from 1024, or [height]. Read as its label
-/// and end.
+/// What someone owns over time, as a line with an area below it.
 ///
 /// ```dart
 /// LedgerNetWorthChart(values: const [61.4, 62.9, 78.18], low: 56, high: 82, grid: const [LedgerGridLine(80, '80k')], endLabel: Text('Oct 78.18k'))
 /// ```
 class LedgerNetWorthChart extends StatelessWidget {
-  /// A year of month-end [values] between [low] and [high].
+  /// A chart of [values] between [low] and [high].
   const LedgerNetWorthChart({
     required this.values,
     required this.low,
@@ -566,50 +528,49 @@ class LedgerNetWorthChart extends StatelessWidget {
     this.labelHeader,
   }) : assert(height == null || height > 0);
 
-  /// Each month end's net worth, the last today's.
+  /// The value at the end of each month; the last one is today's.
   final List<double> values;
 
-  /// The plot's minimum.
+  /// The value at the bottom of the chart.
   final double low;
 
-  /// The plot's ceiling.
+  /// The value at the top of the chart.
   final double high;
 
-  /// The dotted lines across, with their scale.
+  /// The dotted lines across, with their values.
   final List<LedgerGridLine> grid;
 
-  /// Today's text beside its point.
+  /// The text beside the last point.
   final Widget endLabel;
 
-  /// A key under each point, the last green; an empty key draws nothing.
+  /// The text below each point, such as its month; an empty one shows nothing.
   final List<String>? months;
 
-  /// The plot's height; null takes the phone's or the desktop's.
+  /// The height; null follows the width.
   final double? height;
 
   /// {@template ledger.chartLabel}
-  /// What a screen reader says the chart is.
+  /// The name for a screen reader.
   /// {@endtemplate}
-  /// Null says `LedgerLocalizations.netWorthChart` ("Net worth by month" in English).
+  /// Null takes [LedgerLocalizations.netWorthChart].
   final String? semanticLabel;
 
   static const _Spec _phone = (w: 342, h: 168, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 330, gut: 36, hatch: 3.5, sw: .65);
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart]. `foregroundColor` is the
+  /// colour of its lines and `backgroundColor` what they are on: on a card,
+  /// give the card's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of that table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -760,18 +721,15 @@ class LedgerNetWorthChart extends StatelessWidget {
   }
 }
 
-/// A month's spending summed day in light mode against its budget
-/// (`art.cumulative`): the engraved area under the dark line, the budget
-/// as a double rule with its label, the budget's pace as a dashed green
-/// line from nothing to the budget at the month's end, the days ahead
-/// shaded, today's point and its dotted drop, the rent day's [note], and
-/// the day ruler under it. 342 by 248 on a phone, 712 by 392 from 1024.
+/// How the spending of a month adds up, beside the budget.
+///
+/// A dashed line shows an even spending over the month.
 ///
 /// ```dart
 /// LedgerCumulativeChart(cumulative: spent, budget: 2700, days: 31, high: 3000, grid: grid, budgetLabel: Text('Budget \$2,700'), month: DateTime(2026, 10))
 /// ```
 class LedgerCumulativeChart extends StatelessWidget {
-  /// A month's [cumulative] spending against its [budget].
+  /// A chart of [cumulative] beside [budget].
   const LedgerCumulativeChart({
     required this.cumulative,
     required this.budget,
@@ -790,56 +748,53 @@ class LedgerCumulativeChart extends StatelessWidget {
   }) : assert(days >= 1),
        assert(height == null || height > 0);
 
-  /// The month's spending summed by the end of each day so far.
+  /// What was spent by the end of each day, up to today.
   final List<double> cumulative;
 
-  /// The month's budget, drawn as a double rule.
+  /// The budget of the month.
   final double budget;
 
   /// How many days the month has.
   final int days;
 
-  /// The plot's ceiling.
+  /// The value at the top of the chart.
   final double high;
 
-  /// The dotted lines across, with their scale.
+  /// The dotted lines across, with their values.
   final List<LedgerGridLine> grid;
 
-  /// The budget rule's text.
+  /// The text at the line of the budget.
   final Widget budgetLabel;
 
-  /// A note hung on a day (the rent's jump).
+  /// A note at one of the days.
   final LedgerChartNote? note;
 
-  /// The month shown (its year and month; the day is not read): the ruler's
-  /// first label is its 1st in the reader's language ("Oct 1"; German
-  /// "1. Okt.").
+  /// The month it shows; the day is not used.
   final DateTime month;
 
-  /// The plot's height; null takes the phone's or the desktop's.
+  /// The height; null follows the width.
   final double? height;
 
-  /// {@macro ledger.chartLabel}
-  /// Null says `LedgerLocalizations.cumulativeChart` ("Spent through the month against the budget" in English).
+  /// {@macro ledger.chartLabel} Null takes
+  /// [LedgerLocalizations.cumulativeChart].
   final String? semanticLabel;
 
   static const _Spec _phone = (w: 342, h: 248, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 392, gut: 40, hatch: 3.6, sw: .7);
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart]. `foregroundColor` is the
+  /// colour of its lines and `backgroundColor` what they are on: on a card,
+  /// give the card's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of that table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1028,20 +983,13 @@ class LedgerCumulativeChart extends StatelessWidget {
   }
 }
 
-/// A month's spending in light mode as hatched bars (`art.day_bars`): one bar per
-/// day so far, as tall as the money spent that day, on the month's ruler; a
-/// bar past [cap] broken the way an engraver breaks an axis and labelled
-/// with its amount from [capLabels]; [marks] ring the paydays along the top
-/// on a dotted drop; the rest of the month shaded, nothing spent there yet;
-/// the [grid] dotted with its amounts ([phoneGrid] on a phone, its top line
-/// alone by default). 342 by 132 on a phone, 712 by 236 from 1024 ([height]
-/// for another).
+/// What was spent on each day of a month, as bars.
 ///
 /// ```dart
 /// LedgerDayBars(values: daily, days: 31, cap: 190, grid: grid, month: DateTime(2026, 10))
 /// ```
 class LedgerDayBars extends StatelessWidget {
-  /// A bar for each of the month's [values] so far, of [days].
+  /// A chart with a bar for each of [values].
   const LedgerDayBars({
     required this.values,
     required this.days,
@@ -1063,66 +1011,62 @@ class LedgerDayBars extends StatelessWidget {
   }) : assert(days >= 1),
        assert(height == null || height > 0);
 
-  /// Each day's spending so far.
+  /// What was spent on each day, up to today.
   final List<double> values;
 
   /// How many days the month has.
   final int days;
 
-  /// The height past which a bar is broken; null breaks none.
+  /// The value above which a bar is cut short; null cuts none.
   final double? cap;
 
-  /// A broken bar's text by its day (`**$1,172.40** Oct 1, rent day`).
+  /// The text at a bar that is cut short, by its day. Text between `**` is
+  /// darker.
   final Map<int, String> capLabels;
 
-  /// The days ringed along the top (the paydays).
+  /// Marks at the top, such as paydays.
   final List<LedgerChartMark> marks;
 
-  /// The dotted lines across, with their amounts.
+  /// The dotted lines across, with their values.
   final List<LedgerGridLine> grid;
 
-  /// The lines on a phone; null keeps [grid]'s top line alone.
+  /// Those lines on a phone; null shows only the top one of [grid].
   final List<LedgerGridLine>? phoneGrid;
 
-  /// The plot's ceiling; null takes the tallest bar's (or the [cap]).
+  /// The value at the top of the chart; null takes [cap] or the highest bar.
   final double? high;
 
-  /// How the bars are coloured.
+  /// The colour of the bars.
   final LedgerGaugeTone tone;
 
-  /// The month shown (its year and month; the day is not read): the ruler's
-  /// first label is its 1st in the reader's language ("Oct 1"; German
-  /// "1. Okt.").
+  /// The month it shows; the day is not used.
   final DateTime month;
 
-  /// The plot's height on a phone and from 1024 (a category's bars stand
-  /// 120 and 268).
+  /// The height on a phone; null follows the width.
   final double? height;
 
-  /// The plot's height from 1024.
+  /// The height from 1024 wide; null follows the width.
   final double? deskHeight;
 
-  /// {@macro ledger.chartLabel}
-  /// Null says `LedgerLocalizations.dayBars` ("Spent per day" in English).
+  /// {@macro ledger.chartLabel} Null takes [LedgerLocalizations.dayBars].
   final String? semanticLabel;
 
   static const _Spec _phone = (w: 342, h: 132, gut: 30, hatch: 2.6, sw: .6);
   static const _Spec _desk = (w: 712, h: 236, gut: 40, hatch: 3.0, sw: .6);
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart]. `foregroundColor` is the
+  /// colour of its lines and `backgroundColor` what they are on: on a card,
+  /// give the card's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of that table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1385,18 +1329,13 @@ class LedgerDayBars extends StatelessWidget {
   }
 }
 
-/// A month as a line (`art.month_line`): an account's balance or a
-/// portfolio by the end of each day from its [start], engraved under the
-/// dark line on the month's ruler, its [marks] ringed (a payday above, a
-/// card's payment below), today ringed green with its [endLabel] (above
-/// its ring with [endAbove]), the days ahead shaded, the [grid] dotted.
-/// 342 by 196 on a phone, 712 by 300 from 1024, or [height] / [deskHeight].
+/// A balance over a month, as a line.
 ///
 /// ```dart
 /// LedgerMonthLine(values: balance, start: 2479.82, days: 31, low: 0, high: 7400, grid: grid, endLabel: Text('\$6,248.30'), month: DateTime(2026, 10))
 /// ```
 class LedgerMonthLine extends StatelessWidget {
-  /// A month's daily [values] from [start], between [low] and [high].
+  /// A chart of [values] between [low] and [high].
   const LedgerMonthLine({
     required this.values,
     required this.start,
@@ -1418,65 +1357,61 @@ class LedgerMonthLine extends StatelessWidget {
   }) : assert(days >= 1),
        assert(height == null || height > 0);
 
-  /// The balance by the end of each day so far.
+  /// The balance at the end of each day, up to today.
   final List<double> values;
 
-  /// The balance the month opened with.
+  /// The balance at the start of the month.
   final double start;
 
   /// How many days the month has.
   final int days;
 
-  /// The plot's minimum.
+  /// The value at the bottom of the chart.
   final double low;
 
-  /// The plot's ceiling.
+  /// The value at the top of the chart.
   final double high;
 
-  /// The dotted lines across, with their scale.
+  /// The dotted lines across, with their values.
   final List<LedgerGridLine> grid;
 
-  /// Today's text beside its ring.
+  /// The text beside today's point.
   final Widget? endLabel;
 
-  /// The days ringed and labelled (a payday, a card's payment).
+  /// Marks at days, such as a payday.
   final List<LedgerChartMark> marks;
 
-  /// Whether today's text stands above its ring.
+  /// Whether the text of today is above its point.
   final bool endAbove;
 
-  /// The month shown (its year and month; the day is not read): the ruler's
-  /// first label is its 1st in the reader's language ("Oct 1"; German
-  /// "1. Okt.").
+  /// The month it shows; the day is not used.
   final DateTime month;
 
-  /// The plot's height on a phone.
+  /// The height on a phone; null follows the width.
   final double? height;
 
-  /// The plot's height from 1024.
+  /// The height from 1024 wide; null follows the width.
   final double? deskHeight;
 
-  /// {@macro ledger.chartLabel}
-  /// Null says `LedgerLocalizations.monthLine` ("Balance through the month" in English).
+  /// {@macro ledger.chartLabel} Null takes [LedgerLocalizations.monthLine].
   final String? semanticLabel;
 
   static const _Spec _phone = (w: 342, h: 196, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 300, gut: 40, hatch: 3.5, sw: .65);
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart]. `foregroundColor` is the
+  /// colour of its lines and `backgroundColor` what they are on: on a card,
+  /// give the card's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of that table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1668,36 +1603,32 @@ class LedgerMonthLine extends StatelessWidget {
   }
 }
 
-/// The bracket over a run of [LedgerMonthBars] and its text.
+/// A bracket over some of the bars of a [LedgerMonthBars].
 ///
 /// ```dart
 /// LedgerChartBracket(2, 11, '2026 to date **\$667.75**')
 /// ```
 class LedgerChartBracket {
-  /// A bracket from bar [first] to bar [last], worded [text].
+  /// A bracket from [first] to [last] that says [text].
   const LedgerChartBracket(this.first, this.last, this.text);
 
-  /// The first bar's index.
+  /// The index of its first bar.
   final int first;
 
-  /// The last bar's index.
+  /// The index of its last bar.
   final int last;
 
-  /// The bracket's text, its `**strong**` run in the text colour.
+  /// The text. Text between `**` is darker.
   final String text;
 }
 
-/// Months as bars (`art.month_bars`): one hatched bar per month, the
-/// latest solid, on a double rule; a [bracket] over a run of them with its
-/// text, [marks] labelling a bar's top (the latest's ending on its right
-/// side). Green by default. 342 by 164 on a phone (its bars 58 under the
-/// top), 712 by 240 from 1024 (64).
+/// An amount for each month, as bars. The last bar is filled.
 ///
 /// ```dart
 /// LedgerMonthBars(values: interest, bracket: const LedgerChartBracket(2, 11, '2026 to date **\$667.75**'), marks: const [LedgerChartMark(11, '+\$73.42')])
 /// ```
 class LedgerMonthBars extends StatelessWidget {
-  /// A bar for each of [values], the latest solid.
+  /// A chart with a bar for each of [values].
   const LedgerMonthBars({
     required this.values,
     this.bracket,
@@ -1713,48 +1644,46 @@ class LedgerMonthBars extends StatelessWidget {
     this.labelHeader,
   }) : assert(height == null || height > 0);
 
-  /// Each month's amount, the latest last.
+  /// The amount of each month, the latest last.
   final List<double> values;
 
-  /// A bracket over a run of the bars.
+  /// A bracket over some of the bars.
   final LedgerChartBracket? bracket;
 
-  /// Each mark's [LedgerChartMark.day] is a bar's index.
+  /// Texts above bars; [LedgerChartMark.day] is the index of the bar.
   final List<LedgerChartMark> marks;
 
-  /// How the bars are coloured; green by default.
+  /// The colour of the bars.
   final LedgerGaugeTone tone;
 
-  /// The plot's ceiling; null takes the tallest bar's.
+  /// The value at the top of the chart; null takes the highest bar.
   final double? high;
 
-  /// A key under each bar.
+  /// The text below each bar.
   final List<String>? months;
 
-  /// The plot's height; null takes the phone's or the desktop's.
+  /// The height; null follows the width.
   final double? height;
 
-  /// {@macro ledger.chartLabel}
-  /// Null says `LedgerLocalizations.monthBars` ("By month" in English).
+  /// {@macro ledger.chartLabel} Null takes [LedgerLocalizations.monthBars].
   final String? semanticLabel;
 
   static const _phone = (w: 342.0, h: 164.0, top: 58.0, hatch: 2.6);
   static const _desk = (w: 712.0, h: 240.0, top: 64.0, hatch: 3.0);
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart]. `foregroundColor` is the
+  /// colour of its lines and `backgroundColor` what they are on: on a card,
+  /// give the card's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of that table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -1972,17 +1901,13 @@ class LedgerMonthBars extends StatelessWidget {
   }
 }
 
-/// A month of bills summed as they fall due (`art.step_total`): the
-/// running total steps up on each due date, engraved under the dark
-/// steps, each step ringed, the large bills' [notes] hung on leaders, the
-/// [grid] dotted, the month's ruler under it (1, 8, 15, 22, the last day).
-/// 342 by 220 on a phone, 712 by 320 from 1024.
+/// The bills of a month added up as they fall due, as steps.
 ///
 /// ```dart
 /// LedgerStepTotal(steps: const [(1, 1150), (3, 35)], days: 30, high: 3000, grid: grid, month: DateTime(2026, 11))
 /// ```
 class LedgerStepTotal extends StatelessWidget {
-  /// A month of [days] whose bills' [steps] sum up to [high].
+  /// A chart of [steps] up to [high].
   const LedgerStepTotal({
     required this.steps,
     required this.days,
@@ -1999,50 +1924,46 @@ class LedgerStepTotal extends StatelessWidget {
   }) : assert(days >= 1),
        assert(height == null || height > 0);
 
-  /// Each bill's day and amount, in date order.
+  /// The day and the amount of each bill, by date.
   final List<(int, double)> steps;
 
   /// How many days the month has.
   final int days;
 
-  /// The plot's ceiling.
+  /// The value at the top of the chart.
   final double high;
 
-  /// The dotted lines across, with their scale.
+  /// The dotted lines across, with their values.
   final List<LedgerGridLine> grid;
 
-  /// Notes hung on the large bills' steps.
+  /// Notes at some of the steps.
   final List<LedgerChartNote> notes;
 
-  /// The month shown (its year and month; the day is not read): the ruler's
-  /// first label is its 1st in the reader's language ("Oct 1"; German
-  /// "1. Okt.").
+  /// The month it shows; the day is not used.
   final DateTime month;
 
-  /// The plot's height; null takes the phone's or the desktop's.
+  /// The height; null follows the width.
   final double? height;
 
-  /// {@macro ledger.chartLabel}
-  /// Null says `LedgerLocalizations.stepTotal` ("Bills summed as they fall due" in English).
+  /// {@macro ledger.chartLabel} Null takes [LedgerLocalizations.stepTotal].
   final String? semanticLabel;
 
   static const _Spec _phone = (w: 342, h: 220, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 320, gut: 40, hatch: 3.5, sw: .65);
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart]. `foregroundColor` is the
+  /// colour of its lines and `backgroundColor` what they are on: on a card,
+  /// give the card's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of that table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override
@@ -2269,20 +2190,13 @@ class LedgerStepTotal extends StatelessWidget {
   }
 }
 
-/// A goal's saving over time (`art.goal_chart`): the months saved engraved
-/// in the green under the dark line, each ringed, today green with its
-/// halo; the [target] as a double rule with its label; the [projection]
-/// on as a dashed green line to a ring at the goal's date over the shaded
-/// months ahead, its [endLabel] at the foot; or, with no projection, the
-/// [gapLabel]'s dimension line from today up to the target. [months] keys
-/// the months under it. 342 by 196 on a phone, 712 by 300 from 1024, or
-/// [height] / [deskHeight].
+/// What is saved for a goal over time, beside the target.
 ///
 /// ```dart
 /// LedgerGoalChart(history: saved, months: 19, target: 4000, low: 0, high: 4400, grid: grid, targetLabel: Text('Target \$4,000'))
 /// ```
 class LedgerGoalChart extends StatelessWidget {
-  /// A goal's [history] over [months] against its [target].
+  /// A chart of [history] beside [target].
   const LedgerGoalChart({
     required this.history,
     required this.months,
@@ -2306,69 +2220,67 @@ class LedgerGoalChart extends StatelessWidget {
   }) : assert(months >= 1),
        assert(height == null || height > 0);
 
-  /// Each month's index and the sum saved by its end, up to now.
+  /// What was saved by the end of each month so far, by the month's index.
   final List<(int, double)> history;
 
-  /// Each later month's index and the sum projected by its end.
+  /// What will be saved by the end of each later month, by the month's index.
   final List<(int, double)> projection;
 
-  /// How many months the plot spans.
+  /// How many months it shows.
   final int months;
 
-  /// The goal's target, drawn as a double rule.
+  /// The target.
   final double target;
 
-  /// The plot's minimum.
+  /// The value at the bottom of the chart.
   final double low;
 
-  /// The plot's ceiling.
+  /// The value at the top of the chart.
   final double high;
 
-  /// The dotted lines across, with their scale.
+  /// The dotted lines across, with their values.
   final List<LedgerGridLine> grid;
 
-  /// The target rule's text.
+  /// The text at the line of the target.
   final Widget targetLabel;
 
-  /// The projection's text at its foot.
+  /// The text at the end of [projection].
   final Widget? endLabel;
 
-  /// With no projection, the text of the gap from today to the target.
+  /// The text of what is still missing, when there is no [projection].
   final Widget? gapLabel;
 
-  /// Each month's key under the plot, and which is now (green).
+  /// The text below each month.
   final List<String>? keys;
 
-  /// The index of the key that is now.
+  /// The index in [keys] of the current month, which is green.
   final int? now;
 
-  /// The plot's height on a phone.
+  /// The height on a phone; null follows the width.
   final double? height;
 
-  /// The plot's height from 1024.
+  /// The height from 1024 wide; null follows the width.
   final double? deskHeight;
 
-  /// {@macro ledger.chartLabel}
-  /// Null says `LedgerLocalizations.goalChart` ("Saved over time against the target" in English).
+  /// {@macro ledger.chartLabel} Null takes [LedgerLocalizations.goalChart].
   final String? semanticLabel;
 
   static const _Spec _phone = (w: 342, h: 196, gut: 30, hatch: 3.1, sw: .6);
   static const _Spec _desk = (w: 712, h: 300, gut: 40, hatch: 3.5, sw: .65);
 
-  /// Its look, over `components.chart`.
+  /// Its style, over [LedgerComponentThemes.chart]. `foregroundColor` is the
+  /// colour of its lines and `backgroundColor` what they are on: on a card,
+  /// give the card's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `depth`.
   final LedgerStyle? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its values
-  /// as a table for anyone. A screen reader's "Show data table" opens the
-  /// table either way.
+  /// Whether there is a button below the chart that opens its values as a
+  /// table. A screen reader can always open it.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none when
-  /// null.
+  /// The heading of the first column of that table, such as "Month"; null shows
+  /// none.
   final String? labelHeader;
 
   @override

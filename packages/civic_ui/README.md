@@ -1,31 +1,48 @@
 # civic_ui
 
-Civic is a design system for Flutter in the manner of public services: one thing per page, large type, a heavy yellow
-focus, errors said in words and answers checked before they are sent, across a full set of navigation, questions,
-lists, messages and charts, in light and dark mode, in Civic's blue or the app's own colour.
+A design system for Flutter in the manner of public services: one thing on a page, large text, a yellow focus and errors
+in full words. Nothing is there only to decorate, and one filled button says what happens next. It suits a service that
+everybody has to be able to use, such as a permit, a booking or a health app.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_light.webp" width="71.9%" alt="Civic on a 1024 × 768 desktop in light mode: one question at a time from an agent, the next two as links under it, and the running timer.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_light.webp" width="26%" alt="Civic on a 402 × 874 phone in light mode: projects with their facts in two columns, and a yellow tag for two questions that wait.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their figures, over the entries of each day.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Civic on a 1024 × 768 desktop in dark mode: the week's hours as bars with their numbers, over the entries of each day.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/phone_dark.webp" width="26%" alt="Civic on a 402 × 874 phone in dark mode: one question at a time in large type, with its two answers as buttons.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic) · [API
-reference](https://pub.dev/documentation/civic_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic) · [API reference](https://pub.dev/documentation/civic_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=civic&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/civic_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
 ```sh
-flutter pub add civic_ui
+flutter pub add civic_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Civic:
-`dart run skills@ get --skill civic-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+`lucide_icons_flutter` has the icons that the examples use.
+
+For a coding agent, the package has a skill: `dart run skills@ get --skill civic-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -36,107 +53,40 @@ void main() => runApp(
   const CivicApp(
     home: CivicScreen(
       topBar: CivicTopBar(title: Text('Books')),
-      body: CivicListGroup(children: [CivicListRow(title: Text('Stoner'))]),
+      body: CivicListGroup(children: [CivicListRow(title: Text('Middlemarch'))]),
     ),
   ),
 );
 ```
 
-`CivicApp` takes `WidgetsApp`'s parameters (`home`, `routes`, `CivicApp.router` for a router, `locale`, `builder` and
-the rest, as `CupertinoApp` does) and Civic's own: `theme`, `darkTheme`, `palette` and `brightness` (null follows the
-device).
+`CivicApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `CivicHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
-each book beside it on a wide window and on its own page on a phone, a form that checks its answers on save and takes
-a date, a dialog answered, and settings with Civic's palette and two of the app's own.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, app shell, screen, top bar, page heading, navigation bar, side navigation, scaffold, page body, page route, tab bar, breadcrumbs, back link, pagination, step indicator, toolbar and more |
-| Forms | button, icon button, button group, split button, link, action bar, text field, text area, number field, password field, search field, code field, amount, select, combobox, multi select, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
-| Lists and data | list group, list row, swipe actions, reorderable list, summary list, summary card, table, tree, timeline, key figure, card, grid, accordion, details, section break, scroll area, message bubble, animated rows, followed list, code block, sound bars, board, thumbnail and more |
-| Overlays | dialog, menu, popover, tooltip, tour, image viewer |
-| Feedback | error summary, notification banner, confirmation panel, inset, warning, toast, empty state, tag, badge, meter, progress bar, spinner, skeleton, work mark, swap, counter, arriving text |
-| Charts | bar chart, line chart, area chart, pie chart, sparkline, heatmap, gauge |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `CivicPageBody` for a page with one question, `CivicConfirmationPanel` for the end of a service, and
+`CivicErrorSummary`.
 
-Civic ships one palette, its own, in light and dark mode: a deep public-service blue for action on white cards over a
-cool blue-grey page (`CivicThemeData.light()` and `.dark()`).
+## Documentation
 
-- **Your service's colour.** `CivicThemeData.from(action:, brightness:)` builds Civic round your action colour
-  (buttons, links, marks), with `danger:`, `success:` and `focus:` for the colours that carry a meaning.
-- **A palette menu.** `CivicThemeData.defaultPalette` is Civic's own as a `RawNamedPalette` (an `id` to store, a
-  `label` to show, `swatchesFor(brightness)`).
+- [Civic's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/civic/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/civic_ui/latest/)
 
-```dart
-final app = CivicApp(
-  theme: CivicThemeData.from(
-    action: const Color(0xFF00586A),
-    brightness: Brightness.light,
-  ),
-  darkTheme: CivicThemeData.from(
-    action: const Color(0xFF66C8DA),
-    brightness: Brightness.dark,
-  ),
-  home: const CivicScreen(body: Text('Permits')),
-);
-```
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-## Make it yours
+## Licence
 
-- **Light and dark.** `CivicApp(brightness:)` left null follows the device; `Brightness.light` or `Brightness.dark`
-  pins it.
-- **Density.** `CivicThemeData.density` (a ui_core `RawDensity`).
-- **Corners.** `CivicThemeData.shapeScheme` sets the corner steps, each drawn as given: start from
-  `CivicThemeData.defaultShapeScheme`, Civic's own (2, 4, 8, 12 and 16). Fields and checkboxes are square on Civic's own
-  corners; past a small step of 4 they round too, from 8 as much as a button.
-- **The look's signature.** On `CivicThemeData`: `edge` (`CivicEdge`: how deep a button's solid edge stands, in which
-  colour and whether a press sinks onto it; `CivicEdge.flat` for none), `fieldSide` (a field's edge, Civic's 2 wide:
-  its width draws every field's, select's and date well's edge), `noticeRule` (the rule a hint, a warning, an inset
-  and a field in error stand on, Civic's 4), `underline` (`CivicUnderline`: a link's line at rest and under a pointer,
-  its style, and whether it shows always or under a pointer alone), `tabForm` (`CivicTabForm.underlined` or `.boxed`)
-  and `tagForm` (`CivicTagForm.tinted` or `.solid`).
-- **Typeface.** Civic sets everything in Atkinson Hyperlegible Next (`CivicTextTheme.atkinson`).
-- **Glyphs, tap targets, motion, your own tokens.** `CivicThemeData.glyphs` draws the close key, the chevrons, checks,
-  sort marks and the tones' marks by role (`RawGlyphs({RawGlyph.close: (context) => ...})` over `CivicGlyphs.roles`,
-  Lucide's).
-- **One part, or one subtree.** Every part takes a `CivicStyle`, each property resolved per `WidgetState`.
-- **Your own content.** Titles, labels, captions, messages and a tab's label are widgets.
-- **Presets.** Five from the example, each a style with no colours of its own over a theme in any palette, and its own
-  colours in light and dark mode.
-
-## Good to know
-
-- **Imports.** `package:civic_ui/civic_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core
-  types the parts take, so a page needs no other import; name icons from
-  `package:lucide_icons_flutter/lucide_icons.dart`. `package:civic_ui/civic_parts.dart` carries what a part is built
-  from, for parts of your own.
-- **The app and the host.** `CivicApp` is the one mount: `CivicHost` (the theme for the brightness in force, the
-  palette, the page, words, the toaster `CivicToast.show` needs), Civic's page change, Civic's square scroll bar on a
-  desktop (`CivicScrollBehavior`), ui_core's words and Flutter's widget words in the reader's language. Material or
-  Cupertino widgets of your own under it read their own words: give `CivicApp` their localization delegates.
-- **The shell.** `CivicAppShell` puts its destinations (`CivicNavigationDestination`s, each an `icon` widget and a
-  `label`) along a phone's foot, in a rail from 600 wide and in a side navigation from 1024, with the app's `brand`.
-- **Pages and rows.** A pushed page's `CivicTopBar.autoLeading` is its way back (from 1024 wide it hangs in the
-  gutter, so the title keeps the column's line).
-- **Forms.** Civic's fields are not `FormField`s, and no `Form` reaches them.
-- **Keyboard and focus.** The focus is yellow over a dark bar, in light and dark mode.
-- **Touch and motion.** Targets are at least 40 for a finger and 24 for a pointer (ui_core's minimums).
-- **Languages and right to left.** Give `CivicApp` `supportedLocales: RawWidgetsLocalizations.supportedLocales`: it
-  brings Civic's own words (Back, Close) and its dates' order, month words and digits in ui_core's 30 languages, the
-  direction of each, and the words a field's menu reads, so no `flutter_localizations` is needed.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0,
-lucide_icons_flutter and url_launcher.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Atkinson Hyperlegible Next and Mono (Braille Institute of America) and Noto
-Sans Arabic (the Noto Project Authors) use the SIL Open Font License 1.1. Lucide icons use the ISC license (with
-Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in `THIRD_PARTY_NOTICES/`. The patterns of
-public-service design Civic follows are widely shared; no code, tokens or assets of any design system were taken.
+BSD 3-Clause. Atkinson Hyperlegible Next and Mono and Noto Sans Arabic come with the package under the SIL Open Font
+License 1.1, and the icons are Lucide's (ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

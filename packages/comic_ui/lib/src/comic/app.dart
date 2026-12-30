@@ -8,27 +8,20 @@ import 'knobs.dart' show ComicDensity;
 import 'localizations.dart';
 import 'theme.dart';
 
-/// A Comic app: Flutter's [WidgetsApp] with what Comic asks of it, as `CupertinoApp` is Cupertino's. It hosts the app in
-/// [ComicHost] (the theme for the brightness in force, the toaster, the page's background and its text), raises each route
-/// and named route in Comic's panel wipe ([ComicPageRoute], the iOS swipe back included), gives Hero flights their
-/// controller, scrolls with Comic's bar ([ComicScrollBehavior], which the theme installs), and gives the parts their
-/// words: ui_core's words and Flutter's widget words ([RawWidgetsLocalizations.delegates]) and [ComicLocalizations], in
-/// the reader's language. An app needs no other app widget and no Material import. Material or Cupertino widgets of
-/// the app's own under it read their own words: the app adds their delegates to [localizationsDelegates].
+/// An app in Comic: a [WidgetsApp] with the theme, toasts and page transitions.
+/// It needs no other app widget.
 ///
-/// [theme] and [darkTheme] are the themes in light and dark mode; either left out is [palette] in that brightness
-/// (Comic's own print run when [palette] is null). [brightness] pins one; null follows the device. [density], when
-/// given, stands over the themes built from [palette].
+/// [theme] and [darkTheme] are in the colours of [palette] when null, and
+/// [brightness] chooses one of them; the device does when it is null.
 ///
-/// `MaterialApp`, `CupertinoApp` or [WidgetsApp] with `builder: (context, child) => ComicHost(child: child!)` hosts
-/// Comic too.
+/// When you also use Material or Cupertino widgets, add their translations to
+/// [localizationsDelegates].
 ///
 /// ```dart
 /// ComicApp(home: const ComicScaffold(topBar: ComicAppBar(title: Text('Books')), body: Text('Stoner')))
 /// ```
 class ComicApp extends StatefulWidget {
-  /// An app whose navigator opens on [home] or [initialRoute] and builds
-  /// [routes] and [onGenerateRoute]'s pages in Comic's page change.
+  /// An app that starts with [home].
   const ComicApp({
     super.key,
     this.navigatorKey,
@@ -68,10 +61,8 @@ class ComicApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app on a [Router]: [routerConfig] (a go_router's, say), or
-  /// [routerDelegate] with [routeInformationParser] and
-  /// [routeInformationProvider]. Its pages are the router's; a [ComicPage]
-  /// raises one in Comic's page change.
+  /// An app whose pages come from a router: give [routerConfig], or
+  /// [routerDelegate] and what it needs.
   const ComicApp.router({
     super.key,
     this.routeInformationProvider,
@@ -117,7 +108,7 @@ class ComicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.home}
   final Widget? home;
 
-  /// The app's named routes, each raised in Comic's page change.
+  /// The pages by their name.
   ///
   /// {@macro flutter.widgets.widgetsApp.routes}
   final Map<String, WidgetBuilder>? routes;
@@ -156,8 +147,7 @@ class ComicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.routerConfig}
   final RouterConfig<Object>? routerConfig;
 
-  /// Builds over the navigator, inside Comic's host: [ComicTheme.of] and
-  /// `showComicToast` work from it.
+  /// Builds something around every page, inside the theme.
   ///
   /// {@macro flutter.widgets.widgetsApp.builder}
   final TransitionBuilder? builder;
@@ -168,32 +158,30 @@ class ComicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.onGenerateTitle}
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the operating system's task switcher; null, the
-  /// act's colour in light mode.
+  /// The app's colour for the system; the accent colour in light mode when
+  /// null.
   final Color? color;
 
-  /// The theme in light mode; null, [palette] in light mode.
+  /// The theme in light mode; the one of [palette] when null.
   final ComicThemeData? theme;
 
-  /// The theme in dark mode; null, [palette] in dark mode.
+  /// The theme in dark mode; the one of [palette] when null.
   final ComicThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
-  /// the app's own (built with `RawNamedPalette`); null, Comic's own.
+  /// The colours for a theme that is null; Comic's own when null.
   final RawNamedPalette? palette;
 
-  /// The brightness to draw in; null follows the device.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// How tight the controls stand, in light and dark mode; null keeps the
-  /// theme's own.
+  /// The density in both modes; null keeps each theme's own.
   final ComicDensity? density;
 
   /// {@macro flutter.widgets.widgetsApp.locale}
   final Locale? locale;
 
-  /// The app's own delegates, ahead of Comic's: one for a type Comic also
-  /// gives (Flutter's widget words, say) is the one used.
+  /// The app's own translations, used before those of ui_core and
+  /// [ComicLocalizations].
   ///
   /// {@macro flutter.widgets.widgetsApp.localizationsDelegates}
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
@@ -201,23 +189,21 @@ class ComicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.localeListResolutionCallback}
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the app's locale from the device's first one when
-  /// [localeListResolutionCallback] is null or gives none, as
-  /// [WidgetsApp.localeResolutionCallback] does.
+  /// As [WidgetsApp.localeResolutionCallback].
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The locales the app speaks; `RawWidgetsLocalizations.supportedLocales`
-  /// is ui_core's thirty.
+  /// The languages of the app, only American English by default.
+  ///
+  /// `RawWidgetsLocalizations.supportedLocales` has all that ui_core is
+  /// translated to.
   ///
   /// {@macro flutter.widgets.widgetsApp.supportedLocales}
   final Iterable<Locale> supportedLocales;
 
-  /// Whether a performance overlay stands over the app, as
-  /// [WidgetsApp.showPerformanceOverlay] shows it.
+  /// As [WidgetsApp.showPerformanceOverlay].
   final bool showPerformanceOverlay;
 
-  /// Whether the app shows what the semantics tree reports instead of
-  /// itself, as [WidgetsApp.showSemanticsDebugger] does.
+  /// As [WidgetsApp.showSemanticsDebugger].
   final bool showSemanticsDebugger;
 
   /// {@macro flutter.widgets.widgetsApp.debugShowCheckedModeBanner}
@@ -232,8 +218,7 @@ class ComicApp extends StatefulWidget {
   /// {@macro flutter.widgets.widgetsApp.restorationScopeId}
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll; null, [ComicScrollBehavior]: Comic's
-  /// thin bar on a desktop, the stretch on Android.
+  /// How the scroll views in the app scroll; [ComicScrollBehavior] when null.
   final ScrollBehavior? scrollBehavior;
 
   @override
@@ -400,16 +385,16 @@ class _ComicAppState extends State<ComicApp> {
   }
 }
 
-/// A Comic page pushed with `Navigator.push`, as `MaterialPageRoute` is a Material app's: an opaque page on Comic's
-/// background, turned in by [ComicPageTransitionsBuilder]'s panel wipe (with the swipe back from the leading edge on iOS)
-/// whatever an app's Material theme says. [ComicApp] raises its home and its named routes in it, and a [ComicPage] is
-/// its page in a router's list.
+/// A route with Comic's page transition, for `Navigator.push`, as
+/// `MaterialPageRoute` is for Material.
+///
+/// With a router, use [ComicPage].
 ///
 /// ```dart
 /// Navigator.of(context).push(ComicPageRoute<void>(builder: (context) => const ComicScaffold(topBar: ComicAppBar(title: Text('Stoner')), body: Text('John Williams'))))
 /// ```
 class ComicPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {
-  /// A route whose page [builder] builds.
+  /// A page built by [builder].
   ComicPageRoute({
     required this.builder,
     super.settings,

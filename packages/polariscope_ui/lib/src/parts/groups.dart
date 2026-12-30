@@ -16,32 +16,29 @@ import 'field.dart';
 import 'inputs.dart';
 import 'kit.dart';
 
-/// The height of a one-piece row of keys: 40, growing with the text.
+/// The height of a row of joined buttons.
 double _rowHeight(BuildContext context, RawStyleOf look) =>
     heightOf(context, look, 40) +
     math.max(0, MediaQuery.textScalerOf(context).scale(20) - 20);
 
-/// The grooves between [n] equal keys, skipping those beside a key in
-/// [bare] (a printed key stands on its own). Visual order; four at most.
+/// Where the lines between [n] buttons are. There is none beside a button in
+/// [bare], and there are four at most.
 List<double> _grooves(int n, bool Function(int visual) bare) => [
   for (var i = 1; i < math.min(n, 5); i++)
     if (!bare(i - 1) && !bare(i)) i / n,
 ];
 
-/// A one-piece group at its own width [w]: where its box is narrower (a
-/// phone, large text) it scrolls sideways rather than squeeze its keys'
-/// words out of sight.
+/// A [group] of width [w], which scrolls sideways where the space is narrower.
 Widget _fit(BoxConstraints box, double w, Widget group) =>
     !box.hasBoundedWidth || w <= box.maxWidth + 0.5
     ? group
     : AtLeastWide(minWidth: w, overhang: 1, child: group);
 
-/// The room a key's icon takes before its words: the icon, which grows with
-/// the text as the words do, and the gap after it.
+/// The space that an icon takes before a label, with the gap after it.
 double iconRoom(BuildContext context) =>
     MediaQuery.textScalerOf(context).scale(20) + 8;
 
-/// A key's words and icon, centred, in [ink].
+/// The label and the icon of a button, in the colour [ink].
 Widget _keyFace(
   BuildContext context, {
   required String label,
@@ -77,31 +74,30 @@ Widget _keyFace(
   );
 }
 
-/// One key of a [PolariscopeButtonGroup].
+/// A button of a [PolariscopeButtonGroup].
 ///
 /// {@category Actions}
 @immutable
 class PolariscopeButtonGroupItem {
-  /// A key reading [label] that calls [onPressed].
+  /// A button with [label] that calls [onPressed].
   const PolariscopeButtonGroupItem({
     required this.label,
     required this.onPressed,
     this.icon,
   });
 
-  /// Its words; with [PolariscopeButtonGroup.iconsOnly], what a screen
-  /// reader hears.
+  /// The label. With [PolariscopeButtonGroup.iconsOnly] only a screen reader
+  /// reads it.
   final String label;
 
-  /// What a press does; null turns the key off.
+  /// Called when pressed; null disables this button.
   final VoidCallback? onPressed;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// A few related actions moulded as one piece: grooves between the keys,
-/// and a press on any of them shows in the whole piece.
+/// A few related buttons in one piece.
 ///
 /// ```dart
 /// PolariscopeButtonGroup(
@@ -114,7 +110,7 @@ class PolariscopeButtonGroupItem {
 ///
 /// {@category Actions}
 class PolariscopeButtonGroup extends StatefulWidget {
-  /// One piece of [items].
+  /// A group of [items].
   const PolariscopeButtonGroup({
     super.key,
     required this.items,
@@ -124,21 +120,23 @@ class PolariscopeButtonGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The keys, in reading order. Up to five show grooves between them.
+  /// The buttons, in order. Up to five have lines between them.
   final List<PolariscopeButtonGroupItem> items;
 
-  /// Whether the keys show only their icons (each heard by its label).
+  /// Whether buttons with an icon show only the icon.
   final bool iconsOnly;
 
-  /// Whether it fills the width it is given, the keys sharing it.
+  /// Whether it fills the available width; when false, every button is as wide
+  /// as the longest label needs.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.buttonGroupStyle]: `foregroundColor`,
-  /// `textStyle`, `borderRadius`, `minimumSize`, and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.buttonGroupStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle`, `borderRadius` and `minimumSize`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -258,13 +256,12 @@ class _ButtonGroupState extends State<PolariscopeButtonGroup>
   }
 }
 
-/// One choice of a [PolariscopeToggleGroup] (the same as a segmented
-/// control's).
+/// An option of a [PolariscopeToggleGroup].
 typedef PolariscopeToggleGroupOption<T> = PolariscopeToggleOption<T>;
 
-/// Toggles moulded as one piece: any number on (or one, with
-/// [multiSelectionEnabled] false), each one that is on printed in the key
-/// ink, a press showing through its print.
+/// Buttons in one piece that are switched on and off.
+///
+/// Any number can be on, or one with [multiSelectionEnabled] false.
 ///
 /// ```dart
 /// PolariscopeToggleGroup<String>(
@@ -279,7 +276,7 @@ typedef PolariscopeToggleGroupOption<T> = PolariscopeToggleOption<T>;
 ///
 /// {@category Actions}
 class PolariscopeToggleGroup<T> extends StatefulWidget {
-  /// One piece of [options], [selected] on.
+  /// A group of [options] with those in [selected] on.
   const PolariscopeToggleGroup({
     super.key,
     required this.options,
@@ -293,35 +290,38 @@ class PolariscopeToggleGroup<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The toggles, in reading order. Up to five show grooves between them.
+  /// The options, in order. Up to five have lines between them.
   final List<PolariscopeToggleOption<T>> options;
 
   /// The values that are on.
   final Set<T> selected;
 
-  /// Called with the values on after a press; null turns the group off.
+  /// Called with all the values that are on after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether more than one can be on.
+  /// Whether several can be on; false allows one.
   final bool multiSelectionEnabled;
 
-  /// Whether all can be off.
+  /// Whether all of them can be off.
   final bool emptySelectionAllowed;
 
-  /// Whether the toggles show only their icons (each heard by its label).
+  /// Whether options with an icon show only the icon. A screen reader still
+  /// reads the label.
   final bool iconsOnly;
 
-  /// Whether it fills the width it is given, the toggles sharing it.
+  /// Whether it fills the available width; when false, every button is as wide
+  /// as the longest label needs.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.toggleGroupStyle]: `backgroundColor`
-  /// (the ink of the chosen ones), `foregroundColor` (the words, and the chosen
-  /// ones for [WidgetState.selected]), `textStyle`, `borderRadius`,
-  /// `minimumSize`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.toggleGroupStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `minimumSize`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the buttons that are on.
   final PolariscopeStyle? style;
 
   @override
@@ -473,11 +473,11 @@ class _ToggleGroupState<T> extends State<PolariscopeToggleGroup<T>>
   }
 }
 
-/// One action of a [PolariscopeSplitButton]'s menu.
+/// An action in the menu of a [PolariscopeSplitButton].
 typedef PolariscopeSplitAction = RawSplitAction;
 
-/// A key with its main action and, moulded on the same piece past a groove,
-/// a second key that opens a menu of related actions.
+/// A button for the main action, joined to a small one that opens a menu with
+/// related actions.
 ///
 /// ```dart
 /// PolariscopeSplitButton(
@@ -491,7 +491,7 @@ typedef PolariscopeSplitAction = RawSplitAction;
 ///
 /// {@category Actions}
 class PolariscopeSplitButton extends StatefulWidget {
-  /// A plastic split key.
+  /// A split button of clear plastic.
   const PolariscopeSplitButton({
     super.key,
     required this.label,
@@ -502,7 +502,8 @@ class PolariscopeSplitButton extends StatefulWidget {
     this.style,
   }) : _primary = false;
 
-  /// A split key printed in the key ink: the screen's main action.
+  /// A split button in the colour of main buttons, for the most important
+  /// action of a page.
   const PolariscopeSplitButton.primary({
     super.key,
     required this.label,
@@ -515,25 +516,27 @@ class PolariscopeSplitButton extends StatefulWidget {
 
   final bool _primary;
 
-  /// The main action's words.
+  /// The label.
   final String label;
 
-  /// The main action; null turns the main key off.
+  /// Called when the button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
-  /// The menu's actions.
+  /// The actions in the menu.
   final List<PolariscopeSplitAction> actions;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader hears for the menu key.
+  /// The name of the menu button for a screen reader.
   final String? menuLabel;
 
-  /// Its style over [PolariscopeThemeData.splitButtonStyle]: `backgroundColor`
-  /// (the ink of a primary one), `foregroundColor`, `textStyle`,
-  /// `borderRadius`, `minimumSize`, and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.splitButtonStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and
+  /// `minimumSize`, and [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of a [PolariscopeSplitButton.primary].
   final PolariscopeStyle? style;
 
   @override
@@ -692,9 +695,7 @@ class _SplitButtonState extends State<PolariscopeSplitButton>
   }
 }
 
-/// A link: words on clear plastic with a printed underline. A press shows
-/// in the plastic under the words; keyboard focus turns the analyser over
-/// them.
+/// A text that opens another page or a website.
 ///
 /// ```dart
 /// PolariscopeLink(onPressed: openTerms, child: const Text('Terms'))
@@ -702,7 +703,7 @@ class _SplitButtonState extends State<PolariscopeSplitButton>
 ///
 /// {@category Actions}
 class PolariscopeLink extends StatelessWidget {
-  /// A link reading [child] that calls [onPressed].
+  /// A link with [child].
   const PolariscopeLink({
     super.key,
     required this.onPressed,
@@ -713,24 +714,25 @@ class PolariscopeLink extends StatelessWidget {
     this.style,
   });
 
-  /// What a press does; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The words, usually a [Text].
+  /// The text.
   final Widget child;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader hears in place of the words.
+  /// The name for a screen reader; the text when null.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.linkStyle]: `foregroundColor` and
-  /// `textStyle` (its words), `mouseCursor`, and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.linkStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle` and `mouseCursor`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -788,9 +790,9 @@ class PolariscopeLink extends StatelessWidget {
   );
 }
 
-/// Checkboxes that answer one question, under a legend: "Select all that
-/// apply". With [selectAllLabel], a parent box checks them all (mixed while
-/// some are). An error puts every box in error.
+/// A question with several checkboxes.
+///
+/// With [selectAllLabel], a checkbox above them checks all of them.
 ///
 /// ```dart
 /// PolariscopeCheckboxGroup<String>(
@@ -804,7 +806,7 @@ class PolariscopeLink extends StatelessWidget {
 ///
 /// {@category Inputs}
 class PolariscopeCheckboxGroup<T> extends StatelessWidget {
-  /// A group of a box per option, [value] checked.
+  /// A group with a checkbox for each of [options].
   const PolariscopeCheckboxGroup({
     super.key,
     required this.options,
@@ -824,41 +826,44 @@ class PolariscopeCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// An option's words.
+  /// Returns the label of an option.
   final String Function(T value) labelOf;
 
-  /// The options checked.
+  /// The checked options.
   final Set<T> value;
 
-  /// Called with the options checked after a press; null turns the group
-  /// off.
+  /// Called with the checked options; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether an option takes a press.
+  /// Whether an option can be checked; null for all.
   final bool Function(T value)? isEnabled;
 
-  /// The question, above the boxes.
+  /// The question above the options.
   final String? legendText;
 
-  /// A line of help under them.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under them.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether one must be checked (the legend says so to a screen reader).
+  /// Whether at least one must be checked. A screen reader reads it with
+  /// [legendText].
   final bool required;
 
-  /// The words of a parent box that checks them all; none when null.
+  /// The label of a checkbox above the options that checks all of them; null
+  /// shows none.
   final String? selectAllLabel;
 
-  /// Whether the boxes stand in a column or wrap along a row.
+  /// Whether the options are below each other or side by side.
   final Axis direction;
 
-  /// Its style over [PolariscopeThemeData.checkboxGroupStyle]:
-  /// `foregroundColor` and `textStyle` (its words), `backgroundColor` (the ink
-  /// of the checked faces), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.checkboxGroupStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle` and `backgroundColor`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the checked boxes.
   final PolariscopeStyle? style;
 
   @override
@@ -920,9 +925,9 @@ class PolariscopeCheckboxGroup<T> extends StatelessWidget {
   );
 }
 
-/// Radios that answer one question, under a legend: one choice of a few.
-/// Tab stops once in the group; the arrows move the choice, in the reading
-/// direction.
+/// A question with several radio buttons, of which one can be chosen.
+///
+/// Tab goes to the group once, and the arrow keys change the choice.
 ///
 /// ```dart
 /// PolariscopeRadioGroup<String>(
@@ -936,7 +941,7 @@ class PolariscopeCheckboxGroup<T> extends StatelessWidget {
 ///
 /// {@category Inputs}
 class PolariscopeRadioGroup<T> extends StatelessWidget {
-  /// A group of a radio per option, [groupValue] chosen.
+  /// A group with a radio button for each of [options].
   const PolariscopeRadioGroup({
     super.key,
     required this.options,
@@ -956,39 +961,42 @@ class PolariscopeRadioGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// An option's words.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The option chosen.
+  /// The chosen option; null for none.
   final T? groupValue;
 
-  /// Called with the option chosen; null turns the group off.
+  /// Called with the new value; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// Whether an option can be chosen.
+  /// Whether an option can be chosen; null for all.
   final bool Function(T value)? isEnabled;
 
-  /// The question, above the radios.
+  /// The question above the options.
   final String? legendText;
 
-  /// A line of help under them.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under them.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether a choice must be made (the legend says so to a screen reader).
+  /// Whether one must be chosen. A screen reader reads it with [legendText].
   final bool required;
 
-  /// Whether the radios stand in a column or wrap along a row.
+  /// Whether the options are below each other or side by side.
   final Axis direction;
 
-  /// What a screen reader calls the group when there is no [legendText].
+  /// The name for a screen reader, when there is no [legendText].
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.radioGroupStyle]: `foregroundColor`
-  /// and `textStyle` (its words), `backgroundColor` (the ink of the dots), and
-  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.radioGroupStyle].
+  ///
+  /// Uses `foregroundColor`, `textStyle` and `backgroundColor`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the dots.
   final PolariscopeStyle? style;
 
   @override

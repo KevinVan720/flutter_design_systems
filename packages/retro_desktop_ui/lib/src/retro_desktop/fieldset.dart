@@ -1,4 +1,4 @@
-/// A fieldset (a group box round controls that answer one question) and a checkbox group in one.
+/// A group of fields, and a group of checkboxes.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -10,20 +10,15 @@ import 'parts/face.dart';
 import 'theme.dart';
 import 'tokens.dart';
 
-/// Controls that answer one question together, in the machine's own fieldset: a [RetroDesktopGroupBox], its etched
-/// frame named by [labelText] (the legend) standing in the line, the [children] inside it down a column (or along a
-/// row, [direction]), and under them the [helperText] in the meta grey, or in its place the [errorText] after the
-/// warning sign. With no [labelText] the controls and their note stand without a frame.
+/// Several fields that belong together, in a frame with one title, one help text and one error.
 ///
-/// A screen reader hears the legend as the group's name, the error and help as its hint, and the group invalid while
-/// [errorText] is set; each control keeps its own node, and the error marks every control inside as wrong. Built on
-/// ui_core's RawInputDecorator.
+/// Without a [labelText] there is no frame.
 ///
 /// ```dart
 /// RetroDesktopFieldset(labelText: 'Startup', children: [RetroDesktopCheckRow(label: Text('Sync on start'), value: sync, onChanged: setSync)])
 /// ```
 class RetroDesktopFieldset extends StatelessWidget {
-  /// A fieldset round [children].
+  /// A group of [children].
   const RetroDesktopFieldset({
     super.key,
     required this.children,
@@ -35,25 +30,25 @@ class RetroDesktopFieldset extends StatelessWidget {
     this.direction = Axis.vertical,
   });
 
-  /// The controls.
+  /// The fields.
   final List<Widget> children;
 
-  /// The legend: what the controls answer, in the frame's line.
+  /// The title, in the line of the frame.
   final String? labelText;
 
-  /// A note under the controls.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, in the note's place, or null.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Whether an answer is required: a mark after the legend, "required" spoken.
+  /// Whether it must be filled in; there is a mark after the title.
   final bool required;
 
-  /// Whether the controls take input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the fields are below or beside each other.
   final Axis direction;
 
   @override
@@ -123,21 +118,15 @@ class RetroDesktopFieldset extends StatelessWidget {
   }
 }
 
-/// Checkboxes that answer one question, any number of them checked, in a [RetroDesktopFieldset]: a
-/// [RetroDesktopCheckRow] per option, the legend ([labelText]) in the group box's line and the note or error under
-/// them. With [selectAllLabel], a parent row heads the set, the options indented under it: checked while every option
-/// is, clear while none is, and mixed (the grey mark) between; a press checks every option that takes one, or clears
-/// them once all are checked.
+/// Several checkboxes with one title, one help text and one error.
 ///
-/// The options checked are [value], the page's, or the group's own from [initialValue]; [onChanged] hears each change
-/// in the options' order, and a null [onChanged] turns every row off ([isEnabled] turns off one). Each row is a tab stop
-/// and Space checks it. Built on ui_core's RawCheckboxGroup.
+/// [selectAllLabel] adds a checkbox above them that checks all or none.
 ///
 /// ```dart
 /// RetroDesktopCheckboxGroup<String>(labelText: 'Show', options: const ['Hidden files', 'Extensions'], labelOf: (o) => o, value: shown, onChanged: setShown)
 /// ```
 class RetroDesktopCheckboxGroup<T> extends StatelessWidget {
-  /// A check row per option in [options], in a fieldset.
+  /// A checkbox for each of [options].
   const RetroDesktopCheckboxGroup({
     super.key,
     required this.options,
@@ -155,43 +144,43 @@ class RetroDesktopCheckboxGroup<T> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The options, in order.
+  /// The options.
   final List<T> options;
 
-  /// The words on an option's row.
+  /// Returns the label of an option.
   final String Function(T option) labelOf;
 
-  /// The options checked, the page's; null keeps them here, from [initialValue].
+  /// The checked options, if you keep the state yourself; null lets it keep its own.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options that are checked at first, if you don't give [value].
   final Set<T> initialValue;
 
-  /// Told the options checked, in the options' order; null turns every row off.
+  /// Called with the checked options; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the rows answer.
+  /// The title.
   final String? labelText;
 
-  /// A note under the rows.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, or null: every box is marked wrong.
+  /// The error text under it; the checkboxes are then shown as wrong.
   final String? errorText;
 
-  /// Whether an answer is required.
+  /// Whether it must be filled in.
   final bool required;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be used; null for all.
   final bool Function(T option)? isEnabled;
 
-  /// The words of a parent row over the options ("Select all"); null: none.
+  /// The label of the checkbox that checks all or none, such as "Select all"; null shows none.
   final String? selectAllLabel;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the checkboxes are below or beside each other.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [labelText].
+  /// The name for a screen reader, for a group without a [labelText].
   final String? semanticLabel;
 
   @override

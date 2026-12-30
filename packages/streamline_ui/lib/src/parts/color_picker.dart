@@ -14,18 +14,18 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'pickers.dart';
 
-/// A ready-made colour a [StreamlineColorPicker] offers.
+/// A colour that a [StreamlineColorPicker] offers.
 ///
 /// {@category Inputs}
 @immutable
 class StreamlineSwatch {
-  /// [color], named [label].
+  /// [color] with the name [label].
   const StreamlineSwatch({required this.color, required this.label});
 
   /// The colour.
   final Color color;
 
-  /// Its name, which a screen reader says.
+  /// The name, which a screen reader reads.
   final String label;
 
   @override
@@ -36,17 +36,13 @@ class StreamlineSwatch {
   int get hashCode => Object.hash(color, label);
 }
 
-/// A colour mixed on an enamel plate and in slots, as on an instrument: the
-/// plate sets how strong and how bright it is, the slots its hue and, with
-/// [showAlpha], how opaque. Knurled knobs with the colour enamelled on their
-/// caps stand where it is. Under them the colour is shown on a plate, its
-/// code lit behind a window.
+/// A colour picker: an area for saturation and brightness, a slider for the hue
+/// and, with [showAlpha], one for the opacity. Below them it shows the colour
+/// and its code, and [swatches] to choose from.
 ///
-/// [swatches] are enamel keys of ready-made colours; the chosen one is
-/// latched down with its jewel lit.
-///
-/// Drag a knob or press where it should stand; the arrow keys move the one
-/// with the focus. The plate does not mirror right to left; the slots do.
+/// Drag a knob or press where it should go; the arrow keys move the one with
+/// the focus. The sliders are mirrored where text runs from right to left, the
+/// area isn't.
 ///
 /// ```dart
 /// StreamlineColorPicker(
@@ -61,7 +57,7 @@ class StreamlineSwatch {
 ///
 /// {@category Inputs}
 class StreamlineColorPicker extends StatefulWidget {
-  /// A picker standing at [value].
+  /// A colour picker with [value].
   const StreamlineColorPicker({
     super.key,
     required this.value,
@@ -77,14 +73,14 @@ class StreamlineColorPicker extends StatefulWidget {
   /// Called with each new colour.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it sets how opaque the colour is.
+  /// Whether the opacity can be changed.
   final bool showAlpha;
 
-  /// Ready-made colours, under the slots.
+  /// Colours to choose from, below the sliders.
   final List<StreamlineSwatch> swatches;
 
-  /// Its style over [StreamlineThemeData.colorPickerStyle]: its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.colorPickerStyle]. Uses only its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -176,11 +172,13 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
         showAlpha: widget.showAlpha,
         areaHeight: 168,
         areaBuilder: (context, area) =>
-            InkPaint(painter: _Plate(m, seated, area.color.hue)),
+            StreamlinePaint(painter: _Plate(m, seated, area.color.hue)),
         areaThumbBuilder: (context, area) => knob(area.states, onPlate: true),
         trackBuilder: (context, channel, hsv) => SizedBox(
           height: 14,
-          child: InkPaint(painter: _Slot(m, seated, channel, hsv, rtl: rtl)),
+          child: StreamlinePaint(
+            painter: _Slot(m, seated, channel, hsv, rtl: rtl),
+          ),
         ),
         thumbBuilder: (context, states) => knob(states),
         layoutBuilder: (context, parts) => Column(
@@ -202,7 +200,7 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
                 SizedBox(
                   width: 52,
                   height: 30,
-                  child: InkPaint(painter: _Shown(m, seated, color)),
+                  child: StreamlinePaint(painter: _Shown(m, seated, color)),
                 ),
                 const Gap(10),
                 Flexible(
@@ -247,10 +245,10 @@ class _ColorPickerState extends State<StreamlineColorPicker> {
   }
 }
 
-/// A knurled knob at [o], its cap enamelled in [color].
+/// Draws a knob at [o] with [color] on it.
 ///
-/// On the plate it can stand on any colour: there the light round it fades
-/// into a shade of its own, so that it shows on a white and on a black.
+/// On the area it can stand on any colour, so the focus light round it has a
+/// dark rim there.
 void _capped(
   Canvas c,
   Metal m,
@@ -294,8 +292,7 @@ void _capped(
     ..rrect(face, Ink(const Color(0x80101418)), stroke: 1);
 }
 
-/// The plate of one hue: stronger to the right, darker downwards. Keyboard
-/// focus lights the lamp under its knob.
+/// The area for one hue: more saturated to the right, darker toward the bottom.
 class _Plate extends CustomPainter {
   _Plate(this.m, this.seated, this.hue);
 
@@ -324,7 +321,7 @@ class _Plate extends CustomPainter {
       old.m != m || old.seated != seated || old.hue != hue;
 }
 
-/// A slot with a channel's colours under its glass.
+/// The slot of a slider, with its colours.
 class _Slot extends CustomPainter {
   _Slot(this.m, this.seated, this.channel, this.color, {required this.rtl});
 
@@ -369,7 +366,8 @@ class _Slot extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// Grey and white checks in [r]: what a clear colour is seen over.
+/// Draws grey and white squares in [r], behind a colour that can be seen
+/// through.
 void _checks(Canvas c, RRect r) {
   const cell = 5.0;
   c
@@ -388,7 +386,7 @@ void _checks(Canvas c, RRect r) {
   c.restore();
 }
 
-/// The colour chosen, on a small enamel plate.
+/// The chosen colour.
 class _Shown extends CustomPainter {
   _Shown(this.m, this.seated, this.color);
 
@@ -409,7 +407,7 @@ class _Shown extends CustomPainter {
       old.m != m || old.seated != seated || old.color != color;
 }
 
-/// A key of one colour's enamel; chosen, it is latched down, its jewel lit.
+/// The button of a swatch. It stays down when chosen, with a light on it.
 class _SwatchKey extends StatefulWidget {
   const _SwatchKey(this.swatch);
 

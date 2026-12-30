@@ -12,10 +12,9 @@ import 'choices.dart';
 import 'common.dart';
 import 'row_layout.dart';
 
-/// Rows under one another in a box with a thin edge and a line between them.
+/// Rows below each other, with a line between them and a border around them.
 ///
-/// A [quiet] one has no box. It is as high as its rows; put it in a scroll view
-/// where they may be many.
+/// It doesn't scroll; put a long one into a scroll view.
 ///
 /// ```dart
 /// SpectrumList(
@@ -31,7 +30,7 @@ import 'row_layout.dart';
 ///
 /// {@category Containers}
 class SpectrumList extends StatelessWidget {
-  /// The rows [children].
+  /// A list of [children].
   const SpectrumList({
     super.key,
     required this.children,
@@ -43,14 +42,16 @@ class SpectrumList extends StatelessWidget {
   /// The rows, usually [SpectrumListTile]s.
   final List<Widget> children;
 
-  /// Whether it has no box.
+  /// Whether it has no background and no border.
   final bool quiet;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [SpectrumThemeData.listStyle]: the box, its edge and the
-  /// corner.
+  /// Its style, over [SpectrumThemeData.listStyle].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `borderRadius` and
+  /// `shadows`. A [quiet] list uses only `borderRadius`, for its rows.
   final SpectrumStyle? style;
 
   @override
@@ -117,9 +118,9 @@ class SpectrumList extends StatelessWidget {
   }
 }
 
-/// Where a row stands in its list. Not exported.
+/// The place of a row in its list.
 class SpectrumRowPlace extends InheritedWidget {
-  /// [child] with [corners].
+  /// The place of [child].
   const SpectrumRowPlace({
     super.key,
     required this.isLast,
@@ -127,13 +128,13 @@ class SpectrumRowPlace extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether no row is under it.
+  /// Whether it is the last row.
   final bool isLast;
 
-  /// The corners it shares with its list.
+  /// The corners of the row, which are those of the list at its ends.
   final BorderRadius corners;
 
-  /// The place of the row at [context].
+  /// The place of the row above [context]; null outside a list.
   static SpectrumRowPlace? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<SpectrumRowPlace>();
 
@@ -142,11 +143,11 @@ class SpectrumRowPlace extends InheritedWidget {
       old.isLast != isLast || old.corners != corners;
 }
 
-/// A row of a [SpectrumList]: words, a line about them, something before them
-/// and something at its end.
+/// A row of a [SpectrumList], with a title, a description and something before
+/// or after them.
 ///
-/// With an [onSelectedChanged] it has a check box; a press anywhere on the row
-/// checks it, unless the row has an [onPressed] of its own.
+/// With [onSelectedChanged] it has a checkbox. A press on the row checks it
+/// too, unless the row has [onPressed].
 ///
 /// ```dart
 /// SpectrumListTile(
@@ -159,7 +160,7 @@ class SpectrumRowPlace extends InheritedWidget {
 ///
 /// {@category Containers}
 class SpectrumListTile extends StatelessWidget {
-  /// A row that says [title].
+  /// A row with [title].
   const SpectrumListTile({
     super.key,
     required this.title,
@@ -177,44 +178,43 @@ class SpectrumListTile extends StatelessWidget {
     this.style,
   });
 
-  /// Its first line.
+  /// The title.
   final Widget title;
 
-  /// Its second line.
+  /// A second line below the title.
   final Widget? description;
 
-  /// What stands before the words: an icon, a picture.
+  /// Something before the title, such as an icon or an avatar.
   final Widget? leading;
 
-  /// What stands at its end: words, or a quiet tool.
+  /// Something at the end, such as a text or a button.
   final Widget? trailing;
 
-  /// Called on a press; null for a row that is not pressed.
+  /// Called when pressed; null for a row that only shows something.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Whether it is chosen.
+  /// Whether it is selected.
   final bool isSelected;
 
-  /// Called with whether it is chosen; null for a row without a check box.
+  /// Called with the new value of the checkbox; null shows no checkbox.
   final ValueChanged<bool>? onSelectedChanged;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader says in place of its words.
+  /// The name for a screen reader; the texts when null.
   final String? semanticLabel;
 
-  /// Its focus where it is pressed; its own when null.
+  /// The focus node of a row that can be pressed; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states where it is pressed, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.listTileStyle]: the face, the words, the
-  /// icons, the padding and the least size.
+  /// Its style, over [SpectrumThemeData.listTileStyle].
   final SpectrumStyle? style;
 
   @override

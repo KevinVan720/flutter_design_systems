@@ -9,23 +9,10 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// How far a task the reader is waiting on has come, in words and a bar:
-/// its [label] over it ("Uploading proof of address"), a square-ended bar
-/// in the action colour filling a track of the action's tint on a
-/// hairline, and under
-/// it how far in words ([valueLabel], or the share: "40%"). A new [value]
-/// springs the bar to it. With no [value] it is a wait without a measure:
-/// a block slides along the track (it stands still in the middle under
-/// Reduce Motion), and [valueLabel] says what is happening.
+/// A bar that shows how far a task is, such as an upload.
 ///
-/// It is for a wait the reader watches (a file going up); a page's own
-/// steps are said in words (the page's caption), and the steps of a form
-/// in a [CivicStepIndicator]. A screen reader hears a progress bar called
-/// [label] (with [valueLabel]), at its share; without a measure, a wait.
-///
-/// Reads [CivicStyle]'s fill (the track), foreground (the bar), textStyle
-/// (the label) and corners (or shape, the track's): its `style:`, then
-/// [CivicThemeData.progressBarStyle].
+/// With a null [value] it shows only that the task is running. For the steps of
+/// a form, use a [CivicStepIndicator].
 ///
 /// ```dart
 /// CivicProgressBar(
@@ -35,7 +22,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicProgressBar extends StatelessWidget {
-  /// A progress bar.
+  /// A bar for a task.
   const CivicProgressBar({
     super.key,
     required this.label,
@@ -44,23 +31,22 @@ class CivicProgressBar extends StatelessWidget {
     this.style,
   });
 
-  /// What is under way, over the bar.
+  /// The label, such as "Uploading proof of address".
   final Widget label;
 
-  /// How far, 0 to 1; null: a wait without a measure.
+  /// How far it is, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// How far in words, under the bar; null: the share ("40%"), or nothing
-  /// for a wait without a measure.
+  /// The text under the bar; when null, a percentage, or nothing when [value]
+  /// is null.
   final String? valueLabel;
 
-  /// Overrides for this bar's look.
+  /// Its style, over [CivicThemeData.progressBarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `padding`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
-  /// The bar's height.
+  /// The height of the bar.
   static const double thickness = 10;
 
   @override
@@ -155,7 +141,7 @@ class CivicProgressBar extends StatelessWidget {
   }
 }
 
-/// The block that slides along a track while there is no measure.
+/// The moving bar while it isn't known how far the task is.
 class _Sliding extends StatefulWidget {
   const _Sliding({
     required this.track,

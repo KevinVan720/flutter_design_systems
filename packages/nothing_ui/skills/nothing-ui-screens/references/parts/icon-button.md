@@ -18,17 +18,17 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
 - `bool? isSelected`: Whether a toggle is on. A toggle that is on is filled. Null makes it a plain button.
 - `bool loading = false`: Whether the action is still running. Dots take the icon's place, and presses are ignored.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`NothingIconButton.primary(…)`: The main action, filled. Without `isSelected`.
+`NothingIconButton.primary(…)`: A main button, which is filled. Without `isSelected`.
 
-`NothingIconButton.accent(…)`: The one thing that matters, in the accent. Without `isSelected`.
+`NothingIconButton.accent(…)`: A button in the accent colour, for the one thing that matters most. Without `isSelected`.
 
-`NothingIconButton.plain(…)`: The icon alone, with a disc under a pointer or a press.
+`NothingIconButton.plain(…)`: A button without a background until it is used.
 
-Used with it: [`NothingIcon`](marks.md).
+Used with it: [`NothingIcon`](icons-and-pictures.md).
 
 ## Add a day
 

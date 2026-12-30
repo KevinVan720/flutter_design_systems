@@ -1,5 +1,4 @@
-/// Cyberdeck's date-time picker: [CyberdeckDateTimePicker], a day and a
-/// time typed in one field, or picked on one panel and committed once.
+/// [CyberdeckDateTimePicker], a field for a day and a time.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,31 +15,17 @@ import 'pickers.dart' show CyberdeckCalendar;
 import 'text_field.dart';
 import 'theme.dart';
 
-/// A day and a time as one value, such as when a call starts: the day's
-/// figures and the time's typed in one cut well, and a calendar key at its
-/// end that opens a panel with the month, an Enter time well, Cancel and
-/// OK. It is the date picker's calendar and the time picker's well
-/// together, committed once as MUI X's and Ant Design's are.
+/// A field for a day and a time, such as when a meeting starts. They can be
+/// typed, or chosen in a panel with a calendar and the time.
 ///
-/// The panel holds a draft: a day picked and a time typed change only the
-/// draft, OK (or Enter in the time) sends it to [onChanged] once, Cancel or
-/// Escape drops it. The field sends a value once both its day and its time
-/// are complete, and null when a figure is cleared. The day is kept between
-/// [firstDate] and [lastDate]; one typed outside them puts the field in
-/// error.
-///
-/// Tab goes through the day's figures and the time's, then to the key; the
-/// figure being typed is set in the fill ink, as the time picker's. A
-/// screen reader hears the field's label and its value, the panel as a
-/// dialog and each day by its date. Right to left the figures and the
-/// month's days run from the right; where the field is too narrow the time
-/// moves under the day.
+/// In the panel, OK takes the new value and Cancel or Escape keeps the old one.
+/// A typed day outside [firstDate] and [lastDate] is an error.
 ///
 /// ```dart
 /// CyberdeckDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
 /// ```
 class CyberdeckDateTimePicker extends StatelessWidget {
-  /// A date-time field at [value].
+  /// A field with the day and time [value].
   const CyberdeckDateTimePicker({
     super.key,
     required this.value,
@@ -57,43 +42,42 @@ class CyberdeckDateTimePicker extends StatelessWidget {
     this.alwaysUse24HourFormat,
   });
 
-  /// The day and time; null while there is none.
+  /// The day and the time; null for none.
   final DateTime? value;
 
-  /// A day and a time committed or typed, or null when a figure is cleared;
-  /// null turns the field off.
+  /// Called with the new day and time, or with null when a part of it is
+  /// deleted; null disables the field.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget above it, in place of [labelText].
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget under it for an error, in place of [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day that is marked as today; null takes the device's.
   final DateTime? currentDate;
 
-  /// The time the panel offers while [value] is null; null leaves it empty,
-  /// so OK waits for one to be typed.
+  /// The time the panel has at first, if there is no [value]; null leaves it
+  /// empty.
   final RawTimeOfDay? initialTime;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether the time has 24 hours; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   @override
@@ -320,7 +304,17 @@ Widget _well(
                       child: parts,
                     ),
                   ),
-                  ?end,
+                  // As high as the field at most, whatever its target.
+                  if (end != null)
+                    ConstrainedBox(
+                      constraints: BoxConstraints(
+                        maxHeight: cyberdeckGrownHeight(
+                          context,
+                          theme.controlHeight,
+                        ),
+                      ),
+                      child: end,
+                    ),
                 ],
               ),
             ),

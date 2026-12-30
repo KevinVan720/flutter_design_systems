@@ -46,6 +46,14 @@ OutlinedBorder _panelRowShape(BuildContext context, {double inset = 12}) {
 /// menu's), so the one sunk row stands concentric in it, the same distance from every edge.
 const double neumorphicMenuInset = 6;
 
+/// How tall an option stands in a field's open list, a select's, a combobox's and a multi-select's.
+const double neumorphicOptionHeight = 48;
+
+/// The style of a [NeumorphicPanelRow] that is an option of a field's open list.
+const NeumorphicStyle neumorphicOptionStyle = NeumorphicStyle(
+  minimumSize: WidgetStatePropertyAll(Size(0, neumorphicOptionHeight)),
+);
+
 /// The room a field's open list keeps round its rows: a tight one, so the chosen row's well keeps the most of the
 /// field's inset round its words.
 const double _fieldListInset = 3;
@@ -166,13 +174,9 @@ class NeumorphicPanel extends StatelessWidget {
   final EdgeInsets padding;
 
   /// The surface's own style, before the menu theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it holds a menu's rows: whichever moved last, the keys or the pointer, has the one lit
@@ -303,8 +307,7 @@ class NeumorphicPanelRow extends StatelessWidget {
 
   /// The menu's own style for the row's states.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final NeumorphicStyle? style;
 
   @override
@@ -468,7 +471,7 @@ class NeumorphicPanelRow extends StatelessWidget {
               neumorphicGlyph(
                 context,
                 RawGlyph.check,
-                size: look.iconSize,
+                size: iconSize,
                 color: look.foregroundColor ?? c.pigmentTextOnTint,
               ),
             ],

@@ -7,9 +7,8 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'common.dart';
 
-/// The page's main action, standing over the page's corner and lit from below.
-///
-/// It is the page's one lit button. Toasts stay clear of it.
+/// A round button in the corner of a page, for its main action. Toasts don't
+/// cover it.
 ///
 /// ```dart
 /// AuroraFloatingActionButton(
@@ -21,7 +20,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class AuroraFloatingActionButton extends StatelessWidget {
-  /// A round button with [icon], or a longer one with a [label] too.
+  /// A round button with [icon], and with a [label] a longer one.
   const AuroraFloatingActionButton({
     super.key,
     required this.icon,
@@ -40,27 +39,27 @@ class AuroraFloatingActionButton extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// Words beside it.
+  /// The label beside the icon.
   final Widget? label;
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AuroraThemeData.floatingActionButtonStyle]: the light, the
-  /// face, the words, the icon and its size, the corner, the padding and the
-  /// cursor.
+  /// Its style, over [AuroraThemeData.floatingActionButtonStyle]: the light,
+  /// the background, the text, the icon and its size, the corners, the space
+  /// inside and the mouse cursor.
   final AuroraStyle? style;
 
   @override

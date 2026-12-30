@@ -2,9 +2,9 @@
 
 ## `showNothingDialog`
 
-Opens a dialog and waits for its answer.
+Opens a dialog and returns what it was closed with.
 
-`showNothingDialog<T>(…)` gives `Future<T?>`: Opens the `NothingDialog` that `builder` builds over a dimmed page, and gives what it is closed with.
+`showNothingDialog<T>(…)` gives `Future<T?>`: Opens the dialog of `builder`, and returns what it was closed with.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`
@@ -14,9 +14,9 @@ Opens a dialog and waits for its answer.
 
 ## `showNothingDatePicker`
 
-Asks for one day in a dialog.
+Opens a dialog with a calendar and returns the chosen day.
 
-`showNothingDatePicker(…)` gives `Future<DateTime?>`: Asks for one day in a dialog: a band with the day in large letters over its month, and two buttons.
+`showNothingDatePicker(…)` gives `Future<DateTime?>`: Opens a dialog with a calendar, and returns the chosen day, or null.
 
 - `required BuildContext context`
 - `DateTime? initialDate`
@@ -29,34 +29,34 @@ Asks for one day in a dialog.
 
 ## `NothingSheet`
 
-The panel of a bottom sheet: a title, its content, its buttons.
+A sheet at the bottom, with a title, its content and buttons.
 
 `NothingSheet(…)`
 
-- `Widget? title`: Its heading.
-- `List<Widget> actions = const []`: The buttons at its foot, the main one last.
-- `VoidCallback? onClose`: Closes it: a button beside the title when given.
-- `ScrollController? scrollController`: Scrolls `child`, so that a drag moves the sheet once the content is at its top.
-- `required Widget child`: What it holds.
+- `Widget? title`: The title.
+- `List<Widget> actions = const []`: The buttons at the bottom, the main one last.
+- `VoidCallback? onClose`: Called by the close button; null shows none.
+- `ScrollController? scrollController`: The scroll controller of `child`, so that a drag moves the sheet when the content is at its top.
+- `required Widget child`: What is on it.
 
 ## `NothingSideSheet`
 
-The panel of a side sheet.
+A sheet at the side.
 
 `NothingSideSheet(…)`
 
-- `Widget? title`: Its heading.
-- `List<Widget> actions = const []`: The buttons at its foot, the main one last.
-- `VoidCallback? onClose`: Closes it: a button beside the title when given.
-- `RawSheetEdge edge = RawSheetEdge.end`: The side it stands at.
-- `required Widget child`: What it holds.
+- `Widget? title`: The title.
+- `List<Widget> actions = const []`: The buttons at the bottom, the main one last.
+- `VoidCallback? onClose`: Called by the close button; null shows none.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side it is at.
+- `required Widget child`: What is on it.
 
 ## `NothingContextMenu`
 
-Commands on a right click or a long press.
+A menu that opens on a right click or a long press.
 
 `NothingContextMenu(…)`
 
-- `required List<RawMenuEntry> entries`: The menu's rows.
-- `String? semanticLabel`: The menu's name for a screen reader.
-- `required Widget child`: What it is for.
+- `required List<RawMenuEntry> entries`: The entries of the menu.
+- `String? semanticLabel`: The name for a screen reader.
+- `required Widget child`: What the menu is for.

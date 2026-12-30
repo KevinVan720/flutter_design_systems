@@ -14,14 +14,14 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `BrutalBreadcrumb(…)`
 
 - `required List<BrutalCrumb> crumbs`: Path from the outermost folder to the current location.
-- `String? semanticLabel`: What a screen reader calls the path as a whole; null says `BrutalLocalizations.breadcrumbLabel` ("Breadcrumb").
+- `String? semanticLabel`: The name for a screen reader; null uses `BrutalLocalizations.breadcrumbLabel`.
 
 ## Its pieces
 
 `BrutalCrumb(label, …)`
 
-- `Widget label`: Its name.
-- `VoidCallback? onPressed`: Goes there; null for the page you are on.
+- `Widget label`: The name.
+- `VoidCallback? onPressed`: Called on a tap; null for the current page.
 
 Used with it: [`BrutalButton`](button.md).
 

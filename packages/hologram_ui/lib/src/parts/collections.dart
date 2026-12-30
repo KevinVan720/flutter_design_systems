@@ -11,13 +11,11 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'feedback.dart' show HologramSpinner;
 
-/// A heading that opens and closes what is under it: a chevron that turns
-/// down, the title, and the body drawn down under it (at once under Reduce
-/// Motion). Enter or Space toggles it; the heading lights under a pointer
-/// and the keyboard. Built on ui_core's `RawDisclosure`.
+/// A heading that opens and closes the content below it.
 ///
-/// In a [HologramAccordion] give it a [value]; the accordion keeps which
-/// are open.
+/// Enter and Space do the same as a tap. With Reduce Motion the content only
+/// fades. In a [HologramAccordion] it needs a [value], and the accordion
+/// remembers what is open.
 ///
 /// ```dart
 /// HologramDisclosure(title: const Text('Rounding'), child: const Text('To the quarter hour.'))
@@ -25,7 +23,7 @@ import 'feedback.dart' show HologramSpinner;
 ///
 /// {@category Display}
 class HologramDisclosure extends StatelessWidget {
-  /// A disclosure of [child] under [title].
+  /// A [title] that opens and closes [child].
   const HologramDisclosure({
     super.key,
     required this.title,
@@ -41,38 +39,41 @@ class HologramDisclosure extends StatelessWidget {
     this.style,
   });
 
-  /// The heading's words.
+  /// The title.
   final Widget title;
 
-  /// What it opens to.
+  /// The content.
   final Widget child;
 
-  /// A glyph before the title.
+  /// An icon before the title.
   final Widget? leading;
 
-  /// What stands at the heading's end: a count, a status.
+  /// What is at the end of the heading, such as a number.
   final Widget? trailing;
 
-  /// Its key in a [HologramAccordion].
+  /// Its value in a [HologramAccordion].
   final Object? value;
 
-  /// Whether it is open, when the app keeps it; null keeps it here.
+  /// Whether it is open, when the app remembers it; null leaves it to the
+  /// component.
   final bool? expanded;
 
-  /// Whether it starts open, when it keeps it.
+  /// Whether it is open at first, when [expanded] is null.
   final bool initiallyExpanded;
 
-  /// Called with whether it is opening.
+  /// Called with whether it opens.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Whether it opens and closes.
+  /// Whether it can be opened and closed.
   final bool enabled;
 
-  /// Whether the body keeps its state while closed.
+  /// Whether the content keeps its state while it is closed.
   final bool maintainState;
 
-  /// Its style over [HologramThemeData.disclosureStyle]: the heading's
-  /// `foregroundColor`, `padding`, `textStyle` (selected while open).
+  /// The style of the heading, over [HologramThemeData.disclosureStyle], with
+  /// [WidgetState.selected] while it is open.
+  ///
+  /// Uses `foregroundColor`, `textStyle`, `padding` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -218,10 +219,10 @@ class HologramDisclosure extends StatelessWidget {
   }
 }
 
-/// Disclosures stacked in one plane, a rule of light between them. The
-/// arrows move between their headings, Home and End go to the ends; with
-/// [multiple] false, opening one closes the others. Built on ui_core's
-/// `RawAccordion`.
+/// Several [HologramDisclosure]s on one surface, with lines between them.
+///
+/// The arrow keys, Home and End move between the headings. With [multiple]
+/// false, one closes when another opens.
 ///
 /// ```dart
 /// HologramAccordion<String>(children: [
@@ -232,7 +233,7 @@ class HologramDisclosure extends StatelessWidget {
 ///
 /// {@category Display}
 class HologramAccordion<T> extends StatelessWidget {
-  /// An accordion of [children], each a [HologramDisclosure] with a value.
+  /// An accordion with [children], each a [HologramDisclosure] with a value.
   const HologramAccordion({
     super.key,
     required this.children,
@@ -245,29 +246,31 @@ class HologramAccordion<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The disclosures.
+  /// The [HologramDisclosure]s.
   final List<Widget> children;
 
-  /// The values open, when the app keeps them; null keeps them here.
+  /// The values that are open, when the app remembers them; null leaves it to
+  /// the component.
   final Set<T>? expanded;
 
-  /// The values open at first, when it keeps them.
+  /// The values that are open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Called with the values open after a change.
+  /// Called with the open values after a change.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several may be open at once.
+  /// Whether several can be open at once.
   final bool multiple;
 
-  /// Whether the last open one may close.
+  /// Whether the last open one can be closed.
   final bool collapsible;
 
-  /// Whether they stand in a plane.
+  /// Whether there is a surface behind them.
   final bool framed;
 
-  /// Its style over [HologramThemeData.accordionStyle]: `sideColor` (its
-  /// plane's light and its rules).
+  /// Its style, over [HologramThemeData.accordionStyle].
+  ///
+  /// Uses `sideColor` for the surface and the lines.
   final RawStyle? style;
 
   @override
@@ -316,9 +319,10 @@ class HologramAccordion<T> extends StatelessWidget {
   }
 }
 
-/// A group of rows under one heading: the rows in one plane of light, a
-/// rule between them, a note under the group. The heading names the group
-/// to a screen reader.
+/// A group of rows on one surface, with lines between them, a heading above and
+/// a note below.
+///
+/// A screen reader uses the heading as the name of the group.
 ///
 /// ```dart
 /// HologramListGroup(
@@ -330,7 +334,7 @@ class HologramAccordion<T> extends StatelessWidget {
 ///
 /// {@category Display}
 class HologramListGroup extends StatelessWidget {
-  /// A group of [children].
+  /// A group with [children].
   const HologramListGroup({
     super.key,
     required this.children,
@@ -342,14 +346,15 @@ class HologramListGroup extends StatelessWidget {
   /// The rows.
   final List<Widget> children;
 
-  /// Words over the group.
+  /// The heading above the group.
   final Widget? header;
 
-  /// A note under it.
+  /// A note below the group.
   final Widget? footer;
 
-  /// Its style over [HologramThemeData.listGroupStyle]: `sideColor` (its
-  /// plane's light and its rules).
+  /// Its style, over [HologramThemeData.listGroupStyle].
+  ///
+  /// Uses `sideColor` for the surface and the lines.
   final RawStyle? style;
 
   @override
@@ -422,17 +427,16 @@ class HologramListGroup extends StatelessWidget {
   }
 }
 
-/// A scroll view with Hologram's scroll bar: a thin bar of light that a
-/// drag moves and that brightens under a pointer; a press on the track
-/// pages. The area is a tab stop, so the arrows, Page Up and Page Down
-/// scroll it, and its edge lights while the keyboard is on it. Built on
-/// ui_core's `RawScrollArea`.
+/// A scroll view with a scrollbar that can be dragged.
 ///
-/// [child] must scroll with [controller].
+/// A press on the track scrolls by a page. The area takes the keyboard focus,
+/// so that the arrow keys, Page Up and Page Down scroll it.
+///
+/// [child] has to scroll with [controller].
 ///
 /// {@category Display}
 class HologramScrollArea extends StatelessWidget {
-  /// A scroll area round [child].
+  /// A scrollbar for [child].
   const HologramScrollArea({
     super.key,
     required this.controller,
@@ -444,27 +448,28 @@ class HologramScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// The controller [child] scrolls with.
+  /// The controller of the scroll view in [child].
   final ScrollController controller;
 
   /// The scroll view.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// The direction it scrolls in.
   final Axis axis;
 
-  /// Whether the bar shows at rest; otherwise while it scrolls and under
-  /// a pointer.
+  /// Whether the scrollbar is always shown, or only while it scrolls and under
+  /// the pointer.
   final bool alwaysShown;
 
-  /// Whether the area is a tab stop.
+  /// Whether the area takes the keyboard focus.
   final bool focusable;
 
-  /// What a screen reader calls the area.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.scrollAreaStyle]: `sideColor` (the
-  /// bar's light).
+  /// Its style, over [HologramThemeData.scrollAreaStyle].
+  ///
+  /// Uses `sideColor` for the scrollbar.
   final RawStyle? style;
 
   @override
@@ -538,10 +543,10 @@ class HologramScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes and a divider a drag moves: a rule of light with a grip that
-/// lights under a pointer, a drag and the keyboard. The divider is a tab
-/// stop: the arrows move it, Enter folds the first pane away and brings it
-/// back. Built on ui_core's `RawSplitView`.
+/// Two areas with a line between them that can be dragged.
+///
+/// With the keyboard focus on the line, the arrow keys move it, and Enter
+/// closes the first area and opens it again.
 ///
 /// ```dart
 /// HologramSplitView(first: list, second: detail, initialFraction: 0.35, minFirst: 220)
@@ -549,7 +554,7 @@ class HologramScrollArea extends StatelessWidget {
 ///
 /// {@category Display}
 class HologramSplitView extends StatefulWidget {
-  /// [first] and [second] split by a divider.
+  /// [first] and [second] beside each other.
   const HologramSplitView({
     super.key,
     required this.first,
@@ -564,35 +569,37 @@ class HologramSplitView extends StatefulWidget {
     this.style,
   });
 
-  /// The first pane: the start, or the top.
+  /// The first area, at the start or at the top.
   final Widget first;
 
-  /// The second pane.
+  /// The second area.
   final Widget second;
 
-  /// Which way the panes lie: side by side, or one over the other.
+  /// Whether they are side by side or one above the other.
   final Axis axis;
 
-  /// The first pane's share, when the app keeps it; null keeps it here.
+  /// The share of the first area, when the app remembers it; null leaves it to
+  /// the component.
   final double? fraction;
 
-  /// The first pane's share at first, when it keeps it.
+  /// The share of the first area at first, when [fraction] is null.
   final double initialFraction;
 
-  /// Called with the share as the divider moves.
+  /// Called with the share while the line moves.
   final ValueChanged<double>? onChanged;
 
-  /// The least the first pane is.
+  /// The smallest size of the first area.
   final double minFirst;
 
-  /// The least the second pane is.
+  /// The smallest size of the second area.
   final double minSecond;
 
-  /// What a screen reader calls the divider.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.splitViewStyle]: `sideColor` (the
-  /// divider's light).
+  /// Its style, over [HologramThemeData.splitViewStyle].
+  ///
+  /// Uses `sideColor` for the line and its handle.
   final RawStyle? style;
 
   @override
@@ -670,11 +677,11 @@ class _HologramSplitViewState extends State<HologramSplitView> {
   }
 }
 
-/// Pull to refresh: a pull on [child] (a scroll view) draws a disc of
-/// light down, its ring filling as the pull nears its mark; let go past it
-/// and the ring runs until [onRefresh] ends. A screen reader gets a
-/// "Refresh" action and hears it start and end. Built on ui_core's
-/// `RawRefreshIndicator`.
+/// Pull down to load again.
+///
+/// A disc comes down while the user pulls [child], with a ring that fills. When
+/// it is full and the user lets go, the ring turns until [onRefresh] is done. A
+/// screen reader has an action for it and says when it starts and ends.
 ///
 /// ```dart
 /// HologramRefreshIndicator(onRefresh: reload, child: ListView(children: rows))
@@ -682,7 +689,7 @@ class _HologramSplitViewState extends State<HologramSplitView> {
 ///
 /// {@category Feedback}
 class HologramRefreshIndicator extends StatelessWidget {
-  /// Pull to refresh on [child].
+  /// Pull to refresh for [child].
   const HologramRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -691,17 +698,19 @@ class HologramRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Called on a full pull; the ring runs until it completes.
+  /// Loads the content again. The ring turns until it completes.
   final Future<void> Function() onRefresh;
 
   /// The scroll view.
   final Widget child;
 
-  /// The screen reader's action's name; "Refresh" when null.
+  /// The name of the action for a screen reader; null uses "Refresh" in the
+  /// user's language.
   final String? refreshLabel;
 
-  /// Its style over [HologramThemeData.refreshStyle]: `sideColor` (the
-  /// disc's light).
+  /// Its style, over [HologramThemeData.refreshStyle].
+  ///
+  /// Uses `sideColor` for the disc and the ring.
   final RawStyle? style;
 
   @override

@@ -3,17 +3,14 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Lays [child] out [by] wider on each side than the room it is given and
-/// paints it that far out, so a row's state surface (its hover, focus and
-/// press) stands round the row's content with room on every side while the
-/// content stays on the keyline it had. Taps and the pointer reach the row
-/// out there too.
+/// Makes [child] wider than its space by [by] on each side, so that the
+/// background of a row reaches past its text.
 class StateBleed extends SingleChildRenderObjectWidget {
-  /// A row whose surface reaches [by] past each side of its slot.
+  /// Makes [child] wider by [by] on each side.
   const StateBleed({super.key, required this.by, super.child})
     : assert(by >= 0);
 
-  /// How far past each side the surface reaches.
+  /// How much wider it is on each side.
   final double by;
 
   @override
@@ -35,12 +32,12 @@ class StateBleed extends SingleChildRenderObjectWidget {
 
 /// The render object of a [StateBleed].
 class RenderStateBleed extends RenderProxyBox {
-  /// Bleeds its child [by] past each side.
+  /// Makes its child wider by [by] on each side.
   RenderStateBleed(this._by);
 
   double _by;
 
-  /// How far past each side its child reaches.
+  /// How much wider it is on each side.
   double get by => _by;
   set by(double value) {
     if (value == _by) return;

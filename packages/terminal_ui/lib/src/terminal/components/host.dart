@@ -12,8 +12,7 @@ import 'feedback.dart';
 import 'page_ground.dart';
 import 'route.dart';
 
-/// The theme [TermHost] and [TermApp] put in force: in dark mode [darkTheme] or
-/// [palette]'s, in light mode [theme] or [palette]'s.
+/// The theme for a light or a dark app.
 TermThemeData _themeOf(
   Brightness wanted, {
   TermThemeData? theme,
@@ -26,30 +25,11 @@ TermThemeData _themeOf(
       : theme ?? TermThemeData.fromPalette(chosen, Brightness.light);
 }
 
-/// Terminal over a whole app, its one mount: the theme for the brightness
-/// in force ([theme] in light mode, [darkTheme] in dark mode, or a [palette]'s),
-/// published as a [TermTheme] (the grid, the text, the page motion, the
-/// minimum tap target); the screen painted behind the app, the status bar's polarity,
-/// and the toasts ([TermToaster]) for [showTermToast]. Light to dark, or
-/// one palette to another, the screen blends across in 200 ms
-/// ([AnimatedTermTheme]); under Reduce Motion it cuts.
+/// Gives an app Terminal's theme, its background and its toasts, for an app without [TermApp].
 ///
-/// Which theme: in light mode [theme], or, when it is null,
-/// `TermThemeData.fromPalette(palette, Brightness.light)`; in dark mode
-/// [darkTheme], or `TermThemeData.fromPalette(palette, Brightness.dark)`.
-/// A given [theme] or [darkTheme] is used whole: [palette] doesn't change
-/// it. Light or dark is [brightness], or the platform's when it is null. The
-/// window's width plays no part: the grid is the theme's
-/// [TermThemeData.grid] grown by the reader's text scale, and the minimum tap target
-/// follows the pointer (two lines for a finger, one for a mouse), on a phone
-/// as at a desk. Terminal has no density knob: a denser or roomier screen is
-/// another [TermThemeData.grid].
-///
-/// [TermApp] mounts it over its pages. Under `MaterialApp`, `CupertinoApp`
-/// or [WidgetsApp], mount it once in the app's `builder`, above its
-/// Navigator, so every page, dialog and menu stands inside it. Load the bundled fonts with
-/// [termLoadFonts] before the first frame. A bare [TermTheme] gives a
-/// subtree the theme alone: no toasts, no screen, no fade.
+/// Put it once into the `builder` of a `MaterialApp`, a `CupertinoApp` or a [WidgetsApp], so that all pages, dialogs
+/// and menus have it. In light mode it takes [theme], in dark mode [darkTheme]; one you don't give is made from
+/// [palette].
 ///
 /// ```dart
 /// MaterialApp(
@@ -58,7 +38,7 @@ TermThemeData _themeOf(
 /// )
 /// ```
 class TermHost extends StatelessWidget {
-  /// Mounts Terminal over [child].
+  /// Gives [child] Terminal's theme.
   const TermHost({
     required this.child,
     this.theme,
@@ -68,18 +48,16 @@ class TermHost extends StatelessWidget {
     super.key,
   });
 
-  /// The light theme; null is the [palette]'s in light mode.
+  /// The light theme; null makes it from [palette].
   final TermThemeData? theme;
 
-  /// The dark theme; null is the [palette]'s in dark mode.
+  /// The dark theme; null makes it from [palette].
   final TermThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null:
-  /// the app's own ([TermThemeData.fromPalette]); null is
-  /// [TermThemeData.defaultPalette].
+  /// The palette of the themes you don't give; null takes [TermThemeData.defaultPalette].
   final RawNamedPalette? palette;
 
-  /// Pins the appearance; null follows the platform.
+  /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
   /// The app.
@@ -134,33 +112,11 @@ class TermHost extends StatelessWidget {
   }
 }
 
-/// A Terminal app: Flutter's [WidgetsApp] with Terminal over the whole of
-/// it, as `CupertinoApp` is Cupertino's. It is all an app needs from
-/// Terminal, with no Material in the app's code:
+/// An app in Terminal's design, in place of a `MaterialApp`.
 ///
-/// * [TermHost] over every page, dialog and menu, with the theme in light mode
-///   ([theme]) and in dark mode ([darkTheme]), or a [palette]'s, in the
-///   [brightness] asked for or the platform's;
-/// * Terminal's screen change ([TermPageRoute]) for [home] and every page
-///   pushed by name;
-/// * the grid's text as the default text style;
-/// * a scroll that stretches at its end on Android, as Material's does, with
-///   no glow, and Terminal's bar on a desktop (one cell wide, as
-///   `TermScrollArea`'s);
-/// * the text Terminal and ui_core say ([TermLocalizations],
-///   [RawWidgetsLocalizations], which words a text field's copy and paste
-///   menu in 30 languages), with Flutter's widgets words in the same
-///   languages and each language's reading direction (Arabic, Persian,
-///   Hebrew, Pashto, Sindhi and Urdu right to left).
-///
-/// An app with Material or Cupertino widgets of its own gives their words
-/// itself. An app's own [localizationsDelegates] come first and win. List the
-/// languages the app speaks in [supportedLocales]; Flutter resolves the
-/// device's language to one of them.
-///
-/// Load the bundled fonts with [termLoadFonts] after
-/// `WidgetsFlutterBinding.ensureInitialized()` and before `runApp`, so
-/// nothing is measured in a fallback font.
+/// It brings the themes, the page transition, toasts, and the texts of Terminal and ui_core. Put no other app widget
+/// around it. For an app with Material or Cupertino widgets, use a [TermHost]. An app with a router uses
+/// [TermApp.router].
 ///
 /// ```dart
 /// TermApp(
@@ -168,11 +124,8 @@ class TermHost extends StatelessWidget {
 ///   home: const HomePage(),
 /// )
 /// ```
-///
-/// [TermApp.router] takes a [Router]'s config instead of [home] and [routes].
 class TermApp extends StatefulWidget {
-  /// An app whose [Navigator] shows [home], [routes] by name and what
-  /// [onGenerateRoute] makes.
+  /// An app with a [Navigator]: [home], [routes] and [onGenerateRoute] are its pages.
   const TermApp({
     super.key,
     this.navigatorKey,
@@ -211,8 +164,7 @@ class TermApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose [Router] shows its pages, from [routerConfig] or from
-  /// [routerDelegate] and its parser and provider.
+  /// An app with a router, such as go_router: [routerConfig], or [routerDelegate] with its parser and provider.
   const TermApp.router({
     super.key,
     this.routeInformationProvider,
@@ -251,114 +203,107 @@ class TermApp extends StatefulWidget {
        routes = null,
        initialRoute = null;
 
-  /// The key of the app's [Navigator], to push from outside the tree.
+  /// The key of the app's navigator.
   final GlobalKey<NavigatorState>? navigatorKey;
 
-  /// The first page, at `/`.
+  /// The first page.
   final Widget? home;
 
-  /// The pages by name; each is pushed with Terminal's screen change.
+  /// The pages by name.
   final Map<String, WidgetBuilder>? routes;
 
-  /// The name of the first page shown.
+  /// The name of the first page to show.
   final String? initialRoute;
 
-  /// Makes the route for a name [routes] does not hold.
+  /// Builds a route that isn't in [routes].
   final RouteFactory? onGenerateRoute;
 
-  /// Makes the first routes from [initialRoute].
+  /// Builds the first routes from [initialRoute].
   final InitialRouteListFactory? onGenerateInitialRoutes;
 
-  /// Makes the route for a name nothing else knows.
+  /// Builds the route for a name that nothing else knows.
   final RouteFactory? onUnknownRoute;
 
-  /// Called when the app's navigator reports a change, before the platform
-  /// is told whether it can pop.
+  /// As `WidgetsApp.onNavigationNotification`.
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// Watch the app's navigator.
+  /// What is told about every change of page.
   final List<NavigatorObserver>? navigatorObservers;
 
-  /// Builds over the app's pages, under Terminal: read [TermTheme] here.
+  /// Builds what goes around all pages, such as a provider; it can read the theme.
   final TransitionBuilder? builder;
 
-  /// The app's name for the platform's task switcher.
+  /// The name of the app for the task switcher and the browser's tab.
   final String? title;
 
-  /// The app's name in the reader's language, read under the app's
-  /// localizations.
+  /// The name of the app in its language, in place of [title].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour in the platform's task switcher; null is the theme's
-  /// accent.
+  /// The app's colour in the task switcher; null takes the theme's accent colour.
   final Color? color;
 
-  /// The theme in light mode; null is [palette]'s in light mode.
+  /// The light theme; null makes it from [palette].
   final TermThemeData? theme;
 
-  /// The theme in dark mode; null is [palette]'s in dark mode.
+  /// The dark theme; null makes it from [palette].
   final TermThemeData? darkTheme;
 
-  /// The palette in light and dark mode where [theme] or [darkTheme] is null
-  /// ([TermThemeData.fromPalette]); null is Terminal's own.
+  /// The palette of the themes you don't give; null takes Terminal's own.
   final RawNamedPalette? palette;
 
-  /// Light or dark; null follows the platform.
+  /// Whether the app is light or dark; null follows the device.
   final Brightness? brightness;
 
-  /// The app's language; null is the device's, resolved against
-  /// [supportedLocales].
+  /// The language; null follows the device.
   final Locale? locale;
 
-  /// The app's own localizations, before Terminal's: the first delegate of
-  /// a type wins.
+  /// The texts of the app and of other packages. Those of Terminal and ui_core are added to them.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// Chooses the app's language from the device's list.
+  /// As `WidgetsApp.localeListResolutionCallback`.
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Chooses the app's language from the device's first.
+  /// As `WidgetsApp.localeResolutionCallback`.
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app speaks.
+  /// The languages of the app; the first is used when the device's isn't among them.
   final Iterable<Locale> supportedLocales;
 
-  /// Shows the performance overlay.
+  /// Whether to show Flutter's performance overlay.
   final bool showPerformanceOverlay;
 
-  /// Shows the semantics tree in place of the app.
+  /// Whether to show what a screen reader reads.
   final bool showSemanticsDebugger;
 
-  /// Shows the debug banner in a debug build.
+  /// Whether to show the banner of a debug build.
   final bool debugShowCheckedModeBanner;
 
-  /// The app's keyboard shortcuts, in place of [WidgetsApp.defaultShortcuts].
+  /// As `WidgetsApp.shortcuts`.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The app's actions, in place of [WidgetsApp.defaultActions].
+  /// As `WidgetsApp.actions`.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The id that restores the app's state.
+  /// The id under which the state of the app is restored; null restores nothing.
   final String? restorationScopeId;
 
-  /// How the app's lists scroll; null stretches at the end on Android, with
-  /// no glow, and gives each scroll view Terminal's bar on a desktop.
+  /// How the app scrolls; null takes Terminal's behaviour, with its own scroll bar on a desktop.
   final ScrollBehavior? scrollBehavior;
 
-  /// The [Router]'s source of route information.
+  /// Where the router reads the address from.
   final RouteInformationProvider? routeInformationProvider;
 
-  /// Parses route information into the [Router]'s configuration.
+  /// Turns an address into the state of the app.
   final RouteInformationParser<Object>? routeInformationParser;
 
-  /// Builds the [Router]'s pages.
+  /// Builds the pages from the state of the app.
   final RouterDelegate<Object>? routerDelegate;
 
-  /// Hands the platform's back button to the [Router].
+  /// Hands the system's back button to the router.
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The [Router]'s whole configuration.
+  /// A router in one object, as go_router gives it.
   final RouterConfig<Object>? routerConfig;
 
   @override
@@ -568,17 +513,16 @@ class _TermScrollBehavior extends ScrollBehavior {
   };
 }
 
-/// [child] seen on a cathode-ray screen: [crt], or the theme's [TermThemeData.crt]. Draws nothing over it when
-/// that is off. Pointers and screen readers pass through to [child].
+/// The effects of an old screen over one widget. For the whole app, set [TermThemeData.crt].
 ///
 /// ```dart
 /// TermCrtScreen(crt: TermCrt.amber, child: TermPane(title: Text('log'), child: Text('ok')))
 /// ```
 class TermCrtScreen extends StatelessWidget {
-  /// [child] under [crt].
+  /// Shows [child] with the effects [crt].
   const TermCrtScreen({super.key, this.crt, required this.child});
 
-  /// The screen; null, the theme's.
+  /// The effects; null takes [TermThemeData.crt] of the theme.
   final TermCrt? crt;
 
   /// What is shown.

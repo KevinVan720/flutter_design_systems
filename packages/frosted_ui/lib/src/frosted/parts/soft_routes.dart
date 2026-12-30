@@ -1,5 +1,3 @@
-import 'dart:ui' as ui;
-
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -26,16 +24,11 @@ RawBarrierBuilder frostedSoftBarrier({
         builder: (context, _) {
           final v = animation.value.clamp(0.0, 1.0);
           if (v <= .01) return const SizedBox.shrink();
-          return ClipRect(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(
-                sigmaX: v * soften,
-                sigmaY: v * soften,
-              ),
-              child: ColoredBox(
-                color: color.withValues(alpha: color.a * v),
-                child: const SizedBox.expand(),
-              ),
+          return RawBackdropBlur(
+            sigma: v * soften,
+            child: ColoredBox(
+              color: color.withValues(alpha: color.a * v),
+              child: const SizedBox.expand(),
             ),
           );
         },

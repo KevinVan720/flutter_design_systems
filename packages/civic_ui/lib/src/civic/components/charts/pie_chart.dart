@@ -13,16 +13,16 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A part of a [CivicPieChart]'s whole.
+/// A slice of a [CivicPieChart].
 @immutable
 class CivicPieSlice {
-  /// A slice called [label].
+  /// A slice with [label] and [value].
   const CivicPieSlice(this.label, this.value);
 
-  /// Its name ("Resident permits").
+  /// The name.
   final String label;
 
-  /// Its value, 0 or more; its share is its part of all of them.
+  /// The value; below 0 it counts as 0.
   final double value;
 
   @override
@@ -33,21 +33,13 @@ class CivicPieSlice {
   int get hashCode => Object.hash(label, value);
 }
 
-/// The parts of a whole, as a pie beside its key: each slice in its own
-/// colour and hatch (the first solid, the second striped, …), parted from
-/// the next by a gap of the page, and in the key its name, its value and
-/// its share in words ("Resident permits, 1,240, 62%"), so nothing rests on
-/// a colour. Below 480 of space the key stands under the pie.
+/// A pie chart, with the name, value and percentage of each slice beside it, or
+/// below it in a narrow space.
 ///
-/// A pointer, a finger or the arrow keys (one tab stop, ringed in the focus
-/// yellow) pick a slice: it stands out from the rest and its row of the
-/// key is marked, in the action's tint behind it and a bar at its start. Under it "Show data table" folds out the figures as a table,
-/// which a screen reader's "Show data table" opens too. Keep to a few
-/// slices; a whole of many small parts is a table or a [CivicBarChart].
+/// Use it for a few slices; the colours repeat after four. For more, use a
+/// [CivicBarChart] or a table.
 ///
-/// Reads [CivicStyle]'s foreground (the key's words): its `style:`, then
-/// [CivicThemeData.pieChartStyle]. The slices' colours and hatches are the
-/// look's.
+/// A "Show data table" button under the chart shows the values as a table.
 ///
 /// ```dart
 /// CivicPieChart(
@@ -60,7 +52,7 @@ class CivicPieSlice {
 /// )
 /// ```
 class CivicPieChart extends StatefulWidget {
-  /// A pie chart.
+  /// A pie chart with [slices].
   const CivicPieChart({
     super.key,
     required this.title,
@@ -75,40 +67,38 @@ class CivicPieChart extends StatefulWidget {
     this.style,
   });
 
-  /// Its name, over it and said first.
+  /// The title, also for a screen reader.
   final Widget title;
 
-  /// What it shows, in a sentence under its name.
+  /// A sentence below the title about what the chart shows.
   final Widget? summary;
 
-  /// The slices, clockwise from twelve o'clock (the other way right to
-  /// left).
+  /// The slices, in order from the top.
   final List<CivicPieSlice> slices;
 
-  /// A value in words ("€1,240"); null: the reader's numbers.
+  /// Writes a value, such as "€1,240"; a number in the app's language when
+  /// null.
   final String Function(double value)? valueLabel;
 
-  /// The table's headers ("Kind", "Permits", "Share"); null: none.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// The table's value column's header.
+  /// The heading of the table's column with the values.
   final String? valueHeader;
 
-  /// The table's share column's header.
+  /// The heading of the table's column with the percentages.
   final String? shareHeader;
 
-  /// The pie's size across, at the reader's text size of 1.
+  /// The width and height of the pie. It grows with the user's text size, up to
+  /// 1.5 times.
   final double size;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for this chart's look.
+  /// Its style, over [CivicThemeData.pieChartStyle].
   ///
-  /// `side`, `shape`, `borderRadius` and `corners` don't apply: a pie is round,
-  /// and its key's mark is the focus's bar.
-  ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
@@ -282,8 +272,7 @@ class _CivicPieChartState extends State<CivicPieChart> {
   }
 }
 
-/// A row of the key: the slice's sample and words, marked while its slice
-/// is picked (the action's tint behind it, a bar at its start).
+/// A row of the legend, marked while its slice is picked.
 class _KeyRow extends StatelessWidget {
   const _KeyRow({required this.marked, required this.children});
 
@@ -341,7 +330,6 @@ class _PiePainter extends CustomPainter {
 
   @override
   void paint(Canvas canvas, Size size) {
-    final centre = pie.centre;
     // The keys' place before their first arrow is the first slice.
     final focused = pie.states.contains(WidgetState.focused);
     final picked = pie.active ?? (focused ? 0 : null);
@@ -350,28 +338,14 @@ class _PiePainter extends CustomPainter {
       if (s.sweepAngle.abs() < 0.0001) continue;
       // The picked slice stands out from the rest along its middle.
       final out = picked == i ? 6.0 : 0.0;
-      final shift = Offset(math.cos(s.midAngle), math.sin(s.midAngle)) * out;
-      final c = centre + shift;
-      final box = Rect.fromCircle(center: c, radius: pie.radius);
-      final path = Path()
-        ..moveTo(c.dx, c.dy)
-        ..arcTo(box, s.startAngle, s.sweepAngle, false)
-        ..close();
+      // The gaps between the slices, and the stripes, show what the chart stands on.
       civicFillHatched(
         canvas,
-        path,
+        pie.slicePath(s, gap: 2, out: out),
         looks[i].color,
         looks[i].hatch,
-        t.background,
       );
-      canvas.drawPath(
-        path,
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = t.background,
-      );
-      if (focused && picked == i) ringed = path;
+      if (focused && picked == i) ringed = pie.slicePath(s, out: out);
     }
     // The keys' focus on the slice they are on: the ink edge and the yellow
     // ring outside it.

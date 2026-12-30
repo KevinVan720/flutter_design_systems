@@ -16,17 +16,17 @@ A slider sets a value by moving a handle along a track.
 
 - `required Widget label`: Names the volume control.
 - `required double value`: Current volume on the track.
-- `double min = 0`: The lower bound of the supported range.
+- `double min = 0`: The least number.
 - `double max = 1`: Highest volume the thumb can reach.
 - `int? divisions`: Number of equal intervals on the track.
 - `ValueChanged<double>? onChanged`: Receives the new volume.
-- `ValueChanged<double>? onChangeEnd`: Reports the value when a slider interaction finishes.
+- `ValueChanged<double>? onChangeEnd`: Called with the number when the thumb is let go.
 - `String Function(double)? valueLabel`: Formats the value as shown and as spoken.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `bool showLabel = true`: Whether the label stands visibly with it; without, the label is its name for a screen reader alone.
-- `double rowWidth = 240`: Width reserved for a row of options before wrapping.
-- `MouseCursor? mouseCursor`: The cursor over the track and the thumb; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
+- `bool showLabel = true`: Whether the label is shown; a screen reader reads it always.
+- `double rowWidth = 240`: Its width in a row with other controls.
+- `MouseCursor? mouseCursor`: The mouse pointer over it; null shows a hand.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

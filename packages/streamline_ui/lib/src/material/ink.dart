@@ -10,7 +10,9 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// What a shape is filled or stroked with: a colour, or a gradient of at most
+import 'canvas.dart';
+
+/// What a shape is filled or outlined with: a colour, or a gradient of at most
 /// eight.
 @immutable
 class Ink {
@@ -18,11 +20,11 @@ class Ink {
   Ink(Color color)
     : this._(Offset.zero, Offset.zero, [color], const [0], round: false);
 
-  /// A gradient from [from] to [to]; [stops] are even when null.
+  /// A gradient from [from] to [to]. Null [stops] are even.
   Ink.along(Offset from, Offset to, List<Color> colors, [List<double>? stops])
     : this._(from, to, colors, stops ?? _even(colors.length), round: false);
 
-  /// A gradient round [center], out to [radii] across and down.
+  /// A gradient round [center], as large as [radii].
   Ink.round(
     Offset center,
     Size radii,
@@ -55,7 +57,7 @@ class Ink {
     for (var i = 0; i < n; i++) n == 1 ? 0 : i / (n - 1),
   ];
 
-  /// The canvas's own paint.
+  /// The [Paint] for the canvas.
   Paint get paint {
     if (_colors.length == 1) return Paint()..color = _colors.single;
     if (!round) {
@@ -80,7 +82,7 @@ class Ink {
   }
 }
 
-/// A shape the parts are made of.
+/// A shape that components are drawn with.
 @immutable
 class Outline {
   /// A box with round corners.
@@ -101,7 +103,7 @@ class Outline {
         ...[r.tlRadiusX, r.trRadiusX, r.brRadiusX, r.blRadiusX],
       ];
 
-  /// A facet: four corners, one after the other round it.
+  /// A facet with four corners, in order round it.
   factory Outline.facet(Offset a, Offset b, Offset c, Offset d) {
     // The program takes them clockwise.
     final ac = c - a, bd = d - b;
@@ -114,15 +116,15 @@ class Outline {
 
   const Outline._facet(this.bounds, this._numbers) : _rrect = null, _kind = 1;
 
-  /// A dialog's crest in [r]: a flat top a little under half as wide as its
-  /// foot, and flanks that sweep out to it.
+  /// The crest of a dialog in [r]: flat at the top, a little under half as wide
+  /// as at the bottom, with curved sides.
   Outline.crest(Rect r)
     : _rrect = null,
       bounds = r,
       _kind = 2,
       _numbers = [r.left, r.top, r.right, r.bottom, 0, 0, 0, 0];
 
-  /// What it fits in.
+  /// The box round it.
   final Rect bounds;
 
   final RRect? _rrect;
@@ -159,15 +161,18 @@ class Outline {
   }
 }
 
-/// The drawing of the parts' shapes and their shadows.
+/// Draws the shapes of Streamline's components and their shadows. An app uses
+/// [StreamlineCanvas].
 extension Inking on Canvas {
-  /// [o] filled with [ink], or its outline [stroke] wide; only what is inside
-  /// [within] shows.
+  /// Draws [o] filled with [ink], or its outline [stroke] wide. Only what is
+  /// inside [within] shows. [under] is what is drawn over it next and hides it,
+  /// so that the web can leave that area out.
   void shape(
     Outline o,
     Ink ink, {
     double? stroke,
     RRect? within,
+    RRect? under,
     BlendMode blendMode = BlendMode.srcOver,
   }) {
     final shaders = InkShaders._forAll;
@@ -178,6 +183,7 @@ extension Inking on Canvas {
         ink,
         stroke: stroke,
         within: within,
+        under: under,
         blendMode: blendMode,
       );
     }
@@ -190,22 +196,24 @@ extension Inking on Canvas {
     _inside(within, () => o._draw(this, paint));
   }
 
-  /// [r] filled with [ink], as [shape].
+  /// Draws [r] filled with [ink]; the rest is as in [shape].
   void rrect(
     RRect r,
     Ink ink, {
     double? stroke,
     RRect? within,
+    RRect? under,
     BlendMode blendMode = BlendMode.srcOver,
   }) => shape(
     Outline.round(r),
     ink,
     stroke: stroke,
     within: within,
+    under: under,
     blendMode: blendMode,
   );
 
-  /// [r] filled with [ink], as [shape].
+  /// Draws [r] filled with [ink]; the rest is as in [shape].
   void rect(Rect r, Ink ink, {RRect? within}) {
     if (InkShaders._forAll == null) {
       return _inside(within, () => drawRect(r, ink.paint));
@@ -225,7 +233,7 @@ extension Inking on Canvas {
     );
   }
 
-  /// A disc of [radius] round [o], as [shape].
+  /// Draws a disc of [radius] round [o]; the rest is as in [shape].
   void disc(
     Offset o,
     double radius,
@@ -242,12 +250,31 @@ extension Inking on Canvas {
     within: within,
   );
 
-  /// [o] blurred by [sigma], in [color].
-  void blurred(Outline o, double sigma, Color color) {
+  /// Draws the light on the top of a round glass: an oval in [r], of [color] at
+  /// its top and transparent at its bottom.
+  void sheen(Rect r, Color color) {
+    // A circle, seen at a slant.
+    final circle = Rect.fromCircle(center: Offset.zero, radius: r.width / 2);
+    save();
+    translate(r.center.dx, r.center.dy);
+    scale(1, r.height / r.width);
+    disc(
+      Offset.zero,
+      r.width / 2,
+      Ink.along(circle.topCenter, circle.bottomCenter, [
+        color,
+        color.withValues(alpha: 0),
+      ]),
+    );
+    restore();
+  }
+
+  /// Draws [o] blurred by [sigma] in [color]; [under] is as in [shape].
+  void blurred(Outline o, double sigma, Color color, {RRect? under}) {
     if (color.a == 0) return;
     final shaders = InkShaders._forAll;
     if (shaders != null) {
-      return shaders._draw(this, o, Ink(color), sigma: sigma);
+      return shaders._draw(this, o, Ink(color), sigma: sigma, under: under);
     }
     o._draw(
       this,
@@ -257,10 +284,9 @@ extension Inking on Canvas {
     );
   }
 
-  /// What surrounds [mouth] blurred by [sigma] over the inside of [r], in
-  /// [color]: a recess's shade. A phone's renderer would blur the ring this
-  /// is in passes of its own, once more for every frame it is in, so
-  /// [InkProgram] draws it there too.
+  /// Draws the shadow in a recess: in [r], what is outside [mouth], blurred by
+  /// [sigma], in [color]. It uses [InkProgram] on phones too, where a blurred
+  /// ring would cost several passes in every frame.
   void recess(RRect r, RRect mouth, double sigma, Color color) {
     if (color.a == 0) return;
     final shaders = InkShaders._current;
@@ -301,11 +327,59 @@ extension Inking on Canvas {
   }
 }
 
-/// A [CustomPaint] whose painters draw with [Inking]: on the web through
-/// [InkProgram], which nothing painted outside one is.
-class InkPaint extends CustomPaint {
+/// A [CustomPaint] for a component of your own in Streamline's materials. Its
+/// painters draw on a [StreamlineCanvas].
+///
+/// On the web a browser builds a shader for every new kind of gradient, shadow
+/// and clip, and the page stands still meanwhile, for a tenth of a second or
+/// more on a phone. What a [StreamlineCanvas] draws in here uses the one shader
+/// of Streamline's own components, so it adds nothing to the first visit. Text
+/// and paths drawn on the [Canvas] itself look as in any [CustomPaint].
+///
+/// ```dart
+/// class FuelGauge extends CustomPainter {
+///   const FuelGauge(this.level, this.colors);
+///
+///   final double level; // 0 to 1
+///   final StreamlineColors colors;
+///
+///   @override
+///   void paint(Canvas canvas, Size size) {
+///     final dial = StreamlineCanvas(canvas);
+///     final middle = size.center(Offset.zero), radius = size.shortestSide / 2;
+///     final needle = Offset.fromDirection(3.93 + 4.71 * level, radius * .8);
+///     dial
+///       ..circle(
+///         middle,
+///         radius,
+///         gradient: RadialGradient(
+///           colors: [colors.dial, Color.lerp(colors.dial, colors.ink, .1)!],
+///         ),
+///       )
+///       ..line(middle, middle + needle, width: 3, color: colors.accent)
+///       ..circle(middle, radius * .1, color: colors.ink);
+///   }
+///
+///   @override
+///   bool shouldRepaint(FuelGauge old) =>
+///       old.level != level || old.colors != colors;
+/// }
+///
+/// class Fuel extends StatelessWidget {
+///   const Fuel({super.key});
+///
+///   @override
+///   Widget build(BuildContext context) => StreamlinePaint(
+///     size: const Size.square(96),
+///     painter: FuelGauge(.6, StreamlineTheme.of(context).colors),
+///   );
+/// }
+/// ```
+///
+/// {@category Display}
+class StreamlinePaint extends CustomPaint {
   /// Paints [painter] behind [child] and [foregroundPainter] over it.
-  const InkPaint({
+  const StreamlinePaint({
     super.key,
     super.painter,
     super.foregroundPainter,
@@ -362,13 +436,13 @@ class _RenderInkPaint extends RenderCustomPaint {
   }
 }
 
-/// The program the web draws every [Ink] with, and other platforms the shade
-/// of a recess.
+/// The shader that draws every [Ink] on the web, and the shadow in a recess on
+/// other platforms.
 ///
-/// The web's renderer compiles one for each combination of shape, gradient,
-/// clip and blur at its first draw, with the page held; Streamline's parts
-/// make a hundred of them. Elsewhere the canvas's own calls compile nothing
-/// while the app runs, and draw the same.
+/// On the web the renderer builds one for each combination of shape, gradient,
+/// clip and blur when it is first drawn, and the page stands still meanwhile.
+/// Streamline's components have a hundred such combinations. Elsewhere the
+/// canvas's own calls look the same and build nothing while the app runs.
 abstract final class InkProgram {
   static ui.FragmentProgram? _program;
   static Future<void>? _loading;
@@ -376,12 +450,12 @@ abstract final class InkProgram {
   // Whether it draws recesses alone.
   static bool _recessesOnly = !kIsWeb;
 
-  /// Whether parts can be drawn: with the program, or without it where it
-  /// isn't needed or couldn't be loaded.
+  /// Whether components can be drawn: the shader is loaded, isn't needed, or
+  /// couldn't be loaded.
   static bool get isReady => _ready;
   static bool _ready = !kIsWeb;
 
-  /// Loads the program, once; [isReady] when it completes.
+  /// Loads the shader, once. When it completes, [isReady] is true.
   static Future<void> load() => _loading ??= _load();
 
   static Future<void> _load() async {
@@ -395,8 +469,8 @@ abstract final class InkProgram {
     _ready = true;
   }
 
-  /// Draws with [program], or with the canvas's own calls when null: every
-  /// shape, as on the web, or [recessesOnly].
+  /// Draws with [program], or with the canvas's own calls when it is null:
+  /// every shape, as on the web, or [recessesOnly].
   @visibleForTesting
   static void debugUse(
     ui.FragmentProgram? program, {
@@ -409,11 +483,11 @@ abstract final class InkProgram {
   }
 }
 
-/// The shaders one picture is drawn with, a shape each.
+/// The shaders of one picture, one for each shape.
 ///
-/// The web's renderers read a shader's numbers when a frame is shown, not when
-/// it is painted. So no two shapes in a picture can share a shader, and none
-/// is used again while the picture can still be on its way to the screen.
+/// On the web the numbers of a shader are read when a frame is shown, not when
+/// it is painted. So no two shapes in a picture can share one, and none is used
+/// again while the picture may still be on its way to the screen.
 class InkShaders {
   static InkShaders? _current;
 
@@ -431,7 +505,7 @@ class InkShaders {
 
   final List<ui.FragmentShader> _used = [];
 
-  /// Runs [draw], whose shapes are drawn with [InkProgram] if it is loaded.
+  /// Runs [draw] and draws its shapes with [InkProgram] when it is loaded.
   void paint(VoidCallback draw) {
     final outer = _current;
     _current = InkProgram._program == null ? null : this;
@@ -442,7 +516,7 @@ class InkShaders {
     }
   }
 
-  /// Lets go of the shaders, as what they drew is painted again or gone.
+  /// Lets go of the shaders when what they drew is painted again or gone.
   void release() {
     final frame = _thisFrame();
     for (final shader in _used) {
@@ -473,8 +547,8 @@ class InkShaders {
     RRect.fromLTRBR(-1e5, -1e5, 1e5, 1e5, Radius.zero),
   );
 
-  /// Draws as [Inking.shape] does, or as [Inking.blurred] with a [sigma], or
-  /// as [Inking.recess] with one below 0.
+  /// Draws as [Inking.shape] does, as [Inking.blurred] with a [sigma], or as
+  /// [Inking.recess] with a negative one.
   void _draw(
     Canvas c,
     Outline o,
@@ -482,6 +556,7 @@ class InkShaders {
     double? stroke,
     double sigma = 0,
     RRect? within,
+    RRect? under,
     BlendMode blendMode = BlendMode.srcOver,
   }) {
     final ratio =
@@ -528,12 +603,60 @@ class InkShaders {
       put(color.b);
       put(color.a);
     }
-    c.drawRect(
-      at,
-      Paint()
-        ..shader = shader
-        ..blendMode = blendMode
-        ..isAntiAlias = false,
+    final paint = Paint()
+      ..shader = shader
+      ..blendMode = blendMode
+      ..isAntiAlias = false;
+    final box = o._rrect;
+    final middle = under != null
+        ? _middleOf(under, 1)
+        : box == null
+        ? null
+        : sigma < 0
+        ? _middleOf(box, -3 * sigma)
+        : half >= 0
+        ? _middleOf(box, half + 1)
+        : null;
+    _drawAround(c, at, middle, paint);
+  }
+
+  // The largest box in the middle of [r] that stays [clear] of its edge.
+  static Rect _middleOf(RRect r, double clear) {
+    // A corner of a box this share of the radius in is on the round one.
+    const corner = 1 - math.sqrt1_2;
+    double room(double a, double b) => clear + corner * math.max(a, b);
+    return Rect.fromLTRB(
+      r.left + room(r.tlRadiusX, r.blRadiusX),
+      r.top + room(r.tlRadiusY, r.trRadiusY),
+      r.right - room(r.trRadiusX, r.brRadiusX),
+      r.bottom - room(r.blRadiusY, r.brRadiusY),
     );
   }
+
+  // Every pixel of a shape goes through the program, over all of its box. A
+  // line, a recess's shade and what another shape hides show round their edge
+  // alone: drawn as strips round their [middle], a card is a tenth of the work.
+  // The strips share their sides, so a pixel is in one of them, and the
+  // renderer draws them in one go. A small middle isn't worth it.
+  static void _drawAround(Canvas c, Rect at, Rect? middle, Paint paint) {
+    final hole = middle?.intersect(at);
+    if (hole == null ||
+        hole.width <= 0 ||
+        hole.height <= 0 ||
+        hole.width * hole.height < _leastMiddle) {
+      return c.drawRect(at, paint);
+    }
+    void strip(double left, double top, double right, double bottom) {
+      if (right > left && bottom > top) {
+        c.drawRect(Rect.fromLTRB(left, top, right, bottom), paint);
+      }
+    }
+
+    strip(at.left, at.top, at.right, hole.top);
+    strip(at.left, hole.top, hole.left, hole.bottom);
+    strip(hole.right, hole.top, at.right, hole.bottom);
+    strip(at.left, hole.bottom, at.right, at.bottom);
+  }
+
+  static const double _leastMiddle = 1600;
 }

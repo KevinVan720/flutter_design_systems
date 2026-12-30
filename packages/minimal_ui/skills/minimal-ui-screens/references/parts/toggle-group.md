@@ -17,21 +17,21 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required List<MinimalToggleItem<T>> items`: List and Grid, in reading order.
 - `required Set<T> selected`: Current layout.
 - `ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
-- `bool multiSelectionEnabled = false`: Whether any number may be on.
-- `bool emptySelectionAllowed = false`: Whether a one-choice group may be left with none on.
+- `bool multiSelectionEnabled = false`: Whether more than one can be on.
+- `bool emptySelectionAllowed = false`: Whether the last one can be switched off.
 - `String? semanticLabel`: Names the group.
-- `bool small = false`: The 28 px register, for a dense toolbar.
-- `bool outlined = true`: Draw the strip around the toggles (the default), or leave them loose.
+- `bool small = false`: Whether it is 28 high instead of 32.
+- `bool outlined = true`: Whether it has a frame.
 
 ## Its pieces
 
 `MinimalToggleItem<T>(value, …)`
 
-- `T value`: What turning this toggle on reports.
-- `Widget? label`: The toggle's words.
-- `Widget? icon`: A glyph before the text, or alone.
-- `String? semanticLabel`: What a screen reader calls it; the `label` unstated.
-- `bool enabled = true`: Whether it can be pressed.
+- `T value`: Its value.
+- `Widget? label`: The label.
+- `Widget? icon`: An icon, before the label or alone.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
+- `bool enabled = true`: Whether it can be used.
 
 ## Choose a layout
 

@@ -24,9 +24,9 @@ A segmented control is a row of short options, one of which is always on.
 
 `PolariscopeToggleOption<T>(…)`
 
-- `required T value`: What choosing it gives.
-- `required String label`: Its words.
-- `Widget? icon`: An icon before the words.
+- `required T value`: The value that choosing it gives.
+- `required String label`: The label.
+- `Widget? icon`: An icon before the label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a reporting period

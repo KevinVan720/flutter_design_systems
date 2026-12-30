@@ -5,21 +5,15 @@ import 'package:flutter/painting.dart' show ColorProperty;
 
 import 'oklch.dart';
 
-/// Hologram's colours: one hue of light in a room.
+/// Hologram's colours: one accent colour of light on a quiet background, almost
+/// black in dark mode and pale in light mode.
 ///
-/// In dark mode the room is near black and every surface is light of one hue,
-/// added over it. In light mode the room is a pale table and light is what is
-/// brighter or more vivid than it: planes a luminous film, dense light a
-/// vivid body with dark words on it, lines with a deep core. Status keeps fixed
-/// meanings (success green, warning amber, danger red), and a status hue that
-/// would sit on the light's own steps away from it.
+/// Green stands for success, amber for a warning and red for danger; one that
+/// is close to the accent colour moves away from it.
 ///
-/// [HologramColors.dark] and [HologramColors.light] build a palette from a hue
-/// and a chroma; the default is the cyan of the package. Any colour can be
-/// replaced with [copyWith]. In light mode, [lightModeStyle] chooses how dense
-/// light is drawn: a vivid body with dark words
-/// ([HologramLightModeStyle.vivid]), or the hue's deep ink with white words
-/// ([HologramLightModeStyle.ink], the Classic look).
+/// [HologramColors.dark] and [HologramColors.light] make all colours from a hue
+/// and a chroma, and [copyWith] replaces single ones. [lightModeStyle] chooses
+/// how filled surfaces look in light mode.
 ///
 /// ```dart
 /// HologramThemeData.dark(colors: HologramColors.dark(hue: 293, chroma: .14))
@@ -28,7 +22,7 @@ import 'oklch.dart';
 /// {@category Theme}
 @immutable
 class HologramColors with Diagnosticable {
-  /// Every colour given.
+  /// The colours, each given.
   const HologramColors({
     required this.brightness,
     required this.room,
@@ -54,10 +48,9 @@ class HologramColors with Diagnosticable {
     HologramLightModeStyle? dayStyle,
   }) : lightModeStyle = lightModeStyle ?? dayStyle ?? defaultLightModeStyle;
 
-  /// The palette in dark mode: light of [hue] (OKLCH degrees) at [chroma] in a
-  /// near-black room. [lightness] is the light's OKLCH lightness; when null
-  /// it is 0.84, stepped down (to 0.76 at most) for a hue sRGB cannot hold
-  /// at that chroma, so blues and violets keep their colour.
+  /// The colours in dark mode, for a [hue] in OKLCH degrees and a [chroma].
+  /// [lightness] is that of the accent colour; null uses 0.84, or down to 0.76
+  /// for blues and violets, which would lose their colour otherwise.
   factory HologramColors.dark({
     double hue = defaultHue,
     double chroma = defaultChroma,
@@ -93,14 +86,11 @@ class HologramColors with Diagnosticable {
     );
   }
 
-  /// The palette in light mode: a pale table, planes a luminous film of [hue],
-  /// dense light its vivid body with dark words on it. Not dark mode
-  /// inverted: thin light would wash out in a lit room, so edges and the
-  /// emitter keep a deep core.
+  /// The colours in light mode, for a [hue] in OKLCH degrees and a [chroma].
   ///
-  /// With [style] [HologramLightModeStyle.ink], dense light is the hue's deep
-  /// ink with white words on it, as a projection drawn on paper: [core] and the
-  /// status cores are then the pale tint of a plane's film.
+  /// With [HologramLightModeStyle.ink] as the [style], filled surfaces have a
+  /// dark colour with white text, and [core] and the other core colours are
+  /// pale tints.
   factory HologramColors.light({
     double hue = defaultHue,
     double chroma = defaultChroma,
@@ -171,13 +161,13 @@ class HologramColors with Diagnosticable {
     HologramLightModeStyle style,
   }) = HologramColors.light;
 
-  /// The package's hue: cyan, OKLCH 212°.
+  /// The hue of Hologram: cyan, 212° in OKLCH.
   static const double defaultHue = 212;
 
-  /// The package's chroma.
+  /// The chroma of Hologram.
   static const double defaultChroma = 0.115;
 
-  /// How the package draws dense light in light mode.
+  /// How Hologram fills surfaces in light mode.
   static const HologramLightModeStyle defaultLightModeStyle =
       HologramLightModeStyle.vivid;
 
@@ -187,7 +177,7 @@ class HologramColors with Diagnosticable {
   )
   static const HologramLightModeStyle defaultDayStyle = defaultLightModeStyle;
 
-  /// How dense light is drawn in light mode; dark mode ignores it.
+  /// How filled surfaces look in light mode. Dark mode doesn't use it.
   final HologramLightModeStyle lightModeStyle;
 
   /// The old name of [lightModeStyle].
@@ -199,70 +189,71 @@ class HologramColors with Diagnosticable {
   /// Light or dark.
   final Brightness brightness;
 
-  /// The room: the ground under every page.
+  /// The background of all pages.
   final Color room;
 
-  /// What a raised surface blanks the projection behind it with: a menu, a
-  /// dialog or a sheet stands on it so the page does not show through.
+  /// The background behind a menu, a dialog or a sheet, so that the page
+  /// doesn't shine through.
   final Color panel;
 
-  /// The light. In dark mode every surface's fill, edge and bloom; in light
-  /// mode the ink of its lines and the solid primary.
+  /// The accent colour. In dark mode surfaces, borders and glows have it, and
+  /// in light mode the lines and text in the accent colour.
   final Color light;
 
-  /// In dark mode the light's hot core, where light piles up; in light mode its
-  /// vivid body: dense light (the primary, a checked box, a switch's track),
-  /// and the tint of a plane's film and its halo.
+  /// In dark mode the brightest colour, almost white. In light mode the colour
+  /// of filled surfaces, as the main button, a ticked checkbox or the track of
+  /// a switch, and the tint of all others.
   final Color core;
 
-  /// Words and glyphs.
+  /// Text and icons.
   final Color ink;
 
-  /// Secondary words: a row's second line, a label.
+  /// Secondary text, as the second line of a row.
   final Color inkMuted;
 
-  /// The least words: a hint, a caption, a turned-off label.
+  /// The faintest text, as a hint or a disabled label.
   final Color inkFaint;
 
-  /// Words and marks on dense light in light mode, dark on its vivid body (in
-  /// dark mode, [ink]).
+  /// Text and icons on a filled surface in light mode. In dark mode the same as
+  /// [ink].
   final Color onSolid;
 
-  /// Information: the palette's own light.
+  /// The colour for information: the accent colour, or a blue when that is
+  /// close to a status colour.
   final Color info;
 
-  /// Success.
+  /// The colour for success.
   final Color success;
 
-  /// Warning.
+  /// The colour for a warning.
   final Color warning;
 
-  /// Danger: an error, a destructive action.
+  /// The colour for an error or an action that destroys something.
   final Color danger;
 
-  /// [info]'s core.
+  /// What [core] is for [info].
   final Color infoCore;
 
-  /// [success]'s core.
+  /// What [core] is for [success].
   final Color successCore;
 
-  /// [warning]'s core.
+  /// What [core] is for [warning].
   final Color warningCore;
 
-  /// [danger]'s core.
+  /// What [core] is for [danger].
   final Color dangerCore;
 
-  /// Whether this is the dark palette.
+  /// Whether these are the colours of dark mode.
   bool get isDark => brightness == Brightness.dark;
 
   /// The old name of [isDark].
   @Deprecated('Use isDark. This was deprecated after hologram_ui 5.1.3.')
   bool get isNight => isDark;
 
-  /// A thin rule between rows.
+  /// The thin line between rows.
   Color get rule => light.withValues(alpha: isDark ? 0.16 : 0.22);
 
-  /// The light of a tone: [light] for none.
+  /// The colour for a [tone]; null gives [light].
   Color toneLight(HologramTone? tone) => switch (tone) {
     null => light,
     HologramTone.info => info,
@@ -271,8 +262,8 @@ class HologramColors with Diagnosticable {
     HologramTone.danger => danger,
   };
 
-  /// Whether dense light is drawn in light mode in the deep ink of [light],
-  /// with [onSolid] words on it ([HologramLightModeStyle.ink]).
+  /// Whether filled surfaces are dark with white text, in light mode with
+  /// [HologramLightModeStyle.ink].
   bool get inkInLightMode =>
       !isDark && lightModeStyle == HologramLightModeStyle.ink;
 
@@ -282,7 +273,7 @@ class HologramColors with Diagnosticable {
   )
   bool get inkByDay => inkInLightMode;
 
-  /// The core of a tone: [core] for none.
+  /// What [core] is for a [tone]; null gives [core].
   Color toneCore(HologramTone? tone) => switch (tone) {
     null => core,
     HologramTone.info => infoCore,
@@ -291,7 +282,7 @@ class HologramColors with Diagnosticable {
     HologramTone.danger => dangerCore,
   };
 
-  /// A copy with the colours given replaced.
+  /// A copy with the given colours replaced.
   HologramColors copyWith({
     Brightness? brightness,
     Color? room,
@@ -336,7 +327,7 @@ class HologramColors with Diagnosticable {
     lightModeStyle: lightModeStyle ?? dayStyle ?? this.lightModeStyle,
   );
 
-  /// Between [a] and [b].
+  /// Colours between [a] and [b].
   static HologramColors lerp(HologramColors a, HologramColors b, double t) {
     if (identical(a, b)) return a;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
@@ -424,17 +415,15 @@ class HologramColors with Diagnosticable {
   }
 }
 
-/// How Hologram draws dense light in light mode: the primary action, a checked
-/// box, a switch's track, a slider's value.
+/// How filled surfaces look in light mode, as the main button, a ticked
+/// checkbox, or the track of a switch or a slider.
 ///
 /// {@category Theme}
 enum HologramLightModeStyle {
-  /// Light brighter than the table: a vivid body of the hue with dark words
-  /// on it, light knobs, planes a luminous film.
+  /// Bright, with dark text and light knobs.
   vivid,
 
-  /// The Classic look: the hue's deep ink with white words on it, dark
-  /// knobs, planes a pale film, as a projection drawn on paper.
+  /// Dark, with white text and dark knobs, as printed on paper.
   ink,
 }
 
@@ -446,28 +435,27 @@ enum HologramLightModeStyle {
 )
 typedef HologramDayStyle = HologramLightModeStyle;
 
-/// A status a part can speak in: its light takes the tone's colour.
+/// A status, which gives a component its colour.
 ///
 /// {@category Theme}
 enum HologramTone {
-  /// Information, in the palette's own light.
+  /// Information, in the accent colour.
   info,
 
   /// Success.
   success,
 
-  /// Warning.
+  /// A warning.
   warning,
 
-  /// Danger.
+  /// An error, or an action that destroys something.
   danger,
 }
 
 double _min(double a, double b) => a < b ? a : b;
 
-/// Status hues, each stepped away from the light's hue where they would
-/// collide (a mint palette's success goes yellower, a rose's danger more
-/// orange), so every status reads apart from the light and from each other.
+/// The hues of the statuses, each moved away from the accent colour where they
+/// would be too close.
 ({double info, double success, double warning, double danger}) _statusHues(
   double hue,
 ) {

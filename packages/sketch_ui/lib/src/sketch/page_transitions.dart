@@ -1,8 +1,4 @@
-/// How Sketch changes pages: through plain paper. A fresh sheet is laid
-/// over the page, then its text comes up as it settles a short way from
-/// the reading end; back fades the text to plain paper, then lifts the
-/// sheet. Two pages' text never print on one sheet. A full-screen dialog
-/// rises from the foot.
+/// Sketch's page transition.
 library;
 
 import 'dart:math' as math;
@@ -12,13 +8,11 @@ import 'package:ui_core/ui_core.dart';
 
 import 'theme.dart';
 
-/// Sketch's page change, for a `PageTransitionsTheme`: through plain
-/// paper. Over the first [paperShare] of the run the new page's sheet (the
-/// theme's paper) covers the old one; then its text fades in as it comes
-/// [travel] pixels in from the reading end and settles without a bounce.
-/// Back runs it the other way: text to plain paper, then the sheet away.
-/// The page beneath never moves. Under Reduce Motion the same fade with
-/// no travel.
+/// Sketch's page transition: the new page covers the old one, and then its
+/// content fades in and moves a little. With Reduce Motion it only fades.
+///
+/// Give it to a `PageTransitionsTheme`, or use [sketchPageTransitions] for all
+/// platforms.
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: sketchPageTransitions))
@@ -26,13 +20,14 @@ import 'theme.dart';
 ///
 /// {@category Shell and navigation}
 class SketchPageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Sketch's page change.
+  /// Sketch's page transition.
   const SketchPageTransitionsBuilder();
 
-  /// How far the new page comes in.
+  /// How far the content of the new page moves.
   static const double travel = 24;
 
-  /// The share of the run the plain sheet takes before the text shows.
+  /// How much of the transition is over when the content begins to show, from 0
+  /// to 1.
   static const double paperShare = 0.35;
 
   @override
@@ -55,9 +50,8 @@ class SketchPageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// Sketch's page change for every platform, for a `PageTransitionsTheme`;
-/// on iOS wrapped in `SwipeBackPageTransitionsBuilder`, so a swipe
-/// from the screen's edge goes back.
+/// Sketch's page transition for every platform, for a `PageTransitionsTheme`.
+/// On iOS a swipe from the edge goes back.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: sketchPageTransitions)))
@@ -170,8 +164,9 @@ class _PageSettleState extends State<_PageSettle> {
   }
 }
 
-/// A page for a `Navigator.pages` list or a router that changes in
-/// Sketch's way on every platform (iOS's edge swipe included).
+/// A page for a router that opens with Sketch's transition
+/// ([SketchPageTransitionsBuilder]). On iOS a swipe from the edge goes back. In
+/// go_router, return it from `pageBuilder` with `state.pageKey`.
 ///
 /// ```dart
 /// Navigator(pages: [SketchPage(child: home)], onDidRemovePage: (page) {})
@@ -179,7 +174,7 @@ class _PageSettleState extends State<_PageSettle> {
 ///
 /// {@category Shell and navigation}
 class SketchPage<T> extends Page<T> {
-  /// A page holding [child].
+  /// A page with [child].
   const SketchPage({required this.child, super.key, super.name});
 
   /// The page's content.
@@ -189,10 +184,9 @@ class SketchPage<T> extends Page<T> {
   Route<T> createRoute(BuildContext context) => _SketchPageRoute<T>(this);
 }
 
-/// A route that changes pages in Sketch's way on every platform (iOS's
-/// edge swipe included, a fade under Reduce Motion): what [SketchApp]
-/// builds for its home, its routes and named routes, and what an app
-/// pushes, as a Material app pushes a `MaterialPageRoute`.
+/// A route that opens a page with Sketch's transition. On iOS a swipe from the
+/// edge goes back. [SketchApp] uses it for its routes; for a router, use
+/// [SketchPage].
 ///
 /// ```dart
 /// Navigator.of(context).push(SketchPageRoute<void>(builder: (context) => const SketchScreen(topBar: SketchAppBar(title: Text('Stoner')), body: SizedBox())))
@@ -200,7 +194,7 @@ class SketchPage<T> extends Page<T> {
 ///
 /// {@category Shell and navigation}
 class SketchPageRoute<T> extends RawPageRoute<T> {
-  /// A route whose screen [builder] builds.
+  /// A route to the page that [builder] builds.
   SketchPageRoute({
     required super.builder,
     super.maintainState,

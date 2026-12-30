@@ -1,5 +1,4 @@
-/// Carbon's date-time picker: [CarbonDateTimePicker], a day and a time typed
-/// in one field, or picked on one floating plane and committed once.
+/// A field for a date and a time.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,25 +15,10 @@ import 'pickers.dart' show CarbonCalendar, CarbonTime;
 import 'text_field.dart';
 import 'theme.dart';
 
-/// A day and a time as one value, such as when a call starts: typed into one
-/// field (the day's figures, then the time's), or picked on a floating plane
-/// the calendar key at the field's end opens: the month above an Enter time
-/// field, Cancel and OK under them. Carbon has no date-time picker; this one
-/// is its date picker and its time input on one plane, committed once as
-/// MUI X's and Ant Design's are.
+/// A field for a date and a time, such as when a call starts, which can be
+/// typed or chosen from a calendar.
 ///
-/// The plane holds a draft: a day picked and a time typed change only the
-/// draft, OK (or Enter in the time) sends it to [onChanged] once, Cancel or
-/// Escape drops it. The field sends a value once both its day and its time
-/// are complete, and null when a figure is cleared. The day is kept between
-/// [firstDate] and [lastDate]; one typed outside them puts the field in
-/// error.
-///
-/// Tab goes through the day's figures and the time's, then to the calendar
-/// key. A screen reader hears the field's label and its value, the plane as
-/// a dialog and each day by its date. Right to left the figures and the
-/// month's days run from the right; where the field is too narrow the time
-/// moves under the day.
+/// What is chosen in the calendar counts once OK is pressed.
 ///
 /// ```dart
 /// CarbonDateTimePicker(labelText: 'Call starts', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
@@ -42,7 +26,7 @@ import 'theme.dart';
 ///
 /// {@category Forms}
 class CarbonDateTimePicker extends StatelessWidget {
-  /// A date-time field at [value].
+  /// A field at [value].
   const CarbonDateTimePicker({
     super.key,
     required this.value,
@@ -60,46 +44,44 @@ class CarbonDateTimePicker extends StatelessWidget {
     this.alwaysUse24HourFormat,
   });
 
-  /// The day and time; null while there is none.
+  /// The date and time; null while a part of it is empty.
   final DateTime? value;
 
-  /// A day and a time committed or typed, or null when a figure is cleared;
-  /// null turns the field off.
+  /// Called with the new date and time, or with null while it isn't complete;
+  /// null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// The label above it, in place of [labelText].
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// The help text under it, in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// The error text under it, in place of [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
-  /// The time the plane offers while [value] is null; null leaves it empty,
-  /// so OK waits for one to be typed.
+  /// The time the calendar offers while [value] is null; null leaves it empty.
   final CarbonTime? initialTime;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it shows 24 hours instead of AM and PM; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   @override
@@ -291,7 +273,12 @@ Widget _box(
             child: parts,
           ),
         ),
-        ?end,
+        // As high as the field at most, whatever its size elsewhere.
+        if (end != null)
+          ConstrainedBox(
+            constraints: BoxConstraints.loose(Size.square(theme.fieldHeight)),
+            child: end,
+          ),
       ],
     ),
   );
@@ -317,7 +304,10 @@ Widget _segment(BuildContext context, RawDateSegmentDetails segment) {
   final enabled = !segment.states.contains(WidgetState.disabled);
   final touch = RawTapTargets.of(context).touch;
   return ConstrainedBox(
-    constraints: BoxConstraints(minWidth: touch.width, minHeight: touch.height),
+    constraints: BoxConstraints(
+      minWidth: touch.width,
+      minHeight: RawTapTargets.of(context).sizeOn().height,
+    ),
     child: Center(
       widthFactor: 1,
       heightFactor: 1,

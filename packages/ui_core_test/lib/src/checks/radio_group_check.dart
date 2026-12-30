@@ -1,39 +1,20 @@
 part of '../checks.dart';
 
-/// Whether a group of radios answers the keyboard as Flutter's
-/// [RadioGroup] does, and says what each radio is.
+/// Finds a group of radio buttons that doesn't work with the keyboard as
+/// Flutter's [RadioGroup] does, and what [DesignCheckableCheck] finds in it.
 ///
-/// - **One tab stop**: Tab from before the group lands on its chosen radio
-///   (on its first one that can be chosen when none is), and a second Tab
-///   leaves the group: `Tab from before the group lands on "A", not on the
-///   chosen "B"`, `a second Tab stays in the group, on "B"`.
-/// - **Arrows choose**: Down and Up move to the next and the previous radio
-///   that can be chosen, round from the last to the first, and choose it
-///   (a radio already chosen is taken as chosen by the key);
-///   so do the arrow pointing the way the group reads and the one pointing
-///   back (Right and Left, Left and Right right to left): `Down from "A"
-///   moves to "C", not to "B"`, `Down moves to "B" but does not choose it`.
-///   A radio turned off is passed over.
-/// - **What each radio says**: [DesignCheckableCheck] over the group.
+/// Tab must focus the selected radio button and then leave the group. The arrow
+/// keys must focus and select the next or the previous one. The check really
+/// selects them, so the app must keep the value, such as in a
+/// [StatefulBuilder].
 ///
-/// The radios are the group's own nodes in a group of which one is chosen, read
-/// in reading order: the nodes its widgets make, not another's drawn over it (a
-/// sheet's group over a page's). A group none of whose nodes stand in the
-/// semantics tree (behind a modal route's barrier) is out of reach and passes
-/// unread. Focus outside the group's widgets is outside the group, whatever
-/// lies under it on screen. The check moves the focus and sends keys, so the
-/// group's `onChanged` must hold the choice, as an app's does (a
-/// [StatefulBuilder] round it in a test). `before` is the focus node of the
-/// control just before the group, attached (held by that control's [Focus]): a
-/// node no [Focus] holds fails the check, saying so. A control that keeps its
-/// node to itself (most do) gives it through its context, the [Focus] nearest
-/// above its label:
+/// First get the focus node of the control just before the group:
 ///
 /// ```dart
 /// final before = Focus.of(tester.element(find.text('Notifications')));
 /// ```
 ///
-/// The check takes the tester's `sendKeyEvent` and `pump`:
+/// Then check the group:
 ///
 /// ```dart
 /// final report = await const DesignRadioGroupCheck(label: 'Mine').check(
@@ -44,26 +25,26 @@ part of '../checks.dart';
 /// );
 /// report.verify();
 /// ```
-///
-/// It drives the keyboard and reads the focus and the semantics tree, and no
-/// pixels.
 @immutable
 class DesignRadioGroupCheck {
-  /// A check whose messages name [label].
+  /// Creates the check.
   const DesignRadioGroupCheck({
     String? label,
     @Deprecated(_renamedToLabel) String? look,
   }) : label = label ?? look ?? '';
 
-  /// What the check's messages call what it checks: the design system, the
-  /// screen or the part.
+  /// The name of what is checked, for the messages.
   final String label;
 
-  /// [label]'s former name.
+  /// The old name of [label].
   @Deprecated(_renamedToLabel)
   String get look => label;
 
-  /// Checks the radios under [group], starting from [before].
+  /// Checks the radio buttons under [group]. [before] is the focus node of the
+  /// control just before the group.
+  ///
+  /// In a widget test, give it `tester.sendKeyEvent` and `tester.pump`. Throws
+  /// a [StateError] if semantics are off.
   Future<DesignReport> check(
     BuildContext group, {
     required FocusNode before,

@@ -13,19 +13,15 @@ import '../theme/theme.dart';
 import 'chart_marks.dart';
 import 'common.dart';
 
-/// A slice of a [StreamlineDonutChart]: its name and its value.
+/// A slice of a [StreamlineDonutChart]: its label and its value.
 ///
 /// {@category Charts}
 typedef StreamlinePieSlice = RawPieSlice;
 
-/// Shares of a whole: a round dial behind glass, lengths of coloured glass
-/// standing in the ring cut round it.
-///
-/// Each slice has its own glass and its own casting, as a bar chart's series
-/// have, and the key beside the dial prints its name and value. Picking a
-/// slice lights the lamp behind it and prints its share in the middle, where
-/// [center] stands otherwise. Where the key has no room beside the dial, it
-/// goes under it.
+/// A donut chart, for the shares of a whole. Each slice has its own colour and
+/// pattern, and a list beside the chart gives its label and value, or below it
+/// where there isn't enough width. Picking a slice lights it up and shows its
+/// share in the middle, in place of [center].
 ///
 /// ```dart
 /// StreamlineDonutChart(
@@ -42,7 +38,7 @@ typedef StreamlinePieSlice = RawPieSlice;
 ///
 /// {@category Charts}
 class StreamlineDonutChart extends StatelessWidget {
-  /// A donut of [slices].
+  /// A donut chart of [slices].
   const StreamlineDonutChart({
     super.key,
     required this.slices,
@@ -58,27 +54,28 @@ class StreamlineDonutChart extends StatelessWidget {
   /// The slices, the first from twelve o'clock.
   final List<StreamlinePieSlice> slices;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// What stands in the middle while no slice is picked: a total.
+  /// What stands in the middle while no slice is picked, as a total.
   final Widget? center;
 
-  /// The dial's diameter.
+  /// The width and height of the chart.
   final double size;
 
   /// Writes a value.
   final String Function(double value)? formatValue;
 
-  /// A sentence on what the data shows, for a screen reader; one from the
-  /// data when null.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// Called with the picked slice's index, or null.
+  /// Called with the index of the picked slice, or with null when none is
+  /// picked any more.
   final ValueChanged<int?>? onActiveSliceChanged;
 
-  /// Its style over [StreamlineThemeData.donutChartStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.donutChartStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -121,7 +118,9 @@ class StreamlineDonutChart extends StatelessWidget {
                 ),
               ),
               Positioned.fill(
-                child: RepaintBoundary(child: InkPaint(painter: _Ring(m, d))),
+                child: RepaintBoundary(
+                  child: StreamlinePaint(painter: _Ring(m, d)),
+                ),
               ),
               Positioned.fill(
                 child: Center(
@@ -163,8 +162,7 @@ class StreamlineDonutChart extends StatelessWidget {
   }
 }
 
-/// The ring cut round the dial and the glass in it, the picked slice lit
-/// from behind.
+/// The ring with the slices, the picked one lit.
 class _Ring extends CustomPainter {
   _Ring(this.m, this.d);
 
@@ -214,8 +212,7 @@ class _Ring extends CustomPainter {
   bool shouldRepaint(_Ring old) => old.m != m || old.d != d;
 }
 
-/// What is printed in the middle: set smaller where it is too long for the
-/// room inside the ring, not run over it.
+/// The text in the middle, smaller where it is too long for the ring.
 class _Middle extends StatelessWidget {
   const _Middle({required this.radius, required this.child});
 
@@ -255,7 +252,7 @@ class _Middle extends StatelessWidget {
   }
 }
 
-/// The picked slice's name, value and share.
+/// The picked slice's label, value and share.
 class _Reading extends StatelessWidget {
   const _Reading({
     required this.label,
@@ -293,7 +290,7 @@ class _Reading extends StatelessWidget {
   }
 }
 
-/// What each glass is, and how much: a line each, the figures lined up.
+/// The list of the labels and values.
 class _Key extends StatelessWidget {
   const _Key(this.entries);
 

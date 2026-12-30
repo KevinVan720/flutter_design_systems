@@ -7,31 +7,18 @@ import '../knobs.dart';
 import '../theme.dart';
 import 'toast.dart';
 
-/// Minimal's one mount in an app, over its navigator: the theme for the
-/// appearance in force, the background, the toasts and the status bar's colour.
+/// Sets up Minimal in an app: the theme, the background, the toasts and the
+/// status bar. Put it in the `builder:` of a `MaterialApp`, `CupertinoApp` or
+/// `WidgetsApp`; a [MinimalApp] has it already.
 ///
-/// It installs [light] in light mode and [dark] in dark mode, Minimal's own palette
-/// ([MinimalThemeData.standard]) for either not given. It sets both themes'
-/// [density] when given, then changes both as [customize] says (the app's
-/// own corners or type).
-/// The window's width changes neither; unset, the density follows the
-/// platform (standard on a phone, compact on a desktop). It follows the
-/// platform's appearance unless
-/// [brightness] pins one, and blends to a new appearance or palette in
-/// Minimal's slow fade (at once with reduced motion). It installs the theme
-/// with a [MinimalTheme] (the dark theme riding along for media backgrounds),
-/// paints the background, hosts the toasts ([MinimalToaster]), sets the status
-/// bar's colour, and holds text scaling at [MinimalChromeMetrics.maxTextScale]
-/// (200%), the largest size its parts are laid out for.
-/// [MinimalApp] mounts one; an app on `MaterialApp`, `CupertinoApp` or
-/// `WidgetsApp` puts one in its `builder:`.
+/// It follows the platform's light or dark mode unless [brightness] is set. The
+/// reader's text size counts up to [MinimalChromeMetrics.maxTextScale].
 ///
 /// ```dart
 /// MaterialApp(builder: (context, child) => MinimalHost(density: MinimalDensity.compact, child: child!), home: const HomePage())
 /// ```
 class MinimalHost extends StatelessWidget {
-  /// Installs the theme for [brightness] (the platform's when null) above
-  /// [child].
+  /// Sets up Minimal for [child].
   const MinimalHost({
     required this.child,
     this.light,
@@ -42,29 +29,27 @@ class MinimalHost extends StatelessWidget {
     super.key,
   });
 
-  /// The theme in light mode; null is Minimal's own, [MinimalThemeData.standard].
+  /// The theme in light mode; [MinimalThemeData.standard] when null.
   final MinimalThemeData? light;
 
-  /// The theme in dark mode; null is Minimal's own, [MinimalThemeData.standard].
+  /// The theme in dark mode; [MinimalThemeData.standard] when null.
   final MinimalThemeData? dark;
 
-  /// Pins the appearance; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// The density of both appearances, at every window width; null keeps
-  /// each theme's own (the platform's, unless [light] or [dark] sets one).
+  /// The density in both modes; null keeps each theme's own.
   ///
   /// ```dart
   /// MaterialApp(builder: (context, child) => MinimalHost(density: MinimalDensity.compact, child: child!), home: const HomePage())
   /// ```
   final MinimalDensity? density;
 
-  /// What the app changes in both appearances' themes, after they are taken
-  /// from [light] and [dark] and given [density]: its own corners, its type.
-  /// A change of theme or appearance still blends.
+  /// Changes both themes, after [light], [dark] and [density]: your own corners
+  /// or typefaces.
   final MinimalThemeData Function(MinimalThemeData theme)? customize;
 
-  /// The app: its navigator, as `MaterialApp.builder` hands it.
+  /// The app's navigator, as the `builder:` passes it.
   final Widget child;
 
   @override
@@ -106,7 +91,7 @@ class MinimalHost extends StatelessWidget {
     );
   }
 
-  /// The theme in [brightness] when the app gives none: Minimal's own.
+  /// Minimal's own theme in [brightness].
   MinimalThemeData _base(Brightness brightness) {
     return MinimalThemeData.standard(brightness);
   }

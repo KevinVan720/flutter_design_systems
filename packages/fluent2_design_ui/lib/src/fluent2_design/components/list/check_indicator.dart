@@ -7,17 +7,10 @@ import '../../styled.dart';
 import '../../theme.dart';
 import '../pressable/pressable.dart';
 
-/// Fluent 2's Checkbox indicator as a selectable card, list row, table row
-/// and tree item draw it (`useCheckboxStyles`): a 16 square at the small
-/// corner (2) in a 1 stroke of `neutralStrokeAccessible`; checked, the
-/// `compoundBrandBackground` fill with the 12 checkmark in
-/// `neutralForegroundInverted`; mixed ([checked] null), the brand stroke
-/// round an 8 square of `compoundBrandForeground1`; disabled, the disabled
-/// stroke and mark. Drawn in [press]'s step. Plumbing of the structure
-/// components, never exported: the control a page places is the
-/// checkbox's own.
+/// The check box as rows and cards draw it. It can't be pressed; for a control,
+/// use [Fluent2Checkbox].
 class Fluent2CheckIndicator extends StatelessWidget {
-  /// A check indicator, [checked] on, off or mixed.
+  /// A check box that is [checked].
   const Fluent2CheckIndicator({
     required this.checked,
     this.press = Fluent2Press.rest,
@@ -25,23 +18,17 @@ class Fluent2CheckIndicator extends StatelessWidget {
     super.key,
   });
 
-  /// On, off, or null for mixed.
+  /// Whether it is checked; null for some of several.
   final bool? checked;
 
-  /// The pressed, hovered or resting step it is drawn in.
+  /// The state it is drawn in.
   final Fluent2Press press;
 
-  /// The indicator's side.
+  /// The width and height.
   static const double side = 16;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
-  /// [Fluent2ComponentThemes.checkbox].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, around the whole component; see [Fluent2Styled]. The components
+  /// inside use [Fluent2ComponentThemes.checkbox].
   final Fluent2Style? style;
 
   @override

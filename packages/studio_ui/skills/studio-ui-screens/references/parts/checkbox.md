@@ -15,11 +15,11 @@ A checkbox answers one question with yes or no.
 
 - `required bool value`: Whether a receipt is requested.
 - `required ValueChanged<bool>? onChanged`: Updates the request when the checkbox changes.
-- `bool isError = false`: Whether what it answers is wrong.
+- `bool isError = false`: Whether it shows an error.
 - `String? semanticLabel`: Names the choice.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `bool mixed = false`: Whether it shows mixed instead of `value`: the key latched in with a lit dash, heard as mixed.
+- `bool mixed = false`: Whether it shows a dash instead of `value`, as for "Select all" when only some are.
 
 ## Request a receipt
 

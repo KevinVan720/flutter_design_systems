@@ -19,12 +19,12 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `RawChartFormat? formatX`: Writes an x value ("4 y").
 - `RawChartFormat? formatY`: Writes a y value; or valueFormat.
 - `RawChartValueFormat? valueFormat`: Writes the y values with their unit (" kg").
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence built from it.
-- `String? emptyLabel`: The words a chart with no points shows; null, the look's own.
-- `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called when the picked point changes; null when none is picked.
+- `String? semanticSummary`: What a screen reader reads about the points; null takes a sentence made from them.
+- `String? emptyLabel`: The text shown without any points; null takes one in the app's language.
+- `ValueChanged<RawChartPointRef?>? onActivePointChanged`: Called when another point is chosen; null when none is.
 - `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
-- `FocusNode? focusNode`: The chart's focus node.
-- `bool autofocus = false`: Whether the chart takes the focus when it first builds.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `RawChartInteraction interaction = RawChartInteraction.tapAndDrag`: What a tap or a drag does; hoverOnly lets a tap reach a card that holds it.
 
 ## Compare pets' age and weight

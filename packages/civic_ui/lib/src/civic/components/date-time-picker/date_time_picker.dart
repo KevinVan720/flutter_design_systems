@@ -1,6 +1,4 @@
-/// Civic's date-time picker: [CivicDateTimePicker], a day and a time typed
-/// in one well, or chosen on a calendar with the time under it and
-/// committed once.
+/// A field for a day and a time.
 library;
 
 import 'dart:math' as math;
@@ -19,25 +17,11 @@ import '../../theme.dart';
 import '../button/button.dart';
 import '../calendar/calendar.dart';
 
-/// A day and a time as one value, such as when a call starts: the day's
-/// figures and the time's typed in one square well, and beside it a
-/// "Choose date and time" button that opens the calendar with an Enter
-/// time field under it, OK and Cancel. GOV.UK asks for a date and a time
-/// as two questions; this one is its date picker and its time input on one
-/// surface, committed once, for where the two make one answer.
+/// A field to type a day and a time, with a button that opens a calendar with a
+/// field for the time.
 ///
-/// The surface holds a draft: a day chosen and a time typed change only
-/// the draft, OK (or Enter in the time) sends it to [onChanged] once,
-/// Cancel or Escape drops it. The well sends a value once both its day and
-/// its time are complete, and null when a figure is cleared. The day is
-/// kept between [firstDate] and [lastDate]; one typed outside them puts the
-/// well in error.
-///
-/// Tab goes through the day's figures and the time's, then to the button.
-/// A screen reader hears the field's label and its value, the surface as a
-/// dialog and each day by its date. Right to left the figures and the
-/// month's days run from the right; where the line is too narrow the button
-/// moves under the well, and the time under the day.
+/// What is chosen in the calendar counts only after "OK". A day outside
+/// [firstDate] and [lastDate] shows an error.
 ///
 /// ```dart
 /// CivicDateTimePicker(labelText: 'When does the call start?', value: DateTime(2026, 11, 12, 9), firstDate: DateTime(2026, 11), lastDate: DateTime(2026, 12, 31), onChanged: (when) {})
@@ -45,7 +29,7 @@ import '../calendar/calendar.dart';
 ///
 /// {@category Forms}
 class CivicDateTimePicker extends StatelessWidget {
-  /// A date-time field at [value].
+  /// A field for a day and a time.
   const CivicDateTimePicker({
     super.key,
     required this.value,
@@ -62,42 +46,40 @@ class CivicDateTimePicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The day and time; null while there is none.
+  /// The day and the time; null for none.
   final DateTime? value;
 
-  /// A day and a time committed or typed, or null when a figure is cleared;
-  /// null turns the field off.
+  /// Called with the day and the time when both are complete, and with null
+  /// when one of them is deleted. Null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The question.
+  /// The label.
   final String? labelText;
 
-  /// An example of the answer.
+  /// The help text under the label, such as an example.
   final String? helperText;
 
-  /// What to fix; null while the answer is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// The button's words.
-  ///
-  /// Null says "Choose date and time" in English, Material's
-  /// `datePickerHelpText` in another language.
+  /// The label of the button for the calendar; "Choose date and time" in the
+  /// app's language when null.
   final String? chooseLabel;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// The time the surface offers while [value] is null; null leaves it
-  /// empty, so OK waits for one to be typed.
+  /// The time in the opened calendar while [value] is null, 9:00 unless you set
+  /// it. When null, the user has to type one.
   final RawTimeOfDay? initialTime;
 
-  /// Whether the clock runs 0 to 23; null: the platform's or the locale's.
+  /// Whether it uses 24 hours; as the device or the language does when null.
   final bool? alwaysUse24HourFormat;
 
   /// {@macro civic.autofocus}

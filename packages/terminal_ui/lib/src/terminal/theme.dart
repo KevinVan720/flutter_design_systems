@@ -1,6 +1,4 @@
-/// Terminal's theme: the palette and its roles, the font and the cell grid,
-/// the weight of the box lines, every part's style and the motion, as one
-/// immutable [TermThemeData] under a [TermTheme].
+/// Terminal's theme.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -24,58 +22,58 @@ import 'cursor.dart';
 import 'progress_glyphs.dart';
 import 'component_themes.dart';
 
-/// One of the sixteen ANSI slots of a [TermPalette]: which one is the
-/// accent ([TermThemeData.from]'s `accentSlot`).
+/// One of the sixteen colours of a [TermPalette], for the `accentSlot` of
+/// [TermThemeData.from].
 enum TermAnsi {
-  /// ANSI 0.
+  /// Colour 0.
   black,
 
-  /// ANSI 1.
+  /// Colour 1.
   red,
 
-  /// ANSI 2.
+  /// Colour 2.
   green,
 
-  /// ANSI 3.
+  /// Colour 3.
   yellow,
 
-  /// ANSI 4.
+  /// Colour 4.
   blue,
 
-  /// ANSI 5.
+  /// Colour 5.
   magenta,
 
-  /// ANSI 6.
+  /// Colour 6.
   cyan,
 
-  /// ANSI 7.
+  /// Colour 7.
   white,
 
-  /// ANSI 8.
+  /// Colour 8.
   brightBlack,
 
-  /// ANSI 9.
+  /// Colour 9.
   brightRed,
 
-  /// ANSI 10.
+  /// Colour 10.
   brightGreen,
 
-  /// ANSI 11.
+  /// Colour 11.
   brightYellow,
 
-  /// ANSI 12.
+  /// Colour 12.
   brightBlue,
 
-  /// ANSI 13.
+  /// Colour 13.
   brightMagenta,
 
-  /// ANSI 14.
+  /// Colour 14.
   brightCyan,
 
-  /// ANSI 15.
+  /// Colour 15.
   brightWhite;
 
-  /// This slot's colour in [palette].
+  /// This colour in [palette].
   Color of(TermPalette palette) => switch (this) {
     black => palette.black,
     red => palette.red,
@@ -96,23 +94,13 @@ enum TermAnsi {
   };
 }
 
-/// How Terminal looks: a [palette] and the roles drawn from it, the [font]
-/// and the cell [grid], the [box] drawing every frame and rule is drawn in, and a
-/// style for each part.
+/// Terminal's theme: its colours, font, grid, lines and the styles of its
+/// components.
 ///
-/// [TermThemeData.dark] (the dark palette, Terminal's default) and
-/// [TermThemeData.light] (paper) are its own, [TermThemeData.defaultPalette]
-/// in dark mode and in light mode; [TermThemeData.fromPalette] takes an app's own
-/// palette in light and dark mode, its first swatch the accent;
-/// [TermThemeData.from] takes any [TermPalette], which ANSI slot is the accent or a brand colour for
-/// it, a font and a box set, each as given. Read the
-/// theme in force with [TermTheme.of].
-///
-/// A part's style sits in two layers, as Material's buttons do: the theme's
-/// slot for that part in [components] ([TermComponentThemes.button],
-/// [TermComponentThemes.pane], ...) restyles every one of them, and the
-/// part's own `style:` restyles one. [copyWith] takes each slot by its flat
-/// name (`buttonStyle:`) too.
+/// [TermThemeData.dark] and [TermThemeData.light] are Terminal's own.
+/// [TermThemeData.fromPalette] makes one with an accent colour of your own, and
+/// [TermThemeData.from] one with all sixteen colours. In a widget, read it with
+/// `context.termTheme`.
 ///
 /// ```dart
 /// final theme = TermThemeData.from(
@@ -126,7 +114,7 @@ enum TermAnsi {
 /// ```
 @immutable
 class TermThemeData with Diagnosticable {
-  /// A theme with every role given; the part styles are optional.
+  /// A theme with every colour given.
   const TermThemeData.raw({
     required this.brightness,
     required this.palette,
@@ -166,12 +154,11 @@ class TermThemeData with Diagnosticable {
        // ignore: prefer_initializing_formals
        _dimOnFill = dimOnFill;
 
-  /// The roles drawn from [palette] for [brightness]: the accent is the
-  /// ANSI [accentSlot] (cyan by default) or a brand [accent], as given;
-  /// success green, danger red, warning yellow, info blue; dim text is
-  /// bright black; a frame's line is most of the way from the background to
-  /// dim. The text on the accent are the background's colour or the
-  /// text's, whichever stands out more on it.
+  /// A theme with the colours of [palette].
+  ///
+  /// The accent colour is [accent], or the palette's colour [accentSlot]. Green
+  /// stands for success, red for errors, yellow for warnings and blue for
+  /// information.
   factory TermThemeData.from(
     TermPalette palette, {
     Brightness brightness = Brightness.dark,
@@ -238,7 +225,7 @@ class TermThemeData with Diagnosticable {
     );
   }
 
-  /// The dark palette: Terminal's default.
+  /// The dark theme.
   factory TermThemeData.dark({
     TermAnsi accentSlot = TermAnsi.cyan,
     Color? accent,
@@ -256,7 +243,7 @@ class TermThemeData with Diagnosticable {
     brackets: brackets,
   );
 
-  /// The paper palette: dark text on a warm light background.
+  /// The light theme.
   factory TermThemeData.light({
     TermAnsi accentSlot = TermAnsi.cyan,
     Color? accent,
@@ -275,11 +262,7 @@ class TermThemeData with Diagnosticable {
     brackets: brackets,
   );
 
-  /// Terminal's own palette, `standard`, in light and dark mode: the paper and
-  /// dark screens with a cyan accent, as [TermThemeData.light] and
-  /// [TermThemeData.dark] draw them, the default of `TermHost` and
-  /// `TermApp`. A palette picker offers it beside the app's own, each drawn
-  /// by `TermPaletteSwatch`; its swatches are its accent and its screen.
+  /// Terminal's own palette, for a list of palettes to choose from.
   static const RawNamedPalette defaultPalette = RawNamedPalette(
     id: 'standard',
     label: 'standard',
@@ -287,12 +270,7 @@ class TermThemeData with Diagnosticable {
     darkSwatches: [Color(0xFF6CCFD8), Color(0xFF0E1013)],
   );
 
-  /// The theme of [palette] in [brightness]: [defaultPalette] is
-  /// [TermThemeData.light] in light mode and [TermThemeData.dark] in dark mode; an
-  /// app's own is [TermThemeData.from] Terminal's own palette for the
-  /// brightness with its first swatch the accent (in light mode from
-  /// [RawNamedPalette.swatches], in dark mode from
-  /// [RawNamedPalette.darkSwatches]), as given.
+  /// The theme with the first colour of [palette] as its accent colour.
   ///
   /// ```dart
   /// const forest = RawNamedPalette(
@@ -321,135 +299,116 @@ class TermThemeData with Diagnosticable {
   static Color _surfaceOf(TermPalette palette, {required bool dark}) =>
       Color.lerp(palette.background, palette.foreground, dark ? 0.05 : 0.06)!;
 
-  /// Terminal's own theme for [brightness]: [TermThemeData.light] or
-  /// [TermThemeData.dark].
+  /// [TermThemeData.light] or [TermThemeData.dark].
   factory TermThemeData.of(Brightness brightness) =>
       brightness == Brightness.dark
       ? TermThemeData.dark()
       : TermThemeData.light();
 
-  /// Whether this is a dark or a light theme.
+  /// Whether it is a light or a dark theme.
   final Brightness brightness;
 
-  /// The sixteen colours the roles are drawn from, for an app's own text
-  /// (a log's levels, a diff's lines).
+  /// The sixteen colours, for text of your own such as a log.
   final TermPalette palette;
 
-  /// The screen.
+  /// The background of a page.
   final Color background;
 
-  /// What floats over the screen: a dialog, a menu, the palette, a toast,
-  /// and a field whose list is up.
+  /// The background of what is over the page, such as a dialog, a menu or a
+  /// toast.
   final Color surface;
 
   /// The text.
   final Color foreground;
 
-  /// Secondary text: a time, a count, a hint.
+  /// Secondary text.
   final Color dim;
 
-  /// The box lines of a frame, a rule and a bracket at rest.
+  /// Borders, lines and brackets.
   final Color rule;
 
-  /// Focus, the one primary action, the caret, links and what is live.
+  /// The accent colour: the main button, links, the cursor and the focus.
   final Color accent;
 
-  /// Text on an [accent] fill.
+  /// Text on [accent].
   final Color onAccent;
 
-  /// Secondary text on a row's shade (a chosen row in a pane without the
-  /// keyboard, a picture before it loads); [dim] unless set.
+  /// Secondary text on a row that is selected; [dim] if you give none.
   Color get dimOnShade => _dimOnShade ?? dim;
   final Color? _dimOnShade;
 
-  /// The text of a turned-off filled button, on its faded fill; [dim]
-  /// unless set.
+  /// The label of a disabled filled button; [dim] if you give none.
   Color get dimOnFill => _dimOnFill ?? dim;
   final Color? _dimOnFill;
 
-  /// The tap areas every control reaches to, used as given; null: Terminal's
-  /// own, two lines for a finger and one for a pointer, each rounded up to
-  /// whole cells.
+  /// The least size of what can be pressed; null takes Terminal's, which is two
+  /// lines for a finger and one for a mouse.
   final RawTapTargets? tapTargets;
 
-  /// Passed, done, on.
+  /// Success.
   final Color success;
 
-  /// Failed, destructive, an error.
+  /// An error, or an action that deletes something.
   final Color danger;
 
-  /// Running, waiting, a warning.
+  /// A warning, or something that is going on.
   final Color warning;
 
-  /// Information and a neutral highlight.
+  /// Information.
   final Color info;
 
   final TermGrid _grid;
 
-  /// The cell grid at the reader's normal text size, its cell as wide as
-  /// the [font]'s advance; [TermTheme] grows it with their text scale
-  /// ([TermGridContext.termGrid]).
+  /// The grid at the normal text size. In a widget, use `context.termGrid`.
   TermGrid get grid => _grid.forFont(font);
 
-  /// The monospace font every word is set in, with its advance.
+  /// The font of all text.
   final TermFont font;
 
-  /// The box drawing every frame and rule is drawn in: its weight, single,
-  /// doubled or dashed lines, square or rounded corners, or characters.
+  /// How borders and lines are drawn.
   final TermBoxSet box;
 
-  /// The width of a single box line, in logical pixels at the normal text
-  /// size ([box]'s weight); a double line is two of them.
+  /// How thick a line is at the normal text size.
   double get strokeWidth => box.weight;
 
-  /// The brackets each kind of control stands in: `[ ]` for a button, `( )`
-  /// for a radio, or any pair of the app's own.
+  /// The brackets around controls.
   final TermBracketSet brackets;
 
-  /// The cursor every caret and the keyboard's focus on a control are drawn
-  /// as: a blinking block by default.
+  /// The cursor.
   final TermCursor cursor;
 
-  /// The cursor's colour: [TermCursor.color], or the [accent].
+  /// The colour of the cursor.
   Color get cursorColor => cursor.color ?? accent;
 
-  /// The frames [TermSpinner] steps through: braille by default.
+  /// The characters of a [TermSpinner].
   final TermSpinnerFrames spinner;
 
-  /// What progress bars and meters are drawn in: painted blocks by default.
+  /// The characters of progress bars and meters.
   final TermBarGlyphs bars;
 
-  /// A cathode-ray screen's look over the whole app ([TermHost] and
-  /// [TermApp] draw it): off by default.
+  /// The effects of an old screen over the whole app; none by default.
   final TermCrt crt;
 
-  /// The bars printed across the page, under what stands on it and moving
-  /// with it as it scrolls ([TermPageGround] draws them): none by default.
+  /// Bars across the background of a page; none by default.
   final TermPagePattern pagePattern;
 
-  /// The characters the parts draw by role: a check, a cross, a chevron, a
-  /// disclosure's state ([TermGlyphs]).
+  /// The characters that stand for icons.
   final TermGlyphs glyphs;
 
-  /// How the parts move: a press, a focus doubling a line, a menu's reveal,
-  /// a screen's fade, the caret's blink ([TermMotion]). Reduce Motion still
-  /// stills them.
+  /// The animations.
   final TermMotion motion;
 
-  /// An app's own tokens on the theme, found by type
-  /// (`theme.extension<BrandGlow>()`) and lerped with it.
+  /// Values of your own, which you read by their type with [extension].
   final RawThemeExtensions extensions;
 
-  /// The one of [extensions] of type [T], or null.
+  /// The one of [extensions] with the type [T]; null if there is none.
   T? extension<T>() => extensions.get<T>();
 
-  /// Every part's style under its own `style:`, as `ThemeData` holds
-  /// Material's component themes; empty: Terminal's own throughout.
+  /// The styles of all components.
   final TermComponentThemes components;
 
-  /// The base text: the [font], the size and the line of the grid, in
-  /// [foreground]. Every style in Terminal is this one, changed only in
-  /// weight and colour; [displayStyle] alone doubles it.
+  /// The text style of everything; the others only change its weight, colour or
+  /// size.
   TextStyle get textStyle {
     // The family and its fallbacks as Flutter registers them, and no `package:`
     // on the styles: a style keeps its package under another (TextStyle.merge),
@@ -472,21 +431,19 @@ class TermThemeData with Diagnosticable {
     );
   }
 
-  /// Bold text: titles, names, what a row is.
+  /// Bold text, such as a title.
   TextStyle get boldStyle => textStyle.copyWith(fontWeight: FontWeight.w700);
 
-  /// Dim text: secondary lines, times and counts.
+  /// Secondary text.
   TextStyle get dimStyle => textStyle.copyWith(color: dim);
 
-  /// A double-size line, as a VT100 draws one (DECDHL): twice as wide and
-  /// twice as tall, so it still takes whole cells. For the one figure or
-  /// title a screen leads with.
+  /// Text of twice the size, for the main number or title of a page.
   TextStyle get displayStyle => textStyle.copyWith(
     fontSize: grid.fontSize * 2,
     fontWeight: FontWeight.w700,
   );
 
-  /// This theme with the given fields changed.
+  /// A copy with the given values replaced.
   TermThemeData copyWith({
     Brightness? brightness,
     TermPalette? palette,
@@ -692,9 +649,7 @@ class TermThemeData with Diagnosticable {
     ),
   );
 
-  /// The theme [t] of the way from [a] to [b]: colours blend, the grid
-  /// moves, the brightness, the font and the box set change half way, the
-  /// part styles blend slot by slot.
+  /// Between [a] and [b] at [t].
   static TermThemeData lerp(TermThemeData a, TermThemeData b, double t) {
     if (identical(a, b)) return a;
     Color c(Color x, Color y) => Color.lerp(x, y, t)!;
@@ -905,12 +860,9 @@ class TermThemeData with Diagnosticable {
   }
 }
 
-/// Terminal's motion: springs for what eases (a press, a frame doubling as
-/// it takes focus, a switch's thumb), steps for what ticks (the caret's
-/// blink, the spinner's frames), and for structure, no travel at all: a
-/// screen changes in a cut or a very short fade, and a menu opens where it
-/// stays, under its field. On [TermThemeData.motion]; Reduce Motion still
-/// critically damps every spring and turns fades into cuts.
+/// The animations of Terminal's components; it is [TermThemeData.motion].
+///
+/// They stop by themselves where the device asks for less motion.
 ///
 /// ```dart
 /// TermThemeData.dark().copyWith(
@@ -919,7 +871,7 @@ class TermThemeData with Diagnosticable {
 /// ```
 @immutable
 class TermMotion with Diagnosticable {
-  /// Terminal's motion, each token replaceable.
+  /// Terminal's animations, with the given ones replaced.
   const TermMotion({
     this.press = (dampingRatio: 1, stiffness: 2200),
     this.move = (dampingRatio: 0.9, stiffness: 1600),
@@ -929,36 +881,29 @@ class TermMotion with Diagnosticable {
     this.caretHalfPeriod = const Duration(milliseconds: 530),
   });
 
-  /// Terminal's own.
+  /// Terminal's animations.
   static const TermMotion standard = TermMotion();
 
-  /// A press filling in and letting go: quick, no bounce; it settles in
-  /// about 140 ms (to within 1%), under the 150 ms a control used many
-  /// times a day may take.
+  /// A press.
   final ({double dampingRatio, double stiffness}) press;
 
-  /// A frame's line doubling as it takes focus, a thumb or an indicator
-  /// moving between cells: a short glide that settles without a bounce,
-  /// in about 130 ms (to within 1%).
+  /// A control that takes the focus, and what moves in a control, such as the
+  /// knob of a switch.
   final ({double dampingRatio, double stiffness}) move;
 
-  /// A menu opening under its field: a short reveal from its top line, the
-  /// menu already where it stays; no bounce.
+  /// A menu that opens.
   final ({double dampingRatio, double stiffness}) reveal;
 
-  /// A screen, a dialog or a toast coming up: a very short fade in place.
+  /// How long a page, a dialog or a toast takes to appear.
   final Duration screen;
 
-  /// A dialog, a sheet or a side sheet coming up and going, on ui_core's
-  /// route spring: critically damped, it settles in about [screen]'s 120 ms
-  /// (to within `rawSpringTolerance`), a very short fade in place.
+  /// A dialog or a sheet that opens or closes.
   final ({double dampingRatio, double stiffness}) surface;
 
-  /// Half the caret's blink: on for this long, then off for as long, as a
-  /// terminal's cursor does. A [TermCursor]'s own `blink` wins.
+  /// How long the cursor is on, and then off; a [TermCursor.blink] replaces it.
   final Duration caretHalfPeriod;
 
-  /// This motion with the given tokens replaced.
+  /// A copy with the given values replaced.
   TermMotion copyWith({
     ({double dampingRatio, double stiffness})? press,
     ({double dampingRatio, double stiffness})? move,
@@ -1024,19 +969,10 @@ class _TermScope extends InheritedTheme
   bool updateShouldNotify(_TermScope oldWidget) => oldWidget.data != data;
 }
 
-/// Puts Terminal's look over [child]: its theme, the grid grown by the
-/// reader's text scale, its minimum tap targets (two lines for a finger, one for a
-/// pointer), its text's default style and its selection colours. When the
-/// platform's fonts change (the web fetches a script's font once a word
-/// needs it), what reads the theme builds again, so a part sized on
-/// [TermGrid.widthOf] is sized on the font that came.
+/// Gives its [child] a theme. [TermApp] and [TermHost] have one already.
 ///
-/// Put it in an app's `builder:`, so routes and overlays stand inside it.
-///
-/// One inside another of the other brightness (a dark pane on a paper
-/// page) paints its own background under [child], so its text never stand
-/// on the other's background. That background is a box: put such a [TermTheme]
-/// inside an `Expanded` or a `Positioned`, not around one.
+/// Elsewhere put it into the app's `builder`, so that dialogs and other pages
+/// have it too.
 ///
 /// ```dart
 /// MaterialApp(
@@ -1046,23 +982,22 @@ class _TermScope extends InheritedTheme
 /// )
 /// ```
 class TermTheme extends StatelessWidget {
-  /// Terminal's look, [data], over [child].
+  /// Gives [child] the theme [data].
   const TermTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final TermThemeData data;
 
-  /// What wears it.
+  /// What gets the theme.
   final Widget child;
 
   static final TermThemeData _fallbackDark = TermThemeData.dark();
 
-  /// The theme in force at [context]; Terminal's dark preset when no
-  /// [TermTheme] is above, as `Theme.of` gives Material's default.
+  /// The theme at [context]; Terminal's dark one if there is none.
   static TermThemeData of(BuildContext context) =>
       maybeOf(context) ?? _fallbackDark;
 
-  /// The theme in force at [context], or null when no [TermTheme] is above.
+  /// The theme at [context]; null if there is none.
   static TermThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_TermScope>()?.data;
 
@@ -1123,9 +1058,7 @@ class TermTheme extends StatelessWidget {
   }
 }
 
-/// A [TermTheme] that blends to a new [data] over [duration] (a preset
-/// switch, light to dark), as Material's `AnimatedTheme` does. The font and
-/// the box set change half way; under Reduce Motion it cuts.
+/// A [TermTheme] that animates to a new [data].
 ///
 /// ```dart
 /// AnimatedTermTheme(
@@ -1134,7 +1067,7 @@ class TermTheme extends StatelessWidget {
 /// )
 /// ```
 class AnimatedTermTheme extends ImplicitlyAnimatedWidget {
-  /// [data] over [child], blended from the last one.
+  /// Gives [child] the theme [data], with an animation when it changes.
   const AnimatedTermTheme({
     super.key,
     required this.data,
@@ -1144,10 +1077,10 @@ class AnimatedTermTheme extends ImplicitlyAnimatedWidget {
     super.onEnd,
   });
 
-  /// The theme it blends to.
+  /// The theme.
   final TermThemeData data;
 
-  /// What wears it.
+  /// What gets the theme.
   final Widget child;
 
   @override
@@ -1185,18 +1118,18 @@ class _TermThemeTween extends Tween<TermThemeData> {
   TermThemeData lerp(double t) => TermThemeData.lerp(begin!, end!, t);
 }
 
-/// The theme and the grid at a [BuildContext].
+/// Short ways to the theme from a [BuildContext].
 extension TermGridContext on BuildContext {
-  /// The theme in force ([TermTheme.of]).
+  /// The theme.
   TermThemeData get termTheme => TermTheme.of(this);
 
-  /// The theme's glyphs: `TermTheme.of(context).glyphs`.
+  /// The characters that stand for icons.
   TermGlyphs get termGlyphs => TermTheme.of(this).glyphs;
 
-  /// The cell grid in force: the theme's, grown by the reader's text scale.
+  /// The grid at the device's text size.
   TermGrid get termGrid => TermGrid.of(this, TermTheme.of(this).grid);
 
-  /// The motion policy in force (Reduce Motion critically damps every
-  /// spring and stops what blinks).
+  /// Whether the device asks for less motion, and what that does to an
+  /// animation.
   RawMotionPolicy get termMotion => RawMotionPolicy.of(this);
 }

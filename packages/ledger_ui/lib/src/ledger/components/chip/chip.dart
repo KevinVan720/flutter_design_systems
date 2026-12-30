@@ -14,19 +14,15 @@ import '../pressable/pressable.dart';
 import '../../parts/end_glyph.dart';
 import '../../parts/content.dart';
 
-/// A choice token: a pill ringed in the rule on the raised paper, 32 tall
-/// (4 off each density step, as the controls beside it step),
-/// its [label] in the mono medium; the chosen one is set in the text colour with
-/// the paper's text. An [icon] stands before the text and a [count] (how
-/// many things it matches) after them, in the mono. A null [onTap] shows it
-/// without letting it change. Says its label, its count and whether it is
-/// chosen. Set several in a [LedgerChipRow].
+/// A chip that is selected or not, such as a filter.
+///
+/// Put several into a [LedgerChipRow].
 ///
 /// ```dart
 /// LedgerChip(Text('Groceries'), count: 12, selected: filter == 'Groceries', onTap: () => pick('Groceries'))
 /// ```
 class LedgerChip extends StatelessWidget {
-  /// A chip worded [label].
+  /// A chip labelled [label].
   const LedgerChip(
     this.label, {
     this.selected = false,
@@ -38,30 +34,27 @@ class LedgerChip extends StatelessWidget {
     super.key,
   }) : assert(count == null || count >= 0);
 
-  /// The chip's text.
+  /// Its label.
   final Widget label;
 
-  /// Whether it is the chosen one.
+  /// Whether it is selected.
   final bool selected;
 
-  /// What a press does; null shows it without letting it change.
+  /// Called when pressed; null disables it.
   final VoidCallback? onTap;
 
-  /// A glyph before the text, drawn at 14.
+  /// Its icon.
   final Widget? icon;
 
-  /// How many things it matches, after the text.
+  /// A number after the label.
   final int? count;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// This chip's look, over `components.chip`. `selected` is among its states.
+  /// Its style, over [LedgerComponentThemes.chip].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -211,8 +204,7 @@ class LedgerChip extends StatelessWidget {
   }
 
   // DERIVED from the filter pill (`.filter`: 32 tall, 0 13, 500 11/30).
-  /// How tall a chip's surface stands at [t]'s density: 32 at standard, 4 off
-  /// each step, never under 24.
+  /// The height of a chip in [t].
   static double heightOf(LedgerThemeData t) =>
       t.density.height(_height, least: _floor);
 
@@ -227,22 +219,19 @@ class LedgerChip extends StatelessWidget {
   static const double _countOnInk = .72;
 }
 
-/// Chips set in a row that wraps rather than overflows, 6 apart each way,
-/// naming the set to a screen reader by [semanticLabel]. Each chip keeps its own
-/// press and lays out at the minimum tap target; the row only lays them out and holds
-/// them together.
+/// Chips in a row, which wrap onto more lines.
 ///
 /// ```dart
 /// LedgerChipRow(semanticLabel: 'Categories', children: [for (final c in categories) LedgerChip(Text(c.name), count: c.count, selected: picked.contains(c), onTap: () => toggle(c))])
 /// ```
 class LedgerChipRow extends StatelessWidget {
-  /// A wrapping row of [children], named [semanticLabel].
+  /// A row of [children].
   const LedgerChipRow({required this.children, this.semanticLabel, super.key});
 
-  /// The chips, usually [LedgerChip]s.
+  /// The chips.
   final List<Widget> children;
 
-  /// What the set chooses, spoken before its chips.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

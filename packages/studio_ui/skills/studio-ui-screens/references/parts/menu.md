@@ -23,13 +23,13 @@ A menu is a list of commands or choices that opens from a button.
 
 `StudioMenuItem(…)`
 
-- `required Widget label`: Its words: a `Text`, or your own widget.
-- `required VoidCallback? onPressed`: What it does; null disables it.
-- `Widget? icon`: A glyph before its text.
-- `String? semanticLabel`: What a screen reader says and typing finds; null: the text of `label`.
-- `bool? checked`: Whether it is the choice in force: a lamp at the row's end, lit where it is and dark where it is not, as in a select's list, and a screen reader says so.
-- `String? shortcut`: The keys that do it too, printed at its end (`⌘ R`).
-- `bool isDestructiveAction = false`: Whether it destroys something: its text in the danger colour.
+- `required Widget label`: The label: a `Text` or any widget.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? icon`: An icon before the label.
+- `String? semanticLabel`: The name for a screen reader and for finding it by typing; null uses the text of `label`.
+- `bool? checked`: Whether it is the current choice, with a light at its end that is on or off.
+- `String? shortcut`: The keyboard shortcut to show at the end, as `⌘ R`.
+- `bool isDestructiveAction = false`: Whether it destroys something; its label is then in the danger colour.
 
 Used with it: [`StudioButton`](button.md).
 

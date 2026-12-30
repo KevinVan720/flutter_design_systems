@@ -10,11 +10,8 @@ import 'common.dart';
 import 'field.dart';
 import 'text_field.dart';
 
-/// A small box with a word: what something is filed under, a filter that is on
-/// or off, one of several things put in.
-///
-/// With an [onSelected] a press turns it on and off; with an [onRemoved] it has
-/// a cross at its end.
+/// A small label for a category, a filter that is on or off, or a chosen value
+/// that can be removed.
 ///
 /// ```dart
 /// SpectrumTag(
@@ -24,11 +21,11 @@ import 'text_field.dart';
 /// )
 /// ```
 ///
-/// Put several in a [SpectrumTagGroup].
+/// Put several into a [SpectrumTagGroup].
 ///
 /// {@category Inputs}
 class SpectrumTag extends StatelessWidget {
-  /// A tag that reads [label].
+  /// A tag with [label].
   const SpectrumTag({
     super.key,
     required this.label,
@@ -49,44 +46,46 @@ class SpectrumTag extends StatelessWidget {
          'a press chooses the tag or acts, not both',
        );
 
-  /// Its word.
+  /// The label.
   final Widget label;
 
-  /// An icon or a small avatar before it.
+  /// An icon or a small avatar before the label.
   final Widget? icon;
 
-  /// Whether it is on.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Called with whether it is to be on.
+  /// Called with the new value when pressed; null means it can't be selected.
+  /// It can't be combined with [onPressed].
   final ValueChanged<bool>? onSelected;
 
-  /// Called on a press, for a tag that acts.
+  /// Called when pressed, for a tag that does something else than being
+  /// selected.
   final VoidCallback? onPressed;
 
-  /// Called by the cross; no cross when null.
+  /// Called when its remove button is pressed; null shows no button.
   final VoidCallback? onRemoved;
 
-  /// What a screen reader calls the cross; "Delete" and the word when null.
+  /// The name of the remove button for a screen reader; "Delete" and the label
+  /// when null.
   final String? removeLabel;
 
-  /// Whether it is in the accent while it is on.
+  /// Whether it has the accent colour while it is selected, instead of black.
   final bool emphasized;
 
-  /// How large it is; its form's size when null, and medium outside one.
+  /// The size; when null, that of its form, or medium without one.
   final SpectrumSize? size;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Its focus where it is pressed; its own when null.
+  /// The focus node of a tag that can be pressed; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states where it is pressed, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [SpectrumThemeData.tagStyle]: the box, the words, the icon,
-  /// the corner and the padding.
+  /// Its style, over [SpectrumThemeData.tagStyle].
   final SpectrumStyle? style;
 
   @override
@@ -268,7 +267,7 @@ class _HoveredState extends State<_Hovered> {
   );
 }
 
-/// Several [SpectrumTag]s that belong together, in as many rows as they need.
+/// Several [SpectrumTag]s with a label, in as many lines as they need.
 ///
 /// ```dart
 /// SpectrumTagGroup(
@@ -282,7 +281,7 @@ class _HoveredState extends State<_Hovered> {
 ///
 /// {@category Inputs}
 class SpectrumTagGroup extends StatelessWidget {
-  /// The tags [children].
+  /// A group of [children].
   const SpectrumTagGroup({
     super.key,
     required this.children,
@@ -297,23 +296,24 @@ class SpectrumTagGroup extends StatelessWidget {
   /// The tags.
   final List<Widget> children;
 
-  /// Their name.
+  /// The label.
   final String? labelText;
 
-  /// A line of help under them.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// What stands after the last tag: a quiet button that clears them all.
+  /// Something after the last tag, such as a button that removes all.
   final Widget? action;
 
-  /// Words in their place while there are none.
+  /// Shown while there are no tags.
   final String? emptyText;
 
-  /// How large the words round them are; the form's size when null, and medium
-  /// outside one.
+  /// The size of the label and the texts; when null, that of its form, or
+  /// medium without one.
   final SpectrumSize? size;
 
   @override

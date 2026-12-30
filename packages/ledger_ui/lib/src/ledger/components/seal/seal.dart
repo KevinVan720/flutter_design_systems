@@ -10,61 +10,51 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// Which text colour a [LedgerSeal] is pressed in.
+/// What a [LedgerSeal] means, which sets its colour.
 enum LedgerSealTone {
-  /// Green, 7° off square: a goal met, a payment made.
+  /// Green, for something that is in order.
   success,
 
-  /// Vermilion, 6° the other way, its middle line larger: over budget.
+  /// Red, for a limit that is passed.
   over,
 
-  /// The secondary text colour, 5° off square, its middle line larger: a blank page.
+  /// Grey, for anything else.
   plain,
 }
 
-/// How large a [LedgerSeal] is pressed, on a phone and on the desktop.
+/// The size of a [LedgerSeal].
 enum LedgerSealSize {
-  /// 112, 120 on the desktop: a section's verdict, an empty page's.
+  /// 112, and 120 from 1024 wide, for a section or an empty page.
   regular(LedgerChromeMetrics.seal, 120),
 
-  /// 104, 132 on the desktop: a receipt's, beside its figure.
+  /// 104, and 132 from 1024 wide, for a receipt.
   receipt(104, 132),
 
-  /// 92: a memo slip's.
+  /// 92, for a card.
   memo(92, 92),
 
-  /// 128, 150 on the desktop, its middle line larger: a sent transfer's
-  /// stamp across its page.
+  /// 128, and 150 from 1024 wide, for a page about one thing.
   stamp(128, 150),
 
-  /// 96, 112 on the desktop: the member's card on the profile.
+  /// 96, and 112 from 1024 wide, for a member card.
   member(96, 112);
 
   const LedgerSealSize(this.phone, this.desk);
 
-  /// Its round on a phone.
+  /// The size on a phone.
   final double phone;
 
-  /// Its round from 1024.
+  /// The size from 1024 wide.
   final double desk;
 }
 
-/// The seal: a milled-edge stamp pressed slightly off square, as the
-/// source's `seal` draws it, 112 round: a fine ring, 96 milled ticks, two
-/// rings inside (the inner one dotted), an overlay of its text colour fading to the
-/// border, and three lines stamped in it: the [kicker] in tracked capitals,
-/// the [value] in the italic serif (a line break allowed), the [foot] in
-/// the mono. Pressed into the paper (multiplied), so the paper's grain
-/// shows through. [size] presses it larger or smaller (its art scales, its
-/// lines keep their type). [stamp] (the theme's [LedgerMarks.stamp] by
-/// default) presses it in another outline, text colour, wear or turn. Read aloud as
-/// its three lines.
+/// A stamp with three lines of text, such as for a goal that is reached.
 ///
 /// ```dart
 /// LedgerSeal(kicker: Text('Search'), value: Text('No\nentries'), foot: Text('October'), tone: LedgerSealTone.plain)
 /// ```
 class LedgerSeal extends StatelessWidget {
-  /// A seal stamped [kicker], [value] and [foot].
+  /// A stamp that says [kicker], [value] and [foot].
   const LedgerSeal({
     required this.kicker,
     required this.value,
@@ -76,29 +66,27 @@ class LedgerSeal extends StatelessWidget {
     super.key,
   });
 
-  /// The top line, in tracked capitals.
+  /// The first line.
   final Widget kicker;
 
-  /// The middle line, in the italic serif; may break once.
+  /// The line in the middle, which is the largest. It can have one line break.
   final Widget value;
 
-  /// The bottom line, in the mono.
+  /// The last line.
   final Widget foot;
 
-  /// Its text colour.
+  /// What it means, which sets its colour.
   final LedgerSealTone tone;
 
-  /// How large it is pressed.
+  /// Its size.
   final LedgerSealSize size;
 
-  /// The stamp it is pressed with; null takes the theme's
-  /// ([LedgerMarks.stamp]: round, crisp, in the tone's colour and turn).
+  /// Its outline, colour and wear; null takes [LedgerMarks.stamp] of the theme.
   final LedgerStamp? stamp;
 
-  /// Its look, over `components.seal`.
+  /// Its style, over [LedgerComponentThemes.seal].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -276,11 +264,7 @@ class LedgerSeal extends StatelessWidget {
   static const double _lettering = 91 / 120;
 }
 
-/// A stamp's engraving in another outline, or worn: the seal's rings and
-/// milled ticks following the [shape] (on a grid 120 tall), its overlay inside
-/// it, and its surface worn patchy by [wear] (a fixed scatter, so a stamp
-/// wears the same each time it is drawn). Worn, the engraving is pressed as
-/// one layer so the wear shows the paper.
+/// Paints a stamp with an outline of its own, or a worn one.
 class _StampPainter extends CustomPainter {
   _StampPainter(this.ink, this.wash, this.press, this.shape, this.wear);
 
@@ -418,7 +402,7 @@ class _StampPainter extends CustomPainter {
       old.wear != wear;
 }
 
-/// The seal's engraving (`seal_art`, on its 120 grid) and its overlay.
+/// Paints the round stamp.
 class _SealPainter extends CustomPainter {
   _SealPainter(this.ink, this.wash, this.press);
 

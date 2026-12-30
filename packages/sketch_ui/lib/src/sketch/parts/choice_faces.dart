@@ -1,6 +1,5 @@
-/// The surfaces of Sketch's small choices, for a part built from them: a
-/// radio's and a switch's surface, the pencil tick, the overlay under a pointer
-/// and the keyline a small control's box stands on.
+/// The drawn controls of Sketch's checkboxes, radio buttons and switches, for
+/// components of your own.
 library;
 
 import 'dart:math' as math;
@@ -15,8 +14,8 @@ import 'spring.dart';
 import 'state_wash.dart';
 import 'styled.dart';
 
-/// The overlay a choice's surface takes under a pointer: the press's, then the
-/// hover's; none when disabled.
+/// The background colour of a small control while it is pressed or hovered;
+/// null for none, and when it is disabled.
 Color? sketchChoiceOverlay(SketchColors c, Set<WidgetState> states) =>
     states.contains(WidgetState.disabled)
     ? null
@@ -26,9 +25,9 @@ Color? sketchChoiceOverlay(SketchColors c, Set<WidgetState> states) =>
     ? c.hoverOverlay
     : null;
 
-/// A pencil tick (or a dash for mixed), drawn on as it appears.
+/// The check mark of a checkbox, or a dash when it is partly checked.
 class SketchChoiceTick extends StatelessWidget {
-  /// A tick for [value] (null: mixed) in [color].
+  /// A check mark in [color] for [value].
   const SketchChoiceTick({
     super.key,
     required this.value,
@@ -38,19 +37,21 @@ class SketchChoiceTick extends StatelessWidget {
     this.spring,
   });
 
-  /// Ticked, mixed (null) or not.
+  /// Whether it is checked; null for partly checked.
   final bool? value;
 
   /// Its colour.
   final Color color;
 
-  /// The seed its stroke is drawn from.
+  /// The number that decides how the outline wobbles; the same number draws the
+  /// same line.
   final int seed;
 
-  /// The box's fill, two pixels either side of the tick, under it.
+  /// A colour drawn round the check mark, so that it stays clear on lines
+  /// behind it; null for none.
   final Color? halo;
 
-  /// The spring it is drawn on with; null: the theme's scribble spring.
+  /// The spring it is drawn with; null uses [SketchMotion.scribble].
   final ({double dampingRatio, double stiffness})? spring;
 
   @override
@@ -177,15 +178,13 @@ class _TickPainter extends CustomPainter {
       old.seed != seed;
 }
 
-/// A small control's 40 px surface beside its text, laid out as wide as its
-/// drawn box, so the box stands on the row's start edge (a column's keyline,
-/// where a field's box and label start); the overlay round it reaches past the
-/// edge outward and the row is the target.
+/// Makes a small control only as wide as its drawn box, so that it lines up
+/// with the fields above and below it. Its hover background reaches past that.
 class SketchOnKeyline extends StatelessWidget {
-  /// [child] on the keyline.
+  /// Lines [child] up with the fields.
   const SketchOnKeyline({super.key, required this.child});
 
-  /// The control's surface.
+  /// The control.
   final Widget child;
 
   @override
@@ -200,12 +199,10 @@ class SketchOnKeyline extends StatelessWidget {
   );
 }
 
-/// A radio's surface for [states]: a circle drawn round, an inked dot drawn
-/// in when chosen; after a key, with [showsFocus], a light hatch inside the
-/// circle under the dot. What [SketchRadioGroup] draws beside each
-/// option's text, whose zigzag shows the focus there instead.
+/// The circle of a radio button, with its dot when [states] contains
+/// [WidgetState.selected]. It can't be pressed by itself.
 class SketchRadioIndicator extends StatelessWidget {
-  /// The surface.
+  /// A circle for [states].
   const SketchRadioIndicator({
     super.key,
     required this.states,
@@ -217,20 +214,15 @@ class SketchRadioIndicator extends StatelessWidget {
   /// The radio's states.
   final Set<WidgetState> states;
 
-  /// The seed its lines are drawn from.
+  /// The number that decides how the outline wobbles; the same number draws the
+  /// same line.
   final int seed;
 
-  /// Whether the surface shows the keyboard's focus; false where text beside
-  /// it show it.
+  /// Whether it shows the keyboard focus; false if the text beside it does.
   final bool showsFocus;
 
-  /// The part's style, for [states]: the circle's paper ([RawStyle.backgroundColor]),
-  /// line ([RawStyle.side], else [RawStyle.sideColor]), outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows] and
-  /// size ([RawStyle.fixedSize], at most [RawStyle.maximumSize]; a row
-  /// beside it takes [RawStyle.minimumSize]); the overlay ([RawStyle.overlayColor]); the dot's
-  /// colour and side ([RawStyle.iconColor], [RawStyle.iconSize]) and the spring
-  /// it is drawn in on ([RawStyle.motion]).
+  /// The style, already resolved for [states]. `iconColor`, `iconSize` and
+  /// `motion` are for the dot.
   final RawStyleOf? style;
 
   @override
@@ -328,11 +320,10 @@ class SketchRadioIndicator extends StatelessWidget {
   }
 }
 
-/// A switch's surface for [states], on when [value]: what [SketchSwitch] and
-/// a settings row draw. With [showsFocus], a light hatch inside the thumb
-/// after a key; a settings row underlines its text instead.
+/// The drawn switch. It can't be pressed by itself; for that, use a
+/// [SketchSwitch].
 class SketchSwitchIndicator extends StatelessWidget {
-  /// The surface.
+  /// A switch that is on when [value] is true.
   const SketchSwitchIndicator({
     super.key,
     required this.states,
@@ -345,32 +336,21 @@ class SketchSwitchIndicator extends StatelessWidget {
   /// The switch's states.
   final Set<WidgetState> states;
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// The seed its lines are drawn from.
+  /// The number that decides how the outline wobbles; the same number draws the
+  /// same line.
   final int seed;
 
-  /// Overrides, over [SketchThemeData.switchStyle] (then
-  /// [SketchThemeData.toggleStyle]), for its state (selected while on):
-  /// the pill's paper ([RawStyle.backgroundColor]), line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), outline (round unless [RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners] give another),
-  /// [RawStyle.shadows] and size ([RawStyle.fixedSize],
-  /// [RawStyle.minimumSize], [RawStyle.maximumSize]); the thumb's colour
-  /// ([RawStyle.iconColor]) and side ([RawStyle.iconSize]); the overlay on it
-  /// ([RawStyle.overlayColor]); the spring it slides on ([RawStyle.motion]); and
-  /// what stands under and over the surface ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]).
+  /// The style; it overrides [SketchThemeData.switchStyle] and
+  /// [SketchThemeData.toggleStyle]. `iconColor` and `iconSize` are for the
+  /// thumb.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle` and `mouseCursor`.
   final SketchStyle? style;
 
-  /// Whether the surface shows the keyboard's focus; false where text beside
-  /// it show it.
+  /// Whether it shows the keyboard focus; false if the text beside it does.
   final bool showsFocus;
 
   @override

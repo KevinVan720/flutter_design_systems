@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-/// That a row stands in a group, which has the ground and the lines, and the
-/// corners it has there. Not exported.
+/// Tells a row that it is in a group, and the corners it has there.
 class WeRowPlace extends InheritedWidget {
-  /// [child] in a place with [corners].
+  /// Tells [child] that it is in a group.
   const WeRowPlace({
     super.key,
     required this.corners,
@@ -12,28 +11,28 @@ class WeRowPlace extends InheritedWidget {
     required super.child,
   });
 
-  /// [child] in a row, where nothing is a row itself.
+  /// Tells [child] that it isn't in a group.
   const WeRowPlace.none({super.key, required super.child})
     : corners = null,
       apart = false,
       last = false;
 
-  /// The corners.
+  /// The corners of the row; null outside a group.
   final BorderRadiusGeometry? corners;
 
-  /// Whether the group leaves out its ground under a [WeRowNote].
+  /// Whether the group has no background behind a [WeRowNote].
   final bool apart;
 
-  /// Whether nothing of the group comes after the row.
+  /// Whether it is the last row.
   final bool last;
 
-  /// The place round [context]; null outside a group.
+  /// The one around [context]; null outside a group.
   static WeRowPlace? of(BuildContext context) {
     final place = context.dependOnInheritedWidgetOfExactType<WeRowPlace>();
     return place?.corners == null ? null : place;
   }
 
-  /// The corners of the place round [context]; null outside a group.
+  /// The corners for a row at [context]; null outside a group.
   static BorderRadiusGeometry? maybeOf(BuildContext context) =>
       of(context)?.corners;
 
@@ -42,8 +41,8 @@ class WeRowPlace extends InheritedWidget {
       corners != old.corners || apart != old.apart || last != old.last;
 }
 
-/// Of [block], the corners of a place that holds several rows, those of its
-/// first and its last row; square where there is no such place. Not exported.
+/// The corners of one of several rows in [block]: round only at the first and
+/// the last.
 BorderRadius weRowCorners(
   BorderRadius? block, {
   required bool isFirst,

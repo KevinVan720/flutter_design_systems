@@ -14,8 +14,8 @@ A time picker takes a time of day.
 
 - `required DateTime value`: The chosen day and time.
 - `required ValueChanged<DateTime>? onChanged`: Called with the day or time chosen, the other part of `value` kept; null: it can't be used.
-- `required DateTime firstDate`: The earliest day the calendar offers.
-- `required DateTime lastDate`: The latest day the calendar offers.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `GlassDatePickerMode mode = GlassDatePickerMode.date`: A day (`GlassDatePickerMode.date`), a time, or a day and a time.
 - `DateTime? currentDate`: Today, its number in the accent colour on a faint disc of it in the calendar; null: the device's today.
 - `bool Function(DateTime)? selectableDayPredicate`: Which days the calendar lets be chosen, beside the bounds; null for all.
@@ -23,7 +23,7 @@ A time picker takes a time of day.
 - `GlassTextFieldStyle? fieldStyle`: With a Mac's sizes, what the typed day and time lie in: a white box with a line (`GlassTextFieldStyle.bordered`) when null, or a grey capsule (`GlassTextFieldStyle.filled`).
 - `String? semanticLabel`: What a screen reader calls it, as the label beside it reads.
 - `String? errorText`: What is wrong with the day or the time, in words under it, or null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

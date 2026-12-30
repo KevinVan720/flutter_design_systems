@@ -4,7 +4,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Keeps each of [nodes]' rows in its list's view as the keyboard reaches it.
+/// Scrolls a row into view when one of [nodes] gets the focus.
 void studioKeepInView(List<FocusNode> nodes) {
   for (final node in nodes) {
     node.addListener(() => _show(node));
@@ -25,10 +25,9 @@ void _show(FocusNode node) {
   );
 }
 
-/// Type-ahead over a list's rows: a letter moves the keyboard to the next row
-/// whose text starts with it.
+/// Moves the focus to the next row that begins with the typed letter.
 class StudioTypeAhead extends StatelessWidget {
-  /// Type-ahead over [child]'s rows.
+  /// Finds the rows of [child] by typing.
   const StudioTypeAhead({
     super.key,
     required this.labels,
@@ -36,10 +35,10 @@ class StudioTypeAhead extends StatelessWidget {
     required this.child,
   }) : assert(labels.length == nodes.length);
 
-  /// The rows' text, top to bottom.
+  /// The texts of the rows, in order.
   final List<String> labels;
 
-  /// The rows' focus nodes; null for a row the keyboard skips.
+  /// The focus nodes of the rows; null for one that can't have the focus.
   final List<FocusNode?> nodes;
 
   /// The list.

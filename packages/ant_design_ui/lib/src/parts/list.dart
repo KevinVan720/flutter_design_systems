@@ -11,13 +11,11 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Rows under one another with a line between them; with a [header] over them
-/// and a [footer] under them.
+/// Rows below each other with lines between them, such as [AntListItem]s.
 ///
-/// On a phone they stand on a white ground from edge to edge, or on a card of
-/// their own when [inset].
+/// On a phone it has the full width, or is a card with [inset].
 ///
-/// It is as high as its rows; put it in a scroll view where they may be many.
+/// It doesn't scroll: put it in a scroll view when it is long.
 ///
 /// ```dart
 /// AntList(
@@ -35,7 +33,7 @@ import 'common.dart';
 ///
 /// {@category Containers}
 class AntList extends StatelessWidget {
-  /// The rows [children].
+  /// A list of [children].
   const AntList({
     super.key,
     this.header,
@@ -49,29 +47,31 @@ class AntList extends StatelessWidget {
     required this.children,
   });
 
-  /// What stands over them.
+  /// What is above the rows, such as a title.
   final Widget? header;
 
-  /// What stands under them.
+  /// What is below the rows.
   final Widget? footer;
 
-  /// Whether a line is round them on a computer.
+  /// Whether it has a border on a desktop.
   final bool bordered;
 
-  /// Whether they stand on a card of their own on a phone.
+  /// Whether it is a card with space around it on a phone.
   final bool inset;
 
   /// Whether a line is between two rows.
   final bool split;
 
-  /// How much room the rows leave on a computer.
+  /// The size of the rows on a desktop.
   final AntSize size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.listStyle]: the ground, its line and the
-  /// corner.
+  /// Its style, over [AntThemeData.listStyle]. `sideColor` is also for the
+  /// lines between the rows.
+  ///
+  /// Uses only `backgroundColor`, the border, `borderRadius` and `shadows`.
   final AntStyle? style;
 
   /// The rows, usually [AntListItem]s.
@@ -255,9 +255,9 @@ class AntList extends StatelessWidget {
   }
 }
 
-/// Where a row stands in its list. Not exported.
+/// The place of a row in its list.
 class AntRowPlace extends InheritedWidget {
-  /// Tells [child].
+  /// Tells the row [child].
   const AntRowPlace({
     super.key,
     required this.padding,
@@ -267,19 +267,19 @@ class AntRowPlace extends InheritedWidget {
     required super.child,
   });
 
-  /// The room in the row.
+  /// The space inside the row.
   final EdgeInsets padding;
 
-  /// How large the list's rows are.
+  /// The size of the rows.
   final AntSize size;
 
-  /// The line under it; none when null.
+  /// The colour of the line below it; null for none.
   final Color? line;
 
-  /// How far from the row's start that line begins.
+  /// The space before that line.
   final double lineInset;
 
-  /// The place of the row at [context].
+  /// The place of the row above [context]; null outside a list.
   static AntRowPlace? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<AntRowPlace>();
 
@@ -291,8 +291,8 @@ class AntRowPlace extends InheritedWidget {
       old.lineInset != lineInset;
 }
 
-/// A row of an [AntList]: words, a line about them, something before them and
-/// something at the end.
+/// A row of an [AntList], with a title and, if you like, a description, an icon
+/// and something at the end.
 ///
 /// ```dart
 /// AntListItem(
@@ -305,7 +305,7 @@ class AntRowPlace extends InheritedWidget {
 ///
 /// {@category Containers}
 class AntListItem extends StatelessWidget {
-  /// A row that says [title].
+  /// A row with [title].
   const AntListItem({
     super.key,
     required this.title,
@@ -323,45 +323,45 @@ class AntListItem extends StatelessWidget {
     this.style,
   });
 
-  /// Its first line.
+  /// The title.
   final Widget title;
 
-  /// Its second line, quiet.
+  /// A second line below the title.
   final Widget? description;
 
-  /// What stands before the words: an icon, a picture, a check box.
+  /// What is before the text, such as an icon, a picture or a checkbox.
   final Widget? leading;
 
-  /// What stands at its end: quiet words, a switch, buttons.
+  /// What is at the end, such as a short text, a switch or a button.
   final Widget? extra;
 
-  /// Whether an arrow at its end says that it leads on; on a phone, a row that
-  /// can be pressed has one when null.
+  /// Whether it has an arrow at the end, for a row that opens a page. When
+  /// null, a row that can be pressed has one on a phone.
   final bool? arrow;
 
-  /// Called on a press; null for a row that is not pressed.
+  /// Called when pressed; null for a row that only shows something.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Whether it is the one that shows beside the list.
+  /// Whether it is the item shown beside the list.
   final bool isSelected;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader says in place of its words.
+  /// The name for a screen reader; the texts when null.
   final String? semanticLabel;
 
-  /// Its focus where it is pressed; its own when null.
+  /// The focus node of a row that can be pressed; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states where it is pressed, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.listItemStyle]: the ground, the words, the
-  /// icons, the padding and the least size.
+  /// Its style, over [AntThemeData.listItemStyle]. Of `minimumSize` it uses
+  /// only the height.
   final AntStyle? style;
 
   @override

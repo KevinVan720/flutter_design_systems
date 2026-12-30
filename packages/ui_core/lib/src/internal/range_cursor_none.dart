@@ -1,5 +1,5 @@
-/// Off the web there is no page to add the rule to (range_cursor.dart).
+/// Does nothing outside a browser (range_cursor.dart).
 library;
 
-/// Nothing.
+/// Does nothing.
 void addRangeCursorRule() {}

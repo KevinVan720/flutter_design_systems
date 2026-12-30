@@ -48,3 +48,26 @@ if [ -n "$days" ]; then
   exit 1
 fi
 echo "Light and dark by their names."
+
+# A README and a design system's page on the documentation site speak to somebody who has never read this repository. Our
+# own words are replaced there: a glyph is an icon, a foot the bottom or the footer, a part a component, and a look a
+# design system. Code is left out.
+own=$(
+  perl -ne '
+    $code = 0 if $. == 1;
+    if (/^\s*`{3}/) { $code = !$code }
+    elsif (!$code) {
+      my $text = $_;
+      $text =~ s/`[^`]*`//g;
+      $text =~ s/\]\([^)]*\)/]/g;
+      print "$ARGV:$.: $_" if $text =~ /\b(glyphs?|foot|parts|(?:each|every|one|this|its|whole) part(?! of)|(?:the|this|its|each|every) looks?)\b/i;
+    }
+    close ARGV if eof;
+  ' README.md packages/*/README.md site/look_pages/*.md
+)
+if [ -n "$own" ]; then
+  echo "Our own words, to be replaced by an icon, the bottom, a component or a design system:"
+  echo "$own"
+  exit 1
+fi
+echo "READMEs and pages in plain words."

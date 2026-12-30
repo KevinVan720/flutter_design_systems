@@ -21,19 +21,19 @@ A menu bar holds all the commands of an app in a row of named menus.
 
 `PixelMenuBarItem(…)`
 
-- `required String label`: Its name.
-- `required VoidCallback? onPressed`: Runs it; null turns it off.
-- `Widget? leading`: A glyph before its name.
-- `String? shortcut`: The keys that run it, written at its end.
-- `bool? checked`: Whether it is ticked, for a command that turns something on and off.
-- `bool isDestructiveAction = false`: Whether it destroys something: its words turn danger.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
+- `Widget? leading`: An icon before the label.
+- `String? shortcut`: The shortcut, shown at the end.
+- `bool? checked`: Whether it has a check mark; null for a command that isn't switched on and off.
+- `bool isDestructiveAction = false`: Whether the action is destructive, such as deleting.
 
-`PixelMenuBarItem.divider(…)`: A dotted rule between groups of commands. Without `label`, `onPressed`, `leading`, `shortcut`, `checked`, `isDestructiveAction`.
+`PixelMenuBarItem.divider(…)`: A line between groups of commands. Without `label`, `onPressed`, `leading`, `shortcut`, `checked`, `isDestructiveAction`.
 
 `PixelMenuBarMenu(…)`
 
-- `required String label`: Its title in the bar.
-- `required List<PixelMenuBarItem> items`: Its commands.
+- `required String label`: The title in the bar.
+- `required List<PixelMenuBarItem> items`: The commands.
 
 Used with it: [`PixelGapY`](page.md).
 

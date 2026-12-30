@@ -99,15 +99,23 @@ float draw(float r, float y) {
   return r - sqrt(max(r * r - k * k, 0.0));
 }
 
-vec2 erf(vec2 x) {
-  vec2 a = abs(x);
-  vec2 t = 1.0 + (0.278393 + (0.230389 + 0.078108 * (a * a)) * a) * a;
+vec4 erf(vec4 x) {
+  vec4 a = abs(x);
+  vec4 t = 1.0 + (0.278393 + (0.230389 + 0.078108 * (a * a)) * a) * a;
   t *= t;
   return sign(x) * (1.0 - 1.0 / (t * t));
 }
 
 // The shape blurred by [sigma]: exact along x, eight rows along y.
 float blurred(vec2 p, float sigma, float shape) {
+  // Where no corner is near, its sides alone say how much lies at a point.
+  float near = max(max(uCorner.x, uCorner.y), max(uCorner.z, uCorner.w)) + 3.0 * sigma;
+  if (shape < 0.5
+      && ((p.x > uBox.x + near && p.x < uBox.z - near)
+          || (p.y > uBox.y + near && p.y < uBox.w - near))) {
+    vec4 e = erf((vec4(uBox.xz, uBox.yw) - p.xxyy) / (sigma * 1.41421356));
+    return clamp((e.y - e.x) * (e.w - e.z) * 0.25, 0.0, 1.0);
+  }
   float from = max(uBox.y, p.y - 3.0 * sigma);
   float step = (min(uBox.w, p.y + 3.0 * sigma) - from) / 8.0;
   if (step <= 0.0) return 0.0;
@@ -123,15 +131,12 @@ float blurred(vec2 p, float sigma, float shape) {
       float in_ = (uBox.z - uBox.x) * 0.5 * (1.0 - flank(risen(y)));
       side = vec2(uBox.x + in_, uBox.z - in_);
     }
-    vec2 e = erf((side - p.x) / (sigma * 1.41421356));
+    vec2 e = erf(((side - p.x) / (sigma * 1.41421356)).xyxy).xy;
     float u = (y - p.y) / sigma;
     sum += exp(-0.5 * u * u) * max(e.y - e.x, 0.0) * 0.5;
   }
-  return min(sum * step / (sigma * 2.50662827), 1.0);
-}
-
-vec4 toward(vec4 from, vec4 to, float a, float b, float t) {
-  return mix(from, to, clamp((t - a) / max(b - a, 1e-6), 0.0, 1.0));
+  // The rows end three times [sigma] out, short of 0.27 % of the curve.
+  return min(sum * step / (sigma * 2.49986087), 1.0);
 }
 
 // The canvas's ordered dither, within half a level of 255 either way.
@@ -151,7 +156,8 @@ void main() {
   float px = uForm.z;
   float shape = floor(uForm.w / 4.0);
   float ink = uForm.w - 4.0 * shape;
-  float cover = clamp(0.5 - edge(p, uWithin, uWithinCorner) * px, 0.0, 1.0);
+  float cover = 1.0;
+  if (uWithin.x > -9e4) cover = clamp(0.5 - edge(p, uWithin, uWithinCorner) * px, 0.0, 1.0);
   if (uForm.y != 0.0) {
     float soft = blurred(p, abs(uForm.y), shape);
     cover *= uForm.y < 0.0 ? 1.0 - soft : soft;
@@ -167,13 +173,16 @@ void main() {
   if (ink > 0.0) {
     vec2 q = p - uAxis.xy;
     float t = clamp(ink < 1.5 ? dot(q, uAxis.zw) : length(q * uAxis.zw), 0.0, 1.0);
-    c = toward(c, uColor1, uStopsA.x, uStopsA.y, t);
-    c = toward(c, uColor2, uStopsA.y, uStopsA.z, t);
-    c = toward(c, uColor3, uStopsA.z, uStopsA.w, t);
-    c = toward(c, uColor4, uStopsA.w, uStopsB.x, t);
-    c = toward(c, uColor5, uStopsB.x, uStopsB.y, t);
-    c = toward(c, uColor6, uStopsB.y, uStopsB.z, t);
-    c = toward(c, uColor7, uStopsB.z, uStopsB.w, t);
+    // How far [t] is from each stop to the next: 1 for those it is past.
+    vec4 next = vec4(uStopsA.yzw, uStopsB.x);
+    vec4 k = clamp((t - uStopsA) / max(next - uStopsA, 1e-6), 0.0, 1.0);
+    c += k.x * (uColor1 - uColor0) + k.y * (uColor2 - uColor1)
+       + k.z * (uColor3 - uColor2) + k.w * (uColor4 - uColor3);
+    if (t > uStopsB.x) {
+      vec3 far = clamp((t - uStopsB.xyz) / max(uStopsB.yzw - uStopsB.xyz, 1e-6), 0.0, 1.0);
+      c += far.x * (uColor5 - uColor4) + far.y * (uColor6 - uColor5)
+         + far.z * (uColor7 - uColor6);
+    }
   }
   c.rgb *= c.a;
   if (ink > 0.0) c.rgb = clamp(c.rgb + dither(p * px), 0.0, c.a);

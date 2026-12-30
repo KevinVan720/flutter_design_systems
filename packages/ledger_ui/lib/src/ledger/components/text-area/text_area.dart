@@ -1,4 +1,4 @@
-/// A note's text written on ruled paper, in Ledger's hand.
+/// A text field for several lines.
 library;
 
 import 'dart:math' as math;
@@ -17,22 +17,15 @@ import '../../theme.dart';
 import '../../parts/take_key.dart';
 import '../text-field/text_field.dart';
 
-/// Longer text (a memo on a payment, a note to a budget) written on
-/// ruled paper: each line of the text stands on a faint rule a line apart,
-/// [minLines] of them before anything is typed and more as the text runs
-/// on, up to [maxLines] before it scrolls; the last rule is the field's
-/// colour rule, doubled while it has focus, as on every Ledger field. Its
-/// [labelText] in the small capitals over the paper, its [helperText] or [errorText]
-/// under. With a [maxLength] the count of what is left stands in the
-/// paper's foot at the reading end, in the mono, turning vermilion once it
-/// is spent. The rules grow with the text size, so large text still
-/// writes on them.
+/// A text field for several lines, such as a note.
+///
+/// For one line, use a [LedgerTextField].
 ///
 /// ```dart
 /// LedgerTextArea(labelText: 'Memo', hintText: 'What it was for', maxLength: 280)
 /// ```
 class LedgerTextArea extends StatefulWidget {
-  /// A ruled area named [labelText].
+  /// A field labelled [labelText].
   const LedgerTextArea({
     this.labelText,
     this.hintText,
@@ -58,76 +51,69 @@ class LedgerTextArea extends StatefulWidget {
        assert(maxLines == null || maxLines >= minLines),
        assert(maxLength == null || maxLength > 0);
 
-  /// The small capitals over the paper.
+  /// The label above it.
   final String? labelText;
 
-  /// Text in the tertiary text colour while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text as it could go on; what is still missing is shown after the
+  /// caret, in grey.
+  ///
+  /// Tab takes all of it, Alt or Ctrl with the arrow key one word, and Escape
+  /// hides it. On a phone a small button takes it.
   final String? suggestion;
 
-  /// The note under the paper.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Its text; null: its own.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
 
-  /// The rules on the paper before anything is typed.
+  /// The least number of lines.
   final int minLines;
 
-  /// The lines it grows to before it scrolls; null grows without end.
+  /// The number of lines it grows to before it scrolls; null for no limit.
   final int? maxLines;
 
-  /// The most characters it takes; its count shows when set.
+  /// The most characters it takes; it then shows how many are left.
   final int? maxLength;
 
-  /// Whether the label carries the required mark.
+  /// Whether something must be typed.
   final bool isRequired;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and selected but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Called as the text changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Checks the text when the enclosing `RawForm` (or Flutter's `Form`)
-  /// validates, as `TextFormField`'s validator does: the text it returns
-  /// show under the field as its [errorText] would. Null, with [onSaved]
-  /// null too: the field takes no part in a form.
+  /// Checks the text in a form and returns an error text, or null when it is
+  /// right.
   final FormFieldValidator<String>? validator;
 
-  /// Given the text when the enclosing form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs before the form is submitted; null: as the form
-  /// says.
+  /// When [validator] is called before the form is sent; null follows the form.
   final AutovalidateMode? autovalidateMode;
 
-  /// The field's look, over `components.textField`. Its `edge` is the rule's
-  /// colour, `fill` a paper behind the written line, `padding` round the line,
-  /// `foreground` the text colour and `textStyle` the text's; a field is
-  /// `focused`, `error` or `disabled` as it stands.
+  /// Its style, over [LedgerComponentThemes.textField]. `sideColor` is the line
+  /// below the text.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -379,7 +365,7 @@ class _LedgerTextAreaState extends State<LedgerTextArea> {
   static const double _countFoot = 6;
 }
 
-/// The paper's faint rules, one under each line.
+/// Paints a line below each line of text.
 class _Rules extends CustomPainter {
   _Rules({required this.step, required this.color});
 

@@ -47,23 +47,23 @@ void _rule(
 /// {@category Parts}
 @immutable
 class HologramTableColumn {
-  /// A column named [label], [flex] shares wide.
+  /// A column with a [label].
   const HologramTableColumn(this.label, {this.flex = 1, this.numeric = false});
 
-  /// Its name, in the header.
+  /// The name in the header.
   final String label;
 
-  /// Its share of the width.
+  /// How much of the width it takes, compared with the other columns.
   final int flex;
 
-  /// Whether its cells are figures: set at the end, in figures of one width.
+  /// Whether it holds numbers, which are at the end of the column with digits
+  /// of equal width.
   final bool numeric;
 }
 
-/// A table that only shows: a header of names over the emitter's line, rows
-/// of cells under it with faint rules of light between them, figures at the
-/// end of their column. A screen reader hears a table, its rows and cells.
-/// For rows a press sorts, selects or opens, see [HologramDataTable].
+/// A table to read, with a header and thin lines between the rows.
+///
+/// For a table to sort, select or open rows, use [HologramDataTable].
 ///
 /// ```dart
 /// HologramTable(columns: const [HologramTableColumn('Task'), HologramTableColumn('Hours', numeric: true)], rows: const [[Text('Draft'), Text('3.5')]])
@@ -71,7 +71,7 @@ class HologramTableColumn {
 ///
 /// {@category Parts}
 class HologramTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table with [columns] and [rows].
   const HologramTable({
     super.key,
     required this.columns,
@@ -84,18 +84,19 @@ class HologramTable extends StatelessWidget {
   /// The columns.
   final List<HologramTableColumn> columns;
 
-  /// The rows: a cell for each column.
+  /// The rows, each with a cell for every column.
   final List<List<Widget>> rows;
 
-  /// Whether every second row stands on a faint plane of light.
+  /// Whether every second row has a faint surface.
   final bool striped;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [HologramThemeData.tableStyle]: the rules' light
-  /// (`sideColor`), the cells' words (`foregroundColor`, `textStyle`) and
-  /// their padding (`padding`).
+  /// Its style, over [HologramThemeData.tableStyle].
+  ///
+  /// Uses `sideColor` for the lines, `foregroundColor` and `textStyle` for the
+  /// cells, and `padding` for the space in a cell.
   final RawStyle? style;
 
   @override
@@ -241,19 +242,19 @@ class _LightFrame extends StatelessWidget {
 /// {@category Parts}
 typedef HologramDataColumn<R> = RawDataColumn<R>;
 
-/// The rows, columns, sort, filter, page and selection of a
+/// Holds the rows, columns, sorting, filter, page and selection of a
 /// [HologramDataTable].
 ///
 /// {@category Parts}
 typedef HologramDataTableController<R> = RawDataTableController<R>;
 
-/// A table of rows to sort, select and open: a header whose sortable names
-/// are keys (a press sorts by that column, again turns it), each row a
-/// segment of light that lights when chosen, its bottom edge burning into a
-/// bar while the keys hold it. The rows are one tab stop: Up and Down move,
-/// Space selects, Enter opens. With a page size, the page keys sit under
-/// it. Where the columns do not fit, each row stands as a block: its first
-/// cell, then each column's name and its cell.
+/// A table whose rows can be sorted, selected and opened.
+///
+/// A tap on a name in the header sorts by that column, and another one turns
+/// the order round. Tab goes to the rows as a whole: the up and down arrow keys
+/// move, Space selects and Enter opens. With a page size there are page numbers
+/// below. In a narrow table each row becomes a block with its names and values
+/// below each other.
 ///
 /// ```dart
 /// HologramDataTable<Task>(controller: tasks, cellBuilder: (context, task, column) => Text(task.field(column.id)))
@@ -261,7 +262,7 @@ typedef HologramDataTableController<R> = RawDataTableController<R>;
 ///
 /// {@category Parts}
 class HologramDataTable<R> extends StatelessWidget {
-  /// The table of [controller].
+  /// A table for [controller].
   const HologramDataTable({
     super.key,
     required this.controller,
@@ -273,8 +274,8 @@ class HologramDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The model: rows, columns, sort, filter, page, selection. The caller
-  /// makes it, keeps it and disposes it.
+  /// Holds the rows, columns, sorting, filter, page and selection. You create
+  /// and dispose it.
   final HologramDataTableController<R> controller;
 
   /// Builds a cell.
@@ -285,24 +286,25 @@ class HologramDataTable<R> extends StatelessWidget {
   )
   cellBuilder;
 
-  /// Whether a press and Space select rows, each with a tick at its start.
+  /// Whether a tap and Space select rows. Each row has a checkbox then.
   final bool selectable;
 
-  /// A row's Enter, or its press when the table does not select.
+  /// Called with a row on Enter, or on a tap when rows can't be selected.
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, build it below the row, over
-  /// the table's whole width. The [controller] knows which rows are open.
+  /// Builds the details of a row, which open below it with the arrow at its
+  /// start or the left and right arrow keys; null for a row without details.
+  /// The [controller] knows which ones are open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// What a screen reader hears after a sorted header's name.
+  /// What a screen reader says after the name of the sorted column.
   final String Function(RawSortDirection direction)? sortedHint;
 
-  /// Overrides, over [HologramThemeData.dataTableStyle], for each state:
-  /// the rows' and the rules' light (`sideColor`), the cells' words
-  /// (`foregroundColor`, `textStyle`), the corners (`borderRadius`) and the
-  /// cells' padding (`padding`).
+  /// Its style, over [HologramThemeData.dataTableStyle].
+  ///
+  /// Uses `sideColor` for the surface of a row and the lines, `foregroundColor`
+  /// and `textStyle` for the cells, `padding` for the space in a cell,
+  /// `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
   // A header name's width, its sort mark and room round it.
@@ -740,17 +742,16 @@ class _RowChevronState extends State<_RowChevron> {
   }
 }
 
-/// The nodes, opened branches and choice of a [HologramTreeView].
+/// Holds the nodes of a [HologramTreeView], and which are open and selected.
 ///
 /// {@category Parts}
 typedef HologramTreeController<T extends Object> = RawTreeController<T>;
 
-/// A tree: rows that open into their children, each level stepped in from
-/// the start along faint guides of light. A branch's chevron turns down as
-/// it opens; the chosen row lights; the keys move (Up, Down), open and
-/// close (Right, Left in the reading direction) and choose (Enter), the
-/// bottom edge of the row they hold burning into a bar. A screen reader hears each row's
-/// level and place.
+/// A tree of rows that open to show the ones inside, as folders do.
+///
+/// The up and down arrow keys move, the left and right ones close and open, and
+/// Enter calls [onActivate]. A screen reader says the level of a row and its
+/// position.
 ///
 /// ```dart
 /// HologramTreeView<Folder>(controller: folders, labelOf: (f) => f.name)
@@ -758,7 +759,7 @@ typedef HologramTreeController<T extends Object> = RawTreeController<T>;
 ///
 /// {@category Parts}
 class HologramTreeView<T extends Object> extends StatelessWidget {
-  /// A tree of [controller]'s nodes.
+  /// A tree for [controller].
   const HologramTreeView({
     super.key,
     required this.controller,
@@ -770,27 +771,28 @@ class HologramTreeView<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// The nodes, the open branches and the choice.
+  /// Holds the nodes, and which are open and selected.
   final HologramTreeController<T> controller;
 
-  /// A node's words.
+  /// The text of a node.
   final String Function(T node) labelOf;
 
-  /// A glyph before a node's words; null for none.
+  /// An icon before the text of a node.
   final Widget? Function(BuildContext context, T node)? leading;
 
-  /// Called when a node is chosen (Enter, or a press).
+  /// Called with a node on Enter, or on a tap when it has no others inside.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader hears of a row's level and place.
+  /// What a screen reader says for the level of a row and its position.
   final String Function(int level, int position, int count)? levelHint;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [HologramThemeData.treeViewStyle], for each state: the
-  /// rows' and the guides' light (`sideColor`), the words
-  /// (`foregroundColor`, `textStyle`) and the corners (`borderRadius`).
+  /// Its style, over [HologramThemeData.treeViewStyle].
+  ///
+  /// Uses `sideColor` for the surface of a row and the lines at its start,
+  /// `foregroundColor`, `textStyle`, `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -947,26 +949,26 @@ class HologramTreeView<T extends Object> extends StatelessWidget {
   }
 }
 
-/// How far a [HologramTimelineEntry] has come.
+/// The state of a [HologramTimelineEntry].
 ///
 /// {@category Parts}
 enum HologramTimelineStatus {
-  /// Over: its node lit, the line to it whole.
+  /// Done: a filled dot and a whole line.
   done,
 
-  /// Now: its node hot, ringed.
+  /// Current: a bright dot with a ring.
   current,
 
-  /// To come: a hollow node on a dashed line.
+  /// Not reached: an empty dot and a dashed line.
   upcoming,
 }
 
-/// One entry of a [HologramTimeline].
+/// An entry of a [HologramTimeline].
 ///
 /// {@category Parts}
 @immutable
 class HologramTimelineEntry {
-  /// An entry reading [title].
+  /// An entry with a [title].
   const HologramTimelineEntry({
     required this.title,
     this.subtitle,
@@ -977,33 +979,32 @@ class HologramTimelineEntry {
     this.mark,
   });
 
-  /// Its words.
+  /// The title.
   final String title;
 
-  /// Words under the title.
+  /// The text below the title.
   final String? subtitle;
 
-  /// When, at the title's end, or under the title where both do not fit on
-  /// its line.
+  /// The time, at the end of the title, or below it when there is no room.
   final String? time;
 
-  /// How far it has come.
+  /// The state of the entry.
   final HologramTimelineStatus status;
 
-  /// A status its node speaks in (a failed step, a warning).
+  /// The status whose colour the dot has.
   final HologramTone? tone;
 
-  /// More under its words (a card, a picture).
+  /// More content below the text.
   final Widget? child;
 
-  /// A small mark in the point's place, 20 across at the reader's normal text
-  /// size: a `HologramWorkMark`. [status] draws no point then.
+  /// A small widget instead of the dot, 20 wide, such as a `HologramWorkMark`.
   final Widget? mark;
 }
 
-/// Events down a beam of light: a node for each, the beam whole between
-/// those that are over, dashed and faint toward those to come, the one now
-/// hot and ringed. A screen reader hears a list of entries.
+/// Events on a vertical line, with a dot for each.
+///
+/// The line is whole between the ones that are done, and dashed after the
+/// current one.
 ///
 /// ```dart
 /// HologramTimeline(entries: const [
@@ -1015,15 +1016,16 @@ class HologramTimelineEntry {
 ///
 /// {@category Parts}
 class HologramTimeline extends StatelessWidget {
-  /// A timeline of [entries].
+  /// A timeline with [entries].
   const HologramTimeline({super.key, required this.entries, this.style});
 
-  /// The events, first to last.
+  /// The entries, from first to last.
   final List<HologramTimelineEntry> entries;
 
-  /// Overrides, over [HologramThemeData.timelineStyle]: the beam's and the
-  /// nodes' light (`sideColor`) and the titles (`foregroundColor`,
-  /// `textStyle`).
+  /// Its style, over [HologramThemeData.timelineStyle].
+  ///
+  /// Uses `sideColor` for the line and the dots, and `foregroundColor` and
+  /// `textStyle` for the titles.
   final RawStyle? style;
 
   @override
@@ -1219,11 +1221,11 @@ class HologramTimeline extends StatelessWidget {
   }
 }
 
-/// A list to put in order: each item a segment of light with a handle at
-/// its end. A drag on the handle (or a long press on the item) lifts it into
-/// a floating plane that the others make room for; Alt+Up and Alt+Down move
-/// the item whose handle holds the keys, and a screen reader offers moves
-/// up and down and says where it went.
+/// A list whose items can be put in another order.
+///
+/// Drag the handle at the end of an item, or hold the item and drag it. With
+/// the keyboard, Alt with the up or down arrow key moves the item whose handle
+/// has the focus. A screen reader has actions for it and says the new position.
 ///
 /// ```dart
 /// HologramReorderableList<Stop>(items: stops, labelOf: (s) => s.name, onReorder: (from, to) => setState(() => stops.insert(to, stops.removeAt(from))))
@@ -1249,34 +1251,36 @@ class HologramReorderableList<T extends Object> extends StatelessWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Called when an item moves from index `from` to index `to` (both counted
-  /// before the move).
+  /// Called when an item was moved, with its old and its new index, both
+  /// counted before the move.
   final void Function(int from, int to) onReorder;
 
-  /// An item's words, and what a screen reader hears of it.
+  /// The text of an item, also for a screen reader.
   final String Function(T item) labelOf;
 
-  /// An item's content; null for its words.
+  /// Builds the content of an item; null shows its text.
   final Widget Function(BuildContext context, T item)? itemBuilder;
 
-  /// An item's identity across moves; null for the item itself.
+  /// What identifies an item while it moves; null uses the item itself.
   final Object Function(T item)? keyOf;
 
-  /// Whether a long press anywhere on an item lifts it.
+  /// Whether holding an item and dragging moves it too.
   final bool longPressToDrag;
 
-  /// Whether the list is as tall as its items, in a scroll view of the app's.
+  /// Whether the list is as high as its items, to use it inside another scroll
+  /// view.
   final bool shrinkWrap;
 
-  /// Its scroll controller.
+  /// The scroll controller; null creates one.
   final ScrollController? controller;
 
-  /// Room round the items.
+  /// The space round the items.
   final EdgeInsetsGeometry? padding;
 
-  /// Overrides, over [HologramThemeData.reorderableListStyle], for each
-  /// state: the items' light (`sideColor`), the words (`foregroundColor`,
-  /// `textStyle`) and the corners (`borderRadius`).
+  /// Its style, over [HologramThemeData.reorderableListStyle].
+  ///
+  /// Uses `sideColor` for the surface of an item, `foregroundColor`,
+  /// `textStyle`, `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -1373,16 +1377,16 @@ class HologramReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// An action behind a [HologramSwipeActions] row.
+/// An action of a [HologramSwipeActions].
 ///
 /// {@category Parts}
 typedef HologramSwipeAction = RawSwipeAction;
 
-/// A row with actions behind its edges: a swipe from the end shows
-/// [endActions], from the start [startActions], each a lit key of light (a
-/// destructive one in the danger tone); a full swipe runs the outermost.
-/// The keys reach the actions too: a screen reader offers each as an
-/// action of the row.
+/// A row with buttons behind it that a swipe shows: [startActions] at the start
+/// and [endActions] at the end.
+///
+/// With [fullSwipe] a long swipe runs the outermost action. A screen reader
+/// offers each one as an action of the row.
 ///
 /// ```dart
 /// HologramSwipeActions(endActions: [HologramSwipeAction(label: 'Archive', onPressed: archive)], child: HologramListRow(title: Text(note.title)))
@@ -1390,7 +1394,7 @@ typedef HologramSwipeAction = RawSwipeAction;
 ///
 /// {@category Parts}
 class HologramSwipeActions extends StatelessWidget {
-  /// [child] with actions behind its edges.
+  /// A row with buttons behind [child].
   const HologramSwipeActions({
     super.key,
     required this.child,
@@ -1406,27 +1410,28 @@ class HologramSwipeActions extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// Actions behind the reading start.
+  /// The actions at the start.
   final List<HologramSwipeAction> startActions;
 
-  /// Actions behind the reading end.
+  /// The actions at the end.
   final List<HologramSwipeAction> endActions;
 
-  /// Each action's width.
+  /// The width of each button.
   final double actionExtent;
 
-  /// Whether a swipe past most of the row runs the outermost action.
+  /// Whether a long swipe runs the outermost action.
   final bool fullSwipe;
 
-  /// Called as the row opens and closes.
+  /// Called with true when the row opens and with false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Opens and closes it from outside.
+  /// Opens and closes the row from code.
   final RawSwipeActionsController? controller;
 
-  /// Overrides, over [HologramThemeData.swipeActionsStyle], for each state:
-  /// the keys' light (`sideColor`), their words (`foregroundColor`,
-  /// `textStyle`) and corners (`borderRadius`).
+  /// The style of the buttons, over [HologramThemeData.swipeActionsStyle].
+  ///
+  /// Uses `sideColor` for the surface, `foregroundColor`, `textStyle`,
+  /// `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
   @override

@@ -13,14 +13,14 @@ A date-time picker takes a day and a time as one answer.
 
 `ComicDateTimePicker(…)`
 
-- `required DateTime? value`: The day and time; null while there is none.
-- `required ValueChanged<DateTime?>? onChanged`: A day and a time committed or typed, or null when a figure is cleared; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
-- `String? labelText`: What it asks for, over it, and the dialog's title.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
-- `bool required = false`: Whether the label carries the form's required mark.
+- `required DateTime? value`: The day and time; null while a part of it is empty.
+- `required ValueChanged<DateTime?>? onChanged`: Called with the day and time once both are complete, and with null when a part is deleted; null disables the field.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
+- `String? labelText`: The label above it, also the title of the dialog.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool required = false`: Whether it must be filled in.
 - `DateTime? currentDate`: Today, marked in the calendar.
 - `ComicTime? initialTime = const ComicTime(9, 0)`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.
 - `bool? alwaysUse24HourFormat`: Whether the time is written in 24 hours; null: as the platform says.
@@ -29,8 +29,8 @@ A date-time picker takes a day and a time as one answer.
 
 `ComicTime(hour, minute)`
 
-- `int hour`: Hour, 0 through 23.
-- `int minute`: Minute, 0 through 59.
+- `int hour`: The hour, from 0 to 23.
+- `int minute`: The minute, from 0 to 59.
 
 ## Schedule a call
 

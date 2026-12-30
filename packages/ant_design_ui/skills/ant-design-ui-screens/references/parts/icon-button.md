@@ -23,8 +23,8 @@ An icon button is a button with a symbol in place of words.
 - `AntButtonShape shape = AntButtonShape.standard`: Its outline.
 - `AntSize size = AntSize.middle`: How large it is.
 - `bool loading = false`: Whether its work goes on.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Its pieces
@@ -32,10 +32,10 @@ An icon button is a button with a symbol in place of words.
 `AntIcon(icon, …)`
 
 - `AntIconData icon`: The icon.
-- `double? size`: Its size; the `IconTheme`'s when null.
-- `Color? color`: Its colour; the `IconTheme`'s when null.
-- `String? semanticLabel`: What a screen reader hears.
-- `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Ant Design's own theme, it does).
+- `double? size`: The size; that of the `IconTheme` when null.
+- `Color? color`: The colour; that of the `IconTheme` when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool? applyTextScaling`: Whether it grows with the user's text size; when null, as in the `IconTheme`.
 
 ## Add a day
 

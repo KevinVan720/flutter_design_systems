@@ -2,20 +2,37 @@
 
 ### Added
 
-- `PolariscopeStatGroup` round `PolariscopeStat`s that stand beside each other draws their figures in one size. Each
-  shrank to its own tile, so the longer figure was the smaller one.
+- `PolariscopeStatGroup` round `PolariscopeStat`s that stand side by side shows their numbers in one size. Each shrank
+  to fit its own tile, so the longer number was the smaller one.
+- The skill `polariscope-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
+
+### Changed
+
+- On the web the first page comes sooner: what only a touch needs is drawn once soon after it. All of it was drawn before
+  it, some of it twice.
+- Drawing a page takes the graphics chip about half as long. A widget that nobody touches takes a short path through the
+  shader, and the long path skips what a widget doesn't show. It looks as before.
 
 ### Fixed
 
 - The arrows of a `PolariscopeBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The figures of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure
-  than from the minutes. A press beside them goes to the nearest.
+- The digits of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than
+  from the minutes. A press beside them goes to the nearest.
 - A `PolariscopeTimeField` and a `PolariscopeDateField` are as high as a `PolariscopeTextField`. They were 2 px higher.
 - An arrow key goes on from the value in the list of a `PolariscopeSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.
-- A figure too long for its place in a `PolariscopeStat` steps down whole, as in the other design systems. It broke into
-  two lines.
+- A number too long for its place in a `PolariscopeStat` gets smaller as a whole, as in the other design systems. It
+  broke into two lines.
+- A button in a `PolariscopeTextField` takes the field's height, 46. A `PolariscopeIconButton` made it 54, and one with
+  several lines 62. A `PolariscopeNumberField` is 46 high, too; it was 48.
+- At 200 % text size a `PolariscopeSelect`, a `PolariscopeTagInput` and a `PolariscopeDateField` are as high as a
+  `PolariscopeTextField`, 68. They were 46 to 70.
+- The gap round a point in a line, area or scatter chart, and round the end of a sparkline, shows the card or the colour
+  the chart stands on, where it had the page's colour.
+- In a compact density what a `PolariscopeAccordion` or a `PolariscopeDisclosure` shows begins under its heading, as in the
+  standard one, and so do the lines between. They began 4 px further in.
 
 ## 5.8.0
 

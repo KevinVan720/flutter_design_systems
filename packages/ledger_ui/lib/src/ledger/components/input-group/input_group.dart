@@ -1,4 +1,4 @@
-/// A field with its add-ons, each in a ruled column, in Ledger's hand.
+/// A text field with a text before or after it.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,20 +16,14 @@ import '../../parts/content.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// A field and its add-ons as one control (a web address's `https://` and
-/// `.ledger.app`, a weight's `kg`, a code's copy button): each add-on in a
-/// column of its own on the field's one rule, a hairline between it and the
-/// text, as a ledger rules its columns. The add-on text stands in the mono
-/// in the secondary text colour, the third while the field cannot be used; [action]
-/// (a Ledger icon button, say) closes the line at the reading end. A tap on
-/// the frame or a word add-on puts the caret in the text. Its label, its
-/// help or error, its focus rule as every Ledger field's.
+/// A text field with a fixed text or a button in the same frame, such as
+/// "https://".
 ///
 /// ```dart
 /// LedgerInputGroup(labelText: 'Shop address', before: Text('https://'), after: Text('.ledger.app'), hintText: 'your-shop')
 /// ```
 class LedgerInputGroup extends StatefulWidget {
-  /// A field named [labelText] between its add-ons.
+  /// A field with what is [before] and [after] it.
   const LedgerInputGroup({
     this.labelText,
     this.hintText,
@@ -49,55 +43,51 @@ class LedgerInputGroup extends StatefulWidget {
     super.key,
   });
 
-  /// The small capitals over the line.
+  /// The label above it.
   final String? labelText;
 
-  /// Text in the tertiary text colour while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The note under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The add-on before the text.
+  /// What is before the text.
   final Widget? before;
 
-  /// The add-on after the text.
+  /// What is after the text.
   final Widget? after;
 
-  /// A control closing the line (a copy or a clear button).
+  /// A button at the end, such as one to copy the text.
   final Widget? action;
 
-  /// Its text; null: its own.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// {@macro ledger.focusNode}
   final FocusNode? focusNode;
 
-  /// The keyboard it asks for.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// What it lets be typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the label carries the required mark.
+  /// Whether something must be typed.
   final bool isRequired;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Called as the text changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Its look, over `components.textField`: its text, its hint and add-ons'
-  /// colour, its column rules, and the frame's paper, rule, corners, lift,
-  /// sizes and space ([LedgerFieldFrame]).
+  /// Its style, over [LedgerComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -310,12 +300,11 @@ class _LedgerInputGroupState extends State<LedgerInputGroup> {
   static const double _pad = 10;
   static const double _actionGap = 4;
 
-  /// The most of the line an add-on takes before it is set smaller.
+  /// The most of the width that what is before or after the text takes.
   static const double _share = .3;
 }
 
-/// A column's hairline, standing a third of the line's height clear of the
-/// rule under it, as a ledger's column rules stop short of the total's.
+/// The line between the text and what is before or after it.
 class _Column extends StatelessWidget {
   const _Column({required this.ink});
 

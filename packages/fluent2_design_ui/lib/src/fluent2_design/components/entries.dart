@@ -27,9 +27,7 @@ import 'icon/icon.dart';
 import '../parts/words.dart';
 import '../parts/subtle.dart';
 
-/// A password field with a button to show or hide the entered text.
-///
-/// Tab moves from the field to the button. Space or Enter toggles visibility.
+/// A password field with a button to show the text.
 ///
 /// ```dart
 /// Fluent2PasswordField(semanticLabel: 'Password', onChanged: (v) => setState(() => password = v))
@@ -56,63 +54,54 @@ class Fluent2PasswordField extends StatelessWidget {
     this.size = Fluent2InputSize.medium,
   });
 
-  /// The field's name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Placeholder text shown when the field is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen reader.
   final Widget? hint;
 
-  /// The text, when the page holds it with [onChanged].
+  /// The text. A new value replaces what is in the field; not used with a [controller].
   final String? value;
 
-  /// The text, when a controller holds it.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called when the user edits the password.
+  /// Called with the new value; null disables it. With a [controller] it can be null.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the user submits the password.
+  /// Called with the text when the user submits it with the keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard's action key.
+  /// The action of the keyboard's enter key; the platform's choice when null.
   final TextInputAction? textInputAction;
 
-  /// What is wrong, under the field in the error stroke.
+  /// An error text below the field, which also makes the border red. Not used in a [Fluent2FormField], which has its
+  /// own.
   final String? validationMessage;
 
-  /// [validationMessage] as a widget of the app's own, drawn in its place
-  /// in the message's type and text colour; a [Text]'s words are what a screen
-  /// reader hears.
+  /// Shown instead of [validationMessage].
   final Widget? validation;
 
-  /// Draw the error stroke with no words.
+  /// Whether it has a red border for an error. A [validationMessage] or a form field with an error sets it too.
   final bool invalid;
 
-  /// Fluent's `appearance`.
+  /// How its box is drawn.
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`.
+  /// The size.
   final Fluent2InputSize size;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
+  /// Its style, around the whole component; see [Fluent2Styled]. The components inside use
   /// [Fluent2ComponentThemes.textField].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -220,16 +209,15 @@ class Fluent2PasswordField extends StatelessWidget {
   }
 }
 
-/// A text field with fixed [prefix] and [suffix] text or custom [leading]
-/// and [trailing] widgets. The contents follow the enclosing [Directionality].
-/// For a URL, wrap the group in a left-to-right [Directionality] so the
-/// scheme, hostname, and suffix stay in address order.
+/// A text field with a fixed text before or after what is typed, such as "https://" or "kg".
+///
+/// For a web address, put it in a left-to-right [Directionality], so that it is also readable in Arabic or Hebrew.
 ///
 /// ```dart
 /// Fluent2InputGroup(semanticLabel: 'Website', prefix: Text('https://'), suffix: Text('.com'), onChanged: setSite)
 /// ```
 class Fluent2InputGroup extends StatefulWidget {
-  /// A field grouped with its add-ons.
+  /// A text field with [prefix], [suffix] or both.
   const Fluent2InputGroup({
     this.focusNode,
     this.autofocus = false,
@@ -250,45 +238,43 @@ class Fluent2InputGroup extends StatefulWidget {
     this.appearance = Fluent2InputAppearance.outline,
   });
 
-  /// The field's name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Fixed words before the text.
+  /// A fixed text before the typed text.
   final Widget? prefix;
 
-  /// Fixed words after the text.
+  /// A fixed text after the typed text.
   final Widget? suffix;
 
-  /// A control or glyph before [prefix].
+  /// An icon or a small button before [prefix].
   final Widget? leading;
 
-  /// A control or glyph after [suffix].
+  /// An icon or a small button after [suffix].
   final Widget? trailing;
 
-  /// Its empty words.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen reader.
   final Widget? hint;
 
-  /// The text; null keeps its own.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
-  /// Told each edit.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Told the text on the keyboard's action.
+  /// Called with the text when the user submits it with the keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// False draws it out of use.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Draw the error stroke.
+  /// Whether it has a red border for an error. A form field with an error sets it too.
   final bool invalid;
 
-  /// Fluent's `appearance`.
+  /// How its box is drawn.
   final Fluent2InputAppearance appearance;
 
   /// {@macro fluent2.focusNode}
@@ -297,14 +283,8 @@ class Fluent2InputGroup extends StatefulWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
+  /// Its style, around the whole component; see [Fluent2Styled]. The components inside use
   /// [Fluent2ComponentThemes.textField].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -399,11 +379,13 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
         child: Row(
           spacing: t.spacing.xs,
           children: [
-            ?widget.leading,
+            if (widget.leading case final own?)
+              fluent2InField(context, own, 32),
             if (widget.prefix != null) words(widget.prefix!),
             Expanded(child: field),
             if (widget.suffix != null) words(widget.suffix!),
-            ?widget.trailing,
+            if (widget.trailing case final own?)
+              fluent2InField(context, own, 32),
           ],
         ),
       ),
@@ -433,15 +415,13 @@ class _Fluent2InputGroupState extends State<Fluent2InputGroup> {
   }
 }
 
-/// Fluent's slider with two thumbs: a span between [min] and [max], the rail
-/// filled in the brand between them. Each thumb takes the arrows. Null
-/// [onChanged] draws it out of use.
+/// A slider with two handles, for a range such as a price from 20 to 80.
 ///
 /// ```dart
 /// Fluent2RangeSlider(semanticLabel: 'Price', values: const RawRangeValues(20, 80), onChanged: setPrice)
 /// ```
 class Fluent2RangeSlider extends StatelessWidget {
-  /// A slider over [values].
+  /// A slider with [values].
   const Fluent2RangeSlider({
     this.style,
     super.key,
@@ -456,43 +436,37 @@ class Fluent2RangeSlider extends StatelessWidget {
     this.valueLabel,
   });
 
-  /// The span.
+  /// The start and the end of the range.
   final RawRangeValues values;
 
-  /// Told each span as it moves; null draws it out of use.
+  /// Called with the new range while it changes; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// Told the span let go at.
+  /// Called with the range when the user is done.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// Its name; each thumb's is this with its end.
+  /// The name for a screen reader, which adds which end each handle is.
   final String? semanticLabel;
 
-  /// The low end of the rail.
+  /// The lowest value.
   final double min;
 
-  /// The high end of the rail.
+  /// The highest value.
   final double max;
 
-  /// How many steps the rail has; null is continuous.
+  /// The number of steps; any value when null.
   final int? divisions;
 
-  /// The least the two may stand apart.
+  /// The least distance between the two handles, in the slider's values.
   final double minGap;
 
-  /// A value's words; null says the number.
+  /// Writes a value for a screen reader; the number when null.
   final String Function(double value)? valueLabel;
 
   static const _thumb = 20.0;
 
-  /// How it looks, round the whole part: a plate, border, outline, padding and
-  /// least size, and the text colour of the text and icons it leaves unstyled
-  /// ([Fluent2Styled]). The parts inside read
+  /// Its style, around the whole component; see [Fluent2Styled]. The components inside use
   /// [Fluent2ComponentThemes.slider].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -664,18 +638,15 @@ class _RailPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A place to drop or browse for files: a subtle plane (Fluent's second
-/// background, a shade darker under the pointer and pressed) met by its solid
-/// 1 hairline, its corners 8, the upload glyph over [label] in body1 strong
-/// and the [hint] in caption1, with the browse link at its foot. A press anywhere on it calls [onPressed]; null
-/// draws it out of use. The app reads the files; the zone is only the place, and an app that takes drops sets
-/// [dragging] while one is over it: the plane takes its hover shade and the hairline the brand stroke.
+/// An area to choose files. Open the system's file window in [onPressed].
+///
+/// It doesn't take dropped files by itself: use a package for that, and set [dragging] while a file is over it.
 ///
 /// ```dart
 /// Fluent2FileUpload(label: Text('Upload the contract'), hint: Text('PDF or DOCX, up to 10 MB'), onPressed: pick)
 /// ```
 class Fluent2FileUpload extends StatelessWidget {
-  /// A drop zone.
+  /// An area to choose files.
   const Fluent2FileUpload({
     this.focusNode,
     this.autofocus = false,
@@ -689,24 +660,22 @@ class Fluent2FileUpload extends StatelessWidget {
     this.dragging = false,
   });
 
-  /// What a press does: open the platform's file chooser.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What to put here; null is [Fluent2Localizations.dropFiles].
+  /// The title; "Drag files here" in the app's language when null.
   final Widget? label;
 
-  /// What it takes.
+  /// A second text, such as "PDF, up to 10 MB".
   final Widget? hint;
 
-  /// The link's words; null is [Fluent2Localizations.browseFiles].
+  /// The text of the link; "Browse files" in the app's language when null.
   final Widget? browseLabel;
 
-  /// The last file was refused: the danger stroke.
+  /// Whether it has a red border for an error. A form field with an error sets it too.
   final bool invalid;
 
-  /// Whether a dragged file is over it: the plane takes its hover shade and
-  /// the hairline Fluent's brand stroke, until the file leaves or is let go.
-  /// A zone out of use stays as it is.
+  /// Whether a dragged file is over it.
   final bool dragging;
 
   /// {@macro fluent2.focusNode}
@@ -715,14 +684,7 @@ class Fluent2FileUpload extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.pickers], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -844,20 +806,15 @@ class Fluent2FileUpload extends StatelessWidget {
   }
 }
 
-/// A span of days on Fluent's calendar: two months side by side where there's
-/// space and one where there's not, the ends on the brand disc and the days
-/// between on its tint. Holds its range in [controller], the caller's own
-/// (made in range mode, `RawCalendarController(firstDate: start,
-/// lastDate: end, mode: RawCalendarMode.range)`, and disposed by the
-/// caller). [showFluent2DateRangePicker] raises one in a dialog. With
-/// [namedRanges] it offers ranges by their names, "Last 7 days": one press
-/// chooses both days.
+/// A calendar for a range of days, with one or two months. For a dialog, use [showFluent2DateRangePicker].
+///
+/// Make a [RawCalendarController] with the mode [RawCalendarMode.range], and dispose it yourself.
 ///
 /// ```dart
 /// Fluent2DateRangePicker(controller: stay)
 /// ```
 class Fluent2DateRangePicker extends StatelessWidget {
-  /// A range picker over [controller].
+  /// A range calendar with [controller].
   const Fluent2DateRangePicker({
     this.style,
     super.key,
@@ -869,39 +826,25 @@ class Fluent2DateRangePicker extends StatelessWidget {
     this.invalid = false,
   });
 
-  /// The days and the range.
+  /// The selected range, and the days that can be selected.
   final RawCalendarController controller;
 
-  /// Told the range as it changes.
+  /// Called with the new range; its end is missing until the user picks it.
   final ValueChanged<RawDateRange?>? onChanged;
 
-  /// How many months show; null fits the space.
+  /// How many months are shown; when null, two where there is space for them, else one.
   final int? months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges with a name, such as "Last 7 days", that the user selects with one press.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The week's first day ([DateTime.monday] … [DateTime.sunday]); null is
-  /// the app's localizations' (RawWidgetsLocalizations.firstDayOfWeek; English is
-  /// Sunday). Pass it only to override the locale.
+  /// The first day of the week, from [DateTime.monday] to [DateTime.sunday]; the one of the app's language when null.
   final int? firstDayOfWeek;
 
-  /// Whether the chosen range is wrong: a red stroke (`paletteRedBorder2`)
-  /// rounds the months, as an invalid input's stroke rounds it. A
-  /// `Fluent2FormField` whose validation is an error does the same; the
-  /// field says it, as a calendar's days are never marked invalid.
+  /// Whether it has a red border for an error. A form field with an error sets it too.
   final bool invalid;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.pickers], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -1145,19 +1088,16 @@ class _RangeDay extends StatelessWidget {
   final RawCalendarDayDetails day;
   final Set<WidgetState> states;
 
-  /// The day's width: 32, or under a finger the minimum touch target where an app
-  /// raises it past that (its disc and band 28, or 4 short of the cell). Its
-  /// height is the same, or the look's minimum tap target where that is taller.
+  /// The width of a day.
   final double cell;
 
-  /// The week's first day ([DateTime.monday] … [DateTime.sunday]): a day
-  /// there starts its row.
+  /// The first day of the week.
   final int first;
 
-  /// The band starts here, at the disc's centre, and runs on.
+  /// Whether the range starts on this day.
   final bool lead;
 
-  /// The band ends here, at the disc's centre.
+  /// Whether the range ends on this day.
   final bool tail;
 
   @override
@@ -1279,11 +1219,7 @@ class _RangeDay extends StatelessWidget {
   }
 }
 
-/// A day's share of a range's band, reaching [left] and [right] (half a
-/// device pixel, where a neighbour's band carries on) past its own edges, so
-/// where the month's columns fall on a fraction of a pixel the days' bands
-/// still meet: each pixel between two is wholly under one of them, no lighter
-/// seam of the page between.
+/// The coloured band between the first and the last day.
 class _Band extends CustomPainter {
   _Band(this.color, this.left, this.right);
 
@@ -1302,9 +1238,10 @@ class _Band extends CustomPainter {
       old.color != color || old.left != left || old.right != right;
 }
 
-/// Raises a [Fluent2DateRangePicker] in Fluent's dialog; answers the range on
-/// OK, or null. [currentDate] is the day marked as today (the clock's when
-/// null), and [namedRanges] are ranges to choose by their names.
+/// Asks for a range of days in a dialog. Returns null when the user cancels.
+///
+/// The user can choose from [firstDate] to [lastDate], or press one of [namedRanges]. [currentDate] is the day marked
+/// as today, the device's when null.
 ///
 /// ```dart
 /// final stay = await showFluent2DateRangePicker(context, firstDate: today, lastDate: nextYear);
@@ -1329,8 +1266,7 @@ Future<RawDateRange?> showFluent2DateRangePicker(
   ),
 );
 
-/// showFluent2DateRangePicker's dialog: it holds the range's controller for
-/// as long as it stands, and lets it go with it.
+/// The dialog of [showFluent2DateRangePicker].
 class _RangeDialog extends StatefulWidget {
   const _RangeDialog({
     required this.firstDate,
@@ -1403,8 +1339,7 @@ class _RangeDialogState extends State<_RangeDialog> {
   }
 }
 
-/// Raises a [Fluent2Calendar] in Fluent's dialog; answers the day pressed, or
-/// null.
+/// Asks for a day in a dialog, and closes it when a day is pressed. Returns null when the user cancels.
 ///
 /// ```dart
 /// final due = await showFluent2DatePicker(context, value: DateTime(2026, 11, 12));
@@ -1446,22 +1381,22 @@ Future<DateTime?> showFluent2DatePicker(
   },
 );
 
-/// A time of day, neutral of any toolkit: [hour] 0 to 23, [minute] 0 to 59.
+/// A time of the day.
 ///
 /// ```dart
 /// const Fluent2Time(14, 30)
 /// ```
 @immutable
 class Fluent2Time {
-  /// [hour] and [minute] of a day.
+  /// The time [hour]:[minute].
   const Fluent2Time(this.hour, this.minute)
     : assert(hour >= 0 && hour < 24),
       assert(minute >= 0 && minute < 60);
 
-  /// 0 to 23.
+  /// The hour, from 0 to 23.
   final int hour;
 
-  /// 0 to 59.
+  /// The minute, from 0 to 59.
   final int minute;
 
   @override
@@ -1471,10 +1406,7 @@ class Fluent2Time {
   @override
   int get hashCode => Object.hash(hour, minute);
 
-  /// The time as a list writes it, in the app's digits: `09:30`, or
-  /// `9:30 AM` on the 12-hour clock (Arabic's ٩:٣٠ م), its figures
-  /// [RawTimeFormatting.formatHour]'s and [RawTimeFormatting.formatMinute]'s.
-  /// The 12-hour clock's hour is 1 to 12 whatever the language's own clock.
+  /// The time as a text in the app's language, such as "9:30 AM".
   String _say(
     Fluent2Localizations words,
     RawWidgetsLocalizations figures,
@@ -1490,15 +1422,13 @@ class Fluent2Time {
   }
 }
 
-/// Fluent's TimePicker: a select of the day's times every [minuteStep]
-/// minutes, in the field's own dropdown. Null [onChanged] draws it out of
-/// use. [showFluent2TimePicker] asks with two wheels instead.
+/// A field to choose a time from a list. For any minute, use [showFluent2TimePicker].
 ///
 /// ```dart
 /// Fluent2TimePicker(semanticLabel: 'Starts', value: const Fluent2Time(9, 30), onChanged: setStart)
 /// ```
 class Fluent2TimePicker extends StatelessWidget {
-  /// A time picker.
+  /// A time field.
   const Fluent2TimePicker({
     this.style,
     super.key,
@@ -1512,39 +1442,31 @@ class Fluent2TimePicker extends StatelessWidget {
     this.invalid = false,
   }) : assert(minuteStep > 0 && minuteStep <= 60);
 
-  /// The time chosen.
+  /// The selected time. It is in the list even when [minuteStep] would leave it out.
   final Fluent2Time? value;
 
-  /// Told the time pressed; null draws it out of use.
+  /// Called with the new value; null disables it.
   final ValueChanged<Fluent2Time>? onChanged;
 
-  /// Its name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The minutes between the times it lists.
+  /// The minutes from one time in the list to the next.
   final int minuteStep;
 
-  /// `14:30` rather than `2:30 PM`; null follows the platform's setting
-  /// (`MediaQuery.alwaysUse24HourFormatOf`).
+  /// Whether times are written as 14:30 instead of 2:30 PM; the device's setting when null.
   final bool? use24Hour;
 
-  /// Fluent's `appearance`.
+  /// How its box is drawn.
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`.
+  /// The size.
   final Fluent2InputSize size;
 
-  /// Draw the error stroke.
+  /// Whether it has a red border for an error. A form field with an error sets it too.
   final bool invalid;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.pickers], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -1620,8 +1542,10 @@ class Fluent2TimePicker extends StatelessWidget {
   }
 }
 
-/// Asks for a time with an hour wheel and a minute wheel in Fluent's dialog;
-/// answers it on OK, or null.
+/// Asks for a time in a dialog, with a wheel for the hours from 0 to 23 and one for the minutes. Returns null when the
+/// user cancels.
+///
+/// It starts at [value], or at 9:00 when null.
 ///
 /// ```dart
 /// final at = await showFluent2TimePicker(context, value: const Fluent2Time(9, 30));
@@ -1697,18 +1621,13 @@ Future<Fluent2Time?> showFluent2TimePicker(
   );
 }
 
-/// A turning drum of choices: the chosen line on the subtle selected fill, its
-/// words strong, the lines above and below in the third text colour, drawn smaller
-/// round the drum. Drag or fling it, or tap a line; the arrows step it (Page
-/// Up and Down by five, Home and End to the ends), typing a choice's first
-/// letters finds it, and a screen reader steps it as an adjustable. It is
-/// ui_core's `RawPicker`, one column, in Fluent's lines and band.
+/// A wheel that the user turns to choose an option.
 ///
 /// ```dart
 /// Fluent2WheelPicker<int>(semanticLabel: 'Guests', items: const [1, 2, 3, 4], value: guests, onChanged: setGuests)
 /// ```
 class Fluent2WheelPicker<T> extends StatefulWidget {
-  /// A wheel of [items].
+  /// A wheel with [items].
   const Fluent2WheelPicker({
     this.style,
     super.key,
@@ -1721,35 +1640,28 @@ class Fluent2WheelPicker<T> extends StatefulWidget {
     this.looping = false,
   }) : assert(rows % 2 == 1 && rows >= 3);
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> items;
 
-  /// The one chosen.
+  /// The selected option.
   final T value;
 
-  /// Told each choice it settles on; null draws it out of use.
+  /// Called with the option the wheel stops at; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// A choice's words; null is its `toString`.
+  /// Returns the text of an option; its `toString` when null.
   final String Function(T item)? itemLabel;
 
-  /// How many lines show; odd, so one stands in the middle.
+  /// How many options are visible; an odd number, 3 or more.
   final int rows;
 
-  /// Whether it turns past its ends.
+  /// Whether the first option follows the last.
   final bool looping;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.pickers], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -1853,17 +1765,13 @@ class _Fluent2WheelPickerState<T> extends State<Fluent2WheelPicker<T>> {
   }
 }
 
-/// Fluent's colour picker: the saturation and brightness area, the hue strip
-/// and with [showAlpha] the opacity strip, each thumb a white ring round its
-/// colour, then a swatch and the hex field. Holds its colour in
-/// [controller], the caller's own (`RawColorController(const
-/// Color(0xFF0F6CBD))`, disposed by the caller).
+/// Lets the user choose any colour, by eye or as a hex number.
 ///
 /// ```dart
 /// Fluent2ColorPicker(controller: brand)
 /// ```
 class Fluent2ColorPicker extends StatelessWidget {
-  /// A picker over [controller].
+  /// A colour picker with [controller].
   const Fluent2ColorPicker({
     this.style,
     super.key,
@@ -1871,20 +1779,15 @@ class Fluent2ColorPicker extends StatelessWidget {
     this.showAlpha = false,
   });
 
-  /// The colour.
+  /// The selected colour. Dispose it yourself.
   final RawColorController controller;
 
-  /// Show the opacity strip.
+  /// Whether the opacity can be chosen too.
   final bool showAlpha;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.pickers]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.pickers], around the whole component; see [Fluent2Styled].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   @override
@@ -1906,7 +1809,7 @@ class Fluent2ColorPicker extends StatelessWidget {
           Container(
             width: size,
             height: size,
-            decoration: BoxDecoration(
+            decoration: RawBoxDecoration(
               shape: BoxShape.circle,
               color: fill,
               border: Border.all(color: const Color(0xFFFFFFFF), width: 2),

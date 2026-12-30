@@ -1,6 +1,4 @@
-/// What Sketch lays over a page: a dialog (a sheet of paper laid on the
-/// notebook, a darker pencil drawn round it, the page dimmed under it), a
-/// sheet (paper sliding up from the foot) and a toast (a note at the foot).
+/// Sketch's dialogs, sheets, action sheets and toasts.
 library;
 
 import 'dart:math' as math;
@@ -17,10 +15,11 @@ import 'pencil.dart';
 import 'route_theme.dart';
 import 'theme.dart';
 
-/// A dialog: paper laid over the page, a darker pencil drawn round it,
-/// with a [title] in the hand, its [content] and its [actions] at the
-/// foot. Below 600 wide the actions share the row; wider they stand at its
-/// end; when they do not fit they stack, the main one on top.
+/// A dialog with a [title], [content] and buttons. Show it with
+/// [showSketchDialog].
+///
+/// The buttons are side by side, or below each other when they don't fit. A
+/// long [content] scrolls between the title and the buttons.
 ///
 /// ```dart
 /// SketchDialog(title: const Text('Remove this book?'), content: const Text('Its notes go with it.'), actions: [SketchButton(onPressed: cancel, child: const Text('Keep')), SketchButton.primary(isDestructiveAction: true, onPressed: remove, child: const Text('Remove'))])
@@ -37,36 +36,23 @@ class SketchDialog extends StatelessWidget {
     this.style,
   });
 
-  /// The dialog's question or name, in the hand (a [Text] takes the title
-  /// style).
+  /// The title, usually a [Text].
   final Widget? title;
 
-  /// What it says; longer than the screen, it scrolls between the title
-  /// and the actions.
+  /// The content below the title.
   final Widget? content;
 
-  /// Its keys, the main one last.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
-  /// Overrides, over [SketchThemeData.dialogStyle]: its paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners], each corner's step), [RawStyle.shadows], the space
-  /// inside ([RawStyle.padding]), the title's text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its size ([RawStyle.minimumSize],
-  /// [RawStyle.maximumSize], [RawStyle.fixedSize]; [maxWidth] at most of
-  /// its own) and what stands under and over it
-  /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]); the
-  /// theme's [RawStyle.motion] is the spring [showSketchDialog] lays it down
-  /// on. `overlay`, `iconColor` and `iconSize` don't apply: the paper is
-  /// not a key and holds no glyph of its own.
+  /// The style; it overrides [SketchThemeData.dialogStyle]. [showSketchDialog]
+  /// reads `motion` from the theme only. `overlayColor`, `iconColor` and
+  /// `iconSize` do nothing.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor` and `motion`.
   final SketchStyle? style;
 
-  /// The widest a dialog stands.
+  /// The largest width of a dialog, unless its style sets one.
   static const double maxWidth = 440;
 
   @override
@@ -170,10 +156,11 @@ class SketchDialog extends StatelessWidget {
   }
 }
 
-/// Lays [builder]'s dialog over the page on the app's root navigator: the
-/// page dims, the paper settles onto it, and Escape or a tap on the dim
-/// (unless [barrierDismissible] is false) closes it. [isAlert] marks it an
-/// alert for a screen reader.
+/// Shows a dialog over the page and completes with the value it is closed with.
+///
+/// Escape and going back close it. A press outside closes a dialog, but not an
+/// alert ([isAlert]), unless you set [barrierDismissible]. It opens on the root
+/// navigator.
 ///
 /// ```dart
 /// showSketchDialog<bool>(context: context, builder: (context) => const SketchDialog(title: Text('Remove this book?')))
@@ -287,13 +274,10 @@ class _AtTheFoot extends StatelessWidget {
   );
 }
 
-/// A sheet: paper sliding up from the foot, a pencil grip at its top
-/// (pressed, or Down on it, closes it), a [title] in the hand, a close
-/// key, its [child] scrolling, and [footer] keys sharing its foot. Its top
-/// corners are round, its foot square on the screen's edge.
+/// A sheet with [child], an optional [title] and buttons at the bottom.
 ///
-/// [showSketchBottomSheet] shows one round its content; a page that keeps a
-/// sheet standing builds one itself.
+/// [showSketchBottomSheet] shows one over the page. Build one yourself for a
+/// sheet that stays on a page.
 ///
 /// ```dart
 /// SketchSheet(title: const Text('Sort by'), onClose: close, child: choices)
@@ -301,7 +285,7 @@ class _AtTheFoot extends StatelessWidget {
 ///
 /// {@category Overlays}
 class SketchSheet extends StatelessWidget {
-  /// A sheet.
+  /// A sheet with [child].
   const SketchSheet({
     super.key,
     required this.child,
@@ -311,38 +295,26 @@ class SketchSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What the sheet holds.
+  /// The content. It scrolls when it is too long.
   final Widget child;
 
-  /// Its name, in the hand on one line (a [Text] takes the title style).
+  /// The title, usually a [Text].
   final Widget? title;
 
-  /// Called by its close key; shows one when given.
+  /// Called by the close button; null shows no close button.
   final VoidCallback? onClose;
 
-  /// Keys at its foot, sharing the row.
+  /// Buttons at the bottom, the main one last.
   final List<Widget> footer;
 
-  /// Overrides, over [SketchThemeData.sheetStyle] (then
-  /// [SketchThemeData.dialogStyle]): its paper ([RawStyle.backgroundColor]), its line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners] over its own, the top two
-  /// large and the foot square), [RawStyle.shadows], the space round what it
-  /// holds ([RawStyle.padding]), the title's text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its size ([RawStyle.minimumSize],
-  /// [RawStyle.maximumSize], [RawStyle.fixedSize]; [maxWidth] wide and nine
-  /// tenths of the screen high at most of its own) and what stands under
-  /// and over it ([RawStyle.backgroundBuilder],
-  /// [RawStyle.foregroundBuilder]); the theme's [RawStyle.motion] is the
-  /// spring it slides up on. `overlay`, `iconColor` and `iconSize` don't
-  /// apply: the paper is not a key and holds no glyph of its own.
+  /// The style; it overrides [SketchThemeData.sheetStyle] and
+  /// [SketchThemeData.dialogStyle]. [showSketchBottomSheet] reads `motion` from
+  /// the theme only. `overlayColor`, `iconColor` and `iconSize` do nothing.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor` and `motion`.
   final SketchStyle? style;
 
-  /// The widest a sheet stands.
+  /// The largest width of a sheet, unless its style sets one.
   static const double maxWidth = 560;
 
   @override
@@ -625,18 +597,18 @@ Future<T?> _showSheet<T>({
   );
 }
 
-/// The width from which a window is a desk: there a scaffold's places stand in
-/// a side column.
+/// The width of a window from which `SketchScaffold` shows its side navigation.
 ///
 /// {@category Overlays}
 const double sketchDeskWidth = 1024;
 
-/// A [SketchSheet] round [builder]'s content, named [title], with a close
-/// key and [footer] keys, sliding up from the screen's foot on the app's
-/// root navigator: the page dims; a tap on the dim (unless
-/// [barrierDismissible] is false), Escape or a drag down closes it. In a window
-/// [dialogFrom] wide it stands in the middle, as a dialog; null keeps it at the
-/// foot there too.
+/// Shows a [SketchSheet] with the content of [builder] and completes with the
+/// value it is closed with.
+///
+/// In a window at least [dialogFrom] wide it opens in the middle, as a dialog;
+/// null always opens it at the bottom. The close button, Escape and a drag down
+/// close it, and so does a press outside unless [barrierDismissible] is false.
+/// It opens on the root navigator.
 ///
 /// ```dart
 /// showSketchBottomSheet(context: context, title: const Text('Sort by'), builder: (context) => choices)
@@ -666,16 +638,16 @@ Future<T?> showSketchBottomSheet<T>({
   );
 }
 
-/// Which edge of the window a side sheet slides in from.
+/// The side of the window that a side sheet comes from.
 ///
 /// {@category Overlays}
 typedef SketchSheetEdge = RawSheetEdge;
 
-/// Slides a tall sheet of paper in from the window's [edge] (its end by
-/// default), a pencil line down its inner edge, its [title] in the hand
-/// and a close key at its top, [builder]'s content under them and
-/// [footer] keys at its foot. A tap beside it, a drag toward its edge,
-/// Escape and Android's back close it.
+/// Shows the content of [builder] in a sheet at one side of the window, as high
+/// as the window, and completes with the value it is closed with.
+///
+/// [edge] is the side, by default the end. The close button, a press outside,
+/// Escape, going back and a drag towards that side close it.
 ///
 /// ```dart
 /// showSketchSideSheet<void>(context: context, title: const Text('Filters'), builder: (context) => filters)
@@ -845,12 +817,12 @@ class _SidePanel extends StatelessWidget {
   }
 }
 
-/// One choice of [showSketchActionSheet].
+/// An action of [showSketchActionSheet].
 ///
 /// {@category Overlays}
 @immutable
 class SketchSheetAction<T> {
-  /// A choice named [label] that gives [value].
+  /// An action with [label] that gives [value].
   const SketchSheetAction({
     required this.label,
     required this.value,
@@ -862,37 +834,32 @@ class SketchSheetAction<T> {
   /// Its text.
   final String label;
 
-  /// What choosing it gives back.
+  /// The value that [showSketchActionSheet] completes with when it is chosen.
   final T value;
 
-  /// Its glyph, before the text (an [Icon] is redrawn in pencil).
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it destroys something: its key in the danger colour.
+  /// Whether it destroys something. Its button is then red.
   final bool isDestructiveAction;
 
   /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// Shows an action sheet: a sheet from the screen's foot, in the middle of a
-/// window [dialogFrom] wide, with its [title]
-/// in the hand, its [message], a key for each action and Cancel under a
-/// pencil line. Gives back the chosen action's value, or null. [style]
-/// overrides, over [SketchThemeData.actionSheetStyle], what
-/// [SketchSheet.style] reads, and the title's text ([RawStyle.foregroundColor],
-/// [RawStyle.textStyle]).
+/// Shows a sheet with a button for each of [actions] and one to cancel, and
+/// completes with the value of the chosen action, or null.
+///
+/// In a window at least [dialogFrom] wide it opens in the middle, as a dialog;
+/// null always opens it at the bottom. [style] overrides
+/// [SketchThemeData.actionSheetStyle] and uses the same properties as
+/// [SketchSheet.style].
 ///
 /// ```dart
 /// showSketchActionSheet<String>(context: context, title: const Text('Middlemarch'), actions: const [SketchSheetAction(label: 'Move to shelf', value: 'move')])
 /// ```
 ///
 /// {@category Overlays}
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `textStyle`, `shadows`, `backgroundBuilder` and
-/// `foregroundBuilder`.
 Future<T?> showSketchActionSheet<T>({
   required BuildContext context,
   required List<SketchSheetAction<T>> actions,
@@ -994,8 +961,9 @@ class _ActionSheet<T> extends StatelessWidget {
   }
 }
 
-/// Shows [showSketchToast]'s toasts over [child]: install it once, under
-/// [SketchTheme] (`SketchHost` does).
+/// Shows toasts over [child]: short messages at the bottom of the screen.
+/// `SketchHost` has one already; without it, put this one below the
+/// [SketchTheme]. Call [showSketchToast] to show a toast.
 ///
 /// ```dart
 /// SketchToaster(child: app)
@@ -1003,30 +971,16 @@ class _ActionSheet<T> extends StatelessWidget {
 ///
 /// {@category Overlays}
 class SketchToaster extends StatelessWidget {
-  /// A toaster over [child].
+  /// Shows toasts over [child].
   const SketchToaster({super.key, required this.child, this.style});
 
   /// The app.
   final Widget child;
 
-  /// Overrides, over [SketchThemeData.toastStyle], for each note: its
-  /// paper ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners], each corner's step),
-  /// [RawStyle.shadows], its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its close glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the space inside ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize];
-  /// 440 wide at most of its own), the spring it comes and goes on
-  /// ([RawStyle.motion]) and what stands under and over it
-  /// ([RawStyle.backgroundBuilder], [RawStyle.foregroundBuilder]).
-  /// `overlay` doesn't apply: the note is not a key (its keys overlay on
-  /// their own).
+  /// The style; it overrides [SketchThemeData.toastStyle]. `overlayColor` does
+  /// nothing. A toast is at most 440 wide by default.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
 
   @override
@@ -1198,8 +1152,7 @@ class _Toast extends StatelessWidget {
   }
 }
 
-/// The words of a toast, on whose line its action stands. The line of several is
-/// in their middle, where the toast's sign stands.
+/// The text of a toast, which its button lines up with.
 class _MidLine extends SingleChildRenderObjectWidget {
   const _MidLine({required Widget super.child});
 
@@ -1208,7 +1161,8 @@ class _MidLine extends SingleChildRenderObjectWidget {
 }
 
 class _RenderMidLine extends RenderProxyBox {
-  /// How far the middle of words [height] high is under the one of a line.
+  /// How far the middle of a text of [height] is below the middle of its first
+  /// line.
   double _down(double height) =>
       (height - child!.getMinIntrinsicHeight(double.infinity)) / 2;
 
@@ -1230,10 +1184,11 @@ class _RenderMidLine extends RenderProxyBox {
   }
 }
 
-/// Shows a toast at the foot of the screen: [message] (and a [title]),
-/// with an [actionLabel] key calling [onAction]. It leaves after
-/// [duration]; null keeps it until it is closed. A toast with an action
-/// stays at least 10 s, long enough to reach its key.
+/// Shows [message] in a toast at the bottom, with an optional button, such as
+/// "Undo". It needs a [SketchToaster] above it.
+///
+/// It goes away after [duration], but with a button not before 10 seconds; null
+/// keeps it until it is closed.
 ///
 /// ```dart
 /// showSketchToast(context, 'Added to your shelf', actionLabel: 'Undo', onAction: undo)
@@ -1259,5 +1214,5 @@ RawToastController showSketchToast(
   ),
 );
 
-/// The least a toast with an action stays.
+/// How long a toast with a button stays at least.
 const Duration _withAction = Duration(seconds: 10);

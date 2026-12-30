@@ -17,34 +17,33 @@ import 'row_face.dart';
 import 'sheet.dart';
 import 'text_field.dart';
 
-/// One choice of a [WeSelect].
+/// An option of a [WeSelect].
 ///
 /// {@category Inputs}
 @immutable
 class WeSelectItem<T> {
-  /// The choice [value], shown as [label].
+  /// An option with [value] and [label].
   const WeSelectItem({
     required this.value,
     required this.label,
     this.enabled = true,
   });
 
-  /// What it stands for.
+  /// The value.
   final T value;
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A field that opens a menu of choices and holds one: a row with its name, what
-/// is chosen, and an arrow.
+/// A field that opens a list of options and shows the selected one.
 ///
-/// Under a finger on a phone the choices come up in a sheet, elsewhere in a menu
-/// under the field, as wide as it. [WeSelect.pill] is a small button instead of
-/// a field, for a choice over a list: what it shows, how it is sorted.
+/// On a phone the list is a sheet at the bottom, otherwise a menu.
+///
+/// For a long list, use a [WeCombobox], where the user can type.
 ///
 /// ```dart
 /// WeSelect<Role>(
@@ -60,7 +59,7 @@ class WeSelectItem<T> {
 ///
 /// {@category Inputs}
 class WeSelect<T extends Object> extends StatelessWidget {
-  /// The choices [items], at [value].
+  /// A field with [items].
   const WeSelect({
     super.key,
     required this.items,
@@ -78,7 +77,8 @@ class WeSelect<T extends Object> extends StatelessWidget {
   }) : semanticLabel = null,
        _pill = false;
 
-  /// A small button that shows [value] and opens the choices in a menu.
+  /// A small button that shows the selected option and opens a menu, such as to
+  /// sort a list.
   ///
   /// ```dart
   /// WeSelect<Shown>.pill(
@@ -110,44 +110,44 @@ class WeSelect<T extends Object> extends StatelessWidget {
 
   final bool _pill;
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<WeSelectItem<T>> items;
 
-  /// The one chosen; null for none yet.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Called with the choice made; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Its name, before what is chosen.
+  /// The label.
   final String? labelText;
 
-  /// What a screen reader calls a [WeSelect.pill].
+  /// The name of a [WeSelect.pill] for a screen reader.
   final String? semanticLabel;
 
-  /// What stands in it while nothing is chosen.
+  /// Shown while nothing is selected.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether a choice has to be made.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The field's states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// The field's look over [WeThemeData.selectStyle]: the ground,
-  /// an edge, the words, the arrow, the corner, the padding and the cursor.
+  /// The style of the field, over [WeThemeData.selectStyle].
   final WeStyle? style;
 
-  /// The menu's look over [WeThemeData.menuStyle].
+  /// The style of the menu, over [WeThemeData.menuStyle].
   final WeStyle? menuStyle;
 
   String _label(T option) {
@@ -293,9 +293,9 @@ class WeSelect<T extends Object> extends StatelessWidget {
   }
 }
 
-/// The block a menu stands on, with its shadow.
+/// The box of a menu.
 class WeMenuPanel extends StatelessWidget {
-  /// A panel that comes with [animation].
+  /// A box for [child].
   const WeMenuPanel({
     super.key,
     this.animation,
@@ -304,14 +304,13 @@ class WeMenuPanel extends StatelessWidget {
     required this.child,
   });
 
-  /// How open it is.
+  /// How visible it is, from 0 to 1.
   final Animation<double>? animation;
 
-  /// Its look over [WeThemeData.menuStyle].
+  /// Its style, over [WeThemeData.menuStyle].
   final WeStyle? style;
 
-  /// Whether every row has a line over it, the first one too: that is then out
-  /// of sight, under the panel's own edge.
+  /// Whether every row has a line above it; the box then hides the first one.
   final bool linedAlike;
 
   /// The rows.
@@ -368,8 +367,7 @@ class WeMenuPanel extends StatelessWidget {
   }
 }
 
-/// A menu of choices found by typing: [list]'s rows, each with a line over it.
-/// Not exported.
+/// The box for a [list] of options that are found by typing.
 Widget weOptions(Widget list, {Animation<double>? animation, WeStyle? style}) =>
     WeMenuPanel(
       animation: animation,
@@ -387,8 +385,7 @@ Widget weOptions(Widget list, {Animation<double>? animation, WeStyle? style}) =>
       )
     : (over: c.fill, held: c.line);
 
-/// A row of a menu, across its whole width: 48 high, a green tick at the end of
-/// the one chosen.
+/// A row of a menu.
 class WeMenuRow extends StatelessWidget {
   /// A row in [states].
   const WeMenuRow({
@@ -403,29 +400,28 @@ class WeMenuRow extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// Its states.
+  /// The states of the row.
   final Set<WidgetState> states;
 
-  /// Whether it is chosen, in a list where rows can be: a tick stands at the
-  /// row's end. Null in a list of actions.
+  /// Whether it has a check mark; null for an action.
   final bool? chosen;
 
-  /// Whether a line parts it from the row over it.
+  /// Whether there is a line above it.
   final bool lined;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// A key or an icon after them.
+  /// A text or an icon after the label.
   final Widget? trailing;
 
-  /// Whether it destroys something.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Its look over [WeThemeData.menuStyle].
+  /// Its style, over [WeThemeData.menuStyle].
   final WeStyle? style;
 
   @override
@@ -506,12 +502,14 @@ class WeMenuRow extends StatelessWidget {
   }
 }
 
-/// One row of a [WeMenu]: an action, or a line between actions.
+/// An action in a [WeMenu], or a line between actions.
 ///
 /// {@category Actions}
 typedef WeMenuEntry = RawMenuEntry;
 
-/// A menu of actions that opens from what [builder] draws.
+/// A menu of actions that opens from a button.
+///
+/// [builder] builds the button and opens the menu with `anchor.toggle`.
 ///
 /// ```dart
 /// WeMenu(
@@ -534,7 +532,7 @@ typedef WeMenuEntry = RawMenuEntry;
 ///
 /// {@category Actions}
 class WeMenu extends StatelessWidget {
-  /// A menu of [entries].
+  /// A menu with [entries].
   const WeMenu({
     super.key,
     required this.entries,
@@ -547,18 +545,19 @@ class WeMenu extends StatelessWidget {
   /// The rows, in order.
   final List<WeMenuEntry> entries;
 
-  /// Draws what opens it.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it ends where its button ends, as at the end of a page or a row,
-  /// and does not begin where that begins.
+  /// Whether its end is at the end of the button instead of its start at the
+  /// start.
   final bool alignEnd;
 
-  /// Its look over [WeThemeData.menuStyle]: the piece, the
-  /// words and the icons.
+  /// Its style, over [WeThemeData.menuStyle].
+  ///
+  /// Doesn't use `minimumSize` and `mouseCursor`.
   final WeStyle? style;
 
   @override
@@ -627,8 +626,7 @@ class WeMenu extends StatelessWidget {
   }
 }
 
-/// The row of [entry] in a menu; one with a menu of its own ends in an arrow.
-/// Not exported.
+/// The row of [entry] in a menu.
 Widget weMenuEntryRow(
   WeMenuEntry entry,
   Set<WidgetState> states, {
@@ -649,8 +647,7 @@ Widget weMenuEntryRow(
   style: style,
 );
 
-/// The entries of [entries] and of their own menus that have a line over them:
-/// all that follow another row. Not exported.
+/// The entries with a line above them.
 Set<WeMenuEntry> weLinedEntries(List<WeMenuEntry> entries) => {
   for (final (i, entry) in entries.indexed) ...{
     if (i > 0 && !entry.divider && !entries[i - 1].divider) entry,
@@ -658,7 +655,7 @@ Set<WeMenuEntry> weLinedEntries(List<WeMenuEntry> entries) => {
   },
 };
 
-/// The block the rows of a menu stand on. Not exported.
+/// The box with the [rows] of a menu.
 Widget weMenuList(
   RawPopoverInfo info,
   List<Widget> rows, {
@@ -685,10 +682,9 @@ Widget weMenuList(
   ),
 );
 
-/// What parts two groups of a menu's rows: a band of the page's grey, as over
-/// the last row of an action sheet. Not exported.
+/// The line between two groups of actions in a menu.
 class WeMenuLine extends StatelessWidget {
-  /// The band.
+  /// A line.
   const WeMenuLine({super.key});
 
   @override
@@ -698,8 +694,8 @@ class WeMenuLine extends StatelessWidget {
   );
 }
 
-/// The closed field of a select or a date: what is chosen, and [icon] or an
-/// arrow. Not exported.
+/// The closed field of a select or a date, with the text [shown] or [hintText],
+/// and [icon] or an arrow.
 Widget weChoiceField(
   BuildContext context,
   List<WeStyle?> layers,

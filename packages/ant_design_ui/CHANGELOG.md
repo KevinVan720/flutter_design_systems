@@ -2,13 +2,20 @@
 
 ### Added
 
-- `AntStatisticGroup` round `AntStatistic`s that stand beside each other draws their figures in one size. Each shrank
-  to its own tile, so the longer figure was the smaller one.
+- `AntStatisticGroup` round `AntStatistic`s that stand side by side shows their numbers in one size. Each shrank to fit
+  its own tile, so the longer number was the smaller one.
+- The skill `ant-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
 
 ### Fixed
 
 - The slashes of an `AntBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
+- A button at the end of an `AntInput` takes the field's height. It made the field up to 18 px higher.
+- An `AntButton` in an `AntInput` is a small one, 24 high in a field of 32, and leaves the field's edge free.
+- At 200 % text size an `AntMultiSelect` is as high as an `AntInput`. It was 2 px higher.
+- On a phone the spinner over a picture that `AntUploadPictures` is sending is white. It was grey on its dark layer, and
+  with high contrast black, so that nobody saw it.
 
 ## 1.2.0
 

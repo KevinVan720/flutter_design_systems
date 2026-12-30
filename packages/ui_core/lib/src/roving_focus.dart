@@ -1,9 +1,5 @@
-/// One tab stop for a group of items, the arrows moving between them, on
-/// Flutter's focus system: what the radio group, the toggle group (and so a
-/// segmented control) and the tab bar share, so they answer the keyboard alike,
-/// as Flutter keeps its RadioGroup's arrows inside it. A caller's own group (a
-/// row of tabs it lays out, a toolbar, a grid of choices) takes the same key
-/// handling from it.
+/// A group of controls that Tab reaches once, with the arrow keys moving
+/// inside.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,48 +7,18 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'internal/toolbar_scope.dart';
-import 'pressable.dart' show RawButton;
 import 'roving_focus_intent.dart';
 import 'tabs.dart' show RawTabGroup;
-import 'toolbar.dart' show RawToolbar;
 
-/// One tab stop over its [RawRovingFocusItem]s, the arrows moving the
-/// focus between them.
+/// Makes Tab reach a group of controls only once, and the arrow keys move
+/// between them, as in a toolbar.
 ///
-/// - **One tab stop.** Tab and Shift+Tab reach the group once. Tab enters
-///   on its selected item ([RawRovingFocusItem.selected], the first in
-///   order when several are), else on its first enabled item, and the next
-///   Tab leaves the group from wherever the focus is in it.
-/// - **The arrows.** Along a horizontal [orientation], Right moves to the
-///   next item and Left to the previous (mirrored right to left); along a
-///   vertical one, Down and Up; with no [orientation], all four. Home and
-///   End go to the first and the last ([homeAndEnd]). Items turned off are
-///   passed over, and the ends wrap round when [loop] is true. Inside a
-///   [RawToolbar], an arrow past either end, Home and End go on to the
-///   toolbar, which moves to its controls beyond the group.
-/// - **The order.** By each item's [RawRovingFocusItem.order] when every
-///   item gives one, else by where the items are drawn, in reading order.
+/// Put each control in a [RawRovingFocusItem]. Tab goes to the selected item,
+/// or else to the first. The arrow keys move only the focus; to select at the
+/// same time, use [RawRovingFocusItem.onMovedTo].
 ///
-/// It is built on [FocusTraversalGroup], [Shortcuts], [Actions] and
-/// [RawRovingFocusIntent], so an app changes a key the Flutter way: see
-/// [RawRovingFocusIntent]. It adds no semantics and draws nothing, and
-/// lays its [child] out as given: the widget that uses it says what the
-/// group is (a radio group, a tab bar: [RawTabGroup] is this group with a
-/// tab bar's semantics and selection).
-///
-/// Each item is a [RawRovingFocusItem] round a control that takes its
-/// [RawRovingFocusItem.focusNode] (a [RawButton] given the same node). The
-/// group moves the focus only; the caller keeps the selection:
-///
-/// - **Selection that follows focus** (a tab row, a radio group): choose in
-///   [RawRovingFocusItem.onMovedTo], which each arrow, Home and End calls on
-///   the item it moves to.
-/// - **Selection on a press** (a toolbar, tabs with manual activation):
-///   choose in the control's own press, which Enter and Space make on a
-///   [RawButton].
-///
-/// Tell each item whether it is the chosen one
-/// ([RawRovingFocusItem.selected]), so Tab enters the group there.
+/// A [RawTabGroup] and a `RawSegmentedButton` already work like this. To change
+/// what a key does, handle [RawRovingFocusIntent].
 ///
 /// ```dart
 /// RawRovingFocusGroup(
@@ -76,7 +42,7 @@ import 'toolbar.dart' show RawToolbar;
 ///
 /// {@category Accessibility}
 class RawRovingFocusGroup extends StatefulWidget {
-  /// A group over the [RawRovingFocusItem]s in [child].
+  /// A group of the [RawRovingFocusItem]s in [child].
   const RawRovingFocusGroup({
     super.key,
     required this.child,
@@ -87,31 +53,27 @@ class RawRovingFocusGroup extends StatefulWidget {
     this.shortcuts,
   });
 
-  /// The items, each a [RawRovingFocusItem] somewhere below.
+  /// The content, with a [RawRovingFocusItem] round each control.
   final Widget child;
 
-  /// Which arrows move: Left and Right for [Axis.horizontal], Up and Down
-  /// for [Axis.vertical], all four when null.
+  /// Which arrow keys move: Left and Right for [Axis.horizontal], Up and Down
+  /// for [Axis.vertical], all four for null.
   final Axis? orientation;
 
-  /// Whether a move past the last item goes round to the first, and back.
+  /// Whether the focus goes from the last item to the first, and back.
   final bool loop;
 
   /// Whether Home and End go to the first and the last item.
   final bool homeAndEnd;
 
-  /// Which way Left and Right move; null: the ambient [Directionality].
+  /// The text direction for Left and Right; null uses the [Directionality].
   final TextDirection? textDirection;
 
-  /// Each key and what it does; null: [defaultShortcuts] for [orientation],
-  /// [homeAndEnd] and the reading direction.
+  /// The shortcuts and what they do; null uses [defaultShortcuts].
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The group's keys: for a horizontal [orientation] (or none), Right to
-  /// [RawRovingFocusMove.next] and Left to [RawRovingFocusMove.previous]
-  /// (the other way round right to left); for a vertical one (or none),
-  /// Down to next and Up to previous; Home to first and End to last when
-  /// [homeAndEnd].
+  /// The shortcuts of a group: the arrow keys of [orientation], and Home and
+  /// End with [homeAndEnd]. Right to left, Left and Right change places.
   static Map<ShortcutActivator, Intent> defaultShortcuts({
     Axis? orientation,
     bool homeAndEnd = true,
@@ -363,14 +325,8 @@ class _RovingScope extends InheritedWidget {
   bool updateShouldNotify(_RovingScope oldWidget) => state != oldWidget.state;
 }
 
-/// One item of the nearest [RawRovingFocusGroup]: the control that takes
-/// [focusNode] somewhere in [child].
-///
-/// It adds no focus node of its own and changes nothing on [focusNode], so a
-/// node the caller owns keeps its settings and its listeners; it adds no
-/// semantics and lays [child] out as given. The caller makes [focusNode],
-/// gives the same node to the control, and disposes it. Outside a group it
-/// does nothing.
+/// One control of a [RawRovingFocusGroup]. Give [focusNode] to the control in
+/// [child]. Outside a group it does nothing.
 ///
 /// ```dart
 /// RawRovingFocusItem(
@@ -386,7 +342,7 @@ class _RovingScope extends InheritedWidget {
 ///
 /// {@category Accessibility}
 class RawRovingFocusItem extends StatefulWidget {
-  /// An item focused through [focusNode].
+  /// An item for the control that has [focusNode].
   const RawRovingFocusItem({
     super.key,
     required this.focusNode,
@@ -397,26 +353,24 @@ class RawRovingFocusItem extends StatefulWidget {
     this.onMovedTo,
   });
 
-  /// The node of the control in [child] that takes the focus.
+  /// The control's focus node, which you dispose.
   final FocusNode focusNode;
 
-  /// The control that takes the focus through [focusNode].
+  /// The control.
   final Widget child;
 
-  /// Whether the arrows stop on it.
+  /// Whether the arrow keys go to it.
   final bool enabled;
 
-  /// Whether it is the chosen one (a radio chosen, a tab selected, a
-  /// toggle pressed): Tab enters the group on it.
+  /// Whether it is the selected one, where Tab enters the group.
   final bool selected;
 
-  /// Its place in the group, when the group is not in reading order.
+  /// Its place in the group, when that isn't the reading order. Used only when
+  /// every item has one.
   final int? order;
 
-  /// Called when a [RawRovingFocusIntent] moves the focus to it (an
-  /// arrow, Home or End), also when the focus was on it already (the one
-  /// item enabled): a radio chooses itself there, as a tab whose selection
-  /// follows the focus shows its panel.
+  /// Called when a key moves the focus to it. Select it here if the selection
+  /// should follow the focus.
   final VoidCallback? onMovedTo;
 
   @override

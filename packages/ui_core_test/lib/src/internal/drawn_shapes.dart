@@ -1,5 +1,4 @@
-/// The outlines a frame draws, as boxes with corners. Internal to ui_core_test's
-/// checks; not exported.
+/// Reads the shapes that are drawn in a frame. For ui_core_test's own checks; not exported.
 library;
 
 import 'dart:math' as math;
@@ -9,14 +8,10 @@ import 'dart:ui' as ui;
 import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-/// A closed outline that was drawn: its box on the screen, and how round each of
-/// its corners is, from the top left round to the bottom left.
-///
-/// A corner is measured where the diagonal meets the outline, and given as the
-/// radius of the round corner that meets it there. So a cut or a smooth corner is
-/// told by the same figure as a round one.
+/// A closed shape that was drawn, with its bounds and its corners. A cut corner has the radius of the round corner that
+/// reaches as far.
 class DrawnShape {
-  /// An outline round [box] with [corners].
+  /// Creates a shape with the bounds [box] and the radii [corners].
   const DrawnShape(
     this.box,
     this.corners, {
@@ -26,27 +21,27 @@ class DrawnShape {
     this.isSoft = false,
   });
 
-  /// Its box, in the screen's logical pixels.
+  /// The bounds of the shape on the screen, in logical pixels.
   final Rect box;
 
-  /// How round its corners are.
+  /// The radius of each corner: top left, top right, bottom right, bottom left.
   final List<double> corners;
 
-  /// Whether it is a line round the box, and not a fill.
+  /// Whether the shape is an outline and not filled.
   final bool isLine;
 
-  /// How far an opaque line reaches to either side of the outline; 0 for a fill
-  /// and for a line one sees through.
+  /// How far an opaque outline goes to each side of its middle. It is 0 for a filled shape and for an outline that
+  /// isn't opaque.
   final double covers;
 
-  /// Whether its edge is blurred: a shadow or a glow.
+  /// Whether the edge is blurred, as in a shadow.
   final bool isSoft;
 
-  /// The outlines that cut it, and its own where one of them took its place.
+  /// The shapes that clip this one. If a clip has replaced its bounds, its own shape is here too.
   final List<DrawnShape> cuts;
 
-  /// How far it is drawn out of a corner of [panel], which it lies in: 0 where
-  /// it stays inside, or is cut to the panel's shape.
+  /// How far this shape goes past a corner of [panel], which contains it. It is 0 if the shape stays inside or is
+  /// clipped.
   double outOf(DrawnShape panel) {
     var out = 0.0;
     for (var i = 0; i < 4; i++) {
@@ -77,12 +72,11 @@ class DrawnShape {
     return x <= 0 || y <= 0 ? 0 : math.sqrt(x * x + y * y) + own - round;
   }
 
-  /// Whether [other]'s box lies in its own.
+  /// Whether the bounds of [other] are inside the bounds of this shape.
   bool holds(DrawnShape other) =>
       _ShapeCanvas._holds(box.inflate(0.6), other.box);
 
-  /// How far [other]'s sides lie outside its own, where it is the same all round;
-  /// null where it isn't.
+  /// The distance from this shape to [other], if it is the same on all four sides; or else null.
   double? outsideOf(DrawnShape other) {
     final by = box.left - other.box.left;
     bool same(double at) => (at - by).abs() < 0.6;
@@ -93,7 +87,7 @@ class DrawnShape {
         : null;
   }
 
-  /// Whether [other] is the same outline.
+  /// Whether [other] has the same bounds and corners, and both are filled or both are outlines.
   bool isLike(DrawnShape other) {
     if (isLine != other.isLine) return false;
     bool near(double a, double b) => (a - b).abs() < 0.25;
@@ -110,9 +104,8 @@ class DrawnShape {
   }
 }
 
-/// The fills in [now] that weren't there [before] and are drawn out of a corner of
-/// the panel they lie in, and how far: the light of a row past the round corner of
-/// its list.
+/// The filled shapes that are in [now] but not in [before] and go past a corner of the shape they are in, each with the
+/// distance. An example is the highlight of a row in a list with round corners.
 List<(DrawnShape, double)> drawnPastCorners(
   List<DrawnShape> before,
   List<DrawnShape> now,
@@ -135,7 +128,7 @@ DrawnShape? _panelRound(DrawnShape fill, List<DrawnShape> all) {
   return round?.outsideOf(fill) == null ? round : null;
 }
 
-/// Draws a frame of [tester]'s screen, and gives the closed outlines in it.
+/// Draws a frame of the screen in [tester], and returns the closed shapes in it.
 Future<List<DrawnShape>> drawnShapes(WidgetTester tester) async {
   final view = tester.binding.renderViews.first;
   final canvas = _ShapeCanvas();
@@ -153,6 +146,25 @@ Future<List<DrawnShape>> drawnShapes(WidgetTester tester) async {
 // has, so that the frame on the screen stays as it is.
 class _ShapeContext extends TestRecordingPaintingContext {
   _ShapeContext(super.canvas);
+
+  // A layer made for this painting alone, as a text field makes two for its
+  // handles, goes with it: nothing else holds it.
+  @override
+  void pushLayer(
+    Layer childLayer,
+    PaintingContextCallback painter,
+    Offset offset, {
+    Rect? childPaintBounds,
+  }) {
+    final held = LayerHandle<Layer>(childLayer);
+    super.pushLayer(
+      childLayer,
+      painter,
+      offset,
+      childPaintBounds: childPaintBounds,
+    );
+    held.layer = null;
+  }
 
   @override
   ClipRectLayer? pushClipRect(

@@ -1,4 +1,4 @@
-/// Containers and disclosure in the vocabulary of drawn panels and ruled rows.
+/// Cards, list sections, the accordion and the table.
 library;
 
 import 'package:ui_core/ui_core.dart'
@@ -27,14 +27,17 @@ import 'parts/glyph.dart';
 
 import 'package:ui_core/ui_core.dart' show RawGlyph;
 
-/// A drawn card with a title and a stack of content. Given a height (cards sharing a row), a child wrapped in
-/// [ComicGrow] takes the slack, so what follows it (an action) stands on the card's foot, on one line across the row.
+/// A card with a [title] and widgets below each other.
+///
+/// When cards beside each other have the same height, put a [ComicGrow] around
+/// one of [children]. It fills the space left over, so that what follows it is
+/// at the bottom.
 ///
 /// ```dart
 /// ComicCard(title: Text('This issue'), children: [ComicGrow(child: Text('Twelve pages')), ComicButton.text(child: Text('Read'))])
 /// ```
 class ComicCard extends StatelessWidget {
-  /// Creates a titled card.
+  /// A card with [title] and [children].
   const ComicCard({
     super.key,
     required this.title,
@@ -42,17 +45,14 @@ class ComicCard extends StatelessWidget {
     this.style,
   });
 
-  /// Frame style above the card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Its style, over [ComicComponentThemes.panelStyle], then
+  /// [ComicComponentThemes.cardStyle].
   final ComicStyle? style;
 
-  /// The card's heading.
+  /// The title.
   final Widget title;
 
-  /// Content in reading order.
+  /// The content, below each other.
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => ComicPanel(
@@ -85,13 +85,13 @@ class ComicCard extends StatelessWidget {
   }
 }
 
-/// A ruled group whose rows retain their own semantics and controls.
+/// Rows in a box, with a line between them, such as a group of settings.
 ///
 /// ```dart
 /// ComicListSection(children: [ComicListTile(title: Text('First')), ComicListTile(title: Text('Second'))])
 /// ```
 class ComicListSection extends StatelessWidget {
-  /// Creates a group of rows.
+  /// A box with the rows [children].
   const ComicListSection({
     super.key,
     this.style,
@@ -99,16 +99,14 @@ class ComicListSection extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// This list section's style, over [ComicComponentThemes.listSectionStyle]: fill, side, shape and padding (the group around the rows), over the card style.
-  ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Its style, over [ComicComponentThemes.listSectionStyle], then
+  /// [ComicComponentThemes.cardStyle].
   final ComicStyle? style;
 
-  /// Rows in reading order.
+  /// The rows.
   final List<Widget> children;
 
-  /// Optional accessible group name.
+  /// The name for a screen reader.
   final String? semanticLabel;
   @override
   Widget build(BuildContext context) {
@@ -162,23 +160,18 @@ class ComicListSection extends StatelessWidget {
   }
 }
 
-/// How far a group's rows stand inside its border, as an open menu's rows do.
+/// The space between the rows and the outline of the box.
 const double _rowGap = 4;
 
-/// A section that opens in place, between rules. Use [expanded] for
-/// external control.
+/// A title that opens and closes the content below it.
 ///
-/// In a [ComicAccordion] its [value] names it in the accordion's open set,
-/// and there the arrows move between the titles. A screen reader hears the
-/// title as a button that says whether it is expanded, a heading too in an
-/// accordion or at a [headingLevel]; what it holds, open, is a region named
-/// by its title.
+/// Put several that belong together into a [ComicAccordion].
 ///
 /// ```dart
 /// ComicDisclosure(title: Text('More about this issue'), child: Text('The full story'))
 /// ```
 class ComicDisclosure extends StatefulWidget {
-  /// Creates a disclosure, initially closed unless requested otherwise.
+  /// A section with [title] and [child].
   const ComicDisclosure({
     super.key,
     this.style,
@@ -196,27 +189,25 @@ class ComicDisclosure extends StatefulWidget {
          'a heading level is 1 to 6',
        );
 
-  /// This disclosure's style, over [ComicComponentThemes.disclosureStyle]: padding (the head), foreground and textStyle (the title).
+  /// Its style, over [ComicComponentThemes.disclosureStyle].
   ///
-  /// `side`, `shape`, `borderRadius` and `corners` don't apply: it stands between rules, with no outline.
-  ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Doesn't use `backgroundColor`, `sideColor`, `side`, `shape`,
+  /// `borderRadius` and `corners`. Also uses `tapTargetSize`.
   final ComicStyle? style;
 
-  /// The header and accessible name.
+  /// The title.
   final Widget title;
 
-  /// Content shown while expanded.
+  /// What it shows when it is open.
   final Widget child;
 
-  /// Initial state when uncontrolled.
+  /// Whether it is open at first, when [expanded] is null.
   final bool initiallyExpanded;
 
-  /// A controlled state, or null to maintain state internally.
+  /// Whether it is open; when null, it keeps this itself.
   final bool? expanded;
 
-  /// Reports a requested state change once.
+  /// Called with the new state when the user opens or closes it.
   final ValueChanged<bool>? onExpansionChanged;
 
   /// {@macro comic.focusNode}
@@ -225,12 +216,12 @@ class ComicDisclosure extends StatefulWidget {
   /// {@macro comic.autofocus}
   final bool autofocus;
 
-  /// Its name in a [ComicAccordion]'s open set; null keeps its own state.
+  /// Its value in a [ComicAccordion]. When null, the accordion doesn't open or
+  /// close it.
   final Object? value;
 
-  /// The title's level as a heading to a screen reader, 1 to 6, where the
-  /// page's outline places it. Null: a heading with no level in an
-  /// accordion, none alone.
+  /// The title's heading level for a screen reader, 1 to 6. When null, it is a
+  /// heading without a level in a [ComicAccordion], and none alone.
   final int? headingLevel;
 
   @override
@@ -500,21 +491,17 @@ ComicStyle _ruleAside(ComicThemeData t) {
   );
 }
 
-/// An accordion: [children] ([ComicDisclosure]s, each with its own
-/// [ComicDisclosure.value]) stacked between their rules. One or several open
-/// at once ([multiple]); the open one shuts again when [collapsible]. Which
-/// are open is the caller's ([expanded], told through [onExpansionChanged])
-/// or the accordion's own from [initiallyExpanded].
+/// Sections that open and close under their titles, such as questions with
+/// their answers.
 ///
-/// Each title is a Tab stop; while one has the focus, Down and Up move to
-/// the next and the previous title, round the ends, and Home and End to the
-/// first and the last. Each is a heading to a screen reader.
+/// The accordion remembers what is open, from [initiallyExpanded] on. To keep
+/// that yourself, set [expanded] and change it in [onExpansionChanged].
 ///
 /// ```dart
 /// ComicAccordion<String>(multiple: false, initiallyExpanded: const {'cast'}, children: const [ComicDisclosure(value: 'cast', title: Text('The cast'), child: Text('Six heroes and a cat.')), ComicDisclosure(value: 'run', title: Text('The run'), child: Text('Twelve issues, monthly.'))])
 /// ```
 class ComicAccordion<T> extends StatelessWidget {
-  /// An accordion of [children].
+  /// An accordion with [children].
   const ComicAccordion({
     super.key,
     required this.children,
@@ -531,20 +518,22 @@ class ComicAccordion<T> extends StatelessWidget {
   /// The disclosures, each with a value.
   final List<Widget> children;
 
-  /// The open disclosures' values, the caller's; null: its own, from
+  /// The values of the open sections; null keeps them inside, starting with
   /// [initiallyExpanded].
   final Set<T>? expanded;
 
-  /// The disclosures open at first, by value.
+  /// The values of the sections that are open at first, when [expanded] is
+  /// null.
   final Set<T> initiallyExpanded;
 
-  /// Called with the open disclosures' values after a press.
+  /// Called with the values of the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether more than one may stand open.
+  /// Whether several sections can be open at once.
   final bool multiple;
 
-  /// Whether the open one may be shut again (with none open after).
+  /// Whether the last open section can be closed. It can be false only when
+  /// [multiple] is false.
   final bool collapsible;
 
   @override
@@ -587,13 +576,15 @@ class ComicAccordion<T> extends StatelessWidget {
   }
 }
 
-/// A table that becomes labelled ledger rows below 600 logical pixels.
+/// A table for a few facts.
+///
+/// In a space narrower than 600 each row becomes a small list.
 ///
 /// ```dart
 /// ComicTable(columns: [Text('Issue'), Text('Pages')], rows: [[Text('Twelve'), Text('24')], [Text('Thirteen'), Text('32')]])
 /// ```
 class ComicTable extends StatelessWidget {
-  /// Creates a table; each row must have one value per column.
+  /// A table with [columns] and [rows].
   const ComicTable({
     super.key,
     this.style,
@@ -601,15 +592,16 @@ class ComicTable extends StatelessWidget {
     required this.rows,
   });
 
-  /// This table's style, over [ComicComponentThemes.tableStyle]: foreground and textStyle (the cells), edge or side (the rules), padding (each cell).
+  /// Its style, over [ComicComponentThemes.tableStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `padding` and
+  /// `textStyle`.
   final ComicStyle? style;
 
-  /// Column labels in reading order.
+  /// The headings of the columns.
   final List<Widget> columns;
 
-  /// Cell values in row order.
+  /// The rows. Each needs a cell for every column.
   final List<List<Widget>> rows;
   @override
   Widget build(BuildContext context) {

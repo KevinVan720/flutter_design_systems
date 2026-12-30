@@ -16,8 +16,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `required int value`: Score currently shown by the marks.
 - `required ValueChanged<int>? onChanged`: Receives the new score.
 - `required String semanticLabel`: Names what the reader is rating.
-- `int max = 5`: How many marks.
-- `bool showCount = true`: Whether `3/5` follows the marks.
+- `int max = 5`: The best rating.
+- `bool showCount = true`: Whether the rating is also written, as in "3/5".
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

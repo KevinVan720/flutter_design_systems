@@ -13,13 +13,13 @@ import 'action_sheet.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// One row of an [AntDropdown]: an action, a list of its own, a name over some
-/// actions, or a line between them.
+/// An entry of an [AntDropdown]: an action, a menu of its own, a title or a
+/// line.
 ///
 /// {@category Actions}
 @immutable
 class AntDropdownItem extends RawMenuEntry {
-  /// An action called [label], or a list of [children].
+  /// An action with [label], or a menu with [children].
   const AntDropdownItem({
     required super.label,
     this.description,
@@ -34,7 +34,7 @@ class AntDropdownItem extends RawMenuEntry {
        _divider = false,
        super(leading: icon, shortcut: extra, isDestructiveAction: danger);
 
-  /// The name of the actions under it.
+  /// A title above some actions.
   const AntDropdownItem.header(String label)
     : description = null,
       closesMenu = true,
@@ -50,14 +50,14 @@ class AntDropdownItem extends RawMenuEntry {
       _divider = true,
       super(label: '');
 
-  /// A line under the label that says more.
+  /// A second line below the label.
   final String? description;
 
-  /// Whether the list closes as the action is chosen. Leave it open where
-  /// several may be on.
+  /// Whether the menu closes when the action is chosen. Set false when several
+  /// can be checked.
   final bool closesMenu;
 
-  /// Whether it is the name of the actions under it.
+  /// Whether it is a title.
   final bool isHeader;
 
   final bool _divider;
@@ -65,18 +65,19 @@ class AntDropdownItem extends RawMenuEntry {
   /// An icon before the label.
   Widget? get icon => leading;
 
-  /// Quiet words at the row's end, usually its keys.
+  /// A grey text at the end, usually the keyboard shortcut.
   String? get extra => shortcut;
 
-  /// Whether it destroys something.
+  /// Whether the action is destructive, such as deleting. It is then red.
   bool get danger => isDestructiveAction;
 
   @override
   bool get divider => _divider;
 }
 
-/// A list of actions that opens from what [builder] draws. On a phone the
-/// actions come up from its foot instead.
+/// A menu of actions that opens from the button that [builder] builds.
+///
+/// On a phone it is an [AntActionSheet] at the bottom of the screen.
 ///
 /// ```dart
 /// AntDropdown(
@@ -98,7 +99,7 @@ class AntDropdownItem extends RawMenuEntry {
 ///
 /// {@category Actions}
 class AntDropdown extends StatefulWidget {
-  /// A list of [items].
+  /// A menu with [items].
   const AntDropdown({
     super.key,
     required this.items,
@@ -108,21 +109,23 @@ class AntDropdown extends StatefulWidget {
     this.style,
   });
 
-  /// The rows, in order.
+  /// The entries, in order.
   final List<AntDropdownItem> items;
 
-  /// Draws what opens it.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Whether its end stands under the end of what opened it, for a button at
+  /// Whether the end of the menu is at the end of the button, for a button at
   /// the end of a row.
   final bool alignEnd;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.dropdownStyle]: the piece, the words and the
-  /// icons.
+  /// The style of the menu on a desktop, over [AntThemeData.dropdownStyle].
+  /// `padding` is around all rows.
+  ///
+  /// Doesn't use `minimumSize`.
   final AntStyle? style;
 
   @override
@@ -192,12 +195,12 @@ class _AntDropdownState extends State<AntDropdown> {
   }
 }
 
-/// How wide a list is at most. Not exported.
+/// The largest width of a menu.
 const double antDropdownWidth = 360;
 
-/// The rows of a list on their piece. Not exported.
+/// The rows of a menu on its background.
 class AntDropdownList extends StatelessWidget {
-  /// The rows [items].
+  /// A menu with [items].
   const AntDropdownList({
     super.key,
     required this.items,
@@ -207,19 +210,19 @@ class AntDropdownList extends StatelessWidget {
     this.minWidth = 0,
   });
 
-  /// The rows.
+  /// The entries.
   final List<RawMenuEntry> items;
 
-  /// Where the piece stands.
+  /// Where the menu is.
   final RawPopoverInfo info;
 
-  /// Closes every list that is open.
+  /// Closes all open menus.
   final ValueChanged<RawOpenChangeReason> close;
 
-  /// The list's look.
+  /// The style of the menu.
   final AntStyle? style;
 
-  /// How wide it is at least.
+  /// The smallest width.
   final double minWidth;
 
   @override
@@ -312,7 +315,7 @@ class _Header extends StatelessWidget {
   }
 }
 
-/// The room in a list's row. Not exported.
+/// The space inside a row of a menu.
 EdgeInsets antRowPadding(AntPart part) => EdgeInsets.symmetric(
   horizontal: part.metrics.sm,
   vertical:
@@ -486,8 +489,8 @@ class _SublistState extends State<_Sublist> {
   );
 }
 
-/// The states of an option in a list that a field opened: the row that Enter
-/// takes and the one under the pointer look the same, with no ring. Not exported.
+/// The states of an option in the list of a field: the focused row looks like a
+/// hovered one.
 Set<WidgetState> antOptionStates(Set<WidgetState> states) =>
     states.contains(WidgetState.focused)
     ? {
@@ -496,10 +499,10 @@ Set<WidgetState> antOptionStates(Set<WidgetState> states) =>
       }
     : states;
 
-/// One row: an icon, its words with a line under them, what stands at its end.
-/// Not exported.
+/// A row of a menu or a list of options: an icon, a label with a description,
+/// and something at the end.
 class AntRow extends StatelessWidget {
-  /// A row that says [label].
+  /// A row with [label].
   const AntRow({
     super.key,
     required this.label,
@@ -514,7 +517,7 @@ class AntRow extends StatelessWidget {
     this.style,
   });
 
-  /// The row of [item].
+  /// The row for [item].
   AntRow.item(
     RawMenuEntry item, {
     super.key,
@@ -533,34 +536,36 @@ class AntRow extends StatelessWidget {
        strongWhenChosen = false,
        danger = item.isDestructiveAction;
 
-  /// Its words.
+  /// The label.
   final Widget label;
 
-  /// A line under them.
+  /// A second line below the label.
   final String? description;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// What stands at the end.
+  /// Something at the end, such as a keyboard shortcut.
   final Widget? trailing;
 
-  /// Whether it is on.
+  /// Whether it is selected.
   final bool chosen;
 
-  /// Whether it is strong and black then, as in a field's list, and not blue.
+  /// Whether the label is bold instead of coloured when it is selected, as in
+  /// the list of a field.
   final bool strongWhenChosen;
 
-  /// Whether it destroys something.
+  /// Whether the action is destructive. It is then red.
   final bool danger;
 
-  /// Its states.
+  /// The states it shows.
   final Set<WidgetState> states;
 
-  /// Whether a row of its list has an icon, so that all words line up.
+  /// Whether any row of the list has an icon. The labels are then all at the
+  /// same place.
   final bool icons;
 
-  /// The list's look over [AntThemeData.dropdownStyle].
+  /// The style of the list, over [AntThemeData.dropdownStyle].
   final AntStyle? style;
 
   @override
@@ -684,8 +689,8 @@ class AntRow extends StatelessWidget {
   }
 }
 
-/// The rows [items] on a sheet at a phone's foot; those with rows of their own
-/// open a sheet of those. Not exported.
+/// Opens a sheet with [items] at the bottom of a phone. An entry with its own
+/// menu opens another sheet.
 Future<void> antShowActions(
   BuildContext context,
   List<RawMenuEntry> items, {
@@ -717,9 +722,9 @@ Future<void> antShowActions(
   );
 }
 
-/// The piece of a menu whose rows are made elsewhere. Not exported.
+/// The background of a menu with [rows] built elsewhere.
 class AntMenuPiece extends StatelessWidget {
-  /// A piece with [rows].
+  /// A menu with [rows].
   const AntMenuPiece({
     super.key,
     required this.info,
@@ -727,10 +732,10 @@ class AntMenuPiece extends StatelessWidget {
     required this.rows,
   });
 
-  /// Where it stands.
+  /// Where the menu is.
   final RawPopoverInfo info;
 
-  /// Its look.
+  /// The style of the menu.
   final AntStyle? style;
 
   /// The rows.
@@ -759,7 +764,7 @@ class AntMenuPiece extends StatelessWidget {
   );
 }
 
-/// The line between two groups of rows. Not exported.
+/// The line between two groups of entries.
 class AntMenuLine extends StatelessWidget {
   /// A line.
   const AntMenuLine({super.key});

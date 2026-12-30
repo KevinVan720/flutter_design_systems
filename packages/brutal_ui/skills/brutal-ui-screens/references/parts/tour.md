@@ -14,22 +14,22 @@ A tour leads people through a screen, one part at a time.
 `BrutalTour(…)`
 
 - `required List<BrutalTourStep> steps`: The steps in order, each a BrutalTourStep: the key of the part it points at (none: a card in the middle of the screen, as the last word here), its title and its words, and a picture over the title if it has one.
-- `required int? step`: The step shown; null: no tour.
-- `required ValueChanged<int?> onStepChanged`: Called with the step to show next; null when the tour ends.
-- `required Widget child`: The screen the tour walks.
-- `VoidCallback? onFinish`: Called when Done ends the tour on its last step.
-- `VoidCallback? onSkip`: Called when Skip or Escape ends the tour early.
+- `required int? step`: The index of the step shown; null for no tour.
+- `required ValueChanged<int?> onStepChanged`: Called with the index of the next step, or with null when the tour ends.
+- `required Widget child`: The page.
+- `VoidCallback? onFinish`: Called when the user finishes the last step.
+- `VoidCallback? onSkip`: Called when the user skips the tour or presses Escape.
 
 ## Its pieces
 
 `BrutalTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The key of the part the step points at; null: no part.
-- `required String title`: What the step is about: its card's title, and the name a screen reader hears with the step's place ("Search, Step 1 of 3").
-- `required String body`: What the card says.
-- `Widget? media`: A picture over the title; null: none.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the target the card stands on; it flips to the other side when that one lacks room.
-- `bool targetInteractive = false`: Whether the target takes pointers through the spotlight.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of what the step is about; null for none.
+- `required String title`: The title, which a screen reader reads with the number of the step.
+- `required String body`: The text.
+- `Widget? media`: A picture above the title.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the target where the box stands.
+- `bool targetInteractive = false`: Whether the target can be used during the step.
 
 Used with it: [`BrutalButton`](button.md).
 

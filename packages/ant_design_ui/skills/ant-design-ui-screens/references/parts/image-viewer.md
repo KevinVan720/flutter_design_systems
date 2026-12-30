@@ -18,7 +18,7 @@ An image viewer shows a picture over the whole window, opened from its small pic
 - `String? coverText`: A word beside the eye.
 - `VoidCallback? onPressed`: What a press does; it opens the viewer when null.
 - `String? semanticLabel`: What a screen reader says; the picture's title when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Open a photo
 

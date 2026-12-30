@@ -10,28 +10,23 @@ import '../../localizations.dart';
 import '../../style.dart';
 import '../../parts/styled.dart';
 
-/// How one day of a [LedgerWeekStrip] stands.
+/// How a day of a [LedgerWeekStrip] went.
 enum LedgerDayMark {
-  /// Done: the green check pressed on it.
+  /// It is done.
   kept,
 
-  /// Passed without being done: its ring voided with a stroke through it.
+  /// It was missed.
   missed,
 
-  /// Today, still to do: ringed in the text colour with its centre dotted.
+  /// It is today and not done yet.
   today,
 
-  /// Not yet come: a single faint dot, as the leader sets one.
+  /// It is still to come.
   upcoming,
 }
 
-/// A week at a glance, seven days in a row: each a mark over its letter in the
-/// mono capitals, [LedgerDayMark.kept] a green check, [LedgerDayMark.missed] a
-/// voided ring, [LedgerDayMark.today] a ring in the text colour with its letter firm,
-/// [LedgerDayMark.upcoming] a dot. Read only (a day is changed on the page it
-/// summarises). One node for a screen reader: its [semanticLabel] and each day's name
-/// with how it stands. [letters] and [names] start where the week does (Monday
-/// by default).
+/// The seven days of a week and which of them are done, as for a habit. It
+/// can't be pressed.
 ///
 /// ```dart
 /// LedgerWeekStrip(days: const [LedgerDayMark.kept, LedgerDayMark.kept, LedgerDayMark.missed, LedgerDayMark.today, LedgerDayMark.upcoming, LedgerDayMark.upcoming, LedgerDayMark.upcoming], semanticLabel: 'Morning pages this week')
@@ -47,17 +42,20 @@ class LedgerWeekStrip extends StatelessWidget {
     super.key,
   });
 
-  /// Each day's mark, Monday first.
+  /// The seven days, Monday first unless [letters] and [names] begin with
+  /// another day.
   final List<LedgerDayMark> days;
 
-  /// The capital under each day.
+  /// The letter of each day. In another language than English they are
+  /// translated if you give none.
   final List<String> letters;
 
-  /// Each day's name, spoken.
+  /// The name of each day for a screen reader. In another language than English
+  /// they are translated if you give none.
   final List<String> names;
 
-  /// What the week is of, spoken first.
-  /// Null says `LedgerLocalizations.thisWeek` ("This week" in English).
+  /// What the week is about, as the name for a screen reader; null takes
+  /// [LedgerLocalizations.thisWeek].
   final String? semanticLabel;
 
   static const List<String> _letters = ['M', 'T', 'W', 'T', 'F', 'S', 'S'];
@@ -71,10 +69,10 @@ class LedgerWeekStrip extends StatelessWidget {
     'Sunday',
   ];
 
-  /// Its look, over `components.calendar`.
+  /// Its style, over [LedgerComponentThemes.calendar].
   ///
-  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override

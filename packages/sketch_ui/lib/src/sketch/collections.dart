@@ -1,6 +1,5 @@
-/// Sketch's collections: a disclosure, a plain table and a data table, a
-/// scroll area, a split view, a carousel, a reorderable list, swipe
-/// actions on a row, pull to refresh and a tree.
+/// Sketch's disclosures, accordions, tables, scroll areas, split views,
+/// carousels, reorderable lists, swipe rows, pull to refresh and trees.
 library;
 
 import 'dart:math' as math;
@@ -56,11 +55,8 @@ Widget _rule(SketchColors c, int seed, {double indent = 0, RawStyleOf? style}) {
   );
 }
 
-/// A disclosure: a heading the reader presses to show or hide what it
-/// holds, a pencil chevron at its end turning down when open. A screen
-/// reader hears a button that is expanded or collapsed, and the open content
-/// as a region named by the heading. In a [SketchAccordion] its [value] makes
-/// it one of the accordion's sections. Built on ui_core's RawDisclosure.
+/// A section that opens and closes with a press on its title. In a
+/// [SketchAccordion] it is one of its sections, named by its [value].
 ///
 /// ```dart
 /// const SketchDisclosure(title: Text('About this edition'), child: Text('First published in 1871.'))
@@ -68,7 +64,7 @@ Widget _rule(SketchColors c, int seed, {double indent = 0, RawStyleOf? style}) {
 ///
 /// {@category Lists and data}
 class SketchDisclosure extends StatefulWidget {
-  /// A disclosure headed [title] holding [child].
+  /// A section with [title] and [child].
   const SketchDisclosure({
     super.key,
     required this.title,
@@ -81,45 +77,33 @@ class SketchDisclosure extends StatefulWidget {
     this.headingLevel,
   });
 
-  /// Which section of a [SketchAccordion] it is: the accordion keeps its open
-  /// state by this value. Null: it keeps its own, and still joins the
-  /// accordion's arrow keys.
+  /// What stands for it in a [SketchAccordion]. If null, it keeps by itself
+  /// whether it is open.
   final Object? value;
 
-  /// The heading's level (1 to 6), as the page's outline places it; a
-  /// [SketchAccordion]'s sections take the accordion's. Given, or in an
-  /// accordion, a screen reader hears the title as a heading too.
+  /// The level of the title as a heading, from 1 to 6, for a screen reader.
+  /// Null uses that of the [SketchAccordion]; without one the title isn't a
+  /// heading.
   final int? headingLevel;
 
-  /// Its heading, in the hand (a [Text] takes the label style).
+  /// The title, usually a [Text].
   final Widget title;
 
-  /// Its heading's name to a screen reader; null: [title]'s text.
+  /// The name for a screen reader; null uses the text of [title].
   final String? semanticLabel;
 
-  /// What it holds.
+  /// The content shown while it is open.
   final Widget child;
 
-  /// Whether it starts open.
+  /// Whether it is open at first.
   final bool initiallyOpen;
 
-  /// Called as it opens (true) or closes.
+  /// Called with the new state when it opens or closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Overrides, over [SketchThemeData.disclosureStyle]: the heading's overlay
-  /// under a pointer or a press ([RawStyle.overlayColor]), its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its chevron
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its space
-  /// ([RawStyle.padding]) and size, its cursor and the layers under and over
-  /// it; the line at its foot ([RawStyle.side], else [RawStyle.sideColor]) and
-  /// the spring it opens on ([RawStyle.motion]). `fill`, `shape`,
-  /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a
-  /// disclosure is a heading over a line, with no surface.
-  ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// The style; it overrides [SketchThemeData.disclosureStyle]. `side` is the
+  /// line at the bottom. `backgroundColor`, `shape`, `borderRadius`, `corners`
+  /// and `shadows` do nothing.
   final SketchStyle? style;
 
   @override
@@ -289,18 +273,12 @@ class _SketchDisclosureState extends State<SketchDisclosure> {
   }
 }
 
-/// Sections one under another on the page, a pencil line under each: a
-/// recipe's steps, a book's notes. Several may be open at once ([multiple],
-/// the default) or one ([multiple] false), the open one closing on its own
-/// press unless [collapsible] is false.
+/// Sections that open and close, several at once or, if [multiple] is false,
+/// one at a time.
 ///
-/// Give each [SketchDisclosure] a `value`: the accordion keeps which are
-/// open, from [initiallyExpanded], or the page does with [expanded] and
-/// [onExpansionChanged]. Each heading is a tab stop; with one focused, Up
-/// and Down move to the previous and next heading, Home and End to the
-/// first and last, wrapping at the ends. A screen reader hears each as a
-/// heading (at [headingLevel]), expanded or collapsed. Built on ui_core's
-/// RawAccordion.
+/// Give each [SketchDisclosure] a `value`. The accordion keeps which ones are
+/// open, unless you set [expanded]. The up and down arrow keys, Home and End
+/// move between the titles.
 ///
 /// ```dart
 /// SketchAccordion<String>(multiple: false, children: const [SketchDisclosure(value: 'notes', title: Text('Notes'), child: Text('First published in 1871.')), SketchDisclosure(value: 'about', title: Text('About'), child: Text('Two volumes.'))])
@@ -320,28 +298,26 @@ class SketchAccordion<T> extends StatelessWidget {
     this.headingLevel,
   });
 
-  /// The sections, top to bottom.
+  /// The sections, in order.
   final List<Widget> children;
 
-  /// The values of the open sections, when the page holds them; null keeps
-  /// them here, from [initiallyExpanded].
+  /// The values of the open sections. If null, the accordion keeps them itself.
   final Set<T>? expanded;
 
-  /// The sections open on first build, when the page does not hold them.
+  /// The values of the sections that are open at first, if [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or closes one.
+  /// Called with the values of the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true.
+  /// Whether several sections can be open at once.
   final bool multiple;
 
-  /// Whether the open section of a one-open accordion ([multiple] false)
-  /// closes on its own press. Defaults to true.
+  /// Whether the open section can be closed when [multiple] is false.
   final bool collapsible;
 
-  /// The sections' level as headings, 1 to 6; a disclosure's own
-  /// `headingLevel` wins.
+  /// The level of the titles as headings, from 1 to 6. A section's own
+  /// `headingLevel` comes first.
   final int? headingLevel;
 
   @override
@@ -414,8 +390,7 @@ class _SketchAccordionScope extends InheritedWidget {
 /// {@category Lists and data}
 @immutable
 class SketchTableColumn {
-  /// A column headed [label]; [flex] its share of the width; [numeric]
-  /// figures stand at its end.
+  /// A column with [label].
   const SketchTableColumn(this.label, {this.flex = 1, this.numeric = false});
 
   /// Its heading.
@@ -424,13 +399,12 @@ class SketchTableColumn {
   /// Its share of the width.
   final int flex;
 
-  /// Whether it holds figures.
+  /// Whether it holds numbers, which are then at the end of the column.
   final bool numeric;
 }
 
-/// A plain table: small headings in the pencil's grey, a ruled line under
-/// them, a light line between rows; figures stand at their column's end in
-/// even widths. It scrolls sideways where the page is too narrow.
+/// A simple table. For one whose rows can be sorted and selected, use
+/// [SketchDataTable].
 ///
 /// ```dart
 /// SketchTable(columns: const [SketchTableColumn('Book', flex: 2), SketchTableColumn('Pages', numeric: true)], rows: const [['Orlando', '333']])
@@ -438,7 +412,7 @@ class SketchTableColumn {
 ///
 /// {@category Lists and data}
 class SketchTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table with [columns] and [rows].
   const SketchTable({
     super.key,
     required this.columns,
@@ -448,29 +422,25 @@ class SketchTable extends StatelessWidget {
     this.style,
   });
 
-  /// Its columns.
+  /// The columns, in order.
   final List<SketchTableColumn> columns;
 
-  /// Its rows, a cell's text per column.
+  /// The rows, each with a text for every column.
   final List<List<String>> rows;
 
-  /// What the cell at a row and a column (their indexes) shows, in place of
-  /// its text.
+  /// Builds the content of a cell in place of its text; null shows the text.
   final Widget Function(BuildContext context, int row, int column)? cellBuilder;
 
-  /// The least width it keeps before it scrolls sideways.
+  /// The smallest width of the table. If there is less space, it scrolls
+  /// sideways.
   final double minWidth;
 
-  /// Overrides, over [SketchThemeData.tableStyle]: the cells' text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the lines (the ruled
-  /// one under the headings and the light ones between rows:
-  /// [RawStyle.side], else [RawStyle.sideColor]), each cell's space
-  /// ([RawStyle.padding]) and its size. `fill`, `shape`, `borderRadius`,
-  /// `corners`, `depth` and `shadows` don't apply: a plain table is ruled
-  /// lines on the page, with no surface.
+  /// The style; it overrides [SketchThemeData.tableStyle]. `side` is for the
+  /// lines. `backgroundColor`, `shape`, `borderRadius`, `corners` and `shadows`
+  /// do nothing.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `iconColor`, `overlayColor`, `iconSize`, `mouseCursor`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -575,11 +545,11 @@ class SketchTable extends StatelessWidget {
   }
 }
 
-/// A column of a [SketchDataTable]: [flex] its share of the width.
+/// A column of a [SketchDataTable].
 ///
 /// {@category Lists and data}
 class SketchDataColumn<R> extends RawDataColumn<R> {
-  /// A column [id] headed [label]; with [sortKey] its heading sorts.
+  /// A column with [label], which can be sorted when it has a [sortKey].
   const SketchDataColumn({
     required super.id,
     required super.label,
@@ -592,12 +562,12 @@ class SketchDataColumn<R> extends RawDataColumn<R> {
   final int flex;
 }
 
-/// What a [SketchDataTable] shows: its rows, sorted, filtered, paged and
-/// chosen. The caller makes it, keeps it and disposes it.
+/// The rows of a [SketchDataTable], with their sorting, filter, selection and
+/// page. You create it and dispose it.
 ///
 /// {@category Lists and data}
 class SketchTableController<R> extends RawDataTableController<R> {
-  /// A controller of [rows] under [columns].
+  /// A controller for [rows] and [columns].
   SketchTableController({
     required super.rows,
     required List<SketchDataColumn<R>> super.columns,
@@ -607,10 +577,9 @@ class SketchTableController<R> extends RawDataTableController<R> {
   });
 }
 
-/// A data table: headings that sort on a press (an arrow by the one the
-/// rows are sorted by), a pencil rule under them, rows shaded under the
-/// pointer and in the accent when chosen, a box at each row's start with
-/// [selectable], page keys under it when it pages.
+/// A table whose rows can be sorted, selected and shown in pages. A press on
+/// the name of a column sorts by it, and with [detailBuilder] a row opens to
+/// show more below it.
 ///
 /// ```dart
 /// SketchDataTable<Map<String, String>>(controller: books, cell: (book, column) => book[column] ?? '')
@@ -618,7 +587,7 @@ class SketchTableController<R> extends RawDataTableController<R> {
 ///
 /// {@category Lists and data}
 class SketchDataTable<R> extends StatelessWidget {
-  /// A table over [controller]; [cell] gives a cell's text.
+  /// A table with the rows of [controller].
   const SketchDataTable({
     super.key,
     required this.controller,
@@ -631,43 +600,37 @@ class SketchDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// Its rows and columns.
+  /// The rows and columns, with their sorting, selection and page.
   final SketchTableController<R> controller;
 
-  /// A cell's text for a row and a column's id.
+  /// The text of a cell, by its row and the id of its column.
   final String Function(R row, String column) cell;
 
-  /// What a cell shows, in place of [cell]'s text, for a row and a
-  /// column's id.
+  /// Builds the content of a cell in place of the text from [cell].
   final Widget Function(BuildContext context, R row, String column)?
   cellBuilder;
 
   /// Whether rows can be chosen.
   final bool selectable;
 
-  /// Called when a row is opened (Enter, a double press).
+  /// Called with a row on Enter, or on a press when rows aren't [selectable].
   final ValueChanged<R>? onActivate;
 
-  /// What is inside a row; null for a row with nothing inside. A chevron at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. The [controller] knows which rows are open.
+  /// Builds what shows below a row when it is open; null for a row that can't
+  /// be opened. An arrow at the start of the row, or the left and right arrow
+  /// keys, open and close it.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// What it says with no rows; null: the app's "No results".
+  /// The text of an empty table; null says "No results" in the user's language.
   final String? emptyText;
 
-  /// Overrides, over [SketchThemeData.dataTableStyle]: the overlay on a
-  /// heading or a row under a pointer, a press or a choice
-  /// ([RawStyle.overlayColor]), the cells' text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the sort arrow ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the lines ([RawStyle.side], else
-  /// [RawStyle.sideColor]), each cell's space ([RawStyle.padding]) and its size.
-  /// `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: a data table is ruled rows on the page, with no surface.
+  /// The style; it overrides [SketchThemeData.dataTableStyle]. `overlayColor`
+  /// is for hovered, pressed and selected rows, `iconColor` for the arrow of
+  /// the sorting, and `side` for the lines. `backgroundColor`, `shape`,
+  /// `borderRadius`, `corners` and `shadows` do nothing.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1090,10 +1053,8 @@ class _RowChevronState extends State<_RowChevron> {
   }
 }
 
-/// A scroll area: [child] scrolling inside a pencil box, its thumb a soft
-/// pencil bar at the edge that shows while it moves and under the pointer.
-/// The box takes the keys (the arrows and Page keys scroll it); after a
-/// key its line is drawn twice in the accent.
+/// A scrolling area with an outline and a scroll bar. The arrow keys, Page Up
+/// and Page Down scroll it too.
 ///
 /// ```dart
 /// SketchScrollArea(controller: scroll, child: SingleChildScrollView(controller: scroll, child: ListBody(children: notes)))
@@ -1101,7 +1062,7 @@ class _RowChevronState extends State<_RowChevron> {
 ///
 /// {@category Lists and data}
 class SketchScrollArea extends StatelessWidget {
-  /// A scroll area over [controller].
+  /// A scroll area round [child], which scrolls with [controller].
   const SketchScrollArea({
     super.key,
     required this.controller,
@@ -1111,29 +1072,23 @@ class SketchScrollArea extends StatelessWidget {
     this.style,
   });
 
-  /// Its scroll position; the caller makes it and disposes it.
+  /// The scroll controller of [child]. You create it and dispose it.
   final ScrollController controller;
 
-  /// What scrolls: a scroll view on [controller].
+  /// The scrolling widget. Give it [controller] too.
   final Widget child;
 
   /// Which way it scrolls.
   final Axis axis;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.scrollAreaStyle]: the thumb's colour
-  /// ([RawStyle.foregroundColor], for its state: dragged, hovered), the box's
-  /// paper ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
-  /// [RawStyle.sideColor], for its state: focused), its outline
-  /// ([RawStyle.shape], [RawStyle.borderRadius] or [RawStyle.corners]),
-  /// [RawStyle.shadows], the space inside its line ([RawStyle.padding]) and
-  /// its size.
+  /// The style; it overrides [SketchThemeData.scrollAreaStyle].
+  /// `foregroundColor` is for the scroll bar.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `shadows`.
+  /// Doesn't use `iconColor`, `overlayColor`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1203,8 +1158,8 @@ class SketchScrollArea extends StatelessWidget {
   }
 }
 
-/// A split view: two panes and a pencil line between them with a short
-/// grip; a drag on it, or the arrows once it has the keys, moves the line.
+/// Two panes with a line between them that can be dragged to change their
+/// sizes. The arrow keys move it too.
 ///
 /// ```dart
 /// SketchSplitView(first: shelves, second: book, minFirst: 200)
@@ -1212,7 +1167,7 @@ class SketchScrollArea extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class SketchSplitView extends StatelessWidget {
-  /// [first] and [second] split along [axis].
+  /// [first] and [second], divided along [axis].
   const SketchSplitView({
     super.key,
     required this.first,
@@ -1226,38 +1181,35 @@ class SketchSplitView extends StatelessWidget {
     this.style,
   });
 
-  /// The start (or top) pane.
+  /// The pane at the start, or at the top.
   final Widget first;
 
   /// The other pane.
   final Widget second;
 
-  /// Which way the panes stand.
+  /// Whether they are side by side ([Axis.horizontal]) or one above the other.
   final Axis axis;
 
-  /// Where the line starts, 0 to 1.
+  /// The share of the space that the first pane has at first, from 0 to 1.
   final double initialFraction;
 
-  /// The first pane's least size.
+  /// The smallest width of the first pane, or its smallest height.
   final double minFirst;
 
-  /// The second pane's least size.
+  /// The smallest width of the second pane, or its smallest height.
   final double minSecond;
 
-  /// Called as the line moves.
+  /// Called with the new share of the first pane while the line moves.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the line; null: the app's text.
+  /// The name of the line for a screen reader; null uses a text in the user's
+  /// language.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.splitViewStyle]: the line's colour and
-  /// weight ([RawStyle.side], else [RawStyle.sideColor], for its state: hovered,
-  /// dragged, focused), its grip ([RawStyle.iconColor]), its cursor and the
-  /// split view's size. `fill`, `shape`, `borderRadius`, `corners`,
-  /// `depth`, `shadows` and `padding` don't apply: a split view is two
-  /// panes and a line.
+  /// The style; it overrides [SketchThemeData.splitViewStyle]. `side` is the
+  /// line, and `iconColor` is for its handle.
   ///
-  /// Reads only `iconColor`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// Uses only `iconColor`, `sideColor`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `mouseCursor`.
   final SketchStyle? style;
 
@@ -1405,9 +1357,8 @@ class _SplitPainter extends CustomPainter {
       old.roughness != roughness;
 }
 
-/// A carousel: slides one at a time in a pencil frame, keys back and on
-/// and page dots under it. A swipe, the arrows and a screen reader turn
-/// it.
+/// Slides shown one at a time, with buttons for the previous and the next one
+/// and a dot for each. A swipe moves it too.
 ///
 /// ```dart
 /// SketchCarousel(itemCount: covers.length, itemBuilder: (context, i) => covers[i], semanticLabel: 'New this week')
@@ -1430,22 +1381,17 @@ class SketchCarousel extends StatelessWidget {
   /// How many slides.
   final int itemCount;
 
-  /// Builds slide i.
+  /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The slides' width over their height.
+  /// The width of a slide divided by its height.
   final double aspectRatio;
 
-  /// What a screen reader calls it; null: the app's word for a carousel.
+  /// The name for a screen reader; null says "Carousel" in the user's language.
   final String? semanticLabel;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Moves the carousel from outside, as a [PageController] does with a
+  /// [PageView], and tells which slide is shown. You create it and dispose it.
   ///
   /// ```dart
   /// SketchCarousel(
@@ -1456,19 +1402,14 @@ class SketchCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called as a slide comes to rest.
+  /// Called with the index of the slide that comes into view.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [SketchThemeData.carouselStyle]: the frame round the
-  /// slides (its paper [RawStyle.backgroundColor], its line [RawStyle.side] or
-  /// [RawStyle.sideColor], its outline [RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners], the slides cut to it, and [RawStyle.shadows]),
-  /// the space between the line and the slides ([RawStyle.padding]), the
-  /// keys' glyphs ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
+  /// The style; it overrides [SketchThemeData.carouselStyle]. It is for the
+  /// frame round the slides. `iconColor` and `iconSize` are for the arrows.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `shadows`.
+  /// Doesn't use `foregroundColor`, `overlayColor`, `textStyle`, `mouseCursor`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1579,9 +1520,9 @@ class SketchCarousel extends StatelessWidget {
   }
 }
 
-/// A list the reader puts in order: each row with a grip at its start
-/// (drag it, or a long press anywhere on the row); a screen reader and the
-/// keys move a row up and down through its actions.
+/// A list whose rows can be moved. Drag a row by the handle at its start, or
+/// anywhere after a long press. A screen reader has actions to move it up and
+/// down.
 ///
 /// ```dart
 /// SketchReorderableList<String>(items: queue, onReorder: move, labelOf: (t) => t, itemBuilder: (context, t) => Text(t))
@@ -1589,7 +1530,7 @@ class SketchCarousel extends StatelessWidget {
 ///
 /// {@category Lists and data}
 class SketchReorderableList<T extends Object> extends StatelessWidget {
-  /// [items] in order.
+  /// A list of [items].
   const SketchReorderableList({
     super.key,
     required this.items,
@@ -1603,30 +1544,25 @@ class SketchReorderableList<T extends Object> extends StatelessWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Called with an item's old place and its new one.
+  /// Called to move the item at `from` to `to`.
   final void Function(int from, int to) onReorder;
 
-  /// Builds an item's row.
+  /// Builds the row of an item.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// An item's name, for a screen reader.
+  /// The name of an item, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Whether the list sizes itself to its rows.
+  /// Whether the list is only as high as its rows.
   final bool shrinkWrap;
 
-  /// Overrides, over [SketchThemeData.reorderableListStyle]: the rows'
-  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]), each row's space
-  /// ([RawStyle.padding]) and least size ([RawStyle.minimumSize], over the
-  /// minimum touch target), the grip ([RawStyle.iconColor], [RawStyle.iconSize]) and
-  /// its cursor ([RawStyle.mouseCursor]), the lines between rows
-  /// ([RawStyle.side], else [RawStyle.sideColor]), and the row lifted in a drag
-  /// (its paper [RawStyle.backgroundColor], its outline [RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners], and [RawStyle.shadows]).
+  /// The style; it overrides [SketchThemeData.reorderableListStyle].
+  /// `backgroundColor`, `shape` and `shadows` are for the row that is dragged,
+  /// `side` for the lines between the rows, and `iconColor` and `mouseCursor`
+  /// for the handle.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and `shadows`.
+  /// Doesn't use `overlayColor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1732,7 +1668,7 @@ class SketchReorderableList<T extends Object> extends StatelessWidget {
 /// {@category Lists and data}
 @immutable
 class SketchSwipeAction {
-  /// An action named [label] that does [onPressed].
+  /// An action with [label].
   const SketchSwipeAction({
     required this.label,
     required this.onPressed,
@@ -1746,17 +1682,15 @@ class SketchSwipeAction {
   /// What it does.
   final VoidCallback onPressed;
 
-  /// Its glyph, over the text.
+  /// Its icon.
   final Widget? icon;
 
-  /// Whether it destroys something: on the danger colour.
+  /// Whether it destroys something. It is then red.
   final bool isDestructiveAction;
 }
 
-/// A row with actions behind it: a swipe from the end shows [endActions]
-/// (from the start, [startActions]) as inked panels; a full swipe runs the
-/// outermost. A screen reader and the keys reach them as the row's
-/// actions.
+/// A row with actions behind it, which a swipe shows. A long swipe runs the
+/// action at the edge. A screen reader has them as actions of the row.
 ///
 /// ```dart
 /// SketchSwipeRow(endActions: [SketchSwipeAction(label: 'Remove', onPressed: remove, isDestructiveAction: true)], child: row)
@@ -1776,25 +1710,19 @@ class SketchSwipeRow extends StatelessWidget {
   /// The row.
   final Widget child;
 
-  /// The actions a swipe from the start shows.
+  /// The actions at the start, which a swipe toward the end shows.
   final List<SketchSwipeAction> startActions;
 
-  /// The actions a swipe from the end shows.
+  /// The actions at the end, which a swipe toward the start shows.
   final List<SketchSwipeAction> endActions;
 
-  /// Overrides, over [SketchThemeData.swipeActionsStyle]: each action's
-  /// paper ([RawStyle.backgroundColor]; a destructive one keeps the danger colour) and its
-  /// overlay when pressed ([RawStyle.overlayColor]), its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyph
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its width
-  /// ([RawStyle.fixedSize]), the space inside it ([RawStyle.padding]), the
-  /// spring the row slides on ([RawStyle.motion]) and the row's size.
-  /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
-  /// don't apply: the actions are panels cut by the row's edge.
+  /// The style; it overrides [SketchThemeData.swipeActionsStyle]. It is for the
+  /// actions, and `fixedSize` sets their width. An action that destroys
+  /// something is always red. `side`, `shape`, `borderRadius`, `corners` and
+  /// `shadows` do nothing.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and
-  /// `motion`.
+  /// Doesn't use `sideColor`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1872,9 +1800,9 @@ class SketchSwipeRow extends StatelessWidget {
   }
 }
 
-/// Pull to refresh: pulled down at its top, a pencil circle draws itself
-/// round as the pull grows, turns while [onRefresh] runs, and leaves a
-/// tick. A screen reader gets a refresh action and hears when it is done.
+/// Refreshes a list when it is pulled down. A circle shows how far it is
+/// pulled, turns while [onRefresh] runs and ends with a check mark. A screen
+/// reader has an action to refresh.
 ///
 /// ```dart
 /// SketchPullToRefresh(onRefresh: reload, child: ListView(children: rows))
@@ -1890,21 +1818,20 @@ class SketchPullToRefresh extends StatelessWidget {
     this.style,
   });
 
-  /// What a pull does; the circle turns until it completes.
+  /// Refreshes the list. The circle turns until it completes.
   final Future<void> Function() onRefresh;
 
-  /// A scroll view.
+  /// The scrolling list.
   final Widget child;
 
-  /// Overrides, over [SketchThemeData.refreshIndicatorStyle]: the circle
-  /// (its colour [RawStyle.foregroundColor], its track [RawStyle.side] or
-  /// [RawStyle.sideColor], its size, as [SketchSpinner.style] reads them) and the
-  /// tick it leaves ([RawStyle.iconColor], [RawStyle.iconSize]). `fill`,
-  /// `shape`, `borderRadius`, `corners`, `depth`, `shadows` and `padding`
-  /// don't apply: the mark stands alone over the list.
+  /// The style; it overrides [SketchThemeData.refreshIndicatorStyle].
+  /// `foregroundColor` and `side` are for the circle, as in
+  /// [SketchSpinner.style], and `iconColor` and `iconSize` for the check mark.
+  /// `backgroundColor`, `shape`, `borderRadius`, `corners`, `shadows` and
+  /// `padding` do nothing.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `iconSize`.
+  /// Doesn't use `overlayColor`, `textStyle`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1949,12 +1876,13 @@ class SketchPullToRefresh extends StatelessWidget {
   }
 }
 
-/// What a [SketchTree] shows: its roots, what each holds, which are open
-/// and which chosen. The caller makes it and disposes it.
+/// The nodes of a [SketchTree], and which are open and selected. You create it
+/// and dispose it.
 ///
 /// {@category Lists and data}
 class SketchTreeController<T extends Object> extends RawTreeController<T> {
-  /// A tree of [roots]; [childrenOf] gives what a node holds.
+  /// A controller for the nodes in [roots]; [childrenOf] returns the nodes
+  /// inside a node.
   SketchTreeController({
     required super.roots,
     required super.childrenOf,
@@ -1967,9 +1895,8 @@ class SketchTreeController<T extends Object> extends RawTreeController<T> {
 const double _treeIndent = 22;
 const double _treeChevron = 32;
 
-/// A tree: each level indented with a faint pencil guide, a chevron by
-/// each node that holds others, the chosen node shaded in the accent. The
-/// arrows walk it (Right opens, Left closes); Enter opens a node's page.
+/// A tree: rows that open to show the rows inside them. The arrow keys move
+/// through it and open and close the rows, and Enter calls [onActivate].
 ///
 /// ```dart
 /// SketchTree<String>(controller: shelves, labelOf: (shelf) => shelf)
@@ -1988,34 +1915,27 @@ class SketchTree<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// Its nodes.
+  /// The nodes, and which are open and selected.
   final SketchTreeController<T> controller;
 
   /// A node's text.
   final String Function(T node) labelOf;
 
-  /// A node's glyph; null: none (an [Icon] is redrawn in pencil).
+  /// The icon of a node; null for none.
   final Widget? Function(T node)? iconOf;
 
-  /// Called when a node is opened.
+  /// Called with a node on Enter, or on a press on a node with nothing inside;
+  /// null makes Enter open and close it.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.treeStyle], for each row's state
-  /// (hovered, pressed, selected, focused): its overlay ([RawStyle.overlayColor]),
-  /// its text ([RawStyle.foregroundColor], [RawStyle.textStyle]), its chevron
-  /// and glyph ([RawStyle.iconColor], [RawStyle.iconSize]), its space
-  /// ([RawStyle.padding]) and size ([RawStyle.minimumSize] over 40 of its
-  /// own), the guides down each level ([RawStyle.side], else
-  /// [RawStyle.sideColor]) and the chevron's cursor. `fill`, `shape`,
-  /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a
-  /// tree's rows are shaded rows on the page, with no surface.
+  /// The style; it overrides [SketchThemeData.treeStyle]. `side` is for the
+  /// lines that show the levels. `backgroundColor`, `shape`, `borderRadius`,
+  /// `corners` and `shadows` do nothing.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize` and `mouseCursor`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

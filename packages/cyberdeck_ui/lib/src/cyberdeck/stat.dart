@@ -1,4 +1,4 @@
-/// Cyberdeck's stat tile: [CyberdeckStat], one figure on a cut card.
+/// [CyberdeckStat], a card with one number.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,31 +13,18 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawStatGroup, RawStatTrend, RawStatValuePart;
 
-/// One figure on a [CyberdeckCard]: its [label] over it in the caption's
-/// capitals, the [value] in the condensed figure face, and, with a
-/// [change] and its [trend], a tag of the signed change, its mark and text
-/// colour success for good news and danger for bad (whichever way a rise
-/// counts: [increaseIsPositive]; plain when it held), beside the
-/// [comparison]. A [history] draws a [CyberdeckSparkline] under them and a
-/// [footnote] closes it as a read-out.
+/// A card with one number, such as the sales of a month, how it changed and an
+/// optional small line of its [history].
 ///
-/// A screen reader hears one node: the label as its name, then the figure,
-/// the change in words, the comparison, [historySummary] and the footnote
-/// ("Revenue": "\$12,400, up 12%, vs last month"). With [onPressed] the card
-/// is a button that says the same.
-///
-/// A figure too long for its card shrinks to fit (its baseline with it):
-/// stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
-/// line up. Units smaller than the figure go in [valueParts].
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// A long number gets smaller to fit. Put several beside each other into a
+/// [RawStatGroup], which gives their numbers one size. Units that are smaller
+/// than the number go into [valueParts].
 ///
 /// ```dart
 /// CyberdeckStat(label: 'Revenue', value: '\$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')
 /// ```
 class CyberdeckStat extends StatelessWidget {
-  /// A stat reading [value] under [label].
+  /// A card with the number [value] of [label].
   const CyberdeckStat({
     super.key,
     required this.label,
@@ -55,48 +42,45 @@ class CyberdeckStat extends StatelessWidget {
     this.style,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What it counts: "Revenue".
+  /// What the number is.
   final String label;
 
-  /// The figure, as read: "\$12,400".
+  /// The number as text.
   final String value;
 
-  /// The figure drawn in parts, units smaller ("15" "h" " 45" "m"); null:
-  /// [value] whole.
+  /// The number in pieces, with smaller units, such as "15", "h", " 45" and
+  /// "m"; null shows [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// How much it moved, without a sign ("12%"); null shows no change.
+  /// How much it changed, without a sign, such as "12%".
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// Whether it went up or down, for [change].
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news; false for a figure where less is better
-  /// (refunds, minutes late).
+  /// Whether up is good. Set it to false for something like refunds.
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last month").
+  /// What the change is compared with, such as "vs last month".
   final String? comparison;
 
-  /// Recent values for a sparkline, oldest first, the last one now; null
-  /// draws none.
+  /// Earlier values for a small line, the oldest first.
   final List<double>? history;
 
-  /// The sparkline in one phrase ("rising for 6 months"), heard in its
-  /// place.
+  /// What the line shows, for a screen reader, such as "rising for 6 months".
   final String? historySummary;
 
-  /// A line under it all ("Updated 5 min ago").
+  /// A line at the bottom, such as "Updated 5 min ago".
   final String? footnote;
 
-  /// Whether it is the screen's lead figure: the hero card
-  /// ([CyberdeckCard.hero]).
+  /// Whether it is the most important number of a page, as
+  /// [CyberdeckCard.hero].
   final bool hero;
 
-  /// Opens what it counts; null: it is not a button.
+  /// Called when the card is pressed; null for a card that can't be.
   final VoidCallback? onPressed;
 
-  /// Its card's style (see [CyberdeckCard.style]).
+  /// The style of the card, as [CyberdeckCard.style].
   final CyberdeckStyle? style;
 
   @override
@@ -179,11 +163,12 @@ class CyberdeckStat extends StatelessWidget {
                 ],
               ),
             if (d.history.isNotEmpty)
-              LayoutBuilder(
-                builder: (context, room) => CyberdeckSparkline(
+              LimitedBox(
+                maxWidth: 160,
+                child: CyberdeckSparkline(
                   values: d.history,
                   semanticLabel: historySummary ?? label,
-                  width: room.maxWidth.isFinite ? room.maxWidth : 160,
+                  width: double.infinity,
                   height: 32,
                   // On a card that is a button, a tap is the card's.
                   interaction: onPressed == null

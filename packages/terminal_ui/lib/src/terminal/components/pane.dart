@@ -1,5 +1,4 @@
-/// The pane: a box-drawn frame with its title cut into the top line, the
-/// look's card, window and group.
+/// A frame with a title.
 library;
 
 import 'dart:math' as math;
@@ -19,15 +18,11 @@ import 'package:ui_core/ui_core.dart' show RawStyleOf;
 import '../style.dart';
 import '../theme.dart';
 
-/// A box-drawn frame round [child], one cell thick, with [title] cut into
-/// its top line and [footer] into its bottom one: Terminal's card, group
-/// and window.
+/// A frame around a part of a page, with a title in its line. It is Terminal's
+/// card.
 ///
-/// The line is single at rest and doubles, in the accent, while the pane is
-/// active: while focus is anywhere inside it, as the pane a terminal program
-/// is typing into ([focused] null), or as [focused] says. The frame takes
-/// whole cells: inside its line, the child stands one cell in from the
-/// sides ([padding]) and starts on the line under the title.
+/// Its line is double while something inside has the focus. For a list, use
+/// [TermPane.list], whose rows reach the frame.
 ///
 /// ```dart
 /// const TermPane(
@@ -36,11 +31,8 @@ import '../theme.dart';
 ///   child: Text('last deploy 4m ago'),
 /// )
 /// ```
-///
-/// For rows that run to the frame's line (a list, whose selected row is
-/// filled edge to edge), use [TermPane.list].
 class TermPane extends StatefulWidget {
-  /// A frame round [child].
+  /// A frame around [child].
   const TermPane({
     super.key,
     this.title,
@@ -54,8 +46,7 @@ class TermPane extends StatefulWidget {
     required this.child,
   });
 
-  /// A frame round [children], rows that run from line to line inside it:
-  /// a list's rows, each holding its own one-cell inset.
+  /// A frame around rows, such as [TermListTile]s, without padding.
   TermPane.list({
     super.key,
     this.title,
@@ -73,53 +64,38 @@ class TermPane extends StatefulWidget {
          children: children,
        );
 
-  /// The text cuts into the top line, at the start, in bold: what the pane
-  /// holds. A screen reader hears them as the pane's heading.
+  /// The title, in the top of the frame.
   final Widget? title;
 
-  /// The text cuts into the top line at the end, dim: a count, a branch, a
-  /// state. Where they and [title] don't both fit on the top line, the
-  /// title keeps it and these go to the bottom line's end.
+  /// A second text at the end of the top, such as a number. It moves to the
+  /// bottom where there isn't room.
   final Widget? trailing;
 
-  /// The colour of [trailing] where it is a state to see at a glance (a run
-  /// `failed` in the danger colour); null: dim.
+  /// The colour of [trailing]; null takes that of secondary text.
   final Color? trailingColor;
 
-  /// The text cuts into the bottom line at the start, dim: the keys that
-  /// work here, a note. Keys mean nothing under touch: give them only where
+  /// A text in the bottom of the frame. Show shortcuts there only if
   /// [termKeysShown] is true.
   final Widget? footer;
 
-  /// Whether the line is doubled; null: while focus is inside the pane.
+  /// Whether the line is double; null makes it so while something inside has
+  /// the focus.
   final bool? focused;
 
-  /// Whether the pane floats over the screen (a dialog, a menu, a toast):
-  /// filled with the theme's surface. It casts no shade: the page under it
-  /// is not on its lattice, so a shade would cut the page's lines through
-  /// their middle; its line and its fill set it off.
+  /// Whether it has the background of something over the page, such as a menu.
   final bool raised;
 
-  /// The space between the line and [child]; null: its style's `padding`,
-  /// else one cell at each side. Whole cells and lines keep it on the grid:
-  /// `context.termGrid.cells(2)`.
+  /// The space inside the frame; null takes that of the style, or else one cell
+  /// at each side.
   final EdgeInsetsGeometry? padding;
 
-  /// Overrides, over the theme's [TermComponentThemes.pane]: `edge` (the box
-  /// lines; focused while the pane is active), `fill` (the background),
-  /// `foreground` (the title), `padding` (the space inside the line, where
-  /// [padding] is null), `textStyle` (the content's text), `side`,
-  /// `shape`, `borderRadius` and `corners` (an outline drawn in place of
-  /// the box's cells, the content clipped to it), `shadows` (cast under it)
-  /// and `fixedSize`, `minimumSize` and `maximumSize` (its box). `depth`
-  /// doesn't apply: a pane casts no shade of its own (see [raised]).
+  /// Its style, over [TermComponentThemes.pane]. `sideColor` is the colour of
+  /// the frame, `foregroundColor` that of the title.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
-  /// What the pane holds.
+  /// What is inside.
   final Widget child;
 
   @override
@@ -483,10 +459,7 @@ class _TermPaneState extends State<TermPane> {
   }
 }
 
-/// A pane's frame whose top line breaks for the title and the trailing
-/// text where both fit ([atRest]), and for the title alone, the trailing
-/// text in the bottom line's end, where the pane is narrower than [need]
-/// ([moved]).
+/// Paints the frame with a gap for its texts.
 class _MovingFramePainter extends CustomPainter {
   _MovingFramePainter({
     required this.need,
@@ -509,18 +482,15 @@ class _MovingFramePainter extends CustomPainter {
       moved.shouldRepaint(old.moved);
 }
 
-/// Whether the pane round a part is the one with the keyboard: a list's
-/// chosen row is in inverse video in the active pane and a faint shade in
-/// the others, so one bright bar and one doubled line say where the keys
-/// go. A part in no pane reads as active.
+/// Tells what is in a [TermPane] whether the pane has the focus.
 class TermPaneScope extends InheritedWidget {
-  /// Says whether the pane round [child] is [active].
+  /// Tells [child] whether its pane is [active].
   const TermPaneScope({super.key, required this.active, required super.child});
 
-  /// Whether the pane has the keyboard (or is drawn as having it).
+  /// Whether the pane has the focus.
   final bool active;
 
-  /// Whether the pane round [context] is active; true outside any pane.
+  /// Whether the pane around [context] has the focus; true without a pane.
   static bool activeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<TermPaneScope>()?.active ??
       true;

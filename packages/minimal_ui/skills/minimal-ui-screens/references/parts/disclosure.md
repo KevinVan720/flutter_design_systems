@@ -23,9 +23,9 @@ A disclosure hides a detail under a line that opens it.
 - `EdgeInsetsGeometry padding`: The air around child under the row.
 - `FocusNode? focusNode`: Supplies a focus node owned and disposed by the caller.
 - `bool autofocus = false`: Requests focus when the control first appears.
-- `Object? value`: Which section of a `MinimalAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The title's level as a heading (1 to 6), as the page's outline places it; a `MinimalAccordion`'s sections take the accordion's.
-- `bool enabled = true`: Whether a person may open and shut it; turned off, the row dims and takes no press.
+- `Object? value`: What tells it from the others in a `MinimalAccordion`, which then keeps whether it is open.
+- `int? headingLevel`: The level of the title as a heading for a screen reader, from 1 to 6.
+- `bool enabled = true`: Whether it can be opened and closed.
 
 ## Read pickup instructions
 

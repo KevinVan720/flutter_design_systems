@@ -19,17 +19,17 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Receives the chosen value; null turns the field off.
 - `String? label`: The field's name, over its window.
 - `String? hintText`: Words in the window while nothing is chosen.
-- `String? helperText`: Help below the window.
+- `String? helperText`: The help text under it.
 - `String? errorText`: An error under the field; the red jewel at the window's end lights.
-- `FocusNode? focusNode`: The focus node.
-- `StreamlineStyle? menuStyle`: The list's style over `StreamlineThemeData.menuStyle`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `StreamlineStyle? menuStyle`: The style of its list, over `StreamlineThemeData.menuStyle`.
 
 ## Its pieces
 
 `StreamlineSelectItem<T>(…)`
 
 - `required T value`: The value it stands for.
-- `required String label`: Its name.
+- `required String label`: Its label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

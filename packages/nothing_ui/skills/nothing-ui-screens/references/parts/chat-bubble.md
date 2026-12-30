@@ -23,7 +23,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 - `VoidCallback? onRetry`: Called when someone presses Try again on a failed message.
 - `bool? alwaysUse24HourFormat`: Whether to use the 24-hour format. Null follows the device.
 
-Used with it: [`NothingButton`](button.md), [`NothingIcon`](marks.md), [`NothingIconButton`](icon-button.md).
+Used with it: [`NothingButton`](button.md), [`NothingIcon`](icons-and-pictures.md), [`NothingIconButton`](icon-button.md).
 
 ## Read a conversation
 

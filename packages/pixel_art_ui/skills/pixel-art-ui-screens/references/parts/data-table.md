@@ -18,7 +18,7 @@ A data table is a table whose rows people can sort.
 - `bool selectable = true`: Whether rows can be chosen.
 - `ValueChanged<R>? onActivate`: Opens a row.
 - `Widget? Function(BuildContext, R)? detailBuilder`: Builds what opens below a row.
-- `int Function(RawDataColumn<R>)? flexOf`: A column's share of the width; null: one each, or, where the words get no room in that, numbers as much as they need and words the rest.
+- `int Function(RawDataColumn<R>)? flexOf`: The share of the width that a column gets.
 
 Used with it: [`PixelGapY`](page.md), [`PixelPagination`](pagination.md), [`PixelText`](drawn-in-pixels.md).
 

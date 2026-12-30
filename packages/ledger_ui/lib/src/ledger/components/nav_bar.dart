@@ -14,25 +14,19 @@ import '../parts/end_glyph.dart';
 import '../style.dart';
 import '../parts/styled.dart';
 
-/// One of the app's places: its glyph, the [label] the tab bar and the
-/// sidebar print (and speak) and the [key] set on its hit target, for a
-/// test to find it by. While current it wears its [selectedIcon] (null
-/// keeps [icon]). As the bar's green disc (the app's main action), the
-/// sidebar's green action says its [actionLabel] ([LedgerNavItem.action]).
+/// A destination of a [LedgerNavBar], a [LedgerSideBar] or a [LedgerAppShell].
 ///
 /// ```dart
 /// LedgerNavItem(Icon(LucideIcons.chartPie), 'Spending', key: ValueKey('open-spending'))
 /// ```
 @immutable
 class LedgerNavItem {
-  /// A destination with [icon] and [label]; [selectedIcon] stands in for
-  /// [icon] while it is current.
+  /// A destination with [icon] and [label].
   const LedgerNavItem(this.icon, this.label, {this.selectedIcon, this.key})
     : actionLabel = null;
 
-  /// The app's main action as a tab (the green disc on a phone), whose
-  /// action in the sidebar says [actionLabel]: "Move money" where the disc is
-  /// "Move".
+  /// The main action among the destinations, shown as a round button in the tab
+  /// bar and as a button called [actionLabel] in the sidebar.
   ///
   /// ```dart
   /// LedgerNavItem.action(Icon(LucideIcons.arrowRightLeft), 'Move', actionLabel: 'Move money')
@@ -44,28 +38,26 @@ class LedgerNavItem {
     this.key,
   }) : selectedIcon = null;
 
-  /// The destination's glyph, usually an `Icon`: drawn at the bar's glyph
-  /// size in its text colour (`IconTheme`), a left or right chevron or arrow turned
-  /// in a right-to-left page.
+  /// Its icon, usually an `Icon`.
   final Widget icon;
 
-  /// The destination's name, printed and spoken.
+  /// Its label.
   final String label;
 
-  /// The glyph while current; null keeps [icon].
+  /// The icon while it is selected; null keeps [icon].
   final Widget? selectedIcon;
 
-  /// The key set on its hit target.
+  /// The key of the widget that is pressed.
   final Key? key;
 
-  /// The sidebar action's label when this item is the disc.
+  /// What the button in the sidebar says when this is the main action.
   final String? actionLabel;
 }
 
-/// The app's one action beside its places, when it is not one of them (Add,
-/// Compose): the green disc in the middle of a phone's tabs, the green action
-/// under the wordmark from 1024 wide. Give it a [label]: it is what a
-/// screen reader says, and in the sidebar what the action says.
+/// The main action of an app that isn't one of its destinations, such as adding
+/// an entry.
+///
+/// Give it a [label]: a phone shows only the icon.
 ///
 /// ```dart
 /// LedgerShellAction(
@@ -76,7 +68,7 @@ class LedgerNavItem {
 /// ```
 @immutable
 class LedgerShellAction {
-  /// The action.
+  /// An action with [icon] and [onPressed].
   const LedgerShellAction({
     required this.icon,
     required this.onPressed,
@@ -85,43 +77,32 @@ class LedgerShellAction {
     this.key,
   });
 
-  /// Its glyph.
+  /// Its icon.
   final Widget icon;
 
-  /// What it does, run with a context under the app's navigator.
+  /// Called when pressed, with a context below the app's navigator.
   final void Function(BuildContext context) onPressed;
 
-  /// Its text: what a screen reader says, and in the sidebar what the action
-  /// says.
+  /// Its name for a screen reader, and its label in the sidebar.
   final String? label;
 
-  /// Whether it stands in the seal's green; Ledger draws its action green
-  /// either way, as Ledger's main action is.
+  /// Has no effect: the action is always in the accent colour.
   final bool accent;
 
-  /// The key its control carries, for a test to find it by.
+  /// The key of the widget that is pressed.
   final Key? key;
 }
 
-/// The phone's tab bar, as Ledger's `.tabbar` draws it: raised
-/// paper 84 tall with a rule over it, five columns of a 22 glyph over its
-/// name in the tertiary text colour (the current one in the text colour, the green tick under
-/// it), the middle destination drawn as the green disc ringed in the paper
-/// (Move). The columns stand in one row hung from under the rule, as tall
-/// as its tallest column and never shorter than the bar's space over its 22
-/// foot, each column at the row's foot: the disc's column fills the bar
-/// from its rule and the tabs end 7 over the bar's foot, where the
-/// browser's grid sets them. A [LedgerShellAction] given to the shell stands
-/// as the disc instead, between the tabs; with [raised] false and no action no
-/// tab is one. [accessory] rides 8 over the
-/// bar. It is paper, opaque: a page scrolled under glass would smear
-/// through (no glass, no glow).
+/// The tab bar at the bottom of a phone.
+///
+/// With five [items], the middle one is a round button for the main action,
+/// unless [raised] is false. A [LedgerAppShell] has a tab bar already.
 ///
 /// ```dart
 /// LedgerNavBar(items: tabs, selectedIndex: 0, onDestinationSelected: select)
 /// ```
 class LedgerNavBar extends StatelessWidget {
-  /// A tab bar of [items], [selectedIndex] current.
+  /// A tab bar of [items].
   const LedgerNavBar({
     required this.items,
     required this.selectedIndex,
@@ -133,43 +114,36 @@ class LedgerNavBar extends StatelessWidget {
     super.key,
   });
 
-  /// The destinations, in order.
+  /// The destinations.
   final List<LedgerNavItem> items;
 
-  /// The index of the current destination.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the index of the destination pressed.
+  /// Called with the index of the destination that is pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Whether the middle one of five tabs is raised as the green disc. False
-  /// draws it as the others: five places of one kind. An [action] is the disc
-  /// either way.
+  /// Whether the middle one of five destinations is a round button.
   final bool raised;
 
-  /// The shell's action, drawn as the disc.
+  /// The main action, as a round button in the middle.
   final LedgerShellAction? action;
 
-  /// A widget riding 8 over the bar.
+  /// A widget that floats above the bar.
   final Widget? accessory;
 
-  /// Which tab is the disc: the middle of five, when no action takes it and it
-  /// is [raised].
+  /// The index of the destination that is a round button; null for none.
   static int? discTab(int count, {required bool action, bool raised = true}) =>
       raised && !action && count == 5 ? 2 : null;
 
-  /// Where an action's disc stands among the tabs: the middle.
+  /// The index at which an [action] is put among [count] destinations.
   static int discAction(int count) => count ~/ 2;
 
-  /// Whether a bar of [count] tabs (and the shell's action, with [action])
-  /// raises the disc.
+  /// Whether a bar with [count] destinations has a round button.
   static bool hasDisc(int count, {required bool action, bool raised = true}) =>
       action || discTab(count, action: false, raised: raised) != null;
 
-  /// The height of a tab's column in [context]: its glyph and the 6 under
-  /// it (the disc and the 4 it leaves, with [disc]), its name's [lines] (set
-  /// by [scaler], else the reader's), the 4 over the tick and the tick: 48,
-  /// and 76 for the disc's.
+  /// The height of one destination at the text size of [context].
   static double columnIn(
     BuildContext context, {
     required bool disc,
@@ -191,11 +165,11 @@ class LedgerNavBar extends StatelessWidget {
         LedgerChromeMetrics.tick;
   }
 
-  /// The band a bar of [count] tabs stands in over a device inset of
-  /// [inset]: [heightIn], or its rule and its row where a larger text
-  /// scale makes the row the taller. With the tabs' and the action's [labels]
-  /// and the bar's [width] (the screen's when null), it counts the second
-  /// line their names break onto at a large text size.
+  /// The height of a bar with [count] destinations, over a device's bottom
+  /// inset of [inset].
+  ///
+  /// [labels] and [width] are needed to count a second line of a label at a
+  /// large text size.
   static double bandIn(
     BuildContext context, {
     required double inset,
@@ -227,24 +201,17 @@ class LedgerNavBar extends StatelessWidget {
     return math.max(heightIn(inset), _rule + column);
   }
 
-  /// The bar's height over a device inset of [inset]: 84, its 22 foot
-  /// grown to the inset when the inset is larger.
+  /// The height of the bar at the normal text size, over a device's bottom
+  /// inset of [inset].
   static double heightIn(double inset) =>
       LedgerChromeMetrics.tabBarHeight -
       LedgerChromeMetrics.tabBarFoot +
       math.max(LedgerChromeMetrics.tabBarFoot, inset);
 
-  /// The rule over the bar, 1 (`border-top: 1px`).
+  /// The line above the bar.
   static const double _rule = 1;
 
-  /// The text scaler every tab's name sets at, and its lines: the reader's
-  /// size on one line while the widest of [labels] fits a column [column]
-  /// wide with the least space between names ([_Tab._nameGap], grown as a
-  /// word space grows). Past that, a name of two words breaks between them
-  /// onto a second line, and the size shrinks only as far as the widest
-  /// word needs (a one-word name's, whole), so a large text size still
-  /// reads large; where no break would help, all set on one line at the
-  /// size the widest name needs.
+  /// The text size of the labels, and on how many lines they are.
   static ({TextScaler scaler, int lines}) _names(
     BuildContext context,
     List<String> labels,
@@ -290,11 +257,9 @@ class LedgerNavBar extends StatelessWidget {
 
   static const double _wordSlack = 1;
 
-  /// Its look, over `components.navBar`.
+  /// Its style, over [LedgerComponentThemes.navBar].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -372,7 +337,7 @@ class LedgerNavBar extends StatelessWidget {
       );
     }
     final ground = DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.tabBarFill,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
@@ -459,7 +424,7 @@ class LedgerNavBar extends StatelessWidget {
   }
 }
 
-/// One tab: its glyph (or the disc), its name, and the tick under it.
+/// A destination of the tab bar.
 class _Tab extends StatelessWidget {
   const _Tab({
     required this.icon,
@@ -481,11 +446,10 @@ class _Tab extends StatelessWidget {
   // glyph.
   final LedgerStyle? style;
 
-  /// Its own press; null where ui_core's shell presses it ([states]).
+  /// Called when pressed; null where a [LedgerAppShell] handles the press.
   final VoidCallback? onTap;
 
-  /// The shell's press's states: its surface alone, the focus rule under it
-  /// while the keys hold it.
+  /// The states given by a [LedgerAppShell].
   final Set<WidgetState>? states;
 
   // The least room between two tabs' names.
@@ -513,7 +477,7 @@ class _Tab extends StatelessWidget {
         child: Container(
           width: d,
           height: d,
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             shape: BoxShape.circle,
             color: t.accent,
             // The paper ring round the disc, over any drop a theme gives it
@@ -630,8 +594,7 @@ class _Tab extends StatelessWidget {
   }
 }
 
-/// The lines a bar's names may take: two where a name breaks between its
-/// text at a large text size, else one.
+/// How many lines a label can have.
 class _NameLines extends InheritedWidget {
   const _NameLines({required this.lines, required super.child});
 
@@ -644,8 +607,7 @@ class _NameLines extends InheritedWidget {
   bool updateShouldNotify(_NameLines old) => old.lines != lines;
 }
 
-/// [base], every size times [factor]: the tab bar's names, set together at
-/// the size the widest needs.
+/// [base], multiplied by [factor].
 @immutable
 class _ShrunkScaler extends TextScaler {
   const _ShrunkScaler(this.base, this.factor);

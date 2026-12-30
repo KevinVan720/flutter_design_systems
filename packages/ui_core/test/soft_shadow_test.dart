@@ -311,6 +311,103 @@ void main() {
     });
   }
 
+  // Where the engine draws on a processor, as in a test, the side of a triangle may
+  // end up in the next one, and a pixel on it is painted twice.
+  test('no pixel stands out from the shade it is in', () async {
+    const side = 130, large = 9;
+    Future<ByteData> drawn(
+      void Function(Canvas canvas) paint,
+      double ratio,
+      Offset at,
+      int by,
+    ) async {
+      final recorder = ui.PictureRecorder();
+      paint(
+        Canvas(recorder)
+          ..drawColor(const Color(0xFFFFFFFF), BlendMode.src)
+          ..scale(ratio * by)
+          ..translate(at.dx, at.dy),
+      );
+      final picture = recorder.endRecording();
+      final image = picture.toImageSync(side * by, side * by);
+      final data = (await image.toByteData())!;
+      image.dispose();
+      picture.dispose();
+      return data;
+    }
+
+    const offset = Offset(1, 2);
+    for (final (ratio, at) in const [
+      (1.0, Offset(10, 10)),
+      (1.0, Offset(10.25, 9.75)),
+      (1.0, Offset(10.31, 9.83)),
+      (3.0, Offset(10, 10)),
+    ]) {
+      for (final size in const [Size(100, 10), Size(41, 41)]) {
+        for (final sigma in const [1.0, 3.0]) {
+          final box = RRect.fromRectAndRadius(
+            Offset.zero & (size / ratio),
+            Radius.circular(math.min(12, size.height / 2) / ratio),
+          );
+          for (final (name, paint) in <(String, void Function(Canvas))>[
+            (
+              'a shadow',
+              (canvas) => paintSoftShadow(
+                canvas,
+                box,
+                color: _black,
+                sigma: sigma,
+                offset: offset,
+              ),
+            ),
+            (
+              'a shade inside',
+              (canvas) => paintInnerShadow(
+                canvas,
+                box,
+                color: _black,
+                sigma: sigma,
+                offset: offset,
+              ),
+            ),
+            (
+              'a line',
+              (canvas) => paintSoftBorder(
+                canvas,
+                box,
+                color: _black,
+                width: 2,
+                sigma: sigma,
+              ),
+            ),
+          ]) {
+            // The same nine times as large, looked at in the same places.
+            final one = await drawn(paint, ratio, at, 1);
+            final other = await drawn(paint, ratio, at, large);
+            final off = <String>[];
+            for (var y = 0; y < side; y++) {
+              for (var x = 0; x < side; x++) {
+                final there =
+                    (y * large + large ~/ 2) * side * large +
+                    x * large +
+                    large ~/ 2;
+                final d =
+                    one.getUint8((y * side + x) * 4) -
+                    other.getUint8(there * 4);
+                if (d.abs() > 6) off.add('$x, $y by $d');
+              }
+            }
+            expect(
+              off,
+              isEmpty,
+              reason: '$name of $size, $sigma soft, at $at on $ratio',
+            );
+          }
+        }
+      }
+    }
+  });
+
   test('corners rounder than the box is high are those of a pill', () async {
     final pill = _box(80, 24, const Radius.circular(12));
     for (final radius in [16.0, 999.0]) {
@@ -787,6 +884,57 @@ void main() {
       );
     });
 
+    // A row that comes in starts with no height, and its shadow may be smaller.
+    test('casts nothing where a spread leaves nothing of it', () {
+      List<Symbol> drawn(double spread, Size size) {
+        final shadows = [BoxShadow(blurRadius: 7, spreadRadius: spread)];
+        final radius = BorderRadius.circular(9);
+        final canvas = TestRecordingCanvas();
+        for (final decoration in <Decoration>[
+          RawBoxDecoration(borderRadius: radius, boxShadow: shadows),
+          RawBoxDecoration(shape: BoxShape.circle, boxShadow: shadows),
+          for (final shape in _shapes.values)
+            RawShapeDecoration(shape: shape, shadows: shadows),
+        ]) {
+          decoration
+              .createBoxPainter(() {})
+              .paint(
+                canvas,
+                Offset.zero,
+                ImageConfiguration(
+                  size: size,
+                  textDirection: TextDirection.ltr,
+                ),
+              );
+        }
+        paintSoftShadow(
+          canvas,
+          radius.toRRect(Offset.zero & size),
+          color: _black,
+          sigma: 3,
+          spread: spread,
+        );
+        return [
+          for (final call in canvas.invocations) call.invocation.memberName,
+        ];
+      }
+
+      for (final size in const [
+        Size(60, 0),
+        Size(60, 6),
+        Size(0, 40),
+        Size.zero,
+      ]) {
+        expect(
+          drawn(-4, size),
+          isNot(contains(#drawVertices)),
+          reason: '$size',
+        );
+      }
+      // Grown, even a line has one.
+      expect(drawn(4, const Size(60, 0)), contains(#drawVertices));
+    });
+
     test('stays one on its way to another', () {
       expect(BoxDecoration.lerp(plain, plain, 0.5), isA<BoxDecoration>());
       expect(Decoration.lerp(plain, soft, 0.5), isA<RawBoxDecoration>());
@@ -796,6 +944,25 @@ void main() {
       expect(soft.copyWith(color: _black).boxShadow, soft.boxShadow);
       expect(soft.scale(0.5).boxShadow!.first.blurRadius, 3.5);
     });
+  });
+
+  test('a shadow of a style is drawn as the engine draws it', () async {
+    final hidden = debugDisableShadows;
+    debugDisableShadows = false;
+    addTearDown(() => debugDisableShadows = hidden);
+    final cast = RRect.fromRectXY(const Rect.fromLTWH(30, 30, 60, 48), 12, 12);
+    for (final shadow in const [
+      BoxShadow(blurRadius: 9, offset: Offset(2, 3)),
+      BoxShadow(color: Color(0x80000000), offset: Offset(0, 4)),
+      BoxShadow(blurRadius: 6, blurStyle: BlurStyle.outer),
+    ]) {
+      final a = await _drawn(
+        (canvas) =>
+            canvas.drawRRect(cast.shift(shadow.offset), shadow.toPaint()),
+      );
+      final b = await _drawn((canvas) => paintBoxShadow(canvas, cast, shadow));
+      expect(_apart(a, b), lessThan(10), reason: '$shadow');
+    }
   });
 
   group('a shape decoration', () {

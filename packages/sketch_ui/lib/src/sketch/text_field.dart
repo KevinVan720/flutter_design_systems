@@ -1,7 +1,4 @@
-/// Sketch's fields: a box drawn round the text on paper pressed in, its
-/// handwritten label over it, help or an error under it. A field with focus
-/// draws its box in the accent, twice after a key; an error draws it in the
-/// danger colour, twice.
+/// Sketch's text field, and the label, help and error text round a field.
 library;
 
 import 'dart:math' as math;
@@ -19,15 +16,11 @@ import 'pencil.dart';
 import 'parts/styled.dart';
 import 'theme.dart';
 
-/// Any control with its handwritten label over it and its help or error
-/// under it, as [SketchTextField] stands: a select, a switch, a row of
-/// radios. When the control inside has the focus from a key, the field
-/// scribbles the zigzag under its label: it follows the focus of whatever
-/// stands in it, so a control that takes no focus node (a
-/// [SketchSegmentedButton]) gets it too. Sketch's own fields, whose box is
-/// drawn twice after a key, draw none. [focused] scribbles it as well,
-/// whatever the focus. Built on ui_core's `RawInputDecorator`: one
-/// control takes the label as its name and the error and help as its hint.
+/// Puts a label above any control, and a help or error text below it, as a
+/// [SketchTextField] has them.
+///
+/// A control in it with the keyboard focus gets a line below the label, unless
+/// it shows the focus itself, as Sketch's fields do.
 ///
 /// ```dart
 /// SketchField(labelText: 'Shelf', child: SketchSelect(items: shelves, value: shelf, onChanged: setShelf))
@@ -35,7 +28,7 @@ import 'theme.dart';
 ///
 /// {@category Forms}
 class SketchField extends StatelessWidget {
-  /// [child] with its label, help and error.
+  /// [child] with a label and a help or error text.
   const SketchField({
     super.key,
     required this.child,
@@ -55,43 +48,42 @@ class SketchField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// What the control is: drawn in the hand over it, and its name to a
-  /// screen reader.
+  /// The label above it, which is also the name for a screen reader.
   final String? labelText;
 
-  /// What the control is, drawn over it in place of [labelText] (a [Text]
-  /// takes the label hand); a screen reader hears [labelText], else its
-  /// text.
+  /// A widget in place of [labelText]. A screen reader reads [labelText], or
+  /// the text of this if it is null.
   final Widget? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under it; an empty string marks it wrong without text.
+  /// The error text under it, in place of [helperText]. An empty string marks
+  /// an error without a text.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether an answer is required: said to a screen reader, and marked.
+  /// Whether an answer is required: the label gets a star, and a screen reader
+  /// says so.
   final bool required;
 
-  /// Whether the control takes input: its label fades when not.
+  /// Whether the control can be used. When false, the label is lighter.
   final bool enabled;
 
-  /// Whether the scribble stands under the label whatever the focus; the
-  /// field draws it by itself while the control inside has the focus from a
-  /// key.
+  /// Whether the label always has the line for the focus. The field shows it by
+  /// itself when the control gets the keyboard focus.
   final bool focused;
 
-  /// The control's focus node, so a tap on the label focuses it.
+  /// The focus node of the control, so that a tap on the label focuses it.
   final FocusNode? focusNode;
 
-  /// Whether the control is one node that takes the label as its name.
+  /// Whether a screen reader reads the label and the control as one. Null
+  /// decides it by the number of controls in [child].
   final bool? mergeSemantics;
 
   // What is wrong in words: [errorText], else [error]'s ('' when it says
@@ -284,14 +276,8 @@ class _LabelScribbleState extends State<_LabelScribble> {
   );
 }
 
-/// A text field: a box drawn round the text on paper pressed in, as tall
-/// as a finger's reach (48), its [labelText] over it in the hand and a
-/// [helperText] or an [errorText] under it. With focus its box is drawn in
-/// the accent, and twice after a key (a click or a tap: once, with the caret).
-/// An error draws the box in the danger colour, twice. An empty field's
-/// [hintText] reads lighter than text typed; word it as an
-/// example ("e.g. The Salt Orchard"). With a [validator] it checks itself in a
-/// `RawForm`, as `TextFormField` does.
+/// A text field, with a label above it and a help or error text below. With a
+/// [validator], it checks its text in a `RawForm`, as `TextFormField` does.
 ///
 /// ```dart
 /// SketchTextField(labelText: 'Title', controller: title, onChanged: rename)
@@ -335,57 +321,56 @@ class SketchTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
-  /// What the field is, drawn over it in place of [labelText].
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Shown while it is empty, in place of [hintText].
   final Widget? hint;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// Help under it, in place of [helperText].
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the field.
+  /// The error text under it.
   final String? errorText;
 
-  /// What is wrong, under it, in place of [errorText]; given, the field is
-  /// wrong.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// The field's name for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// A glyph at the field's start (a search field's).
+  /// A widget before the text, such as an icon.
   final Widget? leading;
 
-  /// A glyph or a short word at the field's end.
+  /// A widget after the text, such as an icon or a unit.
   final Widget? trailing;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called with the text when it is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the text in a `RawForm`; the error it returns shows under the
-  /// field.
+  /// Checks the text in a `RawForm`. It returns the error text, or null if
+  /// there is no error.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the text when the form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
   /// When the [validator] runs by itself.
@@ -394,58 +379,44 @@ class SketchTextField extends StatefulWidget {
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The action button of the on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalises.
+  /// Which letters the on-screen keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, such as a password.
   final bool obscureText;
 
-  /// What autofill may offer.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// Rules for what may be entered.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field is on.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be read and selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether the field takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines the field grows to; null for no limit.
+  /// The most lines it grows to; null sets no limit.
   final int? maxLines;
 
   /// The fewest lines it shows.
   final int? minLines;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, lighter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small key beside it takes it.
-  /// Null: none.
+  /// The whole text that the user is probably typing, or null. While the cursor
+  /// is at the end, the rest of it is shown after the text.
+  ///
+  /// Tab accepts it, Alt (Ctrl on Windows) with the arrow key one word of it,
+  /// and Escape hides it. On a phone, a small button accepts it.
   final String? suggestion;
 
-  /// Overrides, over [SketchThemeData.textFieldStyle], for its state
-  /// (disabled, focused, hovered, error): the paper inside
-  /// ([RawStyle.backgroundColor]) and its overlay ([RawStyle.overlayColor]), the line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius], or [RawStyle.corners], one step per corner),
-  /// [RawStyle.shadows], the text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the glyphs at its ends ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the space round the text ([RawStyle.padding]),
-  /// its size ([RawStyle.minimumSize] its height), its cursor, the spring
-  /// its line moves on and the layers under and over it.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// The style; it overrides [SketchThemeData.textFieldStyle].
   final SketchStyle? style;
 
   @override

@@ -18,10 +18,10 @@ A form field puts a label, a hint and an error message around one input.
 - `String? helperText`: Help under it.
 - `String? errorText`: The error under it, in place of the help.
 - `bool required = false`: Whether a value is required: a star after the label.
-- `bool enabled = true`: Whether the control can be used.
-- `FocusNode? focusNode`: The control's focus node, for the label's tap.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node of the field, which a tap on the label focuses.
 - `bool? mergeSemantics`: Whether the label and the control are one node to a screen reader.
-- `Widget? counter`: What stands at the end of the line under it: a count of characters.
+- `Widget? counter`: What is at the end of the line under it, such as the number of characters.
 
 Used with it: [`HologramTextField`](text-area.md).
 

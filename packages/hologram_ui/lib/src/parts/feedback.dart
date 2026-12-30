@@ -19,9 +19,10 @@ RawGlyph _toneGlyph(HologramTone tone) => switch (tone) {
   HologramTone.danger => RawGlyph.error,
 };
 
-/// A message across the top of a page or a section: a plane projected in
-/// its tone's light, a glyph, a title, words, and actions at its end. It
-/// stays until dismissed; a screen reader hears it when it shows.
+/// A message at the top of a page or a section, which stays until it is closed.
+///
+/// It has the colour and the icon of its [tone]. A screen reader says it when
+/// it appears.
 ///
 /// ```dart
 /// HologramBanner(
@@ -34,7 +35,7 @@ RawGlyph _toneGlyph(HologramTone tone) => switch (tone) {
 ///
 /// {@category Feedback}
 class HologramBanner extends StatelessWidget {
-  /// A banner reading [message].
+  /// A banner with a [message].
   const HologramBanner({
     super.key,
     required this.message,
@@ -46,26 +47,27 @@ class HologramBanner extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The text.
   final Widget message;
 
-  /// A line over the words.
+  /// A title above the text.
   final Widget? title;
 
-  /// What it is about: its light and its glyph.
+  /// The status, which gives it its colour and its icon.
   final HologramTone tone;
 
-  /// Its glyph; the tone's when null.
+  /// The icon; null uses that of [tone].
   final Widget? icon;
 
-  /// Buttons at its end, under the words when the banner is narrow.
+  /// Buttons at the end, or below the text when the banner is narrow.
   final List<Widget> actions;
 
-  /// Shows a close key that calls this.
+  /// Called by the button to close it; without it there is no such button.
   final VoidCallback? onDismiss;
 
-  /// Its style over [HologramThemeData.bannerStyle]: `sideColor` (its
-  /// light), `padding`.
+  /// Its style, over [HologramThemeData.bannerStyle].
+  ///
+  /// Uses `sideColor` for the surface and the icon, and `padding`.
   final RawStyle? style;
 
   @override
@@ -168,10 +170,11 @@ class HologramBanner extends StatelessWidget {
   }
 }
 
-/// A stand-in for what is still loading: a faint plane the size of the
-/// thing to come, a scan line crossing it in the reading direction as the
-/// projector draws it (still under Reduce Motion). Give one of a group a
-/// [semanticLabel] ("Loading tasks"); the rest say nothing.
+/// A placeholder while something loads, with a line that moves across it. With
+/// Reduce Motion it stays still.
+///
+/// Give one of several a [semanticLabel], such as "Loading tasks"; a screen
+/// reader skips the others.
 ///
 /// ```dart
 /// const HologramSkeleton(width: 160, height: 14, semanticLabel: 'Loading')
@@ -179,7 +182,8 @@ class HologramBanner extends StatelessWidget {
 ///
 /// {@category Feedback}
 class HologramSkeleton extends StatefulWidget {
-  /// A block [width] by [height]; a null [width] fills the room.
+  /// A placeholder of [width] and [height]; without a [width] it is as wide as
+  /// possible.
   const HologramSkeleton({
     super.key,
     this.width,
@@ -189,7 +193,7 @@ class HologramSkeleton extends StatefulWidget {
     this.style,
   }) : circle = false;
 
-  /// A line of text's stand-in: as tall as a line of body text's capitals.
+  /// A placeholder for a line of text.
   const HologramSkeleton.text({
     super.key,
     this.width,
@@ -199,7 +203,7 @@ class HologramSkeleton extends StatefulWidget {
        radius = 4,
        circle = false;
 
-  /// A disc [size] across (an avatar's stand-in).
+  /// A round placeholder, [size] wide, as for an avatar.
   const HologramSkeleton.circle({
     super.key,
     double size = 40,
@@ -210,24 +214,25 @@ class HologramSkeleton extends StatefulWidget {
        radius = null,
        circle = true;
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null makes it as wide as possible, or 160 in a [Row].
   final double? width;
 
-  /// Its height; null for a line of body text.
+  /// The height; null is that of a line of text.
   final double? height;
 
-  /// Its corners' radius; the theme's control radius when null.
+  /// The corner radius; null uses [HologramThemeData.controlRadius].
   final double? radius;
 
-  /// Whether it is a disc.
+  /// Whether it is round.
   final bool circle;
 
   /// What a screen reader says for it; null says nothing.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.skeletonStyle]: `backgroundColor`
-  /// (its plane), `foregroundColor` (the scan).
+  /// Its style, over [HologramThemeData.skeletonStyle].
+  ///
+  /// Uses `backgroundColor` for the surface and `foregroundColor` for the line
+  /// that moves.
   final RawStyle? style;
 
   @override
@@ -351,9 +356,11 @@ class _ScanPainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// A whole area's state when it has nothing to show: empty, failed,
-/// offline, done. A glyph in a ring of light, a title, words under it and
-/// actions; a screen reader hears the title as a heading.
+/// A page or an area that has nothing to show, because it is empty, offline or
+/// failed.
+///
+/// It has an icon in a ring, a title, a text and buttons. A screen reader says
+/// that the title is a heading.
 ///
 /// ```dart
 /// HologramStatusView(
@@ -366,7 +373,7 @@ class _ScanPainter extends CustomPainter {
 ///
 /// {@category Feedback}
 class HologramStatusView extends StatelessWidget {
-  /// A status reading [title].
+  /// A status with a [title].
   const HologramStatusView({
     super.key,
     required this.title,
@@ -378,29 +385,29 @@ class HologramStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// What happened, in a few words.
+  /// What happened, as a short title.
   final Widget title;
 
-  /// What to do about it.
+  /// What the user can do.
   final Widget? message;
 
-  /// Its glyph; the [tone]'s when null, none when both are.
+  /// The icon; null uses that of [tone], or none without one.
   final Widget? icon;
 
-  /// Colours the ring and glyph (a failure in danger, a success in
-  /// success); null keeps it in the palette's light.
+  /// The status whose colour the ring and the icon have; null uses the accent
+  /// colour.
   final HologramTone? tone;
 
-  /// Buttons under the words.
+  /// Buttons below the text.
   final List<Widget> actions;
 
-  /// Whether it sits in a small place (a card, a list): a smaller ring
-  /// and title.
+  /// Whether it is smaller, for a card or a list.
   final bool compact;
 
-  /// Its style over [HologramThemeData.statusViewStyle]: the title
-  /// (`foregroundColor`, `textStyle`), the glyph (`iconColor`) and its
-  /// room (`padding`).
+  /// Its style, over [HologramThemeData.statusViewStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle` for the title, `iconColor` for the
+  /// ring and the icon, and `padding`.
   final RawStyle? style;
 
   @override
@@ -484,9 +491,10 @@ class HologramStatusView extends StatelessWidget {
   }
 }
 
-/// A spinner: an arc of light running round a faint ring while something
-/// of no known length goes on. Still, three quarters lit, under Reduce
-/// Motion. With a [value] it is a ring filled to it.
+/// A ring that turns while something takes a time that isn't known.
+///
+/// With a [value] it is a ring that fills. With Reduce Motion it stays still,
+/// three quarters full.
 ///
 /// ```dart
 /// const HologramSpinner(semanticLabel: 'Saving')
@@ -494,7 +502,7 @@ class HologramStatusView extends StatelessWidget {
 ///
 /// {@category Feedback}
 class HologramSpinner extends StatefulWidget {
-  /// A spinner [size] across.
+  /// A ring, [size] wide.
   const HologramSpinner({
     super.key,
     this.value,
@@ -504,20 +512,21 @@ class HologramSpinner extends StatefulWidget {
     this.style,
   });
 
-  /// The amount done, 0 to 1; null while it is not known.
+  /// How much is done, 0 to 1; null while it isn't known.
   final double? value;
 
-  /// Its size; 20 grown with the text when null.
+  /// The width; null uses 20, or more with a larger text size of the user.
   final double? size;
 
-  /// A status its light speaks in.
+  /// The status whose colour it has.
   final HologramTone? tone;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [HologramThemeData.spinnerStyle]: `sideColor` (its
-  /// light), `minimumSize` (its size).
+  /// Its style, over [HologramThemeData.spinnerStyle].
+  ///
+  /// Uses `sideColor` for the ring and `minimumSize` for the width.
   final RawStyle? style;
 
   @override

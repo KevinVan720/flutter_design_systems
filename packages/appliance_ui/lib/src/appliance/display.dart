@@ -1,8 +1,5 @@
-/// Appliance's display parts: [ApplianceAvatar] and [ApplianceAvatarGroup]
-/// (round portholes), [ApplianceTag] (a printed rating-plate label),
-/// [ApplianceMedia] (a picture behind a window), [ApplianceEmptyState] (a
-/// dark display with nothing on it yet) and [ApplianceDescriptionList]
-/// (terms and their values, as a rating plate reads).
+/// Components that show something: [ApplianceAvatar], [ApplianceAvatarGroup], [ApplianceTag], [ApplianceMedia],
+/// [ApplianceEmptyState] and [ApplianceDescriptionList].
 library;
 
 import 'dart:math' as math;
@@ -17,8 +14,7 @@ import 'material.dart';
 import 'shared/slot.dart';
 import 'theme.dart';
 
-/// [image] filling its box, [fallback] standing in until its first frame
-/// and when it fails, as a media slot's picture does.
+/// [image], with [fallback] until it loads or when it fails.
 Widget _picture(ImageProvider image, Widget fallback) => Image(
   image: image,
   fit: BoxFit.cover,
@@ -27,7 +23,7 @@ Widget _picture(ImageProvider image, Widget fallback) => Image(
   errorBuilder: (context, error, stack) => fallback,
 );
 
-/// A name's initials, at most two.
+/// The first letters of a name, two at most.
 String _initials(String name, Locale? locale) {
   final words = name.trim().split(RegExp(r'\s+')).where((w) => w.isNotEmpty);
   final letters = [
@@ -38,15 +34,13 @@ String _initials(String name, Locale? locale) {
   return '${letters.first}${letters.last}';
 }
 
-/// An avatar: a round porthole sunk in the panel, the person's picture
-/// behind it or, until it comes (or when there is none), their initials
-/// printed on the porthole's minimum.
+/// The picture of a person in a circle, or the first letters of their name when there is none.
 ///
 /// ```dart
 /// const ApplianceAvatar(name: 'Ada Brook')
 /// ```
 class ApplianceAvatar extends StatelessWidget {
-  /// [name]'s avatar.
+  /// An avatar for [name].
   const ApplianceAvatar({
     super.key,
     required this.name,
@@ -55,22 +49,16 @@ class ApplianceAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Whose: their initials, and their name for a screen reader.
+  /// The name of the person, for the letters and for a screen reader.
   final String name;
 
-  /// Their picture (a `NetworkImage`, an `AssetImage`); null shows the
-  /// initials.
+  /// The picture; null shows the letters.
   final ImageProvider? image;
 
-  /// Its diameter.
+  /// The diameter.
   final double size;
 
-  /// Its style, over [ApplianceThemeData.avatarStyle]. An avatar is a round
-  /// lens unless a style gives it an outline of its own.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [ApplianceThemeData.avatarStyle]. It is round unless the style has a shape.
   final ApplianceStyle? style;
 
   @override
@@ -165,8 +153,7 @@ class ApplianceAvatar extends StatelessWidget {
   }
 }
 
-/// An avatar group: portholes overlapping in a row, each ringed in the
-/// panel's surface; past [max], a last one counts the rest.
+/// Avatars that overlap in a row. When there are more than [max], the last one shows how many more.
 ///
 /// ```dart
 /// const ApplianceAvatarGroup(names: ['Ada Brook', 'Sam Lee', 'Kit Ward'])
@@ -181,20 +168,16 @@ class ApplianceAvatarGroup extends StatelessWidget {
     this.style,
   }) : assert(max > 1);
 
-  /// Whose, in order.
+  /// The names, in order.
   final List<String> names;
 
-  /// The most portholes, the last counting the rest.
+  /// How many show at most, with the one for the number.
   final int max;
 
-  /// Each one's diameter.
+  /// The diameter of each.
   final double size;
 
-  /// Its style, over [ApplianceThemeData.avatarStyle]: fill (the overflow badge).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [ApplianceThemeData.avatarStyle]; `backgroundColor` is for the ring round each and for the number.
   final ApplianceStyle? style;
 
   @override
@@ -326,30 +309,28 @@ class ApplianceAvatarGroup extends StatelessWidget {
   }
 }
 
-/// What an [ApplianceTag] says about its subject.
+/// What an [ApplianceTag] says, which sets its light.
 enum ApplianceTagTone {
-  /// Plain: printed on the plate.
+  /// Without a light.
   neutral,
 
-  /// Worth noticing: the signal's text colour, its lamp lit.
+  /// In the accent colour, for something to notice.
   signal,
 
-  /// All well: the ready lamp lit.
+  /// With a green light, for something good.
   ready,
 
-  /// Wrong or gone: the danger colour, its lamp in red.
+  /// In the danger colour, for something wrong.
   danger,
 }
 
-/// A tag: a small label plate stuck to the panel, its text in small
-/// capitals; a tone other than [ApplianceTagTone.neutral] lights a lamp
-/// on it. It only shows (a chip is the one you press).
+/// A small label for a state, as "In stock". It can't be pressed; for that use [ApplianceChip].
 ///
 /// ```dart
 /// const ApplianceTag(Text('In stock'), tone: ApplianceTagTone.ready)
 /// ```
 class ApplianceTag extends StatelessWidget {
-  /// A tag reading [label].
+  /// A tag with [label].
   const ApplianceTag(
     this.label, {
     super.key,
@@ -357,19 +338,15 @@ class ApplianceTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its text: a [Text] printed as a legend, in capitals (said as written),
-  /// or any widget as given.
+  /// The label: a [Text], shown in capitals, or any widget.
   final Widget label;
 
-  /// What it says about its subject.
+  /// What it says, which sets its light.
   final ApplianceTagTone tone;
 
   /// Its style, over [ApplianceThemeData.tagStyle].
   ///
-  /// `depth` doesn't apply: a tag is printed flat on the panel.
-  ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `shadows`.
+  /// Doesn't use `foregroundColor`, `sideColor` and `depth`.
   final ApplianceStyle? style;
 
   @override
@@ -413,7 +390,7 @@ class ApplianceTag extends StatelessWidget {
               border: Border.fromBorderSide(rule),
               boxShadow: layered.shadows,
             ),
-            final radii => ShapeDecoration(
+            final radii => RawShapeDecoration(
               color: layered.backgroundColor ?? c.well,
               shape: ApplianceCornerShape(radii, side: rule),
               shadows: layered.shadows,
@@ -462,17 +439,13 @@ class ApplianceTag extends StatelessWidget {
   }
 }
 
-/// An image in a frame, with a placeholder until it loads.
-///
-/// A picture behind a window: sunk in the panel with a thin frame, the
-/// picture ([image]) filling it; until it comes, the
-/// window's minimum and [placeholder] (a glyph) stand in.
+/// An image in a frame, with [placeholder] until it loads.
 ///
 /// ```dart
 /// const ApplianceMedia(image: AssetImage('assets/kettle.jpg'), semanticLabel: 'A cream kettle', aspectRatio: 4 / 3, placeholder: Icon(LucideIcons.cookingPot))
 /// ```
 class ApplianceMedia extends StatelessWidget {
-  /// A window on [image].
+  /// A frame with [image].
   const ApplianceMedia({
     super.key,
     this.image,
@@ -482,27 +455,21 @@ class ApplianceMedia extends StatelessWidget {
     this.style,
   });
 
-  /// The picture (a `NetworkImage`, an `AssetImage`); null, the window's
-  /// minimum and [placeholder] stand alone.
+  /// The image; null shows only [placeholder].
   final ImageProvider? image;
 
-  /// What it shows, for a screen reader.
+  /// What the image shows, for a screen reader.
   final String semanticLabel;
 
-  /// Its width over its height.
+  /// The width divided by the height.
   final double aspectRatio;
 
-  /// What stands in until it comes.
+  /// What shows until the image loads, as an icon.
   final Widget? placeholder;
 
-  /// Its style, over [ApplianceThemeData.panelStyle]: fill (the well), and
-  /// corners or shape (the well's; the picture follows them, a window's
-  /// inset in).
+  /// Its style, over [ApplianceThemeData.panelStyle]; the image follows its corners.
   ///
-  /// `textStyle` doesn't apply: it shows a picture, no words.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foregroundColor`, `textStyle`, `minimumSize`, `maximumSize` and `fixedSize`. Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -587,15 +554,13 @@ class ApplianceMedia extends StatelessWidget {
   }
 }
 
-/// An empty state: a dark display window with only dashes lit in it, a
-/// heading, a line on what goes here, and the key that puts something
-/// there.
+/// What to show when a page or a list is empty: a small display with dashes, a title, a message and a button.
 ///
 /// ```dart
 /// ApplianceEmptyState(title: const Text('Your basket is empty'), message: const Text('Things you add stand here until you check out.'))
 /// ```
 class ApplianceEmptyState extends StatelessWidget {
-  /// An empty state headed [title].
+  /// An empty state with [title].
   const ApplianceEmptyState({
     super.key,
     required this.title,
@@ -605,24 +570,19 @@ class ApplianceEmptyState extends StatelessWidget {
     this.style,
   });
 
-  /// The heading: a [Text] in Appliance's heading surface, or any widget as
-  /// given.
+  /// The title: a [Text] or any widget.
   final Widget title;
 
-  /// What goes here.
+  /// A text below the title, as what will stand here.
   final Widget? message;
 
-  /// The key that puts something here.
+  /// A button below, as to add the first item.
   final Widget? action;
 
-  /// What the window reads.
+  /// What the display shows.
   final String reading;
 
-  /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window), foreground and textStyle (the title).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [ApplianceThemeData.displayStyle]; `foregroundColor` and `textStyle` are for the title.
   final ApplianceStyle? style;
 
   @override
@@ -644,29 +604,22 @@ class ApplianceEmptyState extends StatelessWidget {
   }
 }
 
-/// A description list: each term in small capitals over its value, ruled
-/// apart, as a rating plate reads; side by side where there is space.
-///
-/// It stands on the housing as it is, as a page's details do, or on an
-/// [AppliancePanel] among other faceplates.
+/// Names with their values, as the details of a product, with a line between them. In a narrow space the value stands
+/// below its name.
 ///
 /// ```dart
 /// const ApplianceDescriptionList(items: [('Capacity', '1.7 litres'), ('Power', '3 kW')])
 /// ```
 class ApplianceDescriptionList extends StatelessWidget {
-  /// Terms and their values.
+  /// A list with [items].
   const ApplianceDescriptionList({super.key, required this.items, this.style});
 
-  /// The terms and their values, in order.
+  /// The names with their values, in order.
   final List<(String term, String value)> items;
 
-  /// Its style, over [ApplianceThemeData.listTileStyle]: foreground, textStyle (values).
+  /// Its style, over [ApplianceThemeData.listTileStyle]; `foregroundColor` and `textStyle` are for the values.
   ///
-  /// `shape`, `borderRadius` and `corners` don't apply: the list has no surface,
-  /// only rules between its rows.
-  ///
-  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `backgroundColor`, `sideColor`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override

@@ -12,38 +12,38 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `CivicTextField(…)`
 
-- `TextEditingController? controller`: The text; the field's own when null, and never disposed when given.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`
 - `String? labelText`: Identifies the value and its unit.
-- `String? helperText`: Help under the label: what form the answer takes.
-- `String? errorText`: What is wrong and how to put it right, in words; null while it is fine.
-- `Widget? label`: The label as a widget, in place of `labelText`: a `Text` is set as the label's words are, and a screen reader hears its text.
-- `Widget? helper`: The help as a widget, in place of `helperText`.
-- `Widget? error`: The error as a widget, in place of `errorText`: it puts the field in error.
-- `Widget? hint`: What stands in the empty box as a widget, in place of `hintText`.
-- `String? hintText`: Shown in the box while it is empty.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
-- `Widget? prefix`: What stands in a joined cell before the box: a currency sign, as `Text('£')`.
+- `String? helperText`: The help text under the label.
+- `String? errorText`: The error text; null when there is no error.
+- `Widget? label`: A widget as the label, instead of `labelText`.
+- `Widget? helper`: A widget as the help text, instead of `helperText`.
+- `Widget? error`: A widget as the error text, instead of `errorText`.
+- `Widget? hint`: A widget to show while it is empty, instead of `hintText`.
+- `String? hintText`: Shown while it is empty.
+- `String? suggestion`: The whole text as it could go on, starting with what is already typed.
+- `Widget? prefix`: Something in a box before the text, such as `Text('£')`.
 - `Widget? suffix`: Fixed kilogram unit beside the editable value.
-- `Widget? suffixIcon`: A control joined at the box's end, over its edge, the box's height and `CivicMetrics.controlHeight` wide: a search button.
-- `int? widthInCharacters`: How many characters the answer takes: the box is sized for them.
-- `bool isPageHeading = false`: Whether the label is the page's heading.
-- `bool isQuestion = false`: Whether the label is a question of its own on a page that asks a few (What is your name?): it stands at a fieldset's legend size, as the questions beside it do, so one field is never asked twice.
-- `bool isError = false`: Whether it takes the error edge with no words of its own: a date's box, whose question says what is wrong.
-- `bool enabled = true`: Whether it takes input.
-- `bool readOnly = false`: Whether its text can be selected but not changed.
-- `bool obscureText = false`: Whether the text is hidden (a password).
+- `Widget? suffixIcon`: A button at the end, as tall and as wide as the field is tall, such as one to search.
+- `int? widthInCharacters`: The width, as a number of characters, such as 4 for a year; null fills the space.
+- `bool isPageHeading = false`: Whether the label is the heading of the page, for a page with one question.
+- `bool isQuestion = false`: Whether the label is larger, for a question that isn't one of several fields in a form.
+- `bool isError = false`: Whether it has the colour of an error without an `errorText`.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether the text can only be read and copied.
+- `bool obscureText = false`: Whether the text is hidden, for a password.
 - `bool autofocus = false`
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `TextInputAction? textInputAction`: The keyboard's act key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the keyboard capitalises the text.
-- `List<TextInputFormatter>? inputFormatters`: Formatters run over the text as they are typed.
-- `Iterable<String>? autofillHints`: What the platform's autofill may fill in.
-- `int? maxLines = 1`: How many lines it grows to; 1 keeps it to one, null lets it grow.
-- `int? minLines`: How many lines it stands at the least.
+- `TextInputAction? textInputAction`: What the button for done on the keyboard says.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: Which letters the keyboard writes as capitals.
+- `List<TextInputFormatter>? inputFormatters`: Change or limit the text while it is typed.
+- `Iterable<String>? autofillHints`: What the device can fill in, such as an e-mail address.
+- `int? maxLines = 1`: The most lines it grows to; null for no limit.
+- `int? minLines`: The least lines it shows.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
-- `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard submits them; the field then gives up the focus.
-- `VoidCallback? onEditingComplete`: Called when the keyboard's act key is pressed, in place of the field giving up the focus: the field keeps it (see `onSubmitted`).
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses the button for done on the keyboard.
+- `VoidCallback? onEditingComplete`: Called when the user presses the button for done on the keyboard.
 
 ## Weigh a parcel
 

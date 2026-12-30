@@ -17,44 +17,29 @@ import '../input/field_core.dart';
 import '../pressable/pressable.dart';
 import '../../parts/words.dart';
 
-/// A chosen tag's space at its start, and after its dismiss glyph: Fluent's
-/// TagPicker tag (5), so its text and glyph sit on the field's own
-/// 6-in keyline with the tag's 1 px stroke; off the 4-pt grid on purpose.
+/// The space at the start and at the end of a tag.
 const double _tagStart = 5;
 
-/// A tag picker's size: 32 tall empty, 34 with its tags (20), or 40 and
-/// 42 (its tags 24).
+/// The size of a [Fluent2MultiSelect].
 enum Fluent2MultiSelectSize {
-  /// The medium size.
+  /// 32 tall while it is empty.
   medium,
 
-  /// The large size.
+  /// 40 tall while it is empty.
   large,
 }
 
-/// Fluent 2's TagPicker: a field-styled control (32 tall, 12 in at each
-/// side, the brand underline while it holds focus) holding the chosen
-/// [options] as filled tags (20 tall, Fluent's grey, caption1 in
-/// the second text colour, a 12 dismiss glyph that turns brand under the
-/// pointer; a press on a tag takes it away), then a text input that
-/// filters the options not yet chosen into a listbox under the field (the
-/// list closes when nothing matches); the arrows move the active option
-/// round the list, past an option out of use. Enter or a press adds the
-/// active option; a comma adds what was typed when it names an option; Backspace
-/// or Left in an empty input moves to the last tag, where Backspace or
-/// Delete takes it away and the arrows walk the tags; Escape closes the
-/// list. An app's [search] can find the options instead, the list saying
-/// "Loading" while it runs and offering "Try again" when it fails. Null
-/// [onChanged] draws it disabled. Read as a text field named
-/// [semanticLabel], each tag a button "Remove …" with a Remove action. The
-/// behaviour is ui_core's RawTagInput; Fluent 2 paints the
-/// field, the tags and the list.
+/// A field to choose several options, which it shows as tags. Typing filters
+/// the list; a press on a tag removes it. For one option, use
+/// [Fluent2Combobox].
+///
+/// Set [search] to find the options elsewhere, such as on a server.
 ///
 /// ```dart
 /// Fluent2MultiSelect(semanticLabel: 'Invite', options: people, selected: invited, onChanged: (v) => setState(() => invited = v))
 /// ```
 class Fluent2MultiSelect<T> extends StatefulWidget {
-  /// A select of [options] that takes several, shown as tags.
+  /// A field with [options], of which [selected] are chosen.
   const Fluent2MultiSelect({
     required this.options,
     required this.selected,
@@ -73,40 +58,37 @@ class Fluent2MultiSelect<T> extends StatefulWidget {
     super.key,
   });
 
-  /// This field's own look, slot by slot, over the text field theme
-  /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
-  /// names.
+  /// Its style, over [Fluent2ThemeData.textFieldTheme].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   /// The options, in order.
   final List<Fluent2Option<T>> options;
 
-  /// The chosen options' values, in the order chosen.
+  /// The values of the chosen options, in the order they were chosen.
   final List<T> selected;
 
-  /// Called with the values chosen after each change; null puts it out of use.
+  /// Called with the new values; null disables the field.
   final ValueChanged<List<T>>? onChanged;
 
-  /// What a screen reader calls the field; null reads the surrounding form
-  /// field's label.
+  /// The name for a screen reader; when null, the surrounding form field's
+  /// label.
   final String? semanticLabel;
 
-  /// The input's empty words; null is "Add people" in the app's language.
+  /// Shown while nothing is chosen; "Add people" in the app's language when
+  /// null.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen
+  /// reader.
   final Widget? hint;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2MultiSelectSize size;
 
   /// {@macro fluent2.invalid}
@@ -118,15 +100,12 @@ class Fluent2MultiSelect<T> extends StatefulWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// Finds the options for the typed words, in place of filtering
-  /// [options]: an app's own search, at once or on its way. Only the latest
-  /// words' answer shows. While it is on its way the list shows a spinner and
-  /// "Loading"; when it throws, the list says the search failed and offers
-  /// "Try again", which Down reaches, the input keeping the focus.
+  /// Finds the options for the typed text, instead of filtering [options]. The
+  /// list shows "Loading" while it runs, and "Try again" when it fails.
   final FutureOr<Iterable<Fluent2Option<T>>> Function(String query)? search;
 
-  /// How long typing rests before [search] runs: one search a pause, not
-  /// one a letter. Null runs it at every change.
+  /// How long to wait after the last key before [search] runs; null runs it on
+  /// every change.
   final Duration? debounceDuration;
 
   @override
@@ -426,10 +405,7 @@ class _Fluent2MultiSelectState<T> extends State<Fluent2MultiSelect<T>> {
   }
 }
 
-/// A chosen option: Fluent's filled Tag at extra-small (20 tall, 5 in,
-/// caption1) or small (24, body1), the whole tag a button that takes it
-/// away. The keyboard reaches it through RawTagInput's arrows, not Tab, so the
-/// press takes no focus of its own and the ring follows [focused].
+/// The tag of a chosen option.
 class _Tag extends StatelessWidget {
   const _Tag({
     required this.label,

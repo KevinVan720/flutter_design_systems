@@ -24,18 +24,18 @@ A number field takes a number, typed or changed in steps.
 - `Widget? prefix`: What stands before the number and is not part of it, such as a currency.
 - `Widget? suffix`: What stands after it: a unit.
 - `AntNumberControls controls = AntNumberControls.arrows`: What steps it on a computer.
-- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
-- `AntFieldVariant? variant`: How its box looks; as its form says when null.
+- `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
+- `AntFieldVariant? variant`: How the field looks; when null, as in its form.
 - `String? labelText`: Its name, over it.
 - `String? hintText`: What stands in it while it is empty.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether it has to be filled in.
+- `bool required = false`: Whether it must be filled in.
 - `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
-- `String Function(double)? semanticFormatterCallback`: What a screen reader says for a number: "12 hours".
-- `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `String Function(double)? semanticFormatterCallback`: Writes the number for a screen reader, such as "12 hours".
+- `TextEditingController? controller`: The controller of the text; null creates one.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

@@ -1,5 +1,5 @@
-/// Tests a design system runs on the lists its fields open: a select's, a
-/// combobox's, a tag input's ([testSelectBesideCombobox]).
+/// Tests for the lists that a design system's fields open, such as those of a select, a combobox or a tag input
+/// ([testSelectBesideCombobox]).
 ///
 /// ```dart
 /// testSelectBesideCombobox(
@@ -26,29 +26,16 @@ import 'package:flutter_test/flutter_test.dart';
 
 import 'src/internal/drawn_shapes.dart';
 
-/// Tests that the lists a design system's fields open mark their rows alike, by
-/// what is drawn:
+/// Tests that the lists of a [combobox] and a [select] have the same design and distance from their field, and that a
+/// tap on the arrow of a combobox opens its list.
 ///
-/// * The option that is the value has one mark, the same in a [combobox] as in a
-///   [select], at the same place, and the lists stand at the same place under
-///   their fields.
-/// * The row that Return would take and the row under the pointer are one, drawn
-///   as the select draws the row under its pointer.
-/// * A list opened by a press shows no sign of the keyboard. It shows once an
-///   arrow key has moved, as the select's. In a menu of actions nothing is marked
-///   until the pointer or a key goes to a row, and one row at most is.
-/// * A page that builds its options anew while the list is open keeps the mark.
-/// * The first row and the last keep to the round corners of their list, a menu's
-///   and a palette's too ([testRowCorners]).
+/// No list can show a keyboard focus before an arrow key is pressed, and a [menu] and a [palette] must highlight one
+/// row at most. It also runs [testRowCorners].
 ///
-/// [app] makes the design system's app, light or dark, with a home. [select] and
-/// [combobox] take the same options, all of one length, and the one that is the
-/// value; [tagInput], for a design system that has one, holds no value yet.
-/// [menu] makes a button that opens a menu of actions, and [palette] opens a
-/// command palette.
+/// [app] puts a page in the design system's app, in light or dark mode. [tagInput] builds a tag input without a value,
+/// and [menu] a button that opens a menu.
 ///
-/// [keysApart] is for a design system after one whose keys keep their row while
-/// the pointer is on another, as Fluent's do.
+/// Set [keysApart] to true if the focused row stays highlighted while the pointer is on another row, as in Fluent.
 void testSelectBesideCombobox({
   required Widget Function(Brightness brightness, Widget home) app,
   required Widget Function(List<String> options, String? value) select,
@@ -69,6 +56,19 @@ void testSelectBesideCombobox({
     },
     palette: palette,
   );
+  testWidgets("a press on the sign at a combobox's end opens its list", (
+    tester,
+  ) async {
+    for (final kind in [PointerDeviceKind.mouse, PointerDeviceKind.touch]) {
+      final page = _Page(field: () => combobox(_words, _words[1]));
+      expect(
+        await _opensAtItsEnd(tester, app(Brightness.light, page), kind),
+        isTrue,
+        reason: 'With a ${kind.name}.',
+      );
+    }
+  }, variant: computer);
+
   for (final brightness in Brightness.values) {
     Future<_List> open(WidgetTester tester, ValueGetter<Widget> field) =>
         _List.open(tester, app(brightness, _Page(field: field)));
@@ -271,13 +271,10 @@ void testSelectBesideCombobox({
   }
 }
 
-/// Tests that what lights a row under the pointer keeps inside its list: at the
-/// first row and the last it doesn't reach out of the list's round or cut corners.
+/// Tests that the highlight of the first and the last row in a list stays inside the list's corners.
 ///
-/// Each of [lists] makes a control that opens a list of these words with a press, a
-/// select or a button with a menu say, and [palette] opens a command palette. Give
-/// [app] the design system's roundest theme too: a row is round by half its height
-/// at most, and its list may be rounder.
+/// Each of [lists] builds a control that opens a list of the given options when it is pressed, and [palette] opens a
+/// command palette. Test with the design system's roundest theme too.
 void testRowCorners({
   required Widget Function(Brightness brightness, Widget home) app,
   required Map<String, Widget Function(List<String> options)> lists,
@@ -319,6 +316,34 @@ void testRowCorners({
       }, variant: TargetPlatformVariant.only(TargetPlatform.macOS));
     }
   }
+}
+
+// Presses the sign at the end of [app]'s field, and says whether a list opened.
+Future<bool> _opensAtItsEnd(
+  WidgetTester tester,
+  Widget app,
+  PointerDeviceKind kind,
+) async {
+  tester.view
+    ..devicePixelRatio = 1
+    ..physicalSize = const Size(400, 700);
+  addTearDown(tester.view.reset);
+  await tester.pumpWidget(const SizedBox.expand());
+  await tester.pumpWidget(app);
+  await tester.pump(const Duration(seconds: 1));
+  final box = find.byKey(_field);
+  final text = find.descendant(of: box, matching: find.byType(EditableText));
+  await tester.tapAt(
+    Offset(tester.getRect(box).right - 14, tester.getRect(text).center.dy),
+    kind: kind,
+  );
+  for (var i = 0; i < 8; i++) {
+    await tester.pump(const Duration(milliseconds: 100));
+  }
+  final opened = find.text(_words.last).evaluate().isNotEmpty;
+  await tester.pumpWidget(const SizedBox.expand());
+  await tester.pump(const Duration(seconds: 1));
+  return opened;
 }
 
 const List<String> _words = ['Amber', 'Birch', 'Coral', 'Dusty'];

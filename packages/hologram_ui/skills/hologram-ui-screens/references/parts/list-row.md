@@ -21,7 +21,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `VoidCallback? onTap`: Called on a tap; null for a row that is not a target.
 - `bool selected = false`: Whether it is the chosen row: lit from its emitter.
 - `bool enabled = true`: Whether it can be tapped.
-- `EdgeInsetsGeometry? padding`: Room round its content (12 by 10 by default).
+- `EdgeInsetsGeometry? padding`: The space round the content; null uses 12 at the sides and 10 above and below.
 
 ## Read a message
 

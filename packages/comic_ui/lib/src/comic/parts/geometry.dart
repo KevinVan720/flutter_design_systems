@@ -3,13 +3,14 @@ import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// A point at radius [r] and angle [a] in degrees around ([cx], [cy]).
+/// The point at the radius [r] and the angle [a], in degrees, around ([cx],
+/// [cy]).
 Offset comicPolar(double cx, double cy, double r, double a) {
   final t = a * math.pi / 180;
   return Offset(cx + r * math.cos(t), cy - r * math.sin(t));
 }
 
-/// Connects [pts] in order and closes the contour when [close] is true.
+/// A path through [pts], which is closed when [close] is true.
 Path comicPolyPath(Iterable<Offset> pts, {bool close = true}) {
   final p = Path();
   var first = true;
@@ -21,34 +22,34 @@ Path comicPolyPath(Iterable<Offset> pts, {bool close = true}) {
   return p;
 }
 
-/// A stroke paint using [color] and the logical-pixel [width].
+/// A paint for lines of the width [width].
 Paint comicStrokePaint(Color color, double width) => Paint()
   ..style = PaintingStyle.stroke
   ..strokeWidth = width
   ..color = color;
 
-/// A solid fill paint using [color].
+/// A paint for areas.
 Paint comicFillPaint(Color color) => Paint()
   ..style = PaintingStyle.fill
   ..color = color;
 
-/// A small repeatable random: a burst's jags and a seed's pick don't change between runs or devices.
+/// Random numbers that are the same each time the app runs.
 class ComicRand {
   /// Creates a [ComicRand].
   ComicRand(int seed) : _s = (seed * 2654435761 + 12345) & 0x7FFFFFFF;
   int _s;
 
-  /// The next repeatable pseudo-random value in the half-open range 0 to 1.
+  /// The next number, from 0 to 1.
   double next() {
     _s = (_s * 1103515245 + 12345) & 0x7FFFFFFF;
     return _s / 0x7FFFFFFF;
   }
 
-  /// A repeatable pseudo-random value between [a] and [b].
+  /// The next number between [a] and [b].
   double range(double a, double b) => a + (b - a) * next();
 }
 
-/// The points of a jagged star in a box [w] by [h]: every other point out on the border, every other in at [inner].
+/// The points of a jagged star in a box of [w] by [h].
 List<Offset> comicBurstPoints(
   double w,
   double h, {

@@ -13,12 +13,12 @@ import 'badge.dart';
 import 'common.dart';
 import 'opening.dart';
 
-/// One place of an [AntMenu], or a name with places under it.
+/// An item of an [AntMenu]: a page, a submenu or a group with a title.
 ///
 /// {@category Navigation}
 @immutable
 class AntMenuItem<T extends Object> {
-  /// The place [value], shown as [label], or a menu of [children].
+  /// An item with [label] for the page [value], or with [children] a submenu.
   const AntMenuItem({
     required this.value,
     required this.label,
@@ -29,7 +29,7 @@ class AntMenuItem<T extends Object> {
     this.children,
   }) : isGroup = false;
 
-  /// A quiet name over the [children].
+  /// A title above [children].
   const AntMenuItem.group({
     required this.label,
     required List<AntMenuItem<T>> this.children,
@@ -40,29 +40,29 @@ class AntMenuItem<T extends Object> {
        enabled = true,
        isGroup = true;
 
-  /// What it stands for.
+  /// The value it stands for.
   final T? value;
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What stands at the row's end, usually how many things are there. In a
-  /// collapsed menu an [AntBadge] stands on the icon.
+  /// What is at the end of the row, usually a number. While the menu is
+  /// collapsed, an [AntBadge] is on the icon.
   final Widget? extra;
 
-  /// Whether it destroys something.
+  /// Whether the item is destructive, such as deleting. It is then red.
   final bool danger;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// The places under it.
+  /// The items in the submenu or the group.
   final List<AntMenuItem<T>>? children;
 
-  /// Whether it is only a name over its [children].
+  /// Whether it is a title above its [children].
   final bool isGroup;
 
   bool _holds(T? chosen) =>
@@ -70,24 +70,20 @@ class AntMenuItem<T extends Object> {
       false;
 }
 
-/// How an [AntMenu] lies.
+/// Whether an [AntMenu] is at the side or at the top.
 ///
 /// {@category Navigation}
 enum AntMenuMode {
-  /// Down the side; places under a name unroll below it.
+  /// At the side. A submenu opens below its item.
   inline,
 
-  /// Along the top; places under a name open below it.
+  /// At the top. A submenu opens over the page.
   horizontal,
 }
 
-/// The places of an app, down its side or along its top. The one that shows is
-/// blue.
+/// The navigation of an app, at the side or at the top.
 ///
-/// Down the side it can be [collapsed] to its icons. A [dark] one stands on deep
-/// blue, in a light app too; in an [AntSider] it is as dark as that is.
-///
-/// On a phone take an [AntTabBar].
+/// On a phone, use an [AntTabBar].
 ///
 /// ```dart
 /// AntMenu<Place>(
@@ -106,7 +102,7 @@ enum AntMenuMode {
 ///
 /// {@category Navigation}
 class AntMenu<T extends Object> extends StatefulWidget {
-  /// A menu of [items] at [value].
+  /// A menu with [items].
   const AntMenu({
     super.key,
     required this.items,
@@ -120,34 +116,38 @@ class AntMenu<T extends Object> extends StatefulWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The items, in order.
   final List<AntMenuItem<T>> items;
 
-  /// The one that shows; null for none.
+  /// The value of the selected item; null for none.
   final T? value;
 
-  /// Called with the place chosen; null turns the menu off.
+  /// Called with the value of the pressed item; null disables the items.
   final ValueChanged<T>? onChanged;
 
-  /// How it lies.
+  /// Whether it is at the side or at the top.
   final AntMenuMode mode;
 
-  /// Whether only its icons show, in a column 80 wide. A name opens its places
-  /// beside it then.
+  /// Whether only the icons are shown, in a column 80 wide. A submenu then
+  /// opens beside its item.
   final bool collapsed;
 
-  /// Whether it has white words on [AntColors.sider]; when null, it is as the
-  /// [AntSider] round it, on the same ground, and light where there is none.
+  /// Whether it has white text on a dark background. When null, it looks as the
+  /// [AntSider] around it, or light without one.
   final bool? dark;
 
-  /// The names whose places show at first; those over [value] when null.
+  /// The values of the submenus that are open at first; when null, those with
+  /// [value] in them.
   final Set<T>? initiallyOpen;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [AntThemeData.menuStyle]: the ground, the words, the icons
-  /// and, in [WidgetState.selected], the row that shows.
+  /// Its style, over [AntThemeData.menuStyle]. The text and the icon can differ
+  /// for [WidgetState.selected].
+  ///
+  /// Uses only `backgroundColor`, that of the whole menu, `foregroundColor`,
+  /// `textStyle`, `iconColor`, `iconSize` and `mouseCursor`.
   final AntStyle? style;
 
   @override

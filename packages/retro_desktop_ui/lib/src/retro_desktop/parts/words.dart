@@ -1,17 +1,15 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The text a part draws from a slot that takes a widget (a button's label, a window's title). A [Text] child is drawn
-/// as that text in the part's [style] (its own style merged over the part's, so what it sets wins) and with the part's
-/// line rules ([maxLines], [overflow], [textAlign]...) where it sets none: the look's lettering, centred on its
-/// capitals as the part centres its own text. Any other widget is laid out as given, under the part's text style and
-/// with the text's colour for its icons.
+/// Shows the widget that an app gives as a label or a title, in the text style of the component.
+///
+/// A [Text] keeps what it sets itself. Any other widget gets the style as the default for its texts and icons.
 ///
 /// ```dart
 /// const RetroDesktopSlotText(Text('Save'), style: TextStyle(fontSize: 12), maxLines: 1)
 /// ```
 class RetroDesktopSlotText extends StatelessWidget {
-  /// Draws [child] as a part's text.
+  /// Shows [child] in [style].
   const RetroDesktopSlotText(
     this.child, {
     super.key,
@@ -27,37 +25,37 @@ class RetroDesktopSlotText extends StatelessWidget {
     this.textHeightBehavior,
   });
 
-  /// The text: a [Text], or any widget.
+  /// The label or the title.
   final Widget child;
 
-  /// The part's text style, under the [Text]'s own.
+  /// The text style of the component.
   final TextStyle? style;
 
-  /// The part's strut, where the [Text] sets none.
+  /// The strut style, for a [Text] without one.
   final StrutStyle? strutStyle;
 
-  /// The part's alignment, where the [Text] sets none.
+  /// The alignment, for a [Text] without one.
   final TextAlign? textAlign;
 
-  /// Whether the part's text wraps, where the [Text] doesn't say.
+  /// Whether the text wraps, for a [Text] that doesn't say.
   final bool? softWrap;
 
-  /// The part's overflow, where the [Text] sets none.
+  /// What happens to text that doesn't fit, for a [Text] that doesn't say.
   final TextOverflow? overflow;
 
-  /// The part's text scaler, where the [Text] sets none.
+  /// The text scale, for a [Text] without one.
   final TextScaler? textScaler;
 
-  /// The part's line limit, where the [Text] sets none.
+  /// The greatest number of lines, for a [Text] without one.
   final int? maxLines;
 
-  /// What a screen reader reads, where the [Text] sets nothing.
+  /// What a screen reader reads, for a [Text] that doesn't say.
   final String? semanticsLabel;
 
-  /// The part's width basis, where the [Text] sets none.
+  /// How the width is measured, for a [Text] that doesn't say.
   final TextWidthBasis? textWidthBasis;
 
-  /// The part's line-height behaviour, where the [Text] sets none.
+  /// How the line height is applied, for a [Text] that doesn't say.
   final TextHeightBehavior? textHeightBehavior;
 
   @override
@@ -167,8 +165,7 @@ class RetroDesktopSlotText extends StatelessWidget {
   }
 }
 
-/// The plain text of a text slot: a [Text]'s data or its span's text, a [RichText]'s; null for any other widget (it
-/// reads itself to a screen reader). What a part measures, matches and names its node with.
+/// The text of a [Text] or a [RichText], or null for any other widget.
 ///
 /// ```dart
 /// retroDesktopPlainText(const Text('Save')) == 'Save'
@@ -181,8 +178,7 @@ String? retroDesktopPlainText(Widget? widget) => switch (widget) {
   _ => null,
 };
 
-/// The text a slot draws: [widget] when given, else [text] as a [Text], else null. A field's `label` beside its
-/// `labelText` reads through this, the widget winning.
+/// [widget], or [text] as a [Text], or null if both are null.
 ///
 /// ```dart
 /// retroDesktopTextOr(null, 'Name')

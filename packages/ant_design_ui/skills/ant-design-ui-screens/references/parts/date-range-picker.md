@@ -21,14 +21,14 @@ A date range picker takes a first and a last day.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `String? labelText`: Its name, over it.
-- `String? hintText`: What stands in it on a phone while it is empty; the localized "Select range" when null.
+- `String? hintText`: Shown on a phone while it is empty; "Select range" in the app's language when null.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether it has to be filled in.
-- `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
-- `AntFieldVariant? variant`: How its box looks; as its form says when null.
-- `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
-- `AntStyle? popupStyle`: The look of the panel under it over `AntThemeData.dropdownStyle`.
+- `bool required = false`: Whether it must be filled in.
+- `AntSize? size`: The size; when null, that of its form, or `AntSize.middle` without one.
+- `AntFieldVariant? variant`: How the field looks; when null, as in its form.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
+- `AntStyle? popupStyle`: The style of the calendar that opens, over `AntThemeData.dropdownStyle`.
 
 ## Its pieces
 

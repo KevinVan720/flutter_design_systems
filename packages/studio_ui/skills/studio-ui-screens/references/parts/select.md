@@ -19,21 +19,21 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
 - `String? hintText`: Shown while nothing is chosen.
-- `String? helperText`: A note under it.
-- `String? errorText`: What is wrong, under it.
-- `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
-- `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
-- `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
-- `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `FocusNode? focusNode`
-- `Widget Function(BuildContext, T)? optionBuilder`: An option's text in the list and in the window when chosen, in place of its `StudioSelectItem.label` (which stays its name for typeahead and a screen reader): a `Text` in the row's lettering, or any widget.
+- `Widget Function(BuildContext, T)? optionBuilder`: Builds an option in place of its label, in the list and in the field.
 
 ## Its pieces
 
 `StudioSelectItem<T>(…)`
 
-- `required T value`: What choosing it sets.
-- `required String label`: What it is called.
+- `required T value`: The value that choosing it gives.
+- `required String label`: Its label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

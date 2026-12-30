@@ -3,8 +3,7 @@ import 'package:ui_core/ui_core.dart' show RawPopoverSide;
 
 import '../theme.dart';
 
-/// The surface's rise: a fade and 8 of travel from the side it opens on, by
-/// the overlay's spring.
+/// Fades [child] in and moves it by 8 from the side it opens on.
 Widget fluent2Rise(
   Animation<double> animation,
   RawPopoverSide side,

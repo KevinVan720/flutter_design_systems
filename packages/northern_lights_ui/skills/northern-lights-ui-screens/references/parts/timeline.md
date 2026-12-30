@@ -19,12 +19,12 @@ A timeline lists events in the order they happened.
 
 `AuroraTimelineEntry(…)`
 
-- `required Widget title`: What happens.
-- `Widget? time`: When.
-- `Widget? details`: More about it.
-- `AuroraTimelineStatus status = AuroraTimelineStatus.done`: How far it has come.
-- `Widget? mark`: A mark of its own in place of `status`'s, such as an `AuroraWorkMark`: the line makes room for it.
-- `String? semanticStatus`: How far it has come, in words for a screen reader; null: what goes on, is still to come or went wrong is said in the app's language, and `mark` speaks for itself; empty: nothing.
+- `required Widget title`: What happened.
+- `Widget? time`: When it happened.
+- `Widget? details`: More text below the title.
+- `AuroraTimelineStatus status = AuroraTimelineStatus.done`: Its state.
+- `Widget? mark`: A mark in place of that of the `status`, such as an `AuroraWorkMark`.
+- `String? semanticStatus`: The state for a screen reader.
 
 Used with it: [`AuroraButton`](button.md).
 

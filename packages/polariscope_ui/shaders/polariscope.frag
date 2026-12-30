@@ -266,7 +266,7 @@ float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean, float u
   gate += 0.06 * m * uDrift.yx;
   float run = mix(clamp(0.46 * max(hs.x, hs.y), 110.0, 210.0), clamp(2.4 * m, 44.0, 118.0), small) * mix(0.84, 1.26, h.y);
   q += run * 0.17 * vec2(sin(q.y / (0.40 * run) + a.y), sin(q.x / (0.52 * run) + a.z));
-  q += run * 0.06 * uDrift.zw * sin(q.yx / (0.75 * run) + h.xy);
+  if (uDrift.z != 0.0 || uDrift.w != 0.0) q += run * 0.06 * uDrift.zw * sin(q.yx / (0.75 * run) + h.xy);
   vec2 v = (q - gate) * vec2(mix(1.2, 0.86, h.z), mix(0.9, 1.22, h.z));
   float u = length(v);
   vec2 nv = v / max(u, 1e-3);
@@ -282,35 +282,43 @@ float castFlow(vec2 q, vec2 at, vec2 hs, float r, float seed, vec2 lean, float u
       + 430.0 * exp(-weld * weld)
       + 400.0 * wall * (1.0 - 0.7 * exp(-s * s));
   // In about half of them a second, thinner stream came in across from it.
-  vec2 w = (q - (hs - gate) - 0.2 * hs * (h.yw - 0.5)) * vec2(1.0, 1.1);
-  float s2 = length(w) / (run * 0.72);
-  g += mix(820.0, 420.0, small) * smoothstep(0.42, 0.62, h.z) * exp(-s2 * s2 * 1.2);
-  // How much of the piece it covers: from the walls in to the depth at which
-  // that share of its area is taken, further where the flow is thick. The
-  // depth here has no ridge down the middle, so the clear part has no points.
-  // Near 1 the clear parts take colour too.
+  if (h.z > 0.42) {
+    vec2 w = (q - (hs - gate) - 0.2 * hs * (h.yw - 0.5)) * vec2(1.0, 1.1);
+    float s2 = length(w) / (run * 0.72);
+    g += mix(820.0, 420.0, small) * smoothstep(0.42, 0.62, h.z) * exp(-s2 * s2 * 1.2);
+  }
   float cover = uFilmR.w;
-  float round_ = hs.x + hs.y;
-  float in_ = 1.0 - 0.5 * (round_ - sqrt(max(round_ * round_ - 4.0 * cover * hs.x * hs.y, 0.0))) / m;
-  float reach = max(0.25 * m * (1.0 - in_ * in_), 4.0);
-  vec2 c = at - b;
-  vec2 dw = (b * b - c * c) / hs;
-  float k = 0.10 * m;
-  float deep = max(-k * log(exp(-dw.x / k) + exp(-dw.y / k)), 0.0);
-  float past = deep / reach * mix(1.35, 0.66, clamp(g / 900.0, 0.0, 1.0));
-  // Narrower bands fold back on themselves, so there are more of them over
-  // the same stretch. What is covered stays as it was.
-  float folds = max(1.0 / wide - 1.0, 0.0);
-  g *= 1.0 - 0.55 * min(folds * 2.0, 1.0) * smoothstep(300.0, 720.0, g) * (0.5 - 0.5 * cos(5.6 * s * folds));
   // A filled part (ink, a body of dye) is covered all over, as ink covers
   // it: it takes the piece's whole flow, never its quiet middle, and as much
   // of it as its own cover asks. So it keeps its colour wherever it lies.
   bool own = uEdge.x > 0.5;
-  if (!own) g *= 1.0 - smoothstep(0.7, 1.2, past) * (1.0 - smoothstep(0.88, 1.0, cover)) * (1.0 - min(up, 1.0));
+  float open = 1.0;
+  if (!own && cover < 1.0) {
+    // How much of the piece it covers: from the walls in to the depth at which
+    // that share of its area is taken, further where the flow is thick. The
+    // depth here has no ridge down the middle, so the clear part has no points.
+    // Near 1 the clear parts take colour too.
+    float round_ = hs.x + hs.y;
+    float in_ = 1.0 - 0.5 * (round_ - sqrt(max(round_ * round_ - 4.0 * cover * hs.x * hs.y, 0.0))) / m;
+    float reach = max(0.25 * m * (1.0 - in_ * in_), 4.0);
+    vec2 c = at - b;
+    vec2 dw = (b * b - c * c) / hs;
+    float k = 0.10 * m;
+    float deep = max(-k * log(exp(-dw.x / k) + exp(-dw.y / k)), 0.0);
+    float past = deep / reach * mix(1.35, 0.66, clamp(g / 900.0, 0.0, 1.0));
+    open = 1.0 - smoothstep(0.7, 1.2, past) * (1.0 - smoothstep(0.88, 1.0, cover)) * (1.0 - min(up, 1.0));
+  }
+  // Narrower bands fold back on themselves, so there are more of them over
+  // the same stretch. What is covered stays as it was.
+  float folds = max(1.0 / wide - 1.0, 0.0);
+  if (folds > 0.0) g *= 1.0 - 0.55 * min(folds * 2.0, 1.0) * smoothstep(300.0, 720.0, g) * (0.5 - 0.5 * cos(5.6 * s * folds));
+  g *= open;
   g *= 1.0 + 1.3 * up;
-  float full = 430.0 + 90.0 * sin(q.x / (0.9 * run) + a.x) * sin(q.y / (0.7 * run) + a.w);
   float filled = own ? clamp(2.0 * (uEdge.x - 1.0), 0.0, 1.0) : smoothstep(0.80, 1.0, cover);
-  g = mix(g, sqrt(g * g + full * full), filled);
+  if (filled > 0.0) {
+    float full = 430.0 + 90.0 * sin(q.x / (0.9 * run) + a.x) * sin(q.y / (0.7 * run) + a.w);
+    g = mix(g, sqrt(g * g + full * full), filled);
+  }
   return max(g * uPrintR.y * (1.0 + 0.06 * dot(lean, nv)), 0.0);
 }
 
@@ -382,6 +390,94 @@ vec3 srgbEncode(vec3 c) {
   return mix(c * 12.92, 1.055 * pow(c, vec3(1.0 / 2.4)) - 0.055, step(0.0031308, c));
 }
 
+// How much of the line of a control known by its outline alone lies [depth]
+// inside it: the moulded edge's, 1.4 px wide.
+float outlineAt(float plastic, float px, float depth) {
+  return plastic * (1.0 - smoothstep(1.4 - 0.5 / px, 1.4 + 0.5 / px, depth)) * uEdge.z;
+}
+
+// That line's colour: 3.5:1 against the plastic beside it, darker by day and
+// lighter by night. Worked in the screen's own sRGB, against the plastic
+// [body], its bands undyed [clear] and the ground it stands on, whichever is
+// the nearest: by day the darkest, by night the lightest.
+vec3 outlineOn(vec3 body, vec3 clear) {
+  vec3 lin = srgbLinear(pow(clamp(body, 0.0, 1.0), vec3(1.0 / 2.2)));
+  vec3 bare = srgbLinear(pow(clamp(clear, 0.0, 1.0), vec3(1.0 / 2.2)));
+  vec3 gnd = srgbLinear(clamp(uGround.rgb, 0.0, 1.0));
+  vec3 lum = vec3(0.2126, 0.7152, 0.0722);
+  float Lb = dot(lin, lum);
+  float Lc = dot(bare, lum);
+  float Lg = dot(gnd, lum);
+  vec3 lined;
+  if (uOpt.y < 0.5) {
+    float L = max(Lb, max(Lc, Lg));
+    lined = lin + vec3(max(3.5 * (L + 0.05) - 0.05 - Lb, 0.0));
+  } else {
+    float L = min(Lb, min(Lc, Lg));
+    lined = lin * clamp(((L + 0.05) / 3.5 - 0.05) / max(Lb, 1e-4), 0.0, 1.0);
+  }
+  return pow(srgbEncode(clamp(lined, 0.0, 1.0)), vec3(2.2));
+}
+
+// A piece's own colours at the retardation [G]: the light they add to a dark
+// ground, the light they leave of a pale one.
+vec3 glintAt(float G) {
+  vec2 uv = vec2(G / GMAX, 9.5 / 16.0);
+#ifdef IMPELLER_TARGET_OPENGLES
+  uv.y = 1.0 - uv.y;
+#endif
+  return pow(texture(uLut, uv).rgb, vec3(2.2));
+}
+
+vec3 tintAt(float G) {
+  vec2 uv = vec2(G / GMAX, 8.5 / 16.0);
+#ifdef IMPELLER_TARGET_OPENGLES
+  uv.y = 1.0 - uv.y;
+#endif
+  return pow(texture(uLut, uv).rgb, vec3(2.2)) / 0.92;
+}
+
+// How strong the colour a piece holds at rest shows at [at]: one sun for the
+// page, full in its light and part of it in the shade.
+float restAt(vec2 at) {
+  return uFilm.x * mix(uOpt.y < 0.5 ? 0.62 : 0.5, 1.0, sunlight(at + vec2(uFilm.y, uFilmR.z), uFilm.zw));
+}
+
+// Linear light [col] as the screen's, with a grain of one of its levels where a
+// piece holds its own colours, so dark bands don't step.
+vec3 shown(vec3 col, vec2 p) {
+  vec3 c = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
+  if (uFilm.x > 0.0) c += (fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  return c;
+}
+
+// A plate at rest with nothing on it: its ground, the colour it was cast with
+// and its moulded edge. Most of a page is this, and it needs little of what is
+// below.
+void plate(vec2 p, float d) {
+  float px = uOpt.z;
+  float plastic = 1.0 - smoothstep(-0.5, 0.5, d * px);
+  bool dark = uOpt.y < 0.5;
+  vec3 col = pow(uGround.rgb, vec3(2.2));
+  if (uFilm.x > 0.0) {
+    vec2 at = p + uFilmBox.zw;
+    float G = castFlow(at, at, uFilmBox.xy, uFilmR.x, uFilmR.y, uFilm.zw, 0.0);
+    float s = restAt(at);
+    col = dark ? col + glintAt(G) * s : col * mix(vec3(1.0), tintAt(G), s);
+  }
+  float depth = max(-d, 0.0);
+  float tau = max(max(1.25, 1.5 / px), 0.45 * uEdge.y);
+  if (depth < max(tau + 0.3, 1.4 + 0.5 / px)) {
+    vec3 body = col;
+    float sil = plastic * (1.0 - smoothstep(0.0, tau + 0.3, depth)) * uGround.a;
+    col = dark ? col + vec3(sil * 0.16) : col * (1.0 - sil * 0.22);
+    float edgeLine = uEdge.z > 0.0 ? outlineAt(plastic, px, depth) : 0.0;
+    if (edgeLine > 0.0) col = mix(col, outlineOn(body, body), edgeLine);
+  }
+  float cover = plastic * uOpt.w;
+  fragColor = vec4(shown(col, p) * cover, cover);
+}
+
 void main() {
   vec2 p = FlutterFragCoord().xy - uOrigin.xy;
   vec2 size = uGeo.xy;
@@ -391,6 +487,14 @@ void main() {
   float px = uOpt.z;
   float pad = uOrigin.z;
   float r = min(uGeo.z, min(b.x, b.y));
+
+  bool loaded = uLoad0.z > 0.0 || uLoad1.z > 0.0 || uLoad2.z > 0.0 || uLoad3.z > 0.0;
+  bool marked = uAna.x > 0.0 || uPrint.z > 0.0 || uPrintR.w > 0.0 || uNotch.w > 0.0 || uSlot.w > 0.0
+      || uGrooveP.x > 0.0 && max(max(uGroove.x, uGroove.y), max(uGroove.z, uGroove.w)) >= 0.0;
+  if (shape < 0.5 && !loaded && !marked) {
+    plate(p, sdBox(pc, b, r));
+    return;
+  }
 
   float d;
   float dS;
@@ -508,7 +612,11 @@ void main() {
 #ifdef IMPELLER_TARGET_OPENGLES
   uv.y = 1.0 - uv.y;
 #endif
-  vec3 df = pow(texture(uLut, uv).rgb, vec3(2.2));
+  // The bare field shows on clear plastic alone, and under a print, a dye or
+  // the tint plate.
+  bool printed = uPrint.z > 0.0;
+  vec3 df = vec3(0.0);
+  if (!resting_ || printed || uAna.x > 0.0 || uPrintR.w > 0.0) df = pow(texture(uLut, uv).rgb, vec3(2.2));
   // The ink is read without the tint plate: focus shows round a print,
   // never recolours it.
   vec3 dfInk = df;
@@ -550,18 +658,9 @@ void main() {
   vec3 tint = vec3(1.0);
   float s = 0.0;
   if (resting_) {
-    vec2 day = vec2(G / GMAX, 8.5 / 16.0);
-    vec2 night = vec2(G / GMAX, 9.5 / 16.0);
-#ifdef IMPELLER_TARGET_OPENGLES
-    day.y = 1.0 - day.y;
-    night.y = 1.0 - night.y;
-#endif
-    tint = pow(texture(uLut, day).rgb, vec3(2.2)) / 0.92;
-    glint = pow(texture(uLut, night).rgb, vec3(2.2));
-    // One sun for the page: full colour in its light, part of it in the
-    // shade. A resting mouse warms the colour a little where it is.
-    float sun = mix(uOpt.y < 0.5 ? 0.62 : 0.5, 1.0, sunlight(at + vec2(uFilm.y, uFilmR.z), uFilm.zw));
-    s = uFilm.x * sun;
+    if (printed || uOpt.y > 0.5) tint = tintAt(G);
+    if (printed || uOpt.y < 0.5) glint = glintAt(G);
+    s = restAt(at);
     // Where a load raises the orders their colour warms a little, never past
     // what words stand on.
     float raise = max(smoothstep(0.0, 320.0, G - flow), 0.6 * min(up, 1.0));
@@ -606,53 +705,32 @@ void main() {
   sil = max(sil, line * plastic * (uOpt.y < 0.5 ? 0.55 : 1.4));
   col = uOpt.y < 0.5 ? col + vec3(sil * 0.16) : col * (1.0 - sil * 0.22);
   if (uEdge.z > 0.0 && !cut) {
-    // A control known by its outline alone: the moulded edge's line, 1.4 px
-    // inside the outline, reads 3.5:1 against the plastic beside it, darker
-    // by day and lighter by night.
-    float depth = max(-d, 0.0);
-    float edgeLine = plastic * (1.0 - smoothstep(1.4 - 0.5 / px, 1.4 + 0.5 / px, depth)) * uEdge.z;
-    // Worked in the screen's own sRGB, against the plastic, its bands
-    // undyed and the ground it stands on, whichever is the nearest: by day
-    // the darkest, by night the lightest.
-    vec3 lin = srgbLinear(pow(clamp(body, 0.0, 1.0), vec3(1.0 / 2.2)));
-    vec3 bare = srgbLinear(pow(clamp(clear, 0.0, 1.0), vec3(1.0 / 2.2)));
-    vec3 gnd = srgbLinear(clamp(uGround.rgb, 0.0, 1.0));
-    vec3 lum = vec3(0.2126, 0.7152, 0.0722);
-    float Lb = dot(lin, lum);
-    float Lc = dot(bare, lum);
-    float Lg = dot(gnd, lum);
-    vec3 lined;
-    if (uOpt.y < 0.5) {
-      float L = max(Lb, max(Lc, Lg));
-      lined = lin + vec3(max(3.5 * (L + 0.05) - 0.05 - Lb, 0.0));
-    } else {
-      float L = min(Lb, min(Lc, Lg));
-      lined = lin * clamp(((L + 0.05) / 3.5 - 0.05) / max(Lb, 1e-4), 0.0, 1.0);
-    }
-    lined = pow(srgbEncode(clamp(lined, 0.0, 1.0)), vec3(2.2));
-    col = mix(col, lined, edgeLine);
+    float edgeLine = outlineAt(plastic, px, max(-d, 0.0));
+    if (edgeLine > 0.0) col = mix(col, outlineOn(body, clear), edgeLine);
   }
-  if (uPrint.z > 0.0) {
+  if (printed) {
     // A face printed in ink on the plastic, its fringes over the ink.
     float dp = sdBox(p - uPrint.xy, uPrint.zw, uPrintC.a);
     float onPrint = (1.0 - smoothstep(-0.5, 0.5, dp * px)) * plastic;
     float sh = length(Ds);
     float plain = sh / max(sh + length(D - Ds), 1e-6);
     vec3 ink = pow(uPrintC.rgb, vec3(2.2));
-    vec3 face = printFace(ink, dfInk, uPrintR.z, plain);
+    vec3 face;
     // A printed face keeps to its words' side by itself, so where a load
     // raises the orders it may bring out their colours in full: never the
     // first order's glow.
     if (resting_) {
       float lift = max(smoothstep(0.0, 300.0, G - flow), min(up, 1.0));
-      face = mix(restingInk(ink, glint, tint, G, mix(s, 1.0, 0.85 * lift)), face, 0.75 * lift * smoothstep(380.0, 640.0, G));
+      float turned = 0.75 * lift * smoothstep(380.0, 640.0, G);
+      face = restingInk(ink, glint, tint, G, mix(s, 1.0, 0.85 * lift));
+      if (turned > 0.0) face = mix(face, printFace(ink, dfInk, uPrintR.z, plain), turned);
+    } else {
+      face = printFace(ink, dfInk, uPrintR.z, plain);
     }
     col = mix(col, face, onPrint);
   }
   float cover = plastic * (cut ? 1.0 - smoothstep(pad * 0.55, pad * 0.95, e) : 1.0) * uOpt.w;
-  vec3 c = pow(clamp(col, 0.0, 1.0), vec3(1.0 / 2.2));
-  // A grain of one level of the screen, so dark bands don't step.
-  if (resting_) c += (fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453) - 0.5) / 255.0;
+  vec3 c = shown(col, p);
   float a = 1.0;
   if (cut) {
     // A window's ring lies on its own plate, so it is drawn only where it

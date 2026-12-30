@@ -14,35 +14,29 @@ import '../pressable/pressable.dart';
 import '../../parts/content.dart';
 import '../../parts/corners.dart';
 
-/// How large a [LedgerIconButton] stands, at [LedgerDensity.standard] (each
-/// density step takes 4 off).
+/// The size of a [LedgerIconButton].
 enum LedgerIconButtonSize {
-  /// 36 round, its glyph 18: the way back, a sheet's close, a ringed tool.
+  /// 36, as for a close button.
   small(LedgerChromeMetrics.ringButton, LedgerChromeMetrics.ringGlyph),
 
-  /// 40 round, its glyph 20: the bell, a bar's tool.
+  /// 40, as in an app bar.
   medium(LedgerChromeMetrics.iconButton, LedgerChromeMetrics.iconGlyph),
 
-  /// 48 round, its glyph 20: beside a large button or a field, on their
-  /// line.
+  /// 48, for one beside a large button or a field.
   large(48, LedgerChromeMetrics.iconGlyph);
 
   const LedgerIconButtonSize(this.size, this.glyph);
 
-  /// Its side at [LedgerDensity.standard].
+  /// The width and height at the standard density.
   final double size;
 
-  /// Its glyph's size.
+  /// The size of the icon.
   final double glyph;
 }
 
-/// A round button of one glyph in the text colour, saying [semanticLabel]: bare,
-/// or with [LedgerIconButton.outlined] ringed in the rule (the way back, a
-/// sheet's close, the desktop's bell). [showBadge] marks it with the green
-/// dot ringed in the paper (unread notes). A null [onPressed] disables it:
-/// its glyph in pencil, the tertiary text colour. It lays out at the minimum tap target round
-/// its surface at every size (40 for a finger, 24 for a pointer). A left or right chevron or arrow turns the other way in a
-/// right-to-left page, so a way back points to the reading start.
+/// A round button with only an icon.
+///
+/// [LedgerIconButton.outlined] has a border.
 ///
 /// ```dart
 /// LedgerIconButton(Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {})
@@ -52,7 +46,7 @@ enum LedgerIconButtonSize {
 /// LedgerIconButton.outlined(Icon(LucideIcons.chevronLeft), semanticLabel: 'Back to Home', size: LedgerIconButtonSize.small, onPressed: () {})
 /// ```
 class LedgerIconButton extends StatelessWidget {
-  /// A bare glyph.
+  /// A button without a border.
   const LedgerIconButton(
     this.icon, {
     required this.semanticLabel,
@@ -67,7 +61,7 @@ class LedgerIconButton extends StatelessWidget {
     super.key,
   }) : outlined = false;
 
-  /// A glyph ringed in the rule.
+  /// A button with a border.
   const LedgerIconButton.outlined(
     this.icon, {
     required this.semanticLabel,
@@ -82,50 +76,42 @@ class LedgerIconButton extends StatelessWidget {
     super.key,
   }) : outlined = true;
 
-  /// Its glyph.
+  /// Its icon. An arrow or a chevron is mirrored from right to left.
   final Widget icon;
 
-  /// Where the surface stands in its tap target where the target is larger:
-  /// centred, or on the edge a keyline runs ([AlignmentDirectional.centerStart]
-  /// at the start of a column, [AlignmentDirectional.centerEnd] at its end),
-  /// the target growing away from it.
+  /// Where the button is in the area that can be pressed, when that is larger.
   final AlignmentDirectional tapAlignment;
 
-  /// What it does, spoken (Back to Home, Close).
+  /// What the button does, as its name for a screen reader.
   final String semanticLabel;
 
-  /// What a press does; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// How large it stands.
+  /// Its size.
   final LedgerIconButtonSize size;
 
-  /// Whether a rule rings it.
+  /// Whether it has a border.
   final bool outlined;
 
-  /// This button's look, over `components.iconButton`.
+  /// Its style, over [LedgerComponentThemes.iconButton].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
-  /// Whether it carries the green dot.
+  /// Whether it has a green dot, for something new.
   final bool showBadge;
 
-  /// Whether it is a toggle that is on: filled in the text colour, its glyph
-  /// in the paper, as a chosen filter pill; heard as pressed. Null: an
-  /// ordinary button.
+  /// Whether a button that switches something is on; null when it isn't one.
   final bool? selected;
 
-  /// The button's focus; never disposed when given.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its side at [size] under [t]'s density: what a line it shares with
-  /// text is made as tall as, so it stands on the line's middle.
+  /// The width and height of a button of [size] in [t].
   ///
   /// ```dart
   /// SizedBox(height: LedgerIconButton.sideOf(t, LedgerIconButtonSize.medium), child: row)
@@ -265,9 +251,9 @@ class LedgerIconButton extends StatelessWidget {
   static const double _floor = 28;
 }
 
-/// The bell: the owner's notifications, its green dot while any are
-/// unread, saying "Notifications, [unread] unread". Bare in the phone's
-/// top bar; [LedgerBell.outlined] ringed on the desktop's masthead.
+/// A button that opens the notifications, with a dot while some are unread.
+///
+/// A [LedgerTopBar] shows it by itself. [LedgerBell.outlined] has a border.
 ///
 /// ```dart
 /// LedgerBell(unread: 1, onPressed: () {})
@@ -277,7 +263,7 @@ class LedgerIconButton extends StatelessWidget {
 /// LedgerBell.outlined(unread: 1, onPressed: () {})
 /// ```
 class LedgerBell extends StatelessWidget {
-  /// A bare bell.
+  /// A bell without a border.
   const LedgerBell({
     required this.unread,
     required this.onPressed,
@@ -288,7 +274,7 @@ class LedgerBell extends StatelessWidget {
     super.key,
   }) : _outlined = false;
 
-  /// A bell ringed in the rule (the desktop's masthead).
+  /// A bell with a border.
   const LedgerBell.outlined({
     required this.unread,
     required this.onPressed,
@@ -299,10 +285,10 @@ class LedgerBell extends StatelessWidget {
     super.key,
   }) : _outlined = true;
 
-  /// How many notes are unread.
+  /// How many notifications are unread.
   final int unread;
 
-  /// What a press does; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// {@macro ledger.focusNode}
@@ -313,17 +299,12 @@ class LedgerBell extends StatelessWidget {
 
   final bool _outlined;
 
-  /// Where the bell stands in its tap target where the target is larger:
-  /// centred, or on the edge a keyline runs ([AlignmentDirectional.centerStart]
-  /// at the start of a column, [AlignmentDirectional.centerEnd] at its end),
-  /// the target growing away from it.
+  /// Where the button is in the area that can be pressed, when that is larger.
   final AlignmentDirectional tapAlignment;
 
-  /// Its look, over `components.iconButton`.
+  /// Its style, over [LedgerComponentThemes.iconButton].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

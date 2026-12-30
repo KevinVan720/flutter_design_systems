@@ -1,5 +1,4 @@
-/// How a thing comes and goes in Appliance: a legend moves on by one place, and a
-/// counter's digits turn over as the flaps of a clock radio.
+/// The movement of the digits in a counter and of the text in a swap.
 library;
 
 import 'dart:math' as math;
@@ -7,10 +6,10 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child] going in the first half of a change and coming in the second, so that
-/// one of two pieces is there to read at a time.
+/// Shows [child] as it comes in the second half of a change and as it goes in the first, so that only one of the two
+/// can be seen.
 class ApplianceShown extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child], shown as far as [presence].
   const ApplianceShown({
     super.key,
     required this.presence,
@@ -19,16 +18,16 @@ class ApplianceShown extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How far it has come, from 0 to 1.
   final Animation<double> presence;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How far a newer one has replaced it, from 0 to 1.
   final ValueGetter<double>? covered;
 
-  /// How far below its place it comes from, or goes to.
+  /// How far below its place it begins and ends.
   final double from;
 
-  /// What comes or goes.
+  /// The widget that comes or goes.
   final Widget child;
 
   @override
@@ -49,10 +48,9 @@ class ApplianceShown extends StatelessWidget {
   );
 }
 
-/// A digit on the two halves of a flap. The upper half of the old one falls
-/// before the new one, then the lower half of the new one before the old.
+/// A digit that turns over, as on a flip clock: first the upper half, then the lower.
 class ApplianceFlap extends SingleChildRenderObjectWidget {
-  /// [child], there as far as [presence].
+  /// [child], shown as far as [presence].
   const ApplianceFlap({
     super.key,
     required this.presence,
@@ -61,13 +59,13 @@ class ApplianceFlap extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How far it has come, from 0 to 1.
   final Animation<double> presence;
 
-  /// Whether it is the one that comes.
+  /// Whether it is the new one.
   final bool isAhead;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How far a newer one has replaced it, from 0 to 1.
   final ValueGetter<double> covered;
 
   @override

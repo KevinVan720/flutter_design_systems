@@ -8,13 +8,13 @@ A name and a line of help round a control that has none of its own.
 
 - `required Widget child`: The control.
 - `String? labelText`: What the control is.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label, any widget, in place of `labelText`; a screen reader hears its `Text`'s text.
 - `Widget? helper`: Help under it, any widget, in place of `helperText`.
 - `Widget? error`: What is wrong under it, any widget, in place of `errorText`.
-- `bool required = false`: Whether an answer is required.
-- `bool enabled = true`: Whether the control takes input.
+- `bool required = false`: Whether it has to be filled in.
+- `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The control's focus node, so a tap on the label focuses it.
 - `bool? mergeSemantics`: Whether the control is one node named by the label.
 

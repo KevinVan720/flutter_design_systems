@@ -4,31 +4,22 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
-/// A number set anew when it changes, as a clerk re-colours a figure: engraved
-/// in the serif, and only the pieces that changed are rewritten, each fading out
-/// where it stands as its successor colours in over it, in [LedgerMotion.slow];
-/// nothing rolls or slides. A unit's word is one piece. Places are counted from
-/// the end, so the units stay put when a new leading digit is written in, and
-/// every digit takes the width of the widest one so the figure never shivers.
-/// It lands on exactly the value it was given and, with reduced motion on,
-/// swaps. It stands as in a sentence of the reader's direction.
-/// It reads as the figure printed ([format] renders it: `12 days`, `1,284`).
-/// [style] defaults to the engraved medium figure.
+/// A number whose digits change with an animation.
 ///
 /// ```dart
 /// LedgerCounter(streak, format: (v) => '\$v days')
 /// ```
 class LedgerCounter extends StatelessWidget {
-  /// A number at [value] that is redrawn when it changes.
+  /// The number [value].
   const LedgerCounter(this.value, {this.style, this.format, super.key});
 
-  /// The number shown.
+  /// The number.
   final int value;
 
-  /// The type it prints in; null is the theme's medium figure.
+  /// The text style; null takes [LedgerThemeData.figureMedium].
   final TextStyle? style;
 
-  /// How the value is rendered; plain digits when omitted.
+  /// The number as text; null writes only its digits.
   final String Function(int value)? format;
 
   @override

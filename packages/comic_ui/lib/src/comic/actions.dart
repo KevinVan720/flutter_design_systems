@@ -1,4 +1,4 @@
-/// Secondary actions and chips on the same control scale as the primary action.
+/// The link.
 library;
 
 import 'package:ui_core/ui_core.dart' show RawCorner;
@@ -15,13 +15,14 @@ import 'knobs.dart' show ComicSpace;
 import 'parts/content.dart';
 import 'parts/corners.dart';
 
-/// A textual navigation action, underlined and announced as a link.
+/// A text that opens another page or a website. In a sentence it has the size
+/// of the text around it.
 ///
 /// ```dart
 /// ComicLink(Text('Read the issue'), onPressed: open)
 /// ```
 class ComicLink extends StatelessWidget {
-  /// Creates a link.
+  /// A link with [child].
   const ComicLink(
     this.label, {
     super.key,
@@ -32,27 +33,25 @@ class ComicLink extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Per-state appearance above the quiet-button theme.
+  /// Its style, over [ComicComponentThemes.textButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
-  /// Destination name.
+  /// The text.
   final Widget label;
 
-  /// Caller-owned focus and sentence underline.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Underlines the link when it appears within prose.
+  /// Whether it is underlined, as a link in a sentence should be.
   final bool inSentence;
 
-  /// Navigation callback; null is disabled.
+  /// Called when pressed; null disables the link.
   final VoidCallback? onPressed;
 
   /// {@template comic.autofocus}
-  /// Whether the part asks for the focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 

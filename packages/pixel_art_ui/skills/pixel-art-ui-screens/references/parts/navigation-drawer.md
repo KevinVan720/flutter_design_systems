@@ -18,7 +18,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required ValueChanged<int> onDestinationSelected`: Called with the place chosen.
 - `bool extended = false`: True for the column of rows, each glyph beside its name.
 - `Widget? header`: The app's name over the rows.
-- `Widget? action`: A key over the places: the main action.
+- `Widget? action`: A button above the destinations, for the app's main action.
 - `Widget? footer`: What stands under the rows.
 
 Used with it: [`PixelDestination`](page.md), [`PixelGapY`](page.md), [`PixelIcon`](drawn-in-pixels.md).

@@ -1,4 +1,4 @@
-/// Cyberdeck's gauge: [CyberdeckGauge], a reading on a segmented arc.
+/// [CyberdeckGauge], a value on an arc.
 library;
 
 import 'dart:math' as math;
@@ -14,27 +14,15 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawGaugeDetails, RawMeterZone;
 
-/// A reading on an arc, as a HUD draws it: a ring of flat segments from the
-/// lower left round the top to the lower right, square-ended, each a slot
-/// of the well edged in the rule; the segments up to the reading lit in the
-/// fill and edged in the fill's edge. The reading stands in the middle in
-/// the figures, [label] under it in the deck's lettering, the scale's ends
-/// under the arc.
-///
-/// With [low] or [high] (an HTML meter's marks) the lit segments take the
-/// status colours in place of the fill: success where the reading is in the
-/// [optimum]'s zone, warning a step from it, danger two steps from it.
-///
-/// Display only: no focus. A screen reader hears one node, [semanticLabel]
-/// (else [label]) and the reading as [valueFormat] writes it ("72 km/h"),
-/// else as a percentage of the scale. Right to left the arc runs the other
-/// way, as a progress bar fills.
+/// A value on an arc, such as a speed or a load. With [low] or [high] its
+/// colour says whether the value is good. To set a value, use a
+/// [CyberdeckDialPicker].
 ///
 /// ```dart
 /// CyberdeckGauge(value: 72, max: 120, high: 100, label: 'Speed', valueFormat: RawChartValueFormat(suffix: ' km/h'))
 /// ```
 class CyberdeckGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge for [value], from [min] to [max].
   const CyberdeckGauge({
     super.key,
     required this.value,
@@ -50,37 +38,37 @@ class CyberdeckGauge extends StatelessWidget {
     this.size = 168,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value.
   final double value;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// Where the low zone ends; null: none.
+  /// Where the low range ends; null for none.
   final double? low;
 
-  /// Where the high zone starts; null: none.
+  /// Where the high range starts; null for none.
   final double? high;
 
-  /// The best value, which sets which zone is good; null: the middle.
+  /// The best value, which decides which range is good; null is the middle.
   final double? optimum;
 
-  /// What it reads, under the reading ("Speed").
+  /// The label below the value.
   final String? label;
 
-  /// How the reading and the scale's ends are written.
+  /// Writes the value and the ends of the scale.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it; null: [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears in place of the reading.
+  /// The value for a screen reader; null reads the value as it is shown.
   final String? semanticValue;
 
-  /// Its width; it stands a little shorter, the arc open at its foot.
+  /// Its width.
   final double size;
 
   @override

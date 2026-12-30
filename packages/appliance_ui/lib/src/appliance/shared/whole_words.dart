@@ -1,14 +1,12 @@
-/// Words that break only between words.
+/// Text that breaks only between words.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// [child], one text, laid out as given while its longest word fits the width;
-/// where that word is wider (large text on a small button) the whole text is set
-/// smaller, just enough for it, before the word breaks in two.
+/// Makes the text in [child] smaller when its longest word doesn't fit the width, so that no word breaks.
 class ApplianceWholeWords extends SingleChildRenderObjectWidget {
-  /// Keeps the words of [child] whole.
+  /// The text of [child], made smaller when a word does not fit.
   const ApplianceWholeWords({super.key, required Widget super.child});
 
   @override

@@ -22,8 +22,7 @@ double _widest(RawPopoverInfo info) {
       : info.maxSize.width;
 }
 
-/// What a field gives to choose from: beside the field in a popover, and in a
-/// sheet under a finger on a phone. Not exported.
+/// Opens what a field has to choose from: a popover, or a sheet on a phone.
 class AuroraChooser extends StatefulWidget {
   /// The field of [fieldBuilder], which opens what [builder] builds.
   const AuroraChooser({
@@ -34,17 +33,16 @@ class AuroraChooser extends StatefulWidget {
     required this.builder,
   });
 
-  /// The sheet's heading.
+  /// The title of the sheet.
   final String title;
 
-  /// The popover's name for a screen reader; [title] when null.
+  /// The name of the popover for a screen reader; null reads the [title].
   final String? semanticLabel;
 
-  /// The field.
+  /// Builds the field.
   final AuroraChooserFieldBuilder fieldBuilder;
 
-  /// What there is to choose from. It closes what it stands on with its second
-  /// argument.
+  /// Builds what is to be chosen from. Call `close` to close it.
   final Widget Function(BuildContext context, VoidCallback close) builder;
 
   @override

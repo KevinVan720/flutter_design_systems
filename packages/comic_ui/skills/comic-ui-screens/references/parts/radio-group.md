@@ -18,19 +18,19 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required List<ComicRadio<T>> options`: Pickup and Courier in reading order.
 - `T? groupValue`: The single chosen delivery method.
 - `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
-- `String? errorText`: What is wrong, under the options, as a text field shows it: its options takes the danger ink and says it is invalid.
+- `String? errorText`: The error text below the options; null when there is no error.
 
 ## Its pieces
 
 `ComicRadio<T>(value, label, …)`
 
-- `T value`: Its returned value.
-- `String label`: Its name and optional explanation.
-- `Widget? noteWidget`: The note as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `String? note`: The explanation below the name.
-- `Widget? leading`: A picture of the choice between its mark and its name: a palette's swatches.
-- `bool enabled = true`: Whether this option can be selected.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? noteWidget`: The note as a widget, shown in place of `note`.
+- `Widget? labelWidget`: The label as a widget, shown in place of `label`.
+- `String? note`: A quieter text below the label.
+- `Widget? leading`: Something before the label, such as a few colours.
+- `bool enabled = true`: Whether it can be selected.
 
 ## Choose a delivery method
 

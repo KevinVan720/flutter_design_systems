@@ -4,12 +4,11 @@ import 'package:flutter/widgets.dart';
 // word in another language, where the platform has one. The platform's
 // words are ui_core's (RawWidgetsLocalizations).
 
-/// Whether the app speaks English, where Civic says its own house words.
+/// Whether the app is in English.
 bool civicEnglish(BuildContext context) =>
     (Localizations.maybeLocaleOf(context)?.languageCode ?? 'en') == 'en';
 
-/// [house] in English, else [platform]: the platform's word for the same
-/// thing in the app's language.
+/// [house] in English, else [platform].
 String civicLocalizedText(
   BuildContext context,
   String house,

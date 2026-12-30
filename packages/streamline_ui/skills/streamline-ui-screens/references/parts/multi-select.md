@@ -21,15 +21,15 @@ A multi-select is a field that holds several answers from a list.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: Help below it.
 - `String? errorText`: What is wrong, below it; the red jewel lights.
-- `FocusNode? focusNode`: Its focus.
-- `StreamlineStyle? menuStyle`: The list's style over `StreamlineThemeData.menuStyle`.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `StreamlineStyle? menuStyle`: The style of its list, over `StreamlineThemeData.menuStyle`.
 
 ## Its pieces
 
 `StreamlineSelectItem<T>(…)`
 
 - `required T value`: The value it stands for.
-- `required String label`: Its name.
+- `required String label`: Its label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Tag a draft

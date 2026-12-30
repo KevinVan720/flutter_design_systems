@@ -21,27 +21,27 @@ import 'common.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// What a badge, a tag, a banner or a status says about its subject.
+/// What a tag, a badge, a banner or a status means, which gives it its colour.
 ///
 /// {@category Feedback}
 enum PolariscopeTone {
-  /// Nothing in particular.
+  /// Nothing special: grey.
   neutral,
 
   /// For information.
   info,
 
-  /// Done, or well.
+  /// Good or done.
   success,
 
-  /// Needs a look.
+  /// Something to watch.
   warning,
 
-  /// Failed, or about to destroy something.
+  /// An error, or something that destroys.
   danger,
 }
 
-/// The ink of [tone] in [c].
+/// The colour of [tone] in [c].
 Color _toneInk(PolariscopeColors c, PolariscopeTone tone) => switch (tone) {
   PolariscopeTone.neutral => c.inkSoft,
   PolariscopeTone.info => c.info,
@@ -50,7 +50,7 @@ Color _toneInk(PolariscopeColors c, PolariscopeTone tone) => switch (tone) {
   PolariscopeTone.danger => c.danger,
 };
 
-/// Words that read on [ink]: dark on a light ink, light on a dark one.
+/// A text colour that can be read on [ink].
 Color _onInk(PolariscopeColors c, Color ink) =>
     ink.computeLuminance() > 0.4 ? const Color(0xFF0B0F17) : c.onDanger;
 
@@ -61,8 +61,8 @@ PolariscopeIconData _toneIcon(PolariscopeTone tone) => switch (tone) {
   PolariscopeTone.danger => PolariscopeIcons.error,
 };
 
-/// A count or a dot printed in ink: on its own, or at the top end corner of
-/// [child] (an icon's unread count).
+/// A number or a dot, at the corner of [child] or alone, such as the count of
+/// unread messages.
 ///
 /// ```dart
 /// PolariscopeBadge(
@@ -74,7 +74,7 @@ PolariscopeIconData _toneIcon(PolariscopeTone tone) => switch (tone) {
 ///
 /// {@category Feedback}
 class PolariscopeBadge extends StatelessWidget {
-  /// A badge reading [label] (a dot when null).
+  /// A badge with [label], or a dot when it is null.
   const PolariscopeBadge({
     super.key,
     this.label,
@@ -84,21 +84,24 @@ class PolariscopeBadge extends StatelessWidget {
     this.style,
   });
 
-  /// Its words, short: a count. A dot when null.
+  /// The text, such as a count; null shows a dot.
   final String? label;
 
-  /// What it marks; the badge alone when null.
+  /// What it is on; null shows the badge alone.
   final Widget? child;
 
-  /// Its ink.
+  /// What it means, which gives it its colour.
   final PolariscopeTone tone;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.badgeStyle]: `backgroundColor` (the
-  /// ink of its face), `foregroundColor` and `textStyle` (its words), and its
-  /// own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.badgeStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` replaces the colour of the [tone].
   final PolariscopeStyle? style;
 
   @override
@@ -177,8 +180,7 @@ class PolariscopeBadge extends StatelessWidget {
   }
 }
 
-/// A short label moulded as a small clear part: a status, a category. Its
-/// [tone] marks it with a printed dot; [onDeleted] adds a remove cross.
+/// A small label, such as a status or a category.
 ///
 /// ```dart
 /// const PolariscopeTag(label: 'Due today', tone: PolariscopeTone.warning)
@@ -186,7 +188,7 @@ class PolariscopeBadge extends StatelessWidget {
 ///
 /// {@category Feedback}
 class PolariscopeTag extends StatelessWidget {
-  /// A tag reading [label].
+  /// A tag with [label].
   const PolariscopeTag({
     super.key,
     required this.label,
@@ -196,21 +198,22 @@ class PolariscopeTag extends StatelessWidget {
     this.style,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// Its dot's ink; no dot when neutral.
+  /// Its colour.
   final PolariscopeTone tone;
 
-  /// An icon in place of the dot.
+  /// An icon in place of the dot of the [tone].
   final Widget? icon;
 
-  /// Shows a remove cross that calls this.
+  /// Called when its remove button is pressed; null shows none.
   final VoidCallback? onDeleted;
 
-  /// Its style over [PolariscopeThemeData.tagStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.tagStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -294,9 +297,7 @@ class PolariscopeTag extends StatelessWidget {
   }
 }
 
-/// A message across a page, on a plate: its [tone]'s icon, the [title] and
-/// [message], [actions] at the end and a close key when [onDismiss] is
-/// given.
+/// A message on a page, with an icon for its [tone].
 ///
 /// ```dart
 /// PolariscopeBanner(
@@ -309,7 +310,7 @@ class PolariscopeTag extends StatelessWidget {
 ///
 /// {@category Feedback}
 class PolariscopeBanner extends StatelessWidget {
-  /// A banner saying [message].
+  /// A banner with [message].
   const PolariscopeBanner({
     super.key,
     required this.message,
@@ -321,27 +322,28 @@ class PolariscopeBanner extends StatelessWidget {
     this.style,
   });
 
-  /// What it says.
+  /// The message, usually a [Text].
   final Widget message;
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// Its icon's ink, and the icon when [icon] is null.
+  /// What it means, which gives it its colour.
   final PolariscopeTone tone;
 
-  /// An icon in place of the tone's.
+  /// The icon; the tone's when null.
   final Widget? icon;
 
-  /// Keys at its end.
+  /// Buttons below the text.
   final List<Widget> actions;
 
-  /// Shows a close key that calls this.
+  /// Called when its close button is pressed; null shows none.
   final VoidCallback? onDismiss;
 
-  /// Its style over [PolariscopeThemeData.bannerStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
-  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.bannerStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -441,8 +443,8 @@ class PolariscopeBanner extends StatelessWidget {
   }
 }
 
-/// A page's state when it has nothing to show, or failed: an icon on a
-/// moulded disc, a [title], a [message] and [actions], centred.
+/// A page or a card without content, such as an empty list or an error: it says
+/// why, and what the user can do.
 ///
 /// ```dart
 /// PolariscopeStatusView(
@@ -460,7 +462,7 @@ class PolariscopeBanner extends StatelessWidget {
 ///
 /// {@category Feedback}
 class PolariscopeStatusView extends StatelessWidget {
-  /// A status titled [title].
+  /// A status view with [title].
   const PolariscopeStatusView({
     super.key,
     required this.title,
@@ -472,27 +474,29 @@ class PolariscopeStatusView extends StatelessWidget {
     this.style,
   });
 
-  /// What happened, short.
+  /// What happened, in short, usually a [Text].
   final Widget title;
 
   /// More about it, and what to do.
   final Widget? message;
 
-  /// The disc's icon; the tone's when null and [tone] is given.
+  /// The icon; that of the [tone] when null.
   final Widget? icon;
 
-  /// The icon's ink; soft ink when null.
+  /// What the status means, which gives the icon its colour; null uses the soft
+  /// text colour.
   final PolariscopeTone? tone;
 
-  /// Keys under the words.
+  /// The buttons, in order.
   final List<Widget> actions;
 
-  /// Smaller, for a card or a list.
+  /// Whether it is smaller, such as for a card.
   final bool compact;
 
-  /// Its style over [PolariscopeThemeData.statusViewStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.statusViewStyle].
+  ///
+  /// Uses `foregroundColor` and `textStyle`, and [PolariscopeBands] and
+  /// [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -581,9 +585,7 @@ class PolariscopeStatusView extends StatelessWidget {
   }
 }
 
-/// A moulded ring with a load running round it, so its fringes travel: work
-/// under way for an unknown time. With Reduce Motion the load stands at the
-/// top.
+/// A round loading indicator, for work that takes an unknown time.
 ///
 /// {@category Feedback}
 class PolariscopeSpinner extends StatefulWidget {
@@ -595,14 +597,15 @@ class PolariscopeSpinner extends StatefulWidget {
     this.style,
   });
 
-  /// Its diameter.
+  /// Its width and height.
   final double size;
 
-  /// What a screen reader says; the localized "loading" when null.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.spinnerStyle]: its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.spinnerStyle].
+  ///
+  /// Uses [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -678,12 +681,11 @@ class _SpinnerState extends State<PolariscopeSpinner>
   }
 }
 
-/// A placeholder for content still loading: clear plastic of the content's
-/// shape, still (it costs no frames).
+/// A placeholder for content that is loading.
 ///
 /// {@category Feedback}
 class PolariscopeSkeleton extends StatelessWidget {
-  /// A bar [height] tall, [width] wide (the room's width when null).
+  /// A placeholder of [width] by [height].
   const PolariscopeSkeleton({
     super.key,
     this.width,
@@ -692,7 +694,7 @@ class PolariscopeSkeleton extends StatelessWidget {
     this.style,
   }) : circle = false;
 
-  /// A disc [height] across: an avatar's place.
+  /// A round placeholder, [height] across, such as for an avatar.
   const PolariscopeSkeleton.circle({
     super.key,
     this.height = 40,
@@ -701,21 +703,21 @@ class PolariscopeSkeleton extends StatelessWidget {
   }) : width = height,
        circle = true;
 
-  /// Its width; null fills the width it is given (160 in a [Row], which gives
-  /// none).
+  /// The width; null fills the space, or is 160 in a [Row].
   final double? width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Whether it is a disc.
+  /// Whether it is round.
   final bool circle;
 
-  /// What a screen reader says; the localized "loading" when null.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.skeletonStyle]: its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.skeletonStyle].
+  ///
+  /// Uses [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -759,10 +761,10 @@ class PolariscopeSkeleton extends StatelessWidget {
   }
 }
 
-/// A measure within a known range (storage used, a battery): a strip of
-/// plastic with the value printed along it, in the success ink where the
-/// value is good, the warning ink where it is not, the danger ink where it
-/// is bad ([low], [high] and [optimum] say which is which).
+/// A bar for a value in a known range, such as the used storage.
+///
+/// With [low], [high] and [optimum] its colour says whether the value is good.
+/// For the progress of a task, use a [PolariscopeProgressBar].
 ///
 /// ```dart
 /// const PolariscopeMeter(value: 0.72, high: 0.8, semanticLabel: 'Storage')
@@ -790,11 +792,10 @@ class PolariscopeMeter extends StatelessWidget {
        onActivePartChanged = null,
        assert(min < max);
 
-  /// A meter of several [parts], printed one after the other on the strip, each in
-  /// an ink of its own, and under it a line for each with its name and its value.
+  /// A meter of several [parts], each in its own colour, with a line for each
+  /// below.
   ///
-  /// The pointer, a tap or the arrow keys pick a part: the strip is loaded there,
-  /// and the others fade.
+  /// The pointer, a tap or the arrow keys pick a part.
   ///
   /// ```dart
   /// PolariscopeMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], semanticLabel: 'Storage', total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
@@ -817,54 +818,56 @@ class PolariscopeMeter extends StatelessWidget {
        optimum = null,
        semanticValue = null;
 
-  /// The parts, in order ([PolariscopeMeter.parts]); null: it measures one thing.
+  /// The parts; null for a meter with one [value].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// The value of the whole. When it is null or less than the sum of the
+  /// [parts], the sum is the whole.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick as
-  /// the others; null: only the clear plastic.
+  /// The label for what is left of [total], such as "Free"; null for none.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes one of the values in [parts], such as with a unit; as a plain
+  /// number when null.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a line under the strip with its name and its value.
+  /// Whether the names and values of [parts] are listed below the bar.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what is
-  /// free; null: none.
+  /// Called with the index of the picked part, which is the length of [parts]
+  /// for what is left, and with null when none is picked.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The measure.
+  /// The value.
   final double value;
 
-  /// The range's least.
+  /// The lowest value.
   final double min;
 
-  /// The range's most.
+  /// The highest value.
   final double max;
 
-  /// Under this the value is low.
+  /// Below this the value is low; null for no such limit.
   final double? low;
 
-  /// Over this the value is high.
+  /// Above this the value is high; null for no such limit.
   final double? high;
 
-  /// The best value: it says whether low or high is good.
+  /// The best value. It decides whether low or high is good.
   final double? optimum;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// What a screen reader says for the value; a percentage when null.
+  /// The value for a screen reader; a percentage when null.
   final String? semanticValue;
 
-  /// Its style over [PolariscopeThemeData.meterStyle]: its own light
-  /// ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]). [parts] have
-  /// inks of their own.
+  /// Its style, over [PolariscopeThemeData.meterStyle].
+  ///
+  /// Uses [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// It doesn't change the colours of the [parts].
   final PolariscopeStyle? style;
 
   @override
@@ -1140,7 +1143,7 @@ class _PartsMeter extends StatelessWidget {
   }
 }
 
-/// The printed length of a meter.
+/// The filled part of a meter.
 class _Fill extends CustomPainter {
   _Fill({required this.fraction, required this.color, required this.rtl});
 
@@ -1165,13 +1168,11 @@ class _Fill extends CustomPainter {
       old.fraction != fraction || old.color != color || old.rtl != rtl;
 }
 
-/// Pull [child]'s list down past its top to refresh it: a raised disc comes
-/// down with the pull, its arrow turning, and holds a spinner while
-/// [onRefresh] runs.
+/// A list that is loaded again when the user pulls it down at its top.
 ///
 /// {@category Feedback}
 class PolariscopeRefreshIndicator extends StatelessWidget {
-  /// [child] refreshed by [onRefresh].
+  /// A list that calls [onRefresh].
   const PolariscopeRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -1180,18 +1181,18 @@ class PolariscopeRefreshIndicator extends StatelessWidget {
     this.style,
   });
 
-  /// Refreshes the list; the spinner shows until it completes.
+  /// Loads the list again. The indicator is shown until the `Future` completes.
   final Future<void> Function() onRefresh;
 
-  /// The scrolling list.
+  /// The list.
   final Widget child;
 
-  /// What a screen reader calls the refresh action.
+  /// The name of the action for a screen reader.
   final String? refreshLabel;
 
-  /// Its style over [PolariscopeThemeData.refreshStyle]: `backgroundColor` (its
-  /// plate), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.refreshStyle].
+  ///
+  /// Uses `backgroundColor`, and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

@@ -1,5 +1,5 @@
-/// Confirmations nobody gives by accident: a block slid along a track, and a
-/// button held until it has filled.
+/// Controls for a step that must not happen by accident: a strip to slide and a
+/// button to hold.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,17 +16,12 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a block on a track, for a step that should never happen by
-/// accident, like paying. The block goes with the finger or the mouse and fills
-/// the track behind it. At the end it confirms; let go before, it goes back.
+/// A strip to slide for a step that must not happen by accident, such as
+/// paying. Let go before the end, and nothing happens.
 ///
-/// [onConfirm] may return a Future: the block shows the work, then a check, or
-/// it goes back when it fails. Done stays done; to start again, give it a new
-/// key.
-///
-/// Without sliding: press the block, then the place that opens at the end of
-/// the track. With the keyboard, the arrow keys and End move the block and
-/// Enter confirms at the end. In a right-to-left page it runs to the left.
+/// Without sliding, press the block and then the end of the strip, or use the
+/// arrow keys and Enter. Once it is done it stays done; give it a new key to
+/// start again.
 ///
 /// ```dart
 /// CarbonSlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
@@ -34,7 +29,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Forms}
 class CarbonSlideToConfirm extends StatelessWidget {
-  /// A track that says [label] and calls [onConfirm] at its end.
+  /// A strip labelled [label].
   const CarbonSlideToConfirm({
     super.key,
     required this.label,
@@ -49,39 +44,40 @@ class CarbonSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the track: what sliding does.
+  /// The label, which says what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called at the end of the strip; null disables it. When it returns a
+  /// [Future], the strip shows the work, then a check mark, or goes back when
+  /// it fails.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; "Working" when null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" when null.
   final String? doneLabel;
 
-  /// The icon on the block; null: an arrow.
+  /// The icon on the block; an arrow when null.
   final Widget? icon;
 
-  /// Whether it deletes something: what the block leaves behind it is in the
-  /// danger colour.
+  /// Whether it deletes something: the strip fills with red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// This slide's style, over [CarbonThemeData.confirmStyle].
-  /// Reads only `fill` (what the block leaves behind it), `foreground` (the
-  /// words), `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle` and
-  /// `shadows`.
+  /// Its style, over [CarbonThemeData.confirmStyle]. `backgroundColor` is what
+  /// fills the strip.
+  ///
+  /// Doesn't use `iconColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `iconSize` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -273,15 +269,12 @@ class CarbonSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button that fills from its start while it is held, for a
-/// step that should never happen by accident, like deleting. Full, it confirms.
-/// Let go before, it empties again and says to keep holding.
+/// A button to hold for a step that must not happen by accident, such as
+/// deleting. It fills while it is held; let go before it is full, and nothing
+/// happens.
 ///
-/// [onConfirm] may return a Future: the button shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// Enter or Space can be held too. Once it is done it stays done; give it a new
+/// key to start again.
 ///
 /// ```dart
 /// CarbonHoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
@@ -289,7 +282,7 @@ class CarbonSlideToConfirm extends StatelessWidget {
 ///
 /// {@category Forms}
 class CarbonHoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button labelled [label].
   const CarbonHoldToConfirm({
     super.key,
     required this.label,
@@ -305,42 +298,41 @@ class CarbonHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// The label, which says what holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when the button is full; null disables it. When it returns a
+  /// [Future], the button shows the work, then a check mark, or that it failed.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] is running; "Working" when null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" when null.
   final String? doneLabel;
 
-  /// The icon at the button's end; null: none.
+  /// An icon at the end of the button.
   final Widget? icon;
 
-  /// Whether it deletes something: its words, and what fills it, are in the
-  /// danger colour.
+  /// Whether it deletes something: it is red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// This button's style, over [CarbonThemeData.confirmStyle].
-  /// Reads only `fill` (what fills it), `foreground` (its icon and words),
-  /// `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`, and
-  /// `shadows`.
+  /// Its style, over [CarbonThemeData.confirmStyle]. `backgroundColor` is what
+  /// fills the button.
+  ///
+  /// Doesn't use `iconColor`, `padding`, `iconSize` and `overlayColor`.
   final CarbonStyle? style;
 
   @override

@@ -18,8 +18,8 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `RawDateRange? selectedRange`: Initially selected date range (when `mode` is `RawCalendarMode.range`).
 - `RawCalendarMode mode = RawCalendarMode.single`: Selection mode (`single`, `range`, or `multi`).
 - `RawCalendarController? controller`: Optional external calendar controller.
-- `DateTime? currentDate`: The day marked as today without a `controller`; the device's when null.
-- `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the month or in a row over it, the one with the days chosen marked, where `mode` is `RawCalendarMode.range`.
+- `DateTime? currentDate`: The day that is marked as today, without a `controller`; null takes the device's.
+- `List<RawNamedDateRange> namedRanges = const []`: Ranges with a name, such as "Last 7 days", for `RawCalendarMode.range`.
 - `ValueChanged<DateTime>? onChanged`: Called when a single day is selected.
 - `ValueChanged<RawDateRange?>? onRangeChanged`: Called when the selected range updates.
 

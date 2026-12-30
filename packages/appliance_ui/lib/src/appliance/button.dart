@@ -1,6 +1,4 @@
-/// Appliance's buttons: [ApplianceButton] (a moulded key; `.filled` the
-/// signal-orange key for a screen's main action; `.text` a printed legend
-/// with no key round it) and [ApplianceIconButton] (a square key).
+/// [ApplianceButton] and [ApplianceIconButton].
 library;
 
 import 'dart:math' as math;
@@ -10,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'finish.dart';
+import 'in_field.dart';
 import 'material.dart';
 import 'shared/control_light.dart';
 import 'shared/slot.dart';
@@ -18,31 +17,18 @@ import 'shared/corners.dart';
 
 enum _ButtonKind { key, filled, text }
 
-/// A button: a moulded plastic key, lit from the top. A press sinks it into
-/// the panel (its legend goes down with it) and it comes back up on its
-/// spring when let go.
+/// A button. [ApplianceButton.filled] is for the main action of a page, in the
+/// accent colour. [ApplianceButton.text] has no surface, for less important
+/// actions. With [isDestructiveAction] each is in the danger colour.
 ///
-/// The unnamed constructor is the ordinary key; [ApplianceButton.filled] is
-/// a screen's one main action, the signal-orange key; [ApplianceButton.text]
-/// is a quiet action printed on the panel, with no key round it.
-/// [isDestructiveAction] prints any of them in the danger colour (and makes
-/// the filled key a danger key, for the dialog that confirms a removal).
-///
-/// A null [onPressed] disables it: the key stands lower and its legend
-/// greys. It takes the width it is given when that is tight (a column that
-/// stretches its children) and its content's otherwise.
-///
-/// Reads [style]'s `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
-/// `textStyle` and `iconSize`, then its kind's theme slot
-/// ([ApplianceThemeData.buttonStyle], [ApplianceThemeData.filledButtonStyle]
-/// or [ApplianceThemeData.textButtonStyle]). The depth, the light and the
-/// corners stay the look's.
+/// It takes the width it is given when that is fixed, and that of its label
+/// otherwise.
 ///
 /// ```dart
 /// ApplianceButton.filled(onPressed: () => add(item), child: const Text('Add to basket'))
 /// ```
 class ApplianceButton extends StatelessWidget {
-  /// An ordinary key.
+  /// A button with [child] as its label.
   const ApplianceButton({
     super.key,
     required this.onPressed,
@@ -54,7 +40,7 @@ class ApplianceButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _ButtonKind.key;
 
-  /// A screen's one main action: the signal-orange key.
+  /// A button for the main action of a page, in the accent colour.
   const ApplianceButton.filled({
     super.key,
     required this.onPressed,
@@ -66,8 +52,8 @@ class ApplianceButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _ButtonKind.filled;
 
-  /// A quiet action: its legend printed on the panel in the signal's text colour,
-  /// with no key. Its text stands on the line its neighbours start on.
+  /// A button without a surface, for less important actions, with its label in
+  /// the accent colour.
   const ApplianceButton.text({
     super.key,
     required this.onPressed,
@@ -79,27 +65,24 @@ class ApplianceButton extends StatelessWidget {
     this.autofocus = false,
   }) : _kind = _ButtonKind.text;
 
-  /// The legend: a [Text] in Appliance's lettering (cap-centred, up to two
-  /// lines centred, then an ellipsis; its text said to a screen reader), or
-  /// any widget as given, centred on the key.
+  /// The label: a [Text], which can take two lines, or any widget.
   final Widget child;
 
-  /// What a press does; null disables the button.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// A glyph before the legend, 20 px.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the action destroys something (removes an item, deletes an
-  /// address): printed in the danger colour, as `CupertinoDialogAction`
-  /// names it.
+  /// Whether the action destroys something, as deleting; the button is then in
+  /// the danger colour.
   final bool isDestructiveAction;
 
-  /// This button's style, over its kind's theme slot.
+  /// Its style, over [ApplianceThemeData.buttonStyle],
+  /// [ApplianceThemeData.filledButtonStyle] or
+  /// [ApplianceThemeData.textButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// {@macro design.focusNode}
@@ -110,15 +93,13 @@ class ApplianceButton extends StatelessWidget {
 
   final _ButtonKind _kind;
 
-  /// An [ApplianceStyle] from single values, as Material's
-  /// `ElevatedButton.styleFrom`, for [style] or a part theme: [fill] and
-  /// [foreground] hold in every state, as Appliance answers a press, a
-  /// hover and focus with the key's travel, depth and backlight rather than a
-  /// tint; disabled, its text fades unless [disabledForeground] says
-  /// otherwise. [depth] is how far the key stands out (1 raised, 0 level, -1
-  /// sunken), [shadows] are cast in place of its moulded shade, [side] draws
-  /// an edge at its width, [shape] moulds the key to any border; the rest
-  /// are [RawStyle]'s.
+  /// Makes a style for [style] or the theme from single values, as Material's
+  /// `ElevatedButton.styleFrom`.
+  ///
+  /// [fill] and [foreground] are the same in every state; only a disabled
+  /// button is fainter, unless [disabledForeground] is given. [depth] is 1 for
+  /// a raised button, 0 for a flat one and -1 for a lower one. [side] draws a
+  /// border, and [shadows] replace the shadow.
   ///
   /// ```dart
   /// ApplianceButton.filled(onPressed: () {}, style: ApplianceButton.styleFrom(fill: const Color(0xFF2F6FB0), shape: const StadiumBorder()), child: const Text('Save'))
@@ -213,9 +194,8 @@ class ApplianceButton extends StatelessWidget {
                         ApplianceSpacing.large + theme.density.paddingDelta,
                     vertical: ApplianceSpacing.tight,
                   ));
-        final least =
-            layered.minimumSize ??
-            Size(text ? 0 : theme.controlHeight, theme.controlHeight);
+        final height = ApplianceInField.heightOf(context, theme.controlHeight);
+        final least = layered.minimumSize ?? Size(text ? 0 : height, height);
         final minimum = Size(
           least.width,
           applianceGrownHeight(context, least.height),
@@ -308,10 +288,10 @@ class ApplianceButton extends StatelessWidget {
   }
 }
 
-/// The pale lamp-light a filled key glows with in dark mode when it has the focus.
+/// The light round the main button with the keyboard focus in dark mode.
 const Color _litRim = Color(0xFFFFE8BD);
 
-/// A key's surface in [states].
+/// The surface of a button in [states].
 ApplianceSurfaceDecoration _keyFace(
   ApplianceThemeData theme,
   Set<WidgetState> states,
@@ -387,20 +367,14 @@ ApplianceSurfaceDecoration _keyFace(
   }
 }
 
-/// An icon button.
-///
-/// A square key holding one glyph: a top bar's way back, a toolbar's
-/// action. [selected] latches it down (a toggle: a favourite, a list view)
-/// and lights its lamp.
-///
-/// A null [onPressed] disables it. [semanticLabel] says what it does, as a
-/// tooltip would.
+/// A button with only an icon. With [selected] true it stays down, with a light
+/// on.
 ///
 /// ```dart
 /// ApplianceIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: openSearch)
 /// ```
 class ApplianceIconButton extends StatelessWidget {
-  /// A key with [icon].
+  /// A button with [icon].
   const ApplianceIconButton({
     super.key,
     required this.icon,
@@ -412,26 +386,22 @@ class ApplianceIconButton extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The glyph, 20 px.
+  /// The icon.
   final Widget icon;
 
   /// What it does, for a screen reader.
   final String semanticLabel;
 
-  /// What a press does; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether a toggle key is latched down; null for an ordinary key.
+  /// Whether it stays down; null for a button that can't.
   final bool? selected;
 
-  /// This key's style, over [ApplianceThemeData.iconButtonStyle].
+  /// Its style, over [ApplianceThemeData.iconButtonStyle].
   ///
-  /// `padding` doesn't apply: the glyph stands centred in a square key the
-  /// style sizes.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `iconSize` and
+  /// `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// {@macro design.focusNode}
@@ -440,15 +410,13 @@ class ApplianceIconButton extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// An [ApplianceStyle] from single values, as Material's
-  /// `ElevatedButton.styleFrom`, for [style] or a part theme: [fill] and
-  /// [foreground] hold in every state, as Appliance answers a press, a
-  /// hover and focus with the key's travel, depth and backlight rather than a
-  /// tint; disabled, its text fades unless [disabledForeground] says
-  /// otherwise. [depth] is how far the key stands out (1 raised, 0 level, -1
-  /// sunken), [shadows] are cast in place of its moulded shade, [side] draws
-  /// an edge at its width, [shape] moulds the key to any border; the rest
-  /// are [RawStyle]'s.
+  /// Makes a style for [style] or the theme from single values, as Material's
+  /// `ElevatedButton.styleFrom`.
+  ///
+  /// [fill] and [foreground] are the same in every state; only a disabled
+  /// button is fainter, unless [disabledForeground] is given. [depth] is 1 for
+  /// a raised button, 0 for a flat one and -1 for a lower one. [side] draws a
+  /// border, and [shadows] replace the shadow.
   ///
   /// ```dart
   /// ApplianceIconButton(icon: const Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: () {}, style: ApplianceIconButton.styleFrom(shape: const CircleBorder()))
@@ -534,7 +502,8 @@ class ApplianceIconButton extends StatelessWidget {
           kind: ApplianceIconButton,
         );
         final side = layered.squareOf(
-          layered.minimumSize?.height ?? theme.controlHeight,
+          layered.minimumSize?.height ??
+              ApplianceInField.heightOf(context, theme.controlHeight),
         );
         return applianceTapTarget(
           context,
@@ -584,7 +553,7 @@ class ApplianceIconButton extends StatelessWidget {
   }
 }
 
-/// How round a key's top end corner is: its shape's, else its surface's.
+/// The radius of a button's top corner at the end.
 double _endCornerRadius(
   ApplianceThemeData theme,
   ApplianceSurfaceDecoration decoration,
@@ -601,11 +570,8 @@ double _endCornerRadius(
   return dir == TextDirection.rtl ? radius.topLeft.x : radius.topRight.x;
 }
 
-/// A latching key's lamp. A round or square lamp stands in the key's top end
-/// corner, beside the glyph. A pill or a bar is too long for that corner,
-/// and a corner rounded past the lamp leaves it outside the surface: then it
-/// lies centred over the glyph in the band above it, a third of the band
-/// high (at most the lamp's size), as clear of the glyph as of the border.
+/// The light of a button that stays down. It stands in the top corner at the
+/// end, or above the icon when it is too long for the corner.
 Widget _latchLamp(
   BuildContext context, {
   required bool lit,

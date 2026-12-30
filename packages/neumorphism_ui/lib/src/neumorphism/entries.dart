@@ -15,6 +15,7 @@ import 'chrome_metrics.dart';
 import 'controls.dart';
 import 'fields.dart' show NeumorphicFormField;
 import 'component_themes.dart';
+import 'helpers/text_entry.dart';
 import 'styled.dart';
 import 'shapes.dart';
 import 'helpers/corners.dart';
@@ -69,19 +70,15 @@ class NeumorphicSearchField extends StatefulWidget {
 
   /// Form-owned completion, including traversal past the clear action.
   /// Visual slots before the text-field component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// Called when the user finishes editing.
   final VoidCallback? onEditingComplete;
 
-  /// Placeholder text shown when the input is empty.
+  /// Shown while it is empty.
   final String hintText;
 
-  /// An error message displayed beneath the input.
+  /// The error text under it.
   final String? errorText;
 
   /// Formatters applied to user edits in order.
@@ -99,16 +96,16 @@ class NeumorphicSearchField extends StatefulWidget {
   /// The accessible label of the clear action; null uses localizations.
   final String? clearLabel;
 
-  /// An optional externally owned text controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// An optional externally owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to request focus when first attached.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether the control accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Reports a user-requested value change; update the supplied value to reflect it.
@@ -297,13 +294,9 @@ class NeumorphicTextArea extends StatelessWidget {
        assert((maxLength ?? 1) > 0);
 
   /// Visual slots before the text-field component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// An optional externally owned text controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// The initial text when no controller is supplied.
@@ -312,13 +305,13 @@ class NeumorphicTextArea extends StatelessWidget {
   /// The text identifying this item or control.
   final String? labelText;
 
-  /// Placeholder text shown when the input is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Supporting text beneath the input.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error message displayed beneath the input.
+  /// The error text under it.
   final String? errorText;
 
   /// The initial number of visible text lines.
@@ -336,13 +329,13 @@ class NeumorphicTextArea extends StatelessWidget {
   /// Called when the user submits the current text.
   final ValueChanged<String>? onSubmitted;
 
-  /// An optional externally owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -444,28 +437,24 @@ class NeumorphicInputOtp extends StatefulWidget {
   }) : assert(length > 0 && length <= 12);
 
   /// Visual slots before the text-field component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The number of code characters and displayed cells.
   final int length;
 
-  /// An optional externally owned text controller.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// An optional externally owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The text identifying this item or control.
   final String? labelText;
 
-  /// Supporting text beneath the input.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error message displayed beneath the input.
+  /// The error text under it.
   final String? errorText;
 
   /// Reports a user-requested value change; update the supplied value to reflect it.
@@ -477,10 +466,10 @@ class NeumorphicInputOtp extends StatefulWidget {
   /// Invoked by the keyboard's completion action, including a partial code.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether the control accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether to request focus when first attached.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard's completion action.
@@ -857,10 +846,7 @@ class NeumorphicSelect<T> extends StatefulWidget {
 
   /// Field surface and text before the text-field component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The menu entries from which a value can be selected.
@@ -878,16 +864,16 @@ class NeumorphicSelect<T> extends StatefulWidget {
   /// Text shown before an option has been selected.
   final String? hintText;
 
-  /// Supporting text beneath the input.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error message displayed beneath the input.
+  /// The error text under it.
   final String? errorText;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -1118,9 +1104,17 @@ class _NeumorphicSelectState<T> extends State<NeumorphicSelect<T>> {
                     ? EdgeInsets.zero
                     // Its air above and below alone: the box has the sides, as every field's.
                     : EdgeInsets.symmetric(
-                        vertical: t.density
-                            .padding(const EdgeInsets.symmetric(vertical: 10))
-                            .top,
+                        vertical: math.min(
+                          t.density
+                              .padding(const EdgeInsets.symmetric(vertical: 10))
+                              .top,
+                          (neumorphicFieldHeight(context) -
+                                  neumorphicLineHeight(
+                                    context,
+                                    t.textTheme.body,
+                                  )) /
+                              2,
+                        ),
                       ),
                 child: Row(
                   children: [
@@ -1193,10 +1187,7 @@ class NeumorphicCheckbox extends StatelessWidget {
 
   /// Mark surface, text colour and outline before the checkbox theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The checked state; null is mixed when tristate is enabled.
@@ -1221,10 +1212,10 @@ class NeumorphicCheckbox extends StatelessWidget {
       ? null
       : false;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -1342,10 +1333,10 @@ class _RoundCheck extends StatelessWidget {
   /// Reports a user-requested value change; update the supplied value to reflect it.
   final ValueChanged<bool>? onChanged;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -1633,10 +1624,7 @@ class NeumorphicCheckRow extends StatelessWidget {
 
   /// Checkbox mark and row text before the checkbox theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The text identifying this item or control.
@@ -1660,7 +1648,7 @@ class NeumorphicCheckRow extends StatelessWidget {
   /// The row's keyboard focus.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -1831,7 +1819,7 @@ class NeumorphicRadio<T> {
   /// swatches, so they read as that palette's colours. It is drawn, not read: the [label] names the choice.
   final Widget? suffix;
 
-  /// Whether the control accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
   @override
   bool operator ==(Object other) =>
@@ -1871,13 +1859,10 @@ class NeumorphicRadioGroup<T> extends StatelessWidget {
 
   /// Mark surface and group text before the radio theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The text identifying this item or control.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The mutually exclusive options, in display order.
@@ -2257,7 +2242,7 @@ class NeumorphicButtonSegment<T> {
   /// Spoken text when the visible abbreviation needs expansion.
   final String? semanticLabel;
 
-  /// Whether the control accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
   @override
   bool operator ==(Object other) =>
@@ -2310,13 +2295,10 @@ class NeumorphicSegmentedButton<T> extends StatelessWidget {
 
   /// Segment surfaces and text before the segmented-button theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
-  /// The text identifying this item or control.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The mutually exclusive segments, in display order.
@@ -2729,9 +2711,7 @@ class NeumorphicRating extends StatelessWidget {
   /// The stars' own style, over the theme's [NeumorphicThemeData.ratingStyle]: its fill the given stars' colour, its
   /// relief theirs, its size a star's, its shape the press's disc and its tap target a star's target.
   ///
-  /// Reads only `fill`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foreground`, `edge`, `side`, `textStyle` and `iconSize`. Also uses `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -3190,10 +3170,6 @@ class NeumorphicFileUpload extends StatelessWidget {
   final ValueChanged<int>? onRemove;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.fileUploadStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

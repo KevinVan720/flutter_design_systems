@@ -102,13 +102,13 @@ class GlassTagInput<T extends Object> extends StatefulWidget {
   /// capsule of glass or no box.
   final GlassTextFieldStyle? fieldStyle;
 
-  /// What a screen reader calls the field.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What is wrong with the tags, in words under it, or null. A screen reader hears them as they come, and the field as invalid.
   final String? errorText;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

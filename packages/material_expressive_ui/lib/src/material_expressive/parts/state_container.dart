@@ -251,12 +251,8 @@ class ExpressiveFieldFrame extends StatelessWidget {
   /// The frame's side, background, foreground and outline, resolved for
   /// [states]; the outlined text field's where it gives none.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`. A plain `side` (the same out
-  /// of error) keeps the error colour in error, at its own width.
+  /// A plain `side` (the same out of error) keeps the error colour in error, at
+  /// its own width.
   final ExpressiveComponentThemeData? style;
 
   /// Focus-within, hovered, error, disabled.
@@ -323,10 +319,7 @@ class ExpressiveFieldFrame extends StatelessWidget {
     // when compact), not a fixed 56dp that stood out among them; a style's
     // own or most size holds (an app's 40dp frame is 40dp).
     final bounds = expressiveStyleBounds(
-      Size(
-        0,
-        t.density.height(ExpressiveOutlinedTextFieldTokens.containerHeight),
-      ),
+      Size(0, expressiveFieldHeight(context)),
       minimum: own?.minimumSize,
       maximum: own?.maximumSize,
       fixed: own?.fixedSize,
@@ -417,7 +410,7 @@ class ExpressiveBareField extends StatelessWidget {
   /// The text.
   final TextEditingController controller;
 
-  /// The input's focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   /// Shown while it is empty.
@@ -434,13 +427,13 @@ class ExpressiveBareField extends StatelessWidget {
   /// Each edit.
   final ValueChanged<String>? onChanged;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text is hidden.
   final bool obscureText;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard.
@@ -650,4 +643,15 @@ class ExpressiveFocusRingBox extends StatelessWidget {
       ..add(FlagProperty('focused', value: focused, ifTrue: 'focused'))
       ..add(DiagnosticsProperty<OutlinedBorder>('shape', shape));
   }
+}
+
+/// How high a field of one line is: M3's container at the theme's density, and higher by as much as a line of
+/// `bodyLarge` grows with the reader's letters.
+double expressiveFieldHeight(BuildContext context) {
+  final t = context.expressiveTheme;
+  final words = t.type.bodyLarge;
+  final size = words.fontSize ?? 16;
+  final more = MediaQuery.textScalerOf(context).scale(size) - size;
+  return t.density.height(ExpressiveOutlinedTextFieldTokens.containerHeight) +
+      math.max(0, more * (words.height ?? 1.5));
 }

@@ -5,32 +5,28 @@ import 'package:flutter/widgets.dart';
 
 import 'theme.dart';
 
-/// Marks the rows of a `CyberdeckDataFrame`. The frame has no padding of its
-/// own, so a row in it stands [rowInset] in from both its sides, its text and
-/// its control clear of the edge and the corner clamps, and its trailing
-/// column takes [trailingWidth].
+/// Tells the rows of a `CyberdeckDataFrame` how far they are from its sides,
+/// and how wide their last column is.
 class CyberdeckDataFrameScope extends InheritedWidget {
-  /// Marks [child] as a frame's rows.
+  /// Marks [child] as the rows of a frame.
   const CyberdeckDataFrameScope({
     super.key,
     required this.trailingWidth,
     required super.child,
   });
 
-  /// The width the rows' trailing column shares, or null.
+  /// The width of the last column, or null.
   final double? trailingWidth;
 
-  /// How far a row's words and control stand in from a frame's sides: a list
-  /// row's inset.
+  /// The distance from the sides of the frame to a row's text.
   static const double rowInset = CyberdeckSpacing.regular;
 
-  /// The trailing column width of the frame round [context], or null.
+  /// The width of the last column in the nearest frame, or null.
   static double? trailingWidthOf(BuildContext context) => context
       .dependOnInheritedWidgetOfExactType<CyberdeckDataFrameScope>()
       ?.trailingWidth;
 
-  /// [rowInset] for a row in a frame; 0 elsewhere, where a row's words stand
-  /// on the edge of the labels round it, as among a form's fields.
+  /// [rowInset] for a row in a frame, and 0 elsewhere.
   static double insetOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<CyberdeckDataFrameScope>() ==
           null

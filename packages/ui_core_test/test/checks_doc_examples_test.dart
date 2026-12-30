@@ -10,7 +10,9 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:ui_core_test/action_sheet.dart';
 import 'package:ui_core_test/avatar_group.dart';
+import 'package:ui_core_test/drawn.dart';
 import 'package:ui_core_test/even_gaps.dart';
+import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/figures.dart';
 import 'package:ui_core_test/guidelines.dart';
@@ -25,6 +27,7 @@ import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
 import 'package:ui_core_test/select_keys.dart';
+import 'package:ui_core_test/shader_pixels.dart';
 import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/states_read.dart';
@@ -1133,6 +1136,35 @@ void _evenGaps() {
   );
 }
 
+/// The field_height library's example.
+void _fieldHeight() {
+  testFieldHeight(
+    loadFonts: () => loadFontManifest(package: 'planner_ui'),
+    app: (child) => PlannerApp(home: child),
+    fields: {
+      'text field': () => const PlannerTextField(),
+      'text field with a button': () => PlannerTextField(
+        trailing: PlannerIconButton(semanticLabel: 'Send', onPressed: () {}),
+      ),
+      'tag input with a tag': () => PlannerTagInput(
+        options: const ['Hall'],
+        values: const ['Hall'],
+        onChanged: (_) {},
+      ),
+    },
+  );
+}
+
+/// The shader_pixels library's example.
+void _shaderPixels() {
+  testWidgets('a page of cards goes through the program twice at most', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const PlannerApp(home: PlannerCards()));
+    expect(shaderScreens(tester), lessThan(2));
+  });
+}
+
 /// The field_line library's example.
 void _fieldLine() {
   testFieldLine(
@@ -1171,6 +1203,24 @@ void _messageInView() {
       ),
     },
   );
+}
+
+/// [readDrawnHole]'s example.
+Future<void> _drawnHole(WidgetTester tester) async {
+  final part = Offset.zero & const Size(120, 44);
+  final edge = await readDrawnHole(
+    tester,
+    (canvas) => paintSoftShadow(
+      canvas,
+      RRect.fromRectAndRadius(part, const Radius.circular(12)),
+      color: const Color(0x66000000),
+      sigma: 4,
+      outside: true,
+    ),
+    area: part.inflate(20),
+  );
+  expect(edge!.getBounds().width, closeTo(120, .5));
+  expect(edge.contains(const Offset(1, 1)), isFalse, reason: 'it is round');
 }
 
 /// The states_read library's example.
@@ -1553,7 +1603,9 @@ void main() {
     expect(_selectBesideCombobox, isNotNull);
     expect(_selectKeys, isNotNull);
     expect(_evenGaps, isNotNull);
+    expect(_fieldHeight, isNotNull);
     expect(_fieldLine, isNotNull);
+    expect(_shaderPixels, isNotNull);
     expect(_messageInView, isNotNull);
     expect(_statesRead, isNotNull);
     expect(_panelTheme, isNotNull);
@@ -1565,9 +1617,17 @@ void main() {
     expect(_testerChecks, isNotNull);
   });
 
+  testWidgets("readDrawnHole's example", _drawnHole);
+
   testDocExamples(
     self: 'test/checks_doc_examples_test.dart',
     examples: const {},
     wrap: (child) => child,
   );
+}
+
+class PlannerCards extends StatelessWidget {
+  const PlannerCards({super.key});
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }

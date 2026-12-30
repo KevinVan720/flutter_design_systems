@@ -23,7 +23,7 @@ An area chart is a line chart with the space below the line filled.
 - `ValueChanged<int?>? onSelected`: Called with the value picked (its place in its series), or null when the pick goes.
 - `GlassChartCalloutBuilder? calloutBuilder`: What the callout over a picked value shows; null: a `GlassChartCallout` of its x and value.
 - `bool enabled = true`: Whether a finger, a mouse or the keyboard picks a value.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 
@@ -31,7 +31,7 @@ An area chart is a line chart with the space below the line filled.
 
 - `required String title`: What was picked ("Wed").
 - `required String value`: Its value ("6,100 steps").
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassChartSeries(…)`
 

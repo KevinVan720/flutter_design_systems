@@ -2,9 +2,8 @@ import 'package:flutter/widgets.dart';
 
 import 'grid.dart';
 
-/// A scroll controller whose positions move in whole art pixels, so a list's
-/// cached layers stay on the art grid while it scrolls, drags and flings
-/// included.
+/// A scroll controller that moves by whole art pixels, so that a list stays
+/// sharp while it scrolls.
 ///
 /// ```dart
 /// final controller = PixelScrollController(grid: PixelGrid.of(context));
@@ -13,7 +12,7 @@ import 'grid.dart';
 ///
 /// {@category Grid}
 class PixelScrollController extends ScrollController {
-  /// A controller on [grid].
+  /// A controller for [grid].
   PixelScrollController({
     required this.grid,
     super.initialScrollOffset,
@@ -21,7 +20,7 @@ class PixelScrollController extends ScrollController {
     super.debugLabel,
   });
 
-  /// The art grid positions snap to; set it when the density changes.
+  /// The grid. Set it again when the device pixel ratio changes.
   PixelGrid grid;
 
   @override
@@ -68,14 +67,14 @@ class _PixelScrollPosition extends ScrollPositionWithSingleContext {
   void correctPixels(double value) => super.correctPixels(_snap(value));
 }
 
-/// Scroll physics whose flings settle on whole art pixels.
+/// Scroll physics that end on a whole art pixel.
 ///
 /// {@category Grid}
 class PixelScrollPhysics extends ScrollPhysics {
-  /// Settles on [grid].
+  /// Physics for [grid].
   const PixelScrollPhysics({required this.grid, super.parent});
 
-  /// The art grid.
+  /// The grid.
   final PixelGrid grid;
 
   @override
@@ -108,19 +107,21 @@ class _SnappedSimulation extends Simulation {
   bool isDone(double time) => inner.isDone(time);
 }
 
-/// Sizes [child] to whole art pixels from the view's top left, so parts
-/// pinned to the bottom or the end (bars, docks) land on the art grid; the
-/// rest, under one art pixel, shows [color].
+/// Makes [child] a whole number of art pixels large, so that a bar at the
+/// bottom or at the end is on the grid too.
+///
+/// A strip thinner than an art pixel can be left over; it is filled with
+/// [color].
 ///
 /// {@category Grid}
 class PixelViewport extends StatelessWidget {
-  /// Puts [child] on whole art pixels over [color].
+  /// Fits [child] to the grid.
   const PixelViewport({super.key, required this.color, required this.child});
 
-  /// The colour of the strip under one art pixel at the bottom and end.
+  /// The colour of the strip that is left over.
   final Color color;
 
-  /// The screen.
+  /// The content.
   final Widget child;
 
   @override

@@ -1,5 +1,5 @@
-/// How a piece comes and goes on Cyberdeck's screen: through scan lines, behind
-/// a line that runs over it, between brackets.
+/// How something appears and disappears in Cyberpunk: through horizontal lines,
+/// behind a line that moves over it, or between brackets.
 library;
 
 import 'dart:math' as math;
@@ -9,8 +9,8 @@ import 'package:flutter/widgets.dart';
 import 'hud_marks.dart';
 import 'theme.dart';
 
-/// Lines across [area], [pitch] from one to the next and as thick as [share]
-/// of that: nothing at 0, all of it at 1.
+/// Lines across [area] with the distance [pitch], which fill the [share] of it,
+/// from 0 to 1.
 Path cyberdeckScanLines(
   Rect area,
   double share, {
@@ -25,10 +25,10 @@ Path cyberdeckScanLines(
   return path;
 }
 
-/// [child] in scan lines: out in the first half of a change, in in the second,
-/// so that one of two pieces is there at a time.
+/// Shows [child] through horizontal lines. One of two widgets that take turns
+/// is shown at a time.
 class CyberdeckScan extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child], shown as far as [presence].
   const CyberdeckScan({
     super.key,
     required this.presence,
@@ -36,13 +36,13 @@ class CyberdeckScan extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much is shown, from 0 to 1.
   final Animation<double> presence;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How far a newer widget covers it, from 0 to 1.
   final ValueGetter<double>? covered;
 
-  /// What comes or goes.
+  /// What appears or disappears.
   final Widget child;
 
   @override
@@ -72,9 +72,9 @@ class _InLines extends CustomClipper<Path> {
   bool shouldReclip(_InLines old) => true;
 }
 
-/// [child] behind a line that runs up or down over it.
+/// Shows [child] behind a line that moves over it.
 class CyberdeckSweep extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child], shown as far as [presence].
   const CyberdeckSweep({
     super.key,
     required this.presence,
@@ -85,22 +85,22 @@ class CyberdeckSweep extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much is shown, from 0 to 1.
   final Animation<double> presence;
 
-  /// Whether the line brings it, else it runs over it.
+  /// Whether the line brings it. If not, the line takes it away.
   final bool isAhead;
 
-  /// How far a newer piece has come over it, 0 to 1.
+  /// How far a newer widget covers it, from 0 to 1.
   final ValueGetter<double> covered;
 
-  /// Whether the line runs up.
+  /// Whether the line moves up.
   final bool isUp;
 
-  /// The line's colour.
+  /// The colour of the line.
   final Color color;
 
-  /// What comes or goes.
+  /// What appears or disappears.
   final Widget child;
 
   double _gone() {
@@ -172,9 +172,9 @@ class _LinePainter extends CustomPainter {
   bool shouldRepaint(_LinePainter old) => true;
 }
 
-/// [child] between brackets that run out from its middle.
+/// Shows [child] between brackets that open from the middle.
 class CyberdeckBracketed extends StatelessWidget {
-  /// [child], there as far as [presence].
+  /// [child], shown as far as [presence].
   const CyberdeckBracketed({
     super.key,
     required this.presence,
@@ -183,16 +183,16 @@ class CyberdeckBracketed extends StatelessWidget {
     required this.child,
   });
 
-  /// How far it is there, 0 to 1.
+  /// How much is shown, from 0 to 1.
   final Animation<double> presence;
 
   /// The [presence] at which the brackets start.
   final double from;
 
-  /// The brackets' colour; null: none are drawn.
+  /// The colour of the brackets; null draws none.
   final Color? color;
 
-  /// What comes or goes.
+  /// What appears or disappears.
   final Widget child;
 
   @override

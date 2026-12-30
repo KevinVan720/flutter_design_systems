@@ -20,26 +20,26 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `double? min`: The value of the palest shade; the least value when null.
 - `double? max`: The value of the deepest shade; the greatest when null.
 - `int cell = 9`: A cell's side, in art pixels.
-- `PixelRamp? ramp`: Its colour; the fill's when null.
+- `PixelRamp? ramp`: The colours; the theme's main colour when null.
 - `PixelChartValueFormat? valueFormat`: Writes each value with its unit.
-- `String? semanticSummary`: The data in a sentence for a screen reader, in place of its own.
-- `bool showLegend = true`: Whether the scale's key stands under the cells: its steps, with the least and the greatest value at their ends.
+- `String? semanticSummary`: A sentence about the values, for a screen reader; when null, one is made from them.
+- `bool showLegend = true`: Whether the colours are explained under the chart.
 - `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
 `PixelRamp(…)`
 
-- `required Color light`: The lit step: a bevel's top and start, a hover.
-- `required Color face`: The material's own colour.
-- `required Color shade`: The shaded step: a bevel's bottom and end, a press.
-- `required Color band`: The front a key stands on, darker than the shade.
+- `required Color light`: The light edges at the top and the start.
+- `required Color face`: The surface.
+- `required Color shade`: The dark edges at the bottom and the end, and the surface when pressed.
+- `required Color band`: The front of a raised button, below its surface.
 - `required Color edge`: The outline.
-- `required Color onFace`: Words and glyphs on the face.
+- `required Color onFace`: The text and icons on the surface.
 
-`PixelRamp.shaded(…)`: A hue-shifted ramp from `face`: the light warms toward yellow, the shade and band cool toward blue, as pixel artists shade. Also takes `double spread = 1`. Without `light`, `shade`, `band`.
+`PixelRamp.shaded(…)`: Colours made from `face`. Also takes `double spread = 1`. Without `light`, `shade`, `band`.
 
 ## Read a week of activity
 

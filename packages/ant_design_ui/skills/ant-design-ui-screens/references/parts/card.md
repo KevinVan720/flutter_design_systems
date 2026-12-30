@@ -21,9 +21,9 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `AntSize size = AntSize.middle`: How much room it leaves: `AntSize.small` for one among many.
 - `bool bordered = true`: Whether a line is round it; a faint shadow otherwise, for one on a grey page.
 - `VoidCallback? onPressed`: Called on a press; null for a card that is not pressed.
-- `String? semanticLabel`: What a screen reader calls it, before what is on it.
-- `FocusNode? focusNode`: Its focus where it is pressed; its own when null.
-- `WidgetStatesController? statesController`: Its states where it is pressed, to read or to set.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node of a card that can be pressed; null creates one.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 - `Widget? child`: What belongs to it.
 
 ## Its pieces

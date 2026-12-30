@@ -7,12 +7,11 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Tools in a row on one grey piece: buttons, toggles, a select. The arrow
-/// keys go through them, and Tab leaves the row.
+/// A row of buttons and other tools. With a keyboard, the arrow keys move
+/// between them, and Tab leaves the row.
 ///
-/// Where the row has no room for all, it scrolls; with an [overflowBuilder]
-/// the last tools leave it and that builds what holds them, such as an
-/// [AuroraMenu].
+/// If they don't fit, it scrolls. With an [overflowBuilder] the last ones go
+/// into a menu.
 ///
 /// ```dart
 /// AuroraToolbar(
@@ -35,7 +34,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class AuroraToolbar extends StatelessWidget {
-  /// A bar of [children].
+  /// A toolbar with [children].
   const AuroraToolbar({
     super.key,
     required this.children,
@@ -49,21 +48,21 @@ class AuroraToolbar extends StatelessWidget {
   /// The tools.
   final List<Widget> children;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Along the page, or down it.
+  /// Whether it is horizontal or vertical.
   final Axis direction;
 
-  /// Builds what holds the tools that have left the row, given their places
-  /// in [children].
+  /// Builds the menu for the tools that don't fit, from their numbers in
+  /// [children].
   final RawToolbarOverflowBuilder? overflowBuilder;
 
-  /// Whether it stands on a piece of its own, or on the page.
+  /// Whether it has a background.
   final bool framed;
 
-  /// Its look over [AuroraThemeData.toolbarStyle]: the face, the corner and
-  /// the padding.
+  /// Its style, over [AuroraThemeData.toolbarStyle]: the background, the
+  /// corners and the space inside.
   final AuroraStyle? style;
 
   @override
@@ -132,14 +131,14 @@ class AuroraToolbar extends StatelessWidget {
   }
 }
 
-/// A line between two groups of an [AuroraToolbar]'s tools.
+/// A line between two groups of an [AuroraToolbar].
 ///
 /// {@category Actions}
 class AuroraToolbarDivider extends StatelessWidget {
-  /// A line across a bar that runs along [direction].
+  /// A line in a toolbar with this [direction].
   const AuroraToolbarDivider({super.key, this.direction = Axis.horizontal});
 
-  /// The way the bar runs.
+  /// The direction of the toolbar.
   final Axis direction;
 
   @override

@@ -7,15 +7,12 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'lit_ink.dart';
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again. New
-/// words come in the colours of the light, which run on along the line, and
-/// turn to ink as they settle; what has arrived never moves. The last word
-/// waits until it is whole. Under Reduce Motion new words stand there at once.
+/// A text that is still being written, such as an answer of an assistant or
+/// live captions. Give it the whole text each time.
 ///
-/// It is set as a [Text] is, one paragraph to each: a long text is a list of
-/// them, and only the last one costs anything as it grows. A screen reader
-/// reads what has arrived; say once that it began and once that it ended.
+/// New words appear in colour, and the last one waits until it is whole. Use
+/// one for each paragraph of a long text. A screen reader reads all that has
+/// arrived; tell it yourself when the text starts and ends.
 ///
 /// ```dart
 /// AuroraArrivingText('The first train leaves at ', done: false)
@@ -23,7 +20,7 @@ import 'lit_ink.dart';
 ///
 /// {@category Display}
 class AuroraArrivingText extends StatelessWidget {
-  /// [text], all of it so far.
+  /// The text [text] so far.
   AuroraArrivingText(
     String text, {
     super.key,
@@ -33,8 +30,7 @@ class AuroraArrivingText extends StatelessWidget {
     this.style,
   }) : span = TextSpan(text: text);
 
-  /// [span], all of it so far: words in several styles, links, small widgets
-  /// in the line.
+  /// The text [span] so far, with styles, links or widgets in it.
   const AuroraArrivingText.rich(
     this.span, {
     super.key,
@@ -44,21 +40,21 @@ class AuroraArrivingText extends StatelessWidget {
     this.style,
   });
 
-  /// All the text so far.
+  /// The whole text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether the text is complete.
   final bool done;
 
-  /// Whether the words it starts with come in as well: the next paragraph of
-  /// a text that is still being written.
+  /// Whether the text it starts with appears word by word too, as for the next
+  /// paragraph of the same text.
   final bool isNew;
 
-  /// The text's own style, over the [DefaultTextStyle].
+  /// The style of the text, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// Its look over [AuroraThemeData.arrivingTextStyle]: how the words come
-  /// ([RawStyle.motion]) and the light in them ([RawStyle.slots]).
+  /// Its style, over [AuroraThemeData.arrivingTextStyle]: how words appear
+  /// ([RawStyle.motion]) and their colours ([RawStyle.slots]).
   final AuroraStyle? style;
 
   @override

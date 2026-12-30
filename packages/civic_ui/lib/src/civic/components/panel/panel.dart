@@ -10,14 +10,8 @@ import '../../parts/paint.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// The page that says it is done: a block in the success colour with the
-/// outcome as the page's heading in white and, under it, what the reader
-/// keeps (a reference number, in large bold figures). Once per service, at
-/// its end.
-///
-/// Reads [CivicStyle]'s fill (the block), foreground (its text), padding,
-/// textStyle (the heading) and shadows: its `style:`, then
-/// [CivicThemeData.panelStyle].
+/// A large message at the end of a form that says it was sent, with something
+/// to keep, such as a number.
 ///
 /// ```dart
 /// CivicConfirmationPanel(
@@ -29,7 +23,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicConfirmationPanel extends StatelessWidget {
-  /// A confirmation.
+  /// A message with [title].
   const CivicConfirmationPanel({
     super.key,
     required this.title,
@@ -37,17 +31,15 @@ class CivicConfirmationPanel extends StatelessWidget {
     this.style,
   });
 
-  /// The outcome: the page's heading, most often a [Text].
+  /// What was done, as the heading of the page.
   final Widget title;
 
-  /// What the reader keeps.
+  /// What people need to keep, such as a reference number.
   final Widget? child;
 
-  /// Overrides for this panel's look.
+  /// Its style, over [CivicThemeData.panelStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -126,18 +118,10 @@ class CivicConfirmationPanel extends StatelessWidget {
   }
 }
 
-/// A message across the top of a page the reader should see before
-/// anything else: an outage, a deadline, a change made. A band with the
-/// [title] over a white well holding the text, the band in [tone]'s
-/// colour: info the action colour, success the success colour, warning a
-/// deep amber (never the focus's yellow), error the error colour. The
-/// [title] says the tone in words (Important, Success, Warning, There is a
-/// problem), so it never rests on the colour. A success or an error is
-/// announced as it appears, unless [announce] says otherwise.
+/// An important message at the top of a page, such as an outage or a deadline.
 ///
-/// Reads [CivicStyle]'s fill (the band), foreground (its text), textStyle
-/// (the message) and shadows: its `style:`, then
-/// [CivicThemeData.bannerStyle].
+/// [tone] sets its colour. Say in [title] what kind of message it is, since not
+/// everybody sees the colour.
 ///
 /// ```dart
 /// CivicNotificationBanner(
@@ -146,7 +130,7 @@ class CivicConfirmationPanel extends StatelessWidget {
 /// )
 /// ```
 class CivicNotificationBanner extends StatelessWidget {
-  /// A banner.
+  /// A message with [title] and [child].
   const CivicNotificationBanner({
     super.key,
     required this.title,
@@ -156,29 +140,23 @@ class CivicNotificationBanner extends StatelessWidget {
     this.style,
   });
 
-  /// The band's words: Important, Success; most often a [Text].
+  /// The title, such as "Important" or "Success".
   final Widget title;
 
   /// The message.
   final Widget child;
 
-  /// Info (the default), success, warning or error; neutral reads as info.
+  /// The kind of message, which sets the colour. [CivicTone.neutral] looks like
+  /// [CivicTone.info].
   final CivicTone tone;
 
-  /// Whether a screen reader hears it as it appears; null: a success and an
-  /// error are heard, the others are not.
+  /// Whether a screen reader says it when it appears; when null, only for a
+  /// success or an error.
   final bool? announce;
 
-  /// Overrides for this banner's look.
+  /// Its style, over [CivicThemeData.bannerStyle].
   ///
-  /// A `side` replaces the band's frame round the message: one ring, the
-  /// side's width and colour, with the band's tone kept behind the title.
-  ///
-  /// `depth` doesn't apply: the banner has no solid edge to stand on.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -247,13 +225,13 @@ class CivicNotificationBanner extends StatelessWidget {
               )
             : DecoratedBox(
                 decoration: switch (outline) {
-                  final shape? => ShapeDecoration(
+                  final shape? => RawShapeDecoration(
                     color: band,
                     shape: shape,
                     shadows: so.shadows,
                   ),
                   // Square, as the error summary and the panel are.
-                  null => BoxDecoration(
+                  null => RawBoxDecoration(
                     color: band,
                     border: Border.all(color: band, width: CivicMetrics.bar),
                     boxShadow: so.shadows,
@@ -312,7 +290,7 @@ Widget _sided(
   final gap = math.max(0.0, CivicMetrics.bar - w);
   final plain = outline.copyWith(side: BorderSide.none);
   return DecoratedBox(
-    decoration: ShapeDecoration(color: well, shape: plain, shadows: shadows),
+    decoration: RawShapeDecoration(color: well, shape: plain, shadows: shadows),
     child: DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: ShapeDecoration(shape: outline),

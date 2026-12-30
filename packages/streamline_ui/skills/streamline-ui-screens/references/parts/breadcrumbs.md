@@ -21,7 +21,7 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `StreamlineCrumb(…)`
 
 - `required String label`: The page's name.
-- `VoidCallback? onPressed`: Goes to the page; the last crumb, the current page, has none.
+- `VoidCallback? onPressed`: Opens the page; null for the last one, the current page.
 
 Used with it: [`StreamlineButton`](button.md).
 

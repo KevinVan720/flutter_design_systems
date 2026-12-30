@@ -14,31 +14,26 @@ import 'common.dart';
 import 'field_room.dart';
 import 'route_theme.dart';
 
-/// How far the raised surface below it has materialised: a dialog's or a
-/// sheet's route gives its animation here, and the surface's panel builds
-/// by it.
+/// Gives a [HologramDialog] the animation of the route that opens it, so that
+/// it appears with it.
 ///
-/// Read it with [maybeOf]: null outside a materialising piece. An app's own
-/// route publishes itself with one round what it shows, and a
-/// [HologramDialog] in it builds with its animation:
+/// [showHologramDialog] has one. In a route of your own, put one round the
+/// dialog. [HologramMerge] says whether a component uses it.
 ///
 /// ```dart
 /// HologramMaterialize(animation: animation, child: HologramDialog(title: const Text('Saved')))
 /// ```
 ///
-/// A part chooses whether to build with it ([HologramMerge],
-/// [HologramMergeScope], [HologramThemeData.merges]).
-///
 /// {@category Parts}
 class HologramMaterialize extends InheritedWidget {
-  /// [animation] for [child].
+  /// Gives [animation] to [child].
   const HologramMaterialize({
     super.key,
     required this.animation,
     required super.child,
   });
 
-  /// How far it has built, 0 to 1.
+  /// How much of the component has appeared, 0 to 1.
   final Animation<double> animation;
 
   /// The animation above [context], or null.
@@ -51,8 +46,8 @@ class HologramMaterialize extends InheritedWidget {
       old.animation != animation;
 }
 
-/// A dialog: a raised panel of light that builds up from its emitter line,
-/// its title, words and actions solid above it.
+/// A dialog with a title, a text and buttons. Show it with
+/// [showHologramDialog].
 ///
 /// ```dart
 /// showHologramDialog<bool>(
@@ -70,7 +65,7 @@ class HologramMaterialize extends InheritedWidget {
 ///
 /// {@category Parts}
 class HologramDialog extends StatelessWidget {
-  /// A dialog of [title].
+  /// A dialog with a [title].
   const HologramDialog({
     super.key,
     required this.title,
@@ -82,14 +77,16 @@ class HologramDialog extends StatelessWidget {
   /// The title.
   final Widget title;
 
-  /// The words under it.
+  /// The text or other content below the title.
   final Widget? content;
 
-  /// The actions, the main one last.
+  /// The buttons, with the main one last.
   final List<Widget> actions;
 
-  /// Its style over the theme's: `sideColor`, `padding`, `maximumSize`,
-  /// `borderRadius`.
+  /// Its style, over [HologramThemeData.dialogStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `textStyle` for the
+  /// title, `padding`, `maximumSize` for the width, and `borderRadius`.
   final RawStyle? style;
 
   @override
@@ -174,9 +171,11 @@ class HologramDialog extends StatelessWidget {
   }
 }
 
-/// Shows [builder]'s dialog over the page: the page dims under the room's
-/// dark, and the dialog builds up from its emitter line (a short crossfade
-/// under Reduce Motion). [isAlert] says it is an alert to a screen reader.
+/// Shows the dialog of [builder] over the page, and completes with the value it
+/// is closed with.
+///
+/// With [isAlert] a screen reader says that it is an alert, and a tap outside
+/// only closes it when [barrierDismissible] is true.
 ///
 /// {@category Parts}
 Future<T?> showHologramDialog<T>({
@@ -225,22 +224,22 @@ Future<T?> showHologramDialog<T>({
   );
 }
 
-/// The dark a modal brings over the page: the room's own colour, so the
-/// page's light dims under it rather than greying.
+/// The colour that covers the page behind a dialog or a sheet: that of the
+/// background, see-through.
 ///
 /// {@category Parts}
 class HologramScrim extends StatelessWidget {
-  /// A scrim by [animation] in [theme].
+  /// The cover for a [theme].
   const HologramScrim({
     super.key,
     required this.animation,
     required this.theme,
   });
 
-  /// How far it has come in.
+  /// How far it has appeared, 0 to 1.
   final Animation<double> animation;
 
-  /// The theme it takes the room from.
+  /// The theme whose background colour it uses.
   final HologramThemeData theme;
 
   @override

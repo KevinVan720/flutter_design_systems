@@ -15,7 +15,7 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 - `required int value`: Score currently shown by the marks.
 - `required ValueChanged<int>? onChanged`: Receives the new score.
-- `int max = 5`: The most it can be.
+- `int max = 5`: How many stars there are.
 - `String? semanticLabel`: Names what the reader is rating.
 
 ## Rate a guide

@@ -12,7 +12,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 ## How it is made
 
-`showAntPopup<T>(…)` gives `Future<T?>`: Shows what `builder` builds on an `AntPopup` that rises from the window's foot.
+`showAntPopup<T>(…)` gives `Future<T?>`: Opens an `AntPopup` with what `builder` builds.
 
 - `required BuildContext context`: The context of the page it opens over.
 - `required WidgetBuilder builder`: Builds what is in it.

@@ -6,20 +6,15 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../theme.dart';
 
-/// Sound as bars: a voice message to play and move through, or one being
-/// recorded ([Fluent2SoundBars.recording]). Round bars in
-/// the slider's rail grey, in the brand as far as they were heard.
-///
-/// It plays and records nothing itself: give it the [levels] and where the
-/// player stands, and put the play button and the time beside it. A press, a
-/// drag, the arrow keys (a second) and the page keys (five) move through it
-/// when [onSeek] is given; a screen reader hears the time and the length.
+/// A voice message as bars, or a recording with [Fluent2SoundBars.recording].
+/// It only shows the sound: playing, recording and the play button are up to
+/// the app.
 ///
 /// ```dart
 /// Fluent2SoundBars(levels: const [.2, .7, .4], position: const Duration(seconds: 4), duration: const Duration(seconds: 21))
 /// ```
 class Fluent2SoundBars extends StatelessWidget {
-  /// Sound of [levels], heard as far as [position].
+  /// A sound with [levels], played up to [position].
   const Fluent2SoundBars({
     super.key,
     required this.levels,
@@ -30,8 +25,7 @@ class Fluent2SoundBars extends StatelessWidget {
     this.style,
   }) : level = null;
 
-  /// Sound coming in now, at [level], 0 to 1: a bar comes in at the end ten
-  /// times a second and the others move over.
+  /// A recording that is [level] loud now, from 0 to 1.
   const Fluent2SoundBars.recording(
     double this.level, {
     super.key,
@@ -42,29 +36,29 @@ class Fluent2SoundBars extends StatelessWidget {
        duration = Duration.zero,
        onSeek = null;
 
-  /// How loud it is through its length, 0 to 1, as many as there are.
+  /// How loud the sound is from start to end, each from 0 to 1.
   final List<double> levels;
 
-  /// Where the player stands.
+  /// How far it has been played.
   final Duration position;
 
-  /// The whole length.
+  /// How long the sound is.
   final Duration duration;
 
-  /// Told where to play from; null: it can't be moved through.
+  /// Called with the new position when the user moves it; null doesn't allow
+  /// that.
   final ValueChanged<Duration>? onSeek;
 
-  /// How loud it is now, while recording.
+  /// How loud the recording is now, from 0 to 1; null for a sound to play.
   final double? level;
 
-  /// What a screen reader calls it; null: a voice message or a recording, in
-  /// the reader's language.
+  /// The name for a screen reader; "Voice message" or "Recording" in the app's
+  /// language when null.
   final String? semanticLabel;
 
-  /// This part's style, over [Fluent2ComponentThemes.soundBars]: `fill` what was
-  /// heard, `edge` the rest.
+  /// Its style, over [Fluent2ComponentThemes.soundBars].
   ///
-  /// Reads only `fill` and `edge`.
+  /// Uses only `fill`, for the played part, and `edge`, for the rest.
   final Fluent2Style? style;
 
   @override

@@ -16,13 +16,13 @@ A form field puts a label, a hint and an error message around one input.
 - `TextEditingController? controller`: Controls the text; the field keeps its own when null.
 - `FocusNode? focusNode`: The field's focus node.
 - `String? labelText`: The label above the field.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: The hint shown while the field is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
 - `String? helperText`: Help under the field.
-- `Widget? helper`: Help under it, in place of `helperText`.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: What is wrong, under the field.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
+- `Widget? error`: A widget in place of `errorText`.
 - `String? semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
 - `Widget? leading`: An icon at the field's start (a search field's).
 - `Widget? trailing`: An icon or a short word at the field's end.
@@ -42,7 +42,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool autofocus = false`: Whether the field takes focus when it first appears.
 - `int? maxLines = 1`: The most lines the field grows to; null for no limit.
 - `int? minLines`: The fewest lines it shows.
-- `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, lighter.
+- `String? suggestion`: The whole text that the user is probably typing, or null.
 
 ## Name a project
 

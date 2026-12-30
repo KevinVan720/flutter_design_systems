@@ -14,16 +14,8 @@ import 'row_face.dart';
 import 'row_layout.dart';
 import 'row_place.dart';
 
-/// A row of a list: something before it, a line or two of words and something
-/// after them.
-///
-/// In a [NothingListGroup] it fills its place on the card. By itself it shows
-/// no face until it is pressed or under a pointer. The one that is [selected]
-/// is filled, black on a light page and white on a dark one.
-///
-/// [NothingListTile.toggle] is a row that switches something. A row that opens
-/// a page and has a switch as well has a thin line between the two: the words
-/// open the page, the switch only switches.
+/// A row of a list, with a title, a second line, and something at its start and
+/// its end. For a row with a switch, use [NothingListTile.toggle].
 ///
 /// ```dart
 /// NothingListTile(
@@ -36,7 +28,7 @@ import 'row_place.dart';
 ///
 /// {@category Containers}
 class NothingListTile extends StatelessWidget {
-  /// A row that says [title].
+  /// A row with [title].
   const NothingListTile({
     super.key,
     required this.title,
@@ -55,12 +47,11 @@ class NothingListTile extends StatelessWidget {
        onChanged = null,
        isMain = false;
 
-  /// A row with a switch at [value]. A press anywhere on it switches; with
-  /// [onTap] a press on the words calls that instead, and only the switch
-  /// switches.
+  /// A row with a switch. A press anywhere on it changes the switch; with
+  /// [onTap], a press on the text calls that instead.
   ///
-  /// The switch a whole page is about [isMain]: it stands by itself over the
-  /// page's groups, on a card that stands out from them.
+  /// With [isMain] it is the switch that a whole page is about, on a card above
+  /// the groups.
   ///
   /// ```dart
   /// NothingListTile.toggle(
@@ -87,50 +78,51 @@ class NothingListTile extends StatelessWidget {
        selected = false,
        enabled = true;
 
-  /// Its first line.
+  /// The title.
   final Widget title;
 
-  /// Its second line.
+  /// The second line.
   final Widget? subtitle;
 
-  /// What stands before the words.
+  /// What is before the title, such as an icon or a picture.
   final Widget? leading;
 
-  /// What stands after them.
+  /// What is at the end, such as a switch or a value.
   final Widget? trailing;
 
-  /// Called on a press; null for a row that is not pressed.
+  /// Called when pressed; null: it can't be pressed.
   final VoidCallback? onTap;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// Whether its switch is on; null for a row without one of its own.
+  /// Whether its switch is on; null for a row without a switch.
   final bool? value;
 
-  /// Called with the value its switch asks for; null turns the switch off.
+  /// Called with the new value of its switch; null disables the switch.
   final ValueChanged<bool>? onChanged;
 
-  /// Whether it is the switch its page is about.
+  /// Whether it is the switch that the page is about.
   final bool isMain;
 
-  /// Whether it is the one chosen.
+  /// Whether it is the chosen one.
   final bool selected;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader says in place of its words.
+  /// The name for a screen reader; null reads the text.
   final String? semanticLabel;
 
-  /// Its focus when it is pressed; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states when it is pressed, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [NothingThemeData.listTileStyle]: the face, the
-  /// words, the icons, the corner, the padding, the least size and the cursor.
+  /// Its style, over [NothingThemeData.listTileStyle]: the background, the
+  /// text, the icons, the corners, the space inside, the smallest size and the
+  /// mouse cursor.
   final NothingStyle? style;
 
   @override

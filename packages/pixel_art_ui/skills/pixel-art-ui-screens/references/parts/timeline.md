@@ -19,12 +19,12 @@ A timeline lists events in the order they happened.
 
 `PixelTimelineEntry(…)`
 
-- `required String title`: Its words.
-- `String? subtitle`: Words under the title.
-- `String? time`: When, at the title's end, or under the title where both do not fit on its line.
-- `PixelTimelineStatus status = PixelTimelineStatus.done`: How far it has come.
-- `Widget? child`: More under its words (a card, a picture).
-- `Widget? mark`: A small mark in the gem's place, 20 across at the reader's normal text size: a `PixelWorkMark`.
+- `required String title`: The title.
+- `String? subtitle`: A line under the title.
+- `String? time`: The time or the date.
+- `PixelTimelineStatus status = PixelTimelineStatus.done`: The status, which sets the mark.
+- `Widget? child`: Something below the text, such as a card or a picture.
+- `Widget? mark`: A mark of your own in place of the usual one, 20 wide at the normal text size, such as a `PixelWorkMark`.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md).
 

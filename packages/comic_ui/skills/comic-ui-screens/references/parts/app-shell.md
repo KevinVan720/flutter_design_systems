@@ -17,23 +17,23 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<ComicNavItem> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int> onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget body`: The app's own pages (`ComicAppShell`); null for `ComicAppShell.branches`.
+- `required Widget body`: The page; null with `ComicAppShell.branches`.
 - `String? brand`: Names the app beside its navigation on wider windows.
-- `ComicAppAction? action`: The app's one act.
-- `RawNavigationModeForWidth modeForWidth = ComicAppShell.modeFor`: How the places show for the shell's width: `modeFor` by default.
-- `bool showNavigation = true`: Whether the tab bar shows: false while a page of the app's own covers a place's first page.
+- `ComicAppAction? action`: The app's main action.
+- `RawNavigationModeForWidth modeForWidth = ComicAppShell.modeFor`: Chooses the navigation for the width; `modeFor` by default.
+- `bool showNavigation = true`: Whether the navigation bar of a phone shows.
 
-`ComicAppShell.branches(…)`: The app's places, each with a stack of pages of its own, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`ComicAppShell.branches(…)`: The navigation, with pages of its own for each destination. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 ## Its pieces
 
 `ComicAppAction(…)`
 
-- `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `required Widget icon`: Its glyph.
-- `required String label`: Its text: under it in the tab bar, beside its glyph on a desktop, and its name to a screen reader.
-- `required VoidCallback onPressed`: Called when it is pressed.
-- `bool accent = true`: Whether it wears the act's colour (the app's standing invitation); false: a plain square.
+- `Widget? labelWidget`: The label as a widget, shown in place of `label`.
+- `required Widget icon`: The icon.
+- `required String label`: The label, under the icon on a phone and beside it on a desktop.
+- `required VoidCallback onPressed`: Called when pressed.
+- `bool accent = true`: Whether it is filled with the accent colour.
 
 Used with it: [`ComicNavItem`](page.md), [`ComicScaffold`](page.md).
 

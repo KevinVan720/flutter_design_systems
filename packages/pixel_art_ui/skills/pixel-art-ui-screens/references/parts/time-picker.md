@@ -18,9 +18,9 @@ A time picker takes a time of day.
 - `String? labelText`: What it asks for, over it.
 - `String? helperText`: Help under it.
 - `String? errorText`: What is wrong, under it, in place of the help.
-- `bool required = false`: Whether a time is required: a star after the label, and said.
+- `bool required = false`: Whether it must be filled in.
 - `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; as the platform says when null.
-- `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
 
 Used with it: [`PixelGapY`](page.md).
 

@@ -1,19 +1,18 @@
-/// A part's style: ui_core's [RawStyle] and its reading, under Terminal's
-/// names.
+/// The style of a component.
 library;
 
 import 'package:ui_core/ui_core.dart';
 
-/// How one Terminal part looks in each of its states, as Material's
-/// `ButtonStyle` is: ui_core's [RawStyle] under Terminal's name.
+/// The style of a component, with a value for each of its states: Terminal's
+/// name for ui_core's [RawStyle].
 ///
-/// Every part takes one as `style:`, over its slot in [TermThemeData] (as
-/// Material's buttons sit over their `ButtonTheme`): the part's own wins,
-/// state by state, then the theme's, then the look's.
+/// Give it to one component as its `style`, or to all of a kind in
+/// [TermComponentThemes].
 ///
-/// A part draws each slot it reads as given: a colour, a line, a size, a
-/// padding or a text style an app sets is what the part draws, even off the
-/// cell grid. Each part's documentation says which slots it reads.
+/// A component uses `backgroundColor`, `foregroundColor`, `sideColor`, `side`,
+/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `alignment`, `textStyle` and `mouseCursor`. Where it uses
+/// others, its `style` says so.
 ///
 /// ```dart
 /// final style = TermStyle(

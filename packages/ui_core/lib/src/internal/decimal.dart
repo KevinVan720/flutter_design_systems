@@ -6,10 +6,10 @@ import 'package:flutter/foundation.dart';
 
 import 'localizations_data.dart';
 
-/// A locale's number symbols and digits.
+/// The symbols and digits of a language.
 @immutable
 class DecimalSymbols {
-  /// Symbols as given.
+  /// Creates it with the given symbols.
   const DecimalSymbols({
     required this.zeroDigit,
     required this.decimalSeparator,
@@ -20,7 +20,7 @@ class DecimalSymbols {
     required this.percentPattern,
   });
 
-  /// [data]'s symbols, in its digits.
+  /// The symbols of [data].
   DecimalSymbols.of(RawLocaleData data)
     : this(
         zeroDigit: data.zeroDigit ?? '0',
@@ -32,36 +32,35 @@ class DecimalSymbols {
         percentPattern: data.percentPattern,
       );
 
-  /// The locale's zero; its other nine digits follow it.
+  /// The digit 0. The other digits follow it.
   final String zeroDigit;
 
-  /// Between the whole part and the fraction.
+  /// The decimal separator.
   final String decimalSeparator;
 
-  /// Between groups of the whole part's digits.
+  /// The separator between groups of digits.
   final String groupSeparator;
 
-  /// Before a negative number, with any direction mark it carries.
+  /// The minus sign.
   final String minusSign;
 
   /// The percent sign.
   final String percentSign;
 
-  /// The decimal pattern, for its grouping.
+  /// The pattern of a number, which says how digits are grouped.
   final String decimalPattern;
 
-  /// The percent pattern: where the number and the sign go.
+  /// The pattern of a percentage.
   final String percentPattern;
 
-  /// The size of the group nearest the decimal separator (3), from
-  /// [pattern]'s whole part.
+  /// How many digits the last group before the decimal separator has.
   static int primaryGroup(String pattern) {
     final whole = pattern.split('.').first.replaceAll(RegExp(r'[^#0,]'), '');
     final at = whole.lastIndexOf(',');
     return at < 0 ? 0 : whole.length - at - 1;
   }
 
-  /// The size of the groups before it: India's 2, else the primary.
+  /// How many digits the other groups have.
   static int secondaryGroup(String pattern) {
     final whole = pattern.split('.').first.replaceAll(RegExp(r'[^#0,]'), '');
     final last = whole.lastIndexOf(',');
@@ -70,7 +69,7 @@ class DecimalSymbols {
     return before < 0 ? primaryGroup(pattern) : last - before - 1;
   }
 
-  /// [ascii]'s digits in the locale's.
+  /// Writes [ascii] with the digits of the language.
   String digits(String ascii) {
     if (zeroDigit == '0') return ascii;
     final base = zeroDigit.codeUnitAt(0);
@@ -84,9 +83,8 @@ class DecimalSymbols {
 // the Arabic letter mark.
 final RegExp _marks = RegExp('[\u200E\u200F\u061C]');
 
-/// [value] written in [symbols]: grouped as the decimal pattern groups,
-/// with [fractionDigits] decimals, or as many as it has up to three (CLDR's
-/// `#,##0.###`) when null.
+/// Writes [value] with [symbols]. [fractionDigits] is the number of decimals;
+/// null writes as many as needed, up to three.
 String formatDecimal(
   num value,
   DecimalSymbols symbols, {
@@ -130,7 +128,7 @@ String _group(String whole, int primary, int secondary, String separator) {
   return parts.join(separator);
 }
 
-/// [fraction] (0.4) as a percentage (40%) in [symbols]' percent pattern.
+/// Writes [fraction] as a percentage: 0.4 is "40%".
 String formatPercent(
   double fraction,
   DecimalSymbols symbols, {
@@ -154,8 +152,7 @@ String formatPercent(
 
 final RegExp _anyDigit = RegExp(r'^\p{Nd}$', unicode: true);
 
-/// The value of [character] when it is a digit of any script (٤ is 4), or
-/// null.
+/// The value of a digit in any script, or null if [character] isn't a digit.
 int? digitValue(String character) {
   if (!_anyDigit.hasMatch(character)) return null;
   // A script's ten digits follow one another.
@@ -167,7 +164,7 @@ int? digitValue(String character) {
   return rune - zero;
 }
 
-/// [text] with the digits of any script as 0 to 9.
+/// Writes the digits in [text] as 0 to 9.
 String asciiDigits(String text) =>
     text.split('').map((c) => '${digitValue(c) ?? c}').join();
 
@@ -182,9 +179,8 @@ int _digitValue(int rune, DecimalSymbols symbols) {
 // The space-like grouping separators a reader may type for one another.
 const String _spaces = '   ';
 
-/// [text] read as a number written in [symbols] (its digits or ASCII's),
-/// or null when it does not read: empty, a stray character, a grouping
-/// separator out of place (a German "1.5" is not 1.5, nor 15).
+/// Reads a number written with [symbols]; null if [text] isn't one, or if its
+/// digits are grouped wrongly.
 double? parseDecimal(String text, DecimalSymbols symbols) {
   var s = text.replaceAll(_marks, '').trim();
   if (s.isEmpty) return null;
@@ -252,7 +248,7 @@ double? parseDecimal(String text, DecimalSymbols symbols) {
   return negative ? -value : value;
 }
 
-/// How many decimals [value] is written with (0.25 has 2), up to 10.
+/// How many decimals [value] has, up to 10: 0.25 has 2.
 int decimalsOf(double value) {
   if (!value.isFinite) return 0;
   for (var d = 0; d < 10; d++) {
@@ -272,8 +268,8 @@ double _pow10(int n) {
   return p;
 }
 
-/// [value] rounded to [digits] decimals, half away from zero, as it is
-/// written (2.345 to 2.35, though its double is a hair under).
+/// Rounds [value] to [digits] decimals, as you would by hand: 2.345 becomes
+/// 2.35.
 double roundTo(double value, int digits) {
   // Past 10¹⁵ a double has no decimals left to round.
   if (!value.isFinite || value.abs() >= 1e15) return value;
@@ -297,15 +293,13 @@ double roundTo(double value, int digits) {
   return value < 0 ? -rounded : rounded;
 }
 
-/// [value] between [min] and [max]; [min] where it is no number (none done of
-/// none, `0 / 0`), which `clamp` makes [max].
+/// [value] between [min] and [max], or [min] if it isn't a number.
 double heldBetween(double value, double min, double max) =>
     value.isNaN ? min : value.clamp(min, max);
 
-/// The value [count] steps of [step] from [value] ([count] negative: back):
-/// the next multiple of [step] counted from [min] (or 0) that way, then on,
-/// clamped to [min] and [max]. Exact in decimals: it counts in integers
-/// scaled by the decimals [value], [step] and [min] have.
+/// Moves [value] by [count] steps of [step], counted from [min] or 0, and keeps
+/// it between [min] and [max]. It avoids rounding errors such as
+/// 0.30000000000000004.
 double stepDecimal(
   double value, {
   required double step,

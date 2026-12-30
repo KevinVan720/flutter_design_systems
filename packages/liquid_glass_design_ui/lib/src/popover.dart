@@ -282,7 +282,7 @@ class GlassPopover extends StatefulWidget {
   /// How it comes and goes. Out of a bar's button it moves as a menu does.
   final GlassPopoverFeel feel;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the tint of what lies under it is grey while it is there, as iOS greys it under a popover; what lies on it keeps its colour.

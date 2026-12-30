@@ -11,25 +11,10 @@ import '../../parts/option.dart';
 import '../../parts/spring.dart';
 import '../../theme.dart';
 
-/// A card: the page's white surface on the app's cool background, a card's
-/// corners (medium, 8) and no stroke, holding one thing (a permit, a service, a
-/// figure) under its [title].
+/// A card with a [title] and its content.
 ///
-/// With [onPressed] the whole card is one link to its page: its title is
-/// drawn as a link and a press anywhere on the card follows it. Give it
-/// the page's [url] and a screen reader hears a link to it (on the web an
-/// anchor with that address); without one it is read as a button. A pointer
-/// over it greys the surface a little and thickens the title's line; a press
-/// deepens both; a keyboard focus lays the title on the yellow plate over
-/// the text colour bar, as a link's (a card with no title takes a text-coloured edge inside
-/// and the yellow ring round it). A screen reader hears one link, worded by
-/// [title] (or [semanticLabel]), with the card's words after it. Keep
-/// other controls out of a card that is a link: one card, one place to go.
-///
-/// Reads [CivicStyle]'s fill (the surface, by state), side (a bordered card's
-/// edge), padding, textStyle (the title), corners (or shape) and shadows: its
-/// `style:`, then [CivicThemeData.cardStyle]. A [CivicListGroup] reads the
-/// theme's card style's fill, side and corners too.
+/// With [onPressed] the whole card is a link or a button, so don't put other
+/// buttons into it.
 ///
 /// ```dart
 /// CivicCard(
@@ -40,7 +25,7 @@ import '../../theme.dart';
 /// )
 /// ```
 class CivicCard extends StatelessWidget {
-  /// A card holding [child] under [title].
+  /// A card with [child].
   const CivicCard({
     super.key,
     required this.child,
@@ -57,21 +42,23 @@ class CivicCard extends StatelessWidget {
          'semanticLabel.',
        );
 
-  /// What the card is about, as a heading (and the link's words when the
-  /// card is a link), most often a [Text].
+  /// The title.
   final Widget? title;
 
-  /// What the card holds under its title.
+  /// The content below the title.
   final Widget child;
 
-  /// Follows the card's link; null: the card is not a link.
+  /// Called when pressed; when null, a press opens [url]. Without both it can't
+  /// be pressed.
+  ///
+  /// The title looks like a link only when this is set.
   final VoidCallback? onPressed;
 
-  /// The address of the card's page ([CivicLink.url]): with one the card
-  /// is read as a link to it; without one, as a button.
+  /// The address it goes to, which makes it a link for the browser and a screen
+  /// reader; without one it is a button.
   final Uri? url;
 
-  /// What a screen reader calls the link; null: [title].
+  /// The name for a screen reader; [title] when null.
   final String? semanticLabel;
 
   /// {@macro civic.focusNode}
@@ -80,10 +67,10 @@ class CivicCard extends StatelessWidget {
   /// {@macro civic.statesController}
   final WidgetStatesController? statesController;
 
-  /// Overrides for this card's look.
+  /// Its style, over [CivicThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `foreground`, `edge`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -112,7 +99,7 @@ class CivicCard extends StatelessWidget {
     final t = context.civicTheme;
     final text = context.civicText;
     final so = RawStyleOf([style, t.cardStyle], states);
-    final link = onPressed != null;
+    final link = onPressed != null || url != null;
     // A bordered card (the style's side) stands on its edge, not its fill.
     final shape = civicShape(
       t,
@@ -148,7 +135,7 @@ class CivicCard extends StatelessWidget {
       role: CivicMotionRole.press,
       effects: true,
       builder: (context, w, _) => DecoratedBox(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           // A pointer greys the face toward the ground it stands on.
           color: Color.lerp(
             so.backgroundColor ?? t.background,

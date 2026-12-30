@@ -1,6 +1,5 @@
-/// Brutal's text entry: [BrutalTextField], a square box in the rule with its
-/// label above and its help or error below, and [BrutalFieldLabel] and
-/// [BrutalFieldMessage], the two lines every field and select shares.
+/// The text field: [BrutalTextField], with its [BrutalFieldLabel] and its
+/// [BrutalFieldMessage].
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,16 +17,13 @@ import 'shared/slot.dart';
 import 'shared/field_text.dart';
 import 'text_selection.dart';
 
-/// A field's label: 14 px, semibold, 8 px above its box.
-///
-/// Reads [style]'s `foreground`, `padding` and `textStyle`, then
-/// [BrutalThemeData.fieldLabelStyle]'s.
+/// The label above a field.
 ///
 /// ```dart
 /// const BrutalFieldLabel(Text('Email'))
 /// ```
 class BrutalFieldLabel extends StatelessWidget {
-  /// The label [label].
+  /// A label with this text.
   const BrutalFieldLabel(
     this.label, {
     super.key,
@@ -35,16 +31,15 @@ class BrutalFieldLabel extends StatelessWidget {
     this.style,
   });
 
-  /// The text, usually a [Text]; any other widget is laid out as given in
-  /// the label's style.
+  /// The text: a [Text] or any widget.
   final Widget label;
 
-  /// Whether the field it names is on; off, it is grey.
+  /// Whether the field is enabled; the label of a disabled one is grey.
   final bool enabled;
 
   /// Its style, over [BrutalThemeData.fieldLabelStyle].
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -86,17 +81,14 @@ class BrutalFieldLabel extends StatelessWidget {
   }
 }
 
-/// The line under a field: its help in the muted text colour, or its error in the
-/// danger colour after a square mark. The error is announced as it appears.
-///
-/// Reads [style]'s `foreground` (in the error state for an error),
-/// `padding` and `textStyle`, then [BrutalThemeData.fieldMessageStyle]'s.
+/// The text below a field: its help, or its error in the danger colour with a
+/// small square before it. A screen reader reads an error when it appears.
 ///
 /// ```dart
 /// const BrutalFieldMessage(errorText: 'Enter the card number')
 /// ```
 class BrutalFieldMessage extends StatelessWidget {
-  /// Help or an error; the error wins.
+  /// A help text or an error. With both, it shows the error.
   const BrutalFieldMessage({
     super.key,
     this.helperText,
@@ -107,29 +99,26 @@ class BrutalFieldMessage extends StatelessWidget {
     this.style,
   });
 
-  /// The help.
+  /// The help text.
   final String? helperText;
 
   /// The error.
   final String? errorText;
 
-  /// The help as a widget, over [helperText].
+  /// The help text as a widget, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, over [errorText].
+  /// The error as a widget, instead of [errorText].
   final Widget? error;
 
-  /// Wraps the error line in place of its live region (a form library that
-  /// announces the error itself).
+  /// Wraps the error in your own widget. The error is then no live region, for
+  /// a form package that has a screen reader read it itself.
   final Widget Function(Widget line)? failureLine;
 
   /// Its style, over [BrutalThemeData.fieldMessageStyle].
   ///
-  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: a message is a
-  /// line of words under its field, as wide as the field and as tall as its
-  /// words.
-  ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`. An error has the
+  /// error state.
   final BrutalStyle? style;
 
   @override
@@ -212,27 +201,13 @@ class BrutalFieldMessage extends StatelessWidget {
   }
 }
 
-/// A one-line (or, with [maxLines], several-line) text field: a square box
-/// in the look's rule, its [labelText] above, its [helperText] or [errorText] below. A
-/// focused field shows an accent bar inside its lower edge. An error turns
-/// the rule red.
+/// A text field with a [labelText] above it and a [helperText] or an
+/// [errorText] below it. It has one line, or more with [maxLines].
 ///
-/// The box is drawn by the look and the editable inside is bare (no
-/// decoration), so a line stands at the box's middle whatever the platform's
-/// density or the app's `InputDecorationTheme`.
-///
-/// In a `RawForm` (or Flutter's `Form`), with a [validator] or [onSaved],
-/// the form's `reset()` hides the field's error and leaves its text as it
-/// stands: the field's value in the form starts again from its controller's
-/// text when it was last built, and the controller is never written to. To
-/// empty a form, call `reset()` and then clear the controllers. A field
-/// with no [controller] keeps its own, which no form can clear.
-///
-/// Reads [style]'s `fill`, `edge`, `foreground` (the text), `minimumSize`
-/// (the box's least height) and `textStyle`, in its states (focused,
-/// error, disabled), then [BrutalThemeData.textFieldStyle]'s. Its label and
-/// message read [BrutalThemeData.fieldLabelStyle] and
-/// [BrutalThemeData.fieldMessageStyle].
+/// With a [validator] or [onSaved] it is part of a `RawForm` or of Flutter's
+/// `Form`. The form's `reset()` hides the error, but doesn't change the text.
+/// To empty the form, call `reset()` and then clear the controllers. A field
+/// without a [controller] can't be cleared.
 ///
 /// ```dart
 /// BrutalTextField(labelText: 'Email', hintText: 'you@example.com', keyboardType: TextInputType.emailAddress, onChanged: (value) => email = value)
@@ -278,86 +253,84 @@ class BrutalTextField extends StatefulWidget {
     this.autovalidateMode,
   });
 
-  /// The text being edited. Yours to dispose; given none, the field makes
-  /// its own and disposes it.
+  /// The text; null uses a controller of its own.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The text over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty box, in the off grey so they never read as typed:
-  /// a format or an example, never the label.
+  /// A text in the empty field, such as an example. It is no substitute for a
+  /// label.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// How the text could go on: the whole text, from its first letter.
+  ///
+  /// While the cursor is at the end, the rest is shown after it in grey. Tab
+  /// takes all of it, Alt (Ctrl on Windows) with the arrow key one word, and
+  /// Escape hides it. On a phone a small button beside the field takes it.
   final String? suggestion;
 
-  /// Help under the box.
+  /// The help text below it.
   final String? helperText;
 
-  /// What is wrong with the text, under the box in red; null when nothing.
-  /// An empty string turns the rule red and says nothing under it, for a
-  /// field whose error stands elsewhere.
+  /// The error below it, which also makes the border red; null for none. An
+  /// empty string makes only the border red, for an error that is shown
+  /// elsewhere.
   final String? errorText;
 
-  /// The label as a widget, over [labelText] (as [InputDecoration.label] is
-  /// over its labelText); a [Text] reads as its text.
+  /// The label as a widget, instead of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, over [hintText].
+  /// The hint as a widget, instead of [hintText].
   final Widget? hint;
 
-  /// The help as a widget, over [helperText].
+  /// The help text as a widget, instead of [helperText].
   final Widget? helper;
 
-  /// The error as a widget, over [errorText]; it marks the box as an error.
+  /// The error as a widget, instead of [errorText].
   final Widget? error;
 
-  /// A glyph at the box's start.
+  /// An icon at the start of the field.
   final Widget? prefixIcon;
 
-  /// A widget at the box's end: a unit, a reveal button.
+  /// A widget at the end of the field, such as a unit or a button.
   final Widget? suffix;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The action button of the on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// The direction its text and hint run in, as `TextField.textDirection`;
-  /// null follows the app's. A card number, a code or a phone number runs
-  /// left to right in a right-to-left app, so its groups keep their order.
+  /// The direction of the text and the hint; null uses the app's. A card
+  /// number, a code or a phone number is written from left to right in every
+  /// language.
   final TextDirection? textDirection;
 
-  /// How the keyboard capitalises.
+  /// Which letters the on-screen keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
   /// What autofill may offer.
   final Iterable<String>? autofillHints;
 
-  /// Formatters run on every edit.
+  /// The formatters for every change.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called on every edit with the new text.
+  /// Called with the new text after every change.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key is pressed; the field then lets
-  /// go of the focus. A field that keeps it takes the key in
-  /// [onEditingComplete] instead: never both.
+  /// Called when the action button of the keyboard is pressed; the field then
+  /// loses the focus. To keep the focus, use [onEditingComplete] instead, never
+  /// both.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input; off, its rule and words go grey.
+  /// Whether it can be used; a disabled field is grey.
   final bool enabled;
 
   /// Whether the text can be selected but not changed.
@@ -366,51 +339,51 @@ class BrutalTextField extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The most lines it shows; 1 for one line, null for no limit.
+  /// The greatest number of lines; null for no limit.
   final int? maxLines;
 
-  /// The fewest lines it shows.
+  /// The smallest number of lines.
   final int? minLines;
 
-  /// What a screen reader calls it when [labelText] is not the right name.
+  /// Its label for a screen reader, when [labelText] isn't enough.
   final String? semanticLabel;
 
-  /// Wraps the editable in your own semantics in place of the field's name
-  /// and hint (a form library that names, hints and announces its fields):
-  /// the field then names nothing itself, so give the wrapper the name.
+  /// Wraps the field's input in your own semantics, for a form package that
+  /// names its fields itself. The field then has no label for a screen reader,
+  /// so your widget has to give one.
   final Widget Function(Widget input)? decorate;
 
-  /// Wraps the drawn error line in place of its live region (a form library
-  /// that announces the error itself).
+  /// Wraps the error in your own widget. The error is then no live region, for
+  /// a form package that has a screen reader read it itself.
   final Widget Function(Widget line)? failureLine;
 
-  /// Called when the keyboard's action key finishes the edit, in place of
-  /// the platform's (which lets go of the focus): move to the next field, or
-  /// add what was typed and stay for the next. Give such a field no
-  /// [onSubmitted]: with both, Flutter restarts the text input of a field
-  /// that keeps the focus, and in a browser the typing then goes nowhere.
+  /// Called when the action button of the keyboard is pressed, and the field
+  /// keeps the focus: move it to the next field, or add what was typed.
+  ///
+  /// Don't use [onSubmitted] too. With both, typing no longer works in a
+  /// browser when the field keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// This field's style, over [BrutalThemeData.textFieldStyle].
+  /// Its style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `sideColor`, `foregroundColor`, `padding`, the
+  /// sizes, `textStyle` and `iconSize`, in the states focused, error and
+  /// disabled. The label uses [BrutalThemeData.fieldLabelStyle] and the message
+  /// [BrutalThemeData.fieldMessageStyle].
   final BrutalStyle? style;
 
-  /// Checks the text in the `RawForm` (or Flutter's `Form`) above, as
-  /// `TextFormField`'s validator does: the text it returns show under the
-  /// box in red, its rule turns red, and a failed submit moves the focus
-  /// here. Null, with [onSaved] null too: the field takes no part in a form,
-  /// and [errorText] is the app's to set.
+  /// Checks the text in a form: it returns the error to show, or null. When the
+  /// form can't be submitted, the first field with an error gets the focus.
+  ///
+  /// Without a [validator] and [onSaved] the field isn't part of a form, and
+  /// you set [errorText] yourself.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the text when the form above saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs before the form is submitted; null: as the form
-  /// says (after a failed submit, on each edit).
+  /// When the [validator] checks the text; null does as the form: after the
+  /// first submit that failed, at every change.
   final AutovalidateMode? autovalidateMode;
 
   @override
@@ -740,13 +713,9 @@ class _BrutalTextFieldState extends State<BrutalTextField> {
     );
   }
 
-  /// The entry box named by [BrutalTextField.decorate], else by the field.
-  /// A field with words round it and no `decorate` is a node of ui_core's
-  /// RawInputDecorator, which the entry joins (with its help and error as
-  /// its hint); otherwise the entry is a node of its own: the text's render
-  /// object is no semantics boundary, so without one the field's name and
-  /// flags land on whatever node holds it (a page's column, with its
-  /// results under it).
+  /// The input with its label for a screen reader, from
+  /// [BrutalTextField.decorate] or from the field. It is a semantics node of
+  /// its own, or one with the label, the help text and the error round it.
   Widget _named(String? errorText, Widget editable) => Semantics(
     container:
         widget.decorate != null ||

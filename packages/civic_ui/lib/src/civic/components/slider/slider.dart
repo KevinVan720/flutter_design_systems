@@ -19,20 +19,9 @@ String _figure(BuildContext context, double v) =>
     RawWidgetsLocalizations.of(context)
         .formatDecimal(v, fractionDigits: v == v.roundToDouble() ? 0 : 1);
 
-/// A value set along a scale where the exact figure matters less than
-/// where it falls: a well-edged track filled in the action colour up to a
-/// thumb in the button's material, the value always written over it in
-/// words ([valueLabel]: "40 minutes"), so no one has to judge it by eye.
-/// Where the exact figure matters, ask for it in a [CivicNumberField].
+/// A slider to set a value, with the value above it as text.
 ///
-/// A press on the track moves the thumb there; a drag moves it along. The
-/// arrow keys step it ([divisions], else a hundredth of the range), Page Up
-/// and Page Down by a tenth, Home and End to the ends; a screen reader
-/// hears its label and the value in [valueLabel]'s words.
-///
-/// Reads [CivicStyle]'s fill (the thumb), edge (the thumb's solid edge) and
-/// corners (or shape, the thumb's) by state: its `style:`, then [CivicThemeData.sliderStyle]. The track and
-/// the focus are the look's.
+/// When people need an exact number, use a [CivicNumberField].
 ///
 /// ```dart
 /// CivicSlider(
@@ -46,7 +35,7 @@ String _figure(BuildContext context, double v) =>
 /// )
 /// ```
 class CivicSlider extends StatefulWidget {
-  /// A slider.
+  /// A slider at [value].
   const CivicSlider({
     super.key,
     required this.value,
@@ -69,46 +58,45 @@ class CivicSlider extends StatefulWidget {
   }) : assert(min < max, 'a slider has a range'),
        assert(divisions == null || divisions > 0);
 
-  /// The value.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null disables the slider.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps the range snaps to; null: none.
+  /// How many steps there are; null for none.
   final int? divisions;
 
-  /// What it sets; a screen reader hears it.
+  /// The label.
   final String? labelText;
 
-  /// How to use it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the value is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Whether the label is a question of its own on a page that asks a few
-  /// (How much do you read a week?): it stands at a fieldset's legend size, as a
-  /// question's does; else in the body's weight, as every field's label.
+  /// Whether the label is larger, for a question that isn't one of several
+  /// fields in a form.
   final bool isQuestion;
 
-  /// The value in words, shown and said; null: the figure, in the reader's
-  /// figures.
+  /// Writes a value, such as "40 minutes", also for a screen reader; a number
+  /// when null.
   final String Function(double value)? valueLabel;
 
-  /// Whether the least and greatest values stand under the track's ends.
+  /// Whether [min] and [max] are shown below it.
   final bool showLimits;
 
-  /// Called as a change begins (a press, a drag, a key).
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a change ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// {@macro civic.focusNode}
@@ -117,18 +105,13 @@ class CivicSlider extends StatefulWidget {
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Overrides for the thumb's look.
+  /// The style of the handle, over [CivicThemeData.sliderStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `padding` and `iconSize`. Also uses `depth`.
   final CivicStyle? style;
 
-  /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]
-  /// resolves per state (disabled, dragged), as material_ui's `Slider`
-  /// resolves its own. Null: a click over the track, a grab over the
-  /// thumb, grabbing over both while it is dragged and the basic arrow
-  /// while it is off, as ui_core's `RawRangeSlider`.
+  /// The mouse cursor over it, which can be a [WidgetStateMouseCursor]; the
+  /// usual ones when null.
   final MouseCursor? mouseCursor;
 
   @override
@@ -400,15 +383,7 @@ class _CivicSliderState extends State<CivicSlider> {
   }
 }
 
-/// A range set along a scale: the slider's track filled between two
-/// thumbs, the range written over it in words ([valueLabel] at each end:
-/// "From £20 to £60"). The thumbs keep at least [minGap] apart.
-///
-/// Each thumb takes the keys as a slider's does; a screen reader hears
-/// each by its own name ([startLabel], [endLabel]) and its value.
-///
-/// Reads [CivicStyle]'s fill, edge and corners (or shape) of the thumbs, by
-/// state: its `style:`, then [CivicThemeData.sliderStyle].
+/// A slider with two handles to set a range, with the range above it as text.
 ///
 /// ```dart
 /// CivicRangeSlider(
@@ -420,7 +395,7 @@ class _CivicSliderState extends State<CivicSlider> {
 /// )
 /// ```
 class CivicRangeSlider extends StatelessWidget {
-  /// A range slider.
+  /// A slider for the range [values].
   const CivicRangeSlider({
     super.key,
     required this.values,
@@ -446,62 +421,62 @@ class CivicRangeSlider extends StatelessWidget {
   /// The range.
   final RawRangeValues values;
 
-  /// Called with each new range; null disables the slider.
+  /// Called with the new range while it changes; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps the range snaps to; null: none.
+  /// How many steps there are; null for none.
   final int? divisions;
 
-  /// The least distance between the ends.
+  /// The least difference between the two values.
   final double minGap;
 
-  /// What it sets.
+  /// The label.
   final String? labelText;
 
-  /// How to use it.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the range is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Whether the label is a question of its own on a page that asks a few
-  /// (How much do you read a week?): it stands at a fieldset's legend size, as a
-  /// question's does; else in the body's weight, as every field's label.
+  /// Whether the label is larger, for a question that isn't one of several
+  /// fields in a form.
   final bool isQuestion;
 
-  /// A value in words, shown and said; null: the figure.
+  /// Writes a value, such as "£20", also for a screen reader; a number when
+  /// null.
   final String Function(double value)? valueLabel;
 
-  /// The range in words over the track, from each end's words; null: the
-  /// reader's "`start` to `end`", each end set apart from the sentence.
+  /// Writes the range from its two values as text; when null, such as "£20 to
+  /// £60".
   final String Function(String start, String end)? rangeLabel;
 
-  /// What a screen reader calls the lower thumb; null: ui_core's words.
+  /// The name of the first handle for a screen reader; in the app's language
+  /// when null.
   final String? startLabel;
 
-  /// What a screen reader calls the upper thumb.
+  /// The name of the second handle for a screen reader; in the app's language
+  /// when null.
   final String? endLabel;
 
-  /// Whether the least and greatest values stand under the track's ends.
+  /// Whether [min] and [max] are shown below it.
   final bool showLimits;
 
-  /// Called as a drag begins.
+  /// Called with the range when the user starts to change it.
   final ValueChanged<RawRangeValues>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called with the range when the user is done.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// Overrides for the thumbs' look.
+  /// The style of the handles, over [CivicThemeData.sliderStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `padding` and `iconSize`. Also uses `depth`.
   final CivicStyle? style;
 
   @override

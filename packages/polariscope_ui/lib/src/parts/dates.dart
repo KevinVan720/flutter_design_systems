@@ -18,7 +18,7 @@ import 'named_ranges.dart';
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
-/// A span of days from [start] to [end], both included.
+/// The days from [start] to [end], both included.
 @immutable
 class PolariscopeDateRange {
   /// The days from [start] to [end].
@@ -41,22 +41,20 @@ class PolariscopeDateRange {
   String toString() => 'PolariscopeDateRange($start, $end)';
 }
 
-/// A time of day, as [PolariscopeTimeField] holds it.
+/// A time of day, with hour, minute and second.
 typedef PolariscopeTimeOfDay = RawTimeOfDay;
 
 DateTime _day(DateTime d) => DateTime(d.year, d.month, d.day);
 
-/// A month of days to choose one from, or a span with
-/// [PolariscopeCalendar.range]. The arrow keys move through the days, Page
-/// Up and Page Down through the months; a screen reader hears each day's
-/// full date and whether it is chosen.
+/// A calendar to choose a day, or a range of days with
+/// [PolariscopeCalendar.range].
 ///
-/// The chosen day is printed in the key ink; the day under the keyboard or
-/// the finger takes the stress.
+/// The arrow keys move between the days, and Page Up and Page Down between the
+/// months.
 ///
 /// {@category Inputs}
 class PolariscopeCalendar extends StatefulWidget {
-  /// A calendar choosing one day between [firstDate] and [lastDate].
+  /// A calendar to choose one day from [firstDate] to [lastDate].
   const PolariscopeCalendar({
     super.key,
     required this.firstDate,
@@ -73,7 +71,7 @@ class PolariscopeCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar choosing a span of days, over [months] months side by side.
+  /// A calendar to choose a range of days, with [months] months side by side.
   const PolariscopeCalendar.range({
     super.key,
     required this.firstDate,
@@ -90,48 +88,49 @@ class PolariscopeCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null disables the calendar.
+  /// Called with the chosen day; null disables the calendar.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The chosen span.
+  /// The chosen range.
   final PolariscopeDateRange? selectedRange;
 
-  /// Called with the span once both its ends are chosen; null disables the
+  /// Called with the range when both days are chosen; null disables the
   /// calendar.
   final ValueChanged<PolariscopeDateRange>? onRangeChanged;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months show side by side.
+  /// How many months are side by side.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// months.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   final bool _range;
 
-  /// Its style over [PolariscopeThemeData.calendarStyle]: `backgroundColor`
-  /// (the ink of the chosen day), `foregroundColor` and `textStyle` (its
-  /// words), and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.calendarStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor` and `textStyle`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
+  ///
+  /// `backgroundColor` is the colour of the chosen day.
   final PolariscopeStyle? style;
 
   @override
@@ -225,8 +224,8 @@ class _CalendarState extends State<PolariscopeCalendar> {
   }
 }
 
-/// The calendar's face over [controller]: a [PolariscopeCalendar]'s and a
-/// date and time picker's.
+/// The calendar of a [PolariscopeCalendar] and of a
+/// [PolariscopeDateTimePicker].
 class _CalendarFace extends StatelessWidget {
   const _CalendarFace({
     required this.controller,
@@ -236,23 +235,22 @@ class _CalendarFace extends StatelessWidget {
     this.onChanged,
   });
 
-  /// The calendar.
+  /// The calendar's state.
   final RawCalendarController controller;
 
-  /// Whether it chooses a span.
+  /// Whether a range is chosen.
   final bool range;
 
-  /// How many months show.
+  /// How many months it shows.
   final int months;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Called with each day chosen.
+  /// Called with each chosen day.
   final ValueChanged<DateTime>? onChanged;
 
-  /// A day's cell at the given text size: room for two figures and the
-  /// printed disc round them.
+  /// The size of a day at the user's text size.
   static double cellOf(BuildContext context) => math.max(
     40,
     MediaQuery.textScalerOf(context).clamp(maxScaleFactor: 1.3).scale(14) + 24,
@@ -461,7 +459,7 @@ class _Day extends StatelessWidget {
   }
 }
 
-/// Today's mark: a printed dot.
+/// The dot below today.
 class _TodayDot extends StatelessWidget {
   const _TodayDot({required this.size, required this.color});
 
@@ -489,11 +487,8 @@ class _DotPainter extends CustomPainter {
   bool shouldRepaint(_DotPainter old) => old.color != color;
 }
 
-/// A day's share of a range's band: a moulded strip run through the days,
-/// its edges carrying the stress frozen in at moulding, its ends round under
-/// the range's printed ends. Each day draws its share of one strip, its own
-/// ends out of sight beyond the day, so the strip runs on unbroken. A
-/// preview (the end not yet picked) carries half the stress.
+/// A day's share of the strip behind a range. It is fainter while the last day
+/// isn't chosen yet.
 class _Band extends StatelessWidget {
   const _Band({
     required this.from,
@@ -503,8 +498,8 @@ class _Band extends StatelessWidget {
     required this.preview,
   });
 
-  /// Where the band starts and ends across the day, 0 to 1 in reading
-  /// order.
+  /// Where the strip starts and ends in the day, from 0 to 1 in the reading
+  /// direction.
   final double from;
   final double to;
   final bool rtl;
@@ -543,8 +538,7 @@ class _Band extends StatelessWidget {
   );
 }
 
-/// A field's window that opens a picker: the value, or a hint, and a
-/// glyph at its end.
+/// The field of a picker: its value or a hint, and an icon at its end.
 class _PickerField extends StatelessWidget {
   const _PickerField({
     required this.anchor,
@@ -586,7 +580,7 @@ class _PickerField extends StatelessWidget {
         focused: focusedIn(states) || anchor.isOpen,
         enabled: enabled,
         error: error,
-        minHeight: theme.density.height(46),
+        minHeight: oneLineField(context),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
             error ? kFieldNotchRoom : 14,
@@ -637,8 +631,8 @@ double _widest(RawPopoverInfo info) {
       : info.maxSize.width;
 }
 
-/// The plate a picker opens on, under its field. Where neither side of
-/// the field holds it, it keeps to the room there and scrolls.
+/// The panel that a picker opens at its field. It scrolls when it has too
+/// little space.
 Widget _pickerPlate(RawPopoverInfo info, Widget child, {double inset = 12}) =>
     AppContent(
       child: PolariscopeMenuSurface(
@@ -669,8 +663,7 @@ const RawPopoverPlacement _placement = RawPopoverPlacement(
 ///
 /// {@category Inputs}
 class PolariscopeDatePicker extends StatelessWidget {
-  /// A field holding [value], one of the days from [firstDate] to
-  /// [lastDate].
+  /// A field with [value], a day from [firstDate] to [lastDate].
   const PolariscopeDatePicker({
     super.key,
     required this.value,
@@ -691,43 +684,44 @@ class PolariscopeDatePicker extends StatelessWidget {
   /// The chosen day.
   final DateTime? value;
 
-  /// Called with the day chosen, or null when cleared; null disables it.
+  /// Called with the chosen day, and with null when it is cleared; null
+  /// disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The words over it.
+  /// The label above it.
   final String? label;
 
-  /// Shown while no day is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the calendar offers a key to clear the day.
+  /// Whether the calendar has a button that clears the day.
   final bool clearable;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [PolariscopeThemeData.datePickerStyle]: `backgroundColor`
-  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.datePickerStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -796,13 +790,12 @@ class PolariscopeDatePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar to choose a span of days: the first tap
-/// takes the start, the second the end.
+/// A field that opens a calendar to choose a range of days, with a press on its
+/// first day and one on its last.
 ///
 /// {@category Inputs}
 class PolariscopeDateRangePicker extends StatelessWidget {
-  /// A field holding [value], a span of the days from [firstDate] to
-  /// [lastDate].
+  /// A field with [value], a range of days from [firstDate] to [lastDate].
   const PolariscopeDateRangePicker({
     super.key,
     required this.value,
@@ -819,42 +812,41 @@ class PolariscopeDateRangePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The chosen span.
+  /// The chosen range.
   final PolariscopeDateRange? value;
 
-  /// Called with the span chosen; null disables it.
+  /// Called with the chosen range; null disables it.
   final ValueChanged<PolariscopeDateRange>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The words over it.
+  /// The label above it.
   final String? label;
 
-  /// Shown while no span is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, such as "Last 7 days", beside or above the
+  /// calendar.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [PolariscopeThemeData.datePickerStyle]: as
+  /// Its style, over [PolariscopeThemeData.datePickerStyle], as in
   /// [PolariscopeDatePicker.style].
   final PolariscopeStyle? style;
 
@@ -994,7 +986,6 @@ Widget _segmentWindow(
 }) {
   final theme = PolariscopeTheme.of(context);
   final c = theme.colors;
-  final room = fieldRoom(theme.density);
   // A segment's target reaches into the window's room above and below its
   // line, so the window stays as tall as a text field's.
   final body = theme.textTheme.body;
@@ -1002,14 +993,18 @@ Widget _segmentWindow(
       MediaQuery.textScalerOf(context).scale(body.fontSize ?? 15) *
       (body.height ?? 22 / 15);
   final reach = RawTapTargets.of(context).sizeOn().height;
-  final v = math.max(0.0, room - math.max(0.0, reach - line) / 2);
+  // A segment's own box is 2 higher than its line.
+  final v = math.max(
+    0.0,
+    (oneLineField(context) - math.max(reach, line + 2)) / 2,
+  );
   return FieldWindow(
     kind: kind,
     focused: focusedIn(states),
     typing: true,
     enabled: enabled,
     error: error,
-    minHeight: theme.density.height(46),
+    minHeight: oneLineField(context),
     child: Padding(
       padding: EdgeInsetsDirectional.fromSTEB(
         error ? kFieldNotchRoom : 12,
@@ -1037,13 +1032,13 @@ Widget _segmentWindow(
   );
 }
 
-/// A time typed segment by segment: the arrow keys step the segment in
-/// focus, figures fill it, and the system's 12- or 24-hour clock decides
-/// its form unless [alwaysUse24HourFormat] says.
+/// A field to type a time in.
+///
+/// The arrow keys change the hour or the minute that has the focus.
 ///
 /// {@category Inputs}
 class PolariscopeTimeField extends StatelessWidget {
-  /// A field holding [value].
+  /// A field with [value].
   const PolariscopeTimeField({
     super.key,
     required this.value,
@@ -1060,32 +1055,32 @@ class PolariscopeTimeField extends StatelessWidget {
   /// The time.
   final PolariscopeTimeOfDay? value;
 
-  /// Called with each new time, or null when it is cleared; null disables
-  /// it.
+  /// Called with the time when it is complete, and with null when it no longer
+  /// is; null disables it.
   final ValueChanged<PolariscopeTimeOfDay?>? onChanged;
 
-  /// The words over it.
+  /// The label above it.
   final String? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes seconds.
+  /// Whether it has seconds.
   final bool showSeconds;
 
-  /// Whether it keeps a 24-hour clock; the system's choice when null.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.timeFieldStyle]: `backgroundColor`
-  /// (its pane), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.timeFieldStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -1128,12 +1123,13 @@ class PolariscopeTimeField extends StatelessWidget {
   }
 }
 
-/// A date typed segment by segment, in the order and with the separators of
-/// the app's locale.
+/// A field to type a date in.
+///
+/// Day, month and year are in the order of the app's language.
 ///
 /// {@category Inputs}
 class PolariscopeDateField extends StatelessWidget {
-  /// A field holding [value].
+  /// A field with [value].
   const PolariscopeDateField({
     super.key,
     required this.value,
@@ -1150,29 +1146,29 @@ class PolariscopeDateField extends StatelessWidget {
   /// The date.
   final DateTime? value;
 
-  /// Called with each new date, or null when it is cleared; null disables
-  /// it.
+  /// Called with the date when it is complete, and with null when it no longer
+  /// is; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first date it takes.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The last date it takes.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// The words over it.
+  /// The label above it.
   final String? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.timeFieldStyle]: as
+  /// Its style, over [PolariscopeThemeData.timeFieldStyle], as in
   /// [PolariscopeTimeField.style].
   final PolariscopeStyle? style;
 
@@ -1216,13 +1212,14 @@ class PolariscopeDateField extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar and a time to choose a moment; the choice
-/// is kept with the OK key, dropped with Cancel or Escape.
+/// A field that opens a calendar and a time, to choose both.
+///
+/// The choice counts when the user presses OK. Cancel and Escape keep the old
+/// one.
 ///
 /// {@category Inputs}
 class PolariscopeDateTimePicker extends StatelessWidget {
-  /// A field holding [value], on one of the days from [firstDate] to
-  /// [lastDate].
+  /// A field with [value], on a day from [firstDate] to [lastDate].
   const PolariscopeDateTimePicker({
     super.key,
     required this.value,
@@ -1240,43 +1237,43 @@ class PolariscopeDateTimePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The chosen moment.
+  /// The chosen day and time.
   final DateTime? value;
 
-  /// Called with the moment chosen; null disables it.
+  /// Called with the chosen day and time; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The words over it.
+  /// The label above it.
   final String? label;
 
-  /// Shown while no moment is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; the device's date when null.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether it keeps a 24-hour clock; the system's choice when null.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [PolariscopeThemeData.datePickerStyle]: as
+  /// Its style, over [PolariscopeThemeData.datePickerStyle], as in
   /// [PolariscopeDatePicker.style].
   final PolariscopeStyle? style;
 

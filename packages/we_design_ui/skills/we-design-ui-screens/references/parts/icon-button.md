@@ -18,13 +18,13 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Called on a press; null turns it off.
 - `bool? isSelected`: Whether it is on, for one that toggles; null for one that acts.
 - `bool loading = false`: Whether its work goes on.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
 
-`WeIconButton.filled(…)`: On a grey square.
+`WeIconButton.filled(…)`: A button with a grey background.
 
-`WeIconButton.primary(…)`: The main action, on a green square. Without `isSelected`.
+`WeIconButton.primary(…)`: A green button, for the main button of a page. Without `isSelected`.
 
 Used with it: [`WeIcon`](page.md).
 

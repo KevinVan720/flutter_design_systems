@@ -13,12 +13,11 @@ import 'action_button.dart';
 import 'action_group.dart';
 import 'common.dart';
 
-/// What can be done with the rows that are chosen: a bar that comes up over the
-/// foot of a table or a list, says how many there are and has buttons for them.
+/// A bar at the bottom of a table or a list with actions for its selected rows.
+/// It says how many are selected and is hidden while [count] is 0.
 ///
-/// It shows while [count] is not 0. Escape, and the cross at its start, let the
-/// rows go. What scrolls under it gets room at its end through the page's
-/// padding.
+/// Escape or the close button selects nothing. The list gets space at its end,
+/// so that the bar hides no row, if it uses the padding of [MediaQuery].
 ///
 /// ```dart
 /// SpectrumActionBar(
@@ -38,7 +37,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class SpectrumActionBar extends StatefulWidget {
-  /// A bar over the foot of [child].
+  /// A bar at the bottom of [child].
   const SpectrumActionBar({
     super.key,
     required this.count,
@@ -51,30 +50,31 @@ class SpectrumActionBar extends StatefulWidget {
     required this.child,
   });
 
-  /// How many rows are chosen; the bar is gone at 0.
+  /// How many rows are selected; 0 hides the bar.
   final int count;
 
-  /// Says how many there are.
+  /// Writes the text with the number.
   final String Function(int count) label;
 
-  /// Lets the rows go.
+  /// Called to select nothing.
   final VoidCallback onClear;
 
-  /// Quiet buttons at its end; a `SpectrumActionButton` each.
+  /// The actions, each a [SpectrumActionButton].
   final List<Widget> actions;
 
-  /// Whether it is dark on a light page, and light on a dark one: for a bar
-  /// that should not be missed.
+  /// Whether it is dark in light mode and light in dark mode, to stand out.
   final bool emphasized;
 
-  /// What a screen reader calls the cross; the localized "Close" when null.
+  /// The name of the close button for a screen reader; "Close" in the app's
+  /// language when null.
   final String? clearLabel;
 
-  /// Its look over [SpectrumThemeData.actionBarStyle]: the ground, the words,
-  /// the corner and the padding.
+  /// Its style, over [SpectrumThemeData.actionBarStyle].
+  ///
+  /// Doesn't use `iconColor`, `iconSize` and `minimumSize`.
   final SpectrumStyle? style;
 
-  /// The table or the list it lies over.
+  /// The table or the list.
   final Widget child;
 
   @override

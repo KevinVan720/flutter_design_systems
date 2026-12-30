@@ -25,7 +25,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `bool isDestructiveAction = false`: Applies the destructive treatment to the row.
 - `bool enabled = true`: Whether the row takes presses.
 - `String? semanticLabel`: What a screen reader says, when not the row's text.
-- `double leadingSize = 24`: The square `leading` stands in: a glyph's, 24, by default; larger for a picture to make out (a file's thumbnail, 40 or more).
+- `double leadingSize = 24`: The size of `leading`, 24 by default; larger for a picture.
 
 ## Read a message
 

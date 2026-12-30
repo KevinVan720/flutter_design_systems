@@ -1,7 +1,4 @@
-/// Studio's page change: a page slides in a short way on its rails from the
-/// end side as a module slides into a rack, and the page it covers dims, as a
-/// display going to standby. Going back is the reverse. iOS's swipe back from
-/// the leading edge stays round it.
+/// Studio's change from one page to the next.
 library;
 
 import 'package:ui_core/ui_core.dart';
@@ -9,9 +6,9 @@ import 'package:flutter/widgets.dart';
 
 import 'parts/curved.dart';
 
-/// Studio's page change, for a `PageTransitionsTheme` (Flutter's material
-/// library's or the one Studio is built on: it is a widgets-level builder).
-/// An app's own theme gives it [studioPageTransitions].
+/// Studio's page change: the new page slides in a short way and the old one
+/// gets darker. Give it to a `PageTransitionsTheme`, or use
+/// [studioPageTransitions] for all platforms.
 ///
 /// ```dart
 /// ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: studioPageTransitions))
@@ -20,11 +17,10 @@ class StudioPageTransitionsBuilder extends PageTransitionsBuilder {
   /// Studio's page change.
   const StudioPageTransitionsBuilder();
 
-  /// How far a page slides on its rails: a short way, never across the
-  /// screen.
+  /// How far a page slides.
   static const double travel = 40;
 
-  /// How far the covered page dims.
+  /// How much darker the old page gets, from 0 to 1.
   static const double dimming = 0.22;
 
   @override
@@ -117,11 +113,8 @@ class _StudioPageChange extends StatelessWidget {
   }
 }
 
-/// Studio's page change on every platform, with iOS's swipe back from the
-/// screen's leading edge round it there (ui_core's
-/// [SwipeBackPageTransitionsBuilder]): the builders for a
-/// `PageTransitionsTheme`, Flutter's material library's or the one Studio is
-/// built on.
+/// Studio's page change for every platform, for a `PageTransitionsTheme`. On
+/// iOS a swipe from the edge goes back.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: studioPageTransitions)), home: const Home())

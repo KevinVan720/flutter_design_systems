@@ -14,21 +14,23 @@ import 'choices.dart';
 import 'common.dart';
 import 'table.dart';
 
-/// One column of a [SpectrumDataTable].
+/// A column of a [SpectrumDataTable].
 ///
 /// {@category Data}
 typedef SpectrumDataColumn<R> = RawDataColumn<R>;
 
-/// The rows of a [SpectrumDataTable], how they are sorted, which are chosen and
-/// which page shows.
+/// The rows of a [SpectrumDataTable], their order, the selected ones and the
+/// page that is shown.
 ///
 /// {@category Data}
 typedef SpectrumDataTableController<R> = RawDataTableController<R>;
 
-/// A table whose rows can be sorted, chosen and paged through.
+/// A table whose rows can be sorted, selected and shown in pages.
 ///
-/// Arrow keys go through the rows, Space chooses one, Shift chooses up to it. A
-/// row with something inside ([detailBuilder]) opens below it.
+/// The arrow keys move between the rows and Space selects one. With
+/// [detailBuilder] a row can open to show more.
+///
+/// For a table without all this, use a [SpectrumTable].
 ///
 /// ```dart
 /// SpectrumDataTable<Project>(
@@ -42,7 +44,7 @@ typedef SpectrumDataTableController<R> = RawDataTableController<R>;
 ///
 /// {@category Data}
 class SpectrumDataTable<R> extends StatelessWidget {
-  /// The table of what [controller] holds.
+  /// A table with the rows of [controller].
   const SpectrumDataTable({
     super.key,
     required this.controller,
@@ -68,32 +70,33 @@ class SpectrumDataTable<R> extends StatelessWidget {
   )
   cellBuilder;
 
-  /// Whether rows can be chosen: each has a box before it.
+  /// Whether rows can be selected. Each row then has a checkbox.
   final bool selectable;
 
-  /// Called with a row that is opened: a press where rows can't be chosen, a
-  /// double press or Enter where they can.
+  /// Called with a row on Enter, or when it is pressed if rows can't be
+  /// selected.
   final ValueChanged<R>? onActivate;
 
-  /// Builds what is inside a row; null for a row with nothing inside. The arrow at
-  /// the row's start, or the right and left arrow keys, open it below the row. The
-  /// [controller] knows which rows are open.
+  /// Builds what a row shows when it is open; null for a row that can't be
+  /// opened. The [controller] knows which rows are open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// A column's share of the width; the same for all when null.
+  /// The share of the width of a column; the same for all when null.
   final int Function(SpectrumDataColumn<R> column)? flexOf;
 
-  /// How high the rows are.
+  /// The height of the rows.
   final SpectrumTableDensity density;
 
-  /// Whether it has no edge round it.
+  /// Whether it has no border at the sides.
   final bool quiet;
 
-  /// What a screen reader calls the box over all the rows.
+  /// The name of the checkbox for all rows, for a screen reader; "Select all"
+  /// in the app's language when null.
   final String? selectAllLabel;
 
-  /// Its look over [SpectrumThemeData.tableStyle]: the words, the corner and
-  /// the padding of a cell.
+  /// Its style, over [SpectrumThemeData.tableStyle]. `foregroundColor` and
+  /// `textStyle` don't change the titles of the columns. `padding` is that of a
+  /// cell.
   final SpectrumStyle? style;
 
   @override

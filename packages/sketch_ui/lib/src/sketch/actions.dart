@@ -1,5 +1,4 @@
-/// Sketch's other actions: keys drawn side by side in one box (a button
-/// group), the split key, the link and a key's cap.
+/// Sketch's other buttons: a button group, a button with a menu, a link, and the keys of a keyboard shortcut.
 library;
 
 import 'dart:math' as math;
@@ -16,33 +15,30 @@ import 'parts/styled.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
-/// One key of a [SketchButtonGroup].
+/// One button in a [SketchButtonGroup].
 ///
 /// {@category Forms}
 @immutable
 class SketchButtonGroupItem {
-  /// A key reading [label] that does [onPressed]; null turns it off.
+  /// A button with [label] that calls [onPressed].
   const SketchButtonGroupItem({
     required this.label,
     required this.onPressed,
     this.icon,
   });
 
-  /// Its text; with [SketchButtonGroup.iconsOnly], its name to a screen
-  /// reader.
+  /// The label; with [SketchButtonGroup.iconsOnly], the name for a screen reader.
   final String label;
 
-  /// What a press does; null turns it off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// Keys drawn side by side in one pencil box, a straight rule between each:
-/// a toolbar. Each key shades under a pointer and scribbles its zigzag
-/// under its text after a key on its own. Keys too wide for the row scroll
-/// along it.
+/// Related buttons side by side in one outline, such as a toolbar. If there are too many for the width, the group
+/// scrolls.
 ///
 /// ```dart
 /// SketchButtonGroup(items: [SketchButtonGroupItem(label: 'Copy', onPressed: copy), SketchButtonGroupItem(label: 'Share', onPressed: share)])
@@ -50,7 +46,7 @@ class SketchButtonGroupItem {
 ///
 /// {@category Forms}
 class SketchButtonGroup extends StatelessWidget {
-  /// A box of [items].
+  /// A group of [items].
   const SketchButtonGroup({
     super.key,
     required this.items,
@@ -58,28 +54,16 @@ class SketchButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The keys, in order.
+  /// The buttons, in order.
   final List<SketchButtonGroupItem> items;
 
-  /// Whether the keys show their glyphs alone (each item needs an icon).
+  /// Whether the buttons show only their icons. A button without an icon still shows its label.
   final bool iconsOnly;
 
-  /// Overrides, over [SketchThemeData.buttonGroupStyle] (then
-  /// [SketchThemeData.buttonStyle]): the box's paper ([RawStyle.backgroundColor]), its
-  /// line and the rules between the keys ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape], [RawStyle.borderRadius]
-  /// or [RawStyle.corners]) and [RawStyle.shadows]; each key, for its state:
-  /// its overlay ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize], [RawStyle.fixedSize]),
-  /// its target ([RawStyle.tapTargetSize]) and its pointer
-  /// ([RawStyle.mouseCursor]).
+  /// The style; it overrides [SketchThemeData.buttonGroupStyle] and [SketchThemeData.buttonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows` and `tapTargetSize`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`. Also
+  /// uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -267,16 +251,12 @@ class _GroupKey extends StatelessWidget {
   }
 }
 
-/// One action in a [SketchSplitButton]'s menu.
+/// An action in the menu of a [SketchSplitButton].
 ///
 /// {@category Forms}
 typedef SketchSplitAction = RawSplitAction;
 
-/// A key with its menu beside it, in one pencil box: the main action, a
-/// rule, then a narrow part with a chevron that opens the other actions on
-/// a sheet of paper. Each part shades and shows its focus on its own.
-/// [SketchSplitButton.primary] is the screen's main action, filled with the
-/// colour and drawn twice.
+/// A button with a second, narrow one beside it that opens a menu with related [actions].
 ///
 /// ```dart
 /// SketchSplitButton(label: const Text('Save'), onPressed: save, actions: [SketchSplitAction(label: 'Save a copy', onPressed: saveCopy)])
@@ -284,7 +264,7 @@ typedef SketchSplitAction = RawSplitAction;
 ///
 /// {@category Forms}
 class SketchSplitButton extends StatelessWidget {
-  /// A split key drawn on the paper.
+  /// A button with an outline and a menu.
   const SketchSplitButton({
     super.key,
     required this.label,
@@ -296,7 +276,7 @@ class SketchSplitButton extends StatelessWidget {
     this.menuStyle,
   }) : _primary = false;
 
-  /// The screen's main action, filled with the colour.
+  /// A button filled with the accent colour and a menu, for the main action of a screen.
   const SketchSplitButton.primary({
     super.key,
     required this.label,
@@ -310,43 +290,29 @@ class SketchSplitButton extends StatelessWidget {
 
   final bool _primary;
 
-  /// The main action's text, in the hand on one line (a [Text] takes the
-  /// label style).
+  /// The label of the first button.
   final Widget label;
 
-  /// The main action's name to a screen reader; null: [label]'s text.
+  /// The name of the first button for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// The main action; null turns the main part off (the menu stays).
+  /// Called when the first button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
   /// The menu's actions.
   final List<SketchSplitAction> actions;
 
-  /// The menu part's name to a screen reader.
+  /// The name of the menu's button for a screen reader.
   final String? menuLabel;
 
-  /// Overrides, over [SketchThemeData.splitButtonStyle] (then the theme's
-  /// style for its kind, [SketchThemeData.buttonStyle] or
-  /// [SketchThemeData.primaryButtonStyle]): the box's paper
-  /// ([RawStyle.backgroundColor]), its line and the rule between its parts
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]) and [RawStyle.shadows];
-  /// each part, for its state (selected while its menu is open): its overlay
-  /// ([RawStyle.overlayColor]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the chevron ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), the main part's space ([RawStyle.padding]), each
-  /// part's size ([RawStyle.minimumSize], [RawStyle.maximumSize],
-  /// [RawStyle.fixedSize]) and target ([RawStyle.tapTargetSize]).
+  /// The style; it overrides [SketchThemeData.splitButtonStyle]. It also overrides [SketchThemeData.primaryButtonStyle]
+  /// or [SketchThemeData.buttonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`. Also uses `tapTargetSize`.
   final SketchStyle? style;
 
-  /// Overrides for the menu it opens, over [SketchThemeData.menuStyle], as
-  /// [SketchMenu.style] reads them.
+  /// The style of the menu, as [SketchMenu.style]; it overrides [SketchThemeData.menuStyle].
   final SketchStyle? menuStyle;
 
   @override
@@ -529,9 +495,7 @@ class SketchSplitButton extends StatelessWidget {
   }
 }
 
-/// A link: text in the accent with a pencil line under them, for a way
-/// somewhere else in running text or under a form. A pointer shades them;
-/// after a key the zigzag runs under them in place of the line.
+/// A link, as underlined text.
 ///
 /// ```dart
 /// SketchLink(const Text('Forgot your password?'), onPressed: recover)
@@ -539,7 +503,7 @@ class SketchSplitButton extends StatelessWidget {
 ///
 /// {@category Forms}
 class SketchLink extends StatelessWidget {
-  /// A link reading [label] that does [onPressed]; null turns it off.
+  /// A link with [label].
   const SketchLink(
     this.label, {
     super.key,
@@ -549,30 +513,23 @@ class SketchLink extends StatelessWidget {
     this.style,
   });
 
-  /// The text (a [Text] takes the body hand in the link's colour).
+  /// The text, usually a [Text].
   final Widget label;
 
-  /// What a press does; null turns it off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [SketchThemeData.linkStyle] (then
-  /// [SketchThemeData.textButtonStyle]), for its state: its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the pencil line under
-  /// them ([RawStyle.side], else [RawStyle.sideColor]; the text colour of its
-  /// own), its overlay ([RawStyle.overlayColor]), its space ([RawStyle.padding]),
-  /// its target ([RawStyle.tapTargetSize]) and its pointer
-  /// ([RawStyle.mouseCursor]). `fill`, `shape`, `borderRadius`,
-  /// `corners` and `shadows` don't apply: a link is text in running text.
+  /// The style; it overrides [SketchThemeData.linkStyle] and [SketchThemeData.textButtonStyle]. `side` and `sideColor`
+  /// are for the line below the text. Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners` and `shadows`.
   ///
-  /// Reads only `foreground`, `edge`, `overlay`, `side`, `padding`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `mouseCursor` and
-  /// `tapTargetSize`.
+  /// Doesn't use `iconColor`, `minimumSize`, `iconSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`. Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -699,9 +656,7 @@ class _UnderlinePainter extends CustomPainter {
       old.width != width;
 }
 
-/// A key's cap that names a key on the keyboard (⌘, K, Esc), as a shortcut
-/// is written beside a menu row or in help: a small pencil box, its figure
-/// in print, a heavier line along its foot.
+/// A key of the keyboard, such as ⌘ or Esc, to show a shortcut in a menu or a help text.
 ///
 /// ```dart
 /// const Row(children: [SketchKbd(Text('⌘')), SizedBox(width: 4), SketchKbd(Text('K'))])
@@ -709,27 +664,20 @@ class _UnderlinePainter extends CustomPainter {
 ///
 /// {@category Forms}
 class SketchKbd extends StatelessWidget {
-  /// A cap reading [label].
+  /// A key with [label].
   const SketchKbd(this.label, {super.key, this.semanticLabel, this.style});
 
-  /// What is printed on the cap (a [Text] takes the small reading hand
-  /// with tabular figures).
+  /// What is on the key, usually a [Text].
   final Widget label;
 
-  /// What a screen reader says for it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.kbdStyle]: the cap's paper
-  /// ([RawStyle.backgroundColor]), its line and the heavier one along its foot
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows], its
-  /// space ([RawStyle.padding]), its size (26 square at least of its own)
-  /// and its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]).
-  /// `overlay` doesn't apply: a cap only names a key.
+  /// The style; it overrides [SketchThemeData.kbdStyle]. Doesn't use `overlayColor`. The key is at least 26 wide and
+  /// high by default.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

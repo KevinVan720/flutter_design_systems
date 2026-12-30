@@ -1,14 +1,30 @@
 ## 5.7.3
 
+### Added
+
+- `PixelStatGroup` round `PixelStat`s that stand side by side shows their numbers in one size. Each took the largest that
+  fits its own tile, so the longer number was half as high as the others.
+- The skill `pixel-art-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
+  the package's.
+
 ### Fixed
 
 - The arrows of a `PixelBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of a `PixelBreadcrumb` stand in the middle of the words. They were one pixel of the drawing over it.
-- The figures of a time stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
+- The arrows of `PixelBreadcrumb` are vertically centred on the text. They were one art pixel too high.
+- The digits of a time stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
 - On a phone a `PixelTimeField` is as high as a `PixelTextField`. It was two pixels higher.
 - An arrow key goes on from the value in the list of a `PixelSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.
+- The lists of a `PixelCombobox` and a `PixelTagInput` mark their rows as a `PixelSelect`'s: one row is lit at a time.
+  The value was lit as the list opened and stayed so beside the row under the pointer.
+- The list of a `PixelSelect` stands clear of the brackets round a select that has the focus, and a list that opens
+  upwards keeps the same gap.
+- A `PixelIconButton` in a `PixelTextField` stands 2 art pixels from the field's edge. It was joined to its lines.
+- A screen reader hears what a `PixelDialog` is called as it opens: its `semanticLabel`, or its title.
+- `PixelIcons.sliders` shows sliders. It was drawn as a clock.
+- An `IntrinsicHeight` round a row of `PixelStat`s makes them equally high, and a `PixelText` with `fit` can stand in one.
+  It was an error in Flutter.
 
 ## 5.7.2
 

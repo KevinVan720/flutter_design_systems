@@ -15,9 +15,9 @@ A sparkline is a small line without axes that shows where a value is heading.
 
 - `List<double> data`: Values in chronological order.
 - `double? height`: Sets the height of the small plot.
-- `Color? color`: Null takes the style's `foreground`, else the text colour: Minimal's charts are monochrome, the accent left for what is acted on.
+- `Color? color`: Its colour; null uses the style's `foregroundColor`, or the text colour.
 - `bool area = true`: Fills the area below the line.
-- `bool endDot = true`: Mark the last point, where the series stands now.
+- `bool endDot = true`: Whether the last value has a dot.
 - `String? semanticLabel`: Names the series.
 
 Used with it: [`MinimalButton`](button.md).

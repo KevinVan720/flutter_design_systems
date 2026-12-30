@@ -9,9 +9,9 @@ import '../theme/effects.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A card: a plane of light rising from its emitter, its own bottom edge,
-/// which burns a little brighter than its other edges. With [onPressed] the whole card is one target that lights
-/// on hover and press.
+/// A card: a surface for content that belongs together.
+///
+/// With [onPressed] the whole card can be tapped, and it lights up when it is hovered or pressed.
 ///
 /// ```dart
 /// HologramCard(child: Column(children: [Text('This week'), Text('31 h 20 m')]))
@@ -19,7 +19,7 @@ import 'common.dart';
 ///
 /// {@category Parts}
 class HologramCard extends StatelessWidget {
-  /// A card of [child].
+  /// A card with [child].
   const HologramCard({
     super.key,
     required this.child,
@@ -30,22 +30,24 @@ class HologramCard extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// Called on a tap; null for a card that is not a target.
+  /// Called on a tap; null for a card that can't be tapped.
   final VoidCallback? onPressed;
 
-  /// Room round [child] (16 by default; the style's `padding` over it).
+  /// The space round [child]; null uses 16. A `padding` in the style comes before it.
   final EdgeInsetsGeometry? padding;
 
-  /// A status its light speaks in.
+  /// The status whose colour the card has.
   final HologramTone? tone;
 
-  /// What a screen reader says for a card that is a target.
+  /// The name for a screen reader, for a card that can be tapped.
   final String? semanticLabel;
 
-  /// Its style over the theme's: `sideColor`, `padding`, `borderRadius`.
+  /// Its style, over [HologramThemeData.cardStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `padding`, `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -82,9 +84,9 @@ class HologramCard extends StatelessWidget {
   }
 }
 
-/// A row of a list: a leading glyph or picture, a title and a second line,
-/// and a trailing value or control. No light at rest; with [onTap] it lights
-/// on hover and press, and [selected] keeps it lit.
+/// A row of a list, with a title, a second line, and something at the start and at the end.
+///
+/// With [onTap] it can be tapped, and lights up when it is hovered or pressed; [selected] keeps it lit.
 ///
 /// ```dart
 /// HologramListRow(title: const Text('Design review'), subtitle: const Text('Studio · 1 h 30 m'), onTap: open)
@@ -92,7 +94,7 @@ class HologramCard extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramListRow extends StatelessWidget {
-  /// A row of [title].
+  /// A row with a [title].
   const HologramListRow({
     super.key,
     required this.title,
@@ -112,26 +114,28 @@ class HologramListRow extends StatelessWidget {
   /// The second line.
   final Widget? subtitle;
 
-  /// A glyph or picture at the start.
+  /// An icon or a picture at the start.
   final Widget? leading;
 
-  /// A value or control at the end, or under the words where it leaves the
-  /// title no room for its longest word.
+  /// A value or a control at the end. It goes below the text when the longest word of the title has no room beside it.
   final Widget? trailing;
 
-  /// Called on a tap; null for a row that is not a target.
+  /// Called on a tap; null for a row that can't be tapped.
   final VoidCallback? onTap;
 
-  /// Whether it is the chosen row.
+  /// Whether it is the selected row.
   final bool selected;
 
   /// Whether it can be tapped.
   final bool enabled;
 
-  /// Room round its content (12 by 10 by default).
+  /// The space round the content; null uses 12 at the sides and 10 above and below. A `padding` in the style comes
+  /// before it.
   final EdgeInsetsGeometry? padding;
 
-  /// Its style over the theme's.
+  /// Its style, over [HologramThemeData.listRowStyle].
+  ///
+  /// Uses `sideColor` for the surface, `textStyle` for the title, `padding`, `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
   @override
@@ -252,8 +256,7 @@ class HologramListRow extends StatelessWidget {
   }
 }
 
-/// A chip: a capsule of light. A filter chip ([onSelected]) lights while
-/// [selected]; without one it is a tag, in its [tone].
+/// A chip: a filter to switch on and off with [onSelected], or without it a tag in the colour of its [tone].
 ///
 /// ```dart
 /// HologramChip(label: const Text('Studio'), selected: studio, onSelected: (v) => setState(() => studio = v))
@@ -261,7 +264,7 @@ class HologramListRow extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramChip extends StatelessWidget {
-  /// A chip of [label].
+  /// A chip with a [label].
   const HologramChip({
     super.key,
     required this.label,
@@ -273,25 +276,28 @@ class HologramChip extends StatelessWidget {
     this.style,
   });
 
-  /// The words.
+  /// The text.
   final Widget label;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A glyph before the words.
+  /// An icon before the text. A filter that is on and has none shows a tick.
   final Widget? icon;
 
-  /// Whether a filter chip is on.
+  /// Whether the filter is on.
   final bool selected;
 
-  /// Called with the next value; null for a tag.
+  /// Called with the new value; null for a tag.
   final ValueChanged<bool>? onSelected;
 
-  /// A status a tag speaks in.
+  /// The status whose colour the tag has.
   final HologramTone? tone;
 
-  /// Its style over the theme's.
+  /// Its style, over [HologramThemeData.chipStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `foregroundColor`, `textStyle`, `padding`, `borderRadius` and
+  /// `mouseCursor`.
   final RawStyle? style;
 
   @override

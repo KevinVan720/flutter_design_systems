@@ -5,29 +5,28 @@ import 'package:flutter/gestures.dart';
 import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 
-/// The mouse pointer over a part, for the lamp's reflection: where it is,
-/// exactly, and how far the reflection has faded in (0..1: in within 80 ms,
-/// out within 150 ms; at once with Reduce Motion). A mouse only: a finger
-/// gives the press. It ticks only while fading.
+/// Where a mouse is over a component and how far its reflection has faded in, 0
+/// to 1: in within 80 ms, out within 150 ms, at once with Reduce Motion. Only a
+/// mouse shows it, not a finger.
 class Touch extends ChangeNotifier {
-  /// The pointer over a part ticking on [vsync].
+  /// The mouse over a component that ticks on [vsync].
   Touch(TickerProvider vsync) {
     _ticker = vsync.createTicker(_tick);
   }
 
   late final Ticker _ticker;
 
-  /// The pointer, in the part's coordinates.
+  /// Where the pointer is, in the component's coordinates.
   Offset pos = Offset.zero;
 
   /// How far the reflection has faded in.
   double hover = 0;
 
-  /// Reduce Motion: the reflection comes and goes at once.
+  /// Whether the reflection comes and goes at once, for Reduce Motion.
   bool still = false;
 
-  /// The part this one lies on (a window under its key): while the pointer is
-  /// over this one, that one shows no reflection, so there is only ever one.
+  /// The component this one lies on, as a field under its button. It shows no
+  /// reflection while the pointer is over this one, so there is only ever one.
   Touch? behind;
 
   bool _inside = false;
@@ -41,23 +40,23 @@ class Touch extends ChangeNotifier {
     if (_inside) _kick();
   }
 
-  /// The pointer came over the part.
+  /// The pointer came over the component.
   void enter(PointerEvent e) {
     if (e.kind != PointerDeviceKind.mouse) return;
     aim(e.localPosition);
   }
 
-  /// The pointer moved over the part.
+  /// The pointer moved over the component.
   void move(PointerEvent e) {
     if (!_inside) return;
     aim(e.localPosition);
   }
 
-  /// The pointer left the part.
+  /// The pointer left the component.
   void exit(PointerEvent e) => leave();
 
-  /// The reflection at [local], in the part's coordinates: a mouse is over
-  /// the part, or over the control round it.
+  /// Shows the reflection at [local], in the component's coordinates: a mouse
+  /// is over it, or over the control round it.
   void aim(Offset local) {
     pos = local;
     if (_inside) {
@@ -69,7 +68,7 @@ class Touch extends ChangeNotifier {
     _kick();
   }
 
-  /// The mouse has left the part and the control round it.
+  /// The mouse left the component and the control round it.
   void leave() {
     if (!_inside) return;
     _inside = false;
@@ -108,7 +107,7 @@ class Touch extends ChangeNotifier {
   }
 }
 
-/// A part's state as its painter reads it: each 0..1, animated.
+/// The state a painter reads, each value animated from 0 to 1.
 @immutable
 class PV {
   /// A state with the given values.
@@ -120,21 +119,21 @@ class PV {
     this.touch,
   });
 
-  /// Pressed in, by a pointer or a key.
+  /// How far it is pressed, by a pointer or the keyboard.
   final double press;
 
-  /// The keyboard focus is on it: the lamp behind is lit.
+  /// How far the focus light is on.
   final double focus;
 
-  /// Latched, chosen or switched on.
+  /// How far it is on or chosen.
   final double on;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The mouse pointer over it, for its reflection; null where it has none.
+  /// The mouse over it, for its reflection; null when it has none.
   final Touch? touch;
 
-  /// At rest: nothing pressed, focused or on.
+  /// Nothing pressed, focused or on.
   static const rest = PV();
 }

@@ -1,5 +1,4 @@
-/// Civic's dial picker: [CivicDialPicker], a value set round an arc, its
-/// figure written in the middle.
+/// A round slider with its value in the middle.
 library;
 
 import 'dart:math' as math;
@@ -15,21 +14,9 @@ import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialDetails;
 
-/// A value set round an arc, such as a heating's temperature: the slider's
-/// well-edged track bent round three quarters of a circle, filled in the
-/// action colour to the slider's thumb standing across it, the value
-/// written in words in the middle ([format]: "21 °C") with [label] under it,
-/// and the scale's ends under the arc's. GOV.UK has no dial; this one is its
-/// slider bent round. Where the exact figure matters, ask for it in a
-/// [CivicNumberField].
+/// A round slider with its value in the middle, such as for a temperature.
 ///
-/// A press on the dial moves the thumb there and a drag carries it round.
-/// The arrow keys step it, Page Up and Page Down by [pageStep], Home and
-/// End to the ends; a screen reader hears a slider with [semanticLabel] (or
-/// [label]) and the value in [format]'s words. The keyboard's focus floods
-/// the thumb yellow over the text colour bar, as it does the slider's;
-/// inside a field in error the track's edge and the value take the error
-/// colour. Right to left the scale runs the other way round.
+/// When people need an exact number, use a [CivicNumberField].
 ///
 /// ```dart
 /// CivicDialPicker(value: degrees, min: 10, max: 30, step: 0.5, label: 'Living room', format: (v, l) => '${l.formatDecimal(v)} °C', onChanged: (v) => setState(() => degrees = v))
@@ -37,7 +24,7 @@ export 'package:ui_core/ui_core.dart' show RawDialDetails;
 ///
 /// {@category Forms}
 class CivicDialPicker extends StatelessWidget {
-  /// A dial picker at [value].
+  /// A round slider at [value].
   const CivicDialPicker({
     super.key,
     required this.value,
@@ -59,38 +46,39 @@ class CivicDialPicker extends StatelessWidget {
   /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value; null turns the dial off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's highest value.
+  /// The highest value.
   final double max;
 
-  /// What the arrow keys and a drag move by.
+  /// How much one step changes the value.
   final double step;
 
-  /// What Page Up and Page Down move by; null: a tenth of the scale.
+  /// How much Page Up and Page Down change the value; a tenth of the range when
+  /// null.
   final double? pageStep;
 
-  /// The value in words, written in the middle and at the arc's ends and
-  /// read to a screen reader; null writes the figure alone.
+  /// Writes a value, such as "21 °C", also for a screen reader; the number when
+  /// null.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, written under it.
+  /// The label under the value.
   final String? label;
 
-  /// What the value is, for a screen reader; null: [label].
+  /// The name for a screen reader; [label] when null.
   final String? semanticLabel;
 
-  /// The dial's side.
+  /// The width and height.
   final double size;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// {@macro civic.focusNode}

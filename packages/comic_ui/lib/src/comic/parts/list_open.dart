@@ -1,15 +1,14 @@
 import 'package:flutter/widgets.dart';
 
-/// Whether the list a field opens shows: a combobox's or a tag input's text
-/// input reads it as its expanded state.
+/// Tells a text field whether the list it opens is open, for a screen reader.
 class ComicListOpen extends InheritedWidget {
-  /// Tells the field in [child] whether its list shows.
+  /// The state for the field in [child].
   const ComicListOpen({super.key, required this.open, required super.child});
 
-  /// Whether the list shows.
+  /// Whether the list is open.
   final bool open;
 
-  /// The state above [context], or null where no list is.
+  /// The state above [context]; null when there is no list.
   static bool? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<ComicListOpen>()?.open;
 

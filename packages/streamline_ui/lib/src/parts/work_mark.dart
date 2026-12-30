@@ -14,21 +14,17 @@ import 'status.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step of
-/// a plan. A round instrument in a chrome rim: three marks on an empty dial
-/// wait, a needle goes round while it works, two bars are a pause. Lit amber
-/// with a question mark it needs its reader; green enamel with a check is done,
-/// red enamel with a cross has failed.
+/// A mark that shows the state of some work, as an upload or a step of a plan:
+/// waiting, working, paused, needing an answer, done or failed.
 ///
-/// Under Reduce Motion the needle stands still and the states fade into each
-/// other. A screen reader hears the state in words, or [semanticLabel]; beside
-/// words that say it already, give an empty one and the mark is silent.
+/// With Reduce Motion it doesn't turn. A screen reader reads the state. Give an
+/// empty [semanticLabel] when a text beside it already says it.
 ///
 /// ```dart
 /// const StreamlineWorkMark(state: RawWorkState.working)
 /// ```
 class StreamlineWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const StreamlineWorkMark({
     super.key,
     required this.state,
@@ -37,21 +33,20 @@ class StreamlineWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// The state of the work.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// The width and height at the normal text size; it grows with the text.
   final double size;
 
-  /// What a screen reader hears; null: the state in the reader's language;
-  /// empty: nothing.
+  /// The name for a screen reader; null says the state in the user's language,
+  /// and an empty one nothing.
   final String? semanticLabel;
 
-  /// This part's style, over [StreamlineThemeData.workMarkStyle]: `foreground`
-  /// the marks, the needle and the bars, `fill` the lamp that asks.
-  ///
-  /// Reads only `fill`, `foreground`, `motion` and
-  /// [StreamlineFinishStyle.asStyle].
+  /// Its style, over [StreamlineThemeData.workMarkStyle]. Uses
+  /// `foregroundColor` for the lines in it, `backgroundColor` for the light
+  /// that asks for an answer, `motion` and its effects
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -74,7 +69,7 @@ class StreamlineWorkMark extends StatelessWidget {
             curve: Curves.easeInOut,
           ),
       turnTime: const Duration(milliseconds: 1400),
-      builder: (context, details) => InkPaint(
+      builder: (context, details) => StreamlinePaint(
         size: Size.square(MediaQuery.textScalerOf(context).scale(size)),
         painter: _DialPainter(
           details,

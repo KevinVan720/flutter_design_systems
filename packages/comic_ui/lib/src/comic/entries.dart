@@ -1,4 +1,5 @@
-/// Input controls built from Comic's captions, fields and pressable panels.
+/// Text areas, search fields, selects, checkboxes, radio buttons and segmented
+/// buttons.
 library;
 
 import 'package:flutter/semantics.dart'
@@ -34,13 +35,14 @@ import 'parts/content.dart';
 import 'parts/glyph_box.dart';
 import 'parts/glyph.dart';
 
-/// A multiline field, using Flutter's editor and Comic's selection menu.
+/// A field for several lines of text, which grows from [minLines] as they are
+/// typed.
 ///
 /// ```dart
 /// ComicTextArea(labelText: 'Notes', onChanged: save)
 /// ```
 class ComicTextArea extends StatelessWidget {
-  /// Creates a multiline field.
+  /// A text area.
   const ComicTextArea({
     super.key,
     this.style,
@@ -62,47 +64,45 @@ class ComicTextArea extends StatelessWidget {
          'minLines is at least one and no more than maxLines',
        );
 
-  /// The field's name, above the frame.
+  /// The label above it.
   final String? labelText;
 
-  /// The placeholder while the field is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Supporting text under the field; an error takes its place.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the help's place, with the field said as invalid.
+  /// The error text under it.
   final String? errorText;
 
-  /// The starting text when no controller is given.
+  /// The text at the start, when there is no [controller].
   final String? initialValue;
 
-  /// The caller's controller, if any.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Receives edits.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Whether the field is editable.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The most lines the area shows before it scrolls.
+  /// The most lines it shows before it scrolls.
   final int maxLines;
 
-  /// The fewest lines it shows; null shows [maxLines] from the start.
+  /// The fewest lines it shows; [maxLines] when null.
   final int? minLines;
 
-  /// The caller's focus node, if any.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the area asks for the focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) => ComicTextField(
@@ -171,13 +171,13 @@ class ComicTextArea extends StatelessWidget {
   }
 }
 
-/// A search field with a clear control and standard submit behavior.
+/// A search field, with a button that clears it once it has text.
 ///
 /// ```dart
 /// ComicSearchField(hintText: 'Search issues', onChanged: search)
 /// ```
 class ComicSearchField extends StatefulWidget {
-  /// Creates a search field.
+  /// A search field.
   const ComicSearchField({
     super.key,
     this.style,
@@ -194,44 +194,45 @@ class ComicSearchField extends StatefulWidget {
     this.decorate,
   });
 
-  /// The search prompt.
+  /// Shown while it is empty.
   final String hintText;
 
-  /// The caller's controller; otherwise this widget owns one.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Receives every edit, including clearing.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Receives keyboard submission.
+  /// Called with the text when the user presses Enter, or the button for search
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Overrides the localized clear action label.
+  /// The clear button's name for a screen reader; one in the app's language
+  /// when null.
   final String? clearLabel;
 
-  /// Accessible name, independent from the placeholder.
+  /// The name for a screen reader, when [hintText] doesn't say enough.
   final String? name;
 
-  /// Whether editing is available.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Caller-owned focus and initial focus request.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Requests focus when the control first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Editor traversal and semantic decorator.
+  /// Called when the user presses Enter, before [onSubmitted]. With it, the
+  /// field keeps the focus.
   final VoidCallback? onEditingComplete;
 
-  /// Wraps the editable input with application-specific content.
+  /// Puts a widget of yours around the text input.
   final Widget Function(Widget input)? decorate;
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
   @override
   State<ComicSearchField> createState() => _ComicSearchFieldState();
@@ -368,10 +369,10 @@ class _ComicSearchFieldState extends State<ComicSearchField> {
   );
 }
 
-/// One value and its readable name in a select.
+/// An option of a [ComicSelect].
 @immutable
 class ComicSelectOption<T> {
-  /// Creates an option.
+  /// An option with [value] and [label].
   const ComicSelectOption(
     this.value,
     this.label, {
@@ -379,26 +380,27 @@ class ComicSelectOption<T> {
     this.enabled = true,
   });
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// The label as a widget, shown in place of [label]. A screen reader still
+  /// reads [label].
   final Widget? labelWidget;
 
-  /// Its returned value.
+  /// Its value.
   final T value;
 
-  /// Its visible name.
+  /// The label.
   final String label;
 
-  /// Whether it can be selected.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
-/// A field that opens Comic's keyboard-accessible menu.
+/// A field that opens a list of options, of which one can be chosen.
 ///
 /// ```dart
 /// ComicSelect<String>(labelText: 'Format', options: const [ComicSelectOption('print', 'Print')], value: 'print', onChanged: change)
 /// ```
 class ComicSelect<T> extends StatelessWidget {
-  /// Creates a select, disabled when [onChanged] is absent.
+  /// A field with [options].
   const ComicSelect({
     super.key,
     this.style,
@@ -413,32 +415,30 @@ class ComicSelect<T> extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Available values.
+  /// The options, in order.
   final List<ComicSelectOption<T>> options;
 
-  /// The selected value, or null for the prompt.
+  /// The selected value; null for none.
   final T? value;
 
-  /// Receives a selection.
+  /// Called with the new value; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Optional visible field label, also the field's spoken name.
+  /// The label above it.
   final String? labelText;
 
-  /// Overrides the localized empty prompt.
+  /// Shown while nothing is selected; "Choose" in the app's language when null.
   final String? hintText;
 
-  /// Supporting text under the field; [errorText] takes its place when present.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in [helperText]'s place. A select has no validator: the app sets it.
+  /// The error text under it.
   final String? errorText;
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlayColor`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}
@@ -536,13 +536,14 @@ class ComicSelect<T> extends StatelessWidget {
   }
 }
 
-/// A labelled checkbox row with a full-width target.
+/// A checkbox with a label, which can be pressed too, and an optional [note]
+/// below the label.
 ///
 /// ```dart
 /// ComicCheckRow(label: Text('Keep a copy'), value: true, onChanged: change)
 /// ```
 class ComicCheckRow extends StatelessWidget {
-  /// Creates a checkbox row.
+  /// A checkbox with [label].
   const ComicCheckRow({
     super.key,
     this.style,
@@ -555,29 +556,27 @@ class ComicCheckRow extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Its visible and spoken label.
+  /// The label.
   final Widget label;
 
-  /// An optional explanation.
+  /// A quieter text below the label.
   final Widget? note;
 
   /// Whether it is checked.
   final bool value;
 
-  /// Caller-owned focus and invalid state.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The validation error shown and announced by the field.
+  /// Whether it has an error.
   final bool isError;
 
-  /// Changes the value; absent means disabled.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.autofocus}
@@ -680,26 +679,15 @@ class ComicCheckRow extends StatelessWidget {
   }
 }
 
-/// Checkboxes for one question, under one label: a [ComicFormField]'s
-/// [label] over a box per one of [options], each beside its words with the
-/// whole row one target, and the help or the error under them. The set's
-/// value is one [Set]. [selectAllLabel] adds a box over the options, mixed
-/// while only some are checked, the options set in under it. [direction]
-/// [Axis.horizontal] lays them along a row, wrapping.
+/// A question with several checkboxes.
 ///
-/// Each box is its own Tab stop and Space checks it. The label names the
-/// group to a screen reader and the error (else the help) is its hint; in
-/// error each box takes the danger rim and says it is invalid. A null
-/// [onChanged] disables them.
-///
-/// Reads [style] as [ComicCheckRow] does, over
-/// [ComicComponentThemes.checkboxStyle].
+/// With [selectAllLabel], a checkbox above them checks all of them.
 ///
 /// ```dart
 /// ComicCheckboxGroup<String>(label: const Text('Pull list'), options: const ['Monthly', 'Annuals'], labelOf: (v) => v, value: pulls, onChanged: (next) => setState(() => pulls = next))
 /// ```
 class ComicCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox per one of [options], under one label.
+  /// A group with a checkbox for each of [options].
   const ComicCheckboxGroup({
     super.key,
     required this.label,
@@ -723,45 +711,42 @@ class ComicCheckboxGroup<T> extends StatelessWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// Each option's words, beside its box, which a screen reader says too.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// The checked options, the caller's; null: its own, from [initialValue].
+  /// The checked options.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, when [value] is null.
   final Set<T> initialValue;
 
-  /// Called with the checked options after a press; null disables the
-  /// group.
+  /// Called with the checked options; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under the select-all box's press.
+  /// Whether an option can be changed; all can when null. The checkbox for all
+  /// leaves the others as they are.
   final bool Function(T value)? isEnabled;
 
-  /// Help under the boxes.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the danger tone in place of [helperText]; null while
-  /// the answer is fine.
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether it must be answered: a mark beside the label, and said aloud.
+  /// Whether at least one must be checked. The label then has a mark.
   final bool required;
 
-  /// The words of a box over the options that checks or clears them all;
-  /// null: none.
+  /// The label of a checkbox above the options that checks all of them; null
+  /// shows none.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along a row.
+  /// Whether the options are below each other or side by side.
   final Axis direction;
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
 
   @override
@@ -944,14 +929,14 @@ class _GroupCheckRow extends StatelessWidget {
   }
 }
 
-/// One radio choice and its optional explanation.
+/// An option of a [ComicRadioGroup].
 ///
 /// ```dart
 /// ComicRadio('print', 'Print', note: 'Posted each month')
 /// ```
 @immutable
 class ComicRadio<T> {
-  /// Creates an option for [ComicRadioGroup].
+  /// An option with [value] and [label].
   const ComicRadio(
     this.value,
     this.label, {
@@ -962,41 +947,39 @@ class ComicRadio<T> {
     this.enabled = true,
   });
 
-  /// The note as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// The note as a widget, shown in place of [note].
   final Widget? noteWidget;
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// The label as a widget, shown in place of [label]. A screen reader still
+  /// reads [label].
   final Widget? labelWidget;
 
-  /// Its returned value.
+  /// The value it stands for.
   final T value;
 
-  /// Its name and optional explanation.
+  /// The label.
   final String label;
 
-  /// The explanation below the name.
+  /// A quieter text below the label.
   final String? note;
 
-  /// A picture of the choice between its mark and its name: a palette's
-  /// swatches. It only shows; a screen reader hears [label].
+  /// Something before the label, such as a few colours. A screen reader doesn't
+  /// read it.
   final Widget? leading;
 
-  /// Whether this option can be selected.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// A group of exclusive choices, drawn as small drawn caption boxes.
+/// Radio buttons with labels, of which one can be chosen.
 ///
-/// The group is Flutter's [RadioGroup], each option a `RawRadio`, with ui_core's [RawRadioGroupTraversal] round them:
-/// Tab stops once, on the chosen option (on the first that can be chosen while none is, or while the chosen one is
-/// turned off), and the arrows move and choose, Left and Right swapped right to left. A screen reader hears a radio
-/// group named [labelText], each option a radio.
+/// Tab goes to the chosen one, and the arrow keys choose another.
 ///
 /// ```dart
 /// ComicRadioGroup<String>(labelText: 'Format', options: const [ComicRadio('print', 'Print'), ComicRadio('digital', 'Digital')], groupValue: 'print', onChanged: change)
 /// ```
 class ComicRadioGroup<T> extends StatefulWidget {
-  /// Creates an exclusive choice group.
+  /// A group with a radio button for each of [options].
   const ComicRadioGroup({
     super.key,
     this.style,
@@ -1007,30 +990,25 @@ class ComicRadioGroup<T> extends StatefulWidget {
     this.errorText,
   });
 
-  /// The group's name.
+  /// The label.
   final String labelText;
 
-  /// Options in reading order.
+  /// The options, in order.
   final List<ComicRadio<T>> options;
 
-  /// The current value.
+  /// The selected option; null for none.
   final T? groupValue;
 
-  /// Receives a choice; absent means disabled.
+  /// Called with the new value; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// What is wrong, under the options, as a text field shows it: its options takes the danger
-  /// ink and says it is invalid. Empty, the ink alone (the words stand elsewhere). A [ComicFormField] round it does
-  /// the same with its own error.
+  /// The error text below the options; null when there is no error.
   final String? errorText;
 
   /// {@macro comic.style}
   ///
-  /// Its size properties size each option's ring, not the group.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Its sizes are those of a radio button, not of the group. Also uses
+  /// `overlayColor` and `tapTargetSize`.
   final ComicStyle? style;
   @override
   State<ComicRadioGroup<T>> createState() => _ComicRadioGroupState<T>();
@@ -1316,9 +1294,7 @@ class _ComicRadioGroupState<T> extends State<ComicRadioGroup<T>> {
   );
 }
 
-/// Puts the focus on [node] when a pointer taps [child]: down and up within
-/// the touch slop, as a tap. Flutter's `RawRadio` takes the tap without
-/// taking the focus.
+/// Gives [node] the focus when [child] is tapped.
 class _TapFocus extends StatefulWidget {
   const _TapFocus({
     required this.node,
@@ -1356,10 +1332,10 @@ class _TapFocusState extends State<_TapFocus> {
   );
 }
 
-/// A segment's value, label and optional glyph.
+/// An option of a [ComicSegmentedButton].
 @immutable
 class ComicButtonSegment<T> {
-  /// Creates a segment.
+  /// An option with [value] and [label].
   const ComicButtonSegment(
     this.value,
     this.label, {
@@ -1368,43 +1344,34 @@ class ComicButtonSegment<T> {
     this.name,
   });
 
-  /// The label as a widget, drawn in its place: a [Text] is lettered as the string is; any other widget is laid out as given. The string stays what a screen reader, type-ahead and search read.
+  /// The label as a widget, shown in place of [label]. A screen reader still
+  /// reads [label].
   final Widget? labelWidget;
 
-  /// Its returned value.
+  /// Its value.
   final T value;
 
-  /// Its visible name.
+  /// The label.
   final String label;
 
-  /// Optional glyph.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Accessible name when it differs from the visible label.
+  /// The name for a screen reader; [label] when null.
   final String? name;
 }
 
-/// Exclusive choices in one trough at a field's height: no dividers, the chosen one a thumb (the trough's outline moved
-/// in by its border and 4 px, concentric under every corner family) that slides to the next choice.
+/// One choice of a few, side by side: a thumb slides to the chosen one.
 ///
-/// Row or stack is decided by the labels' own widths, glyphs included, at the reader's text size, against the width
-/// the trough is given: every segment takes the widest one's width while that fits; else each takes its own label's
-/// width and shares the space left; else the space beside each label gives alike, down to 8 a side; and only when the
-/// labels don't fit side by side even then do the segments stack, one under another at the trough's full width. So a
-/// label shorter than the widest changes nothing while the widest fits, and past that it is the labels' sum that
-/// counts. A label never shrinks or cuts short.
-///
-/// It hugs its segments; with [expandedInsets] it fills its row, as Material's does, so the choices of a settings page
-/// (Appearance, Density) end on one edge: `expandedInsets: EdgeInsets.zero`.
-///
-/// It draws no label of its own: in a form, `ComicFormField('Theme', child: ComicSegmentedButton(...))` letters one
-/// over it and names the group.
+/// It is one Tab stop; the arrow keys choose. It is as wide as its labels, or
+/// as its row with [expandedInsets]. Labels that don't fit side by side go
+/// below each other.
 ///
 /// ```dart
 /// ComicSegmentedButton<String>(semanticLabel: 'View', segments: const [ComicButtonSegment('all', 'All'), ComicButtonSegment('saved', 'Saved')], value: 'all', onChanged: change)
 /// ```
 class ComicSegmentedButton<T> extends StatefulWidget {
-  /// Creates a segmented choice.
+  /// Buttons for [segments], of which the one for [value] is chosen.
   const ComicSegmentedButton({
     super.key,
     this.style,
@@ -1416,33 +1383,29 @@ class ComicSegmentedButton<T> extends StatefulWidget {
     this.expandedInsets,
   });
 
-  /// Its group's name for a screen reader. Null in a [ComicFormField], whose label names it.
+  /// The name for a screen reader. Leave it null in a [ComicFormField], whose
+  /// label names it.
   final String? semanticLabel;
 
-  /// Options in reading order.
+  /// The buttons, in order.
   final List<ComicButtonSegment<T>> segments;
 
-  /// Current value.
+  /// The chosen value.
   final T? value;
 
-  /// Receives changes; absent means disabled.
+  /// Called with the value the user chose; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Width per segment in an unbounded row; the track's border and inset come
-  /// out of it.
+  /// The width of a button in a row, where there is no width to fill.
   final double rowSegmentWidth;
 
-  /// The space kept clear each side when the trough fills the width it is given, as Material's
-  /// `SegmentedButton.expandedInsets`. Null hugs the segments. Non-null (often [EdgeInsets.zero]) fills the width less
-  /// these insets, the segments sharing it alike while the widest label fits; past that the row gives as it does
-  /// hugging, and a stack takes the full width. In an unbounded row it hugs, [rowSegmentWidth] a segment.
+  /// The space at the sides when it fills its row, often [EdgeInsets.zero];
+  /// when null, it is as wide as its labels.
   final EdgeInsetsGeometry? expandedInsets;
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Also uses `iconColor`, `overlayColor` and `iconSize`.
   final ComicStyle? style;
   @override
   State<ComicSegmentedButton<T>> createState() => _ComicSegmentedState<T>();
@@ -1675,40 +1638,40 @@ class _ComicSegmentedState<T> extends State<ComicSegmentedButton<T>> {
   }
 }
 
-/// A file in a [ComicFileUpload]'s list: its name, its size in words, how far it has gone up, and what went wrong.
+/// A file in a [ComicFileUpload].
 @immutable
 class ComicDroppedFile {
-  /// Creates a file row.
+  /// A file called [name].
   const ComicDroppedFile(this.name, {this.size, this.progress, this.error})
     : assert(
         progress == null || (progress >= 0 && progress <= 1),
         'progress runs from 0 to 1',
       );
 
-  /// The file's name.
+  /// The name.
   final String name;
 
-  /// Its size, already in words: '2.4 MB'.
+  /// The size as a text, such as "2.4 MB".
   final String? size;
 
-  /// Upload progress from 0 to 1; null when done or not started.
+  /// How much of it is uploaded, from 0 to 1; null shows no bar.
   final double? progress;
 
-  /// Why it failed; null when it didn't.
+  /// The error text; null when there is no error.
   final String? error;
 }
 
-/// Where files come in: a well that invites a drop, a button that opens the caller's picker, and the files chosen so
-/// far, each with its progress, its error and a way to take it off. The package reads no file system: [onChoose] opens
-/// the app's own picker, and [onDrop] takes whatever an in-app drag lets go over the well (a desktop or web app wires
-/// its platform's drop to it, and sets [dragging] while its files are over the well, which lights as for an in-app
-/// drag).
+/// A place to drop files or to press and choose them, with a list of [files]
+/// below.
+///
+/// It opens no file picker and takes no files from outside the app by itself.
+/// Open the picker in [onChoose]; for a drop, use a package and set [dragging].
 ///
 /// ```dart
 /// ComicFileUpload(labelText: 'Cover art', files: files, onChoose: pick, onRemove: remove)
 /// ```
 class ComicFileUpload extends StatefulWidget {
-  /// Creates a file drop.
+  /// A place for files, with [labelText] above it.
   const ComicFileUpload({
     super.key,
     this.style,
@@ -1722,37 +1685,35 @@ class ComicFileUpload extends StatefulWidget {
     this.dragging = false,
   });
 
-  /// This file upload's style, over [ComicComponentThemes.fileUploadStyle]: fill (the drop zone; at hovered, a file held over it), edge (its border), shape, padding, foreground and textStyle (its title).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [ComicComponentThemes.fileUploadStyle].
   final ComicStyle? style;
 
-  /// What the files are for.
+  /// The label above it.
   final String labelText;
 
-  /// What's accepted: 'PNG or JPG, up to 10 MB'.
+  /// A quieter text in it, such as "PNG or JPG, up to 10 MB".
   final String? hintText;
 
-  /// The files chosen so far.
+  /// The chosen files.
   final List<ComicDroppedFile> files;
 
-  /// Opens the app's picker; null disables the well.
+  /// Called when the button is pressed, to open your file picker; null disables
+  /// it.
   final VoidCallback? onChoose;
 
-  /// Takes what an in-app drag drops on the well.
+  /// Called with the data of a [Draggable] that is dropped on it; null takes
+  /// none.
   final ValueChanged<Object>? onDrop;
 
-  /// Takes a file off the list, by its position.
+  /// Called with the index of a file when its remove button is pressed; null
+  /// leaves the buttons out.
   final ValueChanged<int>? onRemove;
 
-  /// What's wrong with the whole drop.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Whether the platform's dragged files are over the well: it takes the
-  /// fill an in-app drag over it gives, until they leave or are let go. A
-  /// well that is off stays as it is.
+  /// Whether files from outside the app are over it. Set it from the package
+  /// that handles the drop. It does nothing while [onChoose] is null.
   final bool dragging;
 
   @override

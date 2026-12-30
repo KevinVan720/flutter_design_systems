@@ -1,4 +1,4 @@
-/// Retro Desktop's gauge, heatmap and scatter chart: Platinum plates, pixel tiles and a 1 px needle.
+/// Retro Desktop's gauge, heatmap and scatter chart.
 library;
 
 import 'dart:math' as math;
@@ -28,17 +28,10 @@ export 'package:ui_core/ui_core.dart'
 
 part 'value_pickers.dart';
 
-/// A reading on a dial, as the period's control panels drew one: a sunken
-/// paper plate with tick marks round the scale and a 1 px needle from a raised
-/// hub, the figure under the hub. In the zone [low], [high] and [optimum]
-/// call worst, the needle and the figure take the stop sign's red.
+/// A value on a dial, such as a speed or how full a disk is.
 ///
-/// The gauge is ui_core's [RawGauge]: a screen reader hears one node, its
-/// [semanticLabel] (else [label]) and the reading as [valueFormat] writes it
-/// ("72 km/h"), else a whole percentage of the scale. [low], [high] and
-/// [optimum] split the scale into zones as an HTML meter's do, and the
-/// reading takes its zone's colour. The arc runs from the reading start, the
-/// other way round right to left.
+/// [low], [high] and [optimum] say which values are good and which are bad, as
+/// in an HTML meter; a value in the worst range is red.
 ///
 /// ```dart
 /// RetroDesktopGauge(
@@ -50,7 +43,7 @@ part 'value_pickers.dart';
 /// )
 /// ```
 class RetroDesktopGauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge that shows [value] between [min] and [max].
   const RetroDesktopGauge({
     super.key,
     required this.value,
@@ -67,44 +60,41 @@ class RetroDesktopGauge extends StatelessWidget {
     this.semanticValue,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The value; one outside the scale is shown at its end.
   final double value;
 
-  /// The scale's least value.
+  /// The least value of the scale.
   final double min;
 
-  /// The scale's greatest value.
+  /// The greatest value of the scale.
   final double max;
 
-  /// Where the low part of the scale ends; null, at [min].
+  /// Where the low part ends; null for none.
   final double? low;
 
-  /// Where the high part of the scale starts; null, at [max].
+  /// Where the high part starts; null for none.
   final double? high;
 
-  /// The best reading, which says which part of the scale is good; null,
-  /// the middle of the scale.
+  /// The best value, which makes its range the good one. Null is the middle.
   final double? optimum;
 
-  /// What it measures, under the reading; also its screen reader name when
-  /// [semanticLabel] is null.
+  /// What it shows, below the value.
   final String? label;
 
-  /// How the reading and the scale's ends are written, with their unit;
-  /// null, a whole percentage of the scale.
+  /// How the numbers are written, such as with a unit; null writes a
+  /// percentage.
   final RawChartValueFormat? valueFormat;
 
-  /// About how many ticks the scale has.
+  /// About how many marks the scale has.
   final int tickCount;
 
-  /// The gauge's width and height.
+  /// Its width and height.
   final double size;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears as the reading; null, the reading as
-  /// [valueFormat] writes it.
+  /// What a screen reader reads as the value; null reads it as it is written.
   final String? semanticValue;
 
   @override
@@ -306,7 +296,7 @@ class _RetroDesktopGaugePainter extends CustomPainter {
   final _RetroDesktopDataInk ink;
   final TextScaler scaler;
 
-  /// The scale's least and greatest values, written.
+  /// The least and the greatest value, as text.
   final (String, String) ends;
 
   @override
@@ -367,23 +357,10 @@ class _RetroDesktopGaugePainter extends CustomPainter {
       old.ends != ends;
 }
 
-/// A grid of values as pixel tiles on a sunken paper plate: each cell a
-/// square tile in one of four steps of the first chart tone, raised by a 1 px
-/// bevel, values below zero (on a scale that crosses it) in steps of the stop
-/// sign's red, zero the paper alone; the picked cell, and the app's own
-/// ([highlight]), framed in the highlight inside a 1 px outline, its value in
-/// the look's tooltip. Keyboard focus marks the plate as the look marks every
-/// focused control.
+/// A grid of values as coloured cells, such as the activity of each day. Values
+/// below zero are red.
 ///
-/// The heatmap is ui_core's [RawHeatmap]. A mouse shows the cell under it,
-/// a tap holds one, a finger scrubs along a row; it is one Tab stop, the
-/// arrows move a cell at a time (passing over cells with no value), Home
-/// and End go to a row's ends and, with Control or Command, the grid's,
-/// Escape lets go. A screen reader hears [semanticLabel] and a sentence
-/// about the data, or the picked cell ("Mon, 9 AM: 4"), and "Show data
-/// table" when [onShowTable] is given. Colour is never the only channel:
-/// the readout and the table say every value. Its cells are square, filling
-/// the width.
+/// A pressed cell shows its value.
 ///
 /// ```dart
 /// RetroDesktopHeatmap(
@@ -397,7 +374,7 @@ class _RetroDesktopGaugePainter extends CustomPainter {
 /// )
 /// ```
 class RetroDesktopHeatmap extends StatelessWidget {
-  /// A heatmap of [values], a list per row.
+  /// A heatmap of [values].
   const RetroDesktopHeatmap({
     super.key,
     required this.values,
@@ -419,61 +396,58 @@ class RetroDesktopHeatmap extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The values, a list per row; null, a cell with no value (drawn empty).
+  /// The values, one list for each row; null for an empty cell.
   final List<List<double?>> values;
 
-  /// Each row's name, at the row's start.
+  /// The names of the rows.
   final List<String> rowLabels;
 
-  /// Each column's name, under the grid (as many as fit).
+  /// The names of the columns; where they don't all fit, some are left out.
   final List<String> columnLabels;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The scale's least value; null, the least value given.
+  /// The least value of the scale; null takes that of [values].
   final double? min;
 
-  /// The scale's greatest value; null, the greatest value given.
+  /// The greatest value of the scale; null takes that of [values].
   final double? max;
 
-  /// How a value is written, with its unit, in the readout, the legend and
-  /// what a screen reader hears; null, the reader's numbers.
+  /// How a value is written, such as with a unit; null writes the number.
   final RawChartValueFormat? valueFormat;
 
-  /// Writes a value in place of [valueFormat].
+  /// Writes a value, in place of [valueFormat].
   final RawChartFormat? formatValue;
 
-  /// The app's own cell to mark (today, the current hour), drawn as the
-  /// picked cell is.
+  /// A cell that is marked, such as today.
   final RawHeatmapCell? highlight;
 
-  /// Show the scale's key, least to greatest, under the grid.
+  /// Whether the scale is shown below the grid.
   final bool legend;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader reads about the values; null takes a sentence made
+  /// from them.
   final String? semanticSummary;
 
-  /// The words a heatmap with no values shows; null, the look's own.
+  /// The text shown without any values; null takes one in the app's language.
   final String? emptyLabel;
 
-  /// Called when the picked cell changes; null when none is picked.
+  /// Called when another cell is chosen; null when none is.
   final ValueChanged<RawHeatmapCell?>? onActiveCellChanged;
 
-  /// Offered to a screen reader as "Show data table": show the values as a
-  /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
+  /// Called when somebody with a screen reader asks for the values as a table;
+  /// null doesn't offer it.
   final VoidCallback? onShowTable;
 
-  /// The grid's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the grid takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a cell (the default), or goes on to
-  /// a card holding the grid ([RawChartInteraction.dragOnly],
-  /// [RawChartInteraction.hoverOnly]). A mouse's hover, the keyboard and a
-  /// screen reader pick in every mode.
+  /// What a press does: choose a cell, or leave the press to what the grid is
+  /// in.
   final RawChartInteraction interaction;
 
   @override
@@ -758,14 +732,14 @@ class _RetroDesktopHeatmapPainter extends CustomPainter {
       !listEquals(old.columnLabels, columnLabels);
 }
 
-/// The scale's key: five cells from the least value to the greatest.
+/// Paints the scale.
 class _RetroDesktopRampPainter extends CustomPainter {
   _RetroDesktopRampPainter(this.ink, {required this.signed, required this.rtl});
 
   final _RetroDesktopDataInk ink;
   final bool signed;
 
-  /// Whether the least value stands at the right, as the reader reads.
+  /// Whether it is painted from right to left.
   final bool rtl;
 
   @override
@@ -787,22 +761,9 @@ class _RetroDesktopRampPainter extends CustomPainter {
       old.ink != ink || old.signed != signed || old.rtl != rtl;
 }
 
-/// Points against two scales on a sunken paper plate: a 4 px square per point
-/// in its series' tone (solid, hollow, a cross), on dotted guides; the picked
-/// one in the highlight inside a 1 px outline, a 1 px rule down to its place
-/// and its values in the look's tooltip. Keyboard focus marks the plate as the
-/// look marks every focused control.
+/// Points by two numbers each, such as price and distance.
 ///
-/// The chart is ui_core's [RawChart] picking the nearest point: a mouse
-/// shows the point nearest it, a tap holds one, a finger scrubs; it is one
-/// Tab stop, Left and Right step through a series' points in x order, Up and
-/// Down go to the next or previous series at the point nearest along x.
-/// A screen reader hears [semanticLabel] and a sentence about the data, or
-/// the picked point ("2.6, Cats: 4.4"), and "Show data table" when
-/// [onShowTable] is given. Each series has its own mark as well as its own
-/// ink, so colour is never the only channel. Points are taken in x order
-/// (the chart sorts them), and [RawChartPointRef.index] counts them in that
-/// order.
+/// A press chooses the nearest point and shows its values.
 ///
 /// ```dart
 /// RetroDesktopScatterChart(
@@ -816,7 +777,7 @@ class _RetroDesktopRampPainter extends CustomPainter {
 /// )
 /// ```
 class RetroDesktopScatterChart extends StatelessWidget {
-  /// A scatter chart of [series].
+  /// A chart of [series].
   const RetroDesktopScatterChart({
     super.key,
     required this.series,
@@ -834,48 +795,47 @@ class RetroDesktopScatterChart extends StatelessWidget {
     this.interaction = RawChartInteraction.tapAndDrag,
   });
 
-  /// The points, a series each.
+  /// The points, in groups with a name.
   final List<RawChartSeries> series;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The plot's height with its labels (the key, for more than one series,
-  /// goes under it).
+  /// The height, without the names of the groups below it.
   final double height;
 
-  /// Writes an x value on the axis, in the readout and to a screen reader;
-  /// null, the reader's numbers.
+  /// Writes a number of the horizontal axis; null writes it as it is.
   final RawChartFormat? formatX;
 
-  /// Writes a y value in place of [valueFormat].
+  /// Writes a number of the vertical axis, in place of [valueFormat].
   final RawChartFormat? formatY;
 
-  /// How y values are written, with their unit; null, the reader's numbers.
+  /// How a number of the vertical axis is written, such as with a unit; null
+  /// writes it as it is.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader hears of the data; null, a sentence built from it.
+  /// What a screen reader reads about the points; null takes a sentence made
+  /// from them.
   final String? semanticSummary;
 
-  /// The words a chart with no points shows; null, the look's own.
+  /// The text shown without any points; null takes one in the app's language.
   final String? emptyLabel;
 
-  /// Called when the picked point changes; null when none is picked.
+  /// Called when another point is chosen; null when none is.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Offered to a screen reader as "Show data table".
+  /// Called when somebody with a screen reader asks for the values as a table;
+  /// null doesn't offer it.
   final VoidCallback? onShowTable;
 
-  /// The chart's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the chart takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a touch or a click does: picks a point and a drag scrubs (the
-  /// default), or goes on to a card holding the chart
-  /// ([RawChartInteraction.dragOnly], [RawChartInteraction.hoverOnly]). A
-  /// mouse's hover, the keyboard and a screen reader pick in every mode.
+  /// What a press does: choose a point, or leave the press to what the chart is
+  /// in.
   final RawChartInteraction interaction;
 
   @override
@@ -1141,7 +1101,7 @@ class _RetroDesktopScatterPainter extends CustomPainter {
       old.many != many;
 }
 
-/// A series' mark in the key.
+/// Paints the mark of a group.
 class _RetroDesktopKeyPainter extends CustomPainter {
   _RetroDesktopKeyPainter(this.ink, this.series);
 
@@ -1157,8 +1117,8 @@ class _RetroDesktopKeyPainter extends CustomPainter {
       old.ink != ink || old.series != series;
 }
 
-/// Lays a readout over [anchor]: above it by [lift], below it when there is
-/// no room above, and inside the box.
+/// Places the values of a chosen point above it, or below it where there is no
+/// space.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.anchor,
@@ -1170,8 +1130,7 @@ class _Readout extends StatelessWidget {
   final Offset anchor;
   final double lift;
 
-  /// How far the mark reaches below [anchor]: a readout with no room above
-  /// stands that far lower, clear of it.
+  /// How far the mark reaches below [anchor].
   final double extent;
   final Widget child;
 
@@ -1231,18 +1190,14 @@ TextPainter _text(
   maxLines: 1,
 )..layout();
 
-/// How many of [ticks] each named one stands for, so that names [line] high
-/// up a plot's side stay clear of each other.
+/// Of how many ticks one has a name, so that the names don't touch.
 int _tickStride(List<RawScaleTick> ticks, double line) {
   if (ticks.length < 2) return 1;
   final pitch = (ticks[1].position - ticks[0].position).abs();
   return pitch <= 0 ? ticks.length : math.max(1, (line / pitch).ceil());
 }
 
-/// Paints the (name, centre) pairs [names] along a plot's foot at [top], each
-/// centred on its mark and held between [from] and [to]: every one, or every
-/// second, third and so on from the reading start, the most that stand [gap]
-/// apart.
+/// Paints the names below a chart, as many as fit [gap] apart.
 void _paintFoot(
   Canvas canvas,
   List<(String, double)> names, {
@@ -1304,8 +1259,7 @@ class _RetroDesktopDataInk {
         Directionality.of(context),
       );
 
-  /// The window's inks, for what stands on the part's own plate, and the inks
-  /// for what stands beside it.
+  /// The theme on the chart, and the one around it.
   final RetroDesktopThemeData theme, here;
   final TextDirection direction;
 

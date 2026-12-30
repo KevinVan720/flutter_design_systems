@@ -21,14 +21,14 @@ import 'lists.dart';
 import 'menus.dart';
 import 'rim_scroll.dart';
 
-/// The two ends of a [StreamlineRangeSlider].
+/// The two values of a [StreamlineRangeSlider].
 ///
 /// {@category Inputs}
 typedef StreamlineRangeValues = RawRangeValues;
 
-/// A range slider: two knurled knobs on one slot, the slot lit between
-/// them. Each knob takes focus of its own; arrows move the focused one, and
-/// neither passes the other (nor comes nearer than [minGap]).
+/// A slider with two knobs, for a range. Each knob takes the focus, and the
+/// arrow keys move it. A knob can't pass the other one or come closer to it
+/// than [minGap].
 ///
 /// ```dart
 /// StreamlineRangeSlider(
@@ -44,7 +44,7 @@ typedef StreamlineRangeValues = RawRangeValues;
 ///
 /// {@category Inputs}
 class StreamlineRangeSlider extends StatelessWidget {
-  /// A range slider at [values].
+  /// A range slider with [values].
   const StreamlineRangeSlider({
     super.key,
     required this.values,
@@ -61,45 +61,45 @@ class StreamlineRangeSlider extends StatelessWidget {
     this.style,
   });
 
-  /// The two ends.
+  /// The start and the end of the range.
   final StreamlineRangeValues values;
 
-  /// Called as either knob moves; null turns the slider off.
+  /// Called when a knob moves; null disables the slider.
   final ValueChanged<StreamlineRangeValues>? onChanged;
 
-  /// The value at the start.
+  /// The least value.
   final double min;
 
-  /// The value at the end.
+  /// The largest value.
   final double max;
 
-  /// Steps the knobs snap to; none when null.
+  /// The number of steps the knobs snap to; null has none.
   final int? divisions;
 
-  /// The least the two ends may come apart.
+  /// The least distance between the two values.
   final double minGap;
 
-  /// Called as a knob is taken.
+  /// Called when a knob is taken.
   final ValueChanged<StreamlineRangeValues>? onChangeStart;
 
-  /// Called as a knob is let go.
+  /// Called when a knob is let go.
   final ValueChanged<StreamlineRangeValues>? onChangeEnd;
 
-  /// What a screen reader calls the start knob.
+  /// The name of the start knob for a screen reader.
   final String? startLabel;
 
-  /// What a screen reader calls the end knob.
+  /// The name of the end knob for a screen reader.
   final String? endLabel;
 
-  /// How a screen reader says a value.
+  /// Writes a value for a screen reader.
   final String Function(double value)? semanticFormatterCallback;
 
   static const double _knob = 13.5;
   static const double _height = 36;
   static const double _thumb = 2 * _knob + 3;
 
-  /// Its style over [StreamlineThemeData.rangeSliderStyle]: `backgroundColor`
-  /// (the glass of its run), and its own light
+  /// Its style, over [StreamlineThemeData.rangeSliderStyle]. Uses
+  /// `backgroundColor` for the range, and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -148,7 +148,7 @@ class StreamlineRangeSlider extends StatelessWidget {
             child: OverflowBox(
               minWidth: w,
               maxWidth: w,
-              child: InkPaint(
+              child: StreamlinePaint(
                 size: Size(w, _height),
                 painter: _RangePainter(
                   Metal.of(context),
@@ -236,11 +236,10 @@ class _RangePainter extends CustomPainter {
 // field's, less what the line takes to stand Streamline's floor high.
 const double _tagRoom = 7;
 
-/// A field that gathers words as tags: each tag a small catalin lozenge
-/// seated in the window, with a cross that removes it; the [options] that
-/// match what is typed show on a menu plate below. Enter, or a separator,
-/// turns the words into a tag; Backspace in an empty field takes the last
-/// tag away.
+/// A field that turns text into tags, each with a cross that removes it. The
+/// [options] that match the text show in a list below it. Enter or one of the
+/// [separators] makes a tag, and Backspace in an empty field removes the last
+/// one.
 ///
 /// ```dart
 /// StreamlineTagInput<String>(
@@ -254,7 +253,7 @@ const double _tagRoom = 7;
 ///
 /// {@category Inputs}
 class StreamlineTagInput<T extends Object> extends StatelessWidget {
-  /// A tag field holding [values].
+  /// A field with the tags [values].
   const StreamlineTagInput({
     super.key,
     required this.values,
@@ -282,46 +281,46 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
   /// Called with the new tags.
   final ValueChanged<List<T>> onChanged;
 
-  /// What it suggests.
+  /// The options it suggests.
   final Iterable<T> options;
 
-  /// A tag's words.
+  /// The text of a tag.
   final String Function(T value) displayStringForOption;
 
-  /// Turns typed words into a tag; only [options] may be tags when null.
+  /// Makes a tag from typed text; null allows only [options].
   final T? Function(String text)? onCreate;
 
-  /// The most tags it takes.
+  /// The most tags; null sets no limit.
   final int? maxTags;
 
-  /// What ends a tag besides Enter.
+  /// The characters that make a tag, besides Enter.
   final List<String> separators;
 
-  /// Holds the words being typed.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A label above it.
+  /// The label above it.
   final String? label;
 
-  /// A hint while it has no tags.
+  /// Shown while it has no tags.
   final String? hintText;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its style over [StreamlineThemeData.tagInputStyle]: `backgroundColor` (its
-  /// dial), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
-  /// its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.tagInputStyle]. Uses
+  /// `backgroundColor` for the field, `foregroundColor`, `textStyle`,
+  /// `borderRadius` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -456,8 +455,7 @@ class StreamlineTagInput<T extends Object> extends StatelessWidget {
   }
 }
 
-/// A tag in a tag field: a small catalin lozenge seated in the window, its
-/// cross at its end. Keyboard focus lights the lamp round it.
+/// A tag in the field, with its cross.
 class _Tag extends StatelessWidget {
   const _Tag({
     required this.label,
@@ -552,11 +550,10 @@ class _Tag extends StatelessWidget {
   }
 }
 
-/// A place to add files: an enamel plate seated in the page, with a key
-/// that opens the system's picker (the app's [onPressed]) and the files
-/// chosen so far listed below it, each with a key that removes it. An app
-/// that takes drops sets [dragging] while a file is over the plate, and the
-/// lamp in its corner lights.
+/// A place to add files: a button that opens the platform's file picker, which
+/// the app does in [onPressed], and a list of the chosen files, each with a
+/// button that removes it. An app that takes dropped files sets [dragging]
+/// while one is over it.
 ///
 /// ```dart
 /// StreamlineFileUpload(
@@ -571,7 +568,7 @@ class _Tag extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineFileUpload extends StatelessWidget {
-  /// A file plate.
+  /// A place to add files.
   const StreamlineFileUpload({
     super.key,
     required this.onPressed,
@@ -586,40 +583,39 @@ class StreamlineFileUpload extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the picker; null turns the plate off.
+  /// Called when the button is pressed, to open a file picker; null disables
+  /// it.
   final VoidCallback? onPressed;
 
-  /// The key's legend.
+  /// The label of the button.
   final String buttonLabel;
 
-  /// The files chosen so far, by name.
+  /// The names of the chosen files.
   final List<String> files;
 
-  /// Called with the index of a file to remove; files have no remove key
-  /// when null.
+  /// Called with the index of the file to remove; null shows no buttons for it.
   final ValueChanged<int>? onRemoved;
 
-  /// A label above the plate.
+  /// The label above it.
   final String? label;
 
-  /// What it takes, beside the key.
+  /// A text beside the button, as which files it takes.
   final String? message;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether a dragged file is over the plate: the lamp in its corner, where
-  /// an error's jewel stands, lights until the file leaves or is let go. A
-  /// plate that is off, or wrong, keeps its corner as it is.
+  /// Whether a dragged file is over it, which lights a lamp in its corner. It
+  /// has no effect while it is disabled or shows an error.
   final bool dragging;
 
-  /// Its style over [StreamlineThemeData.fileUploadStyle]: `backgroundColor`
-  /// (its well), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.fileUploadStyle]. Uses
+  /// `backgroundColor` for the surface, `foregroundColor`, `textStyle`,
+  /// `borderRadius` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -645,7 +641,7 @@ class StreamlineFileUpload extends StatelessWidget {
       window: Semantics(
         container: true,
         label: label,
-        child: InkPaint(
+        child: StreamlinePaint(
           painter: _DropPainter(
             m,
             theme.shapes.card,
@@ -742,8 +738,8 @@ class _DropPainter extends CustomPainter {
   final double radius;
   final bool error;
 
-  /// A dragged file is over the plate: its lamp lights, the lamp pools in
-  /// its face and its rim lights as a focused part's does.
+  /// Whether a dragged file is over it: the lamp in its corner goes on, and its
+  /// surface and edge light up.
   final bool lit;
 
   @override

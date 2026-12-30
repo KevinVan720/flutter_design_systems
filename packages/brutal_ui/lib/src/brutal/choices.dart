@@ -1,6 +1,5 @@
-/// Brutal's choices: [BrutalCheckbox], [BrutalCheckboxGroup], [BrutalRadio], [BrutalSwitch],
-/// [BrutalSegmentedButton] and [BrutalStepper]. A chosen thing is filled with
-/// text colour and its mark is paper; a cell meets its neighbour on one rule.
+/// [BrutalCheckbox], [BrutalCheckboxGroup], [BrutalRadio], [BrutalSwitch],
+/// [BrutalSegmentedButton] and [BrutalStepper].
 library;
 
 import 'dart:math' as math;
@@ -26,13 +25,8 @@ import 'shared/field_text.dart';
 import 'entry.dart';
 import 'text_selection.dart';
 
-/// A 0-to-1 value that springs to each new target from where it stands: a
-/// check drawing in, a thumb crossing its track.
-/// Whether a box that turns over under a press (ink for paper) stands
-/// inked: while [held], the other side of the [value] the press began on,
-/// so the turn a press shows is the one letting go keeps. A quick tap is
-/// shown held a moment after it has changed [value], and must not turn the
-/// box back.
+/// Whether a control has its colours turned over: while it is pressed, it
+/// already shows what letting go will choose.
 class _TurnedOver extends StatefulWidget {
   const _TurnedOver({
     required this.value,
@@ -107,14 +101,10 @@ class _SpringState extends State<_Spring> with SingleTickerProviderStateMixin {
   );
 }
 
-/// A square box with a check. Checked, the box fills with text colour and the check
-/// is drawn in paper, stroke by stroke. Held down, the box turns over (text colour
-/// for paper) as a cell does under a press, so letting go lands on what it
-/// showed. A null [onChanged] disables it.
+/// A checkbox.
 ///
-/// Reads [style]'s `fill` (the box; selected while checked), `edge` (its
-/// rule), `foreground` (the check) and `minimumSize` (the box's side), then
-/// [BrutalThemeData.checkboxStyle]'s.
+/// When it is checked it is filled, and the tick is drawn on it. A press
+/// already turns its colours over.
 ///
 /// ```dart
 /// BrutalCheckbox(value: agreed, onChanged: (value) => setState(() => agreed = value!))
@@ -138,19 +128,19 @@ class BrutalCheckbox extends StatelessWidget {
   /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// What a screen reader calls it, when no label beside it says.
+  /// The name for a screen reader, when no label beside it says it.
   final String? semanticLabel;
 
-  /// Whether to show a validation error. An enabled box has a red rule.
-  /// A disabled box keeps its muted rule and a small warning square beside it.
+  /// Whether it shows an error: with a red border, or with a small red square
+  /// beside it while it is disabled.
   final bool isError;
 
   /// Its style, over [BrutalThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` for the box, `sideColor` for its border,
+  /// `foregroundColor` for the tick and `minimumSize` for the size of the box.
+  /// Also uses `mouseCursor` and `tapTargetSize`. Doesn't use `padding` and
+  /// `textStyle`.
   final BrutalStyle? style;
 
   /// {@macro design.focusNode}
@@ -348,26 +338,19 @@ class _CheckFace extends StatelessWidget {
   }
 }
 
-/// Checkboxes for one question, under one label: a [BrutalFormField]'s
-/// [labelText] over a box per one of [options], each beside its words with
-/// the whole row one target, and the help or the error under them. The
-/// set's value is one [Set]. [selectAllLabel] adds a box over the options,
-/// mixed (a bar) while only some are checked, the options set in under it.
-/// [direction] [Axis.horizontal] lays them along a row, wrapping.
+/// Several checkboxes with one label, a help text and an error. A tap on a text
+/// checks its box.
 ///
-/// Each box is its own Tab stop and Space checks it. The label names the
-/// group to a screen reader and the error (else the help) is its hint; in
-/// error each box's rule turns red and says it is invalid. A null
-/// [onChanged] disables them.
+/// With [selectAllLabel] there is a further checkbox above them that checks or
+/// clears all; it shows a line while only some are checked.
 ///
-/// Reads [style] as [BrutalCheckbox] does, over
-/// [BrutalThemeData.checkboxStyle].
+/// The Tab key goes to each box, and Space checks it.
 ///
 /// ```dart
 /// BrutalCheckboxGroup<String>(labelText: 'Seats', options: const ['Aisle', 'Front row'], labelOf: (v) => v, value: wants, onChanged: (next) => setState(() => wants = next))
 /// ```
 class BrutalCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox per one of [options], under one label.
+  /// A checkbox for each of [options].
   const BrutalCheckboxGroup({
     super.key,
     required this.options,
@@ -385,51 +368,47 @@ class BrutalCheckboxGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The options, in order.
+  /// The values, in their order.
   final List<T> options;
 
-  /// Each option's words, beside its box, which a screen reader says too.
+  /// The text beside the checkbox of a value.
   final String Function(T value) labelOf;
 
-  /// The checked options, the caller's; null: its own, from [initialValue].
+  /// The checked values. When null, the group keeps its own, starting with
+  /// [initialValue].
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The values that are checked at first while [value] is null.
   final Set<T> initialValue;
 
-  /// Called with the checked options after a press; null disables the
-  /// group.
+  /// Called with the checked values after each change; null disables the group.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether one option can be changed; all can when null. One that can't
-  /// keeps its state, also under the select-all box's press.
+  /// Whether a value can be changed; null allows all. The checkbox for all
+  /// leaves it as it is too.
   final bool Function(T value)? isEnabled;
 
-  /// The question the boxes answer, over them.
+  /// The label above the group.
   final String? labelText;
 
-  /// Help under the boxes.
+  /// The help text below the group.
   final String? helperText;
 
-  /// What is wrong, under the boxes in red; null while the answer is fine.
+  /// The error text below the group, in red; null for none.
   final String? errorText;
 
-  /// Whether it must be answered: the label says so.
+  /// Whether an answer is needed, which the label says.
   final bool required;
 
-  /// The words of a box over the options that checks or clears them all;
-  /// null: none.
+  /// The text of the checkbox for all; null for none.
   final String? selectAllLabel;
 
-  /// Down the page (the default) or along a row.
+  /// Whether the checkboxes are one below the other or in a row.
   final Axis direction;
 
-  /// The boxes' style, over [BrutalThemeData.checkboxStyle].
+  /// The style of the checkboxes, over [BrutalThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `mouseCursor`.
   final BrutalStyle? style;
 
   @override
@@ -646,27 +625,18 @@ class _CheckPainter extends CustomPainter {
       old.t != t || old.color != color || old.mixed != mixed;
 }
 
-/// One of a set: a circle with a dot, round by meaning so it never reads as
-/// a checkbox (the look's one round control). Chosen when [value] is the
-/// set's chosen value. Held down, it turns over (a text-coloured surface, a paper dot),
-/// as a cell does under a press.
+/// A radio button.
 ///
-/// Reads [style]'s `fill` (the surface), `edge` (the ring and the dot; selected
-/// while chosen) and `minimumSize` (its diameter), then
-/// [BrutalThemeData.radioStyle]'s.
-///
-/// Build a set's radios in Flutter's [RadioGroup], with a
-/// [RawRadioGroupTraversal] inside it round them: the group holds the choice,
-/// the set is one Tab stop, and the arrow keys move the choice. Inside a
-/// group a radio takes the group's choice, and [enabled] turns it off. On
-/// its own, as Flutter's `Radio`, it reads [groupValue] and calls
-/// [onChanged], and a null [onChanged] disables it.
+/// Put those of one question into Flutter's [RadioGroup], with a
+/// [RawRadioGroupTraversal] in it: the group holds the value, and the arrow
+/// keys change it. Outside of a group it uses [groupValue] and [onChanged], as
+/// Flutter's `Radio`.
 ///
 /// ```dart
 /// RadioGroup<String>(groupValue: method, onChanged: (value) => setState(() => method = value!), child: RawRadioGroupTraversal<String>(child: Column(children: [BrutalRadio<String>(value: 'card', semanticLabel: 'Card'), BrutalRadio<String>(value: 'cash', semanticLabel: 'Cash')])))
 /// ```
 class BrutalRadio<T> extends StatelessWidget {
-  /// A radio for [value].
+  /// A radio button for [value].
   const BrutalRadio({
     super.key,
     required this.value,
@@ -682,26 +652,24 @@ class BrutalRadio<T> extends StatelessWidget {
   /// The value it stands for.
   final T value;
 
-  /// The set's chosen value, for a radio outside a [RadioGroup]; a group's
-  /// own choice wins inside one.
+  /// The selected value, outside of a [RadioGroup].
   final T? groupValue;
 
-  /// Called with [value] when it is chosen, for a radio outside a
-  /// [RadioGroup]; null disables it there. Inside a group, the group's
-  /// `onChanged` is called instead.
+  /// Called with [value] when it is selected, outside of a [RadioGroup], where
+  /// null disables it. In a group, the group's `onChanged` is called.
   final ValueChanged<T?>? onChanged;
 
-  /// Whether it can be chosen. Null: inside a [RadioGroup] it can, and on
-  /// its own it can while [onChanged] is set.
+  /// Whether it can be selected; null means yes in a [RadioGroup], and outside
+  /// of one when [onChanged] is set.
   final bool? enabled;
 
   /// Its style, over [BrutalThemeData.radioStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `tapTargetSize`.
+  /// Uses only `backgroundColor`, `sideColor` for the ring and the dot, `side`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
   final BrutalStyle? style;
 
-  /// What a screen reader calls it, when no label beside it says.
+  /// The name for a screen reader, when no label beside it says it.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -729,8 +697,8 @@ class BrutalRadio<T> extends StatelessWidget {
   }
 }
 
-/// A radio's [RawRadio], with the focus node and the lone radio's registry
-/// it keeps between builds.
+/// A [RawRadio] with its focus node, and the registry of a radio button outside
+/// of a group.
 class _BrutalRadio<T> extends StatefulWidget {
   const _BrutalRadio({required this.radio});
 
@@ -835,8 +803,8 @@ class _BrutalRadioState<T> extends State<_BrutalRadio<T>> {
   }
 }
 
-/// A radio on its own: its [BrutalRadio.groupValue] and
-/// [BrutalRadio.onChanged], as Flutter's `Radio` reads them.
+/// Gives a radio button outside of a group its [BrutalRadio.groupValue] and
+/// [BrutalRadio.onChanged], as Flutter's `Radio` has them.
 class _LoneRadioRegistry<T> extends RadioGroupRegistry<T> {
   _LoneRadioRegistry(this.state);
 
@@ -911,15 +879,9 @@ class _RadioPainter extends CustomPainter {
       old.focus != focus;
 }
 
-/// An on and off switch: a square track in the rule, a square thumb inside
-/// it. On, the track fills with text colour and the thumb, in paper, stands at the
-/// end. The thumb slides on the look's move spring. Held down, the track
-/// turns over (text colour for paper) as a cell does under a press, so letting go
-/// only slides the thumb. A null [onChanged] disables it.
+/// A switch for on and off, with a square knob.
 ///
-/// Reads [style]'s `fill` (the track; selected while on), `edge` (its rule)
-/// and `foreground` (the thumb), then [BrutalThemeData.switchStyle]'s. Its
-/// size is the look's.
+/// When it is on, the track is filled. A press already turns its colours over.
 ///
 /// ```dart
 /// BrutalSwitch(value: reminders, onChanged: (value) => setState(() => reminders = value))
@@ -944,13 +906,12 @@ class BrutalSwitch extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.switchStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor` for the track, `sideColor` for its border,
+  /// `foregroundColor` for the knob and `padding` for the space round it. Also
+  /// uses `mouseCursor` and `tapTargetSize`. Doesn't use `textStyle`.
   final BrutalStyle? style;
 
-  /// What a screen reader calls it, when no label beside it says.
+  /// The name for a screen reader, when no label beside it says it.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -959,10 +920,10 @@ class BrutalSwitch extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The track's width.
+  /// The width of the track.
   static const double trackWidth = 48;
 
-  /// The track's height.
+  /// The height of the track.
   static const double trackHeight = 28;
 
   // The rule the track's size is drawn for.
@@ -1085,10 +1046,10 @@ class BrutalSwitch extends StatelessWidget {
   }
 }
 
-/// One cell of a [BrutalSegmentedButton].
+/// A choice of a [BrutalSegmentedButton].
 @immutable
 class BrutalSegment<T> {
-  /// The segment for [value], reading [label].
+  /// A choice for [value] with a [label].
   const BrutalSegment({
     required this.value,
     required this.label,
@@ -1096,40 +1057,31 @@ class BrutalSegment<T> {
     this.semanticLabel,
   });
 
-  /// What choosing it sets.
+  /// The value.
   final T value;
 
-  /// What it says.
+  /// The label.
   final Widget label;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader says for it when its text does not name it alone
-  /// ("Drive, 12 min" for "12 min"); null says [label].
+  /// The name for a screen reader when the label isn't enough, such as "Drive,
+  /// 12 min" for "12 min"; null uses [label].
   final String? semanticLabel;
 }
 
-/// Two to four short choices as cells of one frame, split by full-height
-/// rules (a grid you can see). The chosen cell fills with text colour, edge to edge;
-/// every cell is the same width, and a label never moves when chosen. Below
-/// 600 px it spans its column; wider, each cell takes the widest label's
-/// width.
+/// Two to four choices beside each other, of which one is selected.
 ///
-/// The cells are one radio group, so the control is one Tab stop: Tab
-/// enters on the chosen cell, the arrow keys move the choice (wrapping at
-/// the ends; Left moves on in right-to-left text), and Home and End choose
-/// the first and the last. A null [onChanged] disables it.
-///
-/// Reads [style]'s `fill` and `edge` for the frame; `foreground`, `padding`,
-/// `textStyle` and `iconSize` for each cell in its states; and
-/// `minimumSize` (its height), then [BrutalThemeData.segmentedButtonStyle]'s.
+/// All are equally wide. In a window below 600 they fill the width, and in a
+/// wider one each is as wide as the longest label. The arrow keys, Home and End
+/// change the choice.
 ///
 /// ```dart
 /// BrutalSegmentedButton<String>(segments: const [BrutalSegment(value: 'week', label: Text('This week')), BrutalSegment(value: 'month', label: Text('This month'))], value: range, onChanged: (value) => setState(() => range = value))
 /// ```
 class BrutalSegmentedButton<T> extends StatelessWidget {
-  /// Segments over [segments].
+  /// A control with these [segments].
   const BrutalSegmentedButton({
     super.key,
     required this.segments,
@@ -1140,27 +1092,26 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
     this.style,
   }) : assert(segments.length >= 2);
 
-  /// The choices, in order.
+  /// The choices, in their order.
   final List<BrutalSegment<T>> segments;
 
-  /// The chosen value.
+  /// The selected value.
   final T value;
 
-  /// Called with the value chosen; null disables it.
+  /// Called with the selected value; null disables the control.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it spans its column; null: below 600 px wide it does.
+  /// Whether it fills the width; null does so in a window below 600.
   final bool? expand;
 
   /// Its style, over [BrutalThemeData.segmentedButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `sideColor` and the height of `minimumSize` for
+  /// the frame, and `foregroundColor`, `padding`, `textStyle` and `iconSize`
+  /// for each choice in its state.
   final BrutalStyle? style;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -1487,16 +1438,15 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
   }
 }
 
-/// Home or End: choose the first segment, or the last.
+/// Home or End: selects the first or the last choice.
 class _EndIntent extends Intent {
   const _EndIntent({required this.last});
 
   final bool last;
 }
 
-/// The segments' radio group: Flutter's [RadioGroup], with a
-/// [RawRadioGroupTraversal] round the cells. It owns a node for each segment
-/// so that Home and End can move focus to the cell they choose.
+/// The choices as a [RadioGroup] with a [RawRadioGroupTraversal]. It has a
+/// focus node for each choice, so that Home and End can move the focus.
 class _SegmentGroup<T> extends StatefulWidget {
   const _SegmentGroup({
     required this.values,
@@ -1583,26 +1533,17 @@ class _SegmentGroupState<T> extends State<_SegmentGroup<T>> {
   }
 }
 
-/// A whole number stepped down and up: a minus cell, the number, a plus
-/// cell, butted on shared rules. A cell at its bound is off. A null
-/// [onChanged] disables it.
+/// A whole number with a minus button and a plus button.
 ///
-/// The behaviour is ui_core's ([RawNumberField]): the number is a field
-/// that takes typing (in the reader's digits), read as Enter is pressed or
-/// the keyboard leaves, clamped to [min] and [max]; Up and Down step it,
-/// Page Up and Down by ten. The cells step on a press and repeat while
-/// held; they are no tab stops, and a screen reader hears one adjustable
-/// number, named [semanticLabel], that it steps.
-///
-/// Reads [style]'s `fill` and `edge` for the frame; `foreground` and
-/// `iconSize` for the cells in their states; `textStyle` for the number;
-/// and `minimumSize` (its height), then [BrutalThemeData.stepperStyle]'s.
+/// The number can also be typed; it is read on Enter or when the focus leaves,
+/// and stays between [min] and [max]. The up and down arrows change it by one,
+/// Page Up and Page Down by ten, and a held button repeats.
 ///
 /// ```dart
 /// BrutalStepper(value: tickets, min: 0, max: 8, onChanged: (value) => setState(() => tickets = value), semanticLabel: 'Standing tickets')
 /// ```
 class BrutalStepper extends StatelessWidget {
-  /// A stepper between [min] and [max].
+  /// A number between [min] and [max].
   const BrutalStepper({
     super.key,
     required this.value,
@@ -1621,27 +1562,24 @@ class BrutalStepper extends StatelessWidget {
   /// Called with the new number; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// The least it goes to.
+  /// The least number.
   final int min;
 
-  /// The most it goes to.
+  /// The greatest number.
   final int max;
 
-  /// What a screen reader calls the number ("Standing tickets").
+  /// The name for a screen reader, such as "Standing tickets".
   final String? semanticLabel;
 
-  /// What is wrong, under it, as a text field shows it: its rules go red
-  /// and the number says it is invalid. Empty, the rules alone go red (the
-  /// words stand elsewhere). A [BrutalFormField] round it does the same
-  /// with its own error.
+  /// The error text below it, with red borders. An empty one shows only the
+  /// borders. In a [BrutalFormField] it also shows the error of that one.
   final String? errorText;
 
   /// Its style, over [BrutalThemeData.stepperStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder`
-  /// and `foregroundBuilder`.
+  /// Uses `backgroundColor`, `sideColor` and the height of `minimumSize` for
+  /// the frame, `foregroundColor` and `iconSize` for the buttons, and
+  /// `textStyle` for the number. Doesn't use `padding`.
   final BrutalStyle? style;
 
   @override

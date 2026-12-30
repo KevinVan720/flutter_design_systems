@@ -1,5 +1,4 @@
-/// Images over the whole screen, one at a time, each above its line in the list
-/// of plates.
+/// Pictures over the whole screen.
 library;
 
 import 'dart:math' as math;
@@ -28,17 +27,13 @@ const double _wideFrom = 700;
 // The most the line under a picture runs.
 const double _lineWidth = 760;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens the image viewer.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: LedgerThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
 /// ```
 class LedgerThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// The picture at [index] of [images].
   const LedgerThumbnail({
     super.key,
     required this.images,
@@ -51,19 +46,19 @@ class LedgerThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The pictures the viewer shows.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// The index of this picture.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// What is shown in place of the picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null reads the picture's title.
   final String? semanticLabel;
 
   /// {@macro ledger.focusNode}
@@ -72,10 +67,11 @@ class LedgerThumbnail extends StatelessWidget {
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// Its look, over `components.media`.
+  /// Its style, over [LedgerComponentThemes.media]. `backgroundColor` is what
+  /// is behind the picture.
   ///
-  /// Reads only `fill` (what is under the picture), `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `depth` and `shadows`.
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -105,7 +101,7 @@ class LedgerThumbnail extends StatelessWidget {
         states: states,
         borderRadius: corners,
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: so.backgroundColor ?? t.surfaceAlt,
             borderRadius: corners,
             boxShadow: so.lift(null),
@@ -158,16 +154,11 @@ class LedgerThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole screen, beginning with the one at
+/// [initialIndex]. The result is the index of the last one shown.
 ///
-/// The images stand on the page's own paper, each over its line in the list of
-/// plates: its title, the dot leader and its place. It opens out of the image's
-/// [LedgerThumbnail], where one is on the page, and closes into that of the
-/// image shown last. [actionsBuilder] adds buttons to the bar (share, delete)
-/// for the image shown.
+/// [actionsBuilder] adds buttons for the picture that is shown, such as one to
+/// share it.
 ///
 /// ```dart
 /// showLedgerImageViewer(context, images: photos, actionsBuilder: (context, index) => [LedgerIconButton(const Icon(LucideIcons.share), semanticLabel: 'Share', onPressed: () {})])

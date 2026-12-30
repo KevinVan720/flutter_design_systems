@@ -1,5 +1,4 @@
-/// Sketch's floating paper: the panel a menu, a select's list, a popover
-/// and a hover card stand on, and a menu's row.
+/// The panel and the rows of Sketch's menus, popovers and other lists that open.
 library;
 
 import 'dart:math' as math;
@@ -13,24 +12,23 @@ import '../theme.dart';
 import 'styled.dart';
 import 'words.dart';
 
-/// The narrowest and widest a menu stands.
+/// The smallest width of a menu.
 const double sketchMenuMinWidth = 168;
 
-/// The widest a menu stands.
+/// The largest width of a menu.
 const double sketchMenuMaxWidth = 320;
 
-/// The tallest an open list stands in [available]: [menu]'s
-/// [RawStyle.maximumSize] height ([own] of its own), never under 120.
+/// The height an open list can have in [available]: at most the `maximumSize` of [menu], or [own] without one, and
+/// never less than 120.
 double sketchMenuHeight(
   RawStyleOf menu,
   double available, [
   double own = 360,
 ]) => math.max(120, math.min(available, menu.maximumSize?.height ?? own));
 
-/// A sheet of paper floating over the page: raised, a darker pencil drawn
-/// round it, its [child] scrolling past [maxHeight].
+/// The panel of a menu, a popover or another list that opens. [child] scrolls when it is higher than [maxHeight].
 class SketchPanel extends StatelessWidget {
-  /// A panel of [child].
+  /// A panel with [child].
   const SketchPanel({
     super.key,
     required this.child,
@@ -40,23 +38,19 @@ class SketchPanel extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The content.
   final Widget child;
 
-  /// The tallest it stands before its [child] scrolls.
+  /// The largest height; null for no limit.
   final double? maxHeight;
 
-  /// The space inside its line.
+  /// The space round [child].
   final EdgeInsetsGeometry padding;
 
-  /// The seed its line is drawn from.
+  /// The number that decides how the outline wobbles; the same number draws the same line.
   final int seed;
 
-  /// The part's style: the panel's paper ([RawStyle.backgroundColor]), its line
-  /// ([RawStyle.side], else [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows]
-  /// and its size (an open list folds a [RawStyle.maximumSize] height into
-  /// [maxHeight] with [sketchMenuHeight]).
+  /// The style of the component that opens the panel; null uses the colours of the theme.
   final RawStyleOf? style;
 
   @override
@@ -98,10 +92,9 @@ class SketchPanel extends StatelessWidget {
   }
 }
 
-/// A panel arriving: it fades in and settles the last few pixels toward
-/// what opened it ([below] it, or above).
+/// The animation of a panel that opens.
 class SketchPanelReveal extends StatelessWidget {
-  /// [child] arriving on [animation].
+  /// [child] opening with [animation].
   const SketchPanelReveal({
     super.key,
     required this.animation,
@@ -109,13 +102,13 @@ class SketchPanelReveal extends StatelessWidget {
     this.below = true,
   });
 
-  /// The panel's presence, 0 to 1.
+  /// How far it is open, from 0 to 1.
   final Animation<double> animation;
 
-  /// What arrives.
+  /// What opens.
   final Widget child;
 
-  /// Whether it stands below what opened it.
+  /// Whether it is below what opened it, and not above.
   final bool below;
 
   @override
@@ -135,10 +128,7 @@ class SketchPanelReveal extends StatelessWidget {
   );
 }
 
-/// A menu's row: a glyph, its text in print, a shortcut or a mark at its
-/// end. The row the keys or the pointer are on ([highlighted]) is shaded with the
-/// pencil and underlined with the zigzag after a key ([focused]); a row
-/// that destroys reads in the danger colour.
+/// Draws a row of a menu. The menu handles the focus and the presses.
 class SketchMenuRow extends StatelessWidget {
   /// A row reading [label].
   const SketchMenuRow({
@@ -156,43 +146,37 @@ class SketchMenuRow extends StatelessWidget {
     this.styles = const [],
   });
 
-  /// Its text.
+  /// The label.
   final String label;
 
-  /// What it shows in place of [label]'s text.
+  /// What to show in place of [label].
   final Widget? content;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// Whether the keys or the pointer are on it.
+  /// Whether the pointer or the focus is on it.
   final bool highlighted;
 
-  /// Whether the pointer alone is on it, where the keys may stand on another
-  /// row (a command palette's): a lighter overlay than [highlighted]'s.
+  /// Whether only the pointer is on it while another row is [highlighted], as in a command palette.
   final bool hovered;
 
-  /// Whether the keyboard's focus is on it: the zigzag under its text.
+  /// Whether it has the keyboard focus.
   final bool focused;
 
-  /// Whether it is the chosen one: a tick at its end.
+  /// Whether it is the chosen option, with a tick at its end.
   final bool selected;
 
-  /// Whether it destroys something: its text in the danger colour.
+  /// Whether it destroys something. Its label is then red.
   final bool isDestructiveAction;
 
-  /// A glyph before its text.
+  /// An icon before the label.
   final Widget? leading;
 
-  /// A shortcut or a mark after its text.
+  /// A widget at the end, such as a shortcut.
   final Widget? trailing;
 
-  /// The menu's style layers, first over last, for the row's state
-  /// (disabled, focused, hovered when [highlighted] or [hovered], selected): its
-  /// overlay ([RawStyle.overlayColor]) and its corners ([RawStyle.borderRadius]),
-  /// its text ([RawStyle.foregroundColor], [RawStyle.textStyle]), its glyphs
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its space
-  /// ([RawStyle.padding]) and its height ([RawStyle.minimumSize]).
+  /// The styles of the menu, the first over the last.
   final List<RawStyle?> styles;
 
   @override
@@ -310,8 +294,7 @@ class SketchMenuRow extends StatelessWidget {
   }
 }
 
-/// A menu entry's row, for ui_core's menus: [entry]'s text, its glyph
-/// (a [SketchMenuItem]'s), its shortcut and its tick, lit for [states].
+/// The row of [entry] for its [states], with its icon, its shortcut and a tick if it is checked.
 Widget sketchMenuEntryRow(
   RawMenuEntry entry,
   Set<WidgetState> states, {

@@ -6,13 +6,13 @@ A person and what they say.
 
 `ComicSpeech(…)`
 
-- `required ComicPerson person`: The person associated with this content.
-- `String? text`: The text displayed in this composition.
-- `String? author`: The attribution printed with the text.
-- `bool fill = false`: The balloon takes the row, not just its text's width.
-- `Widget? child`: Content placed inside this widget.
-- `int? rating`: Stars out of five, for a review: `author`, the stars and `when` then stand over the text.
-- `String? when`: The date or time label of the event.
+- `required ComicPerson person`: The picture of the person.
+- `String? text`: What the person says.
+- `String? author`: The name of the person.
+- `bool fill = false`: Whether the balloon is as wide as the row, and not only as its text.
+- `Widget? child`: Something below the text in the balloon.
+- `int? rating`: The stars of a review, from 0 to 5.
+- `String? when`: The date of a review.
 
 ## `ComicBalloon`
 
@@ -20,15 +20,15 @@ A balloon alone.
 
 `ComicBalloon(words, …)`
 
-- `Widget? words`: The text displayed in this composition.
-- `Widget? by`: The attribution printed with the text.
-- `ComicTail tail = ComicTail.bottomStart`: The edge and direction of the speech tail.
-- `double? tailAt`: The fractional position of the tail along its edge.
-- `bool? reserveTailSpace`: Reserves layout space for the balloon's tail.
-- `bool fill = false`: Whether or how the component fills its available space.
-- `bool small = false`: Uses the smaller visual treatment.
-- `ComicBalloonForm? form`: The body's form: a rounded box (Comic's own), an oval, a thought's cloud or a shout's points.
-- `Widget? child`: Other things to say than words: stars over a line, say.
+- `Widget? words`: The text.
+- `Widget? by`: Who says it, in a small text below.
+- `ComicTail tail = ComicTail.bottomStart`: Where the tail is.
+- `double? tailAt`: The tail's place along its edge, from 0 to 1; the usual one when null.
+- `bool? reserveTailSpace`: Whether the tail counts in the balloon's size.
+- `bool fill = false`: Whether it is as wide as its column.
+- `bool small = false`: Whether it is smaller.
+- `ComicBalloonForm? form`: The form.
+- `Widget? child`: Something below the text, such as stars.
 
 ## `ComicCaption`
 
@@ -36,12 +36,12 @@ The narrator's box.
 
 `ComicCaption(words, …)`
 
-- `Widget words`: The text displayed in this composition.
-- `Widget? icon`: The optional glyph beside the text.
-- `ComicSpeaker tone = ComicSpeaker.narrator`: The semantic or surface tone of this component.
-- `bool free = false`: Draws the caption as a standalone framed label.
-- `bool tight = false`: Uses reduced spacing for the compact label.
-- `double? textStart`: How far in from the caption's start edge its text begins.
+- `Widget words`: The text.
+- `Widget? icon`: An icon before the text.
+- `ComicSpeaker tone = ComicSpeaker.narrator`: Its colour.
+- `bool free = false`: Whether it has an outline on all sides.
+- `bool tight = false`: Whether it is smaller, for a small panel.
+- `double? textStart`: The distance from the start of the caption to its text, to align it with something; that of its padding when null.
 
 ## `ComicBurst`
 
@@ -49,18 +49,18 @@ A figure that shouts.
 
 `ComicBurst(…)`
 
-- `required String number`: The number printed in the figure.
-- `String? over`: The text above the main figure.
-- `String? under`: The text below the main figure.
-- `bool large = false`: A splash's size: 142 by 122 on a phone, 262 by 216 on a desktop.
-- `double? width`: The allocated width in logical pixels.
-- `double? height`: The allocated height in logical pixels.
-- `double? wordSize`: The supporting word size in logical pixels.
-- `double? numberSize`: The main numeral size in logical pixels.
-- `double tilt = -8`: The drawing's rotation in degrees.
-- `int seed = 3`: Moves the jags.
-- `int points = 14`: How many points the star has.
-- `double spikiness = .28`: How deep its jags cut, as a share of its radius: 0 a round stamp, .28 Comic's own, .6 a spiky shout.
+- `required String number`: The number, or another very short text.
+- `String? over`: A text above the number.
+- `String? under`: A text below the number.
+- `bool large = false`: Whether the text is larger, for the top of a page.
+- `double? width`: The width; when null, it depends on `large` and the window.
+- `double? height`: The height; when null, it depends on `large` and the window.
+- `double? wordSize`: The text size of `over` and `under`, in logical pixels.
+- `double? numberSize`: The text size of the number, in logical pixels.
+- `double tilt = -8`: How far it is turned, in degrees.
+- `int seed = 3`: Changes the random shape.
+- `int points = 14`: The number of points.
+- `double spikiness = .28`: How deep the gaps between the points are, as a share of the radius. 0 makes it round.
 
 ## `ComicPerson`
 
@@ -68,16 +68,16 @@ A person's picture or letters in a ring.
 
 `ComicPerson(…)`
 
-- `String? initials`: Letters shown when no portrait is supplied.
-- `Widget? portrait`: An optional caller-supplied portrait widget.
-- `ImageProvider<Object>? image`: The person's picture, such as an `AssetImage` or a `NetworkImage`; their initials show until it loads, and if it never does.
-- `bool isCurrentUser = false`: Marks content that belongs to the current viewer.
-- `bool out = false`: Marks a person as unavailable with a dashed ring.
-- `double size = 36`: Its size at the reader's usual text size, in logical pixels; `sizeIn` is the size it draws.
-- `String? semanticLabel`: The person's name, for a screen reader; the ring draws only their picture or initials.
-- `int fillIndex = 0`: With initials: which of three fills (lamp, shade's tint, you).
+- `String? initials`: The initials, without a picture.
+- `Widget? portrait`: A drawing of the person, when there is no `image`.
+- `ImageProvider<Object>? image`: The picture.
+- `bool isCurrentUser = false`: Whether it is the current user.
+- `bool out = false`: Whether the person isn't there, such as somebody who declined.
+- `double size = 36`: The width and height, before the user's text size.
+- `String? semanticLabel`: The person's name for a screen reader.
+- `int fillIndex = 0`: Which of three backgrounds the initials have, from 0.
 
-`ComicPerson.seeded(…)`: Uses the first letters of the name as a monogram. Also takes `String name`. Without `initials`, `portrait`, `image`, `semanticLabel`, `fillIndex`.
+`ComicPerson.seeded(…)`: The initials of `name`, which is also the name for a screen reader. Also takes `String name`. Without `initials`, `portrait`, `image`, `semanticLabel`, `fillIndex`.
 
 ## Its pieces
 

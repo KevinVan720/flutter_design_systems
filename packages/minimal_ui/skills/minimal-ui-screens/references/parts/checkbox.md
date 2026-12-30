@@ -15,12 +15,12 @@ A checkbox answers one question with yes or no.
 
 - `required bool value`: Whether a receipt is requested.
 - `required ValueChanged<bool>? onChanged`: Updates the request when the checkbox changes.
-- `double size = 16`: The square's side; 16 in rows and forms, 20 for a lone agreement.
+- `double size = 16`: Its width and height.
 - `String? semanticLabel`: Names the choice.
-- `FocusNode? focusNode`: Its focus node, for a caller that moves focus to it (the first agreement still to tick); null keeps one of its own.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`
-- `bool invalid = false`: Whether its value is wrong (shadcn/ui's `aria-invalid`): its border in the destructive colour, its focus ring too, and heard as invalid.
-- `bool mixed = false`: Whether it shows mixed instead of `value`: a dash on the filled square, heard as mixed.
+- `bool invalid = false`: Whether its value is wrong: the border is red.
+- `bool mixed = false`: Whether it is partly checked, as for "Select all" with some selected.
 
 ## Request a receipt
 

@@ -1,6 +1,6 @@
-/// Helpers for customizing components copied from `minimal_ui`.
+/// Minimal's own helpers, for a component you copied out of `minimal_ui` to change.
 ///
-/// Import this library in the copied widget to use its theme and component helpers.
+/// Import it in the copied file; it exports `minimal_ui.dart` too.
 ///
 /// ```dart
 /// import 'package:minimal_ui/minimal_parts.dart';

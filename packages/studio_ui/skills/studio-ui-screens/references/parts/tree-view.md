@@ -17,7 +17,7 @@ A tree view shows items within items, which open and close in place.
 - `required StudioTreeController<T> controller`: The nodes, open and chosen.
 - `required String Function(T) labelOf`: A node's label.
 - `Widget? Function(T)? iconOf`: A node's icon.
-- `Widget Function(BuildContext, T, Set<WidgetState>)? labelBuilder`: A node's row text in place of `labelOf`'s, given the row's states (hovered, focused, selected): a `Text` in the row's lettering, or any widget.
+- `Widget Function(BuildContext, T, Set<WidgetState>)? labelBuilder`: Builds the label of a node in place of the text of `labelOf`, for the states of its row.
 - `ValueChanged<T>? onActivate`: Opens a node.
 - `String? semanticLabel`: What a screen reader calls it.
 
@@ -26,9 +26,9 @@ A tree view shows items within items, which open and close in place.
 `StudioTreeController<T>(…)`
 
 - `required List<T> roots`
-- `required List<T> Function(T) childrenOf`: A node's children (empty: a leaf).
+- `required List<T> Function(T) childrenOf`: The children of a node; empty when it has none.
 - `Iterable<T> expanded = const []`
-- `bool multiSelectionEnabled = false`: Whether more than one node can be selected.
+- `bool multiSelectionEnabled = false`: Whether several nodes can be selected.
 
 ## Browse folders
 

@@ -1,20 +1,19 @@
 import 'package:flutter/widgets.dart';
 
-/// Marks the button under it as the control that holds a part's value while
-/// the part is in error, so the button says it is invalid (a file upload's
-/// choose button). Helper buttons never read it.
+/// Tells a button that the control it belongs to has an error, for a screen
+/// reader, as in a file upload.
 class CyberdeckValueError extends InheritedWidget {
-  /// Marks [child]'s button invalid while [error] is true.
+  /// Tells [child] whether there is an [error].
   const CyberdeckValueError({
     super.key,
     required this.error,
     required super.child,
   });
 
-  /// Whether the part the button holds the value of is in error.
+  /// Whether there is an error.
   final bool error;
 
-  /// Whether the button at [context] holds the value of a part in error.
+  /// Whether the control around [context] has an error.
   static bool of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<CyberdeckValueError>()

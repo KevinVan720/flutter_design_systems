@@ -1,22 +1,21 @@
 part of 'chart.dart';
 
-/// One part of a [RawPartsMeter]: what it is called and how much of the whole
-/// it takes.
+/// A section of a [RawPartsMeter], such as "Photos" on a disk.
 ///
 /// {@category Controls}
 @immutable
 class RawMeterPart {
-  /// A part called [label] that takes [value].
+  /// A section with the name [label] and the size [value].
   const RawMeterPart(this.label, this.value, {this.color});
 
-  /// What the part is called ("Photos").
+  /// The name, such as "Photos".
   final String label;
 
-  /// How much it takes, in the unit of [RawPartsMeter.total]. Under 0 it
-  /// counts as nothing.
+  /// The size, in the same unit as [RawPartsMeter.total]. A negative one counts
+  /// as 0.
   final double value;
 
-  /// The app's own colour for it; null: the design system gives one.
+  /// The colour; null lets the design system choose one.
   final Color? color;
 
   @override
@@ -33,12 +32,12 @@ class RawMeterPart {
   String toString() => 'RawMeterPart($label, $value)';
 }
 
-/// A part of a [RawPartsMeter] as its builder draws it.
+/// What a [RawPartsMeter]'s builder gets to draw a section.
 ///
 /// {@category Controls}
 @immutable
 class RawMeterPartDetails {
-  /// A part's details; the meter makes them.
+  /// Made by the meter.
   const RawMeterPartDetails({
     required this.label,
     required this.value,
@@ -48,31 +47,31 @@ class RawMeterPartDetails {
     this.color,
   });
 
-  /// What it is called.
+  /// The name.
   final String label;
 
-  /// How much it takes.
+  /// The size.
   final double value;
 
-  /// [value] in words ([RawPartsMeter.formatValue]).
+  /// The size as text ([RawPartsMeter.formatValue]).
   final String valueText;
 
-  /// Where it starts on the bar as drawn now, 0 to 1 in reading direction.
+  /// Where the section starts on the bar now, from 0 to 1.
   final double start;
 
-  /// How much of the bar it takes as drawn now, 0 to 1.
+  /// The share of the bar it has now, from 0 to 1.
   final double share;
 
-  /// The app's own colour for it, if it gave one.
+  /// The colour from the app; null when it gave none.
   final Color? color;
 }
 
-/// What a [RawPartsMeter]'s builder draws from.
+/// What a [RawPartsMeter]'s builder gets to draw it.
 ///
 /// {@category Controls}
 @immutable
 class RawPartsMeterDetails {
-  /// A meter's details; the meter makes them.
+  /// Made by the meter.
   const RawPartsMeterDetails({
     required this.parts,
     required this.free,
@@ -82,37 +81,36 @@ class RawPartsMeterDetails {
     required this.states,
   });
 
-  /// The parts, in order.
+  /// The sections, in order.
   final List<RawMeterPartDetails> parts;
 
-  /// What is left of the whole, where the app gave it a name
-  /// ([RawPartsMeter.freeLabel]); null: it has none, and the rest of the bar
-  /// is a plain track.
+  /// The section for what is left of the total; null without a
+  /// [RawPartsMeter.freeLabel].
   final RawMeterPartDetails? free;
 
-  /// The whole.
+  /// The total.
   final double total;
 
-  /// The part picked, by its place in [parts], or [parts]' length for [free];
-  /// null: none.
+  /// The place of the selected section in [parts], or the length of [parts] for
+  /// [free]; null for none.
   final int? active;
 
-  /// The part picked; null: none.
+  /// The selected section; null for none.
   RawMeterPartDetails? get activePart => switch (active) {
     null => null,
     final i when i < parts.length => parts[i],
     _ => free,
   };
 
-  /// What picked [active]; null: the keyboard or a screen reader.
+  /// What selected the [active] section, so that a tooltip can keep away from a
+  /// finger. Null for the keyboard and a screen reader.
   final PointerDeviceKind? activeBy;
 
-  /// The meter's states: [WidgetState.focused] while its focus shows (after a
-  /// key, not after a pointer's press), [WidgetState.hovered].
+  /// The states: hovered, and focused (by the keyboard).
   final Set<WidgetState> states;
 }
 
-/// Draws a [RawPartsMeter].
+/// Builds a [RawPartsMeter].
 ///
 /// {@category Controls}
 typedef RawPartsMeterBuilder = Widget Function(
@@ -120,26 +118,12 @@ typedef RawPartsMeterBuilder = Widget Function(
   RawPartsMeterDetails details,
 );
 
-/// A meter whose value has several parts, each in a colour of its own: what
-/// fills a disk, where a budget goes.
+/// A meter with several sections, such as what fills a disk. [builder] draws
+/// the bar and the names of the sections.
 ///
-/// ## Anatomy
-///
-/// [builder] draws all of it: the bar, put in a [RawPartsMeterBar] so that a
-/// place on it is a part, and the names, each put in a [RawPartsMeterItem].
-///
-/// ## Picking a part
-///
-/// A mouse picks the part, or the name, under it; a tap holds a part until a
-/// tap elsewhere; a finger moves along the bar. The meter is one stop for Tab,
-/// which picks the first part: the arrow keys go on from there, Home and End to
-/// the first and the last, and leaving the meter lets go. The builder shows the
-/// part picked ([RawPartsMeterDetails.activePart]).
-///
-/// ## Screen reader
-///
-/// One node: [semanticLabel], then every part with its share and its value,
-/// or the part picked; increase and decrease go from part to part.
+/// Put the bar in a [RawPartsMeterBar] and each name in a [RawPartsMeterItem].
+/// The user can then select a section with the pointer, a finger or the arrow
+/// keys, for you to highlight ([RawPartsMeterDetails.activePart]).
 ///
 /// ```dart
 /// RawPartsMeter(
@@ -167,7 +151,7 @@ typedef RawPartsMeterBuilder = Widget Function(
 ///
 /// {@category Controls}
 class RawPartsMeter extends StatefulWidget {
-  /// A meter of [parts].
+  /// A meter with the sections [parts].
   const RawPartsMeter({
     super.key,
     required this.parts,
@@ -182,36 +166,36 @@ class RawPartsMeter extends StatefulWidget {
     this.motion = const RawMotion.spring(dampingRatio: 1, stiffness: 400),
   });
 
-  /// The parts, in order.
+  /// The sections, in order.
   final List<RawMeterPart> parts;
 
-  /// Draws the meter.
+  /// Builds the meter.
   final RawPartsMeterBuilder builder;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The whole; null, or less than the parts together: their sum.
+  /// The total. Null, or less than all sections together, uses their sum.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: it is no part.
+  /// The name for what is left of the [total], such as "Free", which makes it a
+  /// section too. Null doesn't.
   final String? freeLabel;
 
-  /// A value in words ("84.2 GB"); null: the reader's number alone.
+  /// Writes a size as text, such as "84.2 GB"; null writes only the number.
   final RawChartFormat? formatValue;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for
-  /// what is free; null: none.
+  /// Called when another section is selected, with its place in [parts], or the
+  /// length of [parts] for what is left. Null when none is.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// The meter's focus; null: its own. A node given is never disposed here.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the meter takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// How the bar moves to new values.
+  /// How the bar moves when the values change.
   final RawMotion motion;
 
   @override
@@ -567,16 +551,15 @@ class _MeterScope extends InheritedWidget {
   bool updateShouldNotify(_MeterScope oldWidget) => state != oldWidget.state;
 }
 
-/// Marks a [RawPartsMeter]'s bar in what its builder draws: a pointer on it
-/// picks the part drawn there. [child] is as wide as the whole, its parts from
-/// the reading start.
+/// Put this round the bar that you draw in a [RawPartsMeter], so that a pointer
+/// on it selects a section. The [child] must be as wide as the bar.
 ///
 /// {@category Controls}
 class RawPartsMeterBar extends StatefulWidget {
-  /// Marks [child] as the bar.
+  /// Makes [child] the bar of the meter.
   const RawPartsMeterBar({super.key, required this.child});
 
-  /// The bar as drawn.
+  /// The bar.
   final Widget child;
 
   @override
@@ -603,23 +586,23 @@ class _RawPartsMeterBarState extends State<RawPartsMeterBar> {
   Widget build(BuildContext context) => widget.child;
 }
 
-/// Marks the name of a [RawPartsMeter]'s part in what its builder draws: a
-/// pointer on it picks the part.
+/// Put this round the name of a section in a [RawPartsMeter], so that a pointer
+/// on it selects the section.
 ///
 /// {@category Controls}
 class RawPartsMeterItem extends StatefulWidget {
-  /// Marks [child] as the name of the part at [index].
+  /// Makes [child] the name of the section [index].
   const RawPartsMeterItem({
     super.key,
     required this.index,
     required this.child,
   });
 
-  /// The part's place in [RawPartsMeterDetails.parts], or their number for
-  /// [RawPartsMeterDetails.free].
+  /// The place of the section in [RawPartsMeterDetails.parts], or the length of
+  /// that list for [RawPartsMeterDetails.free].
   final int index;
 
-  /// The name as drawn.
+  /// The name.
   final Widget child;
 
   @override

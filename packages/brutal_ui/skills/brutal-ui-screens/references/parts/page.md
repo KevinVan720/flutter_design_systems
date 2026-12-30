@@ -18,26 +18,26 @@ The app itself: theme, dark theme, paper, toasts, page motion.
 - `TransitionBuilder? builder`
 - `String? title`
 - `GenerateAppTitle? onGenerateTitle`
-- `Color? color`: The app's colour in the operating system's task switcher; null, the accent in light mode.
-- `BrutalThemeData? theme`: The theme in light mode; null, `palette` in light mode.
-- `BrutalThemeData? darkTheme`: The theme in dark mode; null, `palette` in dark mode.
-- `RawNamedPalette? palette`: The palette in light and dark mode where `theme` or `darkTheme` is null: the app's own (built with `RawNamedPalette`); null, Brutal's own.
-- `Brightness? brightness`: The brightness to draw in; null follows the device.
-- `BrutalDensity? density`: How tight the controls stand, in light and dark mode; null keeps the theme's own.
+- `Color? color`: The colour of the app in the list of open apps; null uses the accent colour of light mode.
+- `BrutalThemeData? theme`: The theme for light mode; null uses `palette`.
+- `BrutalThemeData? darkTheme`: The theme for dark mode; null uses `palette`.
+- `RawNamedPalette? palette`: The colours when `theme` or `darkTheme` is null; null uses Brutalism's own.
+- `Brightness? brightness`: Light or dark; null follows the device.
+- `BrutalDensity? density`: How close the controls are, for both themes; null keeps that of each theme.
 - `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
 - `LocaleListResolutionCallback? localeListResolutionCallback`
-- `LocaleResolutionCallback? localeResolutionCallback`: Picks the app's locale from the device's first one when `localeListResolutionCallback` is null or gives none, as `WidgetsApp.localeResolutionCallback` does.
+- `LocaleResolutionCallback? localeResolutionCallback`: Chooses the language from the first one of the device when `localeListResolutionCallback` is null or chooses none, as `WidgetsApp.localeResolutionCallback`.
 - `Iterable<Locale> supportedLocales = const <Locale>[Locale('en', 'US')]`
-- `bool showPerformanceOverlay = false`: Whether a performance overlay stands over the app, as `WidgetsApp.showPerformanceOverlay` shows it.
-- `bool showSemanticsDebugger = false`: Whether the app shows what the semantics tree reports instead of itself, as `WidgetsApp.showSemanticsDebugger` does.
+- `bool showPerformanceOverlay = false`: Whether Flutter's performance graphs are shown over the app, as with `WidgetsApp.showPerformanceOverlay`.
+- `bool showSemanticsDebugger = false`: Whether the app shows what a screen reader gets instead of itself, as with `WidgetsApp.showSemanticsDebugger`.
 - `bool debugShowCheckedModeBanner = true`
 - `Map<ShortcutActivator, Intent>? shortcuts`
 - `Map<Type, Action<Intent>>? actions`
 - `String? restorationScopeId`
-- `ScrollBehavior? scrollBehavior`: How the app's scroll views scroll; null, `BrutalScrollBehavior`: Brutal's thin bar on a desktop, the stretch on Android.
+- `ScrollBehavior? scrollBehavior`: How scroll views look and scroll; null uses `BrutalScrollBehavior`.
 
-`BrutalApp.router(…)`: An app on a `Router`: `routerConfig` (a go_router's, say), or `routerDelegate` with `routeInformationParser` and `routeInformationProvider`. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
+`BrutalApp.router(…)`: An app with a `Router`, as from go_router: with a `routerConfig`, or a `routerDelegate` and what belongs to it. Also takes `RouteInformationProvider? routeInformationProvider`, `RouteInformationParser<Object>? routeInformationParser`, `RouterDelegate<Object>? routerDelegate`, `BackButtonDispatcher? backButtonDispatcher`, `RouterConfig<Object>? routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onGenerateInitialRoutes`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `BrutalScreen`
 
@@ -45,11 +45,11 @@ Every page: its bar, its scrolling body, its footer with the main act.
 
 `BrutalScreen(…)`
 
-- `required Widget body`: The page's content.
-- `Widget? topBar`: The bar over it, usually a `BrutalAppBar`; null on a root that opens on its own head.
-- `Widget? footer`: What stands fixed at the foot, on a rule: the page's one action.
-- `bool scroll = true`: Whether the page scrolls; false gives `body` the height left, to scroll itself.
-- `bool fullBleed = false`: Whether `body` takes the whole width with no margins of the page's.
+- `required Widget body`: The content.
+- `Widget? topBar`: The bar at the top, usually a `BrutalAppBar`; null for none.
+- `Widget? footer`: What stays at the bottom below a line, such as the page's main button.
+- `bool scroll = true`: Whether the page scrolls.
+- `bool fullBleed = false`: Whether `body` goes from side to side without space.
 - `ScrollController? scrollController`: The page's scroll controller.
 
 ## `BrutalPageRoute`
@@ -68,7 +68,7 @@ The app's name over its places.
 
 `BrutalBrand(name)`
 
-- `String name`: The app's name.
+- `String name`: The name.
 
 ## `BrutalAppBarAction`
 
@@ -76,9 +76,9 @@ A cell with an icon at the end of a BrutalAppBar.
 
 `BrutalAppBarAction(…)`
 
-- `required Widget icon`: The glyph, 24 px.
-- `required String semanticLabel`: What a screen reader calls it.
-- `required VoidCallback? onPressed`: Called when pressed; null disables it.
+- `required Widget icon`: The icon.
+- `required String semanticLabel`: The name for a screen reader.
+- `required VoidCallback? onPressed`: Called on a tap; null disables the button.
 
 ## `BrutalShellAction`
 
@@ -86,7 +86,7 @@ The app's one act beside its places.
 
 `BrutalShellAction(…)`
 
-- `required Widget icon`: Its glyph, usually an `Icon`.
-- `required void Function(BuildContext) onPressed`: Called with a context under the app's navigator when it is pressed.
-- `String? tooltip`: What it does ("New book"), shown in its tooltip and said by a screen reader, its only name; null says `BrutalLocalizations.newActionTooltip` ("New").
-- `bool accent = true`: Whether it is the app's standing invitation, the signal square; else a white one.
+- `required Widget icon`: The icon.
+- `required void Function(BuildContext) onPressed`: Called on a tap, with a context below the navigator of the app.
+- `String? tooltip`: What the button does, such as "New book", for its tooltip and a screen reader; null uses `BrutalLocalizations.newActionTooltip`.
+- `bool accent = true`: Whether the button has the accent colour; else it is white.

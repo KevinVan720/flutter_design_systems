@@ -13,17 +13,16 @@ import '../../parts/spring.dart';
 import '../../parts/style_slots.dart';
 import '../../theme.dart';
 
-/// A named run of values, one for each of a chart's labels; a null is a
-/// gap (no figure for that month).
+/// A series of values in a chart, one for each label; null leaves a gap.
 @immutable
 class CivicChartSeries {
-  /// A series called [label].
+  /// A series with [label] and [values].
   const CivicChartSeries(this.label, this.values);
 
-  /// Its name, in the legend, the table and what a screen reader hears.
+  /// The name, for the legend, the table and a screen reader.
   final String label;
 
-  /// Its values, in the order of the chart's labels.
+  /// The values, in the order of the chart's labels.
   final List<double?> values;
 
   @override
@@ -38,25 +37,13 @@ class CivicChartSeries {
 
 enum _Kind { line, area, bar }
 
-/// A line for each series across the chart's [labels] (months, years):
-/// numbers up the start, the labels along the foot, hairlines at the
-/// numbers. Each series is told apart by more than its colour: its line's
-/// dash and its points' mark (the first solid and round, the second dashed
-/// and square, …), named in words in the legend over it.
+/// A line chart.
 ///
-/// A pointer over it, a finger along it or the arrow keys (it is one tab
-/// stop, ringed in the focus yellow) pick a label and say its values in a
-/// card. Under it "Show data table" folds out every figure as a table, for
-/// anyone, and a screen reader's "Show data table" opens it too. A screen
-/// reader hears [title], then the data in a sentence (lowest, highest),
-/// then each point.
+/// The lines are different by colour, dashes and points, up to four of them;
+/// then they repeat.
 ///
-/// For one number a page leads with, [CivicKeyFigure]; a chart never holds
-/// a figure the page does not say elsewhere.
-///
-/// Reads [CivicStyle]'s foreground (the axis words) and edge (the
-/// hairlines): its `style:`, then [CivicThemeData.chartStyle]. The
-/// series' colours, dashes and marks are the look's.
+/// A pointer, a finger or the arrow keys show the values of a label. A "Show
+/// data table" button under the chart shows all values as a table.
 ///
 /// ```dart
 /// CivicLineChart(
@@ -69,7 +56,7 @@ enum _Kind { line, area, bar }
 /// )
 /// ```
 class CivicLineChart extends StatelessWidget {
-  /// A line chart.
+  /// A line chart with [series].
   const CivicLineChart({
     super.key,
     required this.title,
@@ -84,38 +71,39 @@ class CivicLineChart extends StatelessWidget {
     this.style,
   });
 
-  /// Its name, over it and said first.
+  /// The title, also for a screen reader.
   final Widget title;
 
-  /// What it shows, in a sentence under its name.
+  /// A sentence below the title about what the chart shows.
   final Widget? summary;
 
-  /// The labels along its foot, in order: one for each value of a series.
+  /// The labels below the chart, one for each value of a series.
   final List<String> labels;
 
   /// The series.
   final List<CivicChartSeries> series;
 
-  /// A value in words ("€1,240"); null: the reader's numbers.
+  /// Writes a value, such as "€1,240"; a number in the app's language when
+  /// null.
   final String Function(double value)? valueLabel;
 
-  /// The table's first column's header ("Month"); null: none.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// What a missing value (a null in a series) says, in its table cell
-  /// and in the card, and on a bar chart in its bar's place: why it is
-  /// missing ("No data yet"); null: "Empty" in the reader's language.
+  /// The text for a missing value, such as "No data yet"; "Empty" in the app's
+  /// language when null.
   final String? missingLabel;
 
-  /// The chart's height at the reader's text size of 1.
+  /// The height, with the labels but without the title and the legend. It grows
+  /// with the user's text size, up to 1.5 times.
   final double height;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for this chart's look.
+  /// Its style, over [CivicThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
@@ -153,12 +141,8 @@ class CivicLineChart extends StatelessWidget {
   }
 }
 
-/// [CivicLineChart] with each line's area washed down to zero in its
-/// colour: how much, more than where it went. Read, picked and tabled as
-/// the line chart is.
-///
-/// Reads [CivicStyle]'s foreground (the axis words) and edge (the
-/// hairlines): its `style:`, then [CivicThemeData.chartStyle].
+/// A line chart with the area below each line filled, for amounts. Everything
+/// else is as in a [CivicLineChart].
 ///
 /// ```dart
 /// CivicAreaChart(
@@ -168,7 +152,7 @@ class CivicLineChart extends StatelessWidget {
 /// )
 /// ```
 class CivicAreaChart extends StatelessWidget {
-  /// An area chart.
+  /// An area chart with [series].
   const CivicAreaChart({
     super.key,
     required this.title,
@@ -183,38 +167,39 @@ class CivicAreaChart extends StatelessWidget {
     this.style,
   });
 
-  /// Its name, over it and said first.
+  /// The title, also for a screen reader.
   final Widget title;
 
-  /// What it shows, in a sentence under its name.
+  /// A sentence below the title about what the chart shows.
   final Widget? summary;
 
-  /// The labels along its foot, in order.
+  /// The labels below the chart, one for each value of a series.
   final List<String> labels;
 
   /// The series.
   final List<CivicChartSeries> series;
 
-  /// A value in words; null: the reader's numbers.
+  /// Writes a value, such as "€1,240"; a number in the app's language when
+  /// null.
   final String Function(double value)? valueLabel;
 
-  /// The table's first column's header; null: none.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// What a missing value (a null in a series) says, in its table cell
-  /// and in the card, and on a bar chart in its bar's place: why it is
-  /// missing ("No data yet"); null: "Empty" in the reader's language.
+  /// The text for a missing value, such as "No data yet"; "Empty" in the app's
+  /// language when null.
   final String? missingLabel;
 
-  /// The chart's height at the reader's text size of 1.
+  /// The height, with the labels but without the title and the legend. It grows
+  /// with the user's text size, up to 1.5 times.
   final double height;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for this chart's look.
+  /// Its style, over [CivicThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
@@ -252,14 +237,10 @@ class CivicAreaChart extends StatelessWidget {
   }
 }
 
-/// Bars standing on zero for each of the chart's [labels], a bar for each
-/// series side by side, each bar's value written over it. The series are
-/// told apart by more than their colour: the first solid, the second
-/// striped, …, named in the legend. Read, picked and tabled as
-/// [CivicLineChart] is.
+/// A bar chart. With several series, their bars are side by side.
 ///
-/// Reads [CivicStyle]'s foreground (the axis words) and edge (the
-/// hairlines): its `style:`, then [CivicThemeData.chartStyle].
+/// The value is written above a bar when there is space for it. Everything else
+/// is as in a [CivicLineChart].
 ///
 /// ```dart
 /// CivicBarChart(
@@ -269,7 +250,7 @@ class CivicAreaChart extends StatelessWidget {
 /// )
 /// ```
 class CivicBarChart extends StatelessWidget {
-  /// A bar chart.
+  /// A bar chart with [series].
   const CivicBarChart({
     super.key,
     required this.title,
@@ -284,38 +265,39 @@ class CivicBarChart extends StatelessWidget {
     this.style,
   });
 
-  /// Its name, over it and said first.
+  /// The title, also for a screen reader.
   final Widget title;
 
-  /// What it shows, in a sentence under its name.
+  /// A sentence below the title about what the chart shows.
   final Widget? summary;
 
-  /// The labels along its foot, in order: one group of bars each.
+  /// The labels below the chart, one for each value of a series.
   final List<String> labels;
 
   /// The series.
   final List<CivicChartSeries> series;
 
-  /// A value in words; null: the reader's numbers.
+  /// Writes a value, such as "€1,240"; a number in the app's language when
+  /// null.
   final String Function(double value)? valueLabel;
 
-  /// The table's first column's header; null: none.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
-  /// What a missing value (a null in a series) says, in its table cell
-  /// and in the card, and on a bar chart in its bar's place: why it is
-  /// missing ("No data yet"); null: "Empty" in the reader's language.
+  /// The text for a missing value, such as "No data yet", also in the place of
+  /// its bar; "Empty" in the app's language when null.
   final String? missingLabel;
 
-  /// The chart's height at the reader's text size of 1.
+  /// The height, with the labels but without the title and the legend. It grows
+  /// with the user's text size, up to 1.5 times.
   final double height;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Overrides for this chart's look.
+  /// Its style, over [CivicThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 
@@ -548,8 +530,7 @@ class _Cartesian extends StatelessWidget {
   }
 }
 
-/// Paints a chart with its readout coming and going on the state spring
-/// and moving from label to label on the focus spring.
+/// Paints the chart and moves the box with the values.
 class _Readout extends StatefulWidget {
   const _Readout({required this.chart, required this.painter});
 
@@ -620,14 +601,13 @@ class _CartesianPainter extends CustomPainter {
     required this.labels,
   });
 
-  /// How far the readout has come in, 0 to 1.
+  /// How far the box with the values has appeared, from 0 to 1.
   final double shown;
 
-  /// Where the readout stands, as a label's index (between two as it
-  /// moves).
+  /// Where the box with the values is, as the index of a label.
   final double along;
 
-  /// The label it reads.
+  /// The index of the label whose values are shown.
   final int index;
   final _Kind kind;
   final RawChartDetails chart;
@@ -648,12 +628,63 @@ class _CartesianPainter extends CustomPainter {
   // Whether the keys are on the chart (their focus shows).
   bool get focused => chart.states.contains(WidgetState.focused);
 
+  // How many points a line has at most for each to have its mark.
+  static const _marked = 24;
+
+  // The mark of a line's point, null where it has no value.
+  CivicPlacedMark? _mark(int s, int i, double radius, {double gap = 2}) {
+    final points = chart.series[s].points;
+    if (i >= points.length) return null;
+    final RawChartPoint(:x, :y) = points[i];
+    if (y == null) return null;
+    return CivicPlacedMark(
+      Offset(chart.x.map(x), chart.y.map(y)),
+      radius,
+      looks[s].mark,
+      looks[s].color,
+      gap: gap,
+    );
+  }
+
   @override
   void paint(Canvas canvas, Size size) {
     final plot = chart.plotArea;
     final hair = Paint()
       ..color = rule
       ..strokeWidth = 1;
+    final zero = chart.y.map(
+      chart.y.min <= 0 && chart.y.max >= 0 ? 0 : chart.y.min,
+    );
+    // The marks of the lines, and of the picked points over them. What is under
+    // them is left out round each, for the chart may stand on any colour: all of
+    // it where they rest, and as far as they have come where they are picked.
+    final marks = [
+      for (final (s, data) in chart.series.indexed)
+        <CivicPlacedMark?>[
+          if (kind != _Kind.bar && data.points.length <= _marked)
+            for (var i = 0; i < data.points.length; i++) _mark(s, i, 4),
+        ],
+    ];
+    final picked = [
+      for (final (s, own) in marks.indexed)
+        if (kind != _Kind.bar && shown >= 0.01)
+          _mark(s, index, 6, gap: 2 - (1 - shown) * (own.isEmpty ? 8 : 2))
+        else
+          null,
+    ];
+    void clear(int from) => clipOut(canvas, (Offset.zero & size).inflate(24), [
+      for (final own in marks.skip(from))
+        for (final mark in own) ?mark?.room,
+      for (final mark in picked) ?mark?.room,
+      // The rules don't show in the stripes of the bars, down to the zero line.
+      if (kind == _Kind.bar)
+        for (final (s, data) in chart.series.indexed)
+          for (final (i, p) in data.points.indexed)
+            if (p.y case final y?)
+              Path()..addRect(_bar(s, i, y, y < 0 ? zero + 1 : zero - 1)),
+    ]);
+    canvas.save();
+    clear(0);
     // The numbers up the start, each on its hairline: every hairline, and
     // as many of the numbers, counted from the one nearest zero, as stand
     // clear of each other.
@@ -694,9 +725,6 @@ class _CartesianPainter extends CustomPainter {
       p.dispose();
     }
     // Zero, the line the bars and the areas stand on, in ink.
-    final zero = chart.y.map(
-      chart.y.min <= 0 && chart.y.max >= 0 ? 0 : chart.y.min,
-    );
     canvas.drawLine(
       Offset(plot.left, zero),
       Offset(plot.right, zero),
@@ -705,13 +733,27 @@ class _CartesianPainter extends CustomPainter {
         ..strokeWidth = 2,
     );
     _labelsAlong(canvas, plot);
+    canvas.restore();
     if (kind == _Kind.bar) {
       _group(canvas, plot);
       _bars(canvas, zero);
     } else {
-      _lines(canvas, zero);
+      for (final (s, own) in marks.indexed) {
+        canvas.save();
+        clear(s);
+        _line(canvas, s, zero);
+        canvas.restore();
+        for (final (i, mark) in own.indexed) {
+          mark?.paint(canvas, [
+            ...own.skip(i + 1).nonNulls,
+            for (final later in marks.skip(s + 1)) ...later.nonNulls,
+            for (final (other, mark) in picked.indexed)
+              if (other != s || i != index) ?mark,
+          ]);
+        }
+      }
     }
-    _picked(canvas, size, plot);
+    _picked(canvas, size, plot, picked);
   }
 
   // The labels along the foot, each under its place but kept within the
@@ -763,76 +805,61 @@ class _CartesianPainter extends CustomPainter {
     }
   }
 
-  void _lines(Canvas canvas, double zero) {
-    for (final (s, data) in chart.series.indexed) {
-      final look = looks[s];
-      final path = Path();
-      final area = Path();
-      var open = false;
-      double? firstX;
-      double? lastX;
-      void closeArea() {
-        if (firstX != null && lastX != null) {
-          area
-            ..lineTo(lastX!, zero)
-            ..lineTo(firstX!, zero)
-            ..close();
-        }
-        firstX = null;
-        lastX = null;
+  void _line(Canvas canvas, int s, double zero) {
+    final data = chart.series[s];
+    final look = looks[s];
+    final path = Path();
+    final area = Path();
+    var open = false;
+    double? firstX;
+    double? lastX;
+    void closeArea() {
+      if (firstX != null && lastX != null) {
+        area
+          ..lineTo(lastX!, zero)
+          ..lineTo(firstX!, zero)
+          ..close();
       }
-
-      for (final p in data.points) {
-        final y = p.y;
-        if (y == null) {
-          open = false;
-          closeArea();
-          continue;
-        }
-        final at = Offset(chart.x.map(p.x), chart.y.map(y));
-        if (!open) {
-          path.moveTo(at.dx, at.dy);
-          area.moveTo(at.dx, at.dy);
-          firstX = at.dx;
-          open = true;
-        } else {
-          path.lineTo(at.dx, at.dy);
-          area.lineTo(at.dx, at.dy);
-        }
-        lastX = at.dx;
-      }
-      closeArea();
-      if (kind == _Kind.area) {
-        canvas.drawPath(
-          area,
-          Paint()..color = look.color.withValues(alpha: t.isDark ? 0.28 : 0.16),
-        );
-      }
-      civicStrokeDashed(
-        canvas,
-        path,
-        Paint()
-          ..color = look.color
-          ..strokeWidth = 3
-          ..style = PaintingStyle.stroke
-          ..strokeJoin = StrokeJoin.round,
-        look.dash,
-      );
-      if (data.points.length <= 24) {
-        for (final p in data.points) {
-          final y = p.y;
-          if (y == null) continue;
-          civicMark(
-            canvas,
-            Offset(chart.x.map(p.x), chart.y.map(y)),
-            4,
-            look.mark,
-            look.color,
-            t.background,
-          );
-        }
-      }
+      firstX = null;
+      lastX = null;
     }
+
+    for (final p in data.points) {
+      final y = p.y;
+      if (y == null) {
+        open = false;
+        closeArea();
+        continue;
+      }
+      final at = Offset(chart.x.map(p.x), chart.y.map(y));
+      if (!open) {
+        path.moveTo(at.dx, at.dy);
+        area.moveTo(at.dx, at.dy);
+        firstX = at.dx;
+        open = true;
+      } else {
+        path.lineTo(at.dx, at.dy);
+        area.lineTo(at.dx, at.dy);
+      }
+      lastX = at.dx;
+    }
+    closeArea();
+    if (kind == _Kind.area) {
+      canvas.drawPath(
+        area,
+        Paint()..color = look.color.withValues(alpha: t.isDark ? 0.28 : 0.16),
+      );
+    }
+    civicStrokeDashed(
+      canvas,
+      path,
+      Paint()
+        ..color = look.color
+        ..strokeWidth = 3
+        ..style = PaintingStyle.stroke
+        ..strokeJoin = StrokeJoin.round,
+      look.dash,
+    );
   }
 
   double get _band {
@@ -888,13 +915,7 @@ class _CartesianPainter extends CustomPainter {
         final box = bar.height >= 2
             ? bar
             : Rect.fromLTRB(bar.left, zero - 2, bar.right, zero);
-        civicFillHatched(
-          canvas,
-          Path()..addRect(box),
-          look.color,
-          look.hatch,
-          t.background,
-        );
+        civicFillHatched(canvas, Path()..addRect(box), look.color, look.hatch);
         final w = civicChartTextPainter(
           say(y),
           small.copyWith(color: t.textPrimary),
@@ -960,7 +981,12 @@ class _CartesianPainter extends CustomPainter {
     );
   }
 
-  void _picked(Canvas canvas, Size size, Rect plot) {
+  void _picked(
+    Canvas canvas,
+    Size size,
+    Rect plot,
+    List<CivicPlacedMark?> marks,
+  ) {
     if (shown < 0.01) return;
     final x = chart.x.map(along);
     final fading = shown < 0.99;
@@ -972,13 +998,17 @@ class _CartesianPainter extends CustomPainter {
     }
     // A line through the picked label; bars have their group's tint.
     if (kind != _Kind.bar) {
-      canvas.drawLine(
-        Offset(x, plot.top),
-        Offset(x, plot.bottom),
-        Paint()
-          ..color = t.textPrimary
-          ..strokeWidth = 1,
-      );
+      canvas.save();
+      clipOut(canvas, plot.inflate(1), [for (final mark in marks) ?mark?.room]);
+      canvas
+        ..drawLine(
+          Offset(x, plot.top),
+          Offset(x, plot.bottom),
+          Paint()
+            ..color = t.textPrimary
+            ..strokeWidth = 1,
+        )
+        ..restore();
     }
     // The card stands over the highest of the picked points.
     var anchorY = plot.bottom;
@@ -1004,7 +1034,7 @@ class _CartesianPainter extends CustomPainter {
       }
       anchorY = math.min(anchorY, at.dy);
       if (kind != _Kind.bar) {
-        civicMark(canvas, at, 6, looks[s].mark, looks[s].color, t.background);
+        marks[s]?.paint(canvas, marks.skip(s + 1).nonNulls);
         // The keys' focus on the point they are on: the ink edge and the
         // yellow ring outside it.
         if (focused && s == (chart.active?.series ?? 0)) {
@@ -1057,15 +1087,8 @@ class _CartesianPainter extends CustomPainter {
       !listEquals(old.labels, labels);
 }
 
-/// A trend in a line, without axes, beside a sentence: [values] in the
-/// action colour across its width, the last marked, and after it the last
-/// value in words ([valueLabel], or the reader's number). It stands beside
-/// words that say what it is ([label], which a screen reader hears with
-/// where the line starts and ends). For the figures themselves, a table or
-/// a [CivicLineChart].
-///
-/// Reads [CivicStyle]'s foreground (the line) and textStyle (the value):
-/// its `style:`, then [CivicThemeData.chartStyle].
+/// A small line without axes, with its last value as text, for a table or
+/// beside a sentence.
 ///
 /// ```dart
 /// CivicSparkline(
@@ -1074,7 +1097,7 @@ class _CartesianPainter extends CustomPainter {
 /// )
 /// ```
 class CivicSparkline extends StatelessWidget {
-  /// A sparkline.
+  /// A line through [values].
   const CivicSparkline({
     super.key,
     required this.label,
@@ -1085,24 +1108,26 @@ class CivicSparkline extends StatelessWidget {
     this.style,
   });
 
-  /// What it shows, said with its first and last values.
+  /// What it shows, for a screen reader, which also says the first and the last
+  /// value. It isn't visible.
   final String label;
 
   /// The values, in order.
   final List<double> values;
 
-  /// The last value in words ("31 this week"); null: the reader's number.
+  /// The text after the line, such as "31 this week"; the last value when null.
   final String? valueLabel;
 
-  /// The line's width.
+  /// The width of the line.
   final double width;
 
-  /// The line's height at the reader's text size of 1.
+  /// The height of the line. It grows with the user's text size, up to 1.5
+  /// times.
   final double height;
 
-  /// Overrides for this sparkline's look.
+  /// Its style, over [CivicThemeData.chartStyle].
   ///
-  /// Reads only `foreground` and `textStyle`.
+  /// Uses only `foreground` and `textStyle`.
   final CivicStyle? style;
 
   @override
@@ -1132,7 +1157,6 @@ class CivicSparkline extends StatelessWidget {
             painter: _Spark(
               values: values,
               color: so.foregroundColor ?? t.action,
-              ground: t.background,
               rtl: Directionality.of(context) == TextDirection.rtl,
             ),
           ),
@@ -1167,16 +1191,10 @@ class CivicSparkline extends StatelessWidget {
 }
 
 class _Spark extends CustomPainter {
-  _Spark({
-    required this.values,
-    required this.color,
-    required this.ground,
-    required this.rtl,
-  });
+  _Spark({required this.values, required this.color, required this.rtl});
 
   final List<double> values;
   final Color color;
-  final Color ground;
   final bool rtl;
 
   @override
@@ -1200,28 +1218,28 @@ class _Spark extends CustomPainter {
     for (var i = 1; i < values.length; i++) {
       path.lineTo(at(i).dx, at(i).dy);
     }
-    canvas.drawPath(
-      path,
-      Paint()
-        ..color = color
-        ..strokeWidth = 2
-        ..style = PaintingStyle.stroke
-        ..strokeJoin = StrokeJoin.round,
-    );
-    civicMark(
-      canvas,
+    final end = CivicPlacedMark(
       at(values.length - 1),
       3.5,
       CivicMarkShape.circle,
       color,
-      ground,
     );
+    canvas.save();
+    clipOut(canvas, (Offset.zero & size).inflate(2), [end.room]);
+    canvas
+      ..drawPath(
+        path,
+        Paint()
+          ..color = color
+          ..strokeWidth = 2
+          ..style = PaintingStyle.stroke
+          ..strokeJoin = StrokeJoin.round,
+      )
+      ..restore();
+    end.paint(canvas);
   }
 
   @override
   bool shouldRepaint(_Spark old) =>
-      !listEquals(old.values, values) ||
-      old.color != color ||
-      old.ground != ground ||
-      old.rtl != rtl;
+      !listEquals(old.values, values) || old.color != color || old.rtl != rtl;
 }

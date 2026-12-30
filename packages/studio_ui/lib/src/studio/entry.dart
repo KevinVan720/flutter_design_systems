@@ -1,15 +1,10 @@
-/// Studio's other entries, all glass windows in the metal like
-/// [StudioTextField]: [StudioSearchField], [StudioPasswordField],
-/// [StudioInputGroup] (a window with engraved add-ons), [StudioCodeField] (a
-/// one-time code in small readout windows), [StudioStepper] (a count in a
-/// readout between two keys), [StudioFormField] (any control with its label,
-/// help and error), [StudioCombobox] and [StudioTagInput].
+/// More text fields and inputs: for search, passwords, codes and tags, with add-ons, with suggestions, and
+/// [StudioFormField], which gives a label to any control.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
-import 'package:flutter/gestures.dart' show PointerDeviceKind;
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
@@ -21,6 +16,7 @@ import 'lettering.dart';
 import 'button.dart';
 import 'parts/control_light.dart';
 import 'parts/field_frame.dart';
+import 'parts/in_field.dart';
 import 'parts/searching.dart';
 import 'parts/stepper_glyph.dart';
 import 'select.dart';
@@ -192,12 +188,7 @@ class _WindowKey extends StatelessWidget {
   }
 }
 
-/// A search field: a glass window with a lens at its start and, once it
-/// has text, a key at its end that clears them. Submitting gives up the
-/// keyboard, as a search does.
-///
-/// Reads [style] as [StudioTextField] does, then
-/// [StudioComponentThemes.textField].
+/// A search field, with a button to clear the text.
 ///
 /// ```dart
 /// StudioSearchField(hintText: 'Search episodes', onChanged: (q) => setState(() => query = q))
@@ -219,44 +210,39 @@ class StudioSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; yours to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// What it says while empty; when null, the localized
-  /// [RawWidgetsLocalizations.searchFieldLabel] ("Search").
+  /// Shown while it is empty; null says "Search" in the user's language.
   final String? hintText;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// Called as the text changes (cleared included).
+  /// Called as the text changes, also when it is cleared.
   final ValueChanged<String>? onChanged;
 
   /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// What a screen reader calls it; its [hintText] when null.
+  /// The name for a screen reader; null uses [hintText].
   final String? semanticLabel;
 
-  /// The clear key's name; when null, the localized
-  /// [RawWidgetsLocalizations.clearButtonTooltip] ("Clear").
+  /// The name of the button to clear, for a screen reader; null says "Clear" in the user's language.
   final String? clearLabel;
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`. Also uses `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -341,12 +327,7 @@ class _StudioSearchFieldState extends State<StudioSearchField> {
   }
 }
 
-/// A password field: its text hidden as dots, with a key at its end that
-/// shows them while it is pressed in, and hides them again when the field
-/// loses the keyboard.
-///
-/// Built on ui_core's RawPasswordReveal; reads [style] as
-/// [StudioTextField] does.
+/// A password field, with a button that shows the text. It hides the text again when the field loses the focus.
 ///
 /// ```dart
 /// StudioPasswordField(labelText: 'Password', onChanged: (v) => password = v)
@@ -372,7 +353,7 @@ class StudioPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; yours to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
@@ -381,20 +362,19 @@ class StudioPasswordField extends StatelessWidget {
   /// The label above it.
   final String? labelText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Called as the text changes.
@@ -403,26 +383,23 @@ class StudioPasswordField extends StatelessWidget {
   /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// What autofill may put in it.
+  /// What autofill can put in.
   final Iterable<String>? autofillHints;
 
-  /// The reveal key's name while the text is hidden; when null, the
-  /// localized [RawWidgetsLocalizations.showPasswordLabel] ("Show password").
+  /// The name of the button while the text is hidden, for a screen reader; null says "Show password" in the user's
+  /// language.
   final String? showLabel;
 
-  /// The reveal key's name while they show; when null, the localized
-  /// [RawWidgetsLocalizations.hidePasswordLabel] ("Hide password").
+  /// The name of the button while the text shows, for a screen reader; null says "Hide password" in the user's
+  /// language.
   final String? hideLabel;
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`. Also uses `tapTargetSize`.
   final StudioStyle? style;
 
   @override
@@ -466,19 +443,13 @@ class StudioPasswordField extends StatelessWidget {
   }
 }
 
-/// A field with add-ons in one window: [leading] and [trailing] stand as
-/// engraved plates at its ends (a scheme, a unit), parted from the text by
-/// a groove; the window's edge and edge light while the text has the
-/// keyboard.
-///
-/// Built on ui_core's RawInputGroup; reads [style]'s `fill` and `edge`,
-/// then [StudioComponentThemes.textField].
+/// A text field with [leading] and [trailing] in it, as `https://` before an address or a unit after a number.
 ///
 /// ```dart
 /// StudioInputGroup(labelText: 'Feed address', leading: const Text('https://'), hintText: 'roomtone.example/feed', onChanged: (v) => feed = v)
 /// ```
 class StudioInputGroup extends StatefulWidget {
-  /// A field with add-ons.
+  /// A text field with add-ons.
   const StudioInputGroup({
     super.key,
     this.controller,
@@ -501,41 +472,40 @@ class StudioInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text; yours to dispose.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The add-on before the text.
+  /// A widget before the text.
   final Widget? leading;
 
-  /// The add-on after the text.
+  /// A widget after the text.
   final Widget? trailing;
 
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   /// Called as the text changes.
@@ -544,21 +514,18 @@ class StudioInputGroup extends StatefulWidget {
   /// Called when the text is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// The keyboard it asks for.
+  /// The keyboard it opens on a phone.
   final TextInputType? keyboardType;
 
-  /// What it lets through.
+  /// What can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its style, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -607,7 +574,10 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
             size: layered.iconSize ?? StudioIconSizes.medium,
             color: theme.colors.onDisplayMuted,
           ),
-          child: Center(widthFactor: 1, child: child),
+          child: StudioInField(
+            most: layered.grownHeightOf(context, theme.controlHeight) - 8,
+            child: Center(widthFactor: 1, child: child),
+          ),
         ),
       ),
     );
@@ -708,18 +678,14 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
   }
 }
 
-/// A one-time code: one small readout window per figure, the figures lit
-/// in the indicator; the window the next figure goes in has its edge lit.
-/// Paste fills them all; Backspace walks back.
-///
-/// Built on ui_core's RawOtpField (one input under the windows, so a
-/// screen reader and autofill meet one field).
+/// A field for a one-time code, with a box for each digit. Pasting fills them all. A screen reader and autofill see one
+/// field.
 ///
 /// ```dart
 /// StudioCodeField(length: 6, semanticLabel: 'Sign-in code', onCompleted: verify)
 /// ```
 class StudioCodeField extends StatelessWidget {
-  /// A code of [length] figures.
+  /// A field for a code of [length] digits.
   const StudioCodeField({
     super.key,
     this.length = 6,
@@ -740,16 +706,13 @@ class StudioCodeField extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.codeField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
-  /// How many figures.
+  /// How many digits the code has.
   final int length;
 
-  /// The code; yours to dispose.
+  /// The code. You create it and dispose it.
   final RawOtpController? controller;
 
   /// {@macro design.focusNode}
@@ -758,29 +721,28 @@ class StudioCodeField extends StatelessWidget {
   /// Called as the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called once every window holds a figure.
+  /// Called when all digits are filled in.
   final ValueChanged<String>? onCompleted;
 
   /// The label above it.
   final String? labelText;
 
-  /// What a screen reader calls it; [labelText] when null.
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether it takes figures.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its figures are hidden.
+  /// Whether the digits are hidden.
   final bool obscureText;
 
   /// {@macro design.autofocus}
@@ -884,13 +846,8 @@ class StudioCodeField extends StatelessWidget {
   }
 }
 
-/// A count you step: its figures in a readout window between a key that
-/// takes one away and a key that adds one, the keys as tall as the window
-/// (the control's height, or taller as the figures grow). The arrow keys
-/// step it while it has the keyboard; a screen reader reads and steps it as
-/// a value. A key at a bound goes dark.
-///
-/// A null [onChanged] disables it.
+/// A number with buttons to make it smaller and larger. The arrow keys change it too. A screen reader reads it as one
+/// value.
 ///
 /// ```dart
 /// StudioStepper(value: copies, min: 1, max: 9, semanticLabel: 'Copies', onChanged: (v) => setState(() => copies = v))
@@ -915,49 +872,42 @@ class StudioStepper extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.stepper].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
-  /// The count.
+  /// The number.
   final int value;
 
-  /// Called with the next count; null disables it.
+  /// Called with the new number; null disables it.
   final ValueChanged<int>? onChanged;
 
-  /// The least count.
+  /// The least number.
   final int min;
 
-  /// The most count.
+  /// The largest number.
   final int max;
 
-  /// How much a key steps.
+  /// How much a button changes it.
   final int step;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How the count reads (`'$value min'`); the figure in the reader's
-  /// digits when null.
+  /// Writes the number; null writes it in the user's language.
   final String Function(int value)? format;
 
-  /// The take-away key's name; when null, the localized
-  /// [StudioLocalizations.stepperDecreaseLabel] ("Fewer").
+  /// The name of the button for less, for a screen reader; null uses [StudioLocalizations.stepperDecreaseLabel],
+  /// "Fewer".
   final String? decreaseLabel;
 
-  /// The add key's name; when null, the localized
-  /// [StudioLocalizations.stepperIncreaseLabel] ("More").
+  /// The name of the button for more, for a screen reader; null uses [StudioLocalizations.stepperIncreaseLabel],
+  /// "More".
   final String? increaseLabel;
 
-  /// What is wrong, under the stepper beside a lit lamp, as under a text
-  /// field; the readout's rim lights in the danger colour and the count is
-  /// heard as invalid. Empty marks it invalid with the lamp alone.
+  /// The error text under it. An empty one shows the error without a text.
   final String? errorText;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it
-  /// marks the stepper invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
   @override
@@ -1133,21 +1083,14 @@ class StudioStepper extends StatelessWidget {
   }
 }
 
-/// Any control with its label above it, its help under it and its error
-/// beside a lit lamp in the help's place, read to a screen reader as one
-/// field (its name, its hint, its validity). A group of controls (a row or
-/// column of them, a segmented choice, a stepper, chips) keeps each
-/// control's own node and tap, and the label names the group
-/// ([mergeSemantics]).
-///
-/// Built on ui_core's RawInputDecorator; a [StudioTextField] carries its own label
-/// and needs none.
+/// A label, a help text and an error text for any control. A screen reader reads them with it, and for several controls
+/// the label names the group. A [StudioTextField] has these itself.
 ///
 /// ```dart
 /// StudioFormField(labelText: 'Publish at', helperText: "Your listeners' time", child: StudioTimePicker(value: time, semanticLabel: 'Publish at', onChanged: setTime))
 /// ```
 class StudioFormField extends StatelessWidget {
-  /// [child] as a field.
+  /// A field with [child].
   const StudioFormField({
     super.key,
     required this.child,
@@ -1165,46 +1108,38 @@ class StudioFormField extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.formField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// The control.
   final Widget child;
 
-  /// Its label.
+  /// The label above it.
   final String? labelText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the help's place.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// Whether it must be filled in (a screen reader says so).
+  /// Whether it has to be filled in, which a screen reader says.
   final bool isRequired;
 
-  /// Whether the control is on.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the control is one node that takes the label as its name
-  /// (true) or a group the label names (false). Left null, ui_core's
-  /// RawInputDecorator reads what the child brings to the semantics tree: one
-  /// control is one node; several (a stepper's keys, a segmented choice,
-  /// radios, chips) keep each its own node and tap, the label naming them;
-  /// and a group that already names itself is not named again.
+  /// Whether [child] is one control named by the label (true), or a group of controls that keep their own names
+  /// (false). Null finds this out by itself.
   final bool? mergeSemantics;
 
   @override
@@ -1289,83 +1224,17 @@ Widget _suggestions(BuildContext context, Widget list) => Padding(
   child: StudioListBezel(child: list),
 );
 
-// A combobox's open list, which knows whether a key or the pointer has moved
-// since it opened. A list the keys open (a letter typed, an arrow) has moved
-// from the start.
-class _OpenedList extends StatefulWidget {
-  const _OpenedList({required this.child});
-
-  final Widget child;
-
-  // Whether the list round [context] has moved since it opened; true
-  // outside one.
-  static bool movedOf(BuildContext context) =>
-      context.dependOnInheritedWidgetOfExactType<_Moved>()?.moved ?? true;
-
-  @override
-  State<_OpenedList> createState() => _OpenedListState();
-}
-
-class _OpenedListState extends State<_OpenedList> {
-  bool _moved = HardwareKeyboard.instance.logicalKeysPressed.isNotEmpty;
-
-  @override
-  void initState() {
-    super.initState();
-    HardwareKeyboard.instance.addHandler(_key);
-  }
-
-  @override
-  void dispose() {
-    HardwareKeyboard.instance.removeHandler(_key);
-    super.dispose();
-  }
-
-  bool _key(KeyEvent event) {
-    _move();
-    return false;
-  }
-
-  void _move() {
-    if (!_moved && mounted) setState(() => _moved = true);
-  }
-
-  @override
-  Widget build(BuildContext context) => MouseRegion(
-    // Not a finger's hover: the web sends one as a finger lifts, and no
-    // exit follows it.
-    onHover: (e) {
-      if (e.kind != PointerDeviceKind.touch) _move();
-    },
-    child: _Moved(moved: _moved, child: widget.child),
-  );
-}
-
-class _Moved extends InheritedWidget {
-  const _Moved({required this.moved, required super.child});
-
-  final bool moved;
-
-  @override
-  bool updateShouldNotify(_Moved old) => old.moved != moved;
-}
-
-/// A field that suggests: type, and the options whose text matches open in
-/// a glass list under it; the arrows walk them, Enter takes the highlighted one and
-/// the field keeps the keyboard. With [requireSelection] only an option may
-/// stand in it. Given [search] in place of [options], it asks for the options
-/// as the typing rests ([debounceDuration]): while it looks the list says so,
-/// and when the search fails the list says that and offers Try again.
+/// A text field that suggests options as the user types. The arrow keys move through the list and Enter takes the
+/// highlighted one. With [requireSelection] it can only hold an option.
 ///
-/// Built on ui_core's RawCombobox. Enter is taken in the entry's
-/// editing-complete (never its submit), so on the web the keyboard keeps
-/// typing after it.
+/// Give [search] in place of [options] to find them elsewhere, as on a server. The list then shows that it is
+/// searching, and a button to try again when it failed.
 ///
 /// ```dart
 /// StudioCombobox<String>(labelText: 'Show', options: shows, labelOf: (s) => s, value: show, onSelected: (s) => setState(() => show = s))
 /// ```
 class StudioCombobox<T extends Object> extends StatelessWidget {
-  /// A combobox over [options].
+  /// A combobox with [options].
   const StudioCombobox({
     super.key,
     this.options = const [],
@@ -1390,72 +1259,67 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
     this.style,
   });
 
-  /// What may be chosen, when there is no [search].
+  /// The options, when there is no [search].
   final Iterable<T> options;
 
-  /// Finds the options for the text typed, in place of filtering [options]
-  /// (a lookup on a server).
+  /// Finds the options for the typed text, in place of [options].
   final RawOptionSearch<T>? search;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
+  /// How long the typing has to stop before [search] runs; null runs it at once.
   final Duration? debounceDuration;
 
-  /// Each option's text.
+  /// The text of an option.
   final String Function(T option) labelOf;
 
-  /// An option's text in the list, in place of [labelOf]'s (which stays its name for typing and a screen reader): a
-  /// [Text] in the row's lettering, or any widget.
+  /// Builds an option in the list in place of the text of [labelOf], which stays its name. A [Text] in it gets the
+  /// row's text style.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
-  /// The option chosen.
+  /// The chosen option.
   final T? value;
 
-  /// Called with the option taken.
+  /// Called with the option the user chose.
   final ValueChanged<T>? onSelected;
 
   /// The label above it.
   final String? labelText;
 
-  /// What it says while empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// What the list says when nothing matches; when null, the localized
-  /// [StudioLocalizations.comboboxEmptyLabel] ("Nothing matches").
+  /// The text of the list when nothing matches; null says "Nothing matches" in the user's language.
   final String? emptyText;
 
-  /// Whether only an option may stand in it.
+  /// Whether it can only hold an option, and not other text.
   final bool requireSelection;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether `option` may be taken.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// The window's style, over [StudioComponentThemes.textField].
+  /// The style of the field, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -1482,6 +1346,7 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
         isOptionEnabled: isOptionEnabled,
         // One lit slot: the pointer's row is the keys' row.
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         semanticLabel: labelText ?? studioPlainText(label),
         // The entry says whether its list is expanded, as a select's
         // window does.
@@ -1505,7 +1370,11 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
                 dimension: StudioIconSizes.medium,
                 child: Center(
                   child: StudioStepperGlyph(
-                    color: enabled ? c.onDisplayMuted : c.disabled,
+                    color: !enabled
+                        ? c.disabled
+                        : field.isOpen
+                        ? c.litLegend
+                        : c.onDisplayMuted,
                   ),
                 ),
               ),
@@ -1515,19 +1384,9 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
         optionBuilder: (context, option, states) => StudioMenuRow(
           label: optionBuilder?.call(context, option) ?? Text(labelOf(option)),
           states: states,
-          // Opened on its value by a pointer, the list marks the value as
-          // chosen only (its lamp, heavier words), as a select's list does,
-          // until a key or the pointer moves: lit, it would read as the
-          // keys parked on it.
-          highlighted:
-              states.contains(WidgetState.selected) &&
-                  !_OpenedList.movedOf(context)
-              ? false
-              : null,
           showLamp: true,
         ),
-        surfaceBuilder: (context, list) =>
-            _OpenedList(child: _suggestions(context, list)),
+        surfaceBuilder: _suggestions,
         emptyBuilder: (context) => studioNothing(
           context,
           emptyText ?? StudioLocalizations.of(context).comboboxEmptyLabel,
@@ -1545,22 +1404,16 @@ class StudioCombobox<T extends Object> extends StatelessWidget {
   }
 }
 
-/// Values as small engraved plates in one glass window, with an entry after
-/// them that suggests from [options] (and, given [onCreate], makes a new
-/// value of its text on Enter or a comma). Each plate's cross removes it;
-/// Backspace in the empty entry takes the last. Enter keeps the keyboard in
-/// the entry for the next. Given [search] in place of [options], it asks for
-/// suggestions as the typing rests ([debounceDuration]), the list saying
-/// while it looks and offering Try again when the search fails.
+/// A field for several values, each a tag with a button to remove it. It suggests [options] as the user types. With
+/// [onCreate], Enter or a comma makes a new value from the text. Backspace in the empty field removes the last one.
 ///
-/// Built on ui_core's RawTagInput; Enter is taken in the entry's
-/// editing-complete (never its submit), so on the web typing carries on.
+/// Give [search] in place of [options] to find them elsewhere, as on a server.
 ///
 /// ```dart
 /// StudioTagInput<String>(labelText: 'Topics', values: topics, options: allTopics, labelOf: (t) => t, onChanged: (next) => setState(() => topics = next))
 /// ```
 class StudioTagInput<T extends Object> extends StatefulWidget {
-  /// Tags over [values].
+  /// A field with [values].
   const StudioTagInput({
     super.key,
     required this.values,
@@ -1589,74 +1442,68 @@ class StudioTagInput<T extends Object> extends StatefulWidget {
   /// The values, in order.
   final List<T> values;
 
-  /// Called with the next values.
+  /// Called with the new values.
   final ValueChanged<List<T>> onChanged;
 
-  /// What may be suggested, when there is no [search].
+  /// The options to suggest, when there is no [search].
   final Iterable<T> options;
 
-  /// Finds suggestions for the text typed, in place of filtering
-  /// [options] (a lookup on a server).
+  /// Finds the options for the typed text, in place of [options].
   final RawOptionSearch<T>? search;
 
-  /// How long the typing rests before [search] runs; null runs it at once.
+  /// How long the typing has to stop before [search] runs; null runs it at once.
   final Duration? debounceDuration;
 
-  /// Each value's text.
+  /// The text of a value.
   final String Function(T value) labelOf;
 
-  /// An option's text in the list, in place of [labelOf]'s (which stays its name for typing and a screen reader): a
-  /// [Text] in the row's lettering, or any widget.
+  /// Builds an option in the list in place of the text of [labelOf], which stays its name. A [Text] in it gets the
+  /// row's text style.
   final Widget Function(BuildContext context, T option)? optionBuilder;
 
-  /// Makes a value of typed text; null takes only [options].
+  /// Makes a value from the typed text; null only takes [options].
   final T? Function(String words)? onCreate;
 
   /// The label above it.
   final String? labelText;
 
-  /// What it says while it holds nothing.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
-  /// widget as given.
+  /// A widget in place of [labelText].
   final Widget? label;
 
-  /// The hint as a widget, in [hintText]'s place (the widget wins).
+  /// A widget in place of [hintText].
   final Widget? hint;
 
-  /// The note under it as a widget, in [helperText]'s place (the widget wins).
+  /// A widget in place of [helperText].
   final Widget? helper;
 
-  /// What is wrong as a widget, in [errorText]'s place (the widget wins); it marks the field invalid.
+  /// A widget in place of [errorText].
   final Widget? error;
 
-  /// The most values it takes.
+  /// How many values it can hold; null sets no limit.
   final int? maxTags;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether `option` may be taken.
+  /// Whether an option can be chosen; null allows all.
   final bool Function(T option)? isOptionEnabled;
 
-  /// A plate's cross's name, before the plate's text ("Remove
-  /// Interviews"); when null, the localized
-  /// [RawWidgetsLocalizations.tagInputDeleteLabel] ("Remove").
+  /// The name of the button to remove a value, for a screen reader, which reads the value after it; null says "Remove"
+  /// in the user's language.
   final String? removeLabel;
 
-  /// The window's style, over [StudioComponentThemes.textField].
+  /// The style of the field, over [StudioComponentThemes.textField].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1724,6 +1571,7 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
         maxTags: widget.maxTags,
         isOptionEnabled: widget.isOptionEnabled,
         highlightFollowsPointer: true,
+        focusedByKeysOnly: true,
         focusNode: _focus,
         semanticLabel: widget.labelText ?? studioPlainText(widget.label),
         deleteLabel:
@@ -1761,10 +1609,13 @@ class _StudioTagInputState<T extends Object> extends State<StudioTagInput<T>> {
                 child: Padding(
                   padding:
                       layered.padding(Directionality.of(context)) ??
-                      const EdgeInsets.all(StudioMetrics.recessInset),
+                      const EdgeInsets.symmetric(
+                        horizontal: StudioMetrics.recessInset,
+                      ),
+                  // A run is as high as the window, its plates set in from the
+                  // window's edge, so their crosses' targets reach that far.
                   child: RawChipGroup(
                     spacing: StudioSpacing.tight,
-                    runSpacing: StudioSpacing.tight,
                     crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
                       ...tags,
@@ -1846,7 +1697,6 @@ class _Plate extends StatelessWidget {
   final VoidCallback onDeleted;
 
   // A pointer's plate: small, engraved.
-  static const double _face = 32;
   static const double _cross = 28;
 
   @override
@@ -1859,19 +1709,22 @@ class _Plate extends StatelessWidget {
       color: ink,
       fontWeight: FontWeight.w500,
     );
-    // A finger's plate is a key as tall as the window's line, its target
-    // over the floor; a pointer's is the small engraved plate.
-    final reach = floor.height >= _face
-        ? math.max(floor.height, theme.controlHeight)
-        : _face;
-    final faceHeight = math.max(
-      reach,
+    // The plate is as tall as the window's line inside the window's recess; its
+    // cross's target is as tall as the window.
+    final reach = [
+      floor.height,
+      RawControlBox.grownHeight(
+        context,
+        theme.controlHeight,
+        theme.textTheme.body,
+      ),
       MediaQuery.textScalerOf(context).scale(style.fontSize!) *
               (style.height ?? 1.2) +
-          2 * StudioSpacing.tight,
-    );
+          2 * (StudioSpacing.tight + StudioMetrics.recessInset),
+    ].reduce(math.max);
+    final faceHeight = reach - 2 * StudioMetrics.recessInset;
     return SizedBox(
-      height: faceHeight,
+      height: reach,
       child: Stack(
         alignment: AlignmentDirectional.centerStart,
         children: [

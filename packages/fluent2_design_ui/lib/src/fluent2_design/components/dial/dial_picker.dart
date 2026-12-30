@@ -1,5 +1,4 @@
-/// Fluent's dial picker: [Fluent2DialPicker], the slider's rail bent round
-/// its value.
+/// A round slider for a number.
 library;
 
 import 'dart:math' as math;
@@ -15,22 +14,11 @@ import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawDialDetails;
 
-/// A number set round a dial, as a thermostat's or a volume's: Fluent's
-/// slider bent into the gauge's open arc. Its rail in the accessible
-/// stroke, filled in the brand to the value, carries the slider's thumb (a
-/// brand core in a ring of the ground); the value stands in the middle in
-/// Title 2 figures of one width, [label] under it, and the scale's ends
-/// under the arc's.
-///
-/// A press on the arc or a drag round it sets the value, in [step]s.
-/// Focused by the keyboard, the thumb takes Fluent's focus ring; the arrow
-/// keys move a step, Page Up and Page Down [pageStep], Home and End to the
-/// ends. A screen reader hears a slider named [semanticLabel] (or [label])
-/// with the value as [format] writes it. Right to left the arc rises from
-/// the right. Inside a field in error the fill, the thumb's core and the
-/// value take the danger red.
+/// A round slider with the value in the middle, for a number that the user
+/// turns up or down, such as a temperature. For a long range with small steps,
+/// use [Fluent2RulerPicker].
 class Fluent2DialPicker extends StatelessWidget {
-  /// A dial picker at [value].
+  /// A dial with [value].
   const Fluent2DialPicker({
     super.key,
     required this.value,
@@ -49,47 +37,47 @@ class Fluent2DialPicker extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The value, between [min] and [max].
+  /// The current value.
   final double value;
 
-  /// Called with each new value; null turns the dial off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The scale's lowest value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's highest value.
+  /// The highest value.
   final double max;
 
-  /// What the arrow keys and a drag move by.
+  /// The distance between two values it can take.
   final double step;
 
-  /// What Page Up and Page Down move by; null: a tenth of the scale.
+  /// How far the Page Up and Page Down keys move it; a tenth of the range when
+  /// null.
   final double? pageStep;
 
-  /// The value in words, written in the middle and under the arc's ends and
-  /// read to a screen reader; null writes the figure alone.
+  /// Writes a value as text, such as "21 °C"; the plain number when null.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
-  /// What the value is, written under it.
+  /// A text under the value, such as "Living room".
   final String? label;
 
-  /// What the value is, for a screen reader; null: [label].
+  /// The name for a screen reader; [label] when null.
   final String? semanticLabel;
 
-  /// The dial's side.
+  /// The width and height.
   final double size;
 
-  /// Called when a drag or a key starts to change the value.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when the value settles.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The dial's focus node; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

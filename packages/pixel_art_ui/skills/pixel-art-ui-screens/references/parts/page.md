@@ -6,28 +6,28 @@ The app itself: Pixel in light and dark mode, page motion, toasts.
 
 `PixelApp(…)`
 
-- `GlobalKey<NavigatorState>? navigatorKey`: The navigator's key.
+- `GlobalKey<NavigatorState>? navigatorKey`: The key of the `Navigator`.
 - `Widget? home`: The first page.
-- `Map<String, Widget Function(BuildContext)> routes = const {}`: Pages by name.
-- `String? initialRoute`: The first page's name.
-- `RouteFactory? onGenerateRoute`: Makes a page for a name `routes` lacks.
-- `RouteFactory? onUnknownRoute`: Makes a page for a name nothing knows.
-- `List<NavigatorObserver> navigatorObservers = const []`: The navigator's observers.
-- `TransitionBuilder? builder`: Wraps the navigator, inside `PixelHost`.
-- `String title = ''`: The app's title.
-- `PixelThemeData? theme`: The theme in light mode.
-- `PixelThemeData? darkTheme`: The theme in dark mode.
-- `Brightness? brightness`: Light or dark; the platform's when null.
-- `PixelEffects? effects`: How much decoration shows.
-- `Locale? locale`: The locale; the platform's when null.
-- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
-- `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The locales the app speaks.
-- `bool debugShowCheckedModeBanner = true`: Whether the debug banner shows.
-- `Map<ShortcutActivator, Intent>? shortcuts`: The app's shortcuts.
-- `Map<Type, Action<Intent>>? actions`: The app's actions.
-- `String? restorationScopeId`: The restoration scope's id.
+- `Map<String, Widget Function(BuildContext)> routes = const {}`: The pages by their name.
+- `String? initialRoute`: The name of the first page.
+- `RouteFactory? onGenerateRoute`: Builds a page whose name isn't in `routes`.
+- `RouteFactory? onUnknownRoute`: Builds a page when nothing else knows its name.
+- `List<NavigatorObserver> navigatorObservers = const []`: The observers of the `Navigator`.
+- `TransitionBuilder? builder`: Builds something around every page, inside the theme.
+- `String title = ''`: The app's title, which the device shows in its list of open apps.
+- `PixelThemeData? theme`: The theme in light mode; Pixel's own when null.
+- `PixelThemeData? darkTheme`: The theme in dark mode; Pixel's own when null.
+- `Brightness? brightness`: Light or dark; when null, as on the device.
+- `PixelEffects? effects`: How much decoration shows, in place of the theme's; null keeps the theme's.
+- `Locale? locale`: The app's language; null follows the platform.
+- `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own translations, used before those of ui_core.
+- `Iterable<Locale> supportedLocales = const [Locale('en', 'US')]`: The languages the app supports.
+- `bool debugShowCheckedModeBanner = true`: Whether debug builds show a banner.
+- `Map<ShortcutActivator, Intent>? shortcuts`: The app's keyboard shortcuts; Flutter's own when null.
+- `Map<Type, Action<Intent>>? actions`: The app's actions for `shortcuts`; Flutter's own when null.
+- `String? restorationScopeId`: The id under which the app's state is restored; null doesn't restore it.
 
-`PixelApp.router(…)`: An app on a `Router`. Also takes `required RouterConfig<Object> routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`.
+`PixelApp.router(…)`: An app whose pages come from the router in `routerConfig`. Also takes `required RouterConfig<Object> routerConfig`. Without `navigatorKey`, `home`, `routes`, `initialRoute`, `onGenerateRoute`, `onUnknownRoute`, `navigatorObservers`.
 
 ## `PixelPageRoute`
 
@@ -45,8 +45,8 @@ One place of the app shell.
 
 `PixelDestination(…)`
 
-- `required Widget icon`: Its glyph.
-- `required String label`: Its name.
+- `required Widget icon`: The icon.
+- `required String label`: The label.
 
 ## `PixelGapX`
 
@@ -54,7 +54,7 @@ A gap across, counted in pixels of the art.
 
 `PixelGapX(n)`
 
-- `int n`: The art pixels.
+- `int n`: The width in art pixels.
 
 ## `PixelGapY`
 
@@ -62,7 +62,7 @@ A gap down, counted in pixels of the art.
 
 `PixelGapY(n)`
 
-- `int n`: The art pixels.
+- `int n`: The height in art pixels.
 
 ## Its pieces
 

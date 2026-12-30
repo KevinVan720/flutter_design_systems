@@ -5,13 +5,10 @@ import 'package:ui_core/ui_core.dart' show RawFocusShown;
 
 import '../components/pressable/pressable.dart' show Fluent2FocusRing;
 
-/// Keyboard reach for a control: it takes focus, answers [keys], and draws
-/// Fluent's focus indicator while the keyboard, not a pointer, holds focus:
-/// a 2 stroke of `strokeFocus2` on the control's own edge and a 1 stroke of
-/// `strokeFocus1` inside it. Plumbing of the components; pages never place
-/// one.
+/// Gives a control the keyboard focus, [keys] and a focus ring that shows only
+/// while the keyboard is used.
 class Fluent2KeyFocus extends StatefulWidget {
-  /// Gives [child] keyboard focus, [keys] and Fluent's focus indicator.
+  /// Gives [child] the focus, [keys] and a focus ring.
   const Fluent2KeyFocus({
     required this.enabled,
     required this.keys,
@@ -24,28 +21,29 @@ class Fluent2KeyFocus extends StatefulWidget {
     super.key,
   });
 
-  /// Whether the control takes focus and keys at all.
+  /// Whether it can have the focus and use the keys.
   final bool enabled;
 
   /// What each key does.
   final Map<LogicalKeyboardKey, VoidCallback> keys;
 
-  /// The ringed object's corner radius.
+  /// The focus ring's corner radius.
   final double radius;
 
-  /// How far inside [child]'s box the ringed object stands.
+  /// The space between [child]'s edge and the focus ring.
   final EdgeInsets ringInsets;
 
-  /// The caller's focus node; null keeps one of the widget's own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Told when the keyboard's focus arrives (true) or leaves (false).
+  /// Called with true when the keyboard focus arrives and with false when it
+  /// leaves.
   final ValueChanged<bool>? onFocus;
 
-  /// The control's surface.
+  /// The control.
   final Widget child;
 
   @override
@@ -138,12 +136,10 @@ class _Fluent2KeyFocusState extends State<Fluent2KeyFocus> {
   }
 }
 
-/// Fluent's focus indicator round [child] while [focused] and the keyboard,
-/// not a pointer, holds focus: for a control whose focus ui_core keeps (a
-/// rating, a number field, a wheel, a chart), which reports it in its
-/// states. Plumbing of the components.
+/// Draws a focus ring around [child] while it is [focused] and the keyboard is
+/// used, for a control that has its own focus.
 class Fluent2KeyRing extends StatefulWidget {
-  /// Rings [child] while [focused] by the keyboard.
+  /// A focus ring around [child] while [focused].
   const Fluent2KeyRing({
     required this.focused,
     required this.radius,
@@ -152,16 +148,16 @@ class Fluent2KeyRing extends StatefulWidget {
     super.key,
   });
 
-  /// Whether the control holds focus.
+  /// Whether the control has the focus.
   final bool focused;
 
-  /// The ringed object's corner radius.
+  /// The focus ring's corner radius.
   final double radius;
 
-  /// How far inside [child]'s box the ringed object stands.
+  /// The space between [child]'s edge and the focus ring.
   final EdgeInsets ringInsets;
 
-  /// The control's surface.
+  /// The control.
   final Widget child;
 
   @override

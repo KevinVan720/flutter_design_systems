@@ -14,9 +14,9 @@ A link is text that takes people somewhere else.
 
 - `Widget text`: Destination name shown to the reader.
 - `required VoidCallback? onPressed`: Opens the guide or returns to the library.
-- `String? semanticLabel`: What a screen reader says instead of `text`.
-- `FocusNode? focusNode`: The focus node of its press target; null lets the target keep its own.
-- `bool autofocus = false`: Whether it takes focus when first built.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`ExpressivePageRoute`](page.md).
 

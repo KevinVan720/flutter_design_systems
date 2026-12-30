@@ -1,6 +1,6 @@
-/// Cyberdeck's wayfinding controls: [CyberdeckBreadcrumb],
-/// [CyberdeckPagination], [CyberdeckStepProgress], [CyberdeckPageDots],
-/// [CyberdeckMenuBar], and [CyberdeckCommandPalette].
+/// Finding one's way: [CyberdeckBreadcrumb], [CyberdeckPagination],
+/// [CyberdeckStepProgress], [CyberdeckPageDots], [CyberdeckMenuBar] and
+/// [CyberdeckCommandPalette].
 library;
 
 import 'dart:math' as math;
@@ -17,34 +17,33 @@ import 'text_field.dart';
 import 'theme.dart';
 import 'touched.dart';
 
-/// One step in a [CyberdeckBreadcrumb].
+/// A page in a [CyberdeckBreadcrumb].
 @immutable
 class CyberdeckBreadcrumbItem {
-  /// A breadcrumb item labeled [label]. Omit [onPressed] for the current page.
+  /// A page called [label].
   const CyberdeckBreadcrumbItem({
     required this.label,
     this.semanticLabel,
     this.onPressed,
   });
 
-  /// Segment label: a [Text] is set in condensed capitals; any other widget
-  /// is laid out as given.
+  /// The label. A [Text] is written in capitals.
   final Widget label;
 
-  /// What a screen reader calls it: [label]'s words when null.
+  /// The name for a screen reader; null reads the [label].
   final String? semanticLabel;
 
-  /// Callback for navigating back to this ancestor; null for the current page.
+  /// Called when pressed; null for the current page.
   final VoidCallback? onPressed;
 }
 
-/// Condensed-capital hierarchical breadcrumb trail with keyboard focus pips.
+/// The pages above the current one, such as "Home / Orders / 1042".
 ///
 /// ```dart
 /// CyberdeckBreadcrumb(items: [CyberdeckBreadcrumbItem(label: const Text('Shelf'), onPressed: () {}), const CyberdeckBreadcrumbItem(label: Text('Books'))])
 /// ```
 class CyberdeckBreadcrumb extends StatelessWidget {
-  /// A breadcrumb trail for [items].
+  /// A path with [items].
   const CyberdeckBreadcrumb({
     super.key,
     required this.items,
@@ -52,20 +51,16 @@ class CyberdeckBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// Ordered trail from root to current location.
+  /// The pages, the current one last.
   final List<CyberdeckBreadcrumbItem> items;
 
-  /// Between the items, in place of the chevron; coloured and sized by an
-  /// `IconTheme`.
+  /// What is between two pages; null shows an arrow.
   final Widget? separator;
 
-  /// Overrides, over [CyberdeckThemeData.breadcrumbStyle]: `foreground` for
-  /// the links at rest, `textStyle`, `padding` round each item,
-  /// `iconSize` for the separator, `shape` and `corners` for the focus
-  /// marks.
-  ///
-  /// Reads only `foreground`, `iconColor`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `iconSize` and `mouseCursor`.
+  /// Its style, over [CyberdeckThemeData.breadcrumbStyle]: `padding` is around
+  /// each page, and `iconSize` is for the arrow. Uses only `foregroundColor`,
+  /// `iconColor`, `shape`, `borderRadius`, `corners`, `padding`, `textStyle`,
+  /// `iconSize` and `mouseCursor`.
   final CyberdeckStyle? style;
 
   @override
@@ -169,14 +164,14 @@ class CyberdeckBreadcrumb extends StatelessWidget {
   }
 }
 
-/// Cut mono page-number pagination bar with inverted fill-text colour active page and
-/// previous/next controls.
+/// The numbers of a list's pages, with a button for the next and the previous
+/// one.
 ///
 /// ```dart
 /// CyberdeckPagination(page: 2, pageCount: 6, onPageChanged: (_) {})
 /// ```
 class CyberdeckPagination extends StatelessWidget {
-  /// A pagination bar on 1-based [page] of [pageCount].
+  /// The page [page] of [pageCount].
   const CyberdeckPagination({
     super.key,
     required this.page,
@@ -185,23 +180,18 @@ class CyberdeckPagination extends StatelessWidget {
     this.style,
   }) : assert(pageCount >= 1);
 
-  /// Current 1-based page number.
+  /// The current page; the first is 1.
   final int page;
 
-  /// Total number of pages.
+  /// How many pages there are.
   final int pageCount;
 
-  /// Called with the newly selected 1-based page.
+  /// Called with the new page; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [CyberdeckThemeData.paginationStyle]: a page's `fill`,
-  /// `edge` or `side` at rest, `overlay` by state, `shape`, `corners`,
-  /// `minimumSize` (36 square by default), `foreground` and `textStyle`.
-  /// The current page is marked as [CyberdeckThemeData.selection] says.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `mouseCursor`, `depth`, `shadows`, `backgroundBuilder` and
+  /// The style of the page numbers, over [CyberdeckThemeData.paginationStyle].
+  /// `minimumSize` is 36 by 36 by default. Doesn't use `padding`. Also uses
+  /// `overlayColor`, `mouseCursor`, `depth`, `shadows`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -330,28 +320,26 @@ class CyberdeckPagination extends StatelessWidget {
   }
 }
 
-/// One step in a [CyberdeckStepProgress] wizard.
+/// A step of a [CyberdeckStepProgress].
 @immutable
 class CyberdeckStep {
-  /// A step labeled [label].
+  /// A step called [label].
   const CyberdeckStep({required this.label, this.subtitle});
 
-  /// Step heading: a [Text] is set in condensed capitals; any other widget
-  /// is laid out as given.
+  /// The label. A [Text] is written in capitals.
   final Widget label;
 
-  /// Optional supporting detail.
+  /// More text below the label.
   final Widget? subtitle;
 }
 
-/// An indexed chamfered step progress / wizard indicator connected by ruled
-/// traces.
+/// The steps of a task, such as a checkout, and which one is current.
 ///
 /// ```dart
 /// const CyberdeckStepProgress(currentStep: 1, steps: [CyberdeckStep(label: Text('Details')), CyberdeckStep(label: Text('Confirm'))])
 /// ```
 class CyberdeckStepProgress extends StatelessWidget {
-  /// A step progress bar highlighting zero-based [currentStep].
+  /// Steps of which [currentStep] is current.
   const CyberdeckStepProgress({
     super.key,
     required this.steps,
@@ -359,19 +347,16 @@ class CyberdeckStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// Ordered steps.
+  /// The steps in their order.
   final List<CyberdeckStep> steps;
 
-  /// Zero-based active step index.
+  /// The index of the current step.
   final int currentStep;
 
-  /// Overrides, over [CyberdeckThemeData.stepProgressStyle]: `fill` for the
-  /// steps reached, `edge` or `side` for the rest, `shape`, `corners`,
-  /// `minimumSize` (28 square by default), `iconSize` for the check,
-  /// `textStyle` for the headings.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Its style, over [CyberdeckThemeData.stepProgressStyle]: `backgroundColor`
+  /// is for the steps that are reached, `sideColor` or `side` for the others.
+  /// `minimumSize` is 28 by 28 by default. Doesn't use `foregroundColor` and
+  /// `padding`. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -479,13 +464,13 @@ class CyberdeckStepProgress extends StatelessWidget {
   }
 }
 
-/// Cut bar / diamond page indicator dots for carousels and paged flows.
+/// Dots that show which of several pages is open, as below a carousel.
 ///
 /// ```dart
 /// CyberdeckPageDots(count: 4, selectedIndex: 1, onChanged: (_) {})
 /// ```
 class CyberdeckPageDots extends StatelessWidget {
-  /// [count] indicators with zero-based [selectedIndex] active.
+  /// Dots for [count] pages.
   const CyberdeckPageDots({
     super.key,
     required this.count,
@@ -494,25 +479,20 @@ class CyberdeckPageDots extends StatelessWidget {
     this.style,
   });
 
-  /// Total page count.
+  /// How many pages there are.
   final int count;
 
-  /// Active zero-based index.
+  /// The index of the current page.
   final int selectedIndex;
 
-  /// Optional tap callback to jump directly to a page.
+  /// Called with the index of a pressed dot; null: they can't be pressed.
   final ValueChanged<int>? onChanged;
 
-  /// Overrides, over [CyberdeckThemeData.pageDotsStyle]: `fill` for the
-  /// current dot, `edge` for the others, `side` for every outline,
-  /// `minimumSize` for the current dot (20 by 8; the others stand square
-  /// on its height).
-  ///
-  /// `shape`, `borderRadius`, `corners` and `padding` don't apply: the dots are
-  /// the look's diamonds and bar, spaced by their targets.
-  ///
-  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `mouseCursor` and `motion`.
+  /// Its style, over [CyberdeckThemeData.pageDotsStyle]: `backgroundColor` is
+  /// for the current dot, `sideColor` for the others, and `side` is the outline
+  /// of all. `minimumSize` is that of the current dot, 20 by 8 by default.
+  /// Doesn't use `foregroundColor`, `shape`, `borderRadius`, `corners`,
+  /// `padding` and `textStyle`. Also uses `mouseCursor` and `motion`.
   final CyberdeckStyle? style;
 
   @override
@@ -651,13 +631,13 @@ class _DotReticle extends StatelessWidget {
   );
 }
 
-/// A desktop application menu bar built on ui_core's [RawMenuBar].
+/// The menus of a desktop app in a row, such as "File" and "Edit".
 ///
 /// ```dart
 /// CyberdeckMenuBar(menus: [RawMenuEntry(label: 'File', children: [RawMenuEntry(label: 'New', onPressed: () {})])])
 /// ```
 class CyberdeckMenuBar extends StatelessWidget {
-  /// A menu bar listing top-level [menus].
+  /// A bar with [menus].
   const CyberdeckMenuBar({
     super.key,
     required this.menus,
@@ -666,28 +646,21 @@ class CyberdeckMenuBar extends StatelessWidget {
     this.menuStyle,
   });
 
-  /// Top-level menu definitions.
+  /// The menus.
   final List<RawMenuEntry> menus;
 
-  /// Semantic label for the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides for the bar and its titles, over
-  /// [CyberdeckThemeData.menuBarStyle]: the bar's `fill`, `edge` or `side`
-  /// for its rule, `padding`; a title's `overlay` by state, `shape`,
-  /// `corners` and `textStyle`.
-  ///
-  /// `depth` and `shadows` don't apply: the bar lies flat along the window's
-  /// top, as the app bar does.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// The style of the bar and its titles, over
+  /// [CyberdeckThemeData.menuBarStyle]: `sideColor` or `side` is the line below
+  /// it; `overlayColor`, `shape`, `corners` and `textStyle` are for a title.
+  /// Also uses `overlayColor`.
   final CyberdeckStyle? style;
 
-  /// Overrides for the menus it opens, over [CyberdeckThemeData.menuStyle],
-  /// as [CyberdeckMenu.style]; a menu stands 180 to 280 wide unless
-  /// `minimumSize` widens it.
+  /// The style of the menus, over [CyberdeckThemeData.menuStyle], as
+  /// [CyberdeckMenu.style]. They are 180 to 280 wide, unless `minimumSize`
+  /// makes them wider.
   final CyberdeckStyle? menuStyle;
 
   @override
@@ -834,13 +807,14 @@ class CyberdeckMenuBar extends StatelessWidget {
   }
 }
 
-/// A keyboard-driven command palette built on ui_core's [RawCommandPalette].
+/// A field that finds actions by their names. Show it above the page with
+/// [showCyberdeckCommandPalette].
 ///
 /// ```dart
 /// CyberdeckCommandPalette(commands: [RawCommand(label: 'Add book', onPressed: () {})])
 /// ```
 class CyberdeckCommandPalette extends StatelessWidget {
-  /// A command palette searching [commands].
+  /// A field that searches [commands].
   const CyberdeckCommandPalette({
     super.key,
     required this.commands,
@@ -852,35 +826,29 @@ class CyberdeckCommandPalette extends StatelessWidget {
     this.style,
   });
 
-  /// Searchable commands.
+  /// The actions.
   final List<RawCommand> commands;
 
-  /// Called when a command is selected.
+  /// Called with the action that is chosen.
   final ValueChanged<RawCommand>? onSelected;
 
-  /// The search field's placeholder.
-  ///
-  /// Null: the reader's word for it ([RawWidgetsLocalizations.searchFieldLabel]),
-  /// in any of ui_core's languages; a string is shown as given.
+  /// Shown while the field is empty; null takes
+  /// [RawWidgetsLocalizations.searchFieldLabel], in the app's language.
   final String? hintText;
 
-  /// Maximum list height.
+  /// The largest height of the list.
   final double maxHeight;
 
-  /// Whether the search box takes focus immediately.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What shows when nothing matches: null for the reader's word for it
-  /// ([RawWidgetsLocalizations.noResultsLabel]).
+  /// What is shown when nothing is found; null takes
+  /// [RawWidgetsLocalizations.noResultsLabel], in the app's language.
   final Widget? empty;
 
-  /// Overrides, over [CyberdeckThemeData.commandPaletteStyle]: the panel's
-  /// `fill`, `edge` or `side`, `shape`, `corners` and `padding`; a row's
-  /// `overlay` by state, `foreground`, `textStyle` and `minimumSize`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Its style, over [CyberdeckThemeData.commandPaletteStyle]:
+  /// `foregroundColor`, `overlayColor`, `textStyle` and `minimumSize` are for
+  /// the rows. Also uses `overlayColor`.
   final CyberdeckStyle? style;
 
   @override
@@ -1024,14 +992,12 @@ class CyberdeckCommandPalette extends StatelessWidget {
   }
 }
 
-/// Opens a modal [CyberdeckCommandPalette] inside a [showCyberdeckDialog] route.
+/// Shows a [CyberdeckCommandPalette] above the page. [hintText] is shown while
+/// its field is empty.
 ///
-/// [hintText] is the palette's placeholder: null for the reader's word for
-/// search ([CyberdeckCommandPalette.hintText]).
-///
-/// [style] reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize` and `textStyle`.
+/// [style] uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+/// `overlayColor`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+/// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
 ///
 /// ```dart
 /// showCyberdeckCommandPalette(context: context, commands: [RawCommand(label: 'Settings', onPressed: () {})])

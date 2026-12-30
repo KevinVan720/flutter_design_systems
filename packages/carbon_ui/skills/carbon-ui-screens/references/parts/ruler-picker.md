@@ -13,18 +13,18 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 
 `CarbonRulerPicker(…)`
 
-- `required double value`: The value under the mark.
-- `required ValueChanged<double>? onChanged`: Called with each new value: a step crossed while the scale moves, a key, a screen reader's increase or decrease.
-- `double min = 0`: The scale's least value.
-- `double max = 100`: The scale's greatest value.
-- `double step = 1`: The values it settles on: every `step` from `min`.
+- `required double value`: The value, from `min` to `max`.
+- `required ValueChanged<double>? onChanged`: Called with each new value; null disables it.
+- `double min = 0`: The lowest value.
+- `double max = 100`: The highest value.
+- `double step = 1`: The distance between two values.
 - `int majorEvery = 10`: How many steps from one labelled tick to the next: 10.
 - `String Function(double, RawWidgetsLocalizations)? format`: How the value is written over the scale, under its long ticks and to a screen reader: '68 kg'.
 - `String? semanticLabel`: What a screen reader calls the slider: Weight. Carbon has no ruler: the scale's hairline ticks slide in a field under a 2 px mark in the slider's ink.
-- `ValueChanged<double>? onChangeStart`: A drag or a fling begun.
-- `ValueChanged<double>? onChangeEnd`: A drag or a fling settled.
+- `ValueChanged<double>? onChangeStart`: Called with the value when a change starts.
+- `ValueChanged<double>? onChangeEnd`: Called with the new value when a change is finished.
 - `FocusNode? focusNode`
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set your weight
 

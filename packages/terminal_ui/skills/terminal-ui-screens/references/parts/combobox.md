@@ -15,26 +15,26 @@ A combobox is a field that suggests matching items from a list as people type.
 `TermCombobox<T>(…)`
 
 - `required List<T> options`: The three city suggestions.
-- `String Function(T)? displayStringForOption`: The text for an option; null: its `toString`.
+- `String Function(T)? displayStringForOption`: The text of an option; null takes its `toString`.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `T? value`: The option taken, if any.
-- `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: every one.
+- `T? value`: The chosen option; null for none.
+- `bool Function(T)? isOptionEnabled`: Whether an option can be chosen; null allows all.
 - `String? labelText`: Names the field.
-- `String? hintText`: The dim text while it is empty.
-- `String? helperText`: Help under the text.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text (see `TermTextField.label`).
-- `Widget? hint`: The hint as a widget, in place of `hintText`.
-- `Widget? helper`: The help as a widget, in place of `helperText`.
-- `Widget? prompt`: A glyph before the text: `Text('>')`, an icon.
-- `String? emptyText`: What the list says when nothing matches.
-- `RawOptionSearch<T>? search`: Looks the options up for the text typed, in place of filtering `options`; it may be async.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null: at every change.
-- `String? loadingText`: What the list says while `search` runs.
-- `String? searchFailedText`: What the list says when `search` fails.
-- `String? retryText`: The row under `searchFailedText` that runs `search` again.
-- `TextEditingController? controller`: The text typed; one given is the caller's to dispose.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? prompt`: What is before the text, such as an icon.
+- `String? emptyText`: Shown when nothing matches; null takes `TermLocalizations.noMatchLabel`.
+- `RawOptionSearch<T>? search`: Finds the options for the typed text, such as on a server.
+- `Duration? debounceDuration`: How long the typing must stop before `search` is called; null calls it after every change.
+- `String? loadingText`: Shown while `search` runs; null takes `TermLocalizations.searchingLabel`.
+- `String? searchFailedText`: Shown when `search` fails; null takes `TermLocalizations.searchFailedLabel`.
+- `String? retryText`: The label of the row that searches again; null takes `TermLocalizations.retryLabel`.
+- `TextEditingController? controller`: The text controller; null creates one.
 - `FocusNode? focusNode`
-- `String? errorText`: What is wrong, in the frame's bottom line after a `✗`, the frame in the danger colour, as `TermTextField.errorText`.
+- `String? errorText`: The error text under it, in place of `helperText`.
 
 ## Find a city
 

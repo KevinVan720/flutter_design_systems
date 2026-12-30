@@ -14,25 +14,23 @@ import 'resting.dart';
 import 'stress.dart';
 import 'merge.dart';
 
-/// The outline a part is moulded to.
+/// The shape of a piece of plastic.
 enum MouldShape {
-  /// A rounded box: a button, a card, a track.
+  /// A box with round corners, such as a button or a card.
   part,
 
-  /// A window cut through a plate: a text field. The part's box is the
-  /// window; the plastic is the rim round it, which fades out within
-  /// [Mould.rim] outside the box.
+  /// A hole in the plastic, such as a text field. The plastic is around it, as
+  /// wide as [Mould.rim].
   window,
 
-  /// A ring: a progress ring.
+  /// A ring, such as for progress.
   ring,
 }
 
-/// How the material shows in a theme: the field, the plastic's orders, the
-/// moulding stress, the device's pixels.
+/// How a theme shows the plastic.
 @immutable
 class MouldOptics {
-  /// Optics of the given values.
+  /// Creates it with the given values.
   const MouldOptics({
     required this.lightField,
     required this.orders,
@@ -48,30 +46,30 @@ class MouldOptics {
     this.bandCap = 1,
   });
 
-  /// The accent dye's tint, or null for clear plastic.
+  /// The colour of the plastic; null when it is clear.
   final Color? dye;
 
-  /// The key ink: with a [dye], a print in it is dyed and keeps its hue.
+  /// The colour of main buttons and selections.
   final Color? key;
 
-  /// The words on the key ink.
+  /// The text on [key].
   final Color? onKey;
 
-  /// The danger ink, and the words on it.
+  /// The colour of errors.
   final Color? danger;
 
-  /// The words on the danger ink.
+  /// The text on [danger].
   final Color? onDanger;
 
-  /// The colour each piece holds at rest.
+  /// The bands of colour while nobody touches it.
   final PolariscopeBands bands;
 
-  /// The most of it the theme's reading inks stand on ([bandCapOf]).
+  /// The strongest bands on which text is easy to read; see [bandCapOf].
   final double bandCap;
 
-  /// The luminance a face printed in [ink] keeps on the far side of, so the
-  /// words on it read at 4.5:1, and whether that is a floor (the ink is
-  /// lighter than its words) or a ceiling.
+  /// How light a background in [ink] stays, so that the text on it ([given], or
+  /// the theme's) is easy to read. `floor` is true when it must not get darker
+  /// than that, and false when it must not get lighter.
   (double, {bool floor}) boundOf(Color ink, [Color? given]) {
     final i = ink.computeLuminance();
     final words =
@@ -88,19 +86,20 @@ class MouldOptics {
         : (math.max((w + 0.05) / least - 0.05, i), floor: false);
   }
 
-  /// Parallel polarisers (light mode) rather than crossed (dark mode).
+  /// Whether it is light mode.
   final bool lightField;
 
-  /// Orders a full press shows.
+  /// How many rounds of colours a full press shows; see
+  /// [PolariscopeEffects.orders].
   final double orders;
 
-  /// Contact loads relative to the look's own.
+  /// How strongly a touch presses; 1 is Polariscope's own.
   final double press;
 
-  /// The moulded edge's line, 0 to 1.
+  /// How clearly the edge shows, from 0 to 1.
   final double silhouette;
 
-  /// Device pixels per logical pixel.
+  /// How many pixels of the screen one of Flutter's has.
   final double devicePixelRatio;
 
   @override
@@ -130,24 +129,21 @@ class MouldOptics {
   );
 }
 
-/// A face printed in ink on a part: a primary button's, a checked box's, a
-/// selected item's. Ink has no stressed edge of its own: the part's edge is
-/// the only coloured boundary, and a load shows across the ink as over clear
-/// plastic.
+/// A colour printed on a piece of plastic, such as that of a main button. A
+/// press still shows through it.
 @immutable
 class MouldPrint {
-  /// Ink of [color] over the whole part, out to its one outline.
+  /// The colour [color] over the whole piece.
   const MouldPrint({required this.color, this.words, this.keepsHue = false});
 
-  /// The ink.
+  /// The colour.
   final Color color;
 
-  /// The words on it, where they are not the theme's for that ink.
+  /// The colour of the text on it; the theme's when null.
   final Color? words;
 
-  /// Whether the ink's colour is its meaning (danger): the ink filters the
-  /// fringes, which show through it as bands of lighter and deeper ink and
-  /// never turn it another hue.
+  /// Whether it always keeps its hue, because the colour has a meaning, such as
+  /// red for an error.
   final bool keepsHue;
 
   @override
@@ -161,14 +157,11 @@ class MouldPrint {
   int get hashCode => Object.hash(color, words, keepsHue);
 }
 
-/// The width of the line a part's [Mould.outline] draws inside its outline,
-/// logical pixels: the look's fine rim.
+/// The width of the line that [Mould.outline] draws, in logical pixels.
 const double kOutlineWidth = 1.4;
 
-/// The colour of a line that reads 3.5:1 against [ground]: darker in light mode
-/// ([light]), lighter in dark mode, the same hue. A part's [Mould.outline]
-/// takes it where the material is not drawn; the material works it out per
-/// pixel.
+/// The colour of a line that is easy to see on [ground]: darker with [light],
+/// else lighter.
 Color outlineAgainst(Color ground, {required bool light}) {
   double lin(double c) =>
       c <= 0.04045 ? c / 12.92 : math.pow((c + 0.055) / 1.055, 2.4).toDouble();
@@ -198,17 +191,13 @@ Color outlineAgainst(Color ground, {required bool light}) {
   );
 }
 
-/// The one rule for corners inside corners: a box [gap] inside an outline of
-/// corner radius [outer] has corners of [outer] less [gap], so both curves
-/// share their centres. A print in its part, a selected row in its card and
-/// a segment in its track all take their corners from it.
+/// The corner radius of a box that is [gap] inside a box with the radius
+/// [outer], so that both corners fit each other.
 double concentric(double outer, double gap) => math.max(0.0, outer - gap);
 
-/// The corner radius for [rect] (in [box]'s coordinates) nested in the
-/// nearest part [box] sits in: that part's drawn radius less the gap from
-/// its outline to the rect's nearest side ([concentric]). Null when no part
-/// holds it, or when the gap is as wide as the holder's corners: a box that
-/// far in has no corner to follow and keeps its own.
+/// The corner radius for [rect] in the coordinates of [box], so that it fits
+/// the corners of the component around it. Null outside a component, and when
+/// [rect] is too far from its corners.
 double? nestedRadius(RenderBox box, Rect rect) {
   var node = box.parent;
   while (node != null && node is! RenderPolariscopeSurface) {
@@ -226,10 +215,10 @@ double? nestedRadius(RenderBox box, Rect rect) {
   return concentric(outer, math.max(0.0, gap));
 }
 
-/// One part's moulding: its outline and what is moulded into it.
+/// The shape of a piece of plastic and what is on it.
 @immutable
 class Mould {
-  /// A moulding of the given features.
+  /// A piece with the given values.
   const Mould({
     required this.ground,
     this.shape = MouldShape.part,
@@ -254,83 +243,78 @@ class Mould {
     this.outline = 0,
   });
 
-  /// How far the moulded edge stands out, 0 to 1: at 1 the line just inside the
-  /// outline reads 3.5:1 against the plastic beside it, darker in light mode
-  /// and lighter in dark mode. For a control known by its outline alone: an
-  /// empty check box, a radio's ring, a switch at off. An annealed part has
-  /// none.
+  /// How clearly its edge shows as a line, from 0 to 1.
+  ///
+  /// It is for a control that is only an outline, such as an empty checkbox. A
+  /// disabled one has none.
   final double outline;
 
-  /// The colour the piece holds at rest, or null for the theme's.
+  /// The bands of colour while nobody touches it; the theme's when null.
   final PolariscopeBands? bands;
 
-  /// Whether the part is clear at rest (an item in a part: a menu's row, a
-  /// calendar's day): drawn only while it holds a load or the focus tint, so
-  /// only its holder shows until the pointer or the keys come to it.
+  /// Whether it shows only while it is pressed, has the focus or is under the
+  /// pointer, such as a row of a menu.
   final bool clear;
 
-  /// Moulded of the accent's dyed resin (a switch that is on, a chosen
-  /// radio): its fringes come through the dye. Clear when the theme has none.
+  /// Whether it is made of plastic in the theme's colour, such as a switch that
+  /// is on. Without such a colour it is clear.
   final bool dyed;
 
-  /// Whether the part sits inside another (a selected row in its card, a
-  /// segment in its track): its corners are then the outer part's less the
-  /// gap between them ([nestedRadius]), and [radius] only stands in when no
-  /// part holds it.
+  /// Whether its corners fit those of the component around it. [radius] is then
+  /// only for when there is none.
   final bool nested;
 
-  /// The body's colour where it holds no stress.
+  /// The colour of the plastic without any bands.
   final Color ground;
 
-  /// The outline.
+  /// The shape.
   final MouldShape shape;
 
-  /// The corner radius (of the window, for [MouldShape.window]).
+  /// The corner radius.
   final double radius;
 
-  /// For [MouldShape.window]: how far the plastic round the window reaches
-  /// outside the part's box before it has faded out.
+  /// How far the plastic around a [MouldShape.window] goes.
   final double rim;
 
-  /// For [MouldShape.ring]: the inner radius.
+  /// The inner radius of a [MouldShape.ring].
   final double ringInner;
 
-  /// A large plate (a card, a dialog): a softer moulding skin.
+  /// Whether it is large, such as a card or a dialog. Its edge is then softer.
   final bool plate;
 
-  /// Moulding stress relative to the material's own; 0 for none.
+  /// How much colour is in its edge; 1 is the usual, 0 none.
   final double residual;
 
-  /// Thickness relative to the material's own (orders scale with it).
+  /// How thick the plastic is; 1 is the usual. Thicker plastic shows more
+  /// colours.
   final double thickness;
 
-  /// Annealed: no stress shows (a disabled part).
+  /// Whether it is disabled, and shows no colours.
   final bool annealed;
 
-  /// Moulded grooves across the part, at these fractions of its width (four
-  /// at most).
+  /// Where it has grooves from top to bottom, as shares of its width; up to
+  /// four.
   final List<double> grooves;
 
-  /// A slot through the part: the capsule inside this rect (a slider's).
+  /// A slot through it, such as that of a slider.
   final Rect? slot;
 
-  /// An error notch on the starting edge.
+  /// Whether it has the notch at its start that marks an error.
   final bool notch;
 
-  /// A face printed in ink on the part. Its fringes run over the ink, its
-  /// words keep their contrast.
+  /// The colour printed on it.
   final MouldPrint? print;
 
-  /// Loads that stay (a specimen's, a selected state's).
+  /// Presses that it always shows.
   final List<PolariscopeLoad> loads;
 
-  /// Whether the loads on the part it rests on carry into it.
+  /// Whether it also shows a press on the component below it.
   final bool inherit;
 
-  /// Opacity, applied inside the material's own coverage.
+  /// The opacity.
   final double opacity;
 
-  /// This mould with [bands] of its own and corners of [radius].
+  /// The same with [bands] and the corners [radius].
   Mould dressed({required PolariscopeBands? bands, required double radius}) =>
       Mould(
         ground: ground,
@@ -409,41 +393,33 @@ const double _kSkin = 2.1;
 const double _kGroove = 0.12;
 const double _kNotch = 0.7;
 
-/// An error notch's ring stands this far past the notch's root (its tip, 1.2
-/// sizes into the edge), logical pixels.
+/// The distance between the notch of an error and the ring around it, in
+/// logical pixels.
 const double kNotchRingGap = 1.5;
 
-/// How far an error notch's ring reaches round its centre, logical pixels.
+/// The radius of the ring around the notch of an error, in logical pixels.
 const double kNotchRingReach = 2.75;
 
-/// Keyboard focus slides a tint plate over a part: its retardation in the
-/// dark field (second-order blue) and the light field (whose complement
-/// reads blue), in nanometres.
+/// The colour of the focus tint, in nanometres, for dark mode and for light
+/// mode.
 const double _kTintDark = 640;
 const double _kTintLight = 350;
 
-/// The share of the tint over a part's face, in dark and light mode: a faint
-/// face, so focus reads as the lit edge band and never as a fill. The edge's
-/// own fringe band takes all of it: a small part (a box, a radio, a switch)
-/// shows its focus in its edge round a face that keeps its look, so an
-/// unchecked box never reads as checked.
+/// How strong the focus tint is on a whole component, in dark mode and in light
+/// mode.
 const double _kTintFaceDark = 0.04;
 const double _kTintFaceLight = 0.06;
 
-/// The share over a focused item's box inside a part (a place on a bar, a
-/// page's dot, a group's key, an accordion's heading), in dark and light mode:
-/// an item has no moulded edge of its own, so its box's tint is all that
-/// shows its focus.
+/// How strong the focus tint is on one item of a component, in dark mode and in
+/// light mode.
 const double _kTintItemDark = 0.15;
 const double _kTintItemLight = 0.22;
 
-/// The share over the clear margin round printed ink, which carries no
-/// words: the ink's own words never take the tint.
+/// How strong the focus tint is around a printed colour.
 const double _kTintInkMargin = 0.85;
 
-/// The colour of a part's face of [ground] under the focus tint slid in by
-/// [focus], as the shader draws it: labels relieved to it keep a halo that
-/// matches the plastic behind them. An [item]'s box takes an item's share.
+/// The colour of plastic in [ground] with [focus] of the focus tint over it,
+/// from 0 to 1. With [item] it is the stronger tint of one item.
 Color polariscopeTintedFace(
   Color ground,
   MouldOptics optics,
@@ -480,18 +456,15 @@ Color polariscopeTintedFace(
   );
 }
 
-/// How far printed ink pulls back under focus, so the tint shows round it
-/// as an even band, never under it.
+/// How far a printed colour moves back from the edge with the keyboard focus,
+/// so that the tint shows around it.
 const double kTintPull = 3;
 
-/// How far the ink of a print [shortest] on its shorter side pulls back:
-/// [kTintPull] on a small one (a checkbox), up to 5 on a button's or a row's,
-/// whose band is then wide enough to find at a glance.
+/// The same for a component whose shorter side is [shortest]: larger ones have
+/// more space.
 double tintPullOf(double shortest) => (shortest / 8).clamp(kTintPull, 5.0);
 
-/// A piece of Polariscope plastic, as it makes itself known to the parts
-/// inside it: [maybeOf] finds the one a part lies in. Every Polariscope part
-/// is one for what lies in it.
+/// The piece of plastic that a widget of yours is on.
 ///
 /// ```dart
 /// Builder(
@@ -508,22 +481,20 @@ final class PolariscopePlastic {
 
   RenderPolariscopeSurface? _surface;
 
-  /// The piece of plastic [context] lies in, or null for none.
+  /// The piece at [context]; null when there is none.
   static PolariscopePlastic? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_PieceScope>()?.plastic;
 
-  /// The bands the piece shows at rest: its own, or those of the piece it is
-  /// cut from; null while it is not laid out.
+  /// The bands that the piece shows; null until it is laid out.
   PolariscopeBands? get bands {
     final s = _surface;
     return s == null || !s.attached ? null : s._bands;
   }
 }
 
-/// Paints a part's material under its child, and makes the part a piece of
-/// plastic for the parts inside it ([PolariscopePlastic]).
+/// Draws a piece of plastic behind [child].
 class PolariscopeSurface extends StatefulWidget {
-  /// A surface of [mould] seen through [optics], loaded by [stress].
+  /// A piece with the shape [mould].
   const PolariscopeSurface({
     super.key,
     required this.mould,
@@ -534,23 +505,24 @@ class PolariscopeSurface extends StatefulWidget {
     this.child,
   });
 
-  /// The part's moulding.
+  /// The shape and what is on it.
   final Mould mould;
 
-  /// How the theme shows the material.
+  /// How the theme shows the plastic.
   final MouldOptics optics;
 
-  /// The part's live loads and focus, or null for none.
+  /// The presses and the focus tint; null for none.
   final PolariscopeStress? stress;
 
-  /// Ties it to words laid out beside it, not in it ([PlasticScope]).
+  /// Connects it with text that is over it but not in [child]; see
+  /// [PlasticScope].
   final PlasticLink? link;
 
-  /// The kind of part, as the theme's [PolariscopeThemeData.merges]
-  /// names it: its widget type.
+  /// The kind of component for [PolariscopeThemeData.merges]: the type of the
+  /// widget.
   final Object? kind;
 
-  /// What lies on the part.
+  /// The content.
   final Widget? child;
 
   @override
@@ -652,18 +624,19 @@ class _PolariscopeSurfaceBox extends SingleChildRenderObjectWidget {
   }
 }
 
-/// The plastic under words that are laid out beside it.
+/// Connects a piece of plastic with text that is over it but not inside it.
 class PlasticLink {
   RenderPolariscopeSurface? _surface;
   final Set<OnPlastic> _marks = <OnPlastic>{};
 }
 
-/// The words in [child] lie on the [PolariscopeSurface] with the same [link].
+/// Tells the text in [child] that it is over the [PolariscopeSurface] with the
+/// same [link].
 class PlasticScope extends SingleChildRenderObjectWidget {
-  /// Ties [child] to the plastic of [link].
+  /// Connects [child] with the plastic of [link].
   const PlasticScope({super.key, required this.link, required super.child});
 
-  /// The tie: a part's own, the same for as long as it lives.
+  /// The connection, which has to stay the same object.
   final PlasticLink link;
 
   @override
@@ -677,14 +650,13 @@ class _RenderPlasticScope extends RenderProxyBox {
   final PlasticLink link;
 }
 
-/// Words or a mark on a [RenderPolariscopeSurface]: painted again as the
-/// loads on the plastic change, whatever layers lie between.
+/// For text or an icon on the plastic: paints it again when a press on the
+/// plastic changes.
 mixin OnPlastic on RenderBox {
   RenderPolariscopeSurface? _plastic;
   PlasticLink? _link;
 
-  /// How hard the plastic is pressed under this box and close to it, 0 to 1:
-  /// a hover's soft load counts for none.
+  /// How strongly the plastic below this box is pressed, from 0 to 1.
   double get pressUnder {
     final plastic = _link?._surface ?? _plastic;
     if (plastic == null || !plastic.attached) return 0;
@@ -724,9 +696,9 @@ mixin OnPlastic on RenderBox {
   }
 }
 
-/// The render object of [PolariscopeSurface].
+/// The render object of a [PolariscopeSurface].
 class RenderPolariscopeSurface extends RenderProxyBox {
-  /// A render object of the given values.
+  /// Creates a [RenderPolariscopeSurface].
   RenderPolariscopeSurface({
     required this._mould,
     required this._optics,
@@ -749,7 +721,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     );
   }
 
-  /// The part's moulding.
+  /// The shape and what is on it.
   Mould get mould => _mould;
   Mould _mould;
   set mould(Mould value) {
@@ -758,7 +730,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _changed();
   }
 
-  /// How the theme shows the material.
+  /// How the theme shows the plastic.
   MouldOptics get optics => _optics;
   MouldOptics _optics;
   set optics(MouldOptics value) {
@@ -767,7 +739,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _changed();
   }
 
-  /// The live loads.
+  /// The presses and the focus tint; null for none.
   PolariscopeStress? get stress => _stress;
   PolariscopeStress? _stress;
   set stress(PolariscopeStress? value) {
@@ -778,7 +750,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _changed();
   }
 
-  /// The handle the parts inside it find it by ([PolariscopePlastic.maybeOf]).
+  /// The object by which the widgets on it find it.
   PolariscopePlastic? get plastic => _plastic;
   PolariscopePlastic? _plastic;
   set plastic(PolariscopePlastic? value) {
@@ -788,7 +760,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     value?._surface = this;
   }
 
-  /// The piece it lies in ([PolariscopePlastic.maybeOf]); null for none.
+  /// The piece that it is on; null for none.
   PolariscopePlastic? get host => _hostPlastic;
   PolariscopePlastic? _hostPlastic;
   set host(PolariscopePlastic? value) {
@@ -801,8 +773,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _changed();
   }
 
-  /// Whether it is cut from the piece it lies in ([host]) and shows that
-  /// piece's bands, or is a piece of its own.
+  /// Whether it continues the bands of [host].
   bool get merges => _merges;
   bool _merges = true;
   set merges(bool value) {
@@ -811,7 +782,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _changed();
   }
 
-  /// The tie to words beside it.
+  /// The connection with text that is over it.
   PlasticLink? get link => _link;
   PlasticLink? _link;
   set link(PlasticLink? value) {
@@ -821,7 +792,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (attached) _link?._surface = this;
   }
 
-  /// Where the plastic is seen from, or null for straight ahead.
+  /// Where the plastic is seen from; null for straight from the front.
   RestingView? get view => _view;
   RestingView? _view;
   set view(RestingView? value) {
@@ -832,7 +803,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     _onView();
   }
 
-  /// Whether its bands may drift ([TickerMode]).
+  /// Whether its bands may move by themselves; see [TickerMode].
   bool get ticking => _ticking;
   bool _ticking;
   set ticking(bool value) {
@@ -841,7 +812,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     if (value && drawn) markNeedsPaint();
   }
 
-  /// The reading direction (an error notch sits on the starting edge).
+  /// The reading direction, for the side of the notch.
   TextDirection get textDirection => _textDirection;
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
@@ -919,7 +890,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
 
   void _onReady() => markNeedsPaint();
 
-  /// The share of its resting colour the piece shows ([Calm]).
+  /// How strong its bands are, from 0 to 1; see [Calm].
   double get calm => _calm;
   double _calm = 1;
   set calm(double v) {
@@ -944,7 +915,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
   // scope and the theme choose). A part that does not merge, one
   // given bands of its own, or one with nothing round it, is a piece of its
   // own.
-  /// The piece of plastic this one belongs to.
+  /// The piece whose bands it shows: itself, or the one that it is on.
   RenderPolariscopeSurface get piece {
     final host = _host;
     if (host == null || !host.attached || !_merges) return this;
@@ -1123,8 +1094,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     u[39] = cap * (0.4 + 0.6 * piece.calm);
   }
 
-  /// Whether it is drawn now: a [Mould.clear] part only while it holds a
-  /// load or the focus tint.
+  /// Whether it is painted now.
   bool get drawn {
     // A list may hold a row it has not laid out yet.
     if (!hasSize || size.isEmpty || _mould.opacity <= 0) return false;
@@ -1135,17 +1105,14 @@ class RenderPolariscopeSurface extends RenderProxyBox {
         (_mould.loads.isNotEmpty || (s?.loads.isNotEmpty ?? false));
   }
 
-  /// The values the material's program is given for the part as it stands:
-  /// tests read the outline's and the ink's corners from them.
+  /// The values that the shader gets, for tests.
   @visibleForTesting
   Float32List get debugUniforms {
     _write(Offset.zero);
     return Float32List.fromList(_u);
   }
 
-  /// The corner radius the part is drawn with: its own, or for a nested part
-  /// the one its holder's outline gives ([nestedRadius]); never more than
-  /// half its shorter side.
+  /// The corner radius that it is painted with.
   double get drawnRadius {
     final own = _mould.nested
         ? nestedRadius(this, Offset.zero & size) ?? _mould.radius
@@ -1153,8 +1120,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     return math.min(own, size.shortestSide / 2);
   }
 
-  /// The corner radius of the ink of [print], [pull] further in under the
-  /// focus tint: the part's less the inset ([concentric]).
+  /// The corner radius of the printed colour [print], [pull] inside the edge.
   double printRadius(MouldPrint print, {double pull = 0}) =>
       concentric(drawnRadius, pull);
 
@@ -1210,8 +1176,7 @@ class RenderPolariscopeSurface extends RenderProxyBox {
     super.dispose();
   }
 
-  /// The loads this part carries: its own, its moulding's, and those of the
-  /// part it rests on, in its own coordinates.
+  /// All the presses on it, in its own coordinates.
   List<PolariscopeLoad> get carried => _carriedBut(null);
 
   // The same, but for the loads of [skip] that come back from the parts it

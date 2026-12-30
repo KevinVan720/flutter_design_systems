@@ -10,11 +10,8 @@ import '../theme/theme.dart';
 import 'charts.dart';
 import 'common.dart';
 
-/// One reading on a round scale: a load, a level, a score.
-///
-/// The scale is a ring of strokes, dark as far as the value. With [low], [high]
-/// and [optimum] given, a reading that needs a look has the colour of a
-/// warning and one that is wrong is red.
+/// A value on a round scale, such as a load or a score. With [low], [high] and
+/// [optimum], the colour says whether the value is good.
 ///
 /// ```dart
 /// NothingGauge(
@@ -26,7 +23,7 @@ import 'common.dart';
 ///
 /// {@category Charts}
 class NothingGauge extends StatelessWidget {
-  /// A gauge at [value] between [min] and [max].
+  /// A gauge with [value] between [min] and [max].
   const NothingGauge({
     super.key,
     required this.value,
@@ -45,9 +42,8 @@ class NothingGauge extends StatelessWidget {
        _isDial = false,
        assert(min < max, 'min is not under max');
 
-  /// A whole ring with a hand at [value], round [child]: a timer that runs,
-  /// the hours of a day. To set a value by its hand, use a
-  /// [NothingDialPicker].
+  /// A ring with a hand at [value] and [child] in the middle, such as for a
+  /// timer. To set a value, use a [NothingDialPicker].
   const NothingGauge.dial({
     super.key,
     required this.value,
@@ -66,45 +62,46 @@ class NothingGauge extends StatelessWidget {
        _isDial = true,
        assert(min < max, 'min is not under max');
 
-  /// The reading.
+  /// The value.
   final double value;
 
-  /// The least of the scale.
+  /// The lowest value of the scale.
   final double min;
 
-  /// The most of the scale.
+  /// The highest value of the scale.
   final double max;
 
-  /// Under this the reading is low.
+  /// A value below this is low.
   final double? low;
 
-  /// Over this the reading is high.
+  /// A value above this is high.
   final double? high;
 
-  /// The best reading: it says which end of the scale is the good one.
+  /// The best value. It decides whether low or high values are good.
   final double? optimum;
 
-  /// What stands in the middle of a dial.
+  /// What is in the middle of a dial.
   final Widget? child;
 
   final bool _isDial;
 
-  /// What stands under the reading.
+  /// What is below the value.
   final Widget? label;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// How the reading is written; null, as a share of the scale.
+  /// How the value is written; null writes it in percent of the scale.
   final NothingChartValueFormat? valueFormat;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The reading for a screen reader, where the words on it are not enough.
+  /// The value for a screen reader; null reads the one that is shown.
   final String? semanticValue;
 
-  /// Its look over [NothingThemeData.chartStyle]: the words.
+  /// Its style, over [NothingThemeData.chartStyle]: the hand of a dial
+  /// ([NothingStyle.iconColor]) and the text.
   final NothingStyle? style;
 
   @override
@@ -244,7 +241,7 @@ class NothingGauge extends StatelessWidget {
   }
 }
 
-/// The colour of a value in [zone]: grey while all is well. Not exported.
+/// The colour of a value in [zone], which is grey while the value is good.
 Color nothingZoneInk(NothingPart part, RawMeterZone zone) => switch (zone) {
   RawMeterZone.optimum => part.look.backgroundColor ?? part.colors.ink,
   RawMeterZone.suboptimal => part.colors.warning,

@@ -16,13 +16,13 @@ import 'field.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverAlign;
 
-/// One item of a menu: a [PolariscopeMenuBar]'s, a [PolariscopeMenu]'s or a
-/// [PolariscopeContextMenu]'s.
+/// An entry of a [PolariscopeMenuBar], a [PolariscopeMenu] or a
+/// [PolariscopeContextMenu].
 ///
 /// {@category Overlays}
 @immutable
 class PolariscopeMenuEntry {
-  /// An item reading [label]: a command with [onPressed], or a submenu with
+  /// An entry with [label]: a command with [onPressed], or a menu with
   /// [children].
   const PolariscopeMenuEntry({
     required this.label,
@@ -35,7 +35,7 @@ class PolariscopeMenuEntry {
     this.isDestructiveAction = false,
   }) : divider = false;
 
-  /// A line between groups of items.
+  /// A line between two groups of entries.
   const PolariscopeMenuEntry.divider()
     : label = '',
       labelWidget = null,
@@ -47,32 +47,33 @@ class PolariscopeMenuEntry {
       isDestructiveAction = false,
       divider = true;
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// What it draws in place of [label], which stays its name; null: [label].
+  /// Shown instead of [label], which stays its name for a screen reader.
   final Widget? labelWidget;
 
-  /// What it does; null with no [children] disables it.
+  /// Called when it is chosen; null disables it, unless it has [children].
   final VoidCallback? onPressed;
 
-  /// Its submenu.
+  /// The entries of the menu that it opens; null for a command.
   final List<PolariscopeMenuEntry>? children;
 
-  /// An icon before the words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it is the choice in force: a check at its end, and a screen
-  /// reader says so. Null where the item is no choice.
+  /// Whether it is checked; null for an entry that can't be.
   final bool? checked;
 
-  /// The keys that do it too, as words (`Ctrl+S`).
+  /// Its keyboard shortcut, such as "Ctrl+S", shown at the end. Your app sets
+  /// up the shortcut itself.
   final String? shortcut;
 
-  /// Whether it destroys something.
+  /// Whether the action destroys something, such as deleting. It then has the
+  /// colour of errors.
   final bool isDestructiveAction;
 
-  /// Whether it is a line between groups.
+  /// Whether it is a line between two groups.
   final bool divider;
 
   RawMenuEntry _entry() => divider
@@ -89,8 +90,8 @@ class PolariscopeMenuEntry {
         );
 }
 
-/// A desktop app's menus in a row: each opens a menu plate under it; arrows
-/// move along the bar and through the menus.
+/// A row of menus for a desktop window. The arrow keys move along the bar and
+/// through the menus.
 ///
 /// ```dart
 /// PolariscopeMenuBar(
@@ -107,7 +108,7 @@ class PolariscopeMenuEntry {
 ///
 /// {@category Navigation}
 class PolariscopeMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A menu bar with [menus].
   const PolariscopeMenuBar({
     super.key,
     required this.menus,
@@ -118,12 +119,13 @@ class PolariscopeMenuBar extends StatelessWidget {
   /// The menus, in order.
   final List<PolariscopeMenuEntry> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.menuBarStyle]: `backgroundColor` (its
-  /// plate), `foregroundColor` and `textStyle` (its words), `borderRadius`, and
-  /// its own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.menuBarStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -204,7 +206,7 @@ class PolariscopeMenuBar extends StatelessWidget {
   }
 }
 
-/// A menu's row for [entry] in [states].
+/// A row for [entry].
 Widget _row(RawMenuEntry entry, Set<WidgetState> states) => PolariscopeMenuItem(
   label: entry.label,
   labelWidget: entry.labelWidget,
@@ -219,11 +221,11 @@ Widget _row(RawMenuEntry entry, Set<WidgetState> states) => PolariscopeMenuItem(
   destructive: entry.isDestructiveAction,
 );
 
-/// A menu's plate holding [items], as tall as the room [info] gives.
+/// The panel of a menu with [items].
 class _MenuPlate extends StatelessWidget {
   const _MenuPlate({required this.info, required this.items, this.style});
 
-  /// The menu's own style.
+  /// The style of the menu itself.
   final PolariscopeStyle? style;
 
   final RawPopoverInfo info;
@@ -252,9 +254,9 @@ class _MenuPlate extends StatelessWidget {
   );
 }
 
-/// A menu that opens from a key: [builder] builds the key from the menu's
-/// anchor (call its `toggle`); the menu plate drops under it. Arrows move
-/// through the items; Escape closes it.
+/// A menu of actions that opens from a button.
+///
+/// [builder] builds the button and opens the menu with `anchor.toggle`.
 ///
 /// ```dart
 /// PolariscopeMenu(
@@ -276,7 +278,7 @@ class _MenuPlate extends StatelessWidget {
 ///
 /// {@category Overlays}
 class PolariscopeMenu extends StatelessWidget {
-  /// A menu of [entries] opened by [builder]'s key.
+  /// A menu with [entries].
   const PolariscopeMenu({
     super.key,
     required this.entries,
@@ -286,19 +288,20 @@ class PolariscopeMenu extends StatelessWidget {
     this.style,
   });
 
-  /// The items. A menu opened from a key has no submenus.
+  /// The entries, in order. They can't have `children`; for those take a
+  /// [PolariscopeMenuBar] or a [PolariscopeContextMenu].
   final List<PolariscopeMenuEntry> entries;
 
-  /// Builds the key that opens the menu.
+  /// Builds the button. Call `toggle` of the anchor when it is pressed.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How it lines up with what opens it: with its start, its middle or its end.
+  /// Whether it is aligned with the start, the middle or the end of the button.
   final RawPopoverAlign align;
 
-  /// Its style over [PolariscopeThemeData.menuStyle]: as
+  /// Its style, over [PolariscopeThemeData.menuStyle], as in
   /// [PolariscopeMenuSurface.style].
   final PolariscopeStyle? style;
 
@@ -362,8 +365,10 @@ class PolariscopeMenu extends StatelessWidget {
   }
 }
 
-/// A menu at the pointer: a right-click or a long press on [child] opens
-/// [entries] there, submenus and all.
+/// A menu for [child] that opens at the pointer with a right click or a long
+/// press.
+///
+/// Not everybody finds it, so put its actions in another place too.
 ///
 /// ```dart
 /// PolariscopeContextMenu(
@@ -376,7 +381,7 @@ class PolariscopeMenu extends StatelessWidget {
 ///
 /// {@category Overlays}
 class PolariscopeContextMenu extends StatelessWidget {
-  /// [child], opening [entries] at the pointer.
+  /// [child] with a menu of [entries].
   const PolariscopeContextMenu({
     super.key,
     required this.entries,
@@ -388,13 +393,13 @@ class PolariscopeContextMenu extends StatelessWidget {
   /// The items.
   final List<PolariscopeMenuEntry> entries;
 
-  /// What opens the menu.
+  /// What the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [PolariscopeThemeData.menuStyle]: as
+  /// Its style, over [PolariscopeThemeData.menuStyle], as in
   /// [PolariscopeMenuSurface.style].
   final PolariscopeStyle? style;
 
@@ -416,7 +421,7 @@ class PolariscopeContextMenu extends StatelessWidget {
   }
 }
 
-/// A line between groups of menu items.
+/// A line between two groups of menu rows.
 class _MenuRule extends StatelessWidget {
   const _MenuRule();
 

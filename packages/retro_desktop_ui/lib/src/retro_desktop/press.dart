@@ -12,14 +12,15 @@ import 'pixels.dart';
 import 'theme.dart';
 import 'shapes.dart';
 
-/// Shared keyboard, pointer and accessibility behavior with Retro Desktop's focus outline.
-/// A null callback disables the control; [busy] keeps focus while work completes.
+/// Makes a widget of your own a button, with Retro Desktop's focus ring and room for a finger.
+///
+/// It has no colours: draw it with [child], or with [builder] for its states.
 ///
 /// ```dart
 /// RetroDesktopPressable(label: 'Open', onPressed: open, child: tile)
 /// ```
 class RetroDesktopPressable extends StatelessWidget {
-  /// Gives a surface interaction and a padded touch target.
+  /// A button that shows [child] or what [builder] builds.
   const RetroDesktopPressable({
     super.key,
     this.child,
@@ -50,88 +51,82 @@ class RetroDesktopPressable extends StatelessWidget {
     this.tapTargetSize,
   }) : assert(child != null || builder != null);
 
-  /// A surface with no state-dependent drawing.
+  /// What it shows.
   final Widget? child;
 
-  /// Draws the surface for hovered, focused, pressed, disabled, selected and error states.
+  /// Builds what it shows in its states, in place of [child].
   final Widget Function(BuildContext, Set<WidgetState>)? builder;
 
-  /// Tap, Enter, Space and semantic activation.
+  /// Called when pressed. It is disabled if this and [onLongPress] are null.
   final VoidCallback? onPressed;
 
-  /// Long-press action.
+  /// Called when held.
   final VoidCallback? onLongPress;
 
-  /// The name a screen reader hears.
+  /// The name for a screen reader; null reads what is in it.
   final String? label;
 
-  /// The current value a screen reader hears.
+  /// What a screen reader reads as its value.
   final String? value;
 
-  /// The hint a screen reader hears.
+  /// What a screen reader says after the name.
   final String? hint;
 
-  /// Whether a screen reader hears it as selected; null: it has no such state.
+  /// Whether it is selected; null for something that can't be.
   final bool? selected;
 
-  /// Whether a screen reader hears it as checked; null: it has no such state.
+  /// Whether it is checked, as a checkbox is; null for something that can't be.
   final bool? checked;
 
-  /// Whether a screen reader hears it as toggled on; null: it has no such state.
+  /// Whether it is on, as a switch is; null for something that can't be.
   final bool? toggled;
 
-  /// Whether a screen reader hears it as expanded; null: it has no such state.
+  /// Whether what it opens is open; null for something that opens nothing.
   final bool? expanded;
 
-  /// Whether this is a button.
+  /// Whether a screen reader says that it is a button.
   final bool button;
 
-  /// Whether this is a link.
+  /// Whether a screen reader says that it is a link.
   final bool link;
 
-  /// Whether this is a mutually exclusive option.
+  /// Whether it is one of a group where one can be chosen, as a radio button is.
   final bool inGroup;
 
-  /// Whether the control contains invalid input.
+  /// Whether it is shown as wrong.
   final bool isError;
 
-  /// Whether a tri-state checkbox is indeterminate.
+  /// Whether it is a checkbox that is partly checked.
   final bool mixed;
 
-  /// Keeps the existing focus and surface while ignoring activation.
+  /// Whether it is working: it can't be pressed then, but keeps the focus.
   final bool busy;
 
-  /// Optional externally managed focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Optional externally managed interaction states.
+  /// Holds its states, if you want to read or set them.
   final WidgetStatesController? statesController;
 
-  /// Requests focus when mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Where the surface stands in its padded target.
+  /// Where [child] is in the room for a finger.
   final AlignmentGeometry alignment;
 
-  /// The outline of the focus feedback when no surface inside draws its own;
-  /// defaults to the control step.
+  /// The outline of the focus ring; null takes a small rounded one.
   final OutlinedBorder? focusShape;
 
-  /// Rings focus inside [focusShape]: for parts that join their neighbours
-  /// (rows, menu items, calendar cells), where a ring outside would cross them.
+  /// Whether the focus ring is inside, for something that touches its neighbours, such as a row.
   final bool ringInside;
 
-  /// The pointer over an enabled part; defaults to the click cursor. A
-  /// disabled or busy part always shows the basic one.
+  /// The mouse pointer over it; null shows a hand.
   final MouseCursor? cursor;
 
-  /// Whether the part stands inside another's surface (a field's eye or clear
-  /// button): on a desk its reach is only pressed, so the surface keeps its height.
+  /// Whether it is in another control, such as a button in a field; it then doesn't make that higher.
   final bool inside;
 
-  /// The least area a press reaches, raised from the look's reach (a style's
-  /// [RetroDesktopStyle.tapTargetSize]): it never lowers the reach under the
-  /// look's minimum (40 under a finger), so [Size.zero] keeps the minimum.
+  /// The least size that can be pressed; it can't be made less than what the theme and a finger need.
   final Size? tapTargetSize;
 
   // What a screen reader hears it as: a link, a switch, one of a group, a
@@ -251,9 +246,7 @@ class RetroDesktopPressable extends StatelessWidget {
   }
 }
 
-/// What a [RetroDesktopPressable] stands round its surface, for a press ui_core builds (a tab of its RawTabBar): the
-/// reach a finger needs, the focus ring a surface under it claims (else round [child] in [focusShape]), and the dimming
-/// while [states] is disabled. Not exported: the look's own.
+/// What a [RetroDesktopPressable] adds around its content: room for a finger, and the focus ring.
 Widget retroDesktopPressChrome(
   BuildContext context,
   Set<WidgetState> states, {
@@ -286,27 +279,22 @@ Widget retroDesktopPressChrome(
   );
 }
 
-/// Which part under a [RetroDesktopPressable] draws its focus feedback.
-/// The first surface whose states include the press's states claims it, so the
-/// feedback takes that surface's exact outline; with no claim, the press draws it
-/// around its own box in its focus shape.
+/// Finds which widget in a [RetroDesktopPressable] shows its focus.
 class RetroDesktopHighlightClaim {
   RetroDesktopHighlightClaim._(this.states);
 
-  /// The press's current interaction states.
+  /// The states of the press.
   final Set<WidgetState> states;
   Object? _owner;
 
-  /// Whether a surface has claimed the feedback.
+  /// Whether a widget shows the focus already.
   bool get claimed => _owner != null;
 
-  /// The nearest press's claim above [context], if any.
+  /// The nearest one above [context], or null.
   static RetroDesktopHighlightClaim? maybeOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_HighlightScope>()?.claim;
 
-  /// Claims the feedback for [owner], a surface drawn for [surfaceStates]; returns
-  /// whether [owner] draws it. A surface whose states lack the press's (a static
-  /// mark in a pressable row) never claims.
+  /// Lets [owner] show the focus, if [surfaceStates] has all of the button's states; returns whether it does.
   bool claim(Object owner, Set<WidgetState> surfaceStates) {
     if (_owner == owner) return true;
     if (_owner != null || !surfaceStates.containsAll(states)) return false;
@@ -353,19 +341,15 @@ class _ClaimedHighlight extends StatelessWidget {
   }
 }
 
-/// The look's interaction feedback around one outline: while [focused], the
-/// theme's focus ring, concentric with [shape] (its radius the shape's plus
-/// the gap outside, or minus it inside for Chisel's dotted rectangle).
-/// Hover draws nothing unless [hoverColor] is given: desktops of the period
-/// showed no hover, and the pointer's cursor already says what presses.
-/// Surfaces draw it from their own resolved outline; a custom part can draw it
-/// the same way.
+/// Shows Retro Desktop's focus ring around something that isn't a [RetroDesktopPressable].
+///
+/// It follows [shape]. Without a [hoverColor] it shows nothing for the mouse.
 ///
 /// ```dart
 /// RetroDesktopHighlight(shape: RetroDesktopTheme.of(context).shapes.small, focused: true, child: face)
 /// ```
 class RetroDesktopHighlight extends StatelessWidget {
-  /// Creates a [RetroDesktopHighlight].
+  /// A focus ring around [child].
   const RetroDesktopHighlight({
     super.key,
     required this.shape,
@@ -378,34 +362,28 @@ class RetroDesktopHighlight extends StatelessWidget {
     this.child,
   });
 
-  /// The colour of a ring drawn inside the surface in place of the theme's,
-  /// where the theme's would not show: the surface's label colour for Chisel's
-  /// dots (on any fill, as the PC's inverted dots did) and for a ring inside a
-  /// surface filled with the ring's own colour (a chosen cell). A ring outside
-  /// the surface keeps the theme's colour.
+  /// The colour of a ring that is inside; null takes the theme's.
   final Color? insideColor;
 
-  /// How far outside [shape] the part draws a ring of its own (a default
-  /// button's): an outside focus ring stands that much further out.
+  /// How far outside [shape] there is another ring already, as that of the main button.
   final double beyond;
 
-  /// Draws the ring inside the outline, its gap in; for rows flush in a group,
-  /// where a ring outside would cross the next row.
+  /// Whether the ring is inside [shape].
   final bool inside;
 
-  /// The part's outline; the tint fills it and the ring follows it outside.
+  /// The outline that the ring follows.
   final OutlinedBorder shape;
 
-  /// Whether a pointer is over the part.
+  /// Whether the mouse is over it.
   final bool hovered;
 
-  /// Whether the part has keyboard focus.
+  /// Whether it has the focus.
   final bool focused;
 
-  /// A tint filling [shape] while [hovered]; none unless given.
+  /// A colour over [shape] while the mouse is over it; null for none.
   final Color? hoverColor;
 
-  /// The part the feedback is drawn over.
+  /// What the ring is around.
   final Widget? child;
   @override
   Widget build(BuildContext context) {

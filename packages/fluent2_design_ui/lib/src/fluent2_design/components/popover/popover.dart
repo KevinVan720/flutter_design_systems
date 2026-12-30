@@ -21,51 +21,44 @@ import 'package:ui_core/ui_core.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// A teaching tip's act's space at its sides: Fluent's button (12) less its
-/// 1 px stroke, as the button draws it; off the 4-pt grid on purpose.
+/// The space at each side of a button in a teaching popover.
 const double _tipActionSide = 11;
 
-/// A flyout's surface, Fluent's Popover `appearance`: [neutral] the surface (the
-/// default), [brand] the brand fill, [inverted] the dark static plane.
+/// The background of a [Fluent2Flyout].
 enum Fluent2FlyoutAppearance {
-  /// The neutral surface.
+  /// The surface colour, the default.
   neutral,
 
-  /// The brand surface.
+  /// The brand colour.
   brand,
 
-  /// The inverted surface: dark on light, light on dark.
+  /// Dark, with light text, also in dark mode.
   inverted,
 }
 
-/// A flyout's space round its content, Fluent's Popover `size`: [small] 12 (a 6
-/// arrow), [medium] 16 (the default, an 8 arrow), [large] 20.
+/// The space around the content of a [Fluent2Flyout].
 enum Fluent2FlyoutSize {
-  /// 12 round its content, a 6 arrow.
+  /// A space of 12.
   small(12, 6),
 
-  /// 16 round its content, an 8 arrow.
+  /// A space of 16, the default.
   medium(16, 8),
 
-  /// 20 round its content, an 8 arrow.
+  /// A space of 20.
   large(20, 8);
 
-  /// A size of these measures.
+  /// A size from its measures.
   const Fluent2FlyoutSize(this.padding, this.arrow);
 
-  /// The space round the flyout's content.
+  /// The space around the content.
   final double padding;
 
-  /// The arrow's height.
+  /// The height of the arrow.
   final double arrow;
 }
 
-/// The fill and the text colour of a flyout's [appearance] in [t], and its edge
-/// (over [shadows], as the menu draws one: [fluent2FloatingLine]). A
-/// neutral flyout is the menu's surface, so it takes its `fill`,
-/// `foreground` and `edge` (or `side`'s colour) from the menu theme
-/// ([Fluent2ThemeData.menuTheme]) where that sets them; the brand and
-/// inverted appearances keep Fluent's own.
+/// The background, text and border colours for [appearance] in [t]. The neutral
+/// ones follow [Fluent2ThemeData.menuTheme].
 (Color, Color, Color) fluent2FlyoutColors(
   Fluent2ThemeData t,
   Fluent2FlyoutAppearance appearance, [
@@ -98,19 +91,15 @@ enum Fluent2FlyoutSize {
   fluent2Border(t, look, fluent2FloatingLine(t, shadows)).color,
 );
 
-/// Fluent 2's Popover surface (the Flyout of Fluent's desktop libraries,
-/// so named beside the fields' anchored listbox holder), drawn in place: [child] in body1 on
-/// the [appearance]'s surface, 4 corners, the size's space round it, `shadow16`;
-/// with [arrowAt] its arrow on the edge facing the control ([arrowUp]: the
-/// popover hangs under it), its centre [arrowAt] from the start. Open one
-/// anchored to a control with [show]. Content that teaches a control is a
+/// A small surface with any content that opens next to a control, Fluent's
+/// Popover. Open it with [show]. To explain a control to the user, use
 /// [Fluent2TeachingPopover].
 ///
 /// ```dart
 /// Fluent2Flyout(child: Text('Shared with 4 people'))
 /// ```
 class Fluent2Flyout extends StatelessWidget {
-  /// A flyout anchored to [child] (Fluent's Popover).
+  /// A surface with [child], drawn in place.
   const Fluent2Flyout({
     required this.child,
     this.appearance = Fluent2FlyoutAppearance.neutral,
@@ -155,30 +144,29 @@ class Fluent2Flyout extends StatelessWidget {
        _placement = null,
        _teach = true;
 
-  /// The anchor the flyout opens from.
+  /// The content.
   final Widget child;
 
-  /// Fluent's `appearance`: the neutral, brand or inverted surface.
+  /// The background.
   final Fluent2FlyoutAppearance appearance;
 
-  /// Fluent's `size`: the space round its content.
+  /// The space around the content.
   final Fluent2FlyoutSize size;
 
-  /// The arrow's centre from the popover's start edge; null draws none.
+  /// How far the middle of the arrow is from the start; null draws no arrow.
   final double? arrowAt;
 
-  /// The arrow on the top edge (the popover under its control); false
-  /// puts it at the foot.
+  /// Whether the arrow is at the top; false puts it at the bottom.
   final bool arrowUp;
 
-  /// The narrowest the flyout stands.
+  /// The least width.
   final double minWidth;
 
-  /// The widest the flyout stands.
+  /// The largest width.
   final double maxWidth;
 
-  /// Its corners; null is the theme's [Fluent2ThemeData.radiusMedium] (a
-  /// teaching popover's are [Fluent2ThemeData.radiusXLarge]).
+  /// The corner radius; when null, [Fluent2ThemeData.radiusMedium], or
+  /// [Fluent2ThemeData.radiusXLarge] on Windows.
   final double? radius;
   final Fluent2ArrowPlacement? _placement;
 
@@ -188,12 +176,10 @@ class Fluent2Flyout extends StatelessWidget {
   // A teaching popover's shadows, read from its own style.
   final List<BoxShadow>? _shadows;
 
-  /// Opens [builder]'s content in a popover anchored to the control
-  /// [context] belongs to (a [Builder] round it): above it by default
-  /// (Fluent's `above`, centred), under it when there is no space, its
-  /// arrow at the control unless [withArrow] is false; a tap outside or
-  /// Escape dismisses it, completing with null. Focus is held inside it
-  /// while open.
+  /// Opens the content of [builder] next to the widget of [context], usually
+  /// from a [Builder] around the button. It opens above, or below with
+  /// [preferBelow] or when there is no room. A tap outside or Escape closes it
+  /// with null.
   static Future<T?> show<T>(
     BuildContext context, {
     required WidgetBuilder builder,
@@ -249,14 +235,10 @@ class Fluent2Flyout extends StatelessWidget {
     );
   }
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.popover]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.popover], around the whole
+  /// component; see [Fluent2Styled].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   @override
@@ -323,7 +305,7 @@ class Fluent2Flyout extends StatelessWidget {
         : ConstrainedBox(
             constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 color: fill,
                 borderRadius: BorderRadius.circular(radius),
                 border: Border.all(color: edge),
@@ -402,11 +384,10 @@ class _PopoverArrowPainter extends CustomPainter {
     required this.corner,
   });
 
-  /// Where the route placed it; null for one drawn in place.
+  /// Where the route put it; null when it is drawn in place.
   final Fluent2ArrowPlacement? placed;
 
-  /// Drawn in place: the arrow's centre from the start edge, on the top
-  /// edge when [up].
+  /// The middle of the arrow from the start, when it is drawn in place.
   final double? at;
   final bool up;
   final bool rtl;
@@ -438,9 +419,7 @@ class _PopoverArrowPainter extends CustomPainter {
   bool shouldRepaint(_PopoverArrowPainter old) => true;
 }
 
-/// The route a popover rides: no scrim, dismissed by a tap outside, laid
-/// above (or under) its anchor, centred on it and kept 8 inside the
-/// window.
+/// The route of a [Fluent2Flyout].
 class _PopoverRoute<T> extends PopupRoute<T> {
   _PopoverRoute({
     required this.anchor,
@@ -531,10 +510,7 @@ class _Beside extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap || old.preferBelow != preferBelow;
 }
 
-/// A teaching popover's footer button on its surface: the brand popover's
-/// pair inverted (the primary the light fill in the brand's words, the
-/// secondary the brand fill inside a light stroke), the neutral one's
-/// Fluent's own primary and secondary. Plumbing of the teaching popover.
+/// A button of a teaching popover.
 class _TeachButton extends StatelessWidget {
   const _TeachButton(
     this.label, {
@@ -632,21 +608,15 @@ class _TeachButton extends StatelessWidget {
   }
 }
 
-/// Fluent 2's TeachingPopover: a coach mark that teaches one control in
-/// place, anchored to it by its arrow: the [title] in subtitle2, the
-/// [body] in body1, then its acts at the end (the [secondaryLabel]
-/// before the [primaryLabel], "Got it"), the step ("[step] of [steps]")
-/// at the start of a tour, and the dismiss at the title's end. On the
-/// brand fill by default, at least 320 wide, 16 round its content, 8
-/// corners. It stays until an act or the dismiss closes it. Open one
-/// anchored to the control with [show]; drawn in place it points with
-/// [arrowAt]. Read as a dialog named by its title.
+/// A popover that explains one control to the user, with a title, a text and up
+/// to two buttons. Open it with [show]. A tap outside doesn't close it. For
+/// several steps in a row, use [Fluent2Tour].
 ///
 /// ```dart
 /// Fluent2TeachingPopover(title: Text('Pin your files'), body: Text('Pinned files stay at the top of Files for everyone on the team.'), primaryLabel: Text('Got it'), onPrimaryPressed: close, step: 1, steps: 3)
 /// ```
 class Fluent2TeachingPopover extends StatelessWidget {
-  /// A teaching popover: [title] and [body] with its acts.
+  /// A teaching popover, drawn in place.
   const Fluent2TeachingPopover({
     required this.title,
     required this.body,
@@ -707,44 +677,45 @@ class Fluent2TeachingPopover extends StatelessWidget {
        arrowAt = null,
        arrowUp = true;
 
-  /// The tip's title.
+  /// The title.
   final Widget title;
 
-  /// The tip's words.
+  /// The text.
   final Widget body;
 
-  /// The primary act's words; null is "Got it" in the app's language.
+  /// The label of the main button; "Got it" in the app's language when null.
   final Widget? primaryLabel;
 
-  /// Called by the primary act.
+  /// Called when the main button is pressed; null disables it.
   final VoidCallback? onPrimaryPressed;
 
-  /// The second act ("Not now", "Back"); null draws none.
+  /// The label of the second button, such as "Not now"; null shows none.
   final Widget? secondaryLabel;
 
-  /// Called by the second act.
+  /// Called when the second button is pressed; null disables it.
   final VoidCallback? onSecondaryPressed;
 
-  /// The dismiss at the title's end; null draws none.
+  /// Called by the close button beside the title; null shows none.
   final VoidCallback? onDismiss;
 
-  /// This step of a tour (1-based) and how many there are; null for a
-  /// single tip.
+  /// The number of this step, from 1, when there are several; needs [steps].
   final int? step;
 
-  /// How many steps the tour has; null for a single tip.
+  /// How many steps there are; needs [step].
   final int? steps;
 
-  /// [Fluent2FlyoutAppearance.brand] (the default) or the neutral surface.
+  /// The background.
   final Fluent2FlyoutAppearance appearance;
 
-  /// Drawn in place: the arrow's centre from the start edge.
+  /// How far the middle of the arrow is from the start, when drawn in place;
+  /// null draws no arrow.
   final double? arrowAt;
 
-  /// Drawn in place: the arrow on the top edge.
+  /// Whether the arrow is at the top, when drawn in place.
   final bool arrowUp;
 
-  /// The dismiss's name; null is "Dismiss" in the app's language.
+  /// The name of the close button for a screen reader; "Dismiss" in the app's
+  /// language when null.
   final String? dismissLabel;
   final Fluent2ArrowPlacement? _placement;
 
@@ -754,11 +725,9 @@ class Fluent2TeachingPopover extends StatelessWidget {
   // A tour's step: its primary act takes the first focus.
   final bool _tour;
 
-  /// Opens a teaching popover anchored to the control [context] belongs
-  /// to (a [Builder] round it), its arrow at it. An act or the dismiss
-  /// closes it, completing with true for the primary act, false for the
-  /// secondary and null for the dismiss; the callbacks run after it
-  /// closes. A tap outside leaves it open.
+  /// Opens it next to the widget of [context], usually from a [Builder] around
+  /// the control. It returns true for the main button, false for the second one
+  /// and null for the close button.
   static Future<bool?> show(
     BuildContext context, {
     required String title,
@@ -817,14 +786,10 @@ class Fluent2TeachingPopover extends StatelessWidget {
     return result;
   }
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.teachingPopover]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.teachingPopover], around the whole
+  /// component; see [Fluent2Styled].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   @override
@@ -1112,8 +1077,7 @@ class Fluent2TeachingPopover extends StatelessWidget {
   }
 }
 
-/// The route a teaching popover rides: as a popover's, but a tap outside
-/// leaves it open (it stays until an act or the dismiss).
+/// The route of a teaching popover, which a tap outside doesn't close.
 class _TeachRoute extends _PopoverRoute<bool> {
   _TeachRoute({
     required super.anchor,
@@ -1131,11 +1095,10 @@ class _TeachRoute extends _PopoverRoute<bool> {
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [Fluent2Tour]: the part it points at and what its card says.
+/// A step of a [Fluent2Tour].
 @immutable
 class Fluent2TourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step about [target], or in the middle of the screen without one.
   const Fluent2TourStep({
     this.target,
     required this.title,
@@ -1145,49 +1108,35 @@ class Fluent2TourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of the widget to point at; null for none.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The title.
   final String title;
 
-  /// What the card says.
+  /// The text.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// A picture above the title.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of the target to open on; the other side when there is no room.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether the target can be pressed during the step.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at lit in a hole in the
-/// dim, and Fluent's teaching popover beside it on the brand fill, with no
-/// arrow (the spotlight points): the step's title with the dismiss (Skip) at
-/// its end, its words, the step's place ("1 of 3") at the start and Back
-/// and Next or Done at the end.
+/// Shows the user around a screen, step by step. Each step lights up one
+/// widget, dims the rest and explains it beside it, with Back, Next and Skip.
 ///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [Fluent2TourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// Keep [step] in your state and change it in [onStepChanged].
 ///
 /// ```dart
 /// Fluent2Tour(steps: [Fluent2TourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
 /// ```
 class Fluent2Tour extends StatelessWidget {
-  /// A tour of [child] through [steps], at [step].
+  /// A tour of [child] with [steps], showing [step].
   const Fluent2Tour({
     super.key,
     required this.steps,
@@ -1201,19 +1150,19 @@ class Fluent2Tour extends StatelessWidget {
   /// The steps, in order.
   final List<Fluent2TourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The index of the step to show, from 0; null shows no tour.
   final int? step;
 
-  /// Called with the step to show next; null when the tour ends.
+  /// Called with the next step to show, or null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when the user finishes the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when the user ends the tour early, with Skip or Escape.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The screen that the tour is about.
   final Widget child;
 
   @override

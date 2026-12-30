@@ -16,8 +16,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 
 - `required Widget child`: The card's content.
 - `EdgeInsetsGeometry? padding`: Space inside the plate.
-- `PolariscopeBands? bands`: The colour this plate holds at rest, or null for the theme's.
-- `bool focused = false`: Whether the keyboard's focus is on it: the tint slides over the plate as over a key.
+- `PolariscopeBands? bands`: The bands of colour in it; the theme's when null.
+- `bool focused = false`: Whether it shows the keyboard focus, for a card inside a `RawButton` of your own.
 
 Used with it: [`PolariscopeBands`](plastic.md), [`PolariscopeButton`](button.md).
 

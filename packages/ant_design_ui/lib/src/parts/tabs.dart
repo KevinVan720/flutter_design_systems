@@ -15,12 +15,12 @@ import 'common.dart';
 import 'dropdown.dart';
 import 'glide_row.dart';
 
-/// One tab of [AntTabs].
+/// A tab of an [AntTabs].
 ///
 /// {@category Navigation}
 @immutable
 class AntTab {
-  /// A tab shown as [label].
+  /// A tab with [label].
   const AntTab({
     required this.label,
     this.icon,
@@ -28,35 +28,34 @@ class AntTab {
     this.enabled = true,
   });
 
-  /// Its words.
+  /// The label.
   final String label;
 
-  /// An icon before them.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What stands after them, usually how many things are under it.
+  /// What is after the label, such as a number.
   final Widget? badge;
 
-  /// Whether it can be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 }
 
-/// How [AntTabs] look on a computer.
+/// How [AntTabs] look on a desktop.
 ///
 /// {@category Navigation}
 enum AntTabsType {
-  /// Words over a line, a blue one under the tab that shows.
+  /// Labels with a line below the selected one.
   line,
 
-  /// Each on a card, which joins the page under it.
+  /// Labels in boxes that touch the content below them.
   card,
 }
 
-/// The names of a page's parts in a row, a blue line under the one that shows;
-/// it slides to the next.
+/// Tabs to switch between the contents of a page.
 ///
-/// Where they do not fit the row scrolls, and on a computer a button at its end
-/// lists all of them. On a phone they share the width.
+/// They scroll when they don't fit; on a desktop a button then lists all of
+/// them. On a phone they share the width.
 ///
 /// ```dart
 /// AntTabs(
@@ -68,7 +67,7 @@ enum AntTabsType {
 ///
 /// {@category Navigation}
 class AntTabs extends StatefulWidget {
-  /// The [tabs], at [selectedIndex].
+  /// A row of [tabs].
   const AntTabs({
     super.key,
     required this.tabs,
@@ -85,29 +84,32 @@ class AntTabs extends StatefulWidget {
   /// The tabs, in order.
   final List<AntTab> tabs;
 
-  /// Which one shows.
+  /// The index of the selected tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen; null turns them off.
+  /// Called with the index of the pressed tab; null disables all of them.
   final ValueChanged<int>? onChanged;
 
-  /// How they look.
+  /// How they look on a desktop.
   final AntTabsType type;
 
-  /// How large they are.
+  /// The size on a desktop.
   final AntSize size;
 
-  /// Whether they stand in the middle of the row.
+  /// Whether they are in the middle of the row instead of at the start.
   final bool centered;
 
-  /// What stands at the row's end.
+  /// What is at the end of the row, such as a button.
   final Widget? extra;
 
-  /// What a screen reader calls them.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Their look over [AntThemeData.tabsStyle]: the words and the icons;
-  /// [AntStyle.sideColor] in [WidgetState.selected] is the line.
+  /// Their style, over [AntThemeData.tabsStyle].
+  ///
+  /// Uses only `foregroundColor`, `textStyle`, `iconColor`, `iconSize`,
+  /// `sideColor`, the colour of the line below the selected tab, and
+  /// `mouseCursor`.
   final AntStyle? style;
 
   @override

@@ -9,23 +9,14 @@ import '../../theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawWorkState;
 
-/// A mark that says where a piece of work stands: an upload, a build, a step
-/// of a plan. The clerk's marks: a dotted ring waits, a pen
-/// draws round it at work, a ring with two strokes is a pause; a full disc is
-/// done with a check, failed with a cross, and needs its reader with a
-/// question mark.
-///
-/// One state fades into the next, and turns back from wherever it is. Under
-/// Reduce Motion nothing turns.
-///
-/// A screen reader hears the state in words, or [semanticLabel]; beside words
-/// that say it already, give an empty one and the mark is silent.
+/// A small mark that says how far some work is, such as an upload: waiting,
+/// going on, paused, done, failed or in need of an answer.
 ///
 /// ```dart
 /// const LedgerWorkMark(state: RawWorkState.working)
 /// ```
 class LedgerWorkMark extends StatelessWidget {
-  /// A mark for work in [state].
+  /// A mark for [state].
   const LedgerWorkMark({
     super.key,
     required this.state,
@@ -34,19 +25,20 @@ class LedgerWorkMark extends StatelessWidget {
     this.style,
   });
 
-  /// Where the work stands.
+  /// Where the work is.
   final RawWorkState state;
 
-  /// Its side, at the reader's normal text size; it grows with the text.
+  /// Its size; it grows with the device's text size.
   final double size;
 
-  /// What a screen reader hears; null: the state in words; empty: nothing.
+  /// The name for a screen reader; null reads the [state], and an empty text
+  /// makes it skip the mark.
   final String? semanticLabel;
 
-  /// This mark's style, over [LedgerComponentThemes.workMark]: `foregroundColor` the
-  /// mark in every state, `sideColor` the ring the arc runs in.
+  /// Its style, over [LedgerComponentThemes.workMark]. `foregroundColor` is the
+  /// mark's and `sideColor` the ring's behind it.
   ///
-  /// Reads only `foregroundColor`, `sideColor` and `motion`.
+  /// Uses only `foregroundColor`, `sideColor` and `motion`.
   final LedgerStyle? style;
 
   @override
@@ -109,7 +101,7 @@ class _WorkMarkPainter extends CustomPainter {
   final Color Function(RawWorkState state) colorOf;
   final Color track;
 
-  /// The question mark's type.
+  /// The text style of the question mark.
   final TextStyle sign;
   final bool rtl;
 

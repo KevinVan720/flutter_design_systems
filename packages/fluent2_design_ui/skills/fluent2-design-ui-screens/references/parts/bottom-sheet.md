@@ -16,7 +16,7 @@ A bottom sheet slides up from the bottom of the screen and keeps the page in pla
 
 - `required Widget child`: Details shown below the heading.
 - `Widget? title`: Heading inside the sheet.
-- `List<Widget> actions = const []`: The acts at its foot, the primary last.
+- `List<Widget> actions = const []`: The buttons at the bottom.
 - `VoidCallback? onClose`: Handles the close button.
 
 Used with it: [`Fluent2Button`](button.md).

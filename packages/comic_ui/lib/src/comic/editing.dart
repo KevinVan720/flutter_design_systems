@@ -23,7 +23,8 @@ import 'component_themes.dart';
 import 'parts/style_guard.dart';
 import 'parts/corners.dart';
 
-/// Whether [platform] edits by touch: handles and a menu over the selection, rather than a pointer's right-click menu.
+/// Whether [platform] is used by touch, with handles at selected text and a
+/// menu above it.
 bool comicTouchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.android ||
   TargetPlatform.fuchsia ||
@@ -33,8 +34,7 @@ bool comicTouchEditing(TargetPlatform platform) => switch (platform) {
   TargetPlatform.linux => false,
 };
 
-/// Comic's selection handles: a square solid mark on a stem, under the selection's ends. On a desktop there are
-/// none, as a pointer selects by dragging.
+/// The handles at the ends of selected text, on a phone or a tablet.
 ///
 /// ```dart
 /// RawTextField(selectionControls: ComicTextSelectionControls.forPlatform(defaultTargetPlatform))
@@ -43,16 +43,17 @@ class ComicTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
   ComicTextSelectionControls._(this._touch);
 
-  /// The handles a phone or a tablet draws.
+  /// The handles of a phone or a tablet.
   static final ComicTextSelectionControls touch = ComicTextSelectionControls._(
     true,
   );
 
-  /// A desktop's: none.
+  /// No handles, for a desktop.
   static final ComicTextSelectionControls desktop =
       ComicTextSelectionControls._(false);
 
-  /// The controls for [platform].
+  /// The handles for [platform]: [touch] on Android, iOS and Fuchsia, none on
+  /// macOS, Windows and Linux.
   static ComicTextSelectionControls forPlatform(TargetPlatform platform) =>
       comicTouchEditing(platform) ? touch : desktop;
 
@@ -99,14 +100,15 @@ class _HandlePainter extends CustomPainter {
   bool shouldRepaint(_HandlePainter o) => o.color != color;
 }
 
-/// The menu over a selection: Cut, Copy, Paste, Select all and what else the platform offers, as a drawn caption on a
-/// phone and a card of rows by a desktop's pointer. Its text is `ComicLocalizations`'.
+/// The menu for selected text in a field, with Cut, Copy, Paste, Select all and
+/// what else the platform has. On a phone it is a row above the selection, on a
+/// desktop a list at the pointer. Comic's fields already have it.
 ///
 /// ```dart
 /// RawTextField(contextMenuBuilder: ComicTextContextMenu.editable)
 /// ```
 class ComicTextContextMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const ComicTextContextMenu({
     super.key,
     this.style,
@@ -114,28 +116,27 @@ class ComicTextContextMenu extends StatelessWidget {
     required this.buttonItems,
   });
 
-  /// This text context menu's style, over [ComicComponentThemes.menuStyle]: fill (the bar and its overflow), side or edge (their borders).
+  /// Its style, over [ComicComponentThemes.menuStyle].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foregroundColor`. Also uses `tapTargetSize`.
   final ComicStyle? style;
 
-  /// Where the selection is: the menu stands above it, or below when there is no space.
+  /// The position of the selection. The menu stands above it, or below when
+  /// there is too little space.
   final TextSelectionToolbarAnchors anchors;
 
-  /// What the menu offers.
+  /// The entries of the menu.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// The menu for [state]'s selection: `EditableText.contextMenuBuilder`.
+  /// The menu for the selection of [editableTextState], for a field's
+  /// `contextMenuBuilder`.
   static Widget editable(BuildContext context, EditableTextState state) =>
       ComicTextContextMenu(
         anchors: state.contextMenuAnchors,
         buttonItems: labelled(state.context, state.contextMenuButtonItems),
       );
 
-  /// [items], each with its text read at [context], the field's own: the menu itself stands in the app's overlay,
-  /// above the text Comic's theme gives the field.
+  /// [items] with their labels in the language of the field at [context].
   static List<ContextMenuButtonItem> labelled(
     BuildContext context,
     List<ContextMenuButtonItem> items,
@@ -144,9 +145,7 @@ class ComicTextContextMenu extends StatelessWidget {
       item.label == null ? item.copyWith(label: labelOf(context, item)) : item,
   ];
 
-  /// The text for [item]: its own label, else the part's word for its kind:
-  /// Comic's own where the app installed them for its language (or speaks
-  /// English), else ui_core's, which follow the app's language.
+  /// The label of [item]: its own, or the usual one in the app's language.
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;
     final own = Localizations.of<ComicLocalizations>(
@@ -301,23 +300,20 @@ class ComicTextContextMenu extends StatelessWidget {
   }
 }
 
-/// Comic's lens over the text under a drag on Android and iOS: a panel in the
-/// theme's corners, inked round its edge, placed and moved as the platform's
-/// own.
+/// The magnifier over the text while dragging, on Android and iOS.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: ComicTextMagnifier.configuration)
 /// ```
 class ComicTextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier for the place in [magnifierInfo].
   const ComicTextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// The magnifier for a field's `magnifierConfiguration`.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -336,10 +332,10 @@ class ComicTextMagnifier extends StatelessWidget {
         : null;
   }
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the finger is.
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// Shows and hides the magnifier.
   final MagnifierController? controller;
 
   @override

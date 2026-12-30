@@ -20,13 +20,13 @@ import 'localizations.dart';
 import 'platform.dart';
 import 'text_selection.dart';
 
-/// What a [RawTextField]'s builder lays out: the text being edited, and what
-/// the frame around it shows.
+/// What a [RawTextField]'s builder gets: the text to lay out and the state of
+/// the field.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawTextFieldDetails {
-  /// The parts of a field; [RawTextField] makes these.
+  /// Made by [RawTextField].
   const RawTextFieldDetails({
     required this.editableText,
     required this.states,
@@ -43,93 +43,72 @@ class RawTextFieldDetails {
     this.suggested,
   });
 
-  /// The text being edited, with its caret and selection. Lay it out where
-  /// the typed text goes. A tap anywhere in what the builder returns reaches
-  /// it, as a tap on a `TextField`'s decoration does.
+  /// The text with its caret and selection. Put it where the typed text goes. A
+  /// tap anywhere in what the builder returns reaches it too.
   final Widget editableText;
 
   /// The field's states: [WidgetState.focused], [WidgetState.hovered],
   /// [WidgetState.disabled] and [WidgetState.error].
   final Set<WidgetState> states;
 
-  /// Whether the field has focus.
+  /// Whether the field has the focus.
   bool get focused => states.contains(WidgetState.focused);
 
   /// Whether a mouse is over the field.
   bool get hovered => states.contains(WidgetState.hovered);
 
-  /// Whether the field takes input.
+  /// Whether the field can be used.
   bool get enabled => !states.contains(WidgetState.disabled);
 
-  /// Whether the field is in its error state: it has [errorText], was told
-  /// so ([RawTextField.isError]), a field round it is in error
-  /// (`RawInputDecorator.isErrorOf`), or it holds more than [maxLength]
-  /// characters.
+  /// Whether the field has an error: an [errorText], [RawTextField.isError],
+  /// more than [maxLength] characters, or a `RawInputDecorator` round it with
+  /// an error.
   bool get isError => states.contains(WidgetState.error);
 
-  /// Whether there is no text yet, and no suggestion in its place
-  /// ([RawTextField.suggestion]): the time to show [hintText]. Draw the hint
-  /// inside an [ExcludeSemantics]: the field says it itself.
+  /// Whether to show [hintText]: there is no text and no suggestion. Put the
+  /// hint in an [ExcludeSemantics], because the field reads it itself.
   final bool isEmpty;
 
   /// [RawTextField.hintText].
   final String? hintText;
 
-  /// [RawTextField.errorText], or the form's error under a
-  /// [RawTextFormField].
+  /// [RawTextField.errorText], or the form's error in a [RawTextFormField].
   final String? errorText;
 
-  /// The characters typed, counted as a reader sees them (grapheme
-  /// clusters), as `TextField`'s counter counts them.
+  /// The number of characters typed. An emoji counts as one.
   final int currentLength;
 
   /// [RawTextField.maxLength].
   final int? maxLength;
 
-  /// [RawTextField.maxLines]: the most lines the text shows, null for as
-  /// many as it holds. [RawTextFieldHint] holds the hint to as many, as
-  /// `TextField` holds its hint (`InputDecoration.hintMaxLines`).
+  /// The most lines the text shows ([RawTextField.maxLines]); null for no
+  /// limit.
   final int? maxLines;
 
-  /// [RawTextField.expands]: whether the field fills the height it is given.
-  /// [RawTextFieldHint] then does, as `TextField`'s `InputDecorator` does.
+  /// Whether the field fills the height it is given ([RawTextField.expands]).
   final bool expands;
 
-  /// The style the field draws its text in: the ambient [DefaultTextStyle]
-  /// merged with [RawTextField.style] for the field's states. [RawTextFieldHint]
-  /// draws the hint in it, under the hint's own style, as `TextField` merges
-  /// its hint style on its text style and `CupertinoTextField` its
-  /// placeholder style.
+  /// The style of the typed text in the current states.
   final TextStyle? style;
 
-  /// What a screen reader hears of a counter ("7 characters remaining",
-  /// [RawWidgetsLocalizations.remainingTextFieldCharacterCount]), or null
-  /// with no positive [maxLength]. Give it to the counter's node, as
-  /// `InputDecoration.semanticCounterText`.
+  /// What a screen reader says for a character counter, such as "7 characters
+  /// remaining"; null without a [maxLength]. Give it to your counter.
   final String? semanticCounterText;
 
-  /// Whether the text is hidden (a password's reveal button reads it).
+  /// Whether the text is hidden, as a password.
   final bool obscureText;
 
-  /// The suggested words that stand after the text now
-  /// ([RawTextField.suggestion]); null: none. For a caret that covers a
-  /// character, which draws the first of them over itself.
+  /// The suggested text after the typed one ([RawTextField.suggestion]); null
+  /// for none. Only a caret that covers a character needs it, to draw that
+  /// character again.
   final String? suggested;
 }
 
-/// A [RawTextField]'s typed text with its [hint] under it, laid as
-/// `TextField`'s `InputDecorator` lays its hint: on the text's baseline, at
-/// its start, as wide as the text at most; shown while the field is empty,
-/// fading over [fadeDuration]; the box as tall as the taller of the two, and
-/// as tall as it is let be where the field expands
-/// ([RawTextFieldDetails.expands]). The hint is drawn in the field's text
-/// style ([RawTextFieldDetails.style]) under its own, on as many lines as the
-/// field's text at most ([RawTextFieldDetails.maxLines]), cut short with an
-/// ellipsis, unless its own [Text] says otherwise. It is left out of the
-/// semantics tree: give its words to [RawTextField.hintText], and the field
-/// says them.
+/// Shows a [hint] while the field is empty. Use it in a [RawTextFieldBuilder]
+/// in place of [RawTextFieldDetails.editableText].
 ///
-/// For a [RawTextFieldBuilder], in place of [RawTextFieldDetails.editableText]:
+/// It has the style of the text and at most as many lines. A screen reader
+/// doesn't read it: give the same text to [RawTextField.hintText].
 ///
 /// ```dart
 /// RawTextField(
@@ -146,7 +125,7 @@ class RawTextFieldDetails {
 ///
 /// {@category Forms & fields}
 class RawTextFieldHint extends StatelessWidget {
-  /// [field]'s text with [hint] under it.
+  /// The text of [field], with [hint] while it is empty.
   const RawTextFieldHint({
     super.key,
     required this.field,
@@ -157,11 +136,10 @@ class RawTextFieldHint extends StatelessWidget {
   /// The field, from the builder.
   final RawTextFieldDetails field;
 
-  /// What shows while the field is empty, often a [Text] in a dimmer colour.
+  /// Shown while the field is empty, often a [Text].
   final Widget hint;
 
-  /// How long the hint takes to fade in and out; `InputDecoration`'s
-  /// `hintFadeDuration` is 20 ms by default.
+  /// How long the hint takes to fade in and out.
   final Duration fadeDuration;
 
   @override
@@ -452,8 +430,8 @@ class _RenderCaretPastEdge extends RenderProxyBox implements RawPaintsNothing {
       super.computeMaxIntrinsicHeight(width + _room);
 }
 
-/// Lays out a [RawTextField]: its frame, placeholder, prefix and suffix,
-/// counter and error, around [RawTextFieldDetails.editableText].
+/// Lays out a [RawTextField] round [RawTextFieldDetails.editableText]: its
+/// border, hint, icons, counter and error.
 ///
 /// {@category Forms & fields}
 typedef RawTextFieldBuilder = Widget Function(
@@ -461,8 +439,7 @@ typedef RawTextFieldBuilder = Widget Function(
   RawTextFieldDetails field,
 );
 
-/// Builds what takes a [RawTextField.suggestion], behind its words: a small
-/// button for a finger, or the sign of the Tab key where there is a keyboard.
+/// Builds a button that accepts a [RawTextField.suggestion] by calling `take`.
 ///
 /// {@category Forms & fields}
 typedef RawSuggestionButtonBuilder = Widget Function(
@@ -470,26 +447,11 @@ typedef RawSuggestionButtonBuilder = Widget Function(
   VoidCallback take,
 );
 
-/// A text field: Flutter's [EditableText] with the behaviour of Material's
-/// `TextField` and no decoration.
+/// A text field that works like Material's `TextField` and leaves the drawing
+/// to you: the border and everything round the text in [builder].
 ///
-/// What `TextField` does, it does: the platform's gestures (a tap, a double
-/// tap, a long press, a drag, a force press on iOS, a right click),
-/// selection with handles, the menu over the selection (iOS's own where
-/// `TextField` shows it), the lens over a drag, [maxLength] and its
-/// enforcement, the states, autofill, restoration, spell check and the
-/// screen reader's node. The design system draws the rest: the frame in
-/// [builder], the handles in [selectionControls], the menu in
-/// [contextMenuBuilder] and the lens in [magnifierConfiguration], each with a
-/// plain default.
-///
-/// The platform is [RawPlatformScope.of]'s, as `TextField`'s is
-/// `ThemeData.platform`: the caret, the handles, the menu, the default
-/// [maxLengthEnforcement], the taps, long presses and drags (an iPhone drawn
-/// on a Mac puts the caret at a word's edge on a tap, and shows its lens as
-/// a finger drags it) and the lens follow it. The editing keys (Flutter's
-/// own), spell check and iOS's own menu are the device's
-/// ([defaultTargetPlatform]), as `TextField`'s are.
+/// It behaves as on the platform of [RawPlatformScope]. Only the keyboard
+/// shortcuts, the spell check and iOS's own menu follow the device.
 ///
 /// ```dart
 /// RawTextField(
@@ -502,12 +464,9 @@ typedef RawSuggestionButtonBuilder = Widget Function(
 ///
 /// ## Suggested text
 ///
-/// [suggestion] is how the text could read. What it has beyond the text typed
-/// stands after the caret in [suggestionStyle], while the caret is at the end,
-/// and wraps like the text. Tab takes all of it, Option and the arrow key on a
-/// Mac or Ctrl and the arrow key elsewhere one word, Escape hides it until the
-/// text changes. With no suggestion to take, Tab leaves the field as always.
-/// A screen reader hears it once, when the typing rests.
+/// With a [suggestion], the field shows how the text could go on. Tab accepts
+/// all of it, Ctrl (Option on a Mac) with the arrow key accepts one word, and
+/// Escape hides it.
 ///
 /// ```dart
 /// RawTextField(
@@ -522,7 +481,7 @@ typedef RawSuggestionButtonBuilder = Widget Function(
 /// {@category Recipes}
 /// {@category Forms & fields}
 class RawTextField extends StatefulWidget {
-  /// A text field laid out by [builder].
+  /// A text field that [builder] lays out.
   const RawTextField({
     super.key,
     this.builder,
@@ -636,295 +595,282 @@ class RawTextField extends StatefulWidget {
        enableInteractiveSelection =
            enableInteractiveSelection ?? (!readOnly || !obscureText);
 
-  /// Lays out the field around its editable text; null: the editable text
-  /// alone, as a `TextField` whose decoration is null.
+  /// Builds the field round its text; null shows only the text.
   final RawTextFieldBuilder? builder;
 
-  /// The tap region group this field belongs to, as `TextField.groupId`: a tap
-  /// in a region of the same group is not a tap outside.
+  /// The group of the field's [TapRegion]. A tap in another region of the same
+  /// group isn't a tap outside.
   final Object groupId;
 
-  /// The text being edited. Null: the field makes its own and restores it with
-  /// [restorationId]. Yours to dispose.
+  /// The controller, which you dispose; null creates one.
   final TextEditingController? controller;
 
-  /// The field's focus. Null: the field makes its own. Yours to dispose.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
-  /// Undo and redo for the field, as `TextField.undoController`. Null: the
-  /// field keeps its own history.
+  /// Undoes and redoes changes from outside the field; null when you don't need
+  /// that.
   final UndoHistoryController? undoController;
 
-  /// The field's states (focused, hovered, disabled, error), kept up to date by
-  /// the field; null: the field keeps its own. Yours to dispose.
+  /// Holds the field's states, for you to listen to. You dispose the one you
+  /// give; null creates one.
   final WidgetStatesController? statesController;
 
-  /// Words for an empty field: a screen reader hears them as the field's name
-  /// while it is empty, as it hears `InputDecoration.hintText`, and autofill
-  /// reads them. [builder] draws them (see [RawTextFieldDetails.hintText]).
+  /// The hint for an empty field, which a screen reader and autofill read. It
+  /// isn't drawn: do that in [builder], such as with a [RawTextFieldHint].
   final String? hintText;
 
-  /// What is wrong with the text, or null. Puts the field in its error state
-  /// ([WidgetState.error]) and reaches [builder]; a `RawInputDecorator` around
-  /// the field says it to a screen reader.
+  /// What is wrong with the text; null for no error.
   ///
-  /// A field in its error state says it is invalid on its own node
-  /// ([SemanticsValidationResult.invalid]; on the web, `aria-invalid` on its
-  /// input). A `RawInputDecorator` round it in error puts it in its error
-  /// state too (`RawInputDecorator.isErrorOf`), so a form field's error
-  /// reaches the text field it wraps.
+  /// It sets [WidgetState.error], and [builder] has to draw it. A screen reader
+  /// hears only that the text is invalid, unless a `RawInputDecorator` round
+  /// the field has the error too.
   final String? errorText;
 
-  /// Whether the field is in its error state with no [errorText], as
-  /// `RawInputDecorator.isError`.
+  /// Whether the text is wrong, when there is no [errorText].
   final bool isError;
 
-  /// The keyboard to show. Null: text for one line, multiline for more, as
-  /// `TextField.keyboardType`.
+  /// The type of keyboard; null uses text for one line and multiline for more.
   final TextInputType keyboardType;
 
-  /// The keyboard's action button, as `TextField.textInputAction`.
+  /// The keyboard's action button; null uses Done, or a new line with a
+  /// multiline keyboard.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalizes, as `TextField.textCapitalization`.
+  /// Which letters the keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// The typed text's style, merged over the nearest [DefaultTextStyle]. A
-  /// [WidgetStateTextStyle] resolves on the field's states.
+  /// The style of the text, merged over the [DefaultTextStyle]. A
+  /// [WidgetStateTextStyle] can differ by state.
   final TextStyle? style;
 
-  /// The strut of the typed text, as `TextField.strutStyle`.
+  /// The strut style of the text.
   final StrutStyle? strutStyle;
 
-  /// How the text lines up across the field.
+  /// How the text is aligned.
   final TextAlign textAlign;
 
-  /// The text's direction. Null: the ambient [Directionality].
+  /// The text direction; null uses the [Directionality].
   final TextDirection? textDirection;
 
   /// Whether the text can be selected and copied but not changed.
   final bool readOnly;
 
-  /// Whether the caret shows. Null: while the field can be edited.
+  /// Whether the caret shows; null shows it while the text can be changed.
   final bool? showCursor;
 
-  /// Whether the field takes focus when it is first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The character shown for each one of an obscured text.
+  /// The character shown for each hidden one.
   final String obscuringCharacter;
 
-  /// Whether the text is hidden, as a password's is.
+  /// Whether the text is hidden, as a password.
   final bool obscureText;
 
-  /// Whether the platform corrects the words. Null: the platform's default.
+  /// Whether the platform corrects words; null uses its default.
   final bool? autocorrect;
 
-  /// Whether the keyboard turns two hyphens into a dash. Null: enabled,
-  /// disabled when [obscureText].
+  /// Whether the keyboard turns two hyphens into a dash. Null does, except with
+  /// [obscureText].
   final SmartDashesType smartDashesType;
 
-  /// Whether the keyboard curls quotes. Null: enabled, disabled when
+  /// Whether the keyboard makes quotes curly. Null does, except with
   /// [obscureText].
   final SmartQuotesType smartQuotesType;
 
-  /// Whether the keyboard offers words as they are typed.
+  /// Whether the keyboard suggests words.
   final bool enableSuggestions;
 
-  /// The most lines shown at once; null for no limit. The field scrolls past
-  /// it.
+  /// The most lines shown; longer text scrolls. Null has no limit.
   final int? maxLines;
 
-  /// The fewest lines the field takes, however short the text.
+  /// The fewest lines shown. Null uses [maxLines], so that the field doesn't
+  /// grow.
   final int? minLines;
 
-  /// Whether the field fills the height its parent gives it. [maxLines] and
-  /// [minLines] must be null.
+  /// Whether the field fills the height it is given. [maxLines] and [minLines]
+  /// must then be null.
   final bool expands;
 
-  /// The most characters the field takes, counted as a reader sees them;
-  /// [RawTextField.noMaxLength] counts with no limit. Past it the field is in
-  /// its error state.
+  /// The most characters; null for no limit. [RawTextField.noMaxLength] counts
+  /// them without a limit.
+  ///
+  /// Where [maxLengthEnforcement] lets the text get longer, the field has an
+  /// error.
   final int? maxLength;
 
-  /// How [maxLength] stops the text. Null: the platform's, as `TextField`'s.
+  /// How [maxLength] stops the text; null does as the platform does.
   final MaxLengthEnforcement? maxLengthEnforcement;
 
-  /// Called with the text whenever the user changes it.
+  /// Called with the text when the user changes it.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the user submits the text, before [onSubmitted]; as
-  /// `TextField.onEditingComplete`.
+  /// Called when the user submits the text, before [onSubmitted]. Null also
+  /// moves the focus: to the next field for Next, and out of the field for
+  /// Done.
   final VoidCallback? onEditingComplete;
 
-  /// Called with the text when the user is done (the keyboard's action button).
+  /// Called with the text when the user submits it.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called with an Android input method's private command.
+  /// Called with a private command of an Android keyboard.
   final AppPrivateCommandCallback? onAppPrivateCommand;
 
-  /// Formatters run on each change, before [maxLength]'s.
+  /// Change what is typed, before [maxLength] does.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field takes input. A disabled field takes no focus or pointer,
-  /// and its states hold [WidgetState.disabled].
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the field ignores the pointer. Null: while it is disabled.
+  /// Whether it ignores the pointer; null does while it is disabled.
   final bool? ignorePointers;
 
-  /// The caret's width.
+  /// The width of the caret.
   final double cursorWidth;
 
-  /// The caret's height. Null: the line's.
+  /// The height of the caret; null uses the line's.
   final double? cursorHeight;
 
-  /// The caret's corners. Null: square, rounded by 2 on iOS and macOS.
+  /// The radius of the caret's corners; null is 2 on iOS and macOS and square
+  /// elsewhere.
   final Radius? cursorRadius;
 
-  /// Whether the caret fades as it blinks. Null: on iOS.
+  /// Whether the caret fades when it blinks; null does on iOS.
   final bool? cursorOpacityAnimates;
 
-  /// How far the caret is drawn from where the text puts it. Null: two
-  /// device pixels to the left on iOS and macOS (`-2 / devicePixelRatio`
-  /// across), where Apple's caret sits, and none elsewhere, as Material's
-  /// and Cupertino's fields have it. A design system that keeps its caret on
-  /// whole pixels of its own grid gives [Offset.zero], or its own.
+  /// Moves the caret; null is two device pixels to the left on iOS and macOS,
+  /// and nothing elsewhere.
   final Offset? cursorOffset;
 
-  /// The caret's colour. Null: [DefaultSelectionStyle.cursorColor], else the
-  /// text's colour.
+  /// The colour of the caret; null uses [DefaultSelectionStyle.cursorColor], or
+  /// the text's colour.
   final Color? cursorColor;
 
-  /// The caret's colour in the error state. Null: [cursorColor].
+  /// The colour of the caret when there is an error; null uses [cursorColor].
   final Color? cursorErrorColor;
 
-  /// The colour behind selected text while the field has focus. Null:
-  /// [DefaultSelectionStyle.selectionColor], else the caret's colour at 40%
+  /// The colour behind selected text; null uses
+  /// [DefaultSelectionStyle.selectionColor], or the caret's colour at 40%
   /// opacity.
   final Color? selectionColor;
 
-  /// How tall the selection's boxes are drawn.
+  /// How high the selection is drawn.
   final ui.BoxHeightStyle? selectionHeightStyle;
 
-  /// How wide the selection's boxes are drawn.
+  /// How wide the selection is drawn.
   final ui.BoxWidthStyle? selectionWidthStyle;
 
-  /// The keyboard's brightness on iOS. Null: the platform's brightness.
+  /// The brightness of the keyboard on iOS; null uses the platform's.
   final Brightness? keyboardAppearance;
 
-  /// The room kept round the field when it scrolls into view.
+  /// The space kept round the field when it scrolls into view.
   final EdgeInsets scrollPadding;
 
-  /// When a drag starts, as `TextField.dragStartBehavior`.
+  /// When a drag starts.
   final DragStartBehavior dragStartBehavior;
 
-  /// Whether the user can select, and see the menu. Null: unless the field is
-  /// both [readOnly] and [obscureText].
+  /// Whether the text can be selected. Null allows it, unless the field is both
+  /// [readOnly] and [obscureText].
   final bool enableInteractiveSelection;
 
-  /// Whether the text is selected when the field takes focus. Null: the
-  /// platform's.
+  /// Whether all the text is selected when the field gets the focus; null does
+  /// as the platform does.
   final bool? selectAllOnFocus;
 
-  /// Draws the selection's handles. Null: [RawTextSelectionControls.platform]
-  /// for the platform.
+  /// Draws the selection handles; null uses
+  /// [RawTextSelectionControls.platform].
   final TextSelectionControls? selectionControls;
 
-  /// Called for each tap that is not part of a double tap. On a [readOnly]
-  /// field that is enabled, a screen reader's tap on it calls it too, the
-  /// field taking the focus first, as a tap does.
+  /// Called for the first of several quick taps; see [onTapAlwaysCalled]. For a
+  /// [readOnly] field also when a screen reader taps it.
   final GestureTapCallback? onTap;
 
-  /// Whether [onTap] is called for every tap, the ones of a double or triple
-  /// tap too.
+  /// Whether [onTap] is called for every tap, also the second one of a double
+  /// tap.
   final bool onTapAlwaysCalled;
 
-  /// Called for a tap down outside the field while it has focus. Null: a mouse
-  /// tap outside leaves the focus, a touch one on the web too.
+  /// Called when a tap starts outside the field while it has the focus. Null
+  /// takes the focus away, except after a touch in an Android or iOS app.
   final TapRegionCallback? onTapOutside;
 
-  /// Called for a tap up outside the field while it has focus.
+  /// Called when a tap ends outside the field while it has the focus.
   final TapRegionUpCallback? onTapUpOutside;
 
-  /// The mouse cursor over the field. A [WidgetStateMouseCursor] resolves on
-  /// its states. Null: [WidgetStateMouseCursor.textable].
+  /// The mouse cursor; a [WidgetStateMouseCursor] can differ by state. Null
+  /// uses the text cursor.
   final MouseCursor? mouseCursor;
 
-  /// Scrolls the text. Yours to dispose.
+  /// Scrolls the text. You dispose the one you give; null creates one.
   final ScrollController? scrollController;
 
   /// How the text scrolls.
   final ScrollPhysics? scrollPhysics;
 
-  /// What autofill may offer for the field ([AutofillHints]); null turns
+  /// What the platform may fill in, such as [AutofillHints.email]; null turns
   /// autofill off.
   final Iterable<String>? autofillHints;
 
-  /// Rich content (images, stickers) the keyboard may insert.
+  /// Lets the keyboard insert images and stickers; null doesn't.
   final ContentInsertionConfiguration? contentInsertionConfiguration;
 
-  /// How text past the field's edges is clipped.
+  /// How the text is clipped at the edges of the field.
   final Clip clipBehavior;
 
-  /// Restores the text of a field that made its own controller, and its scroll.
+  /// The restoration ID, for the scroll position and, without a [controller],
+  /// the text. Null restores nothing.
   final String? restorationId;
 
-  /// Whether a stylus can write into the field.
+  /// Whether the user can write into it with a stylus.
   final bool stylusHandwritingEnabled;
 
-  /// Whether the keyboard may learn from what is typed.
+  /// Whether the keyboard may learn from the text (Android only).
   final bool enableIMEPersonalizedLearning;
 
-  /// Whether the keyboard may predict the next words inline (iOS).
+  /// Whether iOS may show predictions in the text. Not used with a
+  /// [suggestion].
   final bool? enableInlinePrediction;
 
-  /// Builds the menu over the selection; null shows none.
+  /// Builds the menu for selected text; null shows none.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
-  /// Whether the field can take focus.
+  /// Whether it can take the focus.
   final bool canRequestFocus;
 
-  /// Spell check, off when null; [RawTextField.inferSpellCheckConfiguration]
-  /// fills in what it leaves null.
+  /// Checks the spelling; null doesn't. What it leaves null is filled in by
+  /// [RawTextField.inferSpellCheckConfiguration].
   final SpellCheckConfiguration? spellCheckConfiguration;
 
-  /// The lens shown over a drag. Null:
+  /// The magnifier shown during a drag; null uses
   /// [RawTextField.defaultMagnifierConfiguration].
   final TextMagnifierConfiguration? magnifierConfiguration;
 
-  /// The languages the keyboard should offer first.
+  /// The languages the keyboard offers first.
   final List<Locale>? hintLocales;
 
-  /// How the text could read: the whole of it, with the text typed so far. The
-  /// field shows what it adds, and nothing while the two don't fit, so typing
-  /// the same letters eats them, and an answer that comes late does no harm.
+  /// A longer text that the user can accept, which must start with the typed
+  /// text. The field shows only what is new in it, and nothing when it starts
+  /// differently.
   ///
-  /// Not in a read-only or hidden text. Once a field has had one, iOS's own
-  /// inline predictions are off in it.
+  /// Not used in a read-only or hidden text.
   final String? suggestion;
 
-  /// The suggested words' style, over the text's; null: its colour at half
-  /// strength.
+  /// The style of the suggested text, merged over the text's style at half
+  /// opacity.
   final TextStyle? suggestionStyle;
 
-  /// Builds what takes the suggestion, behind its words. No taller than a line
-  /// of the text. A screen reader has an action of the field's in its place.
-  /// Null: none.
+  /// Builds a button after the suggested text that accepts it; null for none.
+  /// Make it no taller than a line. A screen reader gets an action instead.
   final RawSuggestionButtonBuilder? suggestionButtonBuilder;
 
-  /// A [maxLength] that counts the characters with no limit, as
-  /// `TextField.noMaxLength`.
+  /// A [maxLength] that counts the characters without a limit.
   static const int noMaxLength = -1;
 
-  /// Whether the user can select ([enableInteractiveSelection]).
+  /// Whether the text can be selected ([enableInteractiveSelection]).
   bool get selectionEnabled => enableInteractiveSelection;
 
-  /// The menu `TextField` shows by default, without Material: iOS's own edit
-  /// menu where the field can show it ([SystemContextMenu], iOS 16 and
-  /// later), with Look Up, Search Web and Share in [RawWidgetsLocalizations]'
-  /// words; elsewhere [RawTextSelectionMenu.editable] drawn by
-  /// [RawTextSelectionMenu.defaultBuilder].
+  /// The default menu for selected text: iOS's own where it is available (iOS
+  /// 16 and later), elsewhere a [RawTextSelectionMenu].
   static Widget defaultContextMenuBuilder(
     BuildContext context,
     EditableTextState editableTextState,
@@ -942,17 +888,13 @@ class RawTextField extends StatefulWidget {
     );
   }
 
-  /// The lens of the platforms that show one, as `TextField`'s: a
-  /// [RawTextMagnifier] on Android and iOS, none on macOS, Windows, Linux
-  /// and Fuchsia; the platform the field presents ([RawPlatformScope.of]).
+  /// The default magnifier: a [RawTextMagnifier] on Android and iOS, and none
+  /// elsewhere.
   static const TextMagnifierConfiguration defaultMagnifierConfiguration =
       _AdaptiveMagnifierConfiguration();
 
-  /// [configuration] with the platform's misspelled-word style and
-  /// suggestions menu filled in where it leaves them null, as `TextField`
-  /// fills them: a dotted red underline on iOS and macOS, a wavy red one
-  /// elsewhere, and the suggestions in a [RawTextSelectionMenu]. Null, or
-  /// disabled, stays disabled.
+  /// Fills in what [configuration] leaves null: a red line under misspelled
+  /// words, as on the device, and a menu with corrections. Null stays off.
   static SpellCheckConfiguration inferSpellCheckConfiguration(
     SpellCheckConfiguration? configuration,
   ) {
@@ -977,25 +919,22 @@ class RawTextField extends StatefulWidget {
     );
   }
 
-  /// A misspelled word's style on Android, Windows, Linux and Fuchsia, as
-  /// `TextField.materialMisspelledTextStyle`: a wavy red underline.
+  /// The style of a misspelled word on Android, Windows, Linux and Fuchsia: a
+  /// wavy red line.
   static const TextStyle materialMisspelledTextStyle = TextStyle(
     decoration: TextDecoration.underline,
     decorationColor: Color(0xFFF44336),
     decorationStyle: TextDecorationStyle.wavy,
   );
 
-  /// A misspelled word's style on iOS and macOS, as
-  /// `CupertinoTextField.cupertinoMisspelledTextStyle`: a dotted red
-  /// underline.
+  /// The style of a misspelled word on iOS and macOS: a dotted red line.
   static const TextStyle cupertinoMisspelledTextStyle = TextStyle(
     decoration: TextDecoration.underline,
     decorationColor: Color(0xFFFF3B30),
     decorationStyle: TextDecorationStyle.dotted,
   );
 
-  /// The colour behind a selected misspelled word on iOS and macOS, as
-  /// `CupertinoTextField.kMisspelledSelectionColor`.
+  /// The colour behind a selected misspelled word on iOS and macOS.
   static const Color misspelledSelectionColor = Color(0x62FF9699);
 
   @override
@@ -2483,14 +2422,11 @@ class _StopAtTextEnd<T extends DirectionalTextEditingIntent> extends Action<T> {
       : callingAction?.invoke(intent);
 }
 
-/// A [RawTextField] in a form: a [RawFormField] of [String], so a
-/// [RawForm] focuses it on a failed submit, as Material's `TextFormField` is
-/// a [FormField] of [String].
+/// A [RawTextField] for a [RawForm], with a `validator`.
 ///
-/// The form's error reaches the builder as [RawTextFieldDetails.errorText]
-/// and puts the field in its error state. Every other parameter is
-/// [RawTextField]'s, under the same name and default; `onFieldSubmitted` is
-/// its `onSubmitted`.
+/// The parameters are those of [RawTextField], except that `onSubmitted` is
+/// `onFieldSubmitted` here. The builder gets the form's error as
+/// [RawTextFieldDetails.errorText].
 ///
 /// ```dart
 /// RawTextFormField(
@@ -2507,7 +2443,7 @@ class _StopAtTextEnd<T extends DirectionalTextEditingIntent> extends Action<T> {
 ///
 /// {@category Forms & fields}
 class RawTextFormField extends RawFormField<String> {
-  /// A text field validated by [validator].
+  /// A text field that [validator] checks.
   RawTextFormField({
     super.key,
     this.controller,
@@ -2687,13 +2623,11 @@ class RawTextFormField extends RawFormField<String> {
          },
        );
 
-  /// The text being edited, as `TextFormField.controller`. Null: the field
-  /// makes its own, starting from the initial value, and restores it. Yours
-  /// to dispose.
+  /// The controller, which you dispose; null creates one with the initial
+  /// value.
   final TextEditingController? controller;
 
-  /// Called with the text whenever the user changes it, and when the form
-  /// resets it.
+  /// Called with the text when the user changes it or the form resets it.
   final ValueChanged<String>? onChanged;
 
   @override

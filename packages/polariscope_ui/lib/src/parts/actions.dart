@@ -12,9 +12,9 @@ import '../theme/theme.dart';
 import '../theme/style.dart';
 import 'common.dart';
 
-/// A row (or a column) of keys on a plate: a text editor's formatting, a
-/// canvas's tools. Arrows move between the keys; Tab leaves the toolbar.
-/// With [overflowBuilder], keys that do not fit fold into what it builds.
+/// A row or a column of buttons for one thing, such as the text of a document.
+///
+/// The Tab key reaches it once, and the arrow keys move inside it.
 ///
 /// ```dart
 /// PolariscopeToolbar(
@@ -39,7 +39,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class PolariscopeToolbar extends StatelessWidget {
-  /// A toolbar of [children].
+  /// A toolbar with [children].
   const PolariscopeToolbar({
     super.key,
     required this.children,
@@ -50,25 +50,27 @@ class PolariscopeToolbar extends StatelessWidget {
     this.style,
   });
 
-  /// The keys, with [PolariscopeToolbarDivider]s between groups.
+  /// The buttons and other controls, in order, with a
+  /// [PolariscopeToolbarDivider] between groups.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A row or a column.
+  /// Whether it is a row or a column.
   final Axis direction;
 
-  /// Builds the key the keys that do not fit fold into; with none, the
-  /// toolbar scrolls.
+  /// Builds the menu for the buttons without space, given their indexes in
+  /// [children]; null lets the toolbar scroll.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
-  /// Whether the keys stand on a plate, or straight on the page.
+  /// Whether it has a background.
   final bool framed;
 
-  /// Its style over [PolariscopeThemeData.toolbarStyle]: `backgroundColor` (its
-  /// plate), `borderRadius`, `sideColor` (its hairlines), `padding`, and its
-  /// own light ([PolariscopeBands.asStyle], [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.toolbarStyle].
+  ///
+  /// Uses `backgroundColor`, `borderRadius`, `sideColor` and `padding`, and
+  /// [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override
@@ -138,17 +140,17 @@ class PolariscopeToolbar extends StatelessWidget {
   }
 }
 
-/// A line between groups of a [PolariscopeToolbar]'s keys.
+/// A line between the groups of a [PolariscopeToolbar].
 ///
 /// {@category Actions}
 class PolariscopeToolbarDivider extends StatelessWidget {
-  /// A line across a toolbar running in [direction].
+  /// A line in a toolbar that runs in [direction].
   const PolariscopeToolbarDivider({
     super.key,
     this.direction = Axis.horizontal,
   });
 
-  /// The toolbar's direction: a line down a row, across a column.
+  /// The toolbar's direction.
   final Axis direction;
 
   @override
@@ -168,8 +170,8 @@ class PolariscopeToolbarDivider extends StatelessWidget {
   }
 }
 
-/// A page's main action, floating over it: a thick printed disc (with
-/// [label], a capsule) whose press shows more fringes than a key's.
+/// A round floating button for a screen's main action, or a wider one with a
+/// [label].
 ///
 /// ```dart
 /// PolariscopeFloatingActionButton(
@@ -181,7 +183,7 @@ class PolariscopeToolbarDivider extends StatelessWidget {
 ///
 /// {@category Actions}
 class PolariscopeFloatingActionButton extends StatelessWidget {
-  /// A floating key showing [icon].
+  /// A floating button with [icon].
   const PolariscopeFloatingActionButton({
     super.key,
     required this.icon,
@@ -193,28 +195,28 @@ class PolariscopeFloatingActionButton extends StatelessWidget {
     this.style,
   }) : assert(semanticLabel != null || label != null);
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
   /// What it does; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; [label]'s words when null.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// Words beside the icon: an extended key.
+  /// A label beside the icon, which makes the button wide.
   final Widget? label;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [PolariscopeThemeData.fabStyle]: `backgroundColor` (the ink
-  /// of its face), `foregroundColor` and `textStyle` (its words),
-  /// `mouseCursor`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.fabStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `mouseCursor`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

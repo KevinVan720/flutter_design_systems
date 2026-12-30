@@ -17,13 +17,13 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `T? value`: Currently committed paper size.
 - `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
-- `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
-- `String? prompt`: The text displayed before a value is selected.
-- `Widget? hint`: The hint as a widget, drawn in its place; it wins over `prompt`.
-- `String? helperText`: Supporting text shown below the input.
-- `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `String? errorText`: The validation error, when the value needs attention.
-- `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
+- `Widget? label`: A widget in place of `labelText`.
+- `String? prompt`: Shown while nothing is chosen.
+- `Widget? hint`: A widget in place of `prompt`.
+- `String? helperText`: The help text under it.
+- `Widget? helper`: A widget in place of `helperText`.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 
@@ -31,10 +31,10 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `RetroDesktopOption<T>(value, label, …)`
 
-- `T value`: The current value to display or edit.
-- `String label`: The visible or accessible name of this part.
-- `Widget? icon`: The glyph shown with the content.
-- `bool enabled = true`: Whether the part accepts user interaction.
+- `T value`: Its value.
+- `String label`: Its label.
+- `Widget? icon`: The icon before its label.
+- `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

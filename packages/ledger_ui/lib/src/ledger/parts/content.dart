@@ -5,9 +5,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart' show upperCaseFor;
 
-/// The text [slot] spells: a Text's own, a rich Text's plain text, or null
-/// for any other widget (and for none). A part reads them where it needs
-/// text rather than a widget: a semantic label, a measure, a type-ahead.
+/// The text of a widget, if it is a [Text]; otherwise null.
 ///
 /// ```dart
 /// ledgerTextOf(const Text('Rent')) == 'Rent'
@@ -18,15 +16,12 @@ String? ledgerTextOf(Widget? slot) => switch (slot) {
   _ => null,
 };
 
-/// Whether [slot] is no text: none, or a Text of no characters.
+/// Whether [slot] is null or an empty [Text].
 bool ledgerBlank(Widget? slot) =>
     slot == null || (ledgerTextOf(slot)?.isEmpty ?? false);
 
-/// [slot] as a span of a line Ledger sets: a Text's text (in capitals with
-/// [upper], as Ledger's rubrics are set, those of its own locale or else
-/// [locale]: [upperCaseFor]) under its own style, a rich Text's span, or any
-/// other widget standing on the line's baseline. A screen reader hears the
-/// text as written.
+/// A widget as a span of a line; with [upper] a [Text] is in capitals, which a
+/// screen reader reads as it was written.
 ///
 /// ```dart
 /// TextSpan(
@@ -58,7 +53,7 @@ InlineSpan ledgerSpanOf(Widget slot, {bool upper = false, Locale? locale}) =>
       ),
     };
 
-/// Whether [span] holds a widget, which a TextPainter cannot measure alone.
+/// Whether there is a widget in [span].
 bool ledgerSpanHoldsWidget(InlineSpan span) {
   var found = false;
   span.visitChildren((s) {
@@ -68,11 +63,10 @@ bool ledgerSpanHoldsWidget(InlineSpan span) {
   return found;
 }
 
-/// [slot] set as a Ledger part sets its text: a Text keeps its own text
-/// (in capitals with [upper], those of the language in force there:
-/// [upperCaseFor]; a screen reader hears the text as written), its own style
-/// merged over [style] and its own line rules over the part's; any other
-/// widget is laid out as given under [style] and the same rules.
+/// A widget in the text style of a component; what a [Text] sets itself wins.
+///
+/// With [upper] a [Text] is in capitals, which a screen reader reads as it was
+/// written.
 ///
 /// ```dart
 /// ledgerText(const Text('Rent'), style: t.rowTitle, maxLines: 1)
@@ -164,8 +158,8 @@ Widget ledgerText(
   );
 }
 
-/// A content slot as the inspector shows it: a Text by its text in quotes
-/// ("Save"), any other widget by its short name.
+/// A widget for Flutter's inspector: a [Text] by its text, any other by its
+/// type.
 ///
 /// ```dart
 /// ledgerSlotProperty('label', const Text('Save'))

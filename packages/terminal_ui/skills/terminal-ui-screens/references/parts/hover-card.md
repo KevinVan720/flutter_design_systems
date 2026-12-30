@@ -16,8 +16,8 @@ A hover card previews what is behind a name while someone points at it.
 - `required Widget child`: The link that anchors the preview.
 - `required WidgetBuilder builder`: Builds the previewed profile.
 - `Widget? title`: Heading of the card.
-- `int cols = 36`: The most cells across it takes.
-- `MenuController? controller`: Opens and closes the card from outside: a tap on `child` opens it on a phone, where no pointer rests; null keeps one of its own.
+- `int cols = 36`: Its greatest width, in cells.
+- `MenuController? controller`: Opens and closes it from your code; null creates one.
 
 Used with it: [`TermLink`](link.md).
 

@@ -10,11 +10,9 @@ import '../theme/theme.dart';
 import 'charts.dart';
 import 'common.dart';
 
-/// One reading on a round scale: a load, a level, a score.
+/// A value on an arc, such as a speed.
 ///
-/// The scale is a ring open at its foot, green as far as the value. With [low], [high]
-/// and [optimum] given, a reading that needs a look has the colour of a
-/// warning and one that is wrong is red.
+/// With [low] or [high] the colour shows whether the value is good.
 ///
 /// ```dart
 /// WeGauge(
@@ -26,7 +24,7 @@ import 'common.dart';
 ///
 /// {@category Charts}
 class WeGauge extends StatelessWidget {
-  /// A gauge at [value] between [min] and [max].
+  /// A gauge for [value].
   const WeGauge({
     super.key,
     required this.value,
@@ -45,9 +43,10 @@ class WeGauge extends StatelessWidget {
        _isDial = false,
        assert(min < max, 'min is not under max');
 
-  /// A whole ring that is green up to [value], round [child]: a timer that runs,
-  /// the hours of a day. To set a value, use a
-  /// [WeDialPicker].
+  /// A whole ring that is filled up to [value], around [child], such as for a
+  /// timer.
+  ///
+  /// To set a value, use a [WeDialPicker].
   const WeGauge.dial({
     super.key,
     required this.value,
@@ -66,45 +65,49 @@ class WeGauge extends StatelessWidget {
        _isDial = true,
        assert(min < max, 'min is not under max');
 
-  /// The reading.
+  /// The value; outside [min] and [max] it is shown at the end.
   final double value;
 
-  /// The least of the scale.
+  /// The lowest value of the scale.
   final double min;
 
-  /// The most of the scale.
+  /// The highest value of the scale.
   final double max;
 
-  /// Under this the reading is low.
+  /// Below this the value is low; null for no such limit.
   final double? low;
 
-  /// Over this the reading is high.
+  /// Above this the value is high; null for no such limit.
   final double? high;
 
-  /// The best reading: it says which end of the scale is the good one.
+  /// The best value. It decides whether low or high is good; the middle when
+  /// null.
   final double? optimum;
 
-  /// What stands in the middle of a dial.
+  /// What is in the middle of a dial.
   final Widget? child;
 
   final bool _isDial;
 
-  /// What stands under the reading.
+  /// What is below the value.
   final Widget? label;
 
-  /// How wide it is.
+  /// The width.
   final double size;
 
-  /// How the reading is written; null, as a share of the scale.
+  /// How the value is written; when null, as a percentage of the scale.
   final WeChartValueFormat? valueFormat;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The reading for a screen reader, where the words on it are not enough.
+  /// The value for a screen reader, when the shown text isn't enough.
   final String? semanticValue;
 
-  /// Its look over [WeThemeData.chartStyle]: the words.
+  /// Its style, over [WeThemeData.chartStyle].
+  ///
+  /// Uses only `backgroundColor`, the colour of the ring while the value is
+  /// good, `foregroundColor` and `textStyle`.
   final WeStyle? style;
 
   @override
@@ -240,7 +243,7 @@ class WeGauge extends StatelessWidget {
   }
 }
 
-/// The colour of a value in [zone]: green while all is well. Not exported.
+/// The colour of a value in [zone].
 Color weZoneInk(WePart part, RawMeterZone zone) => switch (zone) {
   RawMeterZone.optimum => part.look.backgroundColor ?? part.colors.accent,
   RawMeterZone.suboptimal => part.colors.warning,

@@ -12,28 +12,11 @@ import '../../theme.dart';
 import '../../parts/entry_open.dart';
 import '../../parts/take_key.dart';
 
-/// A field written on a rule, as a ledger is: its [labelText] in the small
-/// capitals over the line, the text typed in the medium at 16 (its [hintText]
-/// in the tertiary text colour while it is empty), the dark rule under it (2 thick
-/// while it has focus), its [helperText] or its [errorText] under the rule. No box:
-/// the rule is the field. 48 tall at [LedgerDensity.standard], each density
-/// step 4 less, the text centred in it on every platform.
+/// A text field for one line.
 ///
-/// [prefix] stands before the text in the serif (a currency sign) and makes
-/// the field a sum's: its text is typed in the serif at 22 too, as Ledger
-/// sets money ([sumOf]), sign and figures left to right in either direction,
-/// across its column as every field is; [trailing] after them (a clear or a reveal
-/// button). [enabled] false holds it in the tertiary text colour on the light rule.
-/// In a `RawForm` (or Flutter's `Form`), give it a [validator] or [onSaved]
-/// and it takes part as `TextFormField` does: the form's `validate()` shows
-/// the validator's text as its error, and a failed submit moves the focus
-/// to it. The form keeps the error and the [controller] keeps the text:
-/// `reset()` takes the error away and leaves the controller's text as it
-/// is. To empty a form, call `reset()` and then clear the controllers
-/// (`controller.clear()`).
-///
-/// The [controller] and [focusNode] are the caller's to dispose when given;
-/// when not, the field makes its own and disposes them.
+/// It takes part in a form with a [validator] or [onSaved], as Flutter's
+/// `TextFormField` does. A form's `reset()` removes the error and leaves the
+/// text of your [controller]: clear that yourself.
 ///
 /// ```dart
 /// LedgerTextField(labelText: 'Name', hintText: 'As it is on the account', controller: name)
@@ -47,7 +30,7 @@ import '../../parts/take_key.dart';
 /// LedgerTextField(labelText: 'Email', errorText: 'Enter an email address', onChanged: (v) {})
 /// ```
 class LedgerTextField extends StatefulWidget {
-  /// A field named [labelText] on its rule.
+  /// A field labelled [labelText].
   const LedgerTextField({
     this.controller,
     this.focusNode,
@@ -81,128 +64,115 @@ class LedgerTextField extends StatefulWidget {
   }) : assert(maxLines == null || maxLines > 0),
        assert(minLines == null || minLines > 0);
 
-  /// The text; the field's own when null.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// Its focus; the field's own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// What the field is, over the line in the small capitals; its spoken
-  /// name.
+  /// The label above it.
   final String? labelText;
 
-  /// Shown while it is empty, in the tertiary text colour.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// The whole text as it could go on; what is still missing is shown after the
+  /// caret, in grey.
+  ///
+  /// Tab takes all of it, Alt or Ctrl with the arrow key one word, and Escape
+  /// hides it. On a phone a small button takes it.
   final String? suggestion;
 
-  /// Help under the rule.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the rule in the danger red; null while it is
-  /// fine.
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Before the text, in the serif: a currency sign, a unit. A field with
-  /// one is a sum's, its text typed in the serif ([sumOf]).
+  /// The sign of a currency before the text. It makes the text larger, as for
+  /// an amount.
   final String? prefix;
 
-  /// After the text: a small button (a clear, a reveal).
+  /// A small button at the end, such as one to clear the text.
   final Widget? trailing;
 
-  /// Whether it must be filled: its label carries a mark, and a screen
-  /// reader says so.
+  /// Whether something must be typed.
   final bool isRequired;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be selected but not changed.
+  /// Whether the text can only be read and copied.
   final bool readOnly;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, as for a password.
   final bool obscureText;
 
   /// {@macro ledger.autofocus}
   final bool autofocus;
 
-  /// The keyboard the field asks for.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// How the keyboard capitalizes the text.
+  /// When the keyboard begins with a capital letter.
   final TextCapitalization textCapitalization;
 
-  /// Formatters run over the text as they are typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// What the platform's autofill may fill in.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// How many lines it grows to; 1 keeps it to one, null lets it grow.
+  /// The number of lines it grows to; null for no limit.
   final int? maxLines;
 
-  /// How many lines it stands at the least.
+  /// The least number of lines.
   final int? minLines;
 
-  /// Called with the text as they are typed.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the keyboard submits them; the field gives
-  /// up the focus. A field that keeps the focus after the action key (one
-  /// adding another) takes it in [onEditingComplete] instead, never both:
-  /// told of a submit while it keeps the focus, a field restarts its text
-  /// input, and a browser's then takes no typing.
+  /// Called with the text when the keyboard's action button is pressed. The
+  /// field then loses the focus; to keep it, use [onEditingComplete] instead.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called when the keyboard's action key is pressed, in place of the field
-  /// giving up the focus; see [onSubmitted].
+  /// Called when the keyboard's action button is pressed. The field keeps the
+  /// focus then.
   final VoidCallback? onEditingComplete;
 
-  /// Checks the text when the enclosing `RawForm` (or Flutter's `Form`)
-  /// validates, as `TextFormField`'s validator does: the text it returns
-  /// show under the field as its [errorText] would. Null, with [onSaved]
-  /// null too: the field takes no part in a form.
+  /// Checks the text in a form and returns an error text, or null when it is
+  /// right.
   final FormFieldValidator<String>? validator;
 
-  /// Given the text when the enclosing form saves.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs before the form is submitted; null: as the form
-  /// says.
+  /// When [validator] is called before the form is sent; null follows the form.
   final AutovalidateMode? autovalidateMode;
 
-  /// The field's look, over `components.textField`. Its `edge` is the rule's
-  /// colour, `fill` a paper behind the written line, `padding` round the line,
-  /// `foreground` the text colour and `textStyle` the text's; a field is
-  /// `focused`, `error` or `disabled` as it stands.
+  /// Its style, over [LedgerComponentThemes.textField]. `sideColor` is the line
+  /// below the text.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor` and `iconSize`.
   final LedgerStyle? style;
 
-  /// The text's style: the medium at 16 on a 24 line.
+  /// The text style of what is typed.
   static TextStyle textStyleOf(LedgerThemeData t) => t.rowTitle
       .sized(16)
       .line(24)
       .copyWith(leadingDistribution: TextLeadingDistribution.even);
 
-  /// A sum's text, and its prefix's: the serif at 22 on the same 24 line.
+  /// The text style of an amount, which is a field with a [prefix].
   static TextStyle sumOf(LedgerThemeData t) => t.figureSmall
       .sized(22)
       .line(24)
       .tracked(0)
       .copyWith(leadingDistribution: TextLeadingDistribution.even);
 
-  /// The line's height at [t]'s density: 48 at standard.
+  /// The height of the field in [t].
   static double heightOf(LedgerThemeData t) =>
       t.density.height(_height, least: 24);
 
@@ -581,7 +551,7 @@ class _LedgerTextFieldState extends State<LedgerTextField> {
 
   static const double _gap = 6;
 
-  /// The space kept round a field that comes into view on taking the focus.
+  /// The space kept around a field that scrolls into view.
   static const double _revealRoom = 24;
 }
 

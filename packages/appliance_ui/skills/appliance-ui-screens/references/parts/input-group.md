@@ -13,24 +13,24 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `ApplianceInputGroup(…)`
 
-- `TextEditingController? controller`: The text's controller; one you give is yours to dispose.
+- `TextEditingController? controller`: The controller for the text; null creates one.
 - `FocusNode? focusNode`
 - `String? labelText`: Identifies the value and its unit.
-- `String? hintText`: What the well says while it is empty.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
-- `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
-- `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
-- `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
-- `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
-- `String? semanticLabel`: The field's name for a screen reader, when `labelText` is not shown.
-- `String? prefix`: What stands before the text ("£", "https://").
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? hint`: A widget in place of `hintText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`; with one the field has an error.
+- `String? semanticLabel`: The name for a screen reader, when there is no `labelText`.
+- `String? prefix`: The text before what the user types, as "£" or "https://".
 - `String? suffix`: Fixed kilogram unit beside the editable value.
 - `ValueChanged<String>? onChanged`: Receives only the editable portion.
-- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key submits the text.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
 - `TextInputType? keyboardType`: Requests a keyboard with decimal input.
-- `List<TextInputFormatter>? inputFormatters`: Formatters run on every change.
-- `bool enabled = true`: Whether the field takes words.
+- `List<TextInputFormatter>? inputFormatters`: Formatters for the text, as in `TextField`.
+- `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel
 

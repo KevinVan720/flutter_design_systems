@@ -14,66 +14,50 @@ import '../../styled.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// How large a [Fluent2Stat]'s figure is: [medium] title1 (32/40, the
-/// default, a tile in a row), [large] largeTitle (40/52, the one lead
-/// figure of a view).
+/// The size of a [Fluent2Stat]'s number.
 enum Fluent2StatSize {
-  /// The medium size.
+  /// 32, for several side by side; the default.
   medium,
 
-  /// The large size.
+  /// 40, for the most important number of a page.
   large,
 }
 
-/// A stat's change against a named period: its text ([text], "+12%
-/// vs last week"), its direction ([up]) and whether that direction is good
-/// ([good]; null takes up as good). Drawn as a tint badge in success's
-/// green when good, danger's red when not, with the arrow of its
-/// direction.
+/// How a number has changed.
 ///
 /// ```dart
 /// Fluent2StatDelta('-3 h vs last week', up: false, good: true)
 /// ```
 @immutable
 class Fluent2StatDelta {
-  /// A change reading [text], going [up] or down.
+  /// A change with [text], such as "+12% vs last week".
   const Fluent2StatDelta(this.text, {this.child, this.up = true, this.good});
 
-  /// The change's words, such as "+12% vs last week".
+  /// The text.
   final String text;
 
-  /// [text] as a widget of the app's own, drawn in its place; [text]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [text], which still names it for a screen reader.
   final Widget? child;
 
-  /// Whether the figure went up.
+  /// Whether the number went up; false for down.
   final bool up;
 
-  /// Whether the change is good; null takes up as good.
+  /// Whether the change is good, which makes it green instead of red. When null, up is good.
   final bool? good;
 
-  /// Whether it reads as good news.
+  /// Whether it is shown as good.
   bool get isGood => good ?? up;
 }
 
-/// One figure and what it measures, a dashboard's stat tile (Fluent has no stat component; this one is composed
-/// from its type ramp, its Card surface and its Badge): the [label] in
-/// caption1 over the [value] in title1 (largeTitle at [Fluent2StatSize.large])
-/// with figures of one width and an optional [unit] after it in body1, a
-/// [delta] badge beside it, a quiet [caption] under it, a [trend]
-/// sparkline at its foot and an [icon] at its start. On a Fluent card
-/// (`neutralCardBackground`, 4 corners, 12 round, `shadow4`) unless
-/// [framed] is false; with [onPressed] the card opens what it counts. Read as
-/// one: label, value, delta, caption.
+/// A number with a label, as on a dashboard. It can also show its change and a small chart.
 ///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put several in a [RawStatGroup], so that their numbers have the same size.
 ///
 /// ```dart
 /// Fluent2Stat(label: Text('Files shared'), value: Text('1,284'), delta: Fluent2StatDelta('+12% vs last week'), caption: Text('Across 6 channels'))
 /// ```
 class Fluent2Stat extends StatelessWidget {
-  /// A stat: [value] under its [label].
+  /// A card with [label] and [value].
   const Fluent2Stat({
     required this.label,
     required this.value,
@@ -91,34 +75,34 @@ class Fluent2Stat extends StatelessWidget {
     super.key,
   });
 
-  /// What the figure counts.
+  /// What the number is.
   final Widget label;
 
-  /// The figure, formatted ("1,284", "6.2").
+  /// The number as text, such as "1,284".
   final Widget value;
 
-  /// The unit after the figure ("GB", "h").
+  /// The unit after the number, such as "GB".
   final Widget? unit;
 
-  /// The change against a period; null shows none.
+  /// How the number has changed.
   final Fluent2StatDelta? delta;
 
-  /// A quiet line under the figure.
+  /// A small text under the number.
   final Widget? caption;
 
-  /// A glyph before the label, in the brand.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// The figure's recent values, drawn as a sparkline at the foot.
+  /// The last values, for a small chart. It needs at least two.
   final List<double>? trend;
 
-  /// Fluent's `size`: the figure's type.
+  /// The size of the number.
   final Fluent2StatSize size;
 
-  /// Draw the card round it.
+  /// Whether it is on a card.
   final bool framed;
 
-  /// What a press on the card does; null is a still tile.
+  /// Called when the card is pressed; null makes it a plain card. Not used when [framed] is false.
   final VoidCallback? onPressed;
 
   /// {@macro fluent2.focusNode}
@@ -127,14 +111,9 @@ class Fluent2Stat extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.stat]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.stat], around the whole component; see [Fluent2Styled].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   @override
@@ -286,7 +265,7 @@ class Fluent2Stat extends StatelessWidget {
     final windows = fluent2OnWindows(t);
     Widget card(Fluent2Press press) => Container(
       padding: EdgeInsets.all(t.spacing.m),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: windows
             ? fluent2WinCardFill(t, press)
             : press.pick(
@@ -375,16 +354,14 @@ class Fluent2Stat extends StatelessWidget {
   }
 }
 
-/// One item of a [Fluent2MetaLine]: its [text] and an optional [icon]
-/// before it; [keepOnPhone] holds it whole while the others shorten (a time, a
-/// count).
+/// A text in a [Fluent2MetaLine].
 ///
 /// ```dart
 /// Fluent2MetaItem('Edited 2h ago', icon: Fluent2Icon(Fluent2Icons.clock), keepOnPhone: true)
 /// ```
 @immutable
 class Fluent2MetaItem {
-  /// One item of a meta line, reading [text].
+  /// An item with [text].
   const Fluent2MetaItem(
     this.text, {
     this.child,
@@ -392,43 +369,35 @@ class Fluent2MetaItem {
     this.keepOnPhone = false,
   });
 
-  /// The item's words.
+  /// The text.
   final String text;
 
-  /// [text] as a widget of the app's own, drawn in its place; [text]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [text], which still names it for a screen reader.
   final Widget? child;
 
-  /// The glyph before [text]; null shows none.
+  /// An icon before [text].
   final Widget? icon;
 
-  /// Whether the item stays whole while the others shorten on a narrow screen.
+  /// Whether it stays whole while the others are cut off when the line is too long.
   final bool keepOnPhone;
 }
 
-/// What parts a [Fluent2MetaLine]'s items: a middle [dot] (the default) or
-/// a [bullet].
+/// The sign between the items of a [Fluent2MetaLine].
 enum Fluent2MetaSeparator {
-  /// A middle dot between the items.
+  /// A small dot, the default.
   dot,
 
-  /// A bullet between the items.
+  /// A larger dot.
   bullet,
 }
 
-/// One dense line of facts about an item, as Fluent's list rows and file
-/// cards set them ("Kai Tanaka · Edited 2h ago · 4 comments"): [items] in
-/// caption1 in the second text colour, each after its optional 12 glyph, parted
-/// by the [separator] in the third text colour; the items not kept shorten with an
-/// ellipsis so the line never wraps (the kept ones too, once even they
-/// overrun the width). Derived: composed from Fluent's
-/// caption1 and text colours. Read as one, the items in order.
+/// A few facts on one line, such as "Kai Tanaka · Edited 2h ago · 4 comments".
 ///
 /// ```dart
 /// Fluent2MetaLine(items: const [Fluent2MetaItem('Kai Tanaka', icon: Fluent2Icon(Fluent2Icons.person)), Fluent2MetaItem('Edited 2h ago', keepOnPhone: true)])
 /// ```
 class Fluent2MetaLine extends StatelessWidget {
-  /// A line of [items] with a mark between each.
+  /// A line with [items].
   const Fluent2MetaLine({
     required this.items,
     this.separator = Fluent2MetaSeparator.dot,
@@ -439,17 +408,10 @@ class Fluent2MetaLine extends StatelessWidget {
   /// The items, in order.
   final List<Fluent2MetaItem> items;
 
-  /// The mark between items.
+  /// The sign between the items.
   final Fluent2MetaSeparator separator;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.stat]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Its style, over [Fluent2ComponentThemes.stat], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -575,18 +537,13 @@ class Fluent2MetaLine extends StatelessWidget {
   }
 }
 
-/// A figure that counts its way to [value] (a total updating, a tile
-/// arriving): its digits run from the value before (from [from] on its
-/// first showing, when given) over 500 ms, easing out, in figures of one
-/// width so the line never jitters; at once under Reduce
-/// Motion. Formatted by [format] (whole numbers, grouped in the app's
-/// language, by default). A screen reader hears only where it lands.
+/// A number that counts up or down to its new [value].
 ///
 /// ```dart
 /// Fluent2Counter(value: 1284, from: 0, style: Fluent2CounterStyle.title1)
 /// ```
 class Fluent2Counter extends StatelessWidget {
-  /// A figure that counts to [value].
+  /// A number that counts to [value].
   const Fluent2Counter({
     required this.value,
     this.from,
@@ -596,21 +553,19 @@ class Fluent2Counter extends StatelessWidget {
     super.key,
   });
 
-  /// The figure shown.
+  /// The number.
   final double value;
 
-  /// Where it starts on its first showing; null starts at [value].
+  /// The number to start from at first; when null, it doesn't count at first.
   final double? from;
 
-  /// The text a value is drawn in; null rounds to a whole number, grouped
-  /// in the app's language (`RawWidgetsLocalizations.formatDecimal`: 1,284
-  /// in English).
+  /// Writes the number as text; when null, a whole number as the app's language writes it.
   final String Function(double value)? format;
 
-  /// The figure's type.
+  /// The size of the text.
   final Fluent2CounterStyle style;
 
-  /// The text colour; null is the first text colour.
+  /// The colour; the text colour when null.
   final Color? color;
 
   @override
@@ -669,17 +624,17 @@ class Fluent2Counter extends StatelessWidget {
   }
 }
 
-/// The ramp step a [Fluent2Counter] is set in.
+/// The size of a [Fluent2Counter].
 enum Fluent2CounterStyle {
-  /// Set in body1 strong.
+  /// 14, semibold.
   body1Strong,
 
-  /// Set in subtitle1.
+  /// 20, semibold.
   subtitle1,
 
-  /// Set in title1.
+  /// 32, semibold.
   title1,
 
-  /// Set in largeTitle.
+  /// 40, semibold.
   largeTitle,
 }

@@ -1,13 +1,11 @@
-/// Headless widgets plus the shape, colour and motion primitives Flutter
-/// design systems share: ui_core handles input, keyboard navigation, focus,
-/// semantics and motion, and your builders draw every state. It depends on
-/// Flutter alone.
+/// Widgets without an appearance of their own, for building a design system:
+/// ui_core handles input, the keyboard, focus, screen readers and motion, and
+/// your builders draw every state.
 ///
-/// Design system packages built on it re-export it. To build a design system
-/// of your own, start with the guides the README links and the Recipes
-/// category. For an AI coding agent building one, the
-/// [ui_core_design_system skill](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/skills/ui_core_design_system)
-/// carries the same recipes.
+/// A design system package built on it exports it again. To build one of your
+/// own, start with the guides the README links to and with the Recipes
+/// category. For a coding agent there is the [ui_core_design_system
+/// skill](https://github.com/wenkaifan0720/flutter_design_systems/tree/main/skills/ui_core_design_system).
 library;
 
 export 'src/above_keyboard.dart';
@@ -60,6 +58,7 @@ export 'src/keyline_region.dart';
 export 'src/list_detail.dart';
 export 'src/list_row.dart';
 export 'src/localizations.dart';
+export 'src/marks.dart';
 export 'src/mentions.dart';
 export 'src/menu_row.dart';
 export 'src/menubar.dart';
@@ -95,7 +94,7 @@ export 'src/shell_insets.dart';
 export 'src/shortcut_label.dart';
 export 'src/side_sheet.dart';
 export 'src/slider.dart';
-export 'src/soft_shadow.dart';
+export 'src/soft_shadow.dart' hide debugShapesAsNets;
 export 'src/sound_bars.dart';
 export 'src/spacing.dart';
 export 'src/split_button.dart';
@@ -108,6 +107,7 @@ export 'src/system_fonts.dart';
 export 'src/tabs.dart';
 export 'src/tag_input.dart';
 export 'src/tap_target.dart';
+export 'src/tile.dart';
 export 'src/text_field.dart';
 export 'src/text_selection.dart';
 export 'src/theme_extensions.dart';

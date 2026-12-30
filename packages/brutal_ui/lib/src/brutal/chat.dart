@@ -1,5 +1,4 @@
-/// Brutal's chat bubble: [BrutalMessageBubble], one message on a square
-/// slab in the rule.
+/// A message in a chat.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,27 +13,21 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatMessage, RawChatRunPosition, RawChatSide, RawChatStatus;
 
-/// One chat message: a square slab in the look's rule, the surface for an
-/// incoming message at the reading start, the lead block for the app
-/// user's own at the end, at most four fifths of the width.
+/// A message in a chat: at the start for one that came in, and at the end in
+/// [BrutalColors.lead] for the user's own.
 ///
-/// A run of one sender's messages ([position]; work it out from a list with
-/// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
-/// name in caption type over the first incoming one, the time and the
-/// [status] (its glyph and words) under the last, and a step of space
-/// after it. A message that could not be sent says "Not sent" in the
-/// danger colour, with a Try again button when [onRetry] is given.
+/// [position] says where it is among several from the same person, which stand
+/// close together; [RawChatMessage.runPositionsOf] works it out. The [sender]
+/// is shown above the first, and the time and the [status] below the last.
 ///
-/// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
-/// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
-/// again action. Wrap it in a [BrutalContextMenu] for Copy, Reply and
-/// Delete on a long press, a right click or the menu key.
+/// A message that failed says "Not sent", with a button when [onRetry] is set.
+/// For a menu on a message, put a [BrutalContextMenu] around it.
 ///
 /// ```dart
 /// BrutalMessageBubble(side: RawChatSide.outgoing, text: 'See you at six', time: sentAt, status: RawChatStatus.read)
 /// ```
 class BrutalMessageBubble extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message with this [text], from this [side].
   const BrutalMessageBubble({
     super.key,
     required this.side,
@@ -48,33 +41,34 @@ class BrutalMessageBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Who sent it: [RawChatSide.outgoing] is the app user's.
+  /// Who sent it. [RawChatSide.outgoing] is the user.
   final RawChatSide side;
 
-  /// The message's words: drawn, and read.
+  /// The text. A screen reader reads it also when there is a [child].
   final String text;
 
-  /// What the message holds, in [text]'s place (a photo); [text] still
-  /// names it for a screen reader.
+  /// The content instead of [text], such as a photo.
   final Widget? child;
 
-  /// Where it sits in its sender's run.
+  /// Where it is among several from the same person.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of a run; an outgoing
-  /// one is the user's ("You").
+  /// The name above the first of several that came in.
   final String? sender;
 
-  /// When it was sent, under the last of a run on the reader's clock.
+  /// When it was sent, shown below the last of several.
   final DateTime? time;
 
-  /// What became of an outgoing message.
+  /// What became of a message of the user, such as sent or read.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again button under it.
+  /// Sends a failed message again; null shows no button.
   final VoidCallback? onRetry;
 
-  /// The slab's style: its `fill`, `foreground`, `edge` and `padding`.
+  /// Its style.
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `sideColor` and `padding`. The
+  /// theme has none for it.
   final BrutalStyle? style;
 
   @override

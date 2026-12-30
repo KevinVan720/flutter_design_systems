@@ -10,31 +10,29 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'tooltip.dart';
 
-/// The two ends of an [AntRangeSlider].
+/// The start and the end of an [AntRangeSlider].
 ///
 /// {@category Inputs}
 typedef AntRangeValues = RawRangeValues;
 
-/// Words under one value of an [AntSlider].
+/// A label below a value of an [AntSlider].
 ///
 /// {@category Inputs}
 @immutable
 class AntSliderMark {
-  /// The words [label] under [value].
+  /// A mark with [label] below [value].
   const AntSliderMark(this.value, this.label);
 
-  /// Where it stands.
+  /// The value.
   final double value;
 
-  /// Its words.
+  /// The label.
   final String label;
 }
 
-/// A value between two ends, dragged along a line. A dark bubble says it while
-/// the handle is under a pointer or held.
+/// A control to select a value by dragging a handle along a line.
 ///
-/// The arrow keys move it by a step, Page Up and Page Down by a larger one,
-/// Home and End to its ends.
+/// The arrow keys, Page Up, Page Down, Home and End change it too.
 ///
 /// ```dart
 /// AntSlider(
@@ -46,7 +44,7 @@ class AntSliderMark {
 ///
 /// {@category Inputs}
 class AntSlider extends StatelessWidget {
-  /// A slider at [value].
+  /// A slider for [value].
   const AntSlider({
     super.key,
     required this.value,
@@ -69,63 +67,65 @@ class AntSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is not under max');
 
-  /// Where it stands.
+  /// The value.
   final double value;
 
-  /// Called while it is dragged; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// Its least value.
+  /// The lowest value.
   final double min;
 
-  /// Its largest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps it has; any value when null.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// Words under some of its values, each with a dot on the line.
+  /// Labels below some of the values, each with a dot on the line.
   final List<AntSliderMark> marks;
 
-  /// Whether each of the [divisions] has a dot on the line.
+  /// Whether there is a dot on the line for each of the [divisions].
   final bool showTicks;
 
-  /// Where the filled part starts; at [min] when null. For a value that goes
-  /// both ways, such as an exposure, give it the middle.
+  /// The value from which it is filled; [min] when null. Use the middle for a
+  /// value that goes in both directions.
   final double? fillFrom;
 
-  /// What the bubble says for a value; the number when null.
+  /// Returns the text above the handle for a value; the number when null.
   final String Function(double value)? tooltip;
 
-  /// Whether there is a bubble; on a phone the thumb of a finger hides it, and
-  /// there is none.
+  /// Whether the value is shown above a handle under the pointer or while it is
+  /// dragged; never on a phone.
   final bool showTooltip;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader says for a value; the bubble's words when null.
+  /// Returns what a screen reader says for a value; when null, the text above
+  /// the handle.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag begins.
+  /// Called when a drag begins.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.sliderStyle]: the filled part
-  /// ([AntStyle.foregroundColor]), the line under it
-  /// ([AntStyle.backgroundColor]) and the handle ([AntStyle.iconColor],
-  /// [AntStyle.sideColor]).
+  /// Its style, over [AntThemeData.sliderStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the filled part,
+  /// `backgroundColor`, that of the rest, `iconColor`, that of the handle,
+  /// `sideColor`, that of its border, and `mouseCursor`.
   final AntStyle? style;
 
   @override
@@ -192,7 +192,7 @@ class AntSlider extends StatelessWidget {
   }
 }
 
-/// A span between two ends: two handles on one line.
+/// A slider with two handles, to choose a range.
 ///
 /// ```dart
 /// AntRangeSlider(
@@ -204,7 +204,7 @@ class AntSlider extends StatelessWidget {
 ///
 /// {@category Inputs}
 class AntRangeSlider extends StatelessWidget {
-  /// A slider from [values]' start to its end.
+  /// A slider for [values].
   const AntRangeSlider({
     super.key,
     required this.values,
@@ -225,53 +225,60 @@ class AntRangeSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is not under max');
 
-  /// Where the two handles stand.
+  /// The start and the end of the range.
   final AntRangeValues values;
 
-  /// Called while one is dragged; null turns it off.
+  /// Called with the new range while it changes; null disables it.
   final ValueChanged<AntRangeValues>? onChanged;
 
-  /// Its least value.
+  /// The lowest value.
   final double min;
 
-  /// Its largest value.
+  /// The highest value.
   final double max;
 
-  /// How many steps it has; any value when null.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// The least there is between the two.
+  /// The smallest distance between the start and the end.
   final double minGap;
 
-  /// Words under some of its values, each with a dot on the line.
+  /// Labels below some of the values, each with a dot on the line.
   final List<AntSliderMark> marks;
 
-  /// Whether each of the [divisions] has a dot on the line.
+  /// Whether there is a dot on the line for each of the [divisions].
   final bool showTicks;
 
-  /// What a handle's bubble says for a value; the number when null.
+  /// Returns the text above the handle for a value; the number when null.
   final String Function(double value)? tooltip;
 
-  /// Whether a handle under a pointer has a bubble.
+  /// Whether the value is shown above a handle under the pointer or while it is
+  /// dragged; never on a phone.
   final bool showTooltip;
 
-  /// What a screen reader calls the first handle.
+  /// The name of the first handle for a screen reader; "Range start" in the
+  /// app's language when null.
   final String? startLabel;
 
-  /// What a screen reader calls the second one.
+  /// The name of the second handle for a screen reader; "Range end" in the
+  /// app's language when null.
   final String? endLabel;
 
-  /// What a screen reader says for a value; the bubble's words when null.
+  /// Returns what a screen reader says for a value; when null, the text above
+  /// the handle.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called as a drag begins.
+  /// Called when a drag begins.
   final ValueChanged<AntRangeValues>? onChangeStart;
 
-  /// Called as a drag ends.
+  /// Called when a drag ends.
   final ValueChanged<AntRangeValues>? onChangeEnd;
 
-  /// Its look over [AntThemeData.sliderStyle]: the filled part, the line under
-  /// it and the handles.
+  /// Its style, over [AntThemeData.sliderStyle].
+  ///
+  /// Uses only `foregroundColor`, the colour of the filled part,
+  /// `backgroundColor`, that of the rest, `iconColor`, that of the handles, and
+  /// `sideColor`, that of their border.
   final AntStyle? style;
 
   @override

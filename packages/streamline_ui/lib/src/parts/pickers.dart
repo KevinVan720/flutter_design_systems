@@ -19,13 +19,11 @@ Set<WidgetState> _held(Set<WidgetState> states) => {
   if (states.contains(WidgetState.dragged)) WidgetState.pressed,
 };
 
-/// A value picked by turning a chrome knob: a ribbed skirt round a turned
-/// cap, its engraved pointer standing at the value on a scale printed round
-/// it. The value reads in a small window at the dial's foot.
+/// A knob that is turned to choose a value, with a scale round it and the value
+/// below.
 ///
-/// Drag it round, or step it with the arrow keys: it clicks from one [step]
-/// to the next. Keyboard focus lights the lamp under the knob. It turns
-/// clockwise for more in every language, as a knob does.
+/// Drag it round or use the arrow keys; it moves from one [step] to the next.
+/// Clockwise is always more, also where text runs from right to left.
 ///
 /// ```dart
 /// StreamlineDialPicker(
@@ -40,7 +38,7 @@ Set<WidgetState> _held(Set<WidgetState> states) => {
 ///
 /// {@category Inputs}
 class StreamlineDialPicker extends StatelessWidget {
-  /// A dial from [min] to [max] standing at [value].
+  /// A knob from [min] to [max], at [value].
   const StreamlineDialPicker({
     super.key,
     required this.value,
@@ -59,49 +57,49 @@ class StreamlineDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The value the knob points to.
+  /// The value it points to.
   final double value;
 
-  /// Called with each new value; null turns the dial off.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// The least value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The values it clicks to: every [step] from [min].
+  /// The distance between two values it can have, from [min] on.
   final double step;
 
-  /// About how many figures the scale prints.
+  /// About how many numbers the scale has.
   final int tickCount;
 
-  /// The dial's width and height; it grows with the reader's text, to 160 %.
-  /// Below 150 the scale prints only its least and greatest figures.
+  /// The width and height. It grows with the user's text size, up to 1.6 times.
+  /// Below 150 the scale has only its least and largest number.
   final double size;
 
-  /// How a value reads, on the scale, in the window and to a screen reader.
+  /// Writes a value for the scale, for the box below and for a screen reader.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag or a key starts changing the value.
+  /// Called when a drag or a key begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends, or after a key changed the value.
+  /// Called when a drag ends, or after a key changed the value.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [StreamlineThemeData.dialPickerStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.dialPickerStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -153,7 +151,7 @@ class StreamlineDialPicker extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: RepaintBoundary(
-                  child: InkPaint(
+                  child: StreamlinePaint(
                     painter: _ScalePainter(scale, knob, d.states),
                   ),
                 ),
@@ -202,9 +200,9 @@ class StreamlineDialPicker extends StatelessWidget {
   }
 }
 
-/// The small window a picker's value is lit behind.
+/// The small box that shows a picker's value.
 class ReadingWindow extends StatelessWidget {
-  /// A window showing [child], in figures of even width.
+  /// A box with [child], in numbers of equal width.
   const ReadingWindow({
     required this.kind,
     super.key,
@@ -213,18 +211,18 @@ class ReadingWindow extends StatelessWidget {
     this.widest = const [],
   });
 
-  /// The kind of part it is drawn for, whose choice to sit in a seat it
-  /// follows ([StreamlineMerges.byKind]).
+  /// The component it belongs to, whose choice in [StreamlineMerges.byKind] it
+  /// follows.
   final Type kind;
 
   /// The value, a [Text].
   final Widget child;
 
-  /// Whether the lamp behind it is on.
+  /// Whether it is lit.
   final bool lit;
 
-  /// The longest values it shows: it is as wide as the widest, so that it
-  /// keeps still as the value changes.
+  /// The longest values it can show. It is as wide as the widest of them, so
+  /// its width doesn't change with the value.
   final List<String> widest;
 
   static const EdgeInsets _pad = EdgeInsets.symmetric(
@@ -242,7 +240,7 @@ class ReadingWindow extends StatelessWidget {
       height: 1.3,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    return InkPaint(
+    return StreamlinePaint(
       painter: _Glass(m, streamlineSeated(context, kind)),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -277,9 +275,8 @@ class _Glass extends CustomPainter {
   bool shouldRepaint(_Glass old) => old.m != m || old.seated != seated;
 }
 
-/// A chrome knob from above: a ribbed skirt, a turned cap and an engraved
-/// pointer at [turn] radians clockwise from straight up. Pressed, it sits
-/// closer to its plate.
+/// Draws a chrome knob whose pointer is turned by [turn] radians, clockwise
+/// from the top.
 void _knob(Metal m, Canvas c, Offset o, double r, double turn, PV v) {
   if (v.focus > 0) {
     // The lamp stands under the knob's foot: its light comes out below,
@@ -368,7 +365,7 @@ void _knob(Metal m, Canvas c, Offset o, double r, double turn, PV v) {
     );
 }
 
-/// A dial's printed scale: where its marks and figures go round a knob.
+/// The scale round a knob: the places of its marks and numbers.
 @immutable
 class _DialScale {
   const _DialScale({
@@ -381,15 +378,16 @@ class _DialScale {
 
   final RawDialDetails details;
 
-  /// Whether every long mark has its figure; only the two ends when false.
+  /// Whether every long mark has a number; if not, only the first and the last
+  /// have one.
   final bool every;
 
-  /// How many steps the scale marks; 0 for too many to print.
+  /// How many steps have a mark; 0 when there are too many for marks.
   final int steps;
   final TextStyle style;
   final TextDirection direction;
 
-  /// From the knob's edge to a figure: the marks and the air round them.
+  /// The space from the knob to the numbers, for the marks.
   static const double marks = 20;
 
   TextPainter words(RawScaleTick t) => TextPainter(
@@ -398,18 +396,18 @@ class _DialScale {
     maxLines: 1,
   )..layout();
 
-  /// How far a box of [s] reaches out from its middle along [angle].
+  /// How far a box of size [s] reaches from its centre at [angle].
   static double reach(Size s, double angle) =>
       (math.cos(angle) * s.width / 2).abs() +
       (math.sin(angle) * s.height / 2).abs();
 
-  /// Whether the mark at [t] has its figure.
+  /// Whether the mark [t] has a number.
   bool named(RawScaleTick t) =>
       every || t == details.ticks.first || t == details.ticks.last;
 
-  /// The knob's radius in a dial of half-width [r]: as large as leaves every
-  /// figure inside the dial's square, and [foot] clear for the value's
-  /// window.
+  /// The radius of the knob in a square of half the width [r], with [foot] left
+  /// free for the value below. It is as large as the numbers of the scale
+  /// allow.
   double knobRadius(double r, double foot) {
     var most = math.min(r * 0.54, r - foot - 5);
     for (final t in details.ticks) {
@@ -495,13 +493,10 @@ class _ScalePainter extends CustomPainter {
       !old.scale.same(scale) || old.knob != knob || old.off != off;
 }
 
-/// A value picked on a radio's tuning dial: a printed scale that slides
-/// behind a window's glass, under a needle that stands still. The value
-/// reads in a small window above it.
+/// A ruler that slides under a needle to choose a value, with the value above
+/// it.
 ///
-/// Drag the scale, fling it, or step it with the arrow keys; it settles on a
-/// [step]. It curves away into the dark at both ends. Keyboard focus lights
-/// the lamp behind the window.
+/// Drag or throw it, or use the arrow keys; it comes to rest at a [step].
 ///
 /// ```dart
 /// StreamlineRulerPicker(
@@ -516,7 +511,7 @@ class _ScalePainter extends CustomPainter {
 ///
 /// {@category Inputs}
 class StreamlineRulerPicker extends StatelessWidget {
-  /// A scale from [min] to [max] standing at [value].
+  /// A ruler from [min] to [max], at [value].
   const StreamlineRulerPicker({
     super.key,
     required this.value,
@@ -537,38 +532,39 @@ class StreamlineRulerPicker extends StatelessWidget {
   /// The value under the needle.
   final double value;
 
-  /// Called with each new value; null turns the ruler off.
+  /// Called with each new value; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// The least value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The values it settles on: every [step] from [min].
+  /// The distance between two values it can have, from [min] on.
   final double step;
 
-  /// How many steps from one long, numbered mark to the next.
+  /// How many steps there are from one long mark with a number to the next.
   final int majorEvery;
 
-  /// How a value reads, on the scale, in the window and to a screen reader.
+  /// Writes a value for the ruler, for the box above it and for a screen
+  /// reader.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag or a key starts changing the value.
+  /// Called when a drag or a key begins to change the value.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called once the value has settled.
+  /// Called when the ruler has come to rest.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   static const double _between = 10;
@@ -578,9 +574,9 @@ class StreamlineRulerPicker extends StatelessWidget {
   static const double _mark = 20;
   static const double _under = 5;
 
-  /// Its style over [StreamlineThemeData.rulerPickerStyle]: `backgroundColor`
-  /// (its needle), `foregroundColor` and `textStyle` (its words), and its own
-  /// light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.rulerPickerStyle]. Uses
+  /// `backgroundColor` for the needle, `foregroundColor`, `textStyle` and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -692,7 +688,7 @@ class StreamlineRulerPicker extends StatelessWidget {
           const Gap(9),
           SizedBox(
             height: strip,
-            child: InkPaint(
+            child: StreamlinePaint(
               foregroundPainter: _Needle(m),
               child: MetalPart(
                 // Turned off, the whole part is drained below, frame and all.
@@ -716,7 +712,7 @@ class StreamlineRulerPicker extends StatelessWidget {
                     borderRadius: BorderRadius.circular(
                       math.max(0, m.corner(_corner) - _frame),
                     ),
-                    child: InkPaint(
+                    child: StreamlinePaint(
                       foregroundPainter: _ScaleShade(m),
                       child: scale,
                     ),
@@ -749,7 +745,7 @@ class StreamlineRulerPicker extends StatelessWidget {
   }
 }
 
-/// A ruler's scale curving away into the dark at both ends.
+/// Draws the shadow at both ends of a ruler.
 class _ScaleShade extends CustomPainter {
   _ScaleShade(this.m);
 
@@ -788,8 +784,7 @@ class _ScaleShade extends CustomPainter {
   bool shouldRepaint(_ScaleShade old) => old.m != m;
 }
 
-/// A ruler's needle: it hangs from a chrome point on the frame, over the
-/// marks, and stops short of the figures.
+/// Draws the needle of a ruler, over the marks and above the numbers.
 class _Needle extends CustomPainter {
   _Needle(this.m);
 
@@ -829,7 +824,7 @@ class _Needle extends CustomPainter {
   bool shouldRepaint(_Needle old) => old.m != m;
 }
 
-/// A chrome point on a window's frame, where it reads.
+/// Draws a chrome point on the edge, where the value is read.
 void _chromePoint(Canvas c, Metal m, Path point) => c
   ..drawPath(
     point.shift(const Offset(0, 1.4)),
@@ -846,18 +841,17 @@ void _chromePoint(Canvas c, Metal m, Path point) => c
       ..color = m.night ? const Color(0x66F6DFA4) : const Color(0x80101418),
   );
 
-/// A wheel picker's drum, as [StreamlineWheelPicker] takes it: how many
-/// items it has and how each reads.
+/// A wheel of a [StreamlineWheelPicker]: how many items it has and the text of
+/// each.
 typedef StreamlineWheelColumn = RawPickerColumn;
 
-/// Choices printed on drums behind a window, as on an odometer: flung,
-/// dragged, or stepped with the arrow keys on the drum that has the focus.
-/// Two chrome points on the window's frame mark the row it reads.
+/// Wheels to choose from, as the hours and the minutes of a time. Two points on
+/// the edge mark the chosen row.
 ///
-/// The drums curve away into the dark above and below. Keyboard focus lights
-/// the lamp behind its drum. They stand in reading order; for a time, whose
-/// hours come before its minutes in every language, put the picker in a
-/// left-to-right [Directionality].
+/// Drag or throw a wheel, or use the arrow keys on the one with the focus.
+///
+/// The wheels stand in reading order. Hours come before minutes in every
+/// language, so for a time put the picker in a left-to-right [Directionality].
 ///
 /// ```dart
 /// StreamlineWheelPicker(
@@ -876,7 +870,7 @@ typedef StreamlineWheelColumn = RawPickerColumn;
 ///
 /// {@category Inputs}
 class StreamlineWheelPicker extends StatelessWidget {
-  /// Drums of [columns] standing at [selection].
+  /// A picker with [columns], at [selection].
   const StreamlineWheelPicker({
     super.key,
     required this.columns,
@@ -888,26 +882,26 @@ class StreamlineWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The drums.
+  /// The wheels.
   final List<StreamlineWheelColumn> columns;
 
-  /// Each drum's chosen index.
+  /// The index each wheel is at.
   final List<int> selection;
 
-  /// Called with each new choice; null turns it off.
+  /// Called with each new selection; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many items each drum shows: 3 for a narrow window.
+  /// How many items of a wheel show; 3 suits a small space.
   final int visibleItemCount;
 
-  /// Whether the first drum takes the focus when first shown.
+  /// Whether the first wheel takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [StreamlineThemeData.wheelPickerStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.wheelPickerStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -953,7 +947,7 @@ class StreamlineWheelPicker extends StatelessWidget {
           ),
         ),
       ),
-      columnBuilder: (context, details, wheel) => InkPaint(
+      columnBuilder: (context, details, wheel) => StreamlinePaint(
         foregroundPainter: _DrumShade(m),
         child: MetalPart(
           // Turned off, the whole window is drained below, frame and all.
@@ -966,7 +960,7 @@ class StreamlineWheelPicker extends StatelessWidget {
           ),
         ),
       ),
-      layoutBuilder: (context, list) => InkPaint(
+      layoutBuilder: (context, list) => StreamlinePaint(
         painter: _DrumCase(m, seated),
         foregroundPainter: _ReadingPoints(m),
         child: Padding(
@@ -1001,8 +995,8 @@ class StreamlineWheelPicker extends StatelessWidget {
 // The dark round a drum, inside its case.
 const double _drumGap = 2.6;
 
-/// A drum's printed face; keyboard focus lights it from behind, round the
-/// row it reads: through the face, and out past its sides into the case.
+/// Draws a wheel. With the keyboard focus, a light behind it shows round the
+/// chosen row.
 void _drum(Metal m, Canvas c, RRect r, PV v) {
   final lamp = m.night ? m.accent : m.focusLamp;
   if (v.focus > 0) {
@@ -1039,7 +1033,7 @@ void _drum(Metal m, Canvas c, RRect r, PV v) {
   m.spot(c, r, v);
 }
 
-/// The dark case the drums turn in, in a chrome bezel or a seat.
+/// Draws the dark box the wheels stand in.
 class _DrumCase extends CustomPainter {
   _DrumCase(this.m, this.seated);
 
@@ -1056,7 +1050,7 @@ class _DrumCase extends CustomPainter {
   bool shouldRepaint(_DrumCase old) => old.m != m || old.seated != seated;
 }
 
-/// A drum curving away into the case's dark, above and below.
+/// Draws the shadows at the top and the bottom of a wheel.
 class _DrumShade extends CustomPainter {
   _DrumShade(this.m);
 
@@ -1094,7 +1088,7 @@ class _DrumShade extends CustomPainter {
   bool shouldRepaint(_DrumShade old) => old.m != m;
 }
 
-/// The chrome points on the frame, either side of the row it reads.
+/// Draws the points on both sides of the chosen row.
 class _ReadingPoints extends CustomPainter {
   _ReadingPoints(this.m);
 

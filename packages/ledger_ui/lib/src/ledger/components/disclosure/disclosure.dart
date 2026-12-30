@@ -1,4 +1,4 @@
-/// Detail folded under a line until it is asked for, in Ledger's hand.
+/// Sections that open and close.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -20,24 +20,15 @@ import '../../parts/corners.dart';
 import '../../parts/state_bleed.dart';
 import '../../parts/title_line.dart';
 
-/// Detail folded under a line (a fee's breakdown, the terms of a transfer):
-/// the [title] in the medium on a line 48 tall with a hairline under it and
-/// the chevron at its end, pointing down while open; a press opens or folds
-/// it, the [child] unrolling under the line in Ledger's one motion (at once
-/// with reduced motion). A pointer over the line darkens its text; the
-/// keyboard's focus rules the double rule under it. A screen reader hears
-/// the line as a button that is expanded or collapsed, and the open
-/// [child] as a region named by the title. [note] stands in the mono at the
-/// line's end before the chevron (a sum, a count). In a [LedgerAccordion]
-/// its [value] makes it one of the accordion's sections.
+/// A section that opens and closes below its [title].
 ///
-/// Built on ui_core's RawDisclosure.
+/// Put several into a [LedgerAccordion].
 ///
 /// ```dart
 /// LedgerDisclosure(title: Text('Fees'), note: Text(r'$2.40'), child: Text('Card fee'))
 /// ```
 class LedgerDisclosure extends StatefulWidget {
-  /// A line titled [title] folding [child].
+  /// A section with [title] and [child].
   const LedgerDisclosure({
     required this.title,
     required this.child,
@@ -51,41 +42,34 @@ class LedgerDisclosure extends StatefulWidget {
     super.key,
   });
 
-  /// Which section of a [LedgerAccordion] it is: the accordion keeps its
-  /// open state by this value. Null: it keeps its own, and still joins the
-  /// accordion's arrow keys.
+  /// What stands for it in the [LedgerAccordion] around it, which then keeps
+  /// whether it is open.
   final Object? value;
 
-  /// The title's level as a heading (1 to 6), as the page's outline places
-  /// it; a [LedgerAccordion]'s sections take the accordion's. Given, or in an
-  /// accordion, a screen reader hears the title as a heading too.
+  /// The level of the title as a heading for a screen reader, from 1 to 6.
   final int? headingLevel;
 
-  /// The line's text.
+  /// The title.
   final Widget title;
 
-  /// What it folds.
+  /// What is inside.
   final Widget child;
 
-  /// The mono note at the line's end.
+  /// A short text at the end of the title's row.
   final Widget? note;
 
-  /// Whether it stands open at first, when the page doesn't hold it.
+  /// Whether it is open at first, without [open].
   final bool initiallyOpen;
 
-  /// Whether it is open, when the page holds it: a press tells [onChanged],
-  /// and the page opens or folds it by this (as when a pick inside it is
-  /// done). Null: it keeps its own, from [initiallyOpen].
+  /// Whether it is open; change it in [onChanged]. Null keeps it by itself.
   final bool? open;
 
-  /// Called as it opens (true) or folds.
+  /// Called with whether it is open when it opens or closes.
   final ValueChanged<bool>? onChanged;
 
-  /// Its look, over `components.disclosure`.
+  /// Its style, over [LedgerComponentThemes.disclosure].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlayColor`.
   final LedgerStyle? style;
 
   @override
@@ -214,7 +198,7 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
               ),
               decoration: so.backgroundColor == null && so.shadows == null
                   ? null
-                  : BoxDecoration(
+                  : RawBoxDecoration(
                       color: so.backgroundColor,
                       borderRadius: ledgerRadius(t, so, RawCorner.none),
                       boxShadow: so.lift(null),
@@ -279,18 +263,7 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
   static const double _bleed = LedgerSpacing.s14;
 }
 
-/// Disclosures one under another, each line ruled off from the next: a fee
-/// schedule's sections, an account's questions. Several may be open at once
-/// ([multiple], the default) or one ([multiple] false), the open one folding
-/// on its own press unless [collapsible] is false.
-///
-/// Give each [LedgerDisclosure] a `value`: the accordion keeps which are
-/// open, from [initiallyExpanded], or the page does with [expanded] and
-/// [onExpansionChanged]. Each line is a tab stop; with one focused, Up and
-/// Down move to the previous and next line, Home and End to the first and
-/// last, wrapping at the ends. A screen reader hears each line as a heading
-/// (at [headingLevel]), expanded or collapsed. Built on ui_core's
-/// RawAccordion.
+/// Sections that open and close, one below the other.
 ///
 /// ```dart
 /// LedgerAccordion<String>(multiple: false, children: const [LedgerDisclosure(value: 'fees', title: Text('Fees'), child: Text('Card fee')), LedgerDisclosure(value: 'terms', title: Text('Terms'), child: Text('Arrives in 1 day'))])
@@ -308,28 +281,26 @@ class LedgerAccordion<T> extends StatelessWidget {
     this.headingLevel,
   });
 
-  /// The sections, top to bottom.
+  /// The sections.
   final List<Widget> children;
 
-  /// The values of the open sections, when the page holds them; null keeps
-  /// them here, from [initiallyExpanded].
+  /// The values of the open sections; change them in [onExpansionChanged]. Null
+  /// keeps them by itself.
   final Set<T>? expanded;
 
-  /// The sections open on first build, when the page does not hold them.
+  /// The values of the sections that are open at first, without [expanded].
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or folds one.
+  /// Called with the values of the open sections when one opens or closes.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several sections may be open at once. Defaults to true.
+  /// Whether several can be open at once.
   final bool multiple;
 
-  /// Whether the open section of a one-open accordion ([multiple] false)
-  /// folds on its own press. Defaults to true.
+  /// Whether the open section can be closed, when only one can be open.
   final bool collapsible;
 
-  /// The sections' level as headings, 1 to 6; a disclosure's own
-  /// `headingLevel` wins.
+  /// The level of the titles as headings for a screen reader, from 1 to 6.
   final int? headingLevel;
 
   @override

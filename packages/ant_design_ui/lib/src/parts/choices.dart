@@ -26,7 +26,7 @@ double _box(AntPart part) => part.type.base.fontSize! >= 14 ? 16 : 14;
 Widget? _unsaid(Widget? words, String? name) =>
     words == null || name == null ? words : ExcludeSemantics(child: words);
 
-/// The box of a check box at [value]; null for neither. Not exported.
+/// The box of a checkbox with [value]; null is partly checked.
 Widget antCheckFace(AntPart part, {required bool? value, AntWaveState? wave}) {
   final c = part.colors;
   final on = value ?? false;
@@ -87,7 +87,7 @@ Widget antCheckFace(AntPart part, {required bool? value, AntWaveState? wave}) {
       : wave.round(color: tone.base, corners: part.cornersOf(face), child: box);
 }
 
-/// The ring of a radio. Not exported.
+/// The ring of a radio button.
 Widget antRadioFace(AntPart part, {required bool on, AntWaveState? wave}) {
   final c = part.colors;
   if (part.isMobile) return _phoneChoice(part, on: on, mixed: false);
@@ -263,8 +263,7 @@ class _Tick extends CustomPainter {
       old.scale != scale || old.color != color || old.mirrored != mirrored;
 }
 
-/// A box or a ring with its [label] beside it: a press on the words reaches
-/// it. Not exported.
+/// [control] with its [label] beside it; a press on the label works too.
 Widget antLabelled(AntPart part, Widget? label, Widget control) {
   if (label == null) return AntPressable(child: control);
   final phone = part.isMobile;
@@ -308,10 +307,9 @@ Widget antLabelled(AntPart part, Widget? label, Widget control) {
   );
 }
 
-/// A check box: a small box that turns blue and gets a tick when it is on; on
-/// a phone a circle.
+/// A checkbox, with a label if you give one.
 ///
-/// With [tristate], null is a third value, drawn as a smaller box in it.
+/// With [tristate], null is a third value: partly checked.
 ///
 /// ```dart
 /// AntCheckbox(
@@ -323,7 +321,7 @@ Widget antLabelled(AntPart part, Widget? label, Widget control) {
 ///
 /// {@category Inputs}
 class AntCheckbox extends StatelessWidget {
-  /// A check box at [value].
+  /// A checkbox.
   const AntCheckbox({
     super.key,
     required this.value,
@@ -338,35 +336,38 @@ class AntCheckbox extends StatelessWidget {
     this.style,
   }) : assert(tristate || value != null, 'null needs tristate');
 
-  /// Whether it is on; null for neither, with [tristate].
+  /// Whether it is checked; null is partly checked, with [tristate].
   final bool? value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether null is a value.
+  /// Whether it can be partly checked too, with the value null.
   final bool tristate;
 
-  /// Whether what it says is wrong.
+  /// Whether it has an error, which makes it red. In an [AntField] with an
+  /// error it is red too.
   final bool isError;
 
-  /// Words beside it, part of what is pressed.
+  /// The label.
   final Widget? label;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.checkboxStyle]: the box, its line, the tick
-  /// ([AntStyle.iconColor]), the words, the corner and the cursor.
+  /// Its style, over [AntThemeData.checkboxStyle]. `iconColor` is for the check
+  /// mark.
+  ///
+  /// Doesn't use `iconSize`, `padding` and `minimumSize`.
   final AntStyle? style;
 
   bool? get _next => switch (value) {
@@ -421,14 +422,14 @@ class AntCheckbox extends StatelessWidget {
   }
 }
 
-/// One of a group of choices: a ring that turns blue with a white dot in it
-/// when it is chosen; on a phone a circle with a tick.
+/// A radio button, with a label if you give one.
 ///
-/// [AntRadioGroup] gives a whole group its arrows and its name.
+/// Usually an [AntRadioGroup] is better: it has the label of the question, and
+/// the arrow keys move between its options.
 ///
 /// {@category Inputs}
 class AntRadio<T> extends StatelessWidget {
-  /// The choice [value] of a group at [groupValue].
+  /// A radio button for [value].
   const AntRadio({
     super.key,
     required this.value,
@@ -442,32 +443,33 @@ class AntRadio<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What it stands for.
+  /// The value of this radio button.
   final T value;
 
-  /// The group's choice.
+  /// The selected value of the group.
   final T? groupValue;
 
-  /// Called with [value] on a press; null turns it off.
+  /// Called with [value] when pressed; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// Words beside it, part of what is pressed.
+  /// The label.
   final Widget? label;
 
-  /// What a screen reader says in place of the words.
+  /// The name for a screen reader; the label when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.radioStyle]: the ring, its line, the dot
-  /// ([AntStyle.iconColor]), the words and the cursor.
+  /// Its style, over [AntThemeData.radioStyle]. `iconColor` is for the dot.
+  ///
+  /// Doesn't use `iconSize`, `padding` and `minimumSize`.
   final AntStyle? style;
 
   @override
@@ -516,8 +518,7 @@ class AntRadio<T> extends StatelessWidget {
   }
 }
 
-/// A group of choices of which one holds: [AntRadio]s with their words, one
-/// stop for the keyboard, with the arrows moving in it.
+/// A question with radio buttons, of which one can be selected.
 ///
 /// ```dart
 /// AntRadioGroup<Repeat>(
@@ -531,7 +532,7 @@ class AntRadio<T> extends StatelessWidget {
 ///
 /// {@category Inputs}
 class AntRadioGroup<T> extends StatelessWidget {
-  /// The choices [options], at [groupValue].
+  /// A group with a radio button for each of [options].
   const AntRadioGroup({
     super.key,
     required this.options,
@@ -551,8 +552,8 @@ class AntRadioGroup<T> extends StatelessWidget {
        solid = false,
        size = null;
 
-  /// The choices as buttons joined into one, with the chosen one's line in
-  /// blue, or the whole of it when [solid].
+  /// A group with joined buttons instead of radio buttons. The selected one has
+  /// a coloured border, or with [solid] a coloured background.
   const AntRadioGroup.buttons({
     super.key,
     required this.options,
@@ -574,50 +575,51 @@ class AntRadioGroup<T> extends StatelessWidget {
 
   final bool _buttons;
 
-  /// Whether the chosen button is blue as a whole.
+  /// Whether the selected button has a coloured background.
   final bool solid;
 
-  /// How large the buttons are; their form's size when null, and the middle one
-  /// outside one.
+  /// The size of the buttons; when null, that of the form, or [AntSize.middle]
+  /// without one.
   final AntSize? size;
 
-  /// The choices, in order.
+  /// The options, in order.
   final List<T> options;
 
-  /// The one chosen.
+  /// The selected option; null for none.
   final T? groupValue;
 
-  /// Each choice's words.
+  /// The label of an option.
   final String Function(T value) labelOf;
 
-  /// Called with the choice made; null turns the group off.
+  /// Called with the new value; null disables all of them.
   final ValueChanged<T>? onChanged;
 
-  /// Draws a choice's words in place of [labelOf]'s.
+  /// Builds the label of an option, instead of [labelOf].
   final Widget Function(BuildContext context, T value)? itemBuilder;
 
-  /// Whether a choice can be made; all can when null.
+  /// Whether an option can be selected; all can when null.
   final bool Function(T value)? isEnabled;
 
-  /// Along the page, or down it.
+  /// Whether the radio buttons are in a row or below each other.
   final Axis direction;
 
-  /// Whether one has to be chosen.
+  /// Whether one must be selected. The label then has a mark.
   final bool required;
 
-  /// The group's name over it.
+  /// The label.
   final String? labelText;
 
-  /// A line under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in place of [helperText].
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// What a screen reader calls it; [labelText] when null.
+  /// The name for a screen reader; [labelText] when null.
   final String? semanticLabel;
 
-  /// Each choice's look over [AntThemeData.radioStyle].
+  /// The style of the options, over [AntThemeData.radioStyle].
   final AntStyle? style;
 
   @override
@@ -868,8 +870,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
   }
 }
 
-/// A switch: a grey track that turns blue as its white knob goes over. The knob
-/// gets longer while it is held.
+/// A switch, for a setting that changes at once.
 ///
 /// ```dart
 /// AntSwitch(
@@ -881,7 +882,7 @@ class _GroupRadioState<T> extends State<_GroupRadio<T>> {
 ///
 /// {@category Inputs}
 class AntSwitch extends StatelessWidget {
-  /// A switch at [value].
+  /// A switch.
   const AntSwitch({
     super.key,
     required this.value,
@@ -900,35 +901,38 @@ class AntSwitch extends StatelessWidget {
   /// Whether it is on.
   final bool value;
 
-  /// Called with the value a press asks for; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// A short word or an icon in the track while it is on.
+  /// A short text or an icon in the switch while it is on.
   final Widget? checkedChild;
 
-  /// A short word or an icon in the track while it is off.
+  /// A short text or an icon in the switch while it is off.
   final Widget? uncheckedChild;
 
-  /// How large it is; there is no large one.
+  /// The size on a desktop: [AntSize.small], or the same for the other two.
   final AntSize size;
 
-  /// Whether the change is still being made: a press does nothing.
+  /// Whether the change is still being saved. It then shows a spinner and can't
+  /// be pressed.
   final bool loading;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Its look over [AntThemeData.switchStyle]: the track, the knob
-  /// ([AntStyle.iconColor]), the words in it and the cursor.
+  /// Its style, over [AntThemeData.switchStyle]. `iconColor` is for the knob,
+  /// `foregroundColor` for the text in it.
+  ///
+  /// Doesn't use `textStyle`, `iconSize`, `padding` and `minimumSize`.
   final AntStyle? style;
 
   @override

@@ -1,16 +1,4 @@
-/// Sketch's pencil: the drawn line every part stands on. Every line is a
-/// hand stroke: a long one wanders along its length (a slow drift and a
-/// faster waver, its ends tilted a little), a short one bows once. A line
-/// goes round a regular shape (a box, a rounded box, a pill) and runs a few
-/// pixels past square corners; a circle is one stroke carried on a little
-/// past where it began, its fill laid a little off it. The wobble stays
-/// within 4% of the shape's short side (2.4 px at most), and a long thin
-/// shape's long sides wander up to an eighth of that side. A second pass of
-/// the line marks emphasis; hatching fills small patches. Every line is
-/// drawn from a seed and its size, so the same part draws the same line
-/// every frame (on a rebuild, a hover, a press, an animation); paths are
-/// kept per seed and size. At wobble 0 (SketchEffects.plain) the pencil is a
-/// ruler: straight lines and true circles.
+/// How Sketch draws lines, circles and boxes as if by hand.
 library;
 
 import 'dart:collection';
@@ -31,8 +19,8 @@ import 'pen.dart';
 import 'shadow.dart';
 import 'theme.dart';
 
-/// The seed a part's lines are drawn from: FNV-1a over [key]'s text, so
-/// a key with the same text draws the same line on every platform.
+/// A number for [key], always the same for the same text. Use it as the seed of
+/// a drawing, so that its lines are the same each time.
 ///
 /// ```dart
 /// final seed = sketchSeed('Save');
@@ -49,17 +37,17 @@ int sketchSeed(Object? key) {
   return h;
 }
 
-/// A seeded stream of numbers in [0, 1) (xorshift): the pencil's hand.
+/// Random numbers from 0 to 1, always the same ones for the same seed.
 ///
 /// {@category Theme}
 class SketchRandom {
-  /// A stream from [seed].
+  /// Random numbers for [seed].
   SketchRandom(int seed)
     : _s = (seed & 0xFFFFFFFF) == 0 ? 7 : seed & 0xFFFFFFFF;
 
   int _s;
 
-  /// The next number, 0 to 1.
+  /// The next number, from 0 to 1.
   double next() {
     var s = _s;
     s ^= (s << 13) & 0xFFFFFFFF;
@@ -92,23 +80,21 @@ final Expando<List<Offset>> _edgeOf = Expando();
 // What was last laid of strokes or of an edge, by their points.
 final Expando<_Mesh> _laidOf = Expando();
 
-/// The pencil's strokes as paths, each from a seed.
+/// Paths for lines, circles and boxes that seem to be drawn by hand. The same
+/// seed gives the same path.
 ///
 /// {@category Theme}
 abstract final class SketchPencil {
-  /// The length from which a stroke is drawn as a hand draws a long line:
-  /// drifting a little either side of its course, not one smooth bow.
+  /// The length from which a line wobbles along its way. A shorter one is only
+  /// curved.
   static const double handLength = 56;
 
-  /// One stroke from [a] to [b] onto [path]: run past each end by up to
-  /// [overshoot], and bowed across its length by up to [wobble] (less on a
-  /// short stroke). A stroke [handLength] or longer drifts as a hand's line
-  /// does: a slow sway and a finer waver along it, set by the distance from
-  /// its start, so a longer line keeps the start it had; with [hand] false
-  /// (a hatching's quick strokes) it keeps the one bow. A [wobble] of 0
-  /// draws it straight. A [bow] curves the whole stroke that far across its
-  /// middle (toward its left hand when above 0), as [SketchEffects.bowing]
-  /// asks.
+  /// Adds a line from [a] to [b] to [path]. It moves up to [wobble] off its way
+  /// and runs up to [overshoot] past each end. A [wobble] of 0 draws it
+  /// straight.
+  ///
+  /// [bow] curves the whole line by that much in its middle. With [hand] false,
+  /// a long line is only curved, as a short one is.
   static void stroke(
     Path path,
     SketchRandom r,
@@ -277,12 +263,12 @@ abstract final class SketchPencil {
     return (path, points, r._s);
   }
 
-  /// A circle drawn by hand round [oval]: one stroke from a point picked by
-  /// [seed] all the way round and [overlap] (a share of a turn) on past its
-  /// start, its end a little in or out of where it began, so it never quite
-  /// closes. Its radius wavers by up to [wobble]. A [wobble] of 0 draws the
-  /// true oval. A [start] angle (radians, clockwise from the right) begins
-  /// it there, as a ring whose share is drawn from the top needs.
+  /// A circle or an oval in [oval], as one line that runs a little past its
+  /// start, by about [overlap] of a turn. It moves up to [wobble] off its way;
+  /// 0 draws it exactly.
+  ///
+  /// [start] is the angle where it begins, in radians, clockwise from the
+  /// right.
   static Path circle(
     int seed,
     Rect oval, {
@@ -362,9 +348,8 @@ abstract final class SketchPencil {
     );
   }
 
-  /// The paper or colour inside a hand-drawn circle round [oval] of the same
-  /// [seed]: the circle's own shape, laid a little off its line, as a quick
-  /// fill misses it.
+  /// The surface inside the [circle] of the same [seed] and [oval], for its
+  /// background colour.
   static Path disc(int seed, Rect oval, {required double wobble}) {
     if (wobble <= 0) return Path()..addOval(oval);
     return _cached(('disc', seed, oval, wobble), () {
@@ -399,11 +384,9 @@ abstract final class SketchPencil {
     });
   }
 
-  /// A box drawn as four strokes, each running past its corners: the
-  /// line round a square-cornered part. A [fill] path given gets the closed
-  /// edge the strokes bow along, for the paper inside to follow. With
-  /// [bowing] ([SketchEffects.bowing]) each side curves along its length,
-  /// each its own way.
+  /// A box of four lines, each running up to [overshoot] past its corners.
+  /// [fill] gets the closed outline, for a background colour. [bowing] is as
+  /// [SketchEffects.bowing].
   static Path box(
     int seed,
     Rect rect, {
@@ -518,13 +501,10 @@ abstract final class SketchPencil {
     return (p, fill);
   }
 
-  /// A loop round [shape] (a rounded box): one smooth line of 28 points,
-  /// each moved in or out by at most half of [wobble] on a whole number of
-  /// waves (so the line closes without a kink), its end running [over] of
-  /// the way round again past its start. A [fill] path given gets the
-  /// closed line through the same points, for the paper inside to follow.
-  /// With [bowing] ([SketchEffects.bowing]) the line swells and draws in
-  /// twice round the shape.
+  /// A line round the rounded box [shape] that runs a little past its start, by
+  /// [over] of the way round. It moves up to half of [wobble] off its way.
+  /// [fill] gets the closed outline, for a background colour. [bowing] is as
+  /// [SketchEffects.bowing].
   static Path loop(
     int seed,
     RRect shape, {
@@ -610,8 +590,8 @@ abstract final class SketchPencil {
     return (_smooth(turned), fill);
   }
 
-  /// Hatching over [rect]: strokes at 45 degrees [gap] apart, each with a
-  /// little wobble of its own. Clip it to the patch it fills.
+  /// Lines at 45 degrees over [rect], [gap] apart. Clip the canvas to the
+  /// surface first.
   static Path hatch(
     int seed,
     Rect rect, {
@@ -635,8 +615,7 @@ abstract final class SketchPencil {
     return p;
   });
 
-  /// A scribbled zigzag filling [band] from its start in [direction]: the
-  /// focus mark under a part's text.
+  /// A zigzag line that fills [band], from its start in [direction].
   static Path zigzag(
     int seed,
     Rect band,
@@ -659,7 +638,8 @@ abstract final class SketchPencil {
     return p;
   }
 
-  /// The first [t] of [path]'s length, 0 to 1: a stroke being drawn.
+  /// The first part of [path], up to [t] of its length, from 0 to 1. Use it to
+  /// animate a line that is being drawn.
   static Path drawn(Path path, double t) {
     if (t >= 1) return path;
     final out = Path();
@@ -675,13 +655,10 @@ abstract final class SketchPencil {
     return out;
   }
 
-  /// A line round any [outline] (the shape a style gives a part: a
-  /// stadium, a bevelled box, a star): each contour walked in even steps,
-  /// each point moved across the line by at most half of [wobble] on a
-  /// whole number of waves, a closed contour's line running [over] of the
-  /// way round again past its start. A [fill] path given gets the closed
-  /// line through the same points, for the paper inside to follow. Sharp
-  /// corners come out as a hand draws them, a little round.
+  /// A line round any [outline], such as the one of a `ShapeBorder`. It moves
+  /// up to half of [wobble] off its way and runs a little past its start, by
+  /// [over] of the way round. [fill] gets the closed outline, for a background
+  /// colour.
   ///
   /// ```dart
   /// SketchPencil.trace(7, const StadiumBorder().getOuterPath(rect), wobble: 1.2)
@@ -930,21 +907,15 @@ abstract final class SketchPencil {
     return out;
   }
 
-  /// Whether [ink] and [paper] lay triangles rather than draw a path: on the
-  /// web. Elsewhere a path costs a scroll nothing, and is sharp however much an
-  /// app enlarges it.
+  /// Whether [ink] and [paper] draw triangles instead of a path, which is
+  /// faster on the web.
   @internal
   @visibleForTesting
   static bool lays = kIsWeb;
 
-  /// Draws [line], one of the pencil's own, with [pen]; with [dash] in dashes so
-  /// long and so far apart. [crosses] is false where none of its strokes meets
-  /// itself or another.
-  ///
-  /// A browser's engine without WebAssembly works out a line of many curves as a
-  /// picture, anew for every place a scroll takes it to. A solid one is laid as a
-  /// band of triangles instead, which the graphics card draws; where a fainter
-  /// one crosses itself the crossing would show, and it stays a path.
+  /// Draws [line], a path of this class, with [pen]; with [dash] in dashes of
+  /// that length and distance. [crosses] is false if its strokes don't touch
+  /// each other.
   @internal
   static void ink(
     Canvas canvas,
@@ -1011,8 +982,8 @@ abstract final class SketchPencil {
     return out;
   }
 
-  /// Fills [edge], the closed edge of one of the pencil's boxes or loops, with
-  /// [color], as [ink] draws a line.
+  /// Fills [edge], the closed outline of a box or loop of this class, with
+  /// [color].
   @internal
   static void paper(Canvas canvas, Path edge, Color color) {
     final round = lays ? _edgeOf[edge] : null, soft = _Mesh.pixel;
@@ -1235,17 +1206,8 @@ class _Mesh {
   }
 }
 
-/// What the pencil draws for one part: the paper inside ([fill], a regular
-/// shape, with an [overlay] over it under a pointer or a finger), [hatch]ing
-/// (over the whole shape, or a band [hatchBand] wide at its inline start),
-/// a lighter [focus] hatch inside the line on the other diagonal (the
-/// keyboard's focus on a small control), the line in [edge], and a second
-/// pass of it, [emphasis] 0 to 1. A [round] shape's line runs on a true
-/// circle or pill, its weight varying instead. A [shape] (any
-/// [ShapeBorder], a style's) is drawn by hand along its outline in place
-/// of the box; [shadows] fall under the paper, and a [drawnShadow] (a
-/// raised part's, [SketchThemeData.shadow]) is the outline laid again
-/// under it.
+/// How a surface in Sketch looks: its colour, outline, corners, hatching and
+/// shadow. [SketchFrame] draws it round a widget.
 ///
 /// ```dart
 /// const SketchDecoration(fill: Color(0xFFFCFBF7), edge: Color(0xFF625E56))
@@ -1254,7 +1216,7 @@ class _Mesh {
 /// {@category Theme}
 @immutable
 class SketchDecoration {
-  /// A part's colour.
+  /// A surface with the given values.
   const SketchDecoration({
     this.fill,
     this.edge,
@@ -1273,63 +1235,56 @@ class SketchDecoration {
     this.drawnShadow,
   });
 
-  /// The paper inside the line.
+  /// The background colour; null draws none.
   final Color? fill;
 
-  /// The line's colour; null draws no line.
+  /// The colour of the outline; null draws none.
   final Color? edge;
 
-  /// The line's width.
+  /// The width of the outline.
   final double stroke;
 
-  /// How much of the second pass shows, 0 to 1.
+  /// How strong the second line is, from 0 for none to 1.
   final double emphasis;
 
-  /// The second pass's colour: a second pencil over the line (the keyboard's
-  /// focus on a field in error, the accent over the danger line). Given, the
-  /// second pass shows even where the effects leave it out. Null: the line's
-  /// [edge].
+  /// The colour of the second line; null uses [edge]. With a colour, the second
+  /// line is drawn even if [SketchEffects.secondPass] leaves it out.
   final Color? emphasisColor;
 
-  /// An overlay over the fill: a pointer's, a finger's.
+  /// A colour over the background, such as while it is hovered or pressed.
   final Color? overlay;
 
-  /// The hatching's colour; null hatches nothing.
+  /// The colour of the lines that fill it; null draws none.
   final Color? hatch;
 
-  /// The width of the hatched band at the inline start; null hatches the
-  /// whole shape.
+  /// The width of a band at the start that the lines fill; null fills the whole
+  /// surface.
   final double? hatchBand;
 
-  /// The focus hatch's colour, sparse strokes on the falling diagonal inside
-  /// the line, under the part's own mark (a tick, a dot); null draws none.
+  /// The colour of the lines that show the keyboard focus on a small control;
+  /// null draws none.
   final Color? focus;
 
-  /// Whether the shape is a circle or a pill: its line runs on the shape,
-  /// varying in weight.
+  /// Whether it is a circle, or a pill when it isn't square.
   final bool round;
 
-  /// The corners' radii for a square-cornered part; any above 0 draws the
-  /// line as a loop round the rounded box.
+  /// The radius of each corner.
   final BorderRadiusGeometry radii;
 
-  /// The wobble's share of the look's most, for a big frame (1.1 for a
-  /// card or a dialog); still at most 4% of its short side.
+  /// How much the outline wobbles, relative to other surfaces.
   final double wobbleScale;
 
-  /// The outline the line follows in place of the box (a style's shape):
-  /// drawn by hand along its path, the paper inside it. Null: the box,
-  /// rounded by [radii] (or [round]).
+  /// Any other outline, such as a bevel, in place of [radii] and [round].
   final ShapeBorder? shape;
 
-  /// Shadows under the paper, each cast by the outline.
+  /// Shadows below the surface, such as blurred ones.
   final List<BoxShadow>? shadows;
 
-  /// The outline drawn again under the paper, offset, filled or hatched: a
-  /// raised part's shadow ([SketchThemeData.shadow]); null draws none.
+  /// A second outline below the surface, as [SketchThemeData.shadow]; null
+  /// draws none.
   final SketchShadow? drawnShadow;
 
-  /// This colour with the given values replaced.
+  /// A copy with the given values replaced.
   SketchDecoration copyWith({
     Color? fill,
     Color? edge,
@@ -1364,7 +1319,7 @@ class SketchDecoration {
     drawnShadow: drawnShadow ?? this.drawnShadow,
   );
 
-  /// Between [a] and [b] at [t].
+  /// The decoration at [t] between [a] and [b].
   static SketchDecoration lerp(
     SketchDecoration a,
     SketchDecoration b,
@@ -1439,8 +1394,8 @@ class SketchDecoration {
   );
 }
 
-/// Paints a [SketchDecoration] round its box, from [seed], with [effects] and its
-/// line in [pen].
+/// Draws a [SketchDecoration], for a component with a painter of its own. To
+/// put one round a widget, use [SketchFrame].
 ///
 /// {@category Theme}
 class SketchDecorationPainter extends CustomPainter {
@@ -1453,19 +1408,20 @@ class SketchDecorationPainter extends CustomPainter {
     this.pen = SketchPen.pencil,
   });
 
-  /// What to draw.
+  /// How the surface looks.
   final SketchDecoration decoration;
 
-  /// The seed its lines are drawn from.
+  /// The number that decides how the lines wobble; the same number draws the
+  /// same lines. See [sketchSeed].
   final int seed;
 
-  /// Where the inline start is, for a hatched band and directional radii.
+  /// The text direction, for corners and a band that begin at the start.
   final TextDirection textDirection;
 
-  /// The layers drawn, and how much.
+  /// The effects, such as how much the lines wobble.
   final SketchEffects effects;
 
-  /// The tool the line and its second pass are drawn with.
+  /// The pen for the outline.
   final SketchPen pen;
 
   @override
@@ -1831,14 +1787,14 @@ class SketchDecorationPainter extends CustomPainter {
     }
   }
 
-  /// A flat hatch's tint: the hatch's colour at half its strength.
+  /// The opacity of a hatching without lines.
   static const double flatShare = 0.5;
 
-  /// A flat focus hatch's tint inside a small control.
+  /// The opacity of the focus colour in a small control when the hatching has
+  /// no lines.
   static const double flatFocusShare = 0.3;
 
-  /// How much heavier the one line runs for full emphasis when there is no
-  /// second pass.
+  /// How much wider the outline gets when there is no second line.
   static const double heavierShare = 0.6;
 
   @override
@@ -1852,11 +1808,8 @@ class SketchDecorationPainter extends CustomPainter {
 
 int _nextSeed = 0x2453;
 
-/// A part's frame: [child] inside a pencil line drawn as [decoration] says. A new
-/// [decoration] (a press, a hover, a choice) moves on a calm spring; at once under
-/// Reduce Motion, and at once when the theme moved with it (a new palette,
-/// light to dark), so the part keeps the page's timing. Without a [seed]
-/// each frame takes its own, kept while it stands.
+/// Draws a [SketchDecoration] behind [child], and animates when it changes.
+/// With Reduce Motion it changes at once.
 ///
 /// ```dart
 /// SketchFrame(decoration: SketchDecoration(fill: colors.surface, edge: colors.pencil), child: Padding(padding: const EdgeInsets.all(16), child: content))
@@ -1864,7 +1817,7 @@ int _nextSeed = 0x2453;
 ///
 /// {@category Lists and data}
 class SketchFrame extends StatefulWidget {
-  /// A frame drawn round [child].
+  /// A surface behind [child].
   const SketchFrame({
     super.key,
     required this.decoration,
@@ -1879,24 +1832,25 @@ class SketchFrame extends StatefulWidget {
          'builder is given the foreground',
        );
 
-  /// What to draw.
+  /// How the surface looks.
   final SketchDecoration decoration;
 
-  /// What stands inside.
+  /// What is inside.
   final Widget? child;
 
-  /// The colour of the words that [builder] builds.
+  /// The colour of the text and icons that [builder] builds.
   final Color? foreground;
 
-  /// Builds what stands inside, in place of [child], with the [foreground] of
-  /// the moment: where the fill goes from light to dark it changes on the way,
-  /// when both colours can be read, not before.
+  /// Builds the content in place of [child], with the current text colour. That
+  /// changes on the way when the surface goes from light to dark. Give it a
+  /// [foreground].
   final Widget Function(BuildContext context, Color foreground)? builder;
 
-  /// The seed its lines are drawn from; its own when null.
+  /// The number that decides how the lines wobble; null gives each surface its
+  /// own. See [sketchSeed].
   final int? seed;
 
-  /// The spring a change of [decoration] runs on; [SketchMotion.state] when null.
+  /// The spring of a change; null uses [SketchMotion.state].
   final ({double dampingRatio, double stiffness})? spring;
 
   @override
@@ -1994,9 +1948,7 @@ class _SketchFrameState extends State<SketchFrame>
   }
 }
 
-/// A line drawn along one side of a box: a bar's foot, a side column's
-/// end, a section's underline. Its wobble is the look's, at most 4% of the
-/// line's length.
+/// A line along one side of [child], such as below a title or beside a panel.
 ///
 /// ```dart
 /// SketchRule(color: colors.pencil, side: AxisDirection.down)
@@ -2004,7 +1956,7 @@ class _SketchFrameState extends State<SketchFrame>
 ///
 /// {@category Lists and data}
 class SketchRule extends StatelessWidget {
-  /// A drawn line along [side] of [child]'s box.
+  /// A line along [side] of [child].
   const SketchRule({
     super.key,
     required this.color,
@@ -2014,20 +1966,21 @@ class SketchRule extends StatelessWidget {
     this.child,
   });
 
-  /// The line's colour.
+  /// The colour.
   final Color color;
 
-  /// Which side it runs along: down is the foot, right the end in LTR
-  /// (mirrored in RTL), left the start.
+  /// The side it is on. In a right-to-left language left and right change
+  /// places.
   final AxisDirection side;
 
-  /// Its width.
+  /// The width of the line.
   final double width;
 
-  /// The seed it is drawn from.
+  /// The number that decides how the line wobbles; null uses the same one for
+  /// each [side]. See [sketchSeed].
   final int? seed;
 
-  /// What it runs along.
+  /// What it is on.
   final Widget? child;
 
   @override
@@ -2151,11 +2104,8 @@ class _RulePainter extends CustomPainter {
       old.pen != pen;
 }
 
-/// Sketch's focus for a part with text: a zigzag scribbled in [color]
-/// under [child] (its text), drawn on from their start in about 150 ms
-/// when [shown] (whole at once without [SketchEffects.drawOn]), fading when
-/// not. Never a ring; never the chosen tab's
-/// smooth double rule.
+/// A zigzag line under [child], a text, while [shown] is true. Sketch's
+/// components show the keyboard focus with it.
 ///
 /// ```dart
 /// SketchScribble(shown: focused, color: colors.accent, child: Text('Save'))
@@ -2163,7 +2113,7 @@ class _RulePainter extends CustomPainter {
 ///
 /// {@category Theme}
 class SketchScribble extends StatefulWidget {
-  /// A scribble under [child] while [shown].
+  /// A zigzag line under [child] while [shown] is true.
   const SketchScribble({
     super.key,
     required this.shown,
@@ -2175,25 +2125,25 @@ class SketchScribble extends StatefulWidget {
     this.width,
   });
 
-  /// Whether the part shows its focus.
+  /// Whether the line shows.
   final bool shown;
 
-  /// The text it runs under.
+  /// The text above the line.
   final Widget child;
 
-  /// Its colour; the theme's accent when null.
+  /// The colour; null uses the accent colour.
   final Color? color;
 
-  /// The seed it is drawn from.
+  /// The number that decides how the line looks. See [sketchSeed].
   final int? seed;
 
-  /// How far under the text's box it runs.
+  /// The space between the text and the line.
   final double gap;
 
-  /// How tall its zigzag is.
+  /// The height of the zigzag.
   final double band;
 
-  /// Its length; the text's width when null.
+  /// The length of the line; null uses the width of the text.
   final double? width;
 
   @override
@@ -2298,7 +2248,7 @@ class _ScribbleInk extends SingleChildRenderObjectWidget {
 class _RenderScribbleInk extends RenderProxyBox {
   _RenderScribbleInk(this._painter);
 
-  /// How far round the text colour the zigzag breaks.
+  /// The space round the text where the line isn't drawn.
   static const double clearance = 1.6;
 
   _ScribblePainter? _painter;
@@ -2369,7 +2319,7 @@ class _ScribblePainter extends CustomPainter {
   final double? width;
   final TextDirection direction;
 
-  /// Where the zigzag runs, under text of [size].
+  /// The area of the line below a text of [size].
   Rect lane(Size size) {
     final w = math.max(12.0, width ?? size.width);
     final left = direction == TextDirection.rtl ? size.width - w : 0.0;
@@ -2402,9 +2352,8 @@ class _ScribblePainter extends CustomPainter {
       old.direction != direction;
 }
 
-/// A tick drawn in two pencil strokes: the mark a chosen menu row, select
-/// option or palette row carries. Paint it for a selection of an app's own (a
-/// row whose whole width is the target, in a selection mode).
+/// Draws a check mark, such as for a selected row of your own. Give it to a
+/// `CustomPaint`.
 ///
 /// ```dart
 /// CustomPaint(size: const Size.square(18), painter: SketchTickPainter(SketchTheme.of(context).colors.accent))
@@ -2412,17 +2361,18 @@ class _ScribblePainter extends CustomPainter {
 ///
 /// {@category Theme}
 class SketchTickPainter extends CustomPainter {
-  /// A tick in [color].
+  /// A check mark in [color].
   const SketchTickPainter(this.color, {this.seed = 0x7469, this.roughness = 1});
 
-  /// The pencil's colour.
+  /// The colour.
   final Color color;
 
-  /// The seed its strokes are drawn from.
+  /// The number that decides how the lines wobble; the same number draws the
+  /// same lines.
   final int seed;
 
-  /// How much the strokes wobble, 0 to 1: the theme's
-  /// [SketchEffects.line].
+  /// How much the lines wobble, from 0 to 1. Use [SketchEffects.line] of the
+  /// theme.
   final double roughness;
 
   @override

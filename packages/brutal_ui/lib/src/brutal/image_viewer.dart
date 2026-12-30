@@ -1,4 +1,4 @@
-/// Images over the whole screen, one at a time, between two ruled strips.
+/// Pictures on the full screen, one at a time.
 library;
 
 import 'dart:math' as math;
@@ -19,17 +19,15 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
+/// A small picture that opens the image viewer.
 ///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// The viewer opens out of it and closes into the small picture of the image shown last.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: BrutalThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
 /// ```
 class BrutalThumbnail extends StatelessWidget {
-  /// The small picture of `images[index]`.
+  /// The small picture of the image at [index].
   const BrutalThumbnail({
     super.key,
     required this.images,
@@ -42,19 +40,19 @@ class BrutalThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The images of the viewer.
   final List<RawViewerImage> images;
 
-  /// Which of them this is.
+  /// Which of [images] this is.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A small picture of your own, instead of the image.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called on a tap; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null uses the title of the image.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -65,8 +63,7 @@ class BrutalThumbnail extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.mediaStyle].
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
-  /// `shadows`.
+  /// Uses only `sideColor`, `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`.
   final BrutalStyle? style;
 
   @override
@@ -140,16 +137,14 @@ class BrutalThumbnail extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] on the full screen, one at a time, starting with [initialIndex], and returns the index of the last
+/// one shown.
 ///
-/// The images stand on the page's own colour between two ruled strips, the lower one
-/// with the title, the caption and the place. It opens out of the image's
-/// [BrutalThumbnail], where one is on the page, and closes into that of the image
-/// shown last.
-/// [actionsBuilder] adds buttons to the bar (share, delete) for the image shown.
+/// A swipe or the arrow keys change the image. A pinch, a double tap or the wheel zooms. A pull down, Escape, Space or
+/// the button closes. Where the page has a [BrutalThumbnail] for the image, the viewer opens out of it and closes into
+/// it.
+///
+/// [actionsBuilder] adds buttons for the image shown.
 ///
 /// ```dart
 /// showBrutalImageViewer(context, images: photos, actionsBuilder: (context, index) => [BrutalIconButton(icon: const Icon(LucideIcons.share), tooltip: 'Share', onPressed: () {})])

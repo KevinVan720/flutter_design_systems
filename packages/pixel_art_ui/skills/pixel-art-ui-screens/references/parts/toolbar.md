@@ -18,7 +18,7 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `String? semanticLabel`: Names the toolbar for assistive technology.
 - `Axis direction = Axis.horizontal`: Along a row, or down a column.
 - `RawToolbarOverflowBuilder? overflowBuilder`: Builds a more key for the keys that do not fit; null: the row scrolls instead.
-- `bool framed = true`: Whether the strip is drawn (a flat window round the controls); false for a toolbar set in a bar of its own.
+- `bool framed = true`: Whether it has a background and an outline.
 
 Used with it: [`PixelButton`](button.md), [`PixelGapY`](page.md), [`PixelIconButton`](icon-button.md).
 

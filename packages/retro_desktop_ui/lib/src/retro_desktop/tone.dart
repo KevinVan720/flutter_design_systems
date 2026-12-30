@@ -1,14 +1,14 @@
-/// A notice's meaning, expressed through its glyph and text in the desktop palette.
+/// What a message is about; it decides the icon.
 enum RetroDesktopTone {
-  /// General information.
+  /// Information.
   info,
 
-  /// A completed operation.
+  /// Something is done.
   success,
 
-  /// Something that needs attention.
+  /// Something needs attention.
   warning,
 
-  /// A failure or destructive consequence.
+  /// Something failed, or will be deleted.
   danger,
 }

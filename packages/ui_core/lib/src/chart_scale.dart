@@ -1,8 +1,5 @@
-/// Chart scales: values (a number, a time's milliseconds, a category's
-/// index) to positions on screen and back, and the ticks between, labelled
-/// in the reader's numbers and dates, and [RawChartValueFormat], a
-/// value's text with its unit. No widgets: [RawChart] makes them for its
-/// plot, and a design system may make its own.
+/// Scales, which turn the values of a chart into positions, and
+/// [RawChartValueFormat], which writes them as text.
 library;
 
 import 'dart:math' as math;
@@ -10,17 +7,17 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 
-import 'chart.dart' show RawChart, RawPieChart;
+import 'chart.dart' show RawChart;
 import 'date_field.dart' show RawTimeOfDay;
 import 'internal/decimal.dart' as decimal;
 import 'localizations.dart';
 
-/// A tick on a scale: a [value], its [position], its [label].
+/// A tick on the axis of a chart.
 ///
 /// {@category Data display}
 @immutable
 class RawScaleTick {
-  /// A tick at [position] that marks [value], labelled [label].
+  /// A tick for [value] at [position], with the text [label].
   const RawScaleTick({
     required this.value,
     required this.position,
@@ -28,25 +25,22 @@ class RawScaleTick {
     this.fractionDigits,
   });
 
-  /// The value it marks: a number, a time's milliseconds since the epoch,
-  /// or a category's index.
+  /// The value: a number, a time in milliseconds since the epoch, or the place
+  /// of a category.
   final double value;
 
-  /// Where it stands, in the scale's positions.
+  /// The position along the axis.
   final double position;
 
-  /// Its label, in the reader's numbers and dates.
+  /// The text.
   final String label;
 
-  /// The decimals its scale writes every tick's value with (a step of 0.2
-  /// writes 1), so a format writes them alike
-  /// ([RawChartValueFormat.labelTicks]); null for a category's or a
-  /// time's tick.
+  /// The number of decimals that all ticks of the scale have; null for a time
+  /// or a category.
   final int? fractionDigits;
 
-  /// The width of the widest of [ticks]' labels set in [style] at
-  /// [textScaler], for the room a design system keeps for them beside a plot
-  /// ([RawChart.yLabelGutter]); 0 when there are none.
+  /// The width of the widest label of [ticks] in [style], for
+  /// [RawChart.yLabelGutter]; 0 without ticks.
   ///
   /// ```dart
   /// RawScaleTick.widestLabel(
@@ -76,15 +70,11 @@ class RawScaleTick {
     return widest;
   }
 
-  /// How many ticks apart an axis's labels stand, so they read at one even
-  /// step and none touches the next: 1 labels every tick, 2 every second, 3
-  /// every third, counted from the first. It is the least step at which the
-  /// labels keep [gap] between them.
+  /// Which labels to show so that they don't touch: 1 for every one, 2 for
+  /// every second one, and so on.
   ///
-  /// [labels] are the labels' starts and ends along the axis, in the ticks'
-  /// order, each where it would be drawn (centred on its tick, or held inside
-  /// the chart's edge). The axis may run either way, so a right to left chart
-  /// passes its ticks as they are.
+  /// [labels] holds the start and the end of each label along the axis, and
+  /// [gap] is the smallest space between two.
   ///
   /// ```dart
   /// final step = RawScaleTick.labelStep([
@@ -128,7 +118,7 @@ class RawScaleTick {
   String toString() => 'RawScaleTick($label at $position)';
 }
 
-/// Values to positions and back.
+/// Turns the values of a chart into positions, and back.
 ///
 /// ```dart
 /// const RawLinearScale(min: 0, max: 100, start: 0, end: 300).map(50)
@@ -136,14 +126,13 @@ class RawScaleTick {
 ///
 /// {@category Data display}
 abstract class RawScale {
-  /// A scale over the positions [start] to [end].
+  /// A scale from the position [start] to [end].
   const RawScale({required this.start, required this.end});
 
-  /// The position of the least value (left, or right when the scale runs
-  /// right to left; the bottom of a y scale).
+  /// The position of the smallest value.
   final double start;
 
-  /// The position of the greatest value.
+  /// The position of the largest value.
   final double end;
 
   /// The position of [value].
@@ -152,14 +141,14 @@ abstract class RawScale {
   /// The value at [position].
   double invert(double position);
 
-  /// About [count] ticks across the scale, labelled for [localizations].
+  /// About [count] ticks, with their labels.
   List<RawScaleTick> ticks(
     RawWidgetsLocalizations localizations, {
     int count = 5,
   });
 }
 
-/// A number line: [min] at [start], [max] at [end].
+/// A scale for numbers, from [min] at the position [start] to [max] at [end].
 ///
 /// ```dart
 /// RawLinearScale.nice(min: 3, max: 97, start: 300, end: 0)
@@ -167,7 +156,7 @@ abstract class RawScale {
 ///
 /// {@category Data display}
 class RawLinearScale extends RawScale {
-  /// A scale from [min] to [max] exactly.
+  /// A scale from exactly [min] to [max].
   const RawLinearScale({
     required this.min,
     required this.max,
@@ -176,14 +165,11 @@ class RawLinearScale extends RawScale {
     this.divisions,
   }) : assert(divisions == null || divisions > 0);
 
-  /// A scale widened to whole ticks: [min] and [max] out to the nearest
-  /// multiples of a 1, 2 or 5 × 10ⁿ step that gives about [tickCount]
-  /// ticks, and to 0 when [includeZero]. A single value widens by one
-  /// each way; zeros alone with [includeZero] (an empty week) run from 0 up
-  /// in whole steps, as a week with data counts (0 1 2 3 4 for about five
-  /// ticks, or one step per division), never below zero. With [divisions],
-  /// the scale covers the data in exactly that many equal intervals,
-  /// rounding the span up to 1, 2, 2.5 or 5 × 10ⁿ.
+  /// A scale from [min] to [max], made larger so that it starts and ends at a
+  /// round number.
+  ///
+  /// It chooses steps for about [tickCount] ticks, or makes exactly as many as
+  /// [divisions] says. With [includeZero] it also includes 0.
   factory RawLinearScale.nice({
     required double min,
     required double max,
@@ -275,14 +261,14 @@ class RawLinearScale extends RawScale {
     return RawLinearScale(min: lo, max: hi, start: start, end: end);
   }
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The exact number of equal intervals, or null to choose whole-number
-  /// steps for the tick count requested by [ticks].
+  /// The exact number of steps; null chooses round steps for the number of
+  /// [ticks] you ask for.
   final int? divisions;
 
   @override
@@ -394,7 +380,7 @@ double _tickStep(double lo, double hi, int count) {
   return decimal.roundTo(factor * unit, math.max(0, -power));
 }
 
-/// A calendar step a time scale ticks on.
+/// The unit between two ticks of a time scale.
 enum _Unit { second, minute, hour, day, week, month, year }
 
 // The steps a time scale tries, shortest first.
@@ -432,10 +418,9 @@ int _approxMs(_Unit unit, int n) =>
       _Unit.year => 31556952000,
     };
 
-/// Time, in local dates: [min] at [start], [max] at [end]. Its values are
-/// milliseconds since the epoch ([DateTime.millisecondsSinceEpoch]); its
-/// ticks fall on calendar steps (seconds to years) and read as the
-/// reader's times and dates.
+/// A scale for times, from [min] at the position [start] to [max] at [end]. Its
+/// values are milliseconds since the epoch, and its ticks are at whole minutes,
+/// days, months and so on.
 ///
 /// ```dart
 /// RawTimeScale(
@@ -448,7 +433,7 @@ int _approxMs(_Unit unit, int n) =>
 ///
 /// {@category Data display}
 class RawTimeScale extends RawScale {
-  /// A scale from [min] to [max] exactly.
+  /// A scale from exactly [min] to [max].
   RawTimeScale({
     required this.min,
     required this.max,
@@ -461,8 +446,8 @@ class RawTimeScale extends RawScale {
          end: end,
        );
 
-  /// A scale widened to the calendar steps around [min] and [max] that
-  /// give about [tickCount] ticks (a month's first day, a year's).
+  /// A scale from [min] to [max], made larger so that it starts and ends at a
+  /// whole day, month and so on. [tickCount] is about how many ticks it has.
   factory RawTimeScale.nice({
     required DateTime min,
     required DateTime max,
@@ -530,9 +515,8 @@ class RawTimeScale extends RawScale {
     return ticks;
   }
 
-  /// [time] labelled as a tick on a scale this long would be: a time of
-  /// day within a day or two, a month and day within months, a month
-  /// within years (January as its year), a year beyond.
+  /// [time] as text, as the ticks of this scale would show it: a time, a day, a
+  /// month or a year.
   String label(RawWidgetsLocalizations localizations, DateTime time) =>
       _label(localizations, time, _stepFor(min, max, 5).$1);
 
@@ -608,9 +592,8 @@ class RawTimeScale extends RawScale {
   String toString() => 'RawTimeScale($min–$max → $start–$end)';
 }
 
-/// Categories side by side (bars): [count] bands from [start] to [end],
-/// [paddingInner] of each step between bands and [paddingOuter] at the
-/// ends. A value is a band's index; [map] gives its centre.
+/// A scale for categories side by side, as for bars. A value is the place of a
+/// category from 0, and [map] returns the middle of its band.
 ///
 /// ```dart
 /// const RawBandScale(
@@ -623,7 +606,7 @@ class RawTimeScale extends RawScale {
 ///
 /// {@category Data display}
 class RawBandScale extends RawScale {
-  /// A scale of [count] bands, from [start] to [end].
+  /// A scale for [count] categories.
   const RawBandScale({
     required this.count,
     required super.start,
@@ -635,24 +618,26 @@ class RawBandScale extends RawScale {
        assert(paddingInner >= 0 && paddingInner < 1),
        assert(paddingOuter >= 0);
 
-  /// How many bands.
+  /// The number of categories.
   final int count;
 
-  /// The share of a step between two bands, 0 to 1.
+  /// The space between two bands, as a share of the distance from one to the
+  /// next.
   final double paddingInner;
 
-  /// The share of a step before the first band and after the last.
+  /// The space before the first and after the last band, as a share of the
+  /// distance from one to the next.
   final double paddingOuter;
 
-  /// The bands' names, for their ticks; null: their numbers from 1.
+  /// The names of the categories; null uses numbers from 1.
   final List<String>? labels;
 
-  /// The distance from one band's start to the next's, signed as [end] −
-  /// [start] is.
+  /// The distance from one band to the next. Negative when the scale goes from
+  /// right to left.
   double get step =>
       (end - start) / math.max(1, count - paddingInner + paddingOuter * 2);
 
-  /// A band's width.
+  /// The width of a band.
   double get bandwidth => (step * (1 - paddingInner)).abs();
 
   // The first band's start edge.
@@ -667,8 +652,7 @@ class RawBandScale extends RawScale {
     return (position - _first - step.sign * bandwidth / 2) / step;
   }
 
-  /// The band under [position] (its padding between bands shared by its
-  /// neighbours); null before the first or after the last.
+  /// The category at [position], or null before the first and after the last.
   int? indexAt(double position) {
     if (count == 0 || step == 0) return null;
     final index = invert(position).round();
@@ -697,8 +681,8 @@ class RawBandScale extends RawScale {
   String toString() => 'RawBandScale($count bands, $start–$end)';
 }
 
-/// The text for a value of [value] given as [figure]: the value in the
-/// reader's digits at the scale's decimals; [localizations] writes others.
+/// Returns the text for [value]. [figure] is the number already written for the
+/// user's language.
 ///
 /// {@category Data display}
 typedef RawChartValueBuilder = String Function(
@@ -707,15 +691,11 @@ typedef RawChartValueBuilder = String Function(
   RawWidgetsLocalizations localizations,
 );
 
-/// How a chart writes a value, on its axis, in what a screen reader hears
-/// and in its table: in the reader's digits and separators (Arabic-Indic in
-/// Arabic), at its scale's decimals (or [fractionDigits]), with a unit
-/// ([prefix], [suffix]), or as [RawChartValueFormat.custom] builds it.
+/// How a chart writes its values, such as with a unit: on the axis, for a
+/// screen reader and in its table.
 ///
-/// A design system's own painter writes its ticks with [labelTicks] and a
-/// value with [format]; [RawChart.valueFormat] and [RawPieChart.valueFormat]
-/// take one. The unit is text the app gives, in the reader's language: a
-/// format writes digits for the locale, not units.
+/// The digits follow the user's language. The unit doesn't, so translate it
+/// yourself.
 ///
 /// ```dart
 /// const RawChartValueFormat(suffix: ' h')
@@ -725,7 +705,7 @@ typedef RawChartValueBuilder = String Function(
 /// {@category Data display}
 @immutable
 class RawChartValueFormat {
-  /// A value with [prefix] before it and [suffix] after (r'$', ' h', '%').
+  /// Writes [prefix], the number and [suffix], such as "$" or " h".
   const RawChartValueFormat({
     this.prefix = '',
     this.suffix = '',
@@ -733,8 +713,7 @@ class RawChartValueFormat {
   }) : _builder = null,
        assert(fractionDigits == null || fractionDigits >= 0);
 
-  /// A value as [builder] writes it, from the figure in the reader's digits
-  /// (a compact 1.2k past a thousand, say).
+  /// Writes what [builder] returns, such as "1.2k".
   const RawChartValueFormat.custom(
     RawChartValueBuilder builder, {
     this.fractionDigits,
@@ -743,21 +722,20 @@ class RawChartValueFormat {
        suffix = '',
        assert(fractionDigits == null || fractionDigits >= 0);
 
-  /// What comes before the figure.
+  /// The text before the number.
   final String prefix;
 
-  /// What comes after the figure: a unit, with the space the language puts
-  /// before it (' h').
+  /// The text after the number, such as a unit, with a space before it if it
+  /// needs one.
   final String suffix;
 
-  /// The decimals of every value; null: a tick's scale's, else as many as
-  /// the value has, up to three.
+  /// The number of decimals; null uses as many as the ticks of the axis have,
+  /// or up to 3.
   final int? fractionDigits;
 
   final RawChartValueBuilder? _builder;
 
-  /// [value] as text for [localizations], with [fractionDigits] decimals
-  /// when this format sets none (a scale's tick's).
+  /// [value] as text. [fractionDigits] is only used when this format sets none.
   String format(
     double value,
     RawWidgetsLocalizations localizations, {
@@ -772,7 +750,7 @@ class RawChartValueFormat {
     return '$prefix$figure$suffix';
   }
 
-  /// [ticks] labelled by this format, each at its scale's decimals.
+  /// The same [ticks], with labels in this format.
   List<RawScaleTick> labelTicks(
     List<RawScaleTick> ticks,
     RawWidgetsLocalizations localizations,

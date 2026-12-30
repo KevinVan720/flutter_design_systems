@@ -18,14 +18,14 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
 - `required DateTime firstDate`: Earliest available date.
 - `required DateTime lastDate`: Latest available date.
-- `String? labelText`: What the date is.
-- `String? hintText`: The dim text while none is chosen.
-- `String? helperText`: Help under the frame.
-- `String? errorText`: What is wrong, in place of the help.
-- `Widget? label`: The label as a widget, in place of `labelText`'s text (see `TermTextField.label`).
-- `Widget? helper`: The help as a widget, in place of `helperText`.
-- `Widget? error`: The error as a widget, in place of `errorText`: the field is in error while it is given.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while nothing is chosen; null shows how a date is written, such as "yyyy-mm-dd".
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, in place of `helperText`.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`.
+- `DateTime? currentDate`: The day that is marked as today; null takes the device's date.
 
 ## Set a due date
 

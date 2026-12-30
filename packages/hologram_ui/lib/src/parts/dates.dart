@@ -18,17 +18,17 @@ import 'text_field.dart' show HologramField;
 
 export 'package:ui_core/ui_core.dart' show RawNamedDateRange;
 
-/// A time of day: an hour, a minute, a second.
+/// A time of day.
 ///
 /// {@category Parts}
 typedef HologramTime = RawTimeOfDay;
 
-/// A span of days, [start] to [end], both in it.
+/// A range of days, with both [start] and [end] in it.
 ///
 /// {@category Parts}
 @immutable
 class HologramDateRange {
-  /// The days from [start] to [end], each at midnight.
+  /// The days from [start] to [end], without their time.
   HologramDateRange({required DateTime start, required DateTime end})
     : assert(!end.isBefore(start), 'end is not before start'),
       start = _day(start),
@@ -77,12 +77,11 @@ double _cell(BuildContext context) {
 
 const double _monthGap = 20;
 
-/// A month calendar: the month and two keys that turn it, the weekdays, the
-/// days as figures. The chosen day is the densest light (in light mode, its
-/// vivid body with dark figures); today stands in a lit edge; a span is a band
-/// of light between its two ends. Under a pointer a day lights faintly; held by
-/// the keys, its emitter beam lights under it. The arrows move the day, Page Up
-/// and Page Down the month.
+/// A calendar to choose a day, or with [HologramCalendar.range] a range of
+/// days.
+///
+/// The arrow keys move by a day or a week, and Page Up and Page Down by a
+/// month.
 ///
 /// ```dart
 /// HologramCalendar(firstDate: DateTime(2026), lastDate: DateTime(2027), selectedDate: day, onDateChanged: (d) => setState(() => day = d))
@@ -90,7 +89,7 @@ const double _monthGap = 20;
 ///
 /// {@category Parts}
 class HologramCalendar extends StatefulWidget {
-  /// A calendar choosing one day.
+  /// A calendar to choose a day.
   const HologramCalendar({
     super.key,
     required this.firstDate,
@@ -107,7 +106,8 @@ class HologramCalendar extends StatefulWidget {
        months = 1,
        _range = false;
 
-  /// A calendar choosing a span: a first press its start, a second its end.
+  /// A calendar to choose a range of days: the first tap is its start and the
+  /// second its end.
   const HologramCalendar.range({
     super.key,
     required this.firstDate,
@@ -124,45 +124,47 @@ class HologramCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
   final DateTime? selectedDate;
 
-  /// Called with the day chosen; null turns it off.
+  /// Called with the chosen day; null disables the calendar.
   final ValueChanged<DateTime>? onDateChanged;
 
-  /// The chosen span.
+  /// The chosen range.
   final HologramDateRange? selectedRange;
 
-  /// Called with the span once both ends are chosen; null turns it off.
+  /// Called with the range when both ends are chosen; null disables the
+  /// calendar.
   final ValueChanged<HologramDateRange>? onRangeChanged;
 
-  /// Today; null: the clock's.
+  /// The day to mark as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen; null allows all days from [firstDate] to
+  /// [lastDate].
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// How many months show side by side.
+  /// The number of months beside each other.
   final int months;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the months
-  /// or in a row over them, the one with the days chosen marked. None by
-  /// default.
+  /// Ranges with a name, such as "Last 7 days", beside the months or above
+  /// them. The one that is chosen is marked.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [HologramThemeData.calendarStyle], for each day's state
-  /// (selected for a chosen day or a span's end, hovered, pressed, focused,
-  /// disabled): the light (`sideColor`), the figures (`foregroundColor`,
-  /// `textStyle`) and the days' corners (`borderRadius`).
+  /// The style of the days, over [HologramThemeData.calendarStyle], with
+  /// [WidgetState.selected] for a chosen day.
+  ///
+  /// Uses `sideColor` for the surface, `foregroundColor`, `textStyle` and
+  /// `borderRadius`.
   final RawStyle? style;
 
   final bool _range;
@@ -386,8 +388,8 @@ class _CalendarView extends StatelessWidget {
   }
 }
 
-/// A key that turns a calendar's month; not [shown], its height alone, so the
-/// weeks of months side by side stand level.
+/// A button to the previous or next month. When it isn't [shown] it only takes
+/// its height, so that the weeks of several months line up.
 class _MonthKey extends StatelessWidget {
   const _MonthKey({
     required this.shown,
@@ -684,9 +686,7 @@ class _PickerWell extends StatelessWidget {
           effects: look.effects,
           radius: hologramRadiusOf(look, theme.controlRadius),
           child: RawControlBox(
-            minHeight:
-                look.minimumSize?.height ??
-                theme.density.height(theme.controlHeight),
+            minHeight: hologramFieldHeight(context, look),
             child: Padding(
               padding:
                   look.padding(Directionality.of(context)) ??
@@ -742,11 +742,10 @@ class _PickerWell extends StatelessWidget {
   }
 }
 
-/// A date field: a control showing the chosen day as the app's locale
-/// writes it ("Nov 23, 2026" in English), a calendar glyph at its end.
-/// Pressed, it opens a [HologramCalendar] in a panel under it; choosing a day
-/// closes it and calls [onChanged]. With [clearable], while a day is chosen a
-/// Clear key stands under the calendar and calls [onChanged] with null.
+/// A field that shows a date and opens a calendar to choose another.
+///
+/// The date is written as in the user's language. A chosen day closes the
+/// calendar. With [clearable] there is a button to remove the date.
 ///
 /// ```dart
 /// HologramDatePicker(labelText: 'Due', value: due, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (d) => setState(() => due = d))
@@ -754,7 +753,7 @@ class _PickerWell extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramDatePicker extends StatefulWidget {
-  /// A date field at [value].
+  /// A field for the date [value].
   const HologramDatePicker({
     super.key,
     required this.value,
@@ -777,52 +776,53 @@ class HologramDatePicker extends StatefulWidget {
   /// The chosen day; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the day chosen, or null when it is cleared; null turns the
-  /// field off.
+  /// Called with the chosen day, or with null when it is removed; null disables
+  /// the field.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words shown while no day is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether a day is required: a star after the label, and said.
+  /// Whether it has to be filled in. There is a star after the label, and a
+  /// screen reader says so.
   final bool required;
 
-  /// Today; null: the clock's.
+  /// The day to mark as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen; null allows all days from [firstDate] to
+  /// [lastDate].
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether a Clear key stands under the calendar while a day is chosen.
+  /// Whether there is a button below the calendar to remove the date.
   final bool clearable;
 
-  /// Its focus; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field, over [HologramThemeData.datePickerStyle]: the
-  /// light (`sideColor`), the words (`foregroundColor`, `textStyle`), the
-  /// glyph (`iconColor`, `iconSize`), the room and height (`padding`,
-  /// `minimumSize`), the corners (`borderRadius`) and the cursor
-  /// (`mouseCursor`).
+  /// The style of the field, over [HologramThemeData.datePickerStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `foregroundColor`,
+  /// `textStyle`, `iconColor`, `iconSize`, `padding`, `minimumSize`,
+  /// `borderRadius` and `mouseCursor`.
   final RawStyle? style;
 
-  /// Overrides for the calendar it opens, as [HologramCalendar.style] reads
-  /// them.
+  /// The style of the calendar, as [HologramCalendar.style].
   final RawStyle? calendarStyle;
 
   @override
@@ -906,11 +906,10 @@ class _HologramDatePickerState extends State<HologramDatePicker> {
   }
 }
 
-/// A date-range field: its two ends as the app's locale writes them. It
-/// opens a range calendar (two months side by side where there is room); a
-/// first day and a last close it and give the span to [onChanged]. With
-/// [clearable], while a span is chosen a Clear key stands under the calendar
-/// and calls [onChanged] with null.
+/// A field that shows a range of days and opens a calendar to choose another.
+///
+/// The calendar shows two months where there is room, and closes when both ends
+/// are chosen. With [clearable] there is a button to remove the range.
 ///
 /// ```dart
 /// HologramDateRangePicker(labelText: 'Away', value: away, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (r) => setState(() => away = r))
@@ -918,7 +917,7 @@ class _HologramDatePickerState extends State<HologramDatePicker> {
 ///
 /// {@category Parts}
 class HologramDateRangePicker extends StatefulWidget {
-  /// A date-range field at [value].
+  /// A field for the range [value].
   const HologramDateRangePicker({
     super.key,
     required this.value,
@@ -938,53 +937,52 @@ class HologramDateRangePicker extends StatefulWidget {
     this.calendarStyle,
   });
 
-  /// The chosen span; null shows [hintText].
+  /// The chosen range; null shows [hintText].
   final HologramDateRange? value;
 
-  /// Called with the span chosen, or null when it is cleared; null turns
-  /// the field off.
+  /// Called with the chosen range, or with null when it is removed; null
+  /// disables the field.
   final ValueChanged<HologramDateRange?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words shown while no span is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether a span is required: a star after the label, and said.
+  /// Whether it has to be filled in. There is a star after the label, and a
+  /// screen reader says so.
   final bool required;
 
-  /// Today; null: the clock's.
+  /// The day to mark as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges with a name, such as "Last 7 days", beside the calendar or above
+  /// it. The one that is chosen is marked.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether a Clear key stands under the calendar while a span is chosen.
+  /// Whether there is a button below the calendar to remove the range.
   final bool clearable;
 
-  /// Its focus; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field, as [HologramDatePicker.style] reads them.
+  /// The style of the field, as [HologramDatePicker.style].
   final RawStyle? style;
 
-  /// Overrides for the calendar it opens, as [HologramCalendar.style] reads
-  /// them.
+  /// The style of the calendar, as [HologramCalendar.style].
   final RawStyle? calendarStyle;
 
   @override
@@ -1107,8 +1105,7 @@ Widget _timeWell(
     effects: look.effects,
     radius: hologramRadiusOf(look, theme.controlRadius),
     child: RawControlBox(
-      minHeight:
-          look.minimumSize?.height ?? theme.density.height(theme.controlHeight),
+      minHeight: hologramFieldHeight(context, look),
       child: Padding(
         padding:
             look.padding(Directionality.of(context)) ??
@@ -1148,7 +1145,7 @@ Widget _timeSegment(
   );
   return ConstrainedBox(
     constraints: BoxConstraints(
-      minHeight: theme.density.height(theme.controlHeight),
+      minHeight: hologramFieldHeight(context, const RawStyleOf([], {})),
     ),
     child: Center(
       widthFactor: 1,
@@ -1178,10 +1175,11 @@ Widget _timeLiteral(BuildContext context, String literal, bool enabled) {
   );
 }
 
-/// A time typed in a control: the hour, the minute (and the half of the day
-/// where the locale's clock has one) as segments, written as the reader's
-/// clock writes them. The segment the keys are on is lit; Up and Down step
-/// it; typing fills it and moves on.
+/// A field to type a time, with the hour and the minute apart, and AM or PM
+/// where the user's language has them.
+///
+/// The up and down arrow keys change the one with the focus, and a typed number
+/// moves on to the next.
 ///
 /// ```dart
 /// HologramTimeField(labelText: 'Remind me at', value: const HologramTime(hour: 20, minute: 30), onChanged: (t) => setState(() => at = t))
@@ -1189,7 +1187,7 @@ Widget _timeLiteral(BuildContext context, String literal, bool enabled) {
 ///
 /// {@category Parts}
 class HologramTimeField extends StatelessWidget {
-  /// A time field at [value].
+  /// A field for the time [value].
   const HologramTimeField({
     super.key,
     required this.value,
@@ -1203,34 +1201,35 @@ class HologramTimeField extends StatelessWidget {
     this.style,
   });
 
-  /// The time; null is empty.
+  /// The time; null for an empty field.
   final HologramTime? value;
 
-  /// Called with the new time; null turns it off.
+  /// Called with the new time; null disables the field.
   final ValueChanged<HologramTime?>? onChanged;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether a time is required: a star after the label, and said.
+  /// Whether it has to be filled in. There is a star after the label, and a
+  /// screen reader says so.
   final bool required;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether it has 24 hours; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, for a field without a label.
   final String? semanticLabel;
 
-  /// Overrides, over [HologramThemeData.timeFieldStyle]: the light
-  /// (`sideColor`), the figures (`foregroundColor`, `textStyle`), the room
-  /// and height (`padding`, `minimumSize`) and the corners
-  /// (`borderRadius`).
+  /// Its style, over [HologramThemeData.timeFieldStyle].
+  ///
+  /// Uses `sideColor` for the surface and its border, `foregroundColor`,
+  /// `textStyle`, `padding`, `minimumSize` and `borderRadius`.
   final RawStyle? style;
 
   @override
@@ -1280,11 +1279,11 @@ class HologramTimeField extends StatelessWidget {
   }
 }
 
-/// A date-time field: a control showing a day and a time as the app's
-/// locale writes them, a calendar glyph at its end. Pressed, it opens a
-/// panel with a calendar, a time field and Cancel and OK keys; the day and
-/// the time are a draft until OK (or Enter in the time field) gives them to
-/// [onChanged] as one [DateTime]. Escape or Cancel drops the draft.
+/// A field that shows a day and a time and opens a calendar with a time field
+/// to choose others.
+///
+/// OK, or Enter in the time field, calls [onChanged]. Cancel and Escape keep
+/// the old value.
 ///
 /// ```dart
 /// HologramDateTimePicker(labelText: 'Starts', value: at, firstDate: DateTime(2026), lastDate: DateTime(2027), onChanged: (t) => setState(() => at = t))
@@ -1292,7 +1291,7 @@ class HologramTimeField extends StatelessWidget {
 ///
 /// {@category Parts}
 class HologramDateTimePicker extends StatefulWidget {
-  /// A date-time field at [value].
+  /// A field for the day and time [value].
   const HologramDateTimePicker({
     super.key,
     required this.value,
@@ -1312,50 +1311,52 @@ class HologramDateTimePicker extends StatefulWidget {
     this.calendarStyle,
   });
 
-  /// The chosen moment; null shows [hintText].
+  /// The chosen day and time; null shows [hintText].
   final DateTime? value;
 
-  /// Called with the moment committed; null turns the field off.
+  /// Called with the new day and time; null disables the field.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words shown while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether a moment is required: a star after the label, and said.
+  /// Whether it has to be filled in. There is a star after the label, and a
+  /// screen reader says so.
   final bool required;
 
-  /// Today; null: the clock's.
+  /// The day to mark as today; null uses the date of the device.
   final DateTime? currentDate;
 
-  /// Whether a day may be chosen; null: every day between the bounds.
+  /// Whether a day can be chosen; null allows all days from [firstDate] to
+  /// [lastDate].
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the clock runs to 24; null follows the platform.
+  /// Whether the time has 24 hours; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// Its focus; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides for the field and the time, as [HologramDatePicker.style]
-  /// reads them, over [HologramThemeData.datePickerStyle].
+  /// The style of the field, as [HologramDatePicker.style]. The time below the
+  /// calendar uses [HologramThemeData.timeFieldStyle].
   final RawStyle? style;
 
-  /// Overrides for the calendar, as [HologramCalendar.style] reads them.
+  /// The style of the calendar, as [HologramCalendar.style].
   final RawStyle? calendarStyle;
 
   @override

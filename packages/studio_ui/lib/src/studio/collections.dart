@@ -1,7 +1,5 @@
-/// Studio's collections, each on ui_core's behaviour: [StudioDataTable]
-/// (rows on glass that sort, select and page), [StudioScrollArea] (a slot
-/// with a metal thumb riding it), [StudioSplitView] (two panes and a groove
-/// with a grip between them), [StudioCarousel] (slides in a glass window),
+/// Components for many items or much content: [StudioDataTable],
+/// [StudioScrollArea], [StudioSplitView], [StudioCarousel],
 /// [StudioReorderableList], [StudioSwipeRow], [StudioPullToRefresh] and
 /// [StudioTree].
 library;
@@ -44,9 +42,9 @@ StudioDecoration _slot(
   focus: focus ?? const Color(0x00000000),
 );
 
-/// A column of a [StudioDataTable]: [flex] shares the width out.
+/// A column of a [StudioDataTable].
 class StudioDataColumn<R> extends RawDataColumn<R> {
-  /// A column [label]led, sortable by [sortKey].
+  /// A column with [label], which can be sorted when it has a [sortKey].
   const StudioDataColumn({
     required super.id,
     required super.label,
@@ -59,9 +57,9 @@ class StudioDataColumn<R> extends RawDataColumn<R> {
   final int flex;
 }
 
-/// Holds a [StudioDataTable]'s rows, sort, selection and page.
+/// The rows of a [StudioDataTable], with their sorting, selection and page.
 class StudioTableController<R> extends RawDataTableController<R> {
-  /// A controller over [rows] in [columns].
+  /// A controller for [rows] and [columns].
   StudioTableController({
     required super.rows,
     required List<StudioDataColumn<R>> super.columns,
@@ -71,27 +69,18 @@ class StudioTableController<R> extends RawDataTableController<R> {
   });
 }
 
-/// A data table on a glass panel: the columns' names printed small along
-/// the top (a press sorts by one, an arrow says which way), the rows under
-/// them parted by fine lines. A chosen row's lamp is lit in the first
-/// column; the header's lamp chooses the page. With a page size, the page
-/// readout stands under it. With [detailBuilder] a row has something inside: a
-/// wedge at its start, or the right and left arrow keys, open it below the row.
+/// A table whose rows can be sorted, selected and shown in pages. A press on a
+/// column's name sorts by it. With [detailBuilder] a row opens to show more
+/// below it.
 ///
-/// Built on ui_core's RawDataTable: the arrows walk the rows, Space
-/// chooses one, Enter opens it ([onActivate]).
-///
-/// A cell is [cell]'s text, or what [cellBuilder] builds in their place
-/// (a lamp, a tag, a readout).
-///
-/// Reads [style]'s `fill` (the glass) and `padding` (a cell's), then
-/// [StudioComponentThemes.dataTable].
+/// The up and down arrow keys move between the rows, left and right close and
+/// open one, Space selects it and Enter calls [onActivate].
 ///
 /// ```dart
 /// StudioDataTable<Map<String, String>>(controller: table, cell: (row, id) => row[id] ?? '')
 /// ```
 class StudioDataTable<R> extends StatelessWidget {
-  /// A table over [controller]'s rows.
+  /// A table with the rows of [controller].
   const StudioDataTable({
     super.key,
     required this.controller,
@@ -104,39 +93,35 @@ class StudioDataTable<R> extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, columns, sort, selection and page.
+  /// The rows and columns, with their sorting, selection and page.
   final StudioTableController<R> controller;
 
-  /// A cell's text: `row`'s value in the column `columnId`.
+  /// The text of a cell.
   final String Function(R row, String columnId) cell;
 
-  /// A cell of the app's own in place of [cell]'s text: `row`'s cell in
-  /// the column `columnId`, set in the cell's padding at its start (at its
-  /// end in a numeric column), or null for the text.
+  /// Builds a cell in place of the text of [cell], as a tag or a light; null
+  /// keeps the text.
   final Widget? Function(BuildContext context, R row, String columnId)?
   cellBuilder;
 
-  /// Whether rows can be chosen.
+  /// Whether rows can be selected.
   final bool selectable;
 
-  /// What is inside a row; null for a row with nothing inside. A wedge at the
-  /// row's start, or the right and left arrow keys, open it below the row, over
-  /// the table's whole width. Sorting and turning the page keep what is open.
+  /// Builds what a row shows when it is opened, over the whole width; null for
+  /// a row with nothing more. Open rows stay open when the table is sorted or
+  /// shows another page.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// Opens a row (Enter, a double press).
+  /// Called with a row on Enter, or on a press when rows aren't [selectable].
   final ValueChanged<R>? onActivate;
 
-  /// What it says with no rows; when null, the localized
-  /// [StudioLocalizations.dataTableEmptyLabel] ("Nothing to show").
+  /// The text of an empty table; null uses
+  /// [StudioLocalizations.dataTableEmptyLabel], "Nothing to show".
   final String? emptyText;
 
   /// Its style, over [StudioComponentThemes.dataTable].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   static const double _box = 44;
@@ -495,19 +480,14 @@ class StudioDataTable<R> extends StatelessWidget {
   }
 }
 
-/// A scrolling pane with its own scrollbar: a fine slot along its edge and
-/// a small brushed cap riding it, standing whenever there is more to
-/// scroll. Drag the cap, press the slot to page; with the keyboard, the
-/// arrows and Page keys scroll it.
-///
-/// Built on ui_core's RawScrollArea. [child] must scroll on
-/// [controller].
+/// A scrolling area with a scroll bar that always shows when there is more to
+/// scroll to. The arrow keys, Page Up and Page Down scroll it too.
 ///
 /// ```dart
 /// StudioScrollArea(controller: scroll, child: ListView(controller: scroll, children: rows))
 /// ```
 class StudioScrollArea extends StatelessWidget {
-  /// A pane scrolling [child] on [controller].
+  /// A scroll bar for [child], which scrolls with [controller].
   const StudioScrollArea({
     super.key,
     required this.controller,
@@ -519,22 +499,19 @@ class StudioScrollArea extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.scrollArea].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
-  /// The scroll it shows.
+  /// The scroll controller of [child].
   final ScrollController controller;
 
-  /// What scrolls.
+  /// The scrolling widget.
   final Widget child;
 
-  /// Which way it scrolls.
+  /// The direction it scrolls in.
   final Axis axis;
 
-  /// What a screen reader calls the pane.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -627,16 +604,14 @@ class StudioScrollArea extends StatelessWidget {
   }
 }
 
-/// Two panes and a groove between them with a small brushed grip: drag
-/// the grip to share the space out; with the keyboard, the arrows move it.
-///
-/// Built on ui_core's RawSplitView.
+/// Two panes with a handle between them to change their sizes. The arrow keys
+/// move the handle too.
 ///
 /// ```dart
 /// StudioSplitView(first: episodes, second: notes, initialFraction: 0.4)
 /// ```
 class StudioSplitView extends StatelessWidget {
-  /// [first] and [second], side by side (or stacked, [axis] vertical).
+  /// [first] and [second], divided along [axis].
   const StudioSplitView({
     super.key,
     required this.first,
@@ -652,35 +627,32 @@ class StudioSplitView extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.splitView].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
-  /// The start (or top) pane.
+  /// The pane at the start, or at the top.
   final Widget first;
 
-  /// The end (or bottom) pane.
+  /// The pane at the end, or at the bottom.
   final Widget second;
 
-  /// Side by side, or stacked.
+  /// Whether they are side by side ([Axis.horizontal]) or one above the other.
   final Axis axis;
 
-  /// The first pane's share at the start.
+  /// The part of the space the first pane has at first, from 0 to 1.
   final double initialFraction;
 
-  /// The first pane's least extent.
+  /// The least width of the first pane, or its least height.
   final double minFirst;
 
-  /// The second pane's least extent.
+  /// The least width of the second pane, or its least height.
   final double minSecond;
 
-  /// Called with the first pane's share as it moves.
+  /// Called with the new part of the first pane as the handle moves.
   final ValueChanged<double>? onChanged;
 
-  /// What a screen reader calls the grip; when null, the localized
-  /// [StudioLocalizations.splitViewGripLabel] ("Resize the panes").
+  /// The name of the handle for a screen reader; null says "Resize the panes"
+  /// in the user's language.
   final String? semanticLabel;
 
   @override
@@ -775,16 +747,14 @@ class StudioSplitView extends StatelessWidget {
   }
 }
 
-/// Slides in a glass window, one at a time: a key back, the page lamps, a
-/// key on under it. Swipe or press to turn; with the keyboard, the arrows.
-///
-/// Built on ui_core's RawCarousel.
+/// Slides to swipe through, one at a time, with buttons for the previous and
+/// the next one and a light for each.
 ///
 /// ```dart
 /// StudioCarousel(itemCount: covers.length, itemBuilder: (context, i) => covers[i], semanticLabel: 'Featured shows')
 /// ```
 class StudioCarousel extends StatelessWidget {
-  /// A carousel of [itemCount] slides.
+  /// A carousel with [itemCount] slides.
   const StudioCarousel({
     super.key,
     required this.itemCount,
@@ -797,32 +767,22 @@ class StudioCarousel extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.carousel].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
-  /// How many slides.
+  /// How many slides there are.
   final int itemCount;
 
-  /// Builds slide `i`.
+  /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// The window's shape.
+  /// The width of a slide divided by its height.
   final double aspectRatio;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Drives the carousel from outside, as a [PageController] drives a
-  /// [PageView]: an app's own pager turns it ([RawCarouselController.nextPage],
-  /// [RawCarouselController.animateToPage]) and reads the slide in view from
-  /// [RawCarouselController.page], which a swipe moves too. The carousel starts
-  /// on the controller's page. The caller disposes it, as a [PageController].
-  /// ui_core's [RawCarouselController] shows a carousel with a pager of an
-  /// app's own.
+  /// Moves the carousel from outside, as a [PageController] does a [PageView],
+  /// and tells which slide shows. You create it and dispose it.
   ///
   /// ```dart
   /// StudioCarousel(
@@ -833,7 +793,7 @@ class StudioCarousel extends StatelessWidget {
   /// ```
   final RawCarouselController? controller;
 
-  /// Called as a slide comes round.
+  /// Called with the index of the slide that comes into view.
   final ValueChanged<int>? onPageChanged;
 
   @override
@@ -946,12 +906,9 @@ class _Grip extends StatelessWidget {
   }
 }
 
-/// A list you put in order: rows on glass, each with a knurled grip at its
-/// start. Drag a grip (or long-press a row) and the row lifts with a
-/// shadow under it; with the keyboard, the row's actions move it up or
-/// down, and a screen reader hears where it went.
-///
-/// Built on ui_core's RawReorderableList.
+/// A list whose rows can be moved. Drag a row by the handle at its start, or
+/// anywhere after a long press. A screen reader has actions to move it up and
+/// down.
 ///
 /// ```dart
 /// StudioReorderableList<String>(items: queue, labelOf: (s) => s, onReorder: (from, to) => setState(() => queue.insert(to, queue.removeAt(from))), itemBuilder: (context, s) => Text(s))
@@ -970,16 +927,16 @@ class StudioReorderableList<T extends Object> extends StatelessWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Moves the item at `from` to `to`.
+  /// Called to move the item at `from` to `to`.
   final void Function(int from, int to) onReorder;
 
-  /// An item's row content.
+  /// Builds the content of a row.
   final Widget Function(BuildContext context, T item) itemBuilder;
 
-  /// An item's text, for a screen reader.
+  /// The name of an item, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Whether it takes only its rows' height.
+  /// Whether the list is only as high as its rows.
   final bool shrinkWrap;
 
   @override
@@ -1076,10 +1033,10 @@ class StudioReorderableList<T extends Object> extends StatelessWidget {
   }
 }
 
-/// An action a [StudioSwipeRow] shows.
+/// An action behind a [StudioSwipeRow].
 @immutable
 class StudioSwipeAction {
-  /// An action [label]led.
+  /// An action with [label].
   const StudioSwipeAction({
     required this.label,
     required this.onPressed,
@@ -1087,37 +1044,28 @@ class StudioSwipeAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its legend.
+  /// Its label.
   final Widget label;
 
-  /// What it does.
+  /// Called when it is chosen.
   final VoidCallback onPressed;
 
-  /// Its glyph.
+  /// Its icon.
   final Widget? icon;
 
-  /// Whether it destroys something: its legend and glyph in red.
+  /// Whether it destroys something; its label and icon are then red.
   final bool isDestructiveAction;
 }
 
 // A swipe action's key, across.
 const double _swipeKeyExtent = 88;
 
-/// A row that slides aside to show keys behind it: drag it toward its
-/// start or end and [startActions] or [endActions] stand in the metal it
-/// leaves; dragged far enough, the first action's lamp lights and letting
-/// go does it. With the keyboard or a screen reader the actions are the
-/// row's own.
+/// A row with actions behind it, which a swipe shows. A swipe all the way does
+/// the first one. A screen reader offers them as actions of the row.
 ///
-/// In a [StudioListGroup] it is the pane's row: square and see-through, so
-/// the group stays one pane of glass with its rules; dragged, the row slides
-/// over the glass and its keys stand in the metal it leaves, inside the
-/// pane's round outline. Elsewhere it is a plate of glass with the corners of
-/// a display's inner wall: set it in a [StudioDisplay] with
-/// [StudioMetrics.recessInset] round it, and its corners follow the well's
-/// at rest and as it slides.
-///
-/// Built on ui_core's RawSwipeActions.
+/// In a [StudioListGroup] it looks as the other rows do. Elsewhere it has a
+/// surface of its own; in a [StudioDisplay], put [StudioMetrics.recessInset]
+/// round it, and its corners follow those of the display.
 ///
 /// ```dart
 /// StudioSwipeRow(endActions: [StudioSwipeAction(label: Text('Delete'), icon: const Icon(LucideIcons.trash2), isDestructiveAction: true, onPressed: delete)], child: row)
@@ -1134,19 +1082,16 @@ class StudioSwipeRow extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.swipeRow].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// The row.
   final Widget child;
 
-  /// What a drag toward the end shows, at the start.
+  /// The actions that a swipe toward the end shows.
   final List<StudioSwipeAction> startActions;
 
-  /// What a drag toward the start shows, at the end.
+  /// The actions that a swipe toward the start shows.
   final List<StudioSwipeAction> endActions;
 
   @override
@@ -1297,12 +1242,9 @@ class _Lifted extends InheritedWidget {
   bool updateShouldNotify(_Lifted oldWidget) => false;
 }
 
-/// Pull down to refresh: as the list is pulled, a ring of lamps over it
-/// lights one by one; at the top it is armed (all lit), let go and the
-/// lamps chase round while [onRefresh] runs, then a lit check.
-///
-/// Built on ui_core's RawRefreshIndicator; a screen reader has its own
-/// refresh action.
+/// Refreshes a list when it is pulled down. A ring of lights fills as it is
+/// pulled, turns while [onRefresh] runs and then shows a check mark. A screen
+/// reader has an action to refresh.
 ///
 /// ```dart
 /// StudioPullToRefresh(onRefresh: reload, child: ListView(children: rows))
@@ -1315,7 +1257,7 @@ class StudioPullToRefresh extends StatelessWidget {
     required this.child,
   });
 
-  /// Fetches again; the lamps chase until it completes.
+  /// Refreshes the list. The ring turns until it completes.
   final Future<void> Function() onRefresh;
 
   /// The scrolling list.
@@ -1361,9 +1303,9 @@ class StudioPullToRefresh extends StatelessWidget {
   }
 }
 
-/// Holds a [StudioTree]'s nodes, which are open and which are chosen.
+/// The nodes of a [StudioTree], and which are open and selected.
 class StudioTreeController<T extends Object> extends RawTreeController<T> {
-  /// A controller over [roots].
+  /// A controller for the nodes in [roots].
   StudioTreeController({
     required super.roots,
     required super.childrenOf,
@@ -1372,18 +1314,15 @@ class StudioTreeController<T extends Object> extends RawTreeController<T> {
   });
 }
 
-/// A tree: rows that open to show the rows under them, each level set in
-/// by an engraved line; a small wedge opens and closes a row. The chosen
-/// row sits in a slot with its lamp lit.
-///
-/// Built on ui_core's RawTree: the arrows walk and open the rows, Enter
-/// opens one ([onActivate]).
+/// A tree: rows that open to show the rows inside them. A press on such a row
+/// opens and closes it. The arrow keys move through the tree and open and close
+/// the rows, and Enter calls [onActivate].
 ///
 /// ```dart
 /// StudioTree<String>(controller: folders, labelOf: (path) => path.split('/').last)
 /// ```
 class StudioTree<T extends Object> extends StatelessWidget {
-  /// A tree over [controller]'s nodes.
+  /// A tree of the nodes of [controller].
   const StudioTree({
     super.key,
     required this.controller,
@@ -1397,30 +1336,28 @@ class StudioTree<T extends Object> extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.tree].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
-  /// The nodes, open and chosen.
+  /// The nodes, and which are open and selected.
   final StudioTreeController<T> controller;
 
-  /// A node's text: its name for typeahead and a screen reader, and its row's text unless [labelBuilder] gives some.
+  /// The label of a node, which is also its name for a screen reader and for
+  /// finding it by typing.
   final String Function(T node) labelOf;
 
-  /// A node's row text in place of [labelOf]'s, given the row's states (hovered, focused, selected): a [Text] in the
-  /// row's lettering, or any widget.
+  /// Builds the label of a node in place of the text of [labelOf], for the
+  /// states of its row. A [Text] in it gets the row's text style.
   final Widget Function(BuildContext context, T node, Set<WidgetState> states)?
   labelBuilder;
 
-  /// A node's glyph.
+  /// The icon of a node; null for none.
   final Widget? Function(T node)? iconOf;
 
-  /// Opens a node.
+  /// Called with a node on Enter, or on a press on one without nodes inside.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   // A row's wedge column, and the step each level is set in by: the line

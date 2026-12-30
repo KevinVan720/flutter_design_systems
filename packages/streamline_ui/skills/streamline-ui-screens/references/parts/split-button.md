@@ -19,7 +19,7 @@ A split button joins an action with a menu of its variants.
 - `Widget? icon`: An icon before the words.
 - `String? menuLabel`: What a screen reader hears for the menu key.
 
-`StreamlineSplitButton.primary(…)`: A key in the accent, the screen's leading action, with a menu of `actions`.
+`StreamlineSplitButton.primary(…)`: A button in the accent colour, for the main action of a screen, with a menu of `actions`.
 
 ## Choose how to save
 

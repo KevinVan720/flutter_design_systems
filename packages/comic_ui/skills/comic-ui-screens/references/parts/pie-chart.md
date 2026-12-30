@@ -15,19 +15,19 @@ A pie or donut chart shows how a whole is divided.
 
 - `required List<ComicSlice> slices`: Names each category and its share of the total.
 - `String? centre`: Total printed in the centre.
-- `String? unit`: The unit printed beside the value.
-- `String? semanticLabel`: The pie's name, for a screen reader; null: `centre` and `unit`.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the pie opens its slices as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the slices are: "Category"); none when null.
+- `String? unit`: A smaller text below `centre`, such as the unit.
+- `String? semanticLabel`: The name for a screen reader; `centre` and `unit` when null.
+- `bool showTableToggle = false`: Whether a section below the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Category"; null for none.
 
 ## Its pieces
 
 `ComicSlice(label, amount, …)`
 
 - `String label`
-- `num amount`: The amount represented by this entry.
-- `String? figure`: The primary printed figure.
-- `String? share`: The amount or share represented by this entry.
+- `num amount`: The amount.
+- `String? figure`: The text of the amount; the number when null.
+- `String? share`: Its share as text, such as "25%".
 
 Used with it: [`ComicButton`](button.md).
 

@@ -13,10 +13,9 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'rim_scroll.dart';
 
-/// A row (or a column) of keys set into one enamel plate in a chrome bezel:
-/// a text editor's formatting, a canvas's tools. The keys sit in seats cut
-/// in the plate. Arrows move between the keys; Tab leaves the toolbar. With
-/// [overflowBuilder], keys that do not fit fold into what it builds.
+/// A row or column of buttons on one surface, as for formatting text. The arrow
+/// keys move between them, and Tab leaves the toolbar. With an
+/// [overflowBuilder] the buttons that don't fit go into what it builds.
 ///
 /// ```dart
 /// StreamlineToolbar(
@@ -50,26 +49,25 @@ class StreamlineToolbar extends StatelessWidget {
     this.style,
   });
 
-  /// The keys, with [StreamlineToolbarDivider]s between groups.
+  /// The buttons, with a [StreamlineToolbarDivider] between groups.
   final List<Widget> children;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A row or a column.
+  /// Whether it is a row or a column.
   final Axis direction;
 
-  /// Builds the key the keys that do not fit fold into; with none, the
-  /// toolbar scrolls, its keys sliding under the bezel, which shades the
-  /// edge more of them lie past.
+  /// Builds the button that holds what doesn't fit. When null, the toolbar
+  /// scrolls instead.
   final RawToolbarOverflowBuilder? overflowBuilder;
 
-  /// Whether the keys sit in a plate of their own, or straight on the
-  /// surface they are on.
+  /// Whether the toolbar has a surface of its own. When false, the buttons
+  /// stand directly on what is behind them.
   final bool framed;
 
-  /// Its style over [StreamlineThemeData.toolbarStyle]: `backgroundColor` (its
-  /// enamel), `borderRadius`, `padding`, and its own light
+  /// Its style, over [StreamlineThemeData.toolbarStyle]. Uses `backgroundColor`
+  /// for the surface, `borderRadius`, `padding` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -131,7 +129,7 @@ class StreamlineToolbar extends StatelessWidget {
       semanticLabel: semanticLabel,
       child: InToolbar(
         child: framed
-            ? InkPaint(
+            ? StreamlinePaint(
                 painter: _PlatePainter(Metal.of(context), radius),
                 child: StreamlineSeat(child: line),
               )
@@ -165,14 +163,14 @@ class _PlatePainter extends CustomPainter {
   bool shouldRepaint(_PlatePainter old) => old.m != m || old.radius != radius;
 }
 
-/// A line engraved across a [StreamlineToolbar] between groups of keys.
+/// A line between groups of buttons in a [StreamlineToolbar].
 ///
 /// {@category Actions}
 class StreamlineToolbarDivider extends StatelessWidget {
-  /// A line across a toolbar running in [direction].
+  /// A line in a toolbar that runs in [direction].
   const StreamlineToolbarDivider({super.key, this.direction = Axis.horizontal});
 
-  /// The toolbar's direction: a line down a row, across a column.
+  /// The toolbar's direction.
   final Axis direction;
 
   @override
@@ -185,7 +183,7 @@ class StreamlineToolbarDivider extends StatelessWidget {
       child: SizedBox(
         width: across ? 2 : 28,
         height: across ? 28 : 2,
-        child: InkPaint(
+        child: StreamlinePaint(
           painter: _CutPainter(Metal.of(context), across: across),
         ),
       ),
@@ -221,9 +219,8 @@ class _CutPainter extends CustomPainter {
   bool shouldRepaint(_CutPainter old) => old.m != m || old.across != across;
 }
 
-/// A page's main action, floating over it: a large round catalin key in
-/// the accent, in a chrome ring (with [label], a capsule). It travels into
-/// its ring when pressed, like every key.
+/// The main action of a page, floating over it: a large round button in the
+/// accent colour, or a wide one with a [label].
 ///
 /// ```dart
 /// StreamlineFloatingActionButton(
@@ -235,7 +232,7 @@ class _CutPainter extends CustomPainter {
 ///
 /// {@category Actions}
 class StreamlineFloatingActionButton extends StatelessWidget {
-  /// A floating key showing [icon].
+  /// A floating button with [icon].
   const StreamlineFloatingActionButton({
     super.key,
     required this.icon,
@@ -247,29 +244,28 @@ class StreamlineFloatingActionButton extends StatelessWidget {
     this.style,
   }) : assert(semanticLabel != null || label != null);
 
-  /// Its icon.
+  /// The icon.
   final Widget icon;
 
-  /// What it does; null turns it off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; [label]'s words when null.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
-  /// Words beside the icon: an extended key.
+  /// A label beside the icon, which makes the button wide.
   final Widget? label;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   static const double _size = 60;
 
-  /// Its style over [StreamlineThemeData.fabStyle]: `backgroundColor` (the
-  /// catalin of its face), `foregroundColor` and `textStyle` (its words),
-  /// `mouseCursor`, and its own light
+  /// Its style, over [StreamlineThemeData.fabStyle]. Uses `backgroundColor`,
+  /// `foregroundColor`, `textStyle`, `mouseCursor` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 

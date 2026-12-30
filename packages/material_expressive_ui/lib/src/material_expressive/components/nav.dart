@@ -67,8 +67,8 @@ class ExpressiveNavItem {
 
   /// Stateful visual overrides for this destination.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `minimumSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `outline`, `overlayColor`,
+  /// `side`, `shape`, `minimumSize` and `textStyle`.
   final ExpressiveComponentThemeData? style;
 
   /// The glyph: one of `ExpressiveSymbols`, which fills when selected.
@@ -86,7 +86,7 @@ class ExpressiveNavItem {
   /// A badge on the glyph's top end corner: an [ExpressiveBadge].
   final Widget? badge;
 
-  /// Whether the item can be selected.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
@@ -140,11 +140,7 @@ class ExpressiveNavigationBar extends StatelessWidget {
 
   /// Stateful visual overrides for this navigation frame.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The destinations, in order.
@@ -598,11 +594,7 @@ class ExpressiveNavigationRail extends StatelessWidget {
 
   /// Stateful visual overrides for this navigation frame.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The destinations, top to bottom.
@@ -994,11 +986,7 @@ class ExpressiveNavigationDrawer extends StatelessWidget {
 
   /// Stateful visual overrides for this navigation frame.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -1933,11 +1921,8 @@ class ExpressiveTab {
 
   /// Stateful visual overrides for this tab.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`. Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The tab's text.
@@ -1978,13 +1963,7 @@ class ExpressiveTabBar extends StatefulWidget {
 
   /// Stateful visual overrides for the tab-row frame.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The tabs, in order.

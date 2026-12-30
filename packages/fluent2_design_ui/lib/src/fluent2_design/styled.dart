@@ -5,7 +5,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCornerBorder;
+import 'package:ui_core/ui_core.dart'
+    show RawBoxDecoration, RawCornerBorder, RawShapeDecoration;
 import 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
 
 import 'parts/corners.dart' show fluent2RadiusOutline;
@@ -14,9 +15,8 @@ import 'parts/sizes.dart' show fluent2Sized;
 import 'parts/windows.dart';
 import 'theme.dart';
 
-/// Builds [builder] with [shape], easing to each new shape over Fluent's `durationNormal` (a cut under Reduce
-/// Motion). Rounded shapes morph into each other; other shapes snap at the middle. A null shape builds at once with
-/// null: the part draws its own.
+/// Builds with [shape] and animates to a new one. Rounded shapes change smoothly, other shapes at the middle. With
+/// reduced motion the change is immediate.
 ///
 /// ```dart
 /// AnimatedFluent2Shape(
@@ -27,17 +27,17 @@ import 'theme.dart';
 /// )
 /// ```
 class AnimatedFluent2Shape extends StatelessWidget {
-  /// Eases to [shape] whenever it changes.
+  /// Animates to [shape] whenever it changes.
   const AnimatedFluent2Shape({
     super.key,
     required this.shape,
     required this.builder,
   });
 
-  /// The shape to ease to.
+  /// The current shape; when null, [builder] gets null.
   final OutlinedBorder? shape;
 
-  /// What draws the shape, given the shape at this frame.
+  /// Builds the widget with the shape at this moment.
   final Widget Function(BuildContext context, OutlinedBorder? shape) builder;
 
   @override
@@ -71,23 +71,14 @@ class AnimatedFluent2Shape extends StatelessWidget {
   }
 }
 
-/// Builds [builder] with [value], easing to each new value as Fluent's
-/// controls ease their fill, stroke and text colours: over [duration] (Fluent's
-/// `durationFaster` unless set; on Windows, WinUI's 83 ms
-/// `BrushTransition` in its place) on [curve] (`curveEasyEase` unless set). A
-/// change that comes mid-way turns from where the value stands, with no jump
-/// back; under Reduce Motion each change is a cut.
-///
-/// The one way a Fluent 2 part animates a change of state: it resolves its
-/// whole surface for its states (a [Fluent2ButtonColors], its text colours) and eases that
-/// surface with its [lerp], never a tween per colour. A part of your own does the
-/// same.
+/// Builds with [value] and animates to a new one, as Fluent's controls do with their colours. With reduced motion the
+/// change is immediate.
 ///
 /// ```dart
 /// Fluent2Eased<Color>(value: hovered ? hoverFill : restFill, lerp: (a, b, t) => Color.lerp(a, b, t)!, builder: (context, fill) => ColoredBox(color: fill))
 /// ```
 class Fluent2Eased<T> extends StatefulWidget {
-  /// Eases to [value] whenever it changes.
+  /// Animates to [value] whenever it changes.
   const Fluent2Eased({
     super.key,
     required this.value,
@@ -98,22 +89,22 @@ class Fluent2Eased<T> extends StatefulWidget {
     this.curve = Fluent2Motion.easyEase,
   });
 
-  /// Where the surface is going.
+  /// The current value.
   final T value;
 
-  /// The surface a share `t` of the way from `a` to `b`.
+  /// Blends `a` into `b`, with `t` from 0 to 1.
   final T Function(T a, T b, double t) lerp;
 
-  /// What draws the surface, given the surface at this frame.
+  /// Builds the widget with the value at this moment.
   final Widget Function(BuildContext context, T value) builder;
 
-  /// Whether two surfaces are the same, so no ease starts; null is `==`.
+  /// Whether two values are the same, so nothing animates; `==` when null.
   final bool Function(T a, T b)? same;
 
-  /// How long an ease takes.
+  /// How long a change takes. The default follows the theme's motion.
   final Duration duration;
 
-  /// How an ease runs.
+  /// The curve of a change. The default follows the theme's motion.
   final Curve curve;
 
   @override
@@ -210,9 +201,7 @@ class _Fluent2EasedState<T> extends State<Fluent2Eased<T>>
   );
 }
 
-/// A part's text colours eased together: [colors] (a fill, a stroke, the text's and the
-/// glyph's colours, in the part's own order) given to [builder] as they stand
-/// this frame. Plumbing of the parts that resolve their text colours inline.
+/// Animates several colours together and gives [builder] the ones of this moment, in the same order.
 Widget fluent2EasedColors(
   List<Color> colors,
   Widget Function(BuildContext context, List<Color> colors) builder,
@@ -240,8 +229,8 @@ class _ShapeTween extends Tween<ShapeBorder?> {
   ShapeBorder? lerp(double t) => ShapeBorder.lerp(begin, end, t);
 }
 
-/// A styled part's layers for its states: its own `style:`, then its component theme. Each getter is the first layer's
-/// value for the states, or null, so the part goes on to its own Fluent default. It is ui_core's [RawStyleOf].
+/// Resolves a component's styles for its states: the first style that sets a property wins, and null means none does.
+/// This is ui_core's [RawStyleOf].
 ///
 /// ```dart
 /// final look = Fluent2StyleOf([style, Fluent2Theme.of(context).tagTheme], states);
@@ -249,10 +238,7 @@ class _ShapeTween extends Tween<ShapeBorder?> {
 /// ```
 typedef Fluent2StyleOf = RawStyleOf;
 
-/// A styled surface: [fill] inside [side] at Fluent's [radius], or along
-/// [shape] when one is styled, in [shadows], [child] inside [padding] and
-/// clipped to the outline when [clip]. What a card, a menu, a popover, a
-/// dialog, a sheet, a toast and a tooltip stand on.
+/// A surface with a colour, a border, rounded corners and shadows, as cards, menus and dialogs have.
 ///
 /// ```dart
 /// final look = Fluent2StyleOf([style, theme.cardTheme], const {});
@@ -265,7 +251,7 @@ typedef Fluent2StyleOf = RawStyleOf;
 /// );
 /// ```
 class Fluent2Plate extends StatelessWidget {
-  /// A plate of [fill] holding [child].
+  /// A surface around [child].
   const Fluent2Plate({
     super.key,
     required this.fill,
@@ -278,28 +264,28 @@ class Fluent2Plate extends StatelessWidget {
     this.clip = false,
   });
 
-  /// The plate's colour.
+  /// The background colour.
   final Color fill;
 
-  /// Its border; [BorderSide.none] draws none.
+  /// The border; none by default.
   final BorderSide side;
 
-  /// Fluent's corner, drawn when [shape] is null.
+  /// The corners, used when [shape] is null.
   final BorderRadiusGeometry radius;
 
-  /// A styled outline; it wins over [radius].
+  /// The outline; it wins over [radius].
   final OutlinedBorder? shape;
 
-  /// Its elevation's shadows.
+  /// The shadows.
   final List<BoxShadow>? shadows;
 
-  /// The space inside the plate.
+  /// The space between the edge and [child].
   final EdgeInsetsGeometry padding;
 
   /// Whether [child] is clipped to the outline.
   final bool clip;
 
-  /// What stands on the plate.
+  /// The content.
   final Widget child;
 
   @override
@@ -309,7 +295,7 @@ class Fluent2Plate extends StatelessWidget {
     if (drawn == null) {
       if (clip) inner = ClipRRect(borderRadius: radius, child: inner);
       return DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: fill,
           borderRadius: radius,
           border: side.style == BorderStyle.none
@@ -330,7 +316,7 @@ class Fluent2Plate extends StatelessWidget {
       );
     }
     return DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         color: fill,
         shape: drawn.copyWith(side: side),
         shadows: shadows,
@@ -367,13 +353,8 @@ class Fluent2Plate extends StatelessWidget {
   }
 }
 
-/// The corner radius a styled [shape] stands for at [height]: a rounded
-/// rectangle's (its top start corner), a stadium's or a circle's half
-/// height, [fallback] for any other outline (and for none). What a part
-/// that draws Fluent's own strokes along a rounded rectangle (a field's
-/// accessible bottom and brand underline, a split button's halves) rounds
-/// to. A [height] of [double.infinity] asks for a pill the painter clamps
-/// to its own half height.
+/// The corner radius of [shape] at [height], for a component that draws its own border: half the height for a stadium
+/// or a circle, [fallback] for null and for other shapes.
 ///
 /// ```dart
 /// final r = fluent2CornerOf(look.shape, 32, 4);
@@ -392,8 +373,8 @@ double fluent2CornerOf(OutlinedBorder? shape, double height, double fallback) =>
       _ => fallback,
     };
 
-/// The border a styled part draws: the look's `side` when set, else its `edge` (or
-/// [fallback]) at [own] (the theme's thin stroke unless given).
+/// The border of a component: its style's `side`, or else the style's `sideColor` (or [fallback]) at the width [own],
+/// the theme's thin stroke when null.
 ///
 /// ```dart
 /// final look = Fluent2StyleOf([style, theme.cardTheme], const {});
@@ -406,12 +387,9 @@ BorderSide fluent2Border(
   double? own,
 ]) => fluent2StateBorder(look, fallback, own ?? theme.strokes.thin);
 
-/// What the nearest part's style asks of the text and icons the part sets
-/// itself (`fluent2Text`, `fluent2IconSlot`): [textStyle] over the part's own
-/// type and text colour, [iconColor] and [iconSize] over its icons'. Plumbing of
-/// [Fluent2Styled]; a part with no style of its own clears it for its text.
+/// Hands a style's text style, icon colour and icon size down to text and icons that a component sets itself.
 class Fluent2PartContentStyle extends InheritedWidget {
-  /// The style's asks over [child]'s own words and icons.
+  /// Hands these down to [child].
   const Fluent2PartContentStyle({
     super.key,
     this.textStyle,
@@ -420,16 +398,16 @@ class Fluent2PartContentStyle extends InheritedWidget {
     required super.child,
   });
 
-  /// Over the part's own words' style.
+  /// Merged over the component's own text style.
   final TextStyle? textStyle;
 
-  /// Over the part's own icons' text colour.
+  /// Replaces the colour of the component's own icons.
   final Color? iconColor;
 
-  /// Over the part's own icons' size.
+  /// Replaces the size of the component's own icons.
   final double? iconSize;
 
-  /// The nearest part's asks, if a style above set any.
+  /// The nearest one that sets anything, or null.
   static Fluent2PartContentStyle? maybeOf(BuildContext context) {
     final ink = context
         .dependOnInheritedWidgetOfExactType<Fluent2PartContentStyle>();
@@ -464,22 +442,19 @@ class Fluent2PartContentStyle extends InheritedWidget {
   }
 }
 
-/// A part's `style:` and component theme where the part draws no surface of its
-/// own to hand them to: [layers] in order (the part's style, then its
-/// component theme), resolved for [states], drawn round [child]. Its slots:
+/// Applies styles around a component that has no surface of its own. The first of [layers] that sets a property wins.
 ///
-/// | slot | what it sets |
+/// | property | what it sets |
 /// |---|---|
-/// | `fill` | a plate under the whole part |
-/// | `side`, `edge` | the plate's border (`edge` at the theme's thin stroke) |
-/// | `shape`, `borderRadius`, `corners` | the plate's outline (square unless given) |
-/// | `padding` | space between the plate and the part |
-/// | `minimumSize`, `maximumSize`, `fixedSize` | the least, the most and the size the whole part stands, as a Material button's |
-/// | `tapTargetSize` | the least tap area of each control in the part, raised over the platform's minimum, never lowered |
-/// | `foreground`, `textStyle`, `iconSize` | the part's words and icons: its own over their type and text colour, an app's own widgets in its slots |
+/// | `backgroundColor` | a background under the whole component |
+/// | `side`, `sideColor` | the background's border (`sideColor` at the theme's thin stroke) |
+/// | `shape`, `borderRadius`, `corners` | the background's outline, square unless given |
+/// | `padding` | the space between the background and the component |
+/// | `minimumSize`, `maximumSize`, `fixedSize` | the size of the whole component, as for a Material button |
+/// | `tapTargetSize` | the least tap area of each control inside, never under the platform's minimum |
+/// | `foregroundColor`, `textStyle`, `iconSize` | the component's text and icons |
 ///
-/// Empty layers build [child] as it is, so an untouched part draws exactly
-/// as it did.
+/// With empty layers it changes nothing.
 ///
 /// ```dart
 /// Fluent2Styled(
@@ -488,7 +463,7 @@ class Fluent2PartContentStyle extends InheritedWidget {
 /// )
 /// ```
 class Fluent2Styled extends StatelessWidget {
-  /// [child] in [layers].
+  /// [child] with [layers].
   const Fluent2Styled({
     super.key,
     required this.layers,
@@ -496,13 +471,13 @@ class Fluent2Styled extends StatelessWidget {
     this.states = const <WidgetState>{},
   });
 
-  /// The part's style, then its component theme.
+  /// The styles, the strongest first: the component's own, then its theme's.
   final List<Fluent2Style?> layers;
 
-  /// The states the slots resolve for.
+  /// The states the styles are resolved for.
   final Set<WidgetState> states;
 
-  /// The part.
+  /// The component.
   final Widget child;
 
   @override

@@ -13,20 +13,20 @@ A password field hides what is typed into it, and shows it when asked.
 
 `AppliancePasswordField(…)`
 
-- `TextEditingController? controller`: The text's controller; one you give is yours to dispose.
+- `TextEditingController? controller`: The controller for the text; null creates one.
 - `FocusNode? focusNode`
 - `String? labelText`: Identifies the password even when the entry is concealed.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
-- `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
-- `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
-- `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `Widget? label`: A widget in place of `labelText`.
+- `Widget? helper`: A widget in place of `helperText`.
+- `Widget? error`: A widget in place of `errorText`; with one the field has an error.
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
-- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key submits the text.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform's password manager may fill in.
-- `bool hideOnBlur = false`: Whether the text hide again when the field loses the focus.
-- `bool enabled = true`: Whether the field takes words.
+- `ValueChanged<String>? onSubmitted`: Called with the text when the user presses Enter.
+- `TextInputAction? textInputAction`: What the Enter key of the keyboard does.
+- `Iterable<String> autofillHints = const [AutofillHints.password]`: What the password manager can fill in.
+- `bool hideOnBlur = false`: Whether the text is hidden again when the field loses the focus.
+- `bool enabled = true`: Whether it can be used.
 
 ## Check your typing
 

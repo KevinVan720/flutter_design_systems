@@ -17,14 +17,14 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<RawDateRange?>? onChanged`: Called when the range changes; null disables the field.
 - `required DateTime firstDate`: Earliest selectable date.
 - `required DateTime lastDate`: Latest selectable date.
-- `DateTime? currentDate`: The day marked as today; the device's when null.
+- `DateTime? currentDate`: The day that is marked as today; null takes the device's.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `String? labelText`: Optional label above the field.
 - `String? hintText`: Placeholder text when `value` is null.
-- `Widget? label`: The label above the field, any widget, in place of `labelText`.
-- `Widget? hint`: What shows while `value` is null, any widget, in place of `hintText`.
-- `String? errorText`: What is wrong, under the field; it draws the field in error and says it is invalid.
-- `CyberdeckStyle? calendarStyle`: Overrides for the month it opens, as `CyberdeckCalendar.style`.
+- `Widget? label`: A widget above it, in place of `labelText`.
+- `Widget? hint`: A widget that is shown while there is no `value`, in place of `hintText`.
+- `String? errorText`: The error text under it.
+- `CyberdeckStyle? calendarStyle`: The style of its calendar, as `CyberdeckCalendar.style`.
 
 ## Book a date range
 

@@ -11,9 +11,8 @@ import 'parts/page_order.dart';
 import 'parts/scroll_behavior.dart';
 import 'theme/theme.dart';
 
-/// An app in Ant Design: a [WidgetsApp] with the look's light and dark
-/// themes, its pages, its messages and ui_core's words in the reader's
-/// language.
+/// An app with the Ant Design theme: a [WidgetsApp] with light and dark mode,
+/// page transitions and messages.
 ///
 /// ```dart
 /// void main() => runApp(
@@ -23,7 +22,7 @@ import 'theme/theme.dart';
 ///
 /// {@category App}
 class AntApp extends StatefulWidget {
-  /// An app that opens on [home].
+  /// An app that starts with [home].
   const AntApp({
     super.key,
     this.navigatorKey,
@@ -60,8 +59,8 @@ class AntApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose pages a router chooses: [routerConfig], or a
-  /// [routerDelegate] with what it needs.
+  /// An app whose pages come from a router: give [routerConfig], or
+  /// [routerDelegate] and what it needs.
   const AntApp.router({
     super.key,
     this.routerConfig,
@@ -108,7 +107,7 @@ class AntApp extends StatefulWidget {
   /// The first page.
   final Widget? home;
 
-  /// The pages by name.
+  /// The pages by their name.
   final Map<String, WidgetBuilder> routes;
 
   /// The name of the first page.
@@ -145,16 +144,16 @@ class AntApp extends StatefulWidget {
   /// As [WidgetsApp.backButtonDispatcher].
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// Builds what stands round every page, inside the theme.
+  /// Builds something around every page, inside the theme.
   final TransitionBuilder? builder;
 
-  /// The app's name, for the system.
+  /// The name of the app, for the system.
   final String title;
 
-  /// The app's name in the reader's language, in place of [title].
+  /// The name of the app in its language, instead of [title].
   final GenerateAppTitle? onGenerateTitle;
 
-  /// The app's colour for the system; the light page's when null.
+  /// The app's colour for the system; white when null.
   final Color? color;
 
   /// The light theme; [AntThemeData.light] when null.
@@ -163,13 +162,13 @@ class AntApp extends StatefulWidget {
   /// The dark theme; [AntThemeData.dark] when null.
   final AntThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// The language; the system's when null.
+  /// The language; the device's when null.
   final Locale? locale;
 
-  /// The app's own words, before ui_core's.
+  /// The app's own translations, used before those of ui_core.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
   /// As [WidgetsApp.localeListResolutionCallback].
@@ -178,7 +177,7 @@ class AntApp extends StatefulWidget {
   /// As [WidgetsApp.localeResolutionCallback].
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app has.
+  /// The languages of the app.
   final Iterable<Locale> supportedLocales;
 
   /// As [WidgetsApp.showPerformanceOverlay].
@@ -199,7 +198,7 @@ class AntApp extends StatefulWidget {
   /// As [WidgetsApp.restorationScopeId].
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll.
+  /// How the scroll views in the app scroll.
   final ScrollBehavior scrollBehavior;
 
   @override
@@ -306,11 +305,10 @@ class _AntAppState extends State<AntApp> {
   }
 }
 
-/// Gives an app that stands on another app widget all that an [AntApp]
-/// gives its pages: the theme, the page's colour, the status bar, the messages,
-/// the thin scroll bar, and the keyboard's focus kept in view.
+/// Gives an app that isn't an [AntApp] what it needs for these components: the
+/// theme, the background, messages and the scroll bar.
 ///
-/// One goes round every page, in the app's builder:
+/// Put it around every page, in the app's `builder`.
 ///
 /// ```dart
 /// WidgetsApp(
@@ -323,12 +321,12 @@ class _AntAppState extends State<AntApp> {
 /// )
 /// ```
 ///
-/// The parts speak the reader's language when the app has
-/// [RawWidgetsLocalizations.delegates] among its own, and English otherwise.
+/// The texts in components are in the app's language when the app has
+/// [RawWidgetsLocalizations.delegates], and English without it.
 ///
 /// {@category App}
 class AntHost extends StatefulWidget {
-  /// Ant Design round [child].
+  /// Gives [child] what the components need.
   const AntHost({
     super.key,
     required this.child,
@@ -347,10 +345,10 @@ class AntHost extends StatefulWidget {
   /// The dark theme; [AntThemeData.dark] when null.
   final AntThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; when null, as on the device.
   final Brightness? brightness;
 
-  /// How the scroll views in it scroll.
+  /// How the scroll views in the app scroll.
   final ScrollBehavior scrollBehavior;
 
   @override

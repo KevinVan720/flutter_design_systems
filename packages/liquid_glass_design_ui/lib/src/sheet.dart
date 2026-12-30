@@ -1068,7 +1068,7 @@ class GlassSheet extends StatefulWidget {
   /// grey, which takes the colour out of the page too, as under a Mac's sheet.
   final Color? barrierColor;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The heights it can rest at: up to 1 each is a share of the room above the safe area at the foot of the screen, as SwiftUI's

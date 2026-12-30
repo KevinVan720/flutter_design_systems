@@ -1835,11 +1835,7 @@ class ExpressiveCarouselView extends StatefulWidget {
   /// Stateful item frames and content. Padding insets each item's content;
   /// [ExpressiveCarouselItemInfo.contentRect] reserves its visible caption area.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The layout.
@@ -2567,9 +2563,8 @@ class ExpressivePageDots extends StatelessWidget {
   /// Stateful mark fill, outline and shape. Padding and minimumSize apply
   /// to the indicator; iconSize sets the dot diameter and three-dot pill length.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `iconSize`, `borderRadius`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `textStyle`, `iconColor`, `alignment`, `elevation`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// How many pages there are.

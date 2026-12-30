@@ -20,14 +20,14 @@ A button runs an action on the current screen.
 - `Widget? icon`: An icon before the label, usually an `AuroraIcon`.
 - `bool isDestructiveAction = false`: Whether the action deletes or ends something. The label turns red.
 - `bool loading = false`: Whether the action is still running. Light moves round the button's edge, and presses are ignored.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `String? semanticLabel`: What a screen reader says in place of the words.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; null reads the label.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
-`AuroraButton.primary(…)`: The main action, lit from below.
+`AuroraButton.primary(…)`: The main button of a page, with light at its lower edge.
 
-`AuroraButton.text(…)`: Words alone, with a face under a pointer, a press or the keyboard.
+`AuroraButton.text(…)`: A button without a background until it is used.
 
 ## Save a draft
 

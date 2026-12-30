@@ -15,7 +15,7 @@ A one-time code field takes a code of a known length, with a place for each char
 
 - `int length = 6`: How many characters the code has.
 - `AntOtpController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `ValueChanged<String>? onChanged`: Called with the code so far as it changes.
 - `ValueChanged<String>? onCompleted`: Called with the code once it is whole.
 - `String? labelText`: Its name, over it.
@@ -24,9 +24,9 @@ A one-time code field takes a code of a known length, with a place for each char
 - `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
 - `bool obscureText = false`: Whether dots stand for the characters.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
-- `AntSize? size`: How large it is on a computer; its form's size when null, and the middle one outside one.
-- `AntFieldVariant? variant`: How its boxes look; as its form says when null.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `AntSize? size`: The size on a desktop; when null, that of its form, or `AntSize.middle` without one.
+- `AntFieldVariant? variant`: How the boxes look on a desktop; when null, as in the form.
 
 ## Its pieces
 

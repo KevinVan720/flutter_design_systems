@@ -101,7 +101,7 @@ class ExpressiveGauge extends StatelessWidget {
   /// The gauge's width and height.
   final double size;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// What a screen reader hears as the reading; null, the reading as
@@ -420,7 +420,7 @@ class ExpressiveHeatmap extends StatelessWidget {
   /// Each column's name, under the grid (as many as fit).
   final List<String> columnLabels;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The scale's least value; null, the least value given.
@@ -456,10 +456,10 @@ class ExpressiveHeatmap extends StatelessWidget {
   /// table (`RawChartTable` of [RawHeatmap.seriesOf]).
   final VoidCallback? onShowTable;
 
-  /// The grid's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the grid takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a touch or a click does: picks a cell (the default), or goes on to
@@ -680,6 +680,7 @@ class _ExpressiveHeatmapPainter extends CustomPainter {
     ink.paintPlot(canvas, map.grid);
     final signed = map.min < 0 && map.max > 0;
     final reach = math.max(map.min.abs(), map.max.abs());
+    final marks = {?highlight, ?map.active};
     for (var r = 0; r < map.rows; r++) {
       for (var c = 0; c < map.columns; c++) {
         final cell = RawHeatmapCell(r, c);
@@ -690,10 +691,11 @@ class _ExpressiveHeatmapPainter extends CustomPainter {
           _inset(map.cellRect(cell)),
           map.fractionOf(v),
           signed ? (reach == 0 ? 0.0 : clampDouble(v / reach, -1, 1)) : null,
+          marked: marks.contains(cell),
         );
       }
     }
-    for (final mark in {?highlight, ?map.active}) {
+    for (final mark in marks) {
       if (mark.row >= map.rows || mark.column >= map.columns) continue;
       if (map.valueAt(mark) == null) continue;
       ink.paintCellMark(canvas, _inset(map.cellRect(mark)));
@@ -822,7 +824,7 @@ class ExpressiveScatterChart extends StatelessWidget {
   /// The points, a series each.
   final List<RawChartSeries> series;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The plot's height with its labels (the key, for more than one series,
@@ -851,10 +853,10 @@ class ExpressiveScatterChart extends StatelessWidget {
   /// Offered to a screen reader as "Show data table".
   final VoidCallback? onShowTable;
 
-  /// The chart's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the chart takes the focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a touch or a click does: picks a point and a drag scrubs (the
@@ -1066,6 +1068,17 @@ class _ExpressiveScatterPainter extends CustomPainter {
   void paint(Canvas canvas, Size size) {
     final plot = chart.plotArea;
     final rtl = chart.textDirection == TextDirection.rtl;
+    final active = chart.active;
+    final picked =
+        active != null &&
+            chart.series[active.series].points[active.index].y != null
+        ? (chart.positionOf(active), many ? active.series : 0)
+        : null;
+    // The picked mark is cut free of the others, on whatever the chart stands on.
+    canvas.save();
+    clipOut(canvas, Offset.zero & size, [
+      if (picked case (final at, final s)?) ink.roomOf(at, s),
+    ]);
     ink.paintPlot(canvas, plot);
     final yStride = _tickStride(chart.yTicks, _lineOf(ink.figure, scaler));
     for (final (i, tick) in chart.yTicks.indexed) {
@@ -1088,7 +1101,6 @@ class _ExpressiveScatterPainter extends CustomPainter {
       direction: chart.textDirection,
     );
     ink.paintBaseline(canvas, plot);
-    final active = chart.active;
     for (var s = 0; s < chart.series.length; s++) {
       final points = chart.series[s].points;
       for (var i = 0; i < points.length; i++) {
@@ -1102,11 +1114,10 @@ class _ExpressiveScatterPainter extends CustomPainter {
         );
       }
     }
-    if (active != null &&
-        chart.series[active.series].points[active.index].y != null) {
-      final at = chart.positionOf(active);
-      ink.paintGuides(canvas, plot, at);
-      ink.paintMark(canvas, at, many ? active.series : 0, picked: true);
+    if (picked case (final at, _)?) ink.paintGuides(canvas, plot, at);
+    canvas.restore();
+    if (picked case (final at, final s)?) {
+      ink.paintMark(canvas, at, s, picked: true);
     }
   }
 
@@ -1375,8 +1386,8 @@ class _ExpressiveDataInk {
 
   // A filled circle in its series' colour (the next series a square, a
   // triangle), at rest at the strength that stands 3:1; the one read out in
-  // full colour and larger, ringed in the surface so it stands off the
-  // others.
+  // full colour and larger, with a gap round it ([roomOf]) so it stands off
+  // the others.
   void paintMark(
     Canvas canvas,
     Offset centre,
@@ -1386,7 +1397,6 @@ class _ExpressiveDataInk {
     final colour = _series(series);
     final shape = const [0, 1, 2][series % 3];
     if (picked) {
-      canvas.drawPath(_markPath(shape, centre, 9), Paint()..color = c.surface);
       canvas.drawPath(_markPath(shape, centre, 7), Paint()..color = colour);
     } else {
       canvas.drawPath(
@@ -1395,6 +1405,9 @@ class _ExpressiveDataInk {
       );
     }
   }
+
+  // What the mark read out keeps clear of the others.
+  Path roomOf(Offset centre, int series) => _markPath(series % 3, centre, 9);
 
   void paintGuides(Canvas canvas, Rect plot, Offset at) => canvas.drawLine(
     Offset(at.dx, plot.top),
@@ -1409,38 +1422,38 @@ class _ExpressiveDataInk {
 
   // A rounded square per cell in a tonal ramp of the primary, four steps from
   // the highest container; below zero (a diverging scale) of the tertiary.
-  void paintCell(Canvas canvas, Rect cell, double f, double? signed) {
+  // One that is [marked] leaves a gap to its outline.
+  void paintCell(
+    Canvas canvas,
+    Rect cell,
+    double f,
+    double? signed, {
+    bool marked = false,
+  }) {
+    final gap = marked ? 2.0 : 0.0;
     final step = ((signed?.abs() ?? f) * 4).round() / 4;
     final tone = signed != null && signed < 0 ? c.tertiary : c.primary;
     canvas.drawRRect(
-      RRect.fromRectAndRadius(cell, Radius.circular(_corner(cell))),
+      RRect.fromRectAndRadius(
+        cell.deflate(gap),
+        Radius.circular(math.max(0, _corner(cell) - gap)),
+      ),
       Paint()..color = Color.lerp(c.surfaceContainerHighest, tone, step)!,
     );
   }
 
-  // The picked cell, and the app's own: an outline round it in the surface
-  // then the on-surface, standing off the ramp.
-  void paintCellMark(Canvas canvas, Rect cell) {
-    final r = _corner(cell);
-    canvas
-      ..drawRRect(
-        RRect.fromRectAndRadius(
-          cell.deflate(1),
-          Radius.circular(math.max(0, r - 1)),
-        ),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = c.surface,
-      )
-      ..drawRRect(
-        RRect.fromRectAndRadius(cell.inflate(1), Radius.circular(r + 1)),
-        Paint()
-          ..style = PaintingStyle.stroke
-          ..strokeWidth = 2
-          ..color = c.onSurface,
-      );
-  }
+  // The picked cell, and the app's own: an outline round it in the on-surface,
+  // standing off the ramp.
+  void paintCellMark(Canvas canvas, Rect cell) => canvas.drawRRect(
+    RRect.fromRectAndRadius(
+      cell.inflate(1),
+      Radius.circular(_corner(cell) + 1),
+    ),
+    Paint()
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 2
+      ..color = c.onSurface,
+  );
 
   // Material's rich tooltip: the container on the medium corner, raised.
   Widget readout(

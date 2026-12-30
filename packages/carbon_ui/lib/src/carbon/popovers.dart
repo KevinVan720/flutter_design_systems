@@ -1,6 +1,4 @@
-/// Carbon's floating planes anchored to a part: a menu under a key, a menu
-/// at the pointer, a popover, a hover card and a tooltip, each a plane on
-/// the one shadow.
+/// Menus, popovers, tooltips and a tour: what opens beside another widget.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,13 +17,12 @@ import 'layer.dart';
 import 'parts/field_room.dart';
 import 'theme.dart';
 
-/// One item of a [CarbonMenu], a [CarbonContextMenu] or a
-/// [CarbonMenuBar]'s menu.
+/// An item of a [CarbonMenu], a [CarbonContextMenu] or a [CarbonMenuBar].
 ///
 /// {@category Overlays}
 @immutable
 class CarbonMenuItem {
-  /// An item named [label] that does [onPressed]; null shows it off.
+  /// An item labelled [label].
   const CarbonMenuItem({
     required this.label,
     required this.onPressed,
@@ -35,33 +32,35 @@ class CarbonMenuItem {
     this.isDestructiveAction = false,
   });
 
-  /// Its text.
+  /// Its label.
   final String label;
 
-  /// Whether it is the choice in force: a checkmark at its start, where every
-  /// row of a menu with choices keeps a column for it, and a screen reader says
-  /// so. Null where the item is no choice.
+  /// Whether it has a checkmark, for a menu of choices; null for an item that
+  /// isn't a choice.
   final bool? checked;
 
-  /// What it does; null shows it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its glyph, before the text.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘D), after the text.
+  /// Its keyboard shortcut as a text, such as "⌘D". It only shows it: your app
+  /// handles the keys.
   final String? shortcut;
 
-  /// Whether it destroys something: its text in the danger text colour.
+  /// Whether it deletes something: it is red under the mouse.
   final bool isDestructiveAction;
 
   @override
   String toString() => 'CarbonMenuItem($label)';
 }
 
-/// A menu that floats under the key [builder] makes: a floating plane, its
-/// items as rows washed under the pointer and the keys. Down on the key
-/// opens it; the arrows walk it; Escape closes it.
+/// A menu that opens below a button. [builder] makes the button, which calls
+/// the toggle it is given.
+///
+/// For a choice in a form use a [CarbonSelect]; for a right click or a long
+/// press a [CarbonContextMenu].
 ///
 /// ```dart
 /// CarbonMenu(items: [CarbonMenuItem(label: 'Rename', onPressed: rename)], builder: (context, toggle, open) => CarbonIconButton(icon: const CarbonIcon(CarbonIcons.overflowMenuHorizontal), semanticLabel: 'More', onPressed: toggle))
@@ -69,7 +68,7 @@ class CarbonMenuItem {
 ///
 /// {@category Overlays}
 class CarbonMenu extends StatelessWidget {
-  /// A menu of [items] under [builder]'s key.
+  /// A menu with [items], opened by what [builder] returns.
   const CarbonMenu({
     super.key,
     required this.items,
@@ -79,36 +78,26 @@ class CarbonMenu extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The items.
   final List<CarbonMenuItem> items;
 
-  /// The key that opens it: given the toggle and whether it is open.
+  /// Builds the button. It gets a function that opens and closes the menu, and
+  /// whether the menu is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it lines up with the key's end rather than its start.
+  /// Whether the menu starts from the end of the button instead of its start.
   final bool alignEnd;
 
-  /// Overrides, over [CarbonThemeData.menuStyle]: the sheet's fill
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
-  /// 360 tall at most of its own) and the spring it opens on
-  /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its space ([RawStyle.padding]), its height
-  /// ([RawStyle.minimumSize]) and its pointer ([RawStyle.mouseCursor]).
+  /// The style of the menu and its items, over [CarbonThemeData.menuStyle].
+  /// `backgroundColor`, `side`, `shape`, `corners` and `shadows` are the
+  /// menu's; `overlayColor`, `foregroundColor`, `textStyle`, `iconColor` and
+  /// `padding` are an item's.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows` and `motion`.
+  /// Also uses `mouseCursor` and `motion`.
   final CarbonStyle? style;
 
   @override
@@ -226,8 +215,8 @@ class CarbonMenu extends StatelessWidget {
   }
 }
 
-/// A menu at the pointer: a right click, a long press or the keyboard's
-/// menu key on [child] floats [items] there on a floating plane.
+/// A menu that opens where people right-click or long-press on [child]. The
+/// keyboard's menu key opens it too.
 ///
 /// ```dart
 /// CarbonContextMenu(items: [CarbonMenuItem(label: 'Mark as read', onPressed: markRead)], child: const Text('The Salt Orchard'))
@@ -235,7 +224,7 @@ class CarbonMenu extends StatelessWidget {
 ///
 /// {@category Overlays}
 class CarbonContextMenu extends StatelessWidget {
-  /// [items] for a menu at the pointer over [child].
+  /// A menu with [items] on [child].
   const CarbonContextMenu({
     super.key,
     required this.items,
@@ -244,32 +233,19 @@ class CarbonContextMenu extends StatelessWidget {
     this.style,
   });
 
-  /// What it holds.
+  /// The items.
   final List<CarbonMenuItem> items;
 
-  /// What it is the menu of.
+  /// What the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.menuStyle]: the sheet's fill
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its size
-  /// ([RawStyle.minimumSize], [RawStyle.maximumSize]; 168 to 320 wide and
-  /// 420 tall at most of its own) and the spring it opens on
-  /// ([RawStyle.motion]); and each row's, for its state (disabled, focused,
-  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its space ([RawStyle.padding]) and its height
-  /// ([RawStyle.minimumSize]).
+  /// The style of the menu and its items, over [CarbonThemeData.menuStyle], as
+  /// [CarbonMenu.style].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `motion`.
+  /// Also uses `motion`.
   final CarbonStyle? style;
 
   @override
@@ -399,8 +375,9 @@ class _Card extends StatelessWidget {
   }
 }
 
-/// A popover: a floating plane floating beside the key [builder] makes,
-/// holding [content]; a tap beside it or Escape closes it.
+/// A panel with any content that opens beside a button. [builder] makes the
+/// button, which calls the toggle it is given; Escape or a press beside the
+/// panel closes it.
 ///
 /// ```dart
 /// CarbonPopover(builder: (context, toggle, open) => CarbonButton(onPressed: toggle, child: const Text('Streak')), content: (context, close) => const Text('Nine days running'))
@@ -408,7 +385,7 @@ class _Card extends StatelessWidget {
 ///
 /// {@category Overlays}
 class CarbonPopover extends StatelessWidget {
-  /// A popover of [content] beside [builder]'s key.
+  /// A popover with [content], opened by what [builder] returns.
   const CarbonPopover({
     super.key,
     required this.builder,
@@ -420,40 +397,32 @@ class CarbonPopover extends StatelessWidget {
     this.style,
   });
 
-  /// The key that opens it: given the toggle and whether it is open.
+  /// Builds the button. It gets a function that opens and closes the popover,
+  /// and whether it is open.
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What it holds, given a way to close it.
+  /// Builds the content. It gets a function that closes the popover.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Which side of the key it floats on.
+  /// The side of the button it opens on, when there is room.
   final RawPopoverSide side;
 
-  /// Which edges of the panel and its key meet: their middles, as Carbon sets
-  /// them. [RawPopoverAlign.end] keeps a wide panel over the page where its key
-  /// stands at the page's end; the caret stays over the key.
+  /// How it is aligned with the button. For a button at the end of the page use
+  /// [RawPopoverAlign.end], so that a wide panel stays over the page.
   final RawPopoverAlign align;
 
-  /// Its width; null: the style's [RawStyle.fixedSize] width, else as wide
-  /// as what it holds, up to Carbon's 368.
+  /// Its width; null uses the style's, or as much as the content needs, up to
+  /// 368.
   final double? width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.popoverStyle]: the sheet's fill
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its space
-  /// ([RawStyle.padding]), its size, the text in it
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
-  /// opens on ([RawStyle.motion]). `overlay` doesn't apply: a floating plane
-  /// takes no press.
+  /// Its style, over [CarbonThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize` and `overlayColor`. Also uses
+  /// `motion`.
   final CarbonStyle? style;
 
   @override
@@ -520,8 +489,9 @@ class CarbonPopover extends StatelessWidget {
   }
 }
 
-/// A hover card: a floating plane that floats under [child] while the
-/// pointer rests on it (or the keys are on it), holding [content].
+/// A panel that opens while the mouse is over [child], or while it has the
+/// focus, such as a preview of a person. For a short text use a
+/// [CarbonTooltip].
 ///
 /// ```dart
 /// CarbonHoverCard(content: (context) => const Text('Mira Okafor, b. 1979'), child: CarbonLink(const Text('Mira Okafor'), onPressed: openAuthor))
@@ -529,7 +499,7 @@ class CarbonPopover extends StatelessWidget {
 ///
 /// {@category Overlays}
 class CarbonHoverCard extends StatelessWidget {
-  /// A card of [content] over [child].
+  /// A panel with [content] for [child].
   const CarbonHoverCard({
     super.key,
     required this.child,
@@ -539,31 +509,23 @@ class CarbonHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// What it is the card of.
+  /// What the panel is about.
   final Widget child;
 
-  /// What it holds.
+  /// Builds the content.
   final WidgetBuilder content;
 
-  /// Its width; null: the style's [RawStyle.fixedSize] width, else as wide
-  /// as what it holds, up to Carbon's 368.
+  /// Its width; null uses the style's, or as much as the content needs, up to
+  /// 368.
   final double? width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [CarbonThemeData.popoverStyle]: the sheet's fill
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its space
-  /// ([RawStyle.padding]), its size, the text in it
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]) and the spring it
-  /// floats in on ([RawStyle.motion]). `overlay` doesn't apply: a floating plane
-  /// takes no press.
+  /// Its style, over [CarbonThemeData.popoverStyle], as [CarbonPopover.style].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows` and `motion`.
+  /// Doesn't use `iconColor`, `iconSize` and `overlayColor`. Also uses
+  /// `motion`.
   final CarbonStyle? style;
 
   @override
@@ -606,17 +568,10 @@ class CarbonHoverCard extends StatelessWidget {
   }
 }
 
-/// Carbon's tooltip: a note in `body-01` and `text-inverse` on
-/// `background-inverse`, 16 round, with a 12 by 6 caret toward [child],
-/// above it once the pointer rests on it, or on a long press. Escape hides
-/// it. Where no overlay stands over it, it names [child] for a screen
-/// reader alone.
+/// A short text about [child] that shows while the mouse is over it, when it
+/// has the focus, or on a long press. A screen reader reads it too.
 ///
-/// As Material's tooltip, it hides when its control takes a press (a click,
-/// or Enter or Space on the focused control) and stays hidden until the
-/// pointer or the focus leaves the control; and it never stands over the
-/// surface its control opened: a [CarbonMenu]'s or a [CarbonPopover]'s key
-/// keeps its note hidden while the surface is open.
+/// A [CarbonIconButton] doesn't have one by itself: put a tooltip around it.
 ///
 /// ```dart
 /// CarbonTooltip(message: 'Pages read today', child: const Text('42'))
@@ -624,7 +579,7 @@ class CarbonHoverCard extends StatelessWidget {
 ///
 /// {@category Overlays}
 class CarbonTooltip extends StatelessWidget {
-  /// A tooltip saying [message] over [child].
+  /// A tooltip on [child] that says [message].
   const CarbonTooltip({
     super.key,
     required this.message,
@@ -633,29 +588,18 @@ class CarbonTooltip extends StatelessWidget {
     this.style,
   });
 
-  /// What it says: what a screen reader hears, and what the note shows
-  /// unless [content] is given.
+  /// The text. A screen reader reads it even when there is a [content].
   final String message;
 
-  /// What the note shows instead of [message] (a [Text] takes the small
-  /// reading hand): rich words, a key's shortcut beside them.
+  /// What it shows in place of [message], such as a text with a shortcut.
   final Widget? content;
 
-  /// What it is the tooltip of.
+  /// What the tooltip is about.
   final Widget child;
 
-  /// Overrides, over [CarbonThemeData.tooltipStyle]: the note's fill
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]), [RawStyle.shadows], its space
-  /// ([RawStyle.padding]), its size (288 wide at most of its own, as
-  /// Carbon's) and its text ([RawStyle.foregroundColor], [RawStyle.textStyle]).
-  /// The caret takes the note's fill. `overlay` and
-  /// `motion` don't apply: the note takes no press, and fades.
+  /// Its style, over [CarbonThemeData.tooltipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize` and `overlayColor`.
   final CarbonStyle? style;
 
   @override
@@ -898,13 +842,12 @@ class _Tip extends StatelessWidget {
 // Tour
 // ---------------------------------------------------------------------------
 
-/// One step of a [CarbonTour]: the part it points at and what its card says.
+/// A step of a [CarbonTour].
 ///
 /// {@category Overlays}
 @immutable
 class CarbonTourStep {
-  /// A step pointing at [target]; with none its card stands in the middle of
-  /// the screen (a welcome, a last word).
+  /// A step about [target], or one in the middle of the screen without it.
   const CarbonTourStep({
     this.target,
     required this.title,
@@ -914,42 +857,31 @@ class CarbonTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the part the step points at; null: no part.
+  /// The key of the widget it points at; null shows it in the middle of the
+  /// screen.
   final GlobalKey? target;
 
-  /// What the step is about: its card's title, and the name a screen reader
-  /// hears with the step's place ("Search, Step 1 of 3").
+  /// The title.
   final String title;
 
-  /// What the card says.
+  /// The text below the title.
   final String body;
 
-  /// A picture over the title; null: none.
+  /// A picture above the title.
   final Widget? media;
 
-  /// The side of the target the card stands on; it flips to the other side
-  /// when that one lacks room.
+  /// The side of the target it is on, when there is room.
   final RawPopoverSide side;
 
-  /// Whether the target takes pointers through the spotlight.
+  /// Whether the target can be pressed during this step.
   final bool targetInteractive;
 }
 
-/// A tour: walks a person through a screen a step at a time, each part it points at cut out of the
-/// `overlay` in a square spotlight, and the popover's plane beside it with
-/// the step's place, its title and words, and Skip, Back and Next as
-/// Carbon's small ghost, secondary and primary buttons.
+/// Shows people around a screen, step by step. Each step darkens the page
+/// except for its target, and shows a card beside it with "Skip", "Back" and
+/// "Next".
 ///
-/// [step] is the step shown, null for none: the page holds it, as a tab
-/// bar's index. Next moves on and finishes on the last step ([onFinish]),
-/// Back returns a step, Skip or Escape ends the tour early ([onSkip]); each
-/// calls [onStepChanged] with the step to show, null when it ends. The
-/// target is scrolled into view and followed through scrolls and resizes;
-/// the card stands beside it on [CarbonTourStep.side], flipping when that
-/// side lacks room, mirrored right to left. Focus moves into the card on
-/// Next, Tab stays inside it, and returns to where it was when the tour
-/// ends; each step is announced with its title and its place, and the
-/// screen behind is hidden from a screen reader.
+/// Your app keeps the current [step] and sets it in [onStepChanged].
 ///
 /// ```dart
 /// CarbonTour(steps: [CarbonTourStep(target: searchKey, title: 'Search', body: 'Find any task by its words.')], step: step, onStepChanged: (s) => setState(() => step = s), child: page)
@@ -957,7 +889,7 @@ class CarbonTourStep {
 ///
 /// {@category Overlays}
 class CarbonTour extends StatelessWidget {
-  /// A tour of [child] through [steps], at [step].
+  /// A tour of [child] in [steps].
   const CarbonTour({
     super.key,
     required this.steps,
@@ -971,19 +903,19 @@ class CarbonTour extends StatelessWidget {
   /// The steps, in order.
   final List<CarbonTourStep> steps;
 
-  /// The step shown; null: no tour.
+  /// The index of the current step; null while there is no tour.
   final int? step;
 
-  /// Called with the step to show next; null when the tour ends.
+  /// Called with the index of the step to show, or null when the tour ends.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done ends the tour on its last step.
+  /// Called when people press "Done" on the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour early.
+  /// Called when people leave the tour early, with "Skip" or Escape.
   final VoidCallback? onSkip;
 
-  /// The screen the tour walks.
+  /// The screen that the tour is about.
   final Widget child;
 
   @override

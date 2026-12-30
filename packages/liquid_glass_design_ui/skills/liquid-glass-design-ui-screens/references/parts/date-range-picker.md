@@ -20,7 +20,7 @@ A date range picker takes a first and a last day.
 - `DateTime? currentDate`: Today, its number in the accent colour on a faint disc of it; null: the device's today.
 - `bool Function(DateTime)? selectableDayPredicate`: Which days can be chosen, beside the bounds; null for all.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Book a date range
 

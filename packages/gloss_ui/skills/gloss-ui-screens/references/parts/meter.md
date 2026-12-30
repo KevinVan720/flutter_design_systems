@@ -19,7 +19,7 @@ A meter shows how much of a limited amount is in use.
 - `double? high`: Sets the threshold for a high reading.
 - `Widget? valueText`: Supplies the text used to describe the amount.
 
-`GlossMeter.parts(…)`: A meter of several `parts`: gels in the chart's colours lying one after the other in the groove, and under it each one's name and amount. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
+`GlossMeter.parts(…)`: A meter of several `parts`, each in its own colour, with a name and an amount below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `high`.
 
 Used with it: [`GlossButton`](button.md).
 

@@ -17,19 +17,19 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the day, or null when a part of it is taken away; null turns the field off.
 - `required DateTime firstDate`: The first day that can be chosen.
 - `required DateTime lastDate`: The last day that can be chosen.
-- `bool showTime = false`: Whether a time belongs to the day; it is chosen beside the calendar.
-- `bool? alwaysUse24HourFormat`: Whether the hours go to 24; as the device has it when null.
+- `bool showTime = false`: Whether a time is chosen too.
+- `bool? alwaysUse24HourFormat`: Whether it uses 24 hours; as the device does when null.
 - `DateTime? currentDate`: The day marked as today; the device's when null.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day can be chosen; all can when null.
 - `String? labelText`: Its name, over it.
 - `String? hintText`: What stands in it on a phone while it is empty; the localized "Select date" when null.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
-- `bool required = false`: Whether it has to be filled in.
+- `bool required = false`: Whether it must be filled in.
 - `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.
-- `AntFieldVariant? variant`: How its box looks; as its form says when null.
-- `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
-- `AntStyle? popupStyle`: The look of the panel under it over `AntThemeData.dropdownStyle`.
+- `AntFieldVariant? variant`: How the field looks; when null, as in its form.
+- `String? semanticLabel`: The name for a screen reader; `labelText` when null.
+- `AntStyle? popupStyle`: The style of the calendar that opens, over `AntThemeData.dropdownStyle`.
 
 ## Its pieces
 

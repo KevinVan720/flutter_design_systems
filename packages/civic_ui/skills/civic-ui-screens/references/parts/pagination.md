@@ -16,9 +16,9 @@ Pagination divides a long list into numbered pages.
 - `required int pageCount`: Total number of result pages.
 - `required int selectedIndex`: Current page, counted from 0.
 - `required ValueChanged<int>? onPageChanged`: Receives the requested page.
-- `Uri Function(int)? urlOf`: A page's address, by its index from 0 (`(i) => Uri.parse('/streets?page=${i + 1}')`): with it, Previous, Next and the numbers are read as links to their pages (`CivicLink.url`); without it, as buttons that change the page in place.
-- `String? previousLabel`: The previous link's words; null says "Previous page" in the reader's language.
-- `String? nextLabel`: The next link's words; null says "Next page" in the reader's language.
+- `Uri Function(int)? urlOf`: The address of a page, such as `(i) => Uri.parse('/streets?page=${i + 1}')`.
+- `String? previousLabel`: The label of the link back; "Previous page" in the app's language when null.
+- `String? nextLabel`: The label of the link forward; "Next page" in the app's language when null.
 
 ## Browse result pages
 

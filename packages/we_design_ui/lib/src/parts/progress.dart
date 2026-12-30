@@ -10,14 +10,13 @@ import 'common.dart';
 import 'ground.dart';
 import 'ring.dart';
 
-/// How far some work has come: a thin line, green as far as it has come.
+/// A bar that shows how far some work is.
 ///
-/// With a null [value] a piece runs along it; under Reduce Motion it
-/// stands still.
+/// When [value] is null, it moves without an end.
 ///
 /// {@category Feedback}
 class WeProgressBar extends StatefulWidget {
-  /// A bar at [value], 0 to 1.
+  /// A bar with [value].
   const WeProgressBar({
     super.key,
     required this.value,
@@ -25,15 +24,16 @@ class WeProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How far it has come, 0 to 1; null when nobody knows.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.progressStyle]: the value's line
-  /// ([WeStyle.backgroundColor]) and the least size, whose height is the
-  /// line's.
+  /// Its style, over [WeThemeData.progressStyle]. `backgroundColor` is for the
+  /// filled part, and the height of `minimumSize` is the thickness.
+  ///
+  /// Uses only these.
   final WeStyle? style;
 
   @override
@@ -200,20 +200,22 @@ class _LinePainter extends CustomPainter {
       old.fromRight != fromRight;
 }
 
-/// Work whose end nobody knows: a thin ring that turns once a second.
+/// A turning ring for work that takes an unknown time.
 ///
 /// {@category Feedback}
 class WeSpinner extends StatelessWidget {
-  /// A ring [size] wide.
+  /// A ring.
   const WeSpinner({super.key, this.size = 20, this.semanticLabel, this.style});
 
-  /// How wide it is.
+  /// The width.
   final double size;
 
-  /// What a screen reader says; the localized "Loading" when null.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Its look over [WeThemeData.progressStyle]: the ring's colour.
+  /// Its style, over [WeThemeData.progressStyle].
+  ///
+  /// Uses only `iconColor`.
   final WeStyle? style;
 
   @override

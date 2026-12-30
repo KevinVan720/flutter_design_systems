@@ -17,7 +17,7 @@ A button group joins a few buttons that act on the same thing.
 - `required List<GlassBarItem> items`: Its buttons, in reading order.
 - `GlassBarPlace? place`: How large it is; the bar's around it, or `GlassBarPlace.top`, when null.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `Color? tint`: A colour to dye the glass in.
 - `List<GlassMenuItem> overflow = const []`: Rows of the group's ··· menu after the buttons that have gone into it, as iOS's toolbar overflow menu: where there are any, ··· is always there.
 - `Object? union`: The glass it is drawn as one with in its `GlassGroup`: see `Glass.union`.

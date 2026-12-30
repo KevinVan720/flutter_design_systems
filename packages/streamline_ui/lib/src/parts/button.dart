@@ -13,25 +13,20 @@ import '../material/touch.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
+import 'in_field.dart';
 
 enum _Kind { key, primary, chrome, text }
 
-/// A Streamline button: a key that travels into its bezel when pressed and
-/// springs back.
+/// A button with a label, which goes down when pressed.
 ///
-/// - The default is a custard catalin key.
-/// - [StreamlineButton.primary] is a catalin key in the accent: the one
-///   action a screen leads with.
-/// - [StreamlineButton.chrome] is a chrome-plated key with an engraved
-///   legend.
-/// - [StreamlineButton.text] is a flush enamel plate with its legend in the
-///   accent.
+/// - The default is for ordinary actions.
+/// - [StreamlineButton.primary] has the accent colour, for the main action of a
+///   screen.
+/// - [StreamlineButton.chrome] is of chrome, with the label engraved in it.
+/// - [StreamlineButton.text] has no surface, for the least important actions.
 ///
-/// A destructive action ([isDestructiveAction]) is the stop key: black
-/// bakelite with a red legend. On the page a key has its own chrome bezel; on
-/// a card or dialog it sits in a seat cut in the enamel. Keyboard focus
-/// lights the lamp behind it: the gap round it glows from below. A mouse
-/// pointer over it brings the lamp's reflection, under the pointer.
+/// On the page a button has a chrome edge, on a card or dialog it stands in a
+/// recess. A light round it shows the keyboard focus.
 ///
 /// ```dart
 /// StreamlineButton.primary(
@@ -42,7 +37,7 @@ enum _Kind { key, primary, chrome, text }
 ///
 /// {@category Actions}
 class StreamlineButton extends StatelessWidget {
-  /// A custard catalin key.
+  /// A button for an ordinary action.
   const StreamlineButton({
     super.key,
     required this.onPressed,
@@ -58,7 +53,7 @@ class StreamlineButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.key;
 
-  /// A catalin key in the accent: the screen's leading action.
+  /// A button in the accent colour, for the main action of a screen.
   const StreamlineButton.primary({
     super.key,
     required this.onPressed,
@@ -74,7 +69,7 @@ class StreamlineButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.primary;
 
-  /// A chrome-plated key with its legend engraved in the plate.
+  /// A button of chrome, with the label engraved in it.
   const StreamlineButton.chrome({
     super.key,
     required this.onPressed,
@@ -90,7 +85,8 @@ class StreamlineButton extends StatelessWidget {
     this.style,
   }) : _kind = _Kind.chrome;
 
-  /// A flush enamel plate with its legend in the accent: a quiet action.
+  /// A button without a surface, its label in the accent colour, for the least
+  /// important actions.
   const StreamlineButton.text({
     super.key,
     required this.onPressed,
@@ -108,51 +104,52 @@ class StreamlineButton extends StatelessWidget {
 
   final _Kind _kind;
 
-  /// Whether it is drawn round, out to its own edge, where [StreamlineButton.text]
-  /// keeps clear room round its words.
+  /// Whether it is drawn as far as its own edge. [StreamlineButton.text] isn't:
+  /// it has clear space round its label.
   @internal
   bool get isDrawnRound => _kind != _Kind.text;
 
-  /// Called when the button is pressed; null turns it off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// The legend, usually a [Text]; plain words print in capitals.
+  /// The label, usually a [Text], shown in capitals.
   final Widget child;
 
-  /// An icon before the legend.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether the action destroys something: the stop key, or a legend in
-  /// the error ink on a text button.
+  /// Whether the action destroys something. The default and the primary button
+  /// are then dark with a red label; the chrome and the text button have a red
+  /// label.
   final bool isDestructiveAction;
 
-  /// A shorter key, for toolbars and dense rows.
+  /// Whether the button is lower, 36 instead of 46, for toolbars and dense
+  /// rows.
   final bool small;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader hears instead of the legend.
+  /// The name for a screen reader, in place of the label.
   final String? semanticLabel;
 
-  /// Reports and drives the button's states.
+  /// The button's states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// This button's style, over the theme's for its kind
+  /// Its style, over the theme's for its kind
   /// ([StreamlineThemeData.buttonStyle],
   /// [StreamlineThemeData.primaryButtonStyle],
-  /// [StreamlineThemeData.chromeButtonStyle],
-  /// [StreamlineThemeData.textButtonStyle]): the catalin it is cast in
-  /// (`backgroundColor`; chrome is metal and takes none), its legend
-  /// (`foregroundColor`, `textStyle`), its icon (`iconColor`, `iconSize`),
-  /// `borderRadius`, `padding`, `minimumSize`, `mouseCursor`, and its own
-  /// light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// [StreamlineThemeData.chromeButtonStyle] or
+  /// [StreamlineThemeData.textButtonStyle]). Uses `backgroundColor` (not on
+  /// chrome), `foregroundColor`, `textStyle`, `iconColor`, `iconSize`,
+  /// `borderRadius`, `padding`, `minimumSize`, `mouseCursor` and its effects
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   ///
   /// ```dart
   /// StreamlineButton(
@@ -219,8 +216,8 @@ class _Key extends StatelessWidget {
   final bool small;
   final Widget child;
 
-  /// How far down its line the legend's letters reach, of 1: capitals stand on
-  /// the baseline, other letters and scripts hang below it.
+  /// How far down the line its letters reach, of 1: capitals end at the
+  /// baseline, other letters go below it.
   double _foot(BuildContext context) {
     final words = switch (child) {
       Text(:final data?) => Metal.of(
@@ -270,7 +267,12 @@ class _Key extends StatelessWidget {
                   ))
             .merge(look.textStyle);
     final least = look.minimumSize;
-    final height = least?.height ?? theme.density.height(small ? 36 : 46);
+    final height =
+        least?.height ??
+        StreamlineInField.heightOf(
+          context,
+          theme.density.height(small ? 36 : 46),
+        );
     final radius = radiusOf(look, dir);
     RRect shape(Size s) => radius == null
         ? m.key(Offset.zero & s, most: keyCorner(s.height))
@@ -361,13 +363,12 @@ class _Key extends StatelessWidget {
   }
 }
 
-/// Centres a legend engraved in chrome, or where a tall one's foot would
-/// reach the dark under the chrome's horizon, stands it over that on a deeper
-/// key.
+/// Centres a label on chrome. Where a tall one would reach the dark lower half
+/// of the chrome, it puts the label above that, on a taller button.
 class _AboveHorizon extends SingleChildRenderObjectWidget {
   const _AboveHorizon({required this.letters, required super.child});
 
-  /// How far down its line a letter reaches, of 1.
+  /// How far down the line a letter reaches, of 1.
   final double letters;
 
   @override
@@ -394,8 +395,8 @@ class _RenderAboveHorizon extends RenderShiftedBox {
   // How far down the plate it is light enough to read them on.
   static const double _light = 0.68;
 
-  /// The room a legend [h] tall needs: its letters' foot in the light, in a
-  /// plate that keeps half [legendRoom] more over and under.
+  /// The height for a label of [h], so that its letters stay on the light half
+  /// of the chrome, with half of [legendRoom] more above and below.
   double _room(double h) =>
       math.max(h, (legendRoom / 2 + _letters * h) / _light - legendRoom);
 
@@ -433,8 +434,8 @@ class _RenderAboveHorizon extends RenderShiftedBox {
   }
 }
 
-/// A round Streamline key with an icon: catalin in a chrome bezel, or a
-/// flush enamel plate ([flat]) for toolbars and dense rows.
+/// A round button with an icon. [flat] has no surface, for toolbars and dense
+/// rows.
 ///
 /// ```dart
 /// StreamlineIconButton(
@@ -446,7 +447,7 @@ class _RenderAboveHorizon extends RenderShiftedBox {
 ///
 /// {@category Actions}
 class StreamlineIconButton extends StatelessWidget {
-  /// A round key showing [icon].
+  /// A round button with [icon].
   const StreamlineIconButton({
     super.key,
     required this.icon,
@@ -465,38 +466,38 @@ class StreamlineIconButton extends StatelessWidget {
   /// The icon, usually a [StreamlineIcon].
   final Widget icon;
 
-  /// Called when pressed; null turns it off.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
   /// Called on a long press.
   final VoidCallback? onLongPress;
 
-  /// What a screen reader hears: give one, since an icon has no words.
+  /// The name for a screen reader. Give one, since an icon has no text.
   final String? semanticLabel;
 
-  /// A key in the accent rather than custard.
+  /// Whether it has the accent colour.
   final bool primary;
 
-  /// A flush enamel plate rather than a catalin key.
+  /// Whether it has no surface of its own.
   final bool flat;
 
-  /// 36 rather than 44 across.
+  /// Whether it is 36 instead of 44 across.
   final bool small;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Reports and drives the button's states.
+  /// The button's states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// This key's style, over [StreamlineThemeData.iconButtonStyle]: the
-  /// catalin it is cast in (`backgroundColor`), its icon (`iconColor`, else
-  /// `foregroundColor`, and `iconSize`), `borderRadius`, its side
-  /// (`minimumSize`'s height), `mouseCursor`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.iconButtonStyle]. Uses
+  /// `backgroundColor`, `iconColor` (else `foregroundColor`), `iconSize`,
+  /// `borderRadius`, the height of `minimumSize` as its size, `mouseCursor` and
+  /// its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -518,7 +519,10 @@ class StreamlineIconButton extends StatelessWidget {
         final m = Metal.of(context, look.effects(theme.effects));
         final size =
             look.minimumSize?.height ??
-            theme.density.height(small ? 36 : 44, least: 24);
+            StreamlineInField.heightOf(
+              context,
+              theme.density.height(small ? 36 : 44, least: 24),
+            );
         final cast = look.backgroundColor;
         final base = cast ?? (primary ? c.accent : c.neutral);
         final ink =
@@ -570,7 +574,7 @@ class StreamlineIconButton extends StatelessWidget {
   }
 }
 
-/// [child] with [most] room at either end, the room narrowing to [least]
+/// Shows [child] with a space of [most] at both ends, which shrinks to [least]
 /// before [child] has to wrap, and [vertical] above and below.
 class _Ends extends SingleChildRenderObjectWidget {
   const _Ends({

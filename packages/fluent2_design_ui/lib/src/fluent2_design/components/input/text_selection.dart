@@ -5,15 +5,14 @@ import 'package:ui_core/ui_core.dart';
 import '../../parts/relief.dart';
 import '../../theme.dart';
 
-/// Fluent 2's selection handles: a disc in the brand colour, ringed in the
-/// background, on a stem under each end of the selection. On a desktop there
-/// are none, as a pointer selects by dragging.
+/// The handles of selected text: a round one in the brand colour on touch
+/// platforms, none on the desktop. The text fields use them by themselves.
 ///
 /// ```dart
 /// RawTextField(selectionControls: Fluent2TextSelectionControls.forPlatform(defaultTargetPlatform))
 /// ```
 abstract final class Fluent2TextSelectionControls {
-  /// The handles for a phone or a tablet.
+  /// The handles for a touch platform.
   static final TextSelectionControls touch = RawTextSelectionControls(
     handleSize: (lineHeight) => const Size(22.0, 24.0),
     handleBuilder: (context, type, lineHeight) {
@@ -57,22 +56,22 @@ class _HandlePainter extends CustomPainter {
       oldDelegate.fill != fill || oldDelegate.ring != ring;
 }
 
-/// Fluent 2's lens over the text under a drag on Android and iOS: the menu's
-/// corners, stroke and shadow, placed and moved as the platform's own.
+/// The magnifier over text while a selection handle is dragged on Android and
+/// iOS. The text fields use it by themselves.
 ///
 /// ```dart
 /// RawTextField(magnifierConfiguration: Fluent2TextMagnifier.configuration)
 /// ```
 class Fluent2TextMagnifier extends StatelessWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier for [magnifierInfo].
   const Fluent2TextMagnifier({
     super.key,
     required this.magnifierInfo,
     this.controller,
   });
 
-  /// The lens on Android and iOS, none elsewhere: a field's
-  /// `magnifierConfiguration`.
+  /// For a field's `magnifierConfiguration`: the magnifier on Android and iOS,
+  /// none elsewhere.
   static const TextMagnifierConfiguration configuration =
       TextMagnifierConfiguration(magnifierBuilder: _build);
 
@@ -88,10 +87,10 @@ class Fluent2TextMagnifier extends StatelessWidget {
     _ => null,
   };
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the finger is.
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder.
+  /// Shows and hides the magnifier.
   final MagnifierController? controller;
 
   @override

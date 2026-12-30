@@ -13,18 +13,8 @@ import '../../theme.dart';
 // A code's caller builds its controller and reads the code.
 export 'package:ui_core/ui_core.dart' show RawOtpController;
 
-/// A code sent to someone (by text message, by email) typed back: one well,
-/// as wide as the code, its figures in the mono typeface spread one to a
-/// place, a short rule under each place still to fill. One box, not one
-/// per figure: it takes a paste and a phone's offer of the code from a
-/// message, and a screen reader hears one field.
-///
-/// [onCompleted] fires once the code is whole; [onChanged] at every change.
-/// The keys and the edit menu are the platform's.
-///
-/// Reads [CivicStyle]'s fill, foreground and edge by state: its `style:`,
-/// then [CivicThemeData.textFieldStyle]. The well's edge, its focus and the
-/// rules under the places are the look's.
+/// A field for a code that was sent to the user. It is one field, so a code can
+/// be pasted or filled in from a message.
 ///
 /// ```dart
 /// CivicCodeField(
@@ -34,7 +24,7 @@ export 'package:ui_core/ui_core.dart' show RawOtpController;
 /// )
 /// ```
 class CivicCodeField extends StatefulWidget {
-  /// A code field.
+  /// A field for a code of [length] characters.
   const CivicCodeField({
     super.key,
     this.length = 6,
@@ -54,53 +44,52 @@ class CivicCodeField extends StatefulWidget {
     this.style,
   }) : assert(length > 0);
 
-  /// How many characters the code has; a [controller]'s length wins.
+  /// The number of characters. The one of a [controller] wins.
   final int length;
 
-  /// Holds the code, when the caller does; the caller disposes it.
+  /// The controller of the code; null creates one.
   final RawOtpController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// What the code is.
+  /// The label.
   final String? labelText;
 
-  /// Where it was sent, and how long it lasts.
+  /// The help text under the label.
   final String? helperText;
 
-  /// What to fix; null while the code is fine.
+  /// The error text; null when there is no error.
   final String? errorText;
 
-  /// Called with the code as it changes.
+  /// Called with the code while it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called once each time the code becomes whole.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// Called with the code when the keyboard's action key is pressed.
+  /// Called with the code when the user presses the button for done on the
+  /// keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro civic.autofocus}
   final bool autofocus;
 
-  /// Whether the figures are hidden (a PIN).
+  /// Whether the characters are hidden, as for a PIN.
   final bool obscureText;
 
-  /// The keyboard the platform shows: figures by default.
+  /// The kind of keyboard; numbers unless you set it.
   final TextInputType keyboardType;
 
-  /// The caller's formatters (upper-casing letters, say).
+  /// Formats what is typed, such as to make letters large.
   final List<TextInputFormatter> inputFormatters;
 
-  /// Overrides for the well's look.
+  /// Its style, over [CivicThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `side`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -246,8 +235,7 @@ class _CivicCodeFieldState extends State<CivicCodeField> {
   }
 }
 
-/// One place of the code: its figure, or a short rule while it is empty,
-/// and the caret where the next figure goes.
+/// The place of one character.
 class _Place extends StatelessWidget {
   const _Place({required this.slot, required this.style, required this.rule});
 

@@ -5,16 +5,11 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/change.dart';
 import 'theme.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of
-/// text. The new piece
-/// fades in where the old one stood, without travel, and the width follows,
-/// at Carbon's productive pace.
-/// Changed back half way, it goes back the way it came. Under Reduce Motion
-/// the new piece stands there at once.
+/// A small text or icon that fades to the new one when [value] changes, such as
+/// "Copy" to "Copied".
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that
-/// held the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// A screen reader isn't told; when it should be, put a `Semantics(liveRegion:
+/// true)` around it.
 ///
 /// ```dart
 /// CarbonSwap<bool>(value: copied, builder: (context, copied) => Text(copied ? 'Copied' : 'Copy'))
@@ -22,7 +17,7 @@ import 'theme.dart';
 ///
 /// {@category Feedback}
 class CarbonSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// Shows what [builder] returns for [value].
   const CarbonSwap({
     super.key,
     required this.value,
@@ -31,19 +26,19 @@ class CarbonSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// What it shows. The content changes when this does.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the content for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: where the old one
-  /// stood, so in a button with room to spare the word keeps its place.
+  /// How the old and the new content line up while the size changes; null keeps
+  /// the place of the old one.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [CarbonThemeData.swapStyle].
+  /// Its style, over [CarbonThemeData.swapStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final CarbonStyle? style;
 
   @override

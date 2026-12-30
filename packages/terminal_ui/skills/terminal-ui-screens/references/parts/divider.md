@@ -15,7 +15,7 @@ A divider is a line between two parts of a page.
 
 - `Widget? label`: The label exposed to a screen reader.
 
-`TermDivider.vertical(…)`: A rule down a cell's middle, for between columns. Without `label`.
+`TermDivider.vertical(…)`: A vertical line, for between two columns. Without `label`.
 
 Used with it: [`TermButton`](button.md).
 

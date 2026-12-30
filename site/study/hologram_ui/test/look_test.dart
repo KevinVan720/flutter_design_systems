@@ -63,6 +63,20 @@ void main() {
     });
   }
 
+  testWidgets("a row's words stand on the page's edges in every density", (
+    tester,
+  ) async {
+    final ends = <(double, double)>{};
+    for (final density in ['comfortable', 'compact']) {
+      await studio.open(tester, 'page=chats&density=$density', width: 1024);
+      ends.add((
+        tester.getRect(drawn('Noor Haddad').last).left,
+        tester.getRect(drawn('Thu 17:45').last).right,
+      ));
+    }
+    expect(ends, hasLength(1));
+  });
+
   testWidgets('a task fills with light as its work is done', (tester) async {
     await studio.open(tester, 'page=tasks', width: 1440);
     expect(light(tester, drawn('Send the materials list').first).$1, 0);

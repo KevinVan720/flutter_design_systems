@@ -14,6 +14,7 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 import 'compact.dart';
+import 'in_field.dart';
 import 'spin.dart';
 
 /// How much an [AntButton] stands out.
@@ -151,13 +152,13 @@ class AntButton extends StatelessWidget {
   /// Whether it is as wide as its place.
   final bool block;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of the words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
@@ -199,8 +200,12 @@ class AntButton extends StatelessWidget {
             ? SystemMouseCursors.basic
             : AntPart.cursor(layers, enabled: press != null),
         builder: (context, states, _) {
-          AntPart at(Set<WidgetState> states) =>
-              AntPart(context, layers, states, size: size);
+          AntPart at(Set<WidgetState> states) => AntPart(
+            context,
+            layers,
+            states,
+            size: AntInField.sizeOf(context, size),
+          );
           final part = at(
             loading
                 ? states.difference(const {
@@ -362,7 +367,9 @@ class AntButton extends StatelessWidget {
     final ink = _ink(part);
     final style = part.text(part.words, part.ink(ink));
     final only = child == null;
-    final height = part.look.minimumSize?.height ?? part.height;
+    final height =
+        part.look.minimumSize?.height ??
+        AntInField.heightOf(part.context, part.height);
     final line = part.em * part.words.height!;
     final gap = part.metrics.xs;
     final waits = loading;
@@ -411,10 +418,12 @@ class AntButton extends StatelessWidget {
           EdgeInsets.symmetric(
             horizontal: only
                 ? 0
-                : size == AntSize.small
+                : part.size == AntSize.small
                 ? 8
                 : part.metrics.edge,
-            vertical: only ? 0 : (part.height - line).clamp(0, 99) / 2,
+            vertical: only
+                ? 0
+                : (math.min(part.height, height) - line).clamp(0, 99) / 2,
           ),
         ),
         child: Center(
@@ -473,7 +482,7 @@ class AntButton extends StatelessWidget {
   Widget _phoneLabel(AntPart part) {
     final ink = part.ink(_phoneInk(part));
     final type = part.type;
-    final words = switch (size) {
+    final words = switch (part.size) {
       AntSize.small => type.base,
       AntSize.middle => type.large,
       AntSize.large => type.heading4.copyWith(fontWeight: FontWeight.w400),
@@ -481,7 +490,7 @@ class AntButton extends StatelessWidget {
     final style = part.text(words, ink);
     // A line of 1 on each edge, which bare words don't have.
     final edge = _isBare ? 0.0 : 1.0;
-    final room = switch (size) {
+    final room = switch (part.size) {
       AntSize.small => 3.0,
       AntSize.middle => 7.0,
       AntSize.large => 11.0,

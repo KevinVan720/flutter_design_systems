@@ -20,8 +20,8 @@ A button of middle weight, with an outline.
 - `Widget? trailingIcon`: A trailing icon.
 - `bool expand = false`: Fill the available width: a phone's sticky bottom action, a form column's own action as wide as its fields at every window width.
 - `String? semanticLabel`: What a screen reader says instead of `child`.
-- `FocusNode? focusNode`: The focus node; one is made when null.
-- `bool autofocus = false`: Whether to take focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `ExpressiveTextButton`
 
@@ -39,8 +39,8 @@ The least of a page's buttons.
 - `Widget? trailingIcon`: A trailing icon.
 - `bool expand = false`: Fill the available width: a phone's sticky bottom action, a form column's own action as wide as its fields at every window width.
 - `String? semanticLabel`: What a screen reader says instead of `child`.
-- `FocusNode? focusNode`: The focus node; one is made when null.
-- `bool autofocus = false`: Whether to take focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## `ExpressiveFabMenu`
 
@@ -80,8 +80,8 @@ A button that stays on or off.
 - `ExpressiveToggleButtonColors? colors`: Colours in place of the kind's (Compose's `colors`).
 - `ExpressivePressShapes? shapes`: Shapes in place of the size's (a connected group's position shapes).
 - `bool expand = false`: Fill the available width, as wide as a form column's fields at every window width.
-- `String? semanticLabel`: What a screen reader says instead of `label`.
-- `FocusNode? focusNode`: The focus node; one is made when null.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

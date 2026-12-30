@@ -13,12 +13,12 @@ import 'chart_parts.dart';
 import 'common.dart';
 import 'ground.dart';
 
-/// One series of a chart: a name and its points.
+/// A series of a chart, with a name and points.
 ///
 /// {@category Charts}
 typedef WeChartSeries = RawChartSeries;
 
-/// One point of a series: an `x` and a `y`, null where a value is missing.
+/// A point of a series, with `x` and `y`; `y` is null for a missing value.
 ///
 /// {@category Charts}
 typedef WeChartPoint = RawChartPoint;
@@ -28,17 +28,17 @@ typedef WeChartPoint = RawChartPoint;
 /// {@category Charts}
 typedef WeChartXAxis = RawChartXAxis;
 
-/// A point of a chart, by its series and its place in it.
+/// A point in a chart, as the index of its series and its own.
 ///
 /// {@category Charts}
 typedef WeChartPointRef = RawChartPointRef;
 
-/// How a chart writes its values: a prefix, a suffix, the decimals.
+/// How a chart writes its values, such as with a unit or with decimals.
 ///
 /// {@category Charts}
 typedef WeChartValueFormat = RawChartValueFormat;
 
-/// Which touches and clicks pick a point of a chart.
+/// Which gestures pick a point of a chart.
 ///
 /// {@category Charts}
 typedef WeChartInteraction = RawChartInteraction;
@@ -64,54 +64,56 @@ abstract class _SeriesChart extends StatelessWidget {
     this.style,
   });
 
-  /// The data, each series in order along x.
+  /// The series. Their points must be in the order of x.
   final List<WeChartSeries> series;
 
-  /// The chart's name for a screen reader, which then says what the data
-  /// shows.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The names of the x values, where these are categories: a point's x is
-  /// then its category's place, from 0.
+  /// The categories below the chart. The x of a point is then the index of its
+  /// category.
   final List<String>? categories;
 
-  /// How high it is, without its legend.
+  /// The height without the legend; when null, 200, or as much as the rows of a
+  /// horizontal bar chart need.
   final double? height;
 
-  /// How values are written, on the axis, over a picked point and for a
-  /// screen reader.
+  /// How values are written; as plain numbers when null.
   final WeChartValueFormat? valueFormat;
 
-  /// The point that stands out while none is picked: the one of today, the one
-  /// that is still running.
+  /// The point that is highlighted while none is picked, such as the one of
+  /// today.
   final WeChartPointRef? highlighted;
 
-  /// What a screen reader hears of the data; null, a sentence made from it.
+  /// A sentence about the values, for a screen reader; when null, one is made
+  /// from them.
   final String? semanticSummary;
 
-  /// Which touches and clicks pick a point. A pointer over it and the arrow
-  /// keys always do.
+  /// Which gestures pick a point. In a card that can be pressed, use
+  /// [WeChartInteraction.dragOnly].
   final WeChartInteraction interaction;
 
-  /// What stands in the plot while there are no values; null, the reader's
-  /// words for "no results".
+  /// The text when there are no values; "No results" in the app's language when
+  /// null.
   final String? emptyLabel;
 
-  /// Called with the picked point, or null when it is let go.
+  /// Called with the picked point, and with null when none is picked.
   final ValueChanged<WeChartPointRef?>? onActivePointChanged;
 
-  /// Shows the data as a table: offered to a screen reader. Null, not
-  /// offered.
+  /// Called when a screen reader asks for the values as a table; null doesn't
+  /// offer it.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null, its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its look over [WeThemeData.chartStyle]: the words round the
-  /// plot.
+  /// Its style, over [WeThemeData.chartStyle].
+  ///
+  /// Uses only `foregroundColor` and `textStyle`, those of the texts around the
+  /// chart, and `borderRadius`, for the focus ring.
   final WeStyle? style;
 
   _Mark get _mark;
@@ -148,10 +150,9 @@ abstract class _SeriesChart extends StatelessWidget {
   }
 }
 
-/// Values over a run of time or categories, as lines.
+/// A line chart.
 ///
-/// The first line is green, the others have WeUI's other colours. The point that
-/// is picked, or [highlighted], has a dot on every line.
+/// A pointer, a finger or the arrow keys show the values of a point.
 ///
 /// ```dart
 /// WeLineChart(
@@ -174,7 +175,7 @@ abstract class _SeriesChart extends StatelessWidget {
 ///
 /// {@category Charts}
 class WeLineChart extends _SeriesChart {
-  /// A line for each of [series].
+  /// A line chart with [series].
   const WeLineChart({
     super.key,
     required super.series,
@@ -196,13 +197,13 @@ class WeLineChart extends _SeriesChart {
     super.style,
   });
 
-  /// What the x values are where there are no [categories].
+  /// What the x values are, without [categories].
   final WeChartXAxis xAxis;
 
-  /// Writes an x value; null, the reader's numbers or dates.
+  /// Writes a value of x; when null, a number or a date in the app's language.
   final String Function(double value)? formatX;
 
-  /// Whether the scale of the values begins at 0.
+  /// Whether the values start at 0.
   final bool yIncludesZero;
 
   @override
@@ -218,8 +219,7 @@ class WeLineChart extends _SeriesChart {
   bool get _fromZero => yIncludesZero;
 }
 
-/// Values over a run of time or categories, as lines with their colour faint
-/// under them down to 0: how much there was, not only how it moved.
+/// A line chart with the area below each line filled, for amounts.
 ///
 /// ```dart
 /// WeAreaChart(
@@ -242,7 +242,7 @@ class WeLineChart extends _SeriesChart {
 ///
 /// {@category Charts}
 class WeAreaChart extends _SeriesChart {
-  /// An area for each of [series].
+  /// An area chart with [series].
   const WeAreaChart({
     super.key,
     required super.series,
@@ -263,10 +263,10 @@ class WeAreaChart extends _SeriesChart {
     super.style,
   });
 
-  /// What the x values are where there are no [categories].
+  /// What the x values are, without [categories].
   final WeChartXAxis xAxis;
 
-  /// Writes an x value; null, the reader's numbers or dates.
+  /// Writes a value of x; when null, a number or a date in the app's language.
   final String Function(double value)? formatX;
 
   @override
@@ -279,9 +279,9 @@ class WeAreaChart extends _SeriesChart {
   String Function(double value)? get _formatX => formatX;
 }
 
-/// Amounts of a few categories, as columns, or as rows when [horizontal].
+/// A bar chart, with [horizontal] bars for many categories or long names.
 ///
-/// The category that is picked, or [highlighted], stands on grey.
+/// While a bar is picked or [highlighted], the others are pale.
 ///
 /// ```dart
 /// WeBarChart(
@@ -305,7 +305,7 @@ class WeAreaChart extends _SeriesChart {
 ///
 /// {@category Charts}
 class WeBarChart extends _SeriesChart {
-  /// Columns of [series] over [categories].
+  /// A bar chart with [series].
   const WeBarChart({
     super.key,
     required super.series,
@@ -326,11 +326,10 @@ class WeBarChart extends _SeriesChart {
     super.style,
   });
 
-  /// Whether the categories run down and their amounts across: for long
-  /// names, or many of them.
+  /// Whether the bars are horizontal.
   final bool horizontal;
 
-  /// What is over this value is red: a budget, a goal not to pass.
+  /// A limit, such as a budget. What is above it is red.
   final double? limit;
 
   @override
@@ -343,10 +342,9 @@ class WeBarChart extends _SeriesChart {
   Axis get _direction => horizontal ? Axis.vertical : Axis.horizontal;
 }
 
-/// Points by two numbers: how one goes with the other.
+/// A chart of points with two numbers each, such as weight and height.
 ///
-/// Each series has its own mark and colour. The point that is picked, or
-/// [highlighted], is larger.
+/// While a point is picked or [highlighted], the others are pale.
 ///
 /// ```dart
 /// WeScatterChart(
@@ -366,7 +364,7 @@ class WeBarChart extends _SeriesChart {
 ///
 /// {@category Charts}
 class WeScatterChart extends _SeriesChart {
-  /// The points of [series].
+  /// A chart with the points of [series].
   const WeScatterChart({
     super.key,
     required super.series,
@@ -386,10 +384,10 @@ class WeScatterChart extends _SeriesChart {
     super.style,
   });
 
-  /// Writes an x value; null, the reader's numbers.
+  /// Writes a value of x; when null, a number in the app's language.
   final String Function(double value)? formatX;
 
-  /// Whether the scale of the values begins at 0.
+  /// Whether the values start at 0.
   final bool yIncludesZero;
 
   @override

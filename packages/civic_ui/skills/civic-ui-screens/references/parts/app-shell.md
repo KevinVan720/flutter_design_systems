@@ -17,36 +17,36 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `required List<CivicNavigationDestination> destinations`: The destinations, each an icon and a label, in reading order.
 - `required int selectedIndex`: The place on screen.
 - `required ValueChanged<int>? onDestinationSelected`: Receives the place the reader chooses.
-- `required Widget child`: The page, or the router's branches; null with `branches`.
-- `CivicShellAction? action`: The app's one act.
+- `required Widget child`: The current page; null with `branches`.
+- `CivicShellAction? action`: A button beside the items; null for none.
 - `String? brand`: Names the app beside its navigation on wider windows.
-- `bool showPlaces = true`: Whether a phone shows the places' bar.
+- `bool showPlaces = true`: Whether the navigation at the bottom is shown.
 
-`CivicAppShell.branches(…)`: A frame whose places each keep their own stack of pages, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `child`.
+`CivicAppShell.branches(…)`: A frame in which every item has pages of its own, starting with the one in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `child`.
 
 ## Its pieces
 
 `CivicNavigationDestination(…)`
 
-- `required Widget icon`: Its glyph, in the `CivicNavigationBar` (the side navigation is words alone).
-- `required String label`: Its name, always shown.
-- `Widget? labelWidget`: What stands in place of `label`'s words (a label with a count, words in two styles); null shows `label`, which stays its name to a screen reader.
-- `Widget? selectedIcon`: Its glyph while it is the current place; null keeps `icon`.
+- `required Widget icon`: The icon.
+- `required String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? selectedIcon`: The icon while it is the current page; `icon` when null.
 
 `CivicScreen(…)`
 
 - `required Widget body`: The page's content.
-- `Widget? topBar`: The band across the top: a `CivicTopBar`; null draws none.
-- `bool scroll = true`: Whether the page scrolls the body (false: the body scrolls itself).
-- `bool fullBleed = false`: Whether the body stands edge to edge, without the reading column.
-- `String? skipLinkLabel`: The skip link's words, in the reader's language; null shows none.
+- `Widget? topBar`: The bar at the top, usually a `CivicTopBar`; null shows none.
+- `bool scroll = true`: Whether the page scrolls.
+- `bool fullBleed = false`: Whether `body` fills the page without margins, such as a map.
+- `String? skipLinkLabel`: The label of a link that jumps over the navigation to the content, for the keyboard and screen readers.
 
 `CivicShellAction(…)`
 
-- `required Widget icon`: Its glyph, an `Icon` or any widget.
-- `required void Function(BuildContext) onPressed`: What it does, run with a context under the app's navigator.
-- `String? label`: Its text: what a screen reader says, and from 1024 wide what the button says.
-- `bool accent = false`: Whether it stands in the action colour; otherwise in the text colour.
+- `required Widget icon`: The icon.
+- `required void Function(BuildContext) onPressed`: Called when pressed.
+- `String? label`: The label, which also names the button for a screen reader.
+- `bool accent = false`: Whether it has the action colour, to stand out.
 
 Used with it: [`CivicTopBar`](page.md).
 
