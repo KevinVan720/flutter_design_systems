@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showPolariscopeSideSheet<T>(…)` gives `Future<T?>`: Shows `builder`'s content on a `PolariscopeSideSheet` sliding in at `edge`; it drags back out to close.
+`showPolariscopeSideSheet<T>(…)` gives `Future<T?>`: Opens a `PolariscopeSideSheet` with what `builder` builds, and completes with the value given to `Navigator.pop`.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required WidgetBuilder builder`: Builds the sheet's content.
