@@ -88,6 +88,14 @@ class _TerminalKit extends StudioKit {
   Widget face(BuildContext context, String who, {double size = 36}) =>
       SizedBox(width: grid.cols(_Face.cols), child: _Face(who));
 
+  /// Its box outside, by which a row knows how wide it is.
+  @override
+  Widget quietFace(BuildContext context, String who, {double size = 36}) =>
+      SizedBox(
+        width: grid.cols(_Face.cols),
+        child: ExcludeSemantics(child: _Face(who)),
+      );
+
   /// A few: how many they are.
   @override
   Widget faces(

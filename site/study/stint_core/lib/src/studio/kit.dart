@@ -402,6 +402,11 @@ abstract class StudioKit {
   /// A teammate's picture. An agent's is never taken for a person's.
   Widget face(BuildContext context, String who, {double size = 36});
 
+  /// [face] where the name stands beside it: a screen reader hears the name once.
+  /// A look whose rows read a picture's size overrides it, so that they still can.
+  Widget quietFace(BuildContext context, String who, {double size = 36}) =>
+      ExcludeSemantics(child: face(context, who, size: size));
+
   /// The picture of several at once: two of them, one over the other.
   Widget faces(
     BuildContext context,

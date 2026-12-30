@@ -607,7 +607,7 @@ class _AgentOnIt extends StatelessWidget {
           Row(
             spacing: kit.along(12),
             children: [
-              ExcludeSemantics(child: kit.face(context, agent.id)),
+              kit.quietFace(context, agent.id),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
