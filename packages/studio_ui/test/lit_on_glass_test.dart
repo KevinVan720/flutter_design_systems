@@ -35,9 +35,42 @@ void main() {
         });
       }
 
+      test('a third trace on $name, ${colors.brightness.name}', () {
+        expect(worst(theme.colors.readoutDim), greaterThanOrEqualTo(3));
+      });
+
       test('supporting words on $name, ${colors.brightness.name}', () {
         expect(worst(theme.colors.onReadout), greaterThanOrEqualTo(4.5));
         expect(worst(theme.colors.onReadoutMuted), greaterThanOrEqualTo(4.5));
+      });
+    }
+
+    // A dark display is as dark in light mode, and what is lit on it has the
+    // same colours. Studio's usual glass has a light of its own in each mode.
+    if (display == StudioDisplayTech.glass ||
+        display == StudioDisplayTech.lcd) {
+      continue;
+    }
+    for (final tone in [StudioTagTone.lit, StudioTagTone.danger]) {
+      testWidgets('a ${tone.name} tag on $name is one colour in both modes', (
+        tester,
+      ) async {
+        final inks = <Color>[];
+        for (final colors in const [
+          StudioColors.light(),
+          StudioColors.dark(),
+        ]) {
+          await tester.pumpWidget(
+            StudioApp(
+              key: UniqueKey(),
+              theme: StudioThemeData(colors: colors).copyWith(display: display),
+              home: Center(child: StudioTag(const Text('12'), tone: tone)),
+            ),
+          );
+          final words = tester.widget<RichText>(find.byType(RichText).first);
+          inks.add(words.text.style!.color!);
+        }
+        expect(inks.first, inks.last);
       });
     }
   }

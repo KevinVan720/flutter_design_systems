@@ -20,6 +20,7 @@ import 'lettering.dart';
 import 'button.dart';
 import 'parts/control_light.dart';
 import 'parts/field_frame.dart';
+import 'parts/in_field.dart';
 import 'parts/searching.dart';
 import 'parts/stepper_glyph.dart';
 import 'select.dart';
@@ -606,7 +607,10 @@ class _StudioInputGroupState extends State<StudioInputGroup> {
             size: layered.iconSize ?? StudioIconSizes.medium,
             color: theme.colors.onDisplayMuted,
           ),
-          child: Center(widthFactor: 1, child: child),
+          child: StudioInField(
+            most: layered.grownHeightOf(context, theme.controlHeight) - 8,
+            child: Center(widthFactor: 1, child: child),
+          ),
         ),
       ),
     );

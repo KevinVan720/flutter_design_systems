@@ -639,8 +639,14 @@ class StudioColors with Diagnosticable {
           : indicator);
 
   /// A dimmer light on a readout (a third trace): the colour given, else [readoutLit] a little under half-way to the
-  /// glass.
-  Color get readoutDim => _readoutDim ?? Color.lerp(readoutLit, readout, 0.45)!;
+  /// glass, and at least 3:1 on it.
+  Color get readoutDim =>
+      _readoutDim ??
+      RawPalette.readableTone(
+        Color.lerp(readoutLit, readout, 0.45)!,
+        on: [readout, readoutLow],
+        ratio: 3,
+      );
 
   /// The glow round a readout's lit figures: on the dark glass only; the lit
   /// glass is lit from behind, and its figures stay sharp.
@@ -1854,8 +1860,16 @@ StudioColors _behind(StudioDisplayTech display, StudioColors colors) {
     readout: glassTone,
     readoutLow: glassLow ?? glassTone,
     readoutLit: ink,
+    // A trace on its glass, however pale that is.
     readoutDim: ink == null
         ? null
-        : Color.lerp(ink, glassTone ?? colors.readout, 0.55),
+        : RawPalette.readableTone(
+            Color.lerp(ink, glassTone ?? colors.readout, 0.55)!,
+            on: [
+              glassTone ?? colors.readout,
+              glassLow ?? glassTone ?? colors.readoutLow,
+            ],
+            ratio: 3,
+          ),
   );
 }

@@ -660,17 +660,7 @@ class StudioStatusView extends StatelessWidget {
                             data: IconThemeData(
                               size: StudioIconSizes.huge,
                               color: error
-                                  ? c.redOnGlass(
-                                      c.litReadout
-                                          ? c.dangerLegend
-                                          : c.brightness == Brightness.dark
-                                          ? c.danger
-                                          : Color.lerp(
-                                              c.danger,
-                                              const Color(0xFFFFFFFF),
-                                              0.3,
-                                            )!,
-                                    )
+                                  ? c.redOnGlass()
                                   : c.onReadout.withValues(alpha: 0.8),
                             ),
                             child:

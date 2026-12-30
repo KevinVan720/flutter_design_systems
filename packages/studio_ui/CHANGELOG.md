@@ -21,8 +21,11 @@
   pointer. It was 8 px higher.
 - What is lit on a display's glass reads there, whatever the display. The words of a lit `StudioTag` on an LCD were
   green on its pale glass in dark mode, 1.1:1; they are in the LCD's dark ink now. On the dark glass of a fluorescent,
-  an LED or an OLED display they were 2.4:1 in light mode; they are in the display's own light. The red of a failure is
-  deepened or lifted until it reads, and the quieter words on an LCD are darker.
+  an LED or an OLED display they were 2.4:1 in light mode; they are in the display's own light, and the red of a failure
+  is the one of dark mode. The quieter words on an LCD are darker.
+- A `StudioIconButton` or a `StudioButton` in a `StudioTextField` or a `StudioInputGroup` leaves the window's edge free,
+  4 px over and under it. It filled the window from edge to edge.
+- The third trace of a chart is 3:1 on the glass of every display, an LCD's too.
 
 ## 5.8.1
 

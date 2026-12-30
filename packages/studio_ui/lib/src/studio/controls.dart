@@ -1359,9 +1359,7 @@ class StudioMeter extends StatelessWidget {
                       axis: axis,
                       rtl: Directionality.of(context) == TextDirection.rtl,
                       lit: layered.backgroundColor ?? c.readoutLit,
-                      danger: c.redOnGlass(
-                        c.litReadout ? c.dangerLegend : c.danger,
-                      ),
+                      danger: c.redOnGlass(),
                       off: Color.lerp(c.readout, c.readoutLit, 0.1)!,
                     ),
                   ),

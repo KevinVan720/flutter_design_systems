@@ -1206,16 +1206,7 @@ class StudioTag extends StatelessWidget {
           StudioTagTone.plain => c.onDisplay,
           // The palette's lit legend, or a display's own dark or bright figures.
           StudioTagTone.lit => c.litOnGlass,
-          // The failure's red: deepened on the lit glass, lifted until it
-          // reads on the dark glass.
-          StudioTagTone.danger => c.redOnGlass(
-            c.litReadout
-                ? c.dangerLegend
-                : c.brightness == Brightness.dark
-                ? c.danger
-                : Color.lerp(c.danger, const Color(0xFFFFFFFF), 0.35)!,
-            ratio: 4.5,
-          ),
+          StudioTagTone.danger => c.redOnGlass(ratio: 4.5),
         };
     final glass = tone == StudioTagTone.plain
         ? c.displayDecoration

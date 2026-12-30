@@ -11,6 +11,7 @@ import 'package:flutter/widgets.dart';
 import 'editing.dart';
 import 'lettering.dart';
 import 'parts/field_frame.dart';
+import 'parts/in_field.dart';
 import 'parts/take_key.dart';
 import 'surface.dart';
 import 'theme.dart';
@@ -393,12 +394,15 @@ class _StudioTextFieldState extends State<StudioTextField> {
       builder: (context, field) {
         final height = layered.grownHeightOf(context, theme.controlHeight);
         // Beside several lines it has the middle of a field of one line.
-        Widget beside(Widget child) => oneLine
-            ? child
-            : ConstrainedBox(
-                constraints: BoxConstraints(minHeight: height),
-                child: Center(widthFactor: 1, heightFactor: 1, child: child),
-              );
+        Widget beside(Widget child) => StudioInField(
+          most: height - 8,
+          child: oneLine
+              ? child
+              : ConstrainedBox(
+                  constraints: BoxConstraints(minHeight: height),
+                  child: Center(widthFactor: 1, heightFactor: 1, child: child),
+                ),
+        );
         final Widget entryBox = RawTextEntryBox(
           minHeight: height,
           controller: _controller,
