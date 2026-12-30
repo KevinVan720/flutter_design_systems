@@ -119,7 +119,8 @@ class LacquerBoard<T extends Object> extends StatelessWidget {
       slotBuilder: (context) => CustomPaint(
         painter: LacquerPlatePainter(
           LacquerPlate(
-            shape: lacquerShape(theme, RawCorner.small),
+            // The place a card goes to has the card's own outline.
+            shape: _cardShape(theme, const {}),
             colors: c,
             fill: c.sunk,
             edge: c.metal,
@@ -166,6 +167,17 @@ class LacquerBoard<T extends Object> extends StatelessWidget {
     );
   }
 
+  ShapeBorder _cardShape(LacquerThemeData theme, Set<WidgetState> states) {
+    final layered = RawStyleOf([style, theme.boardStyle], states);
+    return lacquerShape(
+      theme,
+      RawCorner.small,
+      corners: layered.corners,
+      shape: layered.shape,
+      borderRadius: layered.borderRadius,
+    );
+  }
+
   // A card: a plate a step up from its column, edged and inlaid in brass while it
   // is held.
   Widget _card(
@@ -180,13 +192,7 @@ class LacquerBoard<T extends Object> extends StatelessWidget {
     final layered = RawStyleOf([style, theme.boardStyle], states);
     final held = details.isDragged;
     final dark = c.brightness == Brightness.dark;
-    final shape = lacquerShape(
-      theme,
-      RawCorner.small,
-      corners: layered.corners,
-      shape: layered.shape,
-      borderRadius: layered.borderRadius,
-    );
+    final shape = _cardShape(theme, states);
     final shadows = lacquerShadows(layered, [
       BoxShadow(
         color: const Color(0xFF000000).withValues(alpha: dark ? 0.55 : 0.2),

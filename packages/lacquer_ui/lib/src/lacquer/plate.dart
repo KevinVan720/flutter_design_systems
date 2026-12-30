@@ -206,6 +206,12 @@ class LacquerPlatePainter extends CustomPainter {
   }
 
   Path _inside(ShapeBorder shape, Rect rect, double by) {
+    // A line in a cut corner runs beside the cut, [by] from it all along.
+    if (shape is BeveledRectangleBorder) {
+      return RawCornerBorder.maybeFrom(shape)!
+          .inset(EdgeInsets.all(by))
+          .getOuterPath(rect.deflate(by), textDirection: direction);
+    }
     if (shape is OutlinedBorder) {
       return shape
           .copyWith(side: BorderSide(width: by))
