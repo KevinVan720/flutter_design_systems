@@ -321,6 +321,46 @@ abstract final class RawPalette {
     return best;
   }
 
+  /// The foreground at [t] between [a] and [b], as [Color.lerp], for words
+  /// whose background changes with them: from [onA] to [onB].
+  ///
+  /// Dark words on a light button that turns dark have to turn light. Where
+  /// both fade at once they are the same colour half way, and the words are
+  /// gone for a moment. So a foreground that has to pass its background doesn't
+  /// fade: it stays [a] until [b] reads better on the background as it is at
+  /// [t], and is [b] from then on. A foreground that stays on its side, lighter
+  /// than the background at both ends or darker, fades as ever.
+  ///
+  /// [page] is what shows through [onA] and [onB] where they are translucent, a
+  /// fill that comes out of nothing say; without it they are read as opaque.
+  ///
+  /// ```dart
+  /// final fill = Color.lerp(card, brand, t)!;
+  /// final label = RawPalette.lerpForeground(text, onBrand, t, onA: card, onB: brand);
+  /// ```
+  static Color lerpForeground(
+    Color a,
+    Color b,
+    double t, {
+    required Color onA,
+    required Color onB,
+    Color? page,
+  }) {
+    if (t <= 0 || a == b) return a;
+    if (t >= 1) return b;
+    Color seen(Color color) => page == null
+        ? color.withValues(alpha: 1)
+        : Color.alphaBlend(color, page.withValues(alpha: 1));
+    double above(Color color, Color ground) =>
+        Color.alphaBlend(color, ground).computeLuminance() -
+        ground.computeLuminance();
+    if (above(a, seen(onA)) * above(b, seen(onB)) >= 0) {
+      return Color.lerp(a, b, t)!;
+    }
+    final now = seen(Color.lerp(onA, onB, t)!);
+    return contrastRatio(b, now) >= contrastRatio(a, now) ? b : a;
+  }
+
   // How [color] reads on the ground it reads worst on.
   static double _worst(Color color, List<Color> grounds) =>
       grounds.map((g) => contrastRatio(color, g)).reduce(math.min);
