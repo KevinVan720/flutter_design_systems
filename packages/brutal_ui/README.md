@@ -40,6 +40,8 @@ pressed. It suits an app that wants to be loud, such as events, music or a shop.
 flutter pub add brutal_ui lucide_icons_flutter
 ```
 
+`lucide_icons_flutter` has the icons that the examples use.
+
 For a coding agent, the package has a skill: `dart run skills@ get --skill brutal-ui-screens` puts it in your app.
 
 ## A first app

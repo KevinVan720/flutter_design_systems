@@ -40,6 +40,8 @@ app with money or records, such as a budget, invoices or a reading list.
 flutter pub add ledger_ui lucide_icons_flutter
 ```
 
+`lucide_icons_flutter` has the icons that the examples use.
+
 For a coding agent, the package has a skill: `dart run skills@ get --skill ledger-ui-screens` puts it in your app.
 
 ## A first app

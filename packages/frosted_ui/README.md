@@ -40,6 +40,8 @@ things on a page and a calm look, such as money, weather or health.
 flutter pub add frosted_ui lucide_icons_flutter
 ```
 
+`lucide_icons_flutter` has the icons that the examples use.
+
 For a coding agent, the package has a skill: `dart run skills@ get --skill frosted-ui-screens` puts it in your app.
 
 ## A first app

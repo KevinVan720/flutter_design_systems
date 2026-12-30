@@ -40,6 +40,8 @@ colour shows what is on. It suits an app with a few large controls, such as a ti
 flutter pub add neumorphism_ui lucide_icons_flutter
 ```
 
+`lucide_icons_flutter` has the icons that the examples use.
+
 For a coding agent, the package has a skill: `dart run skills@ get --skill neumorphism-ui-screens` puts it in your app.
 
 ## A first app

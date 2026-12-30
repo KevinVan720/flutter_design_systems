@@ -40,6 +40,8 @@ for every day, such as habits, plants, food or something for children.
 flutter pub add clay_ui lucide_icons_flutter
 ```
 
+`lucide_icons_flutter` has the icons that the examples use.
+
 For a coding agent, the package has a skill: `dart run skills@ get --skill clay-ui-screens` puts it in your app.
 
 ## A first app

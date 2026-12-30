@@ -40,6 +40,8 @@ everybody has to be able to use, such as a permit, a booking or a health app.
 flutter pub add civic_ui lucide_icons_flutter
 ```
 
+`lucide_icons_flutter` has the icons that the examples use.
+
 For a coding agent, the package has a skill: `dart run skills@ get --skill civic-ui-screens` puts it in your app.
 
 ## A first app

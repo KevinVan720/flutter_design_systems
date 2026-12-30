@@ -40,6 +40,8 @@ suits an app with a few actions that people repeat, such as a counter, a calcula
 flutter pub add keycap_ui lucide_icons_flutter
 ```
 
+`lucide_icons_flutter` has the icons that the examples use.
+
 For a coding agent, the package has a skill: `dart run skills@ get --skill keycap-ui-screens` puts it in your app.
 
 ## A first app
