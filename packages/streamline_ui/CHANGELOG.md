@@ -21,7 +21,7 @@
 
 - The arrows of a `StreamlineBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of a `StreamlineBreadcrumb` stand in the middle of the words. They were 1 px under it.
+- The arrows of `StreamlineBreadcrumb` are vertically centred on the text. They were 1 px too low.
 - The number of a day in a `StreamlineCalendar` can be read as its key comes. It faded together with the key.
 - The example of `StreamlineMergeScope` compiles, and the README says how a `StreamlineFinish` becomes a style.
 - A `StreamlineIconButton` or a `StreamlineButton` in a `StreamlineTextField` or a `StreamlineInputGroup` is as high as
@@ -30,7 +30,7 @@
   67. It stayed 50.
 - Numbers that you draw smaller to fit a `StreamlineReadout`, in a `FittedBox` say, stand in the middle of its window.
   They stood up to 7 px too high.
-- A page without a navigation bar has no shade along the foot of the window any more.
+- A page without a navigation bar has no shade along the bottom edge of the window any more.
 
 ## 5.8.0
 

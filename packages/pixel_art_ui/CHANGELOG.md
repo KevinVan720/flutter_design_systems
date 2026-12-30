@@ -9,7 +9,7 @@
 
 - The arrows of a `PixelBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of a `PixelBreadcrumb` stand in the middle of the words. They were one pixel of the drawing over it.
+- The arrows of `PixelBreadcrumb` are vertically centred on the text. They were one art pixel too high.
 - The digits of a time stand together: 8:30, not 8 : 30. A press beside them goes to the nearest.
 - On a phone a `PixelTimeField` is as high as a `PixelTextField`. It was two pixels higher.
 - An arrow key goes on from the value in the list of a `PixelSelect` that a click opened, as it does in one opened from the

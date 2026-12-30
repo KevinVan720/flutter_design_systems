@@ -16,9 +16,9 @@
   keyboard. The first press landed on the value itself, as if it had done nothing.
 - In a `ComicMenu` with a chosen item the arrow keys go on from that item, too.
 - Right to left the hint of an empty `ComicTextField` moves in by a letter's space as the caret shows, as left to right.
-  The caret stands at the field's edge there, and the words begin where the hint did.
-- The numbers of a `ComicPagination` and the words of a `ComicSegmentedButton` turn as the yellow comes to them. They
-  turned before it was there, dark on the dark ground in dark mode.
+  The caret stands at the field's edge there, and the text begins where the hint did.
+- The numbers of a `ComicPagination` and the labels of a `ComicSegmentedButton` change colour as the yellow comes to
+  them. They changed before it was there, dark on the dark background in dark mode.
 - The lists of a `ComicCombobox` and a `ComicMultiSelect` are a `ComicSelect`'s: the row under the pointer is shaded,
   and the row the arrow keys are on has a print inside its outline. Both had a bar at their start. A list that opens
   upwards keeps the same gap of paper from its field as one that opens downwards.

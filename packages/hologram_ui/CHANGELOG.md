@@ -24,8 +24,8 @@
   under a finger too, with a tag as without one.
 - At 200 % text size a `HologramSelect`, a `HologramDatePicker` and a `HologramTimeField` grow as a `HologramTextField`
   does, to 62. They were 44 to 60.
-- The words and the check of a chosen row can be read while it is held, in light mode. The row went as dark as the
-  check.
+- The text and the tick of a chosen row can be read while it is pressed, in light mode. The row went as dark as the
+  tick.
 
 ## 5.8.0
 

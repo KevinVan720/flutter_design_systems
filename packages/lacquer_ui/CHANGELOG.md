@@ -13,9 +13,9 @@
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The digits of a time and a date stand together: 8:30, not 8 : 30. The colon was further from an hour of one digit than
   from the minutes. A press beside them goes to the nearest.
-- The words on lacquer or brass can be read while it comes: a calendar's day, a page number, a segment, a chip, a menu
-  bar's menu, the part of a date that is typed and the navigation's places. In light mode they faded with it and were
-  gone half way.
+- The text on lacquer or brass can be read while the colour comes in: a calendar's day, a page number, a segment, a
+  chip, a menu bar's menu, the part of a date that is typed and the navigation's destinations. In light mode it faded
+  with the colour and couldn't be read half way.
 - The README gives `LacquerThemeData.from` its `background`. It said `ground`, which does not exist.
 - The shadow of a card, a menu, a sheet or a dialog, and the pool of polish round a focused key, cost a phone's
   browser less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled.

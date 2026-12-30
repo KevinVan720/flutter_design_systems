@@ -11,7 +11,7 @@
 
 - The arrows of an `ApplianceBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of an `ApplianceBreadcrumb` stand in the middle of the words. They were 1 px over it.
+- The arrows of `ApplianceBreadcrumb` are vertically centred on the text. They were 1 px too high.
 - The last step of an `ApplianceBreadcrumb` is as far from its arrow as the others. It was 2 px nearer.
 - The shade of raised and sunken plastic, the light under a focused key and the glow of a lamp cost a phone's browser
   less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are

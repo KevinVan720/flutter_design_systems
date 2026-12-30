@@ -4,8 +4,8 @@
 
 - `RawStatGroup` round `BrutalStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
   tile, so the longer number was the smaller one.
-- `AnimatedBrutalSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a
-  surface that goes from light to dark: they change on the way, when both colours can be read.
+- `AnimatedBrutalSurface.builder` builds the content of the surface with the current foreground colour, for text on a
+  surface that goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
 - The skill `brutal-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
@@ -13,14 +13,14 @@
 
 - The slashes of a `BrutalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The numbers of a `BrutalRulerPicker` are whole in a browser. The foot of the "g" in "60 kg" was cut off.
-- The words of a part that turns black, or back, can be read all the way: a `BrutalListTile`, a `BrutalDisclosure`,
-  segments, a button group, toggles, tabs and the navigation's places. They changed at once while the black faded in,
-  and were gone for some 60 ms at every tap.
+- The numbers of a `BrutalRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
+- The text of a component that turns black, or back, can be read all the way: a `BrutalListTile`, a `BrutalDisclosure`,
+  segments, a button group, toggles, tabs and the navigation's destinations. It changed at once while the black faded
+  in, and couldn't be read for some 60 ms at every tap.
 - A `BrutalTagInput` is as high as a `BrutalTextField`, with a tag as without one: 48 under a finger, 40 under a
   pointer. It was 4 to 8 px higher. So is a `BrutalDateTimePicker`.
 - A series has the same colour in every chart: blue, pink, the lead block's colour, violet, the signal. In
-  `BrutalScatter` and in the parts of a meter the third and the fourth stood the other way round, and the fifth was
+  `BrutalScatter` and in the segments of a meter the third and the fourth stood the other way round, and the fifth was
   blue again.
 
 ## 5.8.1

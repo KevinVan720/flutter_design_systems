@@ -11,7 +11,7 @@
 
 - The arrows of a `StudioBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- The arrows of a `StudioBreadcrumb` stand in the middle of the words. They were 1 px over it.
+- The arrows of `StudioBreadcrumb` are vertically centred on the text. They were 1 px too high.
 - The digits of a time and a date stand together: 8:30, not 8 : 30.
 - The README says `RawTapTargets.sizeOn`, where it said `floorOn`.
 - The shadows of keys and pills, the shade in a recess and the light round a lamp cost a phone's browser less: the
@@ -22,10 +22,10 @@
 - The arrow of a `StudioCombobox` is lit while its list is open, as a `StudioSelect`'s is.
 - A `StudioTagInput` is as high as a `StudioTextField`, with a tag as without one: 44 under a finger, 36 under a
   pointer. It was 8 px higher.
-- What is lit can be read on every kind of display. The words of a lit `StudioTag` on an LCD were green on its pale
-  glass in dark mode; they have the LCD's dark colour now. On the dark glass of a fluorescent, an LED or an OLED display
-  they were hard to read in light mode; they have the display's own light, and the red of a failure is dark mode's. The
-  quieter words on an LCD are darker.
+- What is lit can be read on every kind of display. The text of a lit `StudioTag` on an LCD was green on its pale glass
+  in dark mode; it has the LCD's dark colour now. On the dark glass of a fluorescent, an LED or an OLED display it was
+  hard to read in light mode; it has the display's own light, and the red of a failure is dark mode's. The quieter text
+  on an LCD is darker.
 - A `StudioIconButton` or a `StudioButton` in a `StudioTextField` or a `StudioInputGroup` leaves the window's edge free,
   4 px over and under it. It filled the window from edge to edge.
 - The third line of a chart can be told from the glass of every display, an LCD's too.

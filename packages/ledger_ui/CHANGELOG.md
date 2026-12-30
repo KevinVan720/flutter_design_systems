@@ -11,8 +11,8 @@
 
 - The slashes of a `LedgerBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- A page scrolls with a growing message until the whole `LedgerComposer` is in view. The assistant's, whose buttons
-  stand under the words, had them out of sight near the bottom of a window.
+- A page scrolls with a growing message until the whole `LedgerComposer` is in view. One whose buttons stand under the
+  text had them out of sight near the bottom of a window.
 - The README gives `LedgerThemeData.from` its `text`, where it said `ink`, and the example of `LedgerMentions` compiles.
 - At 200 % text size a `LedgerMultiSelect` with a tag is as high as the other fields. It was 4 px higher.
 - The hint of a `LedgerCommandPalette` is "Type a command or search", where it was "Type an act or a place". In another

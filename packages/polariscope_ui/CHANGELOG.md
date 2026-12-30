@@ -11,8 +11,8 @@
 
 - On the web the first page comes sooner: what only a touch needs is drawn once soon after it. All of it was drawn before
   it, some of it twice.
-- Drawing a page takes the graphics chip about half as long. A widget at rest takes a short path through the shader, and
-  the long path skips what a widget doesn't show. It looks as before.
+- Drawing a page takes the graphics chip about half as long. A widget that nobody touches takes a short path through the
+  shader, and the long path skips what a widget doesn't show. It looks as before.
 
 ### Fixed
 

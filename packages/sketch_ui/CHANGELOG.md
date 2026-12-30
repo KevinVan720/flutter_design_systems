@@ -4,8 +4,8 @@
 
 - `RawStatGroup` round `SketchStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
   tile, so the longer number was the smaller one.
-- `SketchFrame.builder` builds what stands on the surface with the foreground of the moment, for words on a surface
-  that goes from light to dark: they change on the way, when both colours can be read.
+- `SketchFrame.builder` builds the content of the surface with the current foreground colour, for text on a surface that
+  goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
 - The skill `sketch-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
 
@@ -23,7 +23,7 @@
   browser: each stroke was drawn in a layer of its own, again in every frame, 34 of them on a page of cards. The strokes
   look the same.
 - The lists of a `SketchCombobox` and a `SketchTagInput` mark their rows as a `SketchSelect`'s: the value has a tick
-  alone, one row is shaded, and the row the arrow keys are on has the zigzag under its words.
+  alone, one row is shaded, and the row the arrow keys are on has the zigzag under its text.
 - A press on the arrow of a `SketchCombobox` opens its list. It did nothing.
 - A `SketchTagInput` is as high as a `SketchTextField`, with a tag as without one: 48 under a finger, 40 under a
   pointer. It was 6 px higher.

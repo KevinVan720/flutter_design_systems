@@ -12,20 +12,21 @@
 
 - The slashes of a `MinimalBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
-- A page scrolls with a growing message until the whole `MinimalComposer` is in view. The assistant's, whose buttons
-  stand under the words, had them out of sight near the bottom of a window.
+- A page scrolls with a growing message until the whole `MinimalComposer` is in view. One whose buttons stand under the
+  text had them out of sight near the bottom of a window.
 - An arrow key goes on from the value in the list of a `MinimalSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.
 - In a `MinimalMenu` with a chosen item the arrow keys go on from that item, too.
 - A `MinimalIconButton` in a `MinimalTextField` or a `MinimalInputGroup` takes the field's height, and a
   `MinimalMultiSelect` is as high under a pointer as the other fields. They were 2 to 4 px higher.
 - At 200 % text size a `MinimalNumberField` is as high as the other fields under a finger, 52. It was 48.
-- The words of a row in a menu, a select or a combobox can be read while it is held. They were grey on a darker grey.
+- The text of a row in a menu, a select or a combobox can be read while the row is pressed. It was grey on a darker
+  grey.
 - The example of `MinimalToolbar` compiles, and the documentation says `RawTapTargets.sizeOn`, where it said `floorOn`.
 - The lists of a `MinimalCombobox` and a `MinimalMultiSelect` are a `MinimalSelect`'s: the value's row isn't filled as
-  the list opens, the row the arrow keys are on has the ring, and the rows and their words stand in the same place.
-- The words of a row in a context menu, a `MinimalMenuBar` and the menu of a `MinimalSplitButton` stand in the middle of
-  the row by their capitals, as in a `MinimalMenu`. They were 1.5 px higher.
+  the list opens, the row the arrow keys are on has the ring, and the rows and their text stand in the same place.
+- The text of a row in a context menu, a `MinimalMenuBar` and the menu of a `MinimalSplitButton` is vertically centred
+  by its capitals, as in a `MinimalMenu`. It was 1.5 px too high.
 - A picked point in a line or area chart is open, and so are the gaps of a pie chart: they show the card or the colour
   the chart stands on, where they had the card's colour of the theme. `fill` in the chart's style still sets one.
 - A `MinimalPasswordField` shows the `label`, `hint`, `helper` and `error` it is given as widgets. It left them out.

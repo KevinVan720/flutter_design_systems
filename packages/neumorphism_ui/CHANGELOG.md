@@ -23,9 +23,9 @@
 - The count of a place in a `NeumorphicNavigationBar` or a `NeumorphicNavigationRail` lies on its icon's corner. It
   covered half of the icon.
 - The number in a `NeumorphicNumberField` stands in the middle. It stood 1.25 px to the left.
-- The light and the shade of raised and sunken parts, and of one the pointer or the keys are on cost a phone's browser
-  less: the engine blurred each in passes of its own, again in every frame, also while a page only scrolled. They are
-  drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
+- The light and the shadow of raised and sunken components, also of one under the pointer or with the keyboard's focus,
+  cost a phone's browser less: the engine blurred each in passes of its own, again in every frame, also while a page
+  only scrolled. They are drawn without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 - The lists of a `NeumorphicCombobox` and a `NeumorphicMultiSelect` are a `NeumorphicSelect`'s: rows as high, the check
   as large, and the value's row pressed no deeper as the list opens.
 

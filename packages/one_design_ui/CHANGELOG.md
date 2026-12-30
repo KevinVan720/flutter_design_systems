@@ -4,8 +4,8 @@
 
 - `OneStatGroup` round `OneStat`s that stand side by side shows their numbers in one size. Each shrank to fit its own
   tile, so the longer number was the smaller one.
-- `OneSurface.builder` builds what stands on the surface with the foreground of the moment, for words on a surface
-  that goes from light to dark: they change on the way, when both colours can be read.
+- `OneSurface.builder` builds the content of the surface with the current foreground colour, for text on a surface that
+  goes from light to dark: the text changes colour on the way, at a moment when both colours can be read.
 - The skill `one-design-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
@@ -19,9 +19,9 @@
 - The arrows of a `OneBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The slashes of a date are as close to a day or a month of one digit as to one of two, and the first digit starts where
-  the words of a `OneTextField` do. A press beside the digits goes to the nearest.
+  the text of a `OneTextField` does. A press beside the digits goes to the nearest.
 - The colon of a time is as close to an hour of one digit as to one of two.
-- The numbers of a `OneRulerPicker` are whole in a browser. The foot of the "g" in "60 kg" was cut off.
+- The numbers of a `OneRulerPicker` are whole in a browser. The bottom of the "g" in "60 kg" was cut off.
 - The number of a step in a `OneStepProgress` can be read as the step is reached, and the sign or the letter of a
   `OneIconButton` as it is switched on. In light mode they were gone while the blue came.
 - A `OneIconButton` in a `OneTextField` takes the field's height under a pointer, 36, and so does a tag in a
