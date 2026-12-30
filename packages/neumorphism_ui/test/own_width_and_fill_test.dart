@@ -34,7 +34,8 @@ Widget _host(NeumorphicDensity density, Widget child) => WidgetsApp(
     brightness: Brightness.light,
     child: navigator!,
   ),
-  home: plainPage(RepaintBoundary(key: _shot, child: child)),
+  // With the page behind it: a shadow's faint end is no color of its own.
+  home: RepaintBoundary(key: _shot, child: plainPage(child)),
 );
 
 Future<({int w, int h, ByteData px})> _pixels(

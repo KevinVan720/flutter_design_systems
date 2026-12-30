@@ -1,4 +1,4 @@
-// What is drawn round and inside a part is drawn with boxes, circles and arcs.
+// What is drawn round and inside a part is drawn with boxes, circles, arcs and nets of points.
 // Any other outline costs the web's engine a picture as large as the part, again
 // in every frame a page scrolls.
 import 'dart:ui' show PointerDeviceKind;
@@ -23,15 +23,18 @@ void main() {
           )
           .first,
     );
-    // The light and the shade inside the moat are a soft circle taken out of
-    // their colour.
+    // The light and the shade inside the moat are nets of points, with no blur and no
+    // layer.
+    final drawn = <Symbol>[];
     expect(
       dial,
-      paints
-        ..rrect()
-        ..rrect()
-        ..arc(),
+      paints..everything((method, arguments) {
+        drawn.add(method);
+        return method != #saveLayer &&
+            arguments.whereType<Paint>().every((p) => p.maskFilter == null);
+      }),
     );
+    expect(drawn, containsAll([#drawVertices, #drawArc]));
   });
 
   testWidgets('the relief under a pointer', (tester) async {

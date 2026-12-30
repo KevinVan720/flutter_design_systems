@@ -153,7 +153,7 @@ _Box? _diff(Uint8List rest, Uint8List state, int w, int top, int bottom) {
   for (var y = top; y < bottom; y++) {
     for (var x = 0; x < w; x++) {
       final i = _at(rest, w, x, y);
-      if (!_differs(rest, i, state, i, 24)) continue;
+      if (!_differs(rest, i, state, i, 20)) continue;
       l = l == null ? x : math.min(l, x);
       r = r == null ? x : math.max(r, x);
       t ??= y;
@@ -281,7 +281,15 @@ Future<void> _measure(
     final (px, _, _) = await _raw(tester, 1);
     final moved = tester.getRect(title).topLeft - restRect.topLeft;
     final surface = _diff(rest, px, w, top, bottom);
-    final ink = surface == null ? null : _ink(rest, w, surface);
+    // The words' own line: the surface may reach the words over it, or a shadow.
+    final ink = surface == null
+        ? null
+        : _ink(rest, w, (
+            l: surface.l,
+            t: math.max(surface.t, at.top.floor() - 4),
+            r: surface.r,
+            b: math.min(surface.b, at.bottom.ceil() + 4),
+          ));
     // The content stays where it was.
     expect(
       moved,
@@ -389,19 +397,19 @@ typedef _Sides = ({int start, int end, int top, int bottom});
 
 /// Each surface's room round its content, as drawn (LTR start is left).
 const _pins = <String, _Sides>{
-  'accordion hover day': (start: 19, end: 28, top: 29, bottom: 36),
-  'accordion press day': (start: 19, end: 28, top: 29, bottom: 36),
-  'toolbar focus day': (start: 17, end: 13, top: 26, bottom: 14),
-  'accordion hover night': (start: 24, end: 27, top: 28, bottom: 28),
+  'accordion hover day': (start: 21, end: 28, top: 31, bottom: 37),
+  'accordion press day': (start: 21, end: 28, top: 31, bottom: 37),
+  'toolbar focus day': (start: 17, end: 14, top: 27, bottom: 15),
+  'accordion hover night': (start: 24, end: 28, top: 29, bottom: 30),
   'accordion focus night': (start: 25, end: 28, top: 29, bottom: 33),
-  'accordion press night': (start: 24, end: 27, top: 28, bottom: 28),
-  'accordion hover rtl': (start: 18, end: 28, top: 29, bottom: 36),
-  'accordion press rtl': (start: 18, end: 28, top: 29, bottom: 36),
-  'toolbar focus rtl': (start: 17, end: 13, top: 26, bottom: 14),
-  'accordion hover text200': (start: 20, end: 28, top: 34, bottom: 41),
-  'accordion focus text200': (start: 26, end: 28, top: 39, bottom: 44),
-  'accordion press text200': (start: 20, end: 28, top: 34, bottom: 41),
-  'toolbar focus text200': (start: 14, end: 13, top: 26, bottom: 14),
+  'accordion press night': (start: 24, end: 28, top: 29, bottom: 30),
+  'accordion hover rtl': (start: 20, end: 28, top: 31, bottom: 37),
+  'accordion press rtl': (start: 20, end: 28, top: 31, bottom: 37),
+  'toolbar focus rtl': (start: 17, end: 14, top: 27, bottom: 15),
+  'accordion hover text200': (start: 22, end: 28, top: 36, bottom: 42),
+  'accordion focus text200': (start: 26, end: 28, top: 40, bottom: 45),
+  'accordion press text200': (start: 22, end: 28, top: 36, bottom: 42),
+  'toolbar focus text200': (start: 14, end: 14, top: 27, bottom: 15),
 };
 
 void main() {
