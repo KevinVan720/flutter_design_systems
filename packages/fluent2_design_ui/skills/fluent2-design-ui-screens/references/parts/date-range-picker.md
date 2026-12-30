@@ -14,11 +14,11 @@ A date range picker takes a first and a last day.
 `Fluent2DateRangePicker(…)`
 
 - `required RawCalendarController controller`: Tracks the visible month, available dates and selected interval.
-- `ValueChanged<RawDateRange?>? onChanged`: Told the range as it changes.
+- `ValueChanged<RawDateRange?>? onChanged`: Called with the new range; its end is missing until the user picks it.
 - `int? months`: Number of months to display.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
-- `int? firstDayOfWeek`: The week's first day (`DateTime.monday` … `DateTime.sunday`); null is the app's localizations' (RawWidgetsLocalizations.firstDayOfWeek; English is Sunday).
-- `bool invalid = false`: Whether the chosen range is wrong: a red stroke (`paletteRedBorder2`) rounds the months, as an invalid input's stroke rounds it.
+- `int? firstDayOfWeek`: The first day of the week, from `DateTime.monday` to `DateTime.sunday`; the one of the app's language when null.
+- `bool invalid = false`: Whether it has a red border for an error.
 
 ## Book a date range
 

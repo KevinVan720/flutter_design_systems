@@ -11,18 +11,17 @@ import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
 
-/// Where an app's own logos live in its bundle.
+/// The folder with an app's own logos.
 const String _appLogos = 'assets/logos/';
 
-/// Where Minimal's marks live in the bundle: the package's folder in an app
-/// on `minimal_ui`, or the app's own when the app bundles them itself.
+/// The folder with Minimal's logos, in the package or in an app that has its
+/// own copy.
 const String _kitLogos = minimalFontPackage == null
     ? _appLogos
     : 'packages/$minimalFontPackage/$_appLogos';
 
-/// The marks minimal_ui ships, by base name, at their asset keys: what a mark
-/// resolves against until the bundle's asset manifest has been read (and
-/// if it cannot be), so the default providers draw on the first frame.
+/// The logos of the package by name, for as long as the list of assets isn't
+/// read.
 const Map<String, String> _shippedMarks = <String, String>{
   'apple_mark': '${_kitLogos}apple_mark.png',
   'apple_mark_dark': '${_kitLogos}apple_mark_dark.png',
@@ -34,10 +33,8 @@ const Map<String, String> _shippedMarks = <String, String>{
   'google_mark_mask': '${_kitLogos}google_mark_mask.png',
 };
 
-/// The logo vocabulary a bundle carries — every `<name>.png` its asset
-/// manifest lists under the package's folder or the app's own `assets/logos/`,
-/// by base name, at its asset key, the app's own winning — read once per
-/// bundle. A slug is resolved by lookup in it, never by a failed asset load.
+/// All logos by name for each asset bundle, read once. The app's own win over
+/// the package's.
 final Expando<Future<Map<String, String>>> _bundledLogos = Expando();
 
 Future<Map<String, String>> _logoVocabulary(AssetBundle bundle) =>
@@ -69,25 +66,19 @@ String _providerName(String slug) =>
     _providerNames[slug] ??
     (slug.isEmpty ? '' : '${slug[0].toUpperCase()}${slug.substring(1)}');
 
-/// One `Continue with <provider>` button: Minimal's 40 px bordered button
-/// carrying the provider's mark — the real colours on the neutral surface,
-/// the mono silhouette in the on-accent colour on the accent fill — so every
-/// sign-in reads as one family in the app's own theme. Disabled, every mark
-/// turns to its mono silhouette in the label's colour and dims with the text,
-/// so no brand colour is left lit.
+/// A button to sign in with a provider, such as "Continue with Apple", with the
+/// provider's logo.
 ///
-/// The mark resolves from the logo vocabulary the bundle carries at
-/// `<slug>_mark[_dark|_mask].png`, as its asset manifest lists it: the
-/// app's own `assets/logos/` first, then the marks that ship with minimal_ui
-/// (`apple`, `google` and `github`); `email` draws the mail glyph and says
-/// "Continue with email"; a slug neither carries draws a mono monogram
-/// square, never a wrong brand.
+/// The logos of `apple`, `google` and `github` are in the package. For another
+/// provider put `<name>_mark.png` in `assets/logos/` of your app; without it,
+/// the first letter shows. For dark mode add `<name>_mark_dark.png`, for a logo
+/// in one colour `<name>_mark_mask.png`.
 ///
 /// ```dart
 /// MinimalSignInButton('apple', onPressed: signIn)
 /// ```
 class MinimalSignInButton extends StatelessWidget {
-  /// A button that signs in with [provider].
+  /// A button to sign in with [provider].
   const MinimalSignInButton(
     this.provider, {
     super.key,
@@ -100,22 +91,23 @@ class MinimalSignInButton extends StatelessWidget {
     this.style,
   });
 
-  /// `apple`, `google`, `github`, `email`, or another provider's slug.
+  /// The provider: `apple`, `google`, `github`, `email` or another name in
+  /// small letters.
   final String provider;
 
-  /// Null disables the button (a provider that is not configured yet).
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Unstated, `Continue with <Provider>`.
+  /// The label; [MinimalLocalizations.continueWith] when null.
   final Widget? label;
 
-  /// The accent-filled register for the one provider a page leads with.
+  /// Whether it is the main one, in the accent colour.
   final bool emphasis;
 
-  /// Fill the available width, as a stack of them does.
+  /// Whether it fills the width.
   final bool expand;
 
-  /// The mark's height inside the button.
+  /// The width and height of the logo.
   static const double markSize = 16;
 
   /// {@macro minimal.focusNode}
@@ -124,10 +116,11 @@ class MinimalSignInButton extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The button's style, handed to its [MinimalButton] (over
-  /// `components.secondaryButton`, or `primaryButton` in [emphasis]): every slot a button reads, with `iconColor` and
-  /// `iconSize` the provider's mark (a mono or disabled mark takes the
-  /// colour; a brand mark keeps its own).
+  /// Its style, over [MinimalComponentThemes.secondaryButton], or
+  /// [MinimalComponentThemes.primaryButton] with [emphasis]. `iconSize` is the
+  /// logo's; `iconColor` only counts for a logo in one colour.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -189,9 +182,7 @@ class MinimalSignInButton extends StatelessWidget {
   }
 }
 
-/// The providers a sign-in page offers, stacked full width at the dense
-/// 8 px gap — the first in emphasis when [leadWithFirst] is set. [onPressed]
-/// receives the slug chosen; null disables them all (a request in flight).
+/// A [MinimalSignInButton] for each of [providers], below each other.
 ///
 /// ```dart
 /// MinimalSignInStack(const ['apple', 'google', 'email'], onPressed: signIn)
@@ -205,13 +196,13 @@ class MinimalSignInStack extends StatelessWidget {
     this.leadWithFirst = false,
   });
 
-  /// The providers, in order.
+  /// The providers, as in [MinimalSignInButton.provider].
   final List<String> providers;
 
-  /// Reports the provider pressed.
+  /// Called with the provider that is pressed; null disables all.
   final ValueChanged<String>? onPressed;
 
-  /// Whether the first provider leads, in emphasis.
+  /// Whether the first one is the main one, in the accent colour.
   final bool leadWithFirst;
 
   @override
@@ -251,10 +242,8 @@ class MinimalSignInStack extends StatelessWidget {
   }
 }
 
-/// A provider's mark at [MinimalSignInButton.markSize]: the bundled brand
-/// image (its dark cut on a dark background where the vocabulary has one, or
-/// its mask tinted [color] when [mono] or [quiet]), the mail glyph for
-/// `email`, else a monogram square.
+/// The logo of a provider: a picture, an envelope for `email`, or else the
+/// first letter.
 class _ProviderMark extends StatelessWidget {
   const _ProviderMark(
     this.slug, {
@@ -268,13 +257,11 @@ class _ProviderMark extends StatelessWidget {
   final bool mono;
   final double size;
 
-  /// A disabled button's mark: its mask tinted [color] like a mono one, or,
-  /// where the vocabulary has no mask, the brand image in greys. Either way
-  /// it dims as the text does.
+  /// Whether the button is disabled: the logo then loses its colours.
   final bool quiet;
   final Color color;
 
-  /// A brand image in greys, by luminance.
+  /// Turns a picture grey.
   static const ColorFilter _greys = ColorFilter.matrix(<double>[
     0.2126, 0.7152, 0.0722, 0, 0, //
     0.2126, 0.7152, 0.0722, 0, 0, //
@@ -282,9 +269,8 @@ class _ProviderMark extends StatelessWidget {
     0, 0, 0, 1, 0, //
   ]);
 
-  /// The asset key of the first of the slug's cuts, in preference order,
-  /// that [bundled] carries, and whether it is the mask; null when it
-  /// carries none.
+  /// The logo in [bundled], and whether it takes a colour; null when there is
+  /// none.
   (String, bool)? _resolve(Map<String, String> bundled, {required bool dark}) {
     final base = '${slug}_mark';
     final mask = mono || quiet ? bundled['${base}_mask'] : null;
@@ -335,7 +321,7 @@ class _ProviderMark extends StatelessWidget {
   }
 }
 
-/// The graceful miss: the slug's initial in mono inside a hairline square.
+/// The first letter of [slug] in a square.
 class _Monogram extends StatelessWidget {
   const _Monogram(this.slug, {required this.color, required this.size});
 

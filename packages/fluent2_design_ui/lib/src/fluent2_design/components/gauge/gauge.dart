@@ -1,4 +1,4 @@
-/// Fluent 2's gauge: [Fluent2Gauge], a reading on an arc.
+/// A number on an arc.
 library;
 
 import 'dart:math' as math;
@@ -13,26 +13,17 @@ import '../../theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChartValueFormat, RawGaugeDetails, RawMeterZone;
 
-/// A reading on an arc, as Fluent's gauge chart and progress bar draw it:
-/// a flat track in the neutral background from the lower left round the
-/// top to the lower right, and over it the brand's fill from the scale's
-/// least value to the reading. The reading stands in the middle in figures
-/// of one width, [label] under it, the scale's ends under the arc.
+/// Shows a number on an arc, such as a speed or how full a disk is. The user
+/// can't change it; for that use [Fluent2DialPicker].
 ///
-/// With [low] or [high] (an HTML meter's marks) the fill takes Fluent's
-/// status colours in place of the brand: success where the reading is in
-/// the [optimum]'s zone, warning a step from it, danger two steps from it.
-///
-/// Display only: no focus. A screen reader hears one node, [semanticLabel]
-/// (else [label]) and the reading as [valueFormat] writes it ("72 km/h"),
-/// else as a percentage of the scale. Right to left the arc runs the other
-/// way, as a progress bar fills.
+/// It is in the brand colour. With [low] or [high] it turns green, orange or
+/// red, by how far the value is from the good part of the range; see [optimum].
 ///
 /// ```dart
 /// Fluent2Gauge(value: 72, max: 120, high: 100, label: 'Speed', valueFormat: RawChartValueFormat(suffix: ' km/h'))
 /// ```
 class Fluent2Gauge extends StatelessWidget {
-  /// A gauge reading [value] on a scale from [min] to [max].
+  /// A gauge that shows [value].
   const Fluent2Gauge({
     super.key,
     required this.value,
@@ -48,37 +39,38 @@ class Fluent2Gauge extends StatelessWidget {
     this.size = 168,
   }) : assert(min <= max, 'min passes max');
 
-  /// The reading, from [min] to [max] (held between them).
+  /// The number. Below [min] or above [max] it is drawn at that end.
   final double value;
 
-  /// The scale's least value.
+  /// The lowest value.
   final double min;
 
-  /// The scale's greatest value.
+  /// The highest value.
   final double max;
 
-  /// Where the low zone ends; null: none.
+  /// Values below this are low; null for no low part.
   final double? low;
 
-  /// Where the high zone starts; null: none.
+  /// Values above this are high; null for no high part.
   final double? high;
 
-  /// The best value, which sets which zone is good; null: the middle.
+  /// The best value, which decides whether the low, the middle or the high part
+  /// is the good one. When null, the middle of the range.
   final double? optimum;
 
-  /// What it reads, under the reading ("Speed").
+  /// A text under the number, such as "Speed".
   final String? label;
 
-  /// How the reading and the scale's ends are written.
+  /// How the numbers are written.
   final RawChartValueFormat? valueFormat;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// What a screen reader hears in place of the reading.
+  /// What a screen reader says instead of the number.
   final String? semanticValue;
 
-  /// Its width; it stands a little shorter, the arc open at its foot.
+  /// The width. The height is a little less.
   final double size;
 
   @override

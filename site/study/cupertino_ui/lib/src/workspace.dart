@@ -253,20 +253,30 @@ class _TabBar extends StatelessWidget {
           child: StintFit(
             names: [for (final place in places) w.nameOf(place)],
             letters: 7,
-            child: CupertinoTabBar(
-              height:
-                  50 + (MediaQuery.textScalerOf(context).scale(13) - 13) * 2,
-              inactiveColor: context.quiet,
-              currentIndex: places.indexOf(host.c.place.inBar),
-              onTap: (i) => host.go(places[i]),
-              items: [
-                for (final place in places)
-                  BottomNavigationBarItem(
-                    label: w.nameOf(place),
-                    icon: _icon(place, _placeIcons[place]!.$1),
-                    activeIcon: _icon(place, _placeIcons[place]!.$2),
-                  ),
-              ],
+            // Flutter clips a bar that blurs, and its line with it.
+            child: ClipRect(
+              child: CupertinoTabBar(
+                height:
+                    50 + (MediaQuery.textScalerOf(context).scale(13) - 13) * 2,
+                // The bar stands under the page and not over it: what shows through
+                // it is the page's ground alone. So it is drawn in the color that
+                // makes, and a browser has nothing to blur in every frame.
+                backgroundColor: Color.alphaBlend(
+                  context.ios(CupertinoTheme.of(context).barBackgroundColor),
+                  context.ios(stintCupertinoGround),
+                ),
+                inactiveColor: context.quiet,
+                currentIndex: places.indexOf(host.c.place.inBar),
+                onTap: (i) => host.go(places[i]),
+                items: [
+                  for (final place in places)
+                    BottomNavigationBarItem(
+                      label: w.nameOf(place),
+                      icon: _icon(place, _placeIcons[place]!.$1),
+                      activeIcon: _icon(place, _placeIcons[place]!.$2),
+                    ),
+                ],
+              ),
             ),
           ),
         ),

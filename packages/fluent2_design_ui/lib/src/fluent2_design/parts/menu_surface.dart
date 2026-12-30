@@ -12,25 +12,19 @@ import 'menu_lead.dart';
 import 'relief.dart';
 import 'windows.dart';
 
-/// Fluent's menu panel round the rows a kit menu hands it (the menu bar's,
-/// the split button's): the first layer's fill at the medium corner, a
-/// stroke in dark, shadow16, 4 round the rows inside its 1 px stroke,
-/// between the menu's least and most widths and no taller than the overlay
-/// allows (it scrolls past that), fading in on the overlay's presence; one
-/// row current ([Fluent2MenuLead]: the keys lead when a key opened it).
-/// Plumbing of the components; pages never place one.
+/// The panel of an open menu around its rows.
 class Fluent2MenuSurface extends StatelessWidget {
-  /// A menu panel round [items].
+  /// A panel with [items].
   const Fluent2MenuSurface({
     required this.info,
     required this.items,
     super.key,
   });
 
-  /// Where the overlay stands and how much space it has.
+  /// The room for the menu and its animation.
   final RawPopoverInfo info;
 
-  /// The menu's rows, in order.
+  /// The rows, in order.
   final List<Widget> items;
 
   @override

@@ -1,28 +1,20 @@
-/// Whether the keys' focus shows: after a key, not after a pointer's press,
-/// until the next key, as a browser's `:focus-visible` decides.
+/// Whether focus rings show: after a key press, but not after a click or a tap.
 library;
 
 import 'package:flutter/gestures.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Whether a key, not a pointer's press, came last: whether a control with
-/// the focus draws its focus ring.
-///
-/// ui_core's pressable decides it so for Fluent 2's buttons, boxes and
-/// switches. Flutter's `RawRadio` shows its focus whenever the highlight
-/// mode is traditional, after a mouse click too; a radio drawn on it reads
-/// this as well, so a click leaves no ring on a radio either.
+/// Whether the last input was a key, which decides whether focus rings show.
 abstract final class Fluent2KeysShown {
   static bool _shown = true;
   static FocusManager? _manager;
   static bool _routed = false;
 
-  /// Called when [shown] changes. A plain set, not a notifier: it lives as
-  /// long as the app.
+  /// Called when [shown] changes.
   static final _listeners = <VoidCallback>{};
 
-  /// True after a key, false after a pointer's press; true before either.
+  /// True after a key press and at the start, false after a click or a tap.
   static bool get shown {
     _watch();
     return _shown;

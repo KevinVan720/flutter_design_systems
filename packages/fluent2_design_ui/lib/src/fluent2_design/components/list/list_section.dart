@@ -6,19 +6,13 @@ import 'list.dart';
 import '../../styled.dart';
 import '../../parts/words.dart';
 
-/// A titled section of rows of one kind (a team's files, today's meetings,
-/// a channel's chats): a [Fluent2SectionHeader] ([title], a quiet
-/// [aside], its one [action] at the end), the [selector] that picks a set
-/// of rows when they come in sets (a Fluent2TabList: Recent, Shared,
-/// Favourites) 8 under it, then the [rows] in a [Fluent2ListGroup] on a
-/// card ([asCard] false lays them on the background) with a hairline between
-/// each pair ([dividers]) and a quiet [footer].
+/// A section of a page with a heading and rows, and optional tabs between them.
 ///
 /// ```dart
 /// Fluent2ListSection(title: Text('Recent files'), aside: Text('12'), action: Fluent2SectionHeader.link('See all', onPressed: openFiles), rows: [Fluent2ListItem(icon: Fluent2Icon(Fluent2Icons.document), title: Text('Q3 plan.docx'), onTap: open)])
 /// ```
 class Fluent2ListSection extends StatelessWidget {
-  /// A list section headed [title].
+  /// A section with [title] and [rows].
   const Fluent2ListSection({
     required this.title,
     required this.rows,
@@ -32,34 +26,32 @@ class Fluent2ListSection extends StatelessWidget {
     super.key,
   });
 
-  /// The section's heading.
+  /// The heading.
   final Widget title;
 
-  /// The rows (Fluent2ListItems), all of one kind.
+  /// The rows, in order.
   final List<Widget> rows;
 
-  /// A count or a note after the title.
+  /// A count or a short note after the title.
   final Widget? aside;
 
-  /// The head's act (a Fluent2SectionHeader.link).
+  /// A button or a link at the end of the title, such as
+  /// [Fluent2SectionHeader.link].
   final Widget? action;
 
-  /// What picks the set of rows shown (tabs), under the head.
+  /// Shown between the heading and the rows, such as tabs.
   final Widget? selector;
 
-  /// A quiet line under the rows.
+  /// A small text below the rows.
   final Widget? footer;
 
-  /// Whether the rows stand on a card.
+  /// Whether the rows are on a card.
   final bool asCard;
 
-  /// Whether a hairline stands between rows.
+  /// Whether there are lines between the rows.
   final bool dividers;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.listGroup], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

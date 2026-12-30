@@ -1,4 +1,4 @@
-/// The uppercase group label with its mono count.
+/// The heading of a group of rows.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,24 +15,14 @@ import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// The header over a group of full-bleed rows — `MORNING  2/3`: the label
-/// upper-cased in the label register, with a mono count (or any trailing
-/// widget) at the end, on the gutter with 14 px of space above and 6 below.
-/// No rule of its own: the rows under it draw theirs, and a style's `side`
-/// draws one over the words.
-///
-/// With [onExpansionChanged] the header collapses its group: a chevron leads
-/// the label, the band from the chevron to the count is the control, and it
-/// announces [expanded]. A [trailing] widget stays outside that control,
-/// its own node beside it, so a small icon button or a menu there never
-/// nests a button in a button.
-/// Pass [padding] to set it inside an already padded body.
+/// The heading of a group of rows, such as "Morning", with an optional number
+/// at its end. With [onExpansionChanged] it opens and closes the group.
 ///
 /// ```dart
 /// MinimalSectionHeader('Morning', count: Text('2/3'))
 /// ```
 class MinimalSectionHeader extends StatelessWidget {
-  /// A header labelling the group under it.
+  /// A heading that says [label].
   const MinimalSectionHeader(
     this.label, {
     super.key,
@@ -48,42 +38,36 @@ class MinimalSectionHeader extends StatelessWidget {
          'a group header ends in a count or a trailing widget, not both',
        );
 
-  /// The group's name, printed upper-cased.
+  /// The heading, shown in capitals.
   final String label;
 
-  /// A mono figure at the end (`2/3`, `12`, `71 / 84`).
+  /// A number at the end, such as `2/3`. Not together with [trailing].
   final Widget? count;
 
-  /// Any other end widget (a small icon button, a menu); with
-  /// [onExpansionChanged] it sits beside the disclosure control, not inside
-  /// it.
+  /// Something else at the end, such as a small button or a menu.
   final Widget? trailing;
 
-  /// A mark before the label (a status glyph for a status group).
+  /// Something before the text: an icon or a status.
   final Widget? leading;
 
-  /// Whether the group's rows are showing; read only with
-  /// [onExpansionChanged].
+  /// Whether the group is open. Only used with [onExpansionChanged].
   final bool expanded;
 
-  /// Makes the header a disclosure control for its group: called with the
-  /// next state, the opposite of [expanded].
+  /// Called with whether the group should be open; your app shows or hides the
+  /// rows. Null for a group that is always open.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Space round the header; null takes the style's `padding`, else
-  /// [inset].
+  /// The padding; null uses the style's, or [inset].
   final EdgeInsetsGeometry? padding;
 
-  /// The header's style, over `components.sectionHeader` (`selected` while
-  /// its group shows, with [onExpansionChanged]): `padding` the band's space,
-  /// `side` (or `edge`) a rule over it as wide as the words' line,
-  /// `minimumSize`, `maximumSize` and `fixedSize` its height without the rule
-  /// (the minimum tap target at least when it folds), `foreground` and `textStyle` the label's colour
-  /// and type, `iconColor` and `iconSize` the chevron, and `tapTargetSize`
-  /// the press target.
+  /// Its style, over [MinimalComponentThemes.sectionHeader];
+  /// [WidgetState.selected] is an open group. `side` is a line above it.
+  ///
+  /// Doesn't use `backgroundColor`, `shape`, `borderRadius`, `corners`, `depth`
+  /// and `shadows`. Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// The header's band inset: the gutter at the sides, 14 above, 6 below.
+  /// The usual padding: the page margin at the sides, 14 above and 6 below.
   static const EdgeInsets inset = EdgeInsets.fromLTRB(
     MinimalChromeMetrics.gutter,
     14,

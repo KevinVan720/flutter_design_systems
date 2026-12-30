@@ -1,5 +1,4 @@
-/// A main action with a menu of the others beside it, painted on ui_core's
-/// split button.
+/// A button with a menu beside it.
 library;
 
 import 'dart:math' as math;
@@ -24,31 +23,14 @@ import 'button.dart';
 import 'code.dart';
 import 'menu.dart';
 
-/// A button whose action has close relatives: Save, and beside it a
-/// chevron that opens Save as, Save a copy. The two halves are one
-/// [MinimalButton] cut in two (each takes its share of the outline, a
-/// hairline between on a filled or outlined register; a ghost pair, with
-/// no frame, is divided by space), in any [variant] and [size]; the keyboard's ring
-/// stands outside the focused half, as a button's does, on that half's
-/// share of the outline (round on its outer side, square at the seam).
-/// The menu is Minimal's
-/// card of 32 px items under the chevron's end, the active item in the
-/// muted fill, and the keyboard's also in the accent focus ring.
-///
-/// Both halves are tab stops. Down on either opens the menu at its first
-/// item; Escape closes it and focus goes back to the half that opened it.
-/// The behaviour is ui_core's ([RawSplitButton]); Minimal paints it.
-/// The chevron is announced as [menuLabel] (More actions, in the
-/// app's language, unstated).
-///
-/// [style] dresses both halves over the variant's component theme, as a
-/// [MinimalButton]'s does; the menu reads `components.menu`.
+/// A button with a menu of similar actions beside it, such as "Save" with "Save
+/// as" in the menu.
 ///
 /// ```dart
 /// MinimalSplitButton('Save', onPressed: save, actions: [MinimalMenuItem('Save as…', onPressed: saveAs), MinimalMenuItem('Save a copy', onPressed: copy)])
 /// ```
 class MinimalSplitButton extends StatelessWidget {
-  /// A split button whose main action is [onPressed].
+  /// A button labelled [label], with [actions] in its menu.
   const MinimalSplitButton(
     this.label, {
     super.key,
@@ -61,33 +43,33 @@ class MinimalSplitButton extends StatelessWidget {
     this.style,
   });
 
-  /// The main action's words.
+  /// The label of the button.
   final String label;
 
-  /// The main action; null disables the main half alone (the chevron still
-  /// opens the others). A null [onPressed] with no [actions] disables both.
+  /// Called when the button is pressed; null disables it, but not the menu.
   final VoidCallback? onPressed;
 
-  /// The menu's actions, each run after the menu closed; an item with no
-  /// `onPressed` is disabled, and with none the chevron is.
+  /// The items of the menu. No two can have the same label.
   final List<MinimalMenuItem> actions;
 
-  /// The register, as a [MinimalButton]'s.
+  /// The variant, as [MinimalButton.variant].
   final MinimalButtonVariant variant;
 
-  /// The height, as a [MinimalButton]'s.
+  /// The size, as [MinimalButton.size].
   final MinimalButtonSize size;
 
-  /// A glyph before the main action's words.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// What a screen reader calls the chevron.
+  /// The name of the menu's button for a screen reader;
+  /// [MinimalLocalizations.moreActions] when null.
   final String? menuLabel;
 
-  /// Both halves' style, over the variant's component theme.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over the theme's style for its [variant], such as
+  /// [MinimalComponentThemes.primaryButton]. The menu uses
+  /// [MinimalComponentThemes.menu].
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -350,11 +332,8 @@ class MinimalSplitButton extends StatelessWidget {
   }
 }
 
-/// The two halves with the seam between. A half's ring stands outside its
-/// edge, over the seam and the edge of its neighbour, so the half the
-/// keyboard is on paints last: the main half's focus lays the row out in
-/// the opposite direction with its children reversed, which paints it
-/// after the chevron and keeps every half where it stood.
+/// The two halves and the line between them. The half with the focus is drawn
+/// last, so that its ring isn't covered.
 class _Halves extends StatefulWidget {
   const _Halves({required this.main, required this.seam, required this.toggle});
 
@@ -367,7 +346,7 @@ class _Halves extends StatefulWidget {
 }
 
 class _HalvesState extends State<_Halves> {
-  /// Whether focus is in the main half.
+  /// Whether the focus is in the main half.
   bool _lift = false;
 
   @override

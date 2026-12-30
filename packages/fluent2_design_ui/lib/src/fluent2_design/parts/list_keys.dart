@@ -1,13 +1,6 @@
-/// The keys of an open list of options (a select's popover or sheet, a
-/// menu), as Fluent's listbox and menu take them: Down and Up move to the
-/// next and the previous option at once, wrapping round, past the options
-/// out of use; Home and End go to the first and the last; a typed letter
-/// goes to the next option whose words start with it, and letters typed
-/// within a second of each other spell the start of one. Enter and Space
-/// press the option in focus (its own press), and Escape is the list's own.
-/// However the focus lands on an option (the list opening on it, its keys,
-/// Tab), the option stands wholly in the list's view, as Fluent's listbox
-/// keeps its active option in view.
+/// The keyboard in an open list of options: the arrow keys, Home and End move
+/// the focus, and typing goes to the option that starts with those letters.
+/// Disabled options are skipped.
 library;
 
 import 'dart:async';
@@ -17,19 +10,17 @@ import 'package:flutter/scheduler.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// The option [Fluent2ListKeys] puts the focus on as a list opens: the
-/// chosen one ([chosen], an index) when it is in use, else the first in use.
+/// The index that gets the focus when a list opens: [chosen] if it is enabled,
+/// or else the first enabled one.
 int fluent2FirstFocus(List<bool> enabled, int chosen) {
   if (chosen >= 0 && chosen < enabled.length && enabled[chosen]) return chosen;
   final first = enabled.indexOf(true);
   return first < 0 ? 0 : first;
 }
 
-/// [child], a list of options each holding one of [nodes], with the keys of
-/// an open list: [labels] are the options' words, [enabled] whether each is
-/// in use.
+/// Adds the keyboard to the list [child].
 class Fluent2ListKeys extends StatefulWidget {
-  /// The keys of the list in [child].
+  /// Adds the keyboard to [child].
   const Fluent2ListKeys({
     required this.nodes,
     required this.labels,
@@ -41,10 +32,10 @@ class Fluent2ListKeys extends StatefulWidget {
   /// The options' focus nodes, in order.
   final List<FocusNode> nodes;
 
-  /// The options' words, in order.
+  /// The options' labels, in order.
   final List<String> labels;
 
-  /// Whether each option is in use.
+  /// Whether each option is enabled.
   final List<bool> enabled;
 
   /// The list.

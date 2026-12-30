@@ -1,14 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// Marks a subtree as a bar's trailing actions: a `MinimalIconButton` with no
-/// variant of its own reads it and wears the bar's bordered square instead
-/// of the bare glyph it draws in a row. `MinimalAppBar` mounts it around its
-/// actions; nothing else does.
+/// Marks a top bar's actions, so an icon button among them gets a border.
 class MinimalBarActions extends InheritedWidget {
-  /// Marks [child] as a bar's trailing actions.
+  /// [child] as a top bar's actions.
   const MinimalBarActions({super.key, required super.child});
 
-  /// Whether [context] stands among a bar's actions.
+  /// Whether [context] is among a top bar's actions.
   static bool contains(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<MinimalBarActions>() != null;
 

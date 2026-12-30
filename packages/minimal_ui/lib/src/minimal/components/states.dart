@@ -12,32 +12,25 @@ import '../localizations.dart';
 import '../theme.dart';
 import 'button.dart';
 
-/// Minimal's three render states for a page that waits, fails or has
-/// nothing to show. They share one centred, announced layout: the bare
-/// glyph in its colour, a 15 px title, a quiet line, and at most one action
-/// as a small bordered button — a status report in type, not an
-/// illustration, with nothing drawn around the glyph.
+/// What a page shows while it loads, after an error and when it is empty.
 
-/// A centered loading indicator with a screen-reader announcement.
-/// The icon stays still under reduced motion.
+/// A page that is loading. A screen reader reads it when it appears.
 ///
 /// ```dart
 /// MinimalScaffold(body: MinimalLoadingState(message: Text('Loading habits')))
 /// ```
 class MinimalLoadingState extends StatelessWidget {
-  /// A page's loading state, saying [message].
+  /// A page that is loading and says [message].
   const MinimalLoadingState({this.message, this.style, super.key});
 
-  /// The line under the spinner; null says the localized "Loading".
+  /// The text under the icon; [MinimalLocalizations.loading] when null.
   final Widget? message;
 
-  /// The view's style, over `components.statusView` (in the `error` state
-  /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
-  /// status's colour, unless given), `foreground` and `textStyle` the title's
-  /// colour and text style, `padding` the space round it all (24 unless given), and
-  /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
-  /// `shadows` and `depth` draw a panel behind it (none unless given),
-  /// held by `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [MinimalComponentThemes.statusView]. `foregroundColor` and
+  /// `textStyle` are the title's. A `backgroundColor`, a `side` or `shadows`
+  /// draws a card behind it.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -59,14 +52,14 @@ class MinimalLoadingState extends StatelessWidget {
   }
 }
 
-/// The centred, screen-reader-announced error state with an optional retry
-/// — the error render state for any page that can fail.
+/// A page that failed to load, with a button to try again. A screen reader
+/// reads it when it appears.
 ///
 /// ```dart
 /// MinimalErrorState(title: Text('Could not sync'), message: Text('Check your connection and try again.'), onRetry: reload)
 /// ```
 class MinimalErrorState extends StatelessWidget {
-  /// A page's error state, saying [title].
+  /// A page with the error [title].
   const MinimalErrorState({
     required this.title,
     this.message,
@@ -81,16 +74,14 @@ class MinimalErrorState extends StatelessWidget {
   /// What to do about it.
   final Widget? message;
 
-  /// Tries again: a Retry button; null hides it.
+  /// Called by the button to try again; null leaves the button out.
   final VoidCallback? onRetry;
 
-  /// The view's style, over `components.statusView` (in the `error` state
-  /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
-  /// status's colour, unless given), `foreground` and `textStyle` the title's
-  /// colour and text style, `padding` the space round it all (24 unless given), and
-  /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
-  /// `shadows` and `depth` draw a panel behind it (none unless given),
-  /// held by `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [MinimalComponentThemes.statusView], with
+  /// [WidgetState.error]. `foregroundColor` and `textStyle` are the title's. A
+  /// `backgroundColor`, a `side` or `shadows` draws a card behind it.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -124,14 +115,13 @@ class MinimalErrorState extends StatelessWidget {
   }
 }
 
-/// The centred empty state with an optional call to action — the empty
-/// render state for any page that lists things.
+/// A page with nothing in it yet, with an optional button to add something.
 ///
 /// ```dart
 /// MinimalEmptyState(icon: Icon(LucideIcons.inbox), title: Text('No habits yet'), body: Text('Habits you add show up here.'), actionLabel: Text('New habit'), onAction: add)
 /// ```
 class MinimalEmptyState extends StatelessWidget {
-  /// A page's empty state, saying [title].
+  /// An empty page titled [title].
   const MinimalEmptyState({
     super.key,
     required this.icon,
@@ -142,28 +132,26 @@ class MinimalEmptyState extends StatelessWidget {
     this.style,
   });
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What is empty.
+  /// What is missing, such as "No habits yet".
   final Widget title;
 
-  /// What fills it.
+  /// More text under the title, such as how something gets here.
   final Widget? body;
 
-  /// What its button says.
+  /// The label of the button; null leaves the button out.
   final Widget? actionLabel;
 
-  /// Its button's press; null hides the button.
+  /// Called by the button; null disables it.
   final VoidCallback? onAction;
 
-  /// The view's style, over `components.statusView` (in the `error` state
-  /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
-  /// status's colour, unless given), `foreground` and `textStyle` the title's
-  /// colour and text style, `padding` the space round it all (24 unless given), and
-  /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
-  /// `shadows` and `depth` draw a panel behind it (none unless given),
-  /// held by `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [MinimalComponentThemes.statusView]. `foregroundColor` and
+  /// `textStyle` are the title's. A `backgroundColor`, a `side` or `shadows`
+  /// draws a card behind it.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -203,33 +191,32 @@ class MinimalEmptyState extends StatelessWidget {
   }
 }
 
-/// What a [MinimalStatusView] reports.
+/// What a [MinimalStatusView] shows.
 enum MinimalStatusKind {
-  /// Waiting for something.
+  /// Something is loading.
   loading,
 
   /// Something failed.
   error,
 
-  /// Something finished.
+  /// Something is done.
   success,
 
-  /// Nothing here yet.
+  /// There is nothing yet.
   empty,
 }
 
-/// One of a page's render states by name — waiting, failed, done or
-/// empty — in the shared centred, announced layout: the bare glyph in its
-/// colour, a 15 px title, a quiet line and at most one action.
-/// The named constructors are the four; [MinimalLoadingState],
-/// [MinimalErrorState] and [MinimalEmptyState] are the same views by
-/// their older names.
+/// A page that is loading, failed, is done or is empty: an icon, a title and an
+/// optional button.
+///
+/// [MinimalLoadingState], [MinimalErrorState] and [MinimalEmptyState] show
+/// three of them under other names.
 ///
 /// ```dart
 /// MinimalStatusView.success(title: Text('Invite sent'), message: Text('Ana will get an email in a minute.'), actionLabel: Text('Done'), onAction: close)
 /// ```
 class MinimalStatusView extends StatelessWidget {
-  /// The loading state.
+  /// A page that is loading.
   const MinimalStatusView.loading({super.key, this.title, this.style})
     : status = MinimalStatusKind.loading,
       message = null,
@@ -237,7 +224,7 @@ class MinimalStatusView extends StatelessWidget {
       actionLabel = null,
       onAction = null;
 
-  /// The error state.
+  /// A page that failed.
   const MinimalStatusView.error({
     super.key,
     required Widget this.title,
@@ -248,7 +235,7 @@ class MinimalStatusView extends StatelessWidget {
   }) : status = MinimalStatusKind.error,
        icon = null;
 
-  /// The done state.
+  /// A page that says that something is done.
   const MinimalStatusView.success({
     super.key,
     required Widget this.title,
@@ -259,7 +246,7 @@ class MinimalStatusView extends StatelessWidget {
   }) : status = MinimalStatusKind.success,
        icon = null;
 
-  /// The empty state.
+  /// A page with nothing in it yet.
   const MinimalStatusView.empty({
     super.key,
     required Widget this.title,
@@ -273,29 +260,29 @@ class MinimalStatusView extends StatelessWidget {
   /// Which of the four it is.
   final MinimalStatusKind status;
 
-  /// The title; a loading view's null says the localized "Loading".
+  /// The title; only [MinimalStatusView.loading] can leave it out, and then
+  /// says [MinimalLocalizations.loading].
   final Widget? title;
 
-  /// A line under its title.
+  /// More text under the title.
   final Widget? message;
 
-  /// An empty view's glyph; null takes an inbox.
+  /// The icon of [MinimalStatusView.empty]; an inbox when null.
   final Widget? icon;
 
-  /// The one action's words; an error's null with [onAction] says "Try
-  /// again".
+  /// The label of the button. When null, an error says
+  /// [MinimalLocalizations.tryAgain] and the others have no button.
   final Widget? actionLabel;
 
-  /// Its button's press; null hides the button.
+  /// Called by the button; null leaves the button out.
   final VoidCallback? onAction;
 
-  /// The view's style, over `components.statusView` (in the `error` state
-  /// for an error): `iconColor` and `iconSize` set the glyph (24, in its
-  /// status's colour, unless given), `foreground` and `textStyle` the title's
-  /// colour and text style, `padding` the space round it all (24 unless given), and
-  /// `fill`, `side` (or `edge`), `shape`, `borderRadius`, `corners`,
-  /// `shadows` and `depth` draw a panel behind it (none unless given),
-  /// held by `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Its style, over [MinimalComponentThemes.statusView], with
+  /// [WidgetState.error] for an error. `foregroundColor` and `textStyle` are
+  /// the title's. A `backgroundColor`, a `side` or `shadows` draws a card
+  /// behind it.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -445,7 +432,7 @@ class _CenteredState extends StatelessWidget {
   }
 }
 
-/// A loading icon that rotates once per second and respects reduced motion.
+/// An icon that turns, unless motion is reduced.
 class _Spin extends StatefulWidget {
   const _Spin({required this.child});
 

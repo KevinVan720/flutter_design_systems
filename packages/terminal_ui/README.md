@@ -1,22 +1,38 @@
 # terminal_ui
 
-Terminal is a design system for Flutter drawn the way a well-made terminal program draws itself, on a character grid:
-box-drawn panes with their titles cut into the top line, bracketed buttons, the chosen row in inverse video, the
-cursor as the keyboard's focus and the key beside every action, across navigation, forms, lists, overlays and charts,
-in light and dark mode.
+A design system for Flutter that looks like a program in a terminal: one typeface on a grid, frames drawn with lines and
+buttons in brackets. The chosen row is drawn in reverse, and actions show their keyboard shortcut. It suits a tool for
+people who like the keyboard, such as logs, a build server or a database.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Terminal on a 1024 × 768 desktop in light mode: the running timer, questions from agents and a status line, in panes drawn with box lines.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_light.webp" width="26%" alt="Terminal on a 402 × 874 phone in light mode: the week's hours as bars, dots for what is left, and the entries of each day in a pane.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Terminal on a 1024 × 768 desktop in dark mode: a project's talk with times and names in columns, three pictures, and a box that asks before it sends.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_dark.webp" width="26%" alt="Terminal on a 402 × 874 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Terminal on a 1024 × 768 desktop in dark mode: a project's chat with times and names in columns, three pictures, and a box that asks before it sends.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/phone_dark.webp" width="26%" alt="Terminal on a 402 × 874 phone in dark mode: tasks in panes by week, each with a coloured mark for its project, over a bar of main pages.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal) · [API
-reference](https://pub.dev/documentation/terminal_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal) · [API reference](https://pub.dev/documentation/terminal_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=terminal&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/terminal_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
@@ -24,9 +40,7 @@ reference](https://pub.dev/documentation/terminal_ui/latest/)
 flutter pub add terminal_ui
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Terminal:
-`dart run skills@ get --skill terminal-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill terminal-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -36,104 +50,40 @@ import 'package:terminal_ui/terminal_ui.dart';
 void main() => runApp(
   const TermApp(
     home: TermScreen(
-      title: Text('books'),
-      body: TermListTile(title: Text('stoner')),
+      title: Text('Books'),
+      body: TermListTile(title: Text('Middlemarch')),
     ),
   ),
 );
 ```
 
-`TermApp` is the whole app: Terminal's light and dark themes, its screen change, its labels and each language's
-reading direction, with no other import.
+`TermApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `TermHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
-each book beside it on a wide window and on its own screen on a phone, a form that checks its answers and takes a
-date, a y/N question answered, and settings with Terminal's palette and Shelf's own.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, scaffold, screen, top bar, status line, navigation bar, navigation rail, side bar, tab bar, menu bar, page route, breadcrumb, pagination, page dots, steps, toolbar |
-| Forms | button, icon button, button group, split button, link, key, text field, lines:, password field, otp field, number field, select, combobox, tag input, file field, color picker, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
-| Lists and data | pane, list tile, section header, description list, disclosure, tree, reorderable list, pull to refresh, divider, split view, pane scope, whole lines, scroll area, table, data table, timeline, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
-| Overlays | dialog, confirm dialog, sheet, side sheet, action sheet, command palette, popover, hover card, menu, context menu, tooltip, tour, image viewer |
-| Feedback | toaster, toast, banner, empty state, status view, tag, badge, spinner, skeleton, caret, meter, progress bar, work mark, swap, counter, arriving text |
-| Charts | line chart, area chart, bar chart, sparkline, scatter chart, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `TermPane`, a frame with its title in the top line, and `TermStatusLine`.
 
-Terminal ships one palette, its own: `TermThemeData.dark()`, the dark screen with a cyan accent, and
-`TermThemeData.light()`, paper.
+## Documentation
 
-- **Your own palette.** Give `TermApp(palette:)` a `RawNamedPalette` of your own, such as `const RawNamedPalette(id:
-  'forest', label: 'forest', swatches: [Color(0xFF1F6B3A), Color(0xFFF6F3EB)], darkSwatches: [Color(0xFF8BD6A4),
-  Color(0xFF0E1013)])`, and its first swatch is the accent on Terminal's screens in light and dark mode
-  (`TermThemeData.fromPalette`), as given.
-- **A picker.** `TermPaletteSwatch(palette: palette)` draws a palette as a settings choice shows it.
+- [Terminal's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/terminal/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/terminal_ui/latest/)
 
-## Make it yours
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-- **Light and dark.** `TermApp(brightness:)` (or `TermHost`'s) left null follows the device; `Brightness.light`
-  (paper) or `Brightness.dark` pins it.
-- **Your own colours.** `TermThemeData.dark(accent:)` or `.light(accent:)` takes your brand's colour, drawn as given.
-- **The grid.** Every width is whole cells and every height whole lines: a 15 px font on a 9 by 24 cell.
-- **Frames and corners.** A frame's corners are box-drawing cells, so there is no radius to set (ui_core's
-  `cornerFreedom: fixed`).
-- **The look's signature.** On `TermThemeData`: `brackets` (`TermBracketSet`: square, round, angle or none, for
-  buttons and toggle bands, checks, radios, chips, switches and a control's cells), `cursor` (`TermCursor`: a block, a
-  bar, an underline or an outline, blinking or steady), `spinner` (`TermSpinnerFrames.braille`, `.dots`, `.line` or
-  `.pulse`), `bars` (`TermBarGlyphs.blocks`, `.shades`, `.ascii`, `.braille`, `.dots` or your own full and empty
-  cells), `crt` (`TermCrt`: a tube's glow, scanlines, tint and shaded corners; `.off` is Terminal's own, `.subtle`
-  keeps the app's colours, `.phosphor` and `.amber` tint the screen) and `pagePattern` (`TermPagePattern`: bars printed
-  across the page, as on a line printer's paper, that move with it as it scrolls; `.none` is Terminal's own).
-- **One part, or every part.** Every part takes a `style:` (a `TermStyle`) over its part theme in `TermThemeData`, one
-  a part and one a kind of button (`filledButtonStyle`), over Terminal's own drawing.
-- **Parts of your own.** The painters the parts are drawn with (`TermFramePainter`, `TermBracketLabel`, `TermCellLabel`,
-  `TermMenuRow`, `TermSpring` and more) are public, for a part of your own in the look.
-- **Presets.** Five in the example (`example/lib/presets/`), each a style with no colours of its own over a theme in
-  any palette, and its own colours in light and dark mode.
+## Licence
 
-## Good to know
-
-- **Imports.** `package:terminal_ui/terminal_ui.dart` holds every part and re-exports Flutter's widgets and the
-  ui_core types the parts take, so a page needs no other import. `package:terminal_ui/terminal_parts.dart` carries
-  what a part is built from, for parts of your own.
-- **Glyphs and text are characters.** Terminal draws its glyphs in its own font (`✓`, `›`, `←`), so no icon package
-  is needed, and a part's glyph (`TermIconButton.glyph`, `TermNavigationDestination.glyph`, `TermEmptyState.glyph`) is
-  a `String`.
-- **The app.** `TermApp` mounts Terminal over the app, as `CupertinoApp` mounts Cupertino.
-- **Under another app.** An app that keeps its `MaterialApp`, `CupertinoApp` or `WidgetsApp` mounts `TermHost` in its
-  `builder`, above the navigator.
-- **The shell.** `TermScaffold` puts its destinations (`TermNavigationDestination`s, a label and a glyph) in a window
-  list along a phone's foot, a rail from 600 wide and the side pane from 1100, with an optional `TermStatusLine` along
-  the foot.
-- **Screens and rows.** A `TermScreen` is a title line (a `TermTopBar`, with a back key where its route can go back),
-  then its body, scrolling, at most `maxCols` cells wide; both stand on one column in the middle of a wide window,
-  `alignment` elsewhere.
-- **Forms.** Terminal's fields don't join a Flutter `Form`: there is no `validator`, no `reset()` and no
-  `autovalidateMode`.
-- **Questions and toasts.** `showTermConfirmDialog` asks a y/N question and completes with true for yes, false for no,
-  null when dismissed (Escape, the scrim, system back).
-- **Never by colour alone.** Every tone has a glyph (`✓ ✗ ! i`), so a palette of one colour still reads.
-- **Keyboard and focus.** The keyboard's focus is the cursor: an accent block over the part, its text and brackets
-  cut out of it, hollow on a part already chosen, so chosen, pressed and focused read apart by shape in one colour
-  too. The pointer's mark is the accent on a part's brackets or words, never on its ground; a press is inverse
-  video, and a choice switches to it in one frame.
-- **Touch and text size.** A control's target is one line under a pointer and two under a finger.
-- **Languages and right to left.** `TermApp` brings ui_core's labels, dates and digits in 30 languages
-  (`RawWidgetsLocalizations`), Terminal's own in English, Arabic and German (`TermLocalizations`) and each language's
-  reading direction, with no `flutter_localizations`; give it the languages the app speaks, `supportedLocales:
-  TermLocalizations.supportedLocales` for Terminal's three.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
-^3.5.0. An app with Material or Cupertino widgets of its own gives their words itself, as the 5.0.0 changelog
-shows.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. JetBrains Mono (the text) and Liberation Mono (Hebrew, on the same
-advance) use the SIL Open Font License 1.1. Full notices are in `THIRD_PARTY_NOTICES/`, and the fonts' licences in
-`assets/fonts/LICENSES/`.
+BSD 3-Clause. JetBrains Mono and Liberation Mono come with the package under the SIL Open Font License 1.1.
+See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

@@ -18,18 +18,18 @@ A segmented control is a row of short options, one of which is always on.
 - `required T value`: Period currently selected.
 - `required ValueChanged<T>? onChanged`: Receives the chosen period.
 - `required String semanticLabel`: The name for a screen reader.
-- `Fluent2SegmentedButtonSize size = Fluent2SegmentedButtonSize.medium`: Fluent's `size`: how large it is drawn.
-- `bool expand = false`: Whether it fills its row's width, the segments sharing it.
+- `Fluent2SegmentedButtonSize size = Fluent2SegmentedButtonSize.medium`: The size.
+- `bool expand = false`: Whether it fills the width on a phone.
 
 ## Its pieces
 
 `Fluent2ButtonSegment<T>(value, label, …)`
 
-- `T value`: The value the segment stands for.
-- `String label`: The segment's words.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `Widget? icon`: The glyph before `label`; null shows none.
-- `bool enabled = true`: False draws the segment disabled; it cannot be chosen.
+- `T value`: The value it stands for.
+- `String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `Widget? icon`: An icon before `label`.
+- `bool enabled = true`: Whether it can be selected.
 
 `Fluent2SegmentedButtonSize`: `small`, `medium`, `large`
 

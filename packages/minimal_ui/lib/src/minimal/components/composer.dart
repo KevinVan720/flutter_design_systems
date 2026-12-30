@@ -26,37 +26,26 @@ import 'icon_button.dart';
 import 'pressable.dart';
 import 'screen.dart';
 
-/// A [MinimalComposer]'s register: `messages` is the one-line bordered box a
-/// chat or a quick reply rests in, the attach and send squares inside it;
-/// `assistant` is the issue-comment box — a taller writing area over its
-/// own toolbar (attach, a model or visibility pill, dictate, send).
+/// What a [MinimalComposer] is for.
 enum MinimalComposerVariant {
-  /// The one-line box of a chat or a quick reply.
+  /// A chat: one line, with the buttons beside it.
   messages,
 
-  /// The taller writing area over its own toolbar.
+  /// An assistant or a comment: a taller field, with the buttons in a row
+  /// below.
   assistant,
 }
 
-/// Minimal's message input: a bordered box on the surface, a large
-/// control's 40 px at rest in `messages`, growing line by line as the draft
-/// does, with the 32 px attach control and send square inside it, centred on
-/// the first line. Focus draws the box's hairline in the focus colour, and
-/// focus on the draft takes the accent 1.5 px in from the box's outline,
-/// with no ring outside it, as a text field's does.
+/// A field to write a message, with a send button. It gets taller with the
+/// text, and is empty again after sending.
 ///
-/// Send is derived from the draft: the arrow when there is something to
-/// send (a dimmed arrow when there is not), the solid stop square while
-/// [busy],
-/// the mic when the draft is empty and [onVoice] is wired. [onSend]
-/// receives the trimmed draft and the field clears itself. Enter on a computer's
-/// keyboard sends it too ([sendOnEnter]).
+/// While [busy] the send button is a stop button.
 ///
 /// ```dart
 /// MinimalComposer(controller: draft, onSend: send)
 /// ```
 class MinimalComposer extends StatefulWidget {
-  /// A message box.
+  /// A field for a message.
   const MinimalComposer({
     super.key,
     this.controller,
@@ -82,82 +71,77 @@ class MinimalComposer extends StatefulWidget {
     this.style,
   });
 
-  /// The draft; null keeps one of its own.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
-  /// Unstated, "Message" (messages) or "Leave a comment…" (assistant).
+  /// Shown while it is empty; [MinimalLocalizations.composerHint] when null.
   final String? hintText;
 
-  /// How the draft could go on, whole (as [MinimalTextField.suggestion]).
+  /// The whole text as it could go on, as [MinimalTextField.suggestion].
   final String? suggestion;
 
-  /// A file riding with the draft, shown as a chip above the text.
+  /// The name of a file that goes with the message, shown above the text.
   final String? attachment;
 
-  /// The assistant toolbar's pill label (a model, a visibility); the pill
-  /// shows when this and [onModel] are both set.
+  /// The label of a button below the text, such as the name of a model. It
+  /// needs [onModel] and [MinimalComposerVariant.assistant].
   final String? model;
 
-  /// Sends the trimmed draft; the field then clears itself.
+  /// Called with the text when it is sent; null disables the send button. With
+  /// an [attachment] the text can be empty.
   final ValueChanged<String>? onSend;
 
-  /// Whether Enter on a computer's keyboard sends, as in a messenger, and
-  /// Shift+Enter starts a line. False, for long texts: Enter starts a line.
-  /// Cmd or Ctrl+Enter sends either way, and a phone's own keyboard always
-  /// starts a line.
+  /// Whether Enter on a computer's keyboard sends the message, and Shift+Enter
+  /// starts a new line. Cmd+Enter and Ctrl+Enter always send it, and Enter on a
+  /// phone's keyboard never does.
   final bool sendOnEnter;
 
-  /// Reports each edit of the draft.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Opens a file picker: the attach control; null hides it.
+  /// Called by a button to add a file; null leaves the button out.
   final VoidCallback? onAttach;
 
-  /// Starts a voice message: the microphone in an empty draft; null hides it.
+  /// Called by a microphone button, which stands in place of the send button
+  /// while there is no text; null leaves it out.
   final VoidCallback? onVoice;
 
-  /// Starts dictation into the draft (assistant); null hides it.
+  /// Called by a button for dictation; null leaves the button out. Only with
+  /// [MinimalComposerVariant.assistant].
   final VoidCallback? onDictate;
 
-  /// Stops a streaming reply: the send seat while [busy].
+  /// Called by the stop button while [busy]; null disables it.
   final VoidCallback? onStop;
 
-  /// Opens the model or visibility choice behind the [model] pill; null
-  /// hides the pill.
+  /// Called by the button labelled [model]; null leaves the button out.
   final VoidCallback? onModel;
 
-  /// Removes the [attachment] chip.
+  /// Called by the button that removes the [attachment]; null disables it.
   final VoidCallback? onRemoveAttachment;
 
-  /// A reply is streaming: send becomes stop.
+  /// Whether an answer is being written: the send button is then a stop button.
   final bool busy;
 
-  /// False dims the whole box once and takes no text, taps or focus; its
-  /// controls leave the semantics tree, the field announcing it disabled.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its register: messages (a chat) or assistant.
+  /// Whether it is for a chat or for an assistant.
   final MinimalComposerVariant variant;
 
-  /// The box's style, over `components.composer`, for its state (`focused`
-  /// while the draft or a seat has the focus, `disabled` when not
-  /// [enabled]): `fill` its surface, `side` (or `edge`) its border, `shape`,
-  /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
-  /// lift, `minimumSize`, `maximumSize` and `fixedSize` its size,
-  /// `foreground` and `textStyle` the draft's colour and text style (the hint takes
-  /// the type in the quiet text colour), and `iconColor` and `iconSize` the voice
-  /// seat's glyph. The send seat is a [MinimalComposerAction]
-  /// (`components.composerAction`) and the attach and dictate buttons take
-  /// `components.iconButton`. The box's space is reckoned from its line, so
-  /// the seats and the draft keep one centre, and the box itself takes no
-  /// press: `padding`, `overlay` and `tapTargetSize` do not apply.
+  /// Its style, over [MinimalComponentThemes.composer]. `foregroundColor` and
+  /// `textStyle` are for the text, `iconColor` and `iconSize` for the
+  /// microphone button. The send button uses
+  /// [MinimalComponentThemes.composerAction].
+  ///
+  /// Doesn't use `padding`, `overlayColor` and `tapTargetSize`. Also uses
+  /// `iconColor`.
   final MinimalStyle? style;
 
-  /// A flow-owned action in the send seat (usually a
-  /// [MinimalComposerAction]); it owns its own enabled state.
+  /// Your own button in place of the send button, usually a
+  /// [MinimalComposerAction].
   final Widget? action;
 
   /// {@macro minimal.focusNode}
@@ -231,8 +215,7 @@ class _MinimalComposerState extends State<MinimalComposer> {
       widget.controller ?? TextEditingController();
   bool _focused = false;
 
-  /// The draft's focus, the caller's or one of its own: the accent edge
-  /// shows while it has it.
+  /// The focus node of the text field.
   FocusNode? _ownedDraft;
   FocusNode get _draft =>
       widget.focusNode ??
@@ -271,17 +254,15 @@ class _MinimalComposerState extends State<MinimalComposer> {
 
   bool get _live => widget.enabled && !widget.busy;
 
-  /// A disabled composer's controls stay wired to nothing rather than
-  /// unwired, so they keep their full text colour: the box's own dimming is the
-  /// one the eye reads, never doubled by each control's.
+  /// Does nothing: a disabled composer is dimmed as a whole, so its buttons
+  /// don't dim as well.
   static void _inert() {}
 
-  /// A control's handler as the box's state allows it.
+  /// [onPressed], or [_inert] in a disabled composer.
   VoidCallback? _wire(VoidCallback? onPressed) =>
       widget.enabled || onPressed == null ? onPressed : _inert;
 
-  /// A control as the box's state allows it: gone from the semantics tree
-  /// while the box is disabled, since it cannot be used.
+  /// [control], hidden from a screen reader in a disabled composer.
   Widget _quiet(Widget control) =>
       widget.enabled ? control : ExcludeSemantics(child: control);
 
@@ -612,17 +593,14 @@ class _MinimalComposerState extends State<MinimalComposer> {
   }
 }
 
-/// The send seat of a [MinimalComposer], public for a flow that owns its
-/// action: a square in the accent, the act to take in both registers (32 px
-/// in `messages`, 28 among the `assistant` toolbar's small controls),
-/// holding the arrow (or [icon]). No [onPressed] dims it: nothing to send
-/// yet.
+/// The send button of a [MinimalComposer], for a [MinimalComposer.action] of
+/// your own.
 ///
 /// ```dart
 /// MinimalComposerAction(onPressed: send)
 /// ```
 class MinimalComposerAction extends StatelessWidget {
-  /// A button in the composer's send seat.
+  /// A send button.
   const MinimalComposerAction({
     super.key,
     this.onPressed,
@@ -634,21 +612,21 @@ class MinimalComposerAction extends StatelessWidget {
     this.style,
   });
 
-  /// Its press; null disables it.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What a screen reader announces.
+  /// The name for a screen reader; [MinimalLocalizations.sendMessage] when
+  /// null.
   final String? semanticLabel;
 
-  /// The composer register it matches.
+  /// The variant of its composer, which gives its size.
   final MinimalComposerVariant variant;
 
-  /// The stop seat's glyph: passed as [icon], the seat paints a filled
-  /// square in the glyph's colour — an outline square at 16 px reads as a
-  /// checkbox, not a stop.
+  /// The icon of a stop button: pass `const Icon(MinimalComposerAction.stop)`
+  /// as [icon].
   static const IconData stop = LucideIcons.square;
 
   /// {@macro minimal.focusNode}
@@ -657,14 +635,9 @@ class MinimalComposerAction extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The seat's style, over `components.composerAction`, for its state
-  /// (`disabled` without [onPressed]): `fill` its surface, `iconColor` (or
-  /// `foreground`) and `iconSize` its glyph, `side` (or `edge`) a border,
-  /// `shape`, `borderRadius` and `corners` its outline, `shadows` and
-  /// `depth` a lift, `minimumSize`, `maximumSize` and `fixedSize` its
-  /// size, and `overlay` and `tapTargetSize` its press. It holds a glyph,
-  /// no words, in its seat's set space: `textStyle` and `padding` do not
-  /// apply.
+  /// Its style, over [MinimalComponentThemes.composerAction].
+  ///
+  /// Doesn't use `padding` and `textStyle`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -716,9 +689,7 @@ class MinimalComposerAction extends StatelessWidget {
   }
 }
 
-/// A square control in the composer, a standard control's side (a small
-/// one's in the assistant toolbar): filled when [fill] is given, else the
-/// bare glyph.
+/// A button in the composer, with a background when [fill] is given.
 class _Seat extends StatelessWidget {
   const _Seat({
     required this.icon,
@@ -743,8 +714,7 @@ class _Seat extends StatelessWidget {
   final double? glyphSize;
   final bool small;
 
-  /// The send seat's style, resolved for its state; null for the other
-  /// seats.
+  /// The style of the send button; null for the other buttons.
   final RawStyleOf? style;
 
   @override
@@ -803,18 +773,17 @@ class _Seat extends StatelessWidget {
     );
   }
 
-  /// Whether [icon] is the stop glyph, drawn as a solid square.
+  /// Whether [icon] is the stop icon, which is shown as a filled square.
   bool get _stops => switch (icon) {
     Icon(icon: MinimalComposerAction.stop) => true,
     _ => false,
   };
 
-  /// The solid stop square's side inside the seat.
+  /// The width and height of that square.
   static const double _stop = 10;
 }
 
-/// The file riding with a draft: a 28 px hairline chip on the quiet fill,
-/// the file glyph, its name, and the remove `x`.
+/// The attached file: its name and a button to remove it.
 class _AttachmentChip extends StatelessWidget {
   const _AttachmentChip({
     required this.name,
@@ -825,7 +794,8 @@ class _AttachmentChip extends StatelessWidget {
   final String name;
   final VoidCallback? onRemove;
 
-  /// Keep the remove control out of the semantics tree (a disabled box).
+  /// Whether to hide the button from a screen reader, as in a disabled
+  /// composer.
   final bool quiet;
 
   @override
@@ -869,7 +839,7 @@ class _AttachmentChip extends StatelessWidget {
   }
 }
 
-/// The assistant toolbar's pill: its label in the quiet text colour and a chevron.
+/// The button with the name of the model.
 class _ModelPill extends StatelessWidget {
   const _ModelPill({required this.label, required this.onPressed});
 
@@ -913,16 +883,13 @@ class _ModelPill extends StatelessWidget {
   }
 }
 
-/// A conversation page with its composer docked at the bottom edge, over
-/// the footer's hairline, and the transcript filling the rest. [bodyBuilder]
-/// receives the trailing inset to give the INNER scrollable's content (never
-/// the viewport), so the last message clears the composer's rule.
+/// A page with a conversation: the messages, and the [composer] at the bottom.
 ///
 /// ```dart
 /// MinimalComposerLayout(composer: MinimalComposer(onSend: send), bodyBuilder: (context, bottomInset) => ListView(padding: EdgeInsets.only(bottom: bottomInset), children: messages))
 /// ```
 class MinimalComposerLayout extends StatelessWidget {
-  /// A page with [composer] docked under its body.
+  /// A page with [composer] below its messages.
   const MinimalComposerLayout({
     super.key,
     required this.composer,
@@ -931,16 +898,18 @@ class MinimalComposerLayout extends StatelessWidget {
     this.fullBleed = false,
   });
 
-  /// The message box at the bottom.
+  /// The field at the bottom, usually a [MinimalComposer].
   final Widget composer;
 
-  /// Builds the transcript; give `bottomInset` to its scrollable's content padding.
+  /// Builds the messages. Give their list a bottom padding of `bottomInset`, so
+  /// that the last one stays clear of the [composer].
   final Widget Function(BuildContext context, double bottomInset) bodyBuilder;
 
-  /// The page's bar.
+  /// The bar at the top, usually a [MinimalAppBar].
   final Widget? topBar;
 
-  /// Whether the body runs to the screen's sides, without the gutter.
+  /// Whether the messages also stand behind the status bar and the [topBar], as
+  /// [MinimalScaffold.fullBleed].
   final bool fullBleed;
 
   @override

@@ -1,4 +1,4 @@
-/// Fluent 2's scatter: [Fluent2Scatter], points as markers in the data hues.
+/// A chart of points.
 library;
 
 import 'dart:math' as math;
@@ -21,29 +21,17 @@ export 'package:ui_core/ui_core.dart'
         RawChartSeries,
         RawChartValueFormat;
 
-/// Points on two number scales (weight by height, time by distance), as
-/// Fluent's scatter chart draws them: each a marker in its series' data hue
-/// (the brand for one series, else cornflower, pumpkin, magenta, forest,
-/// lavender) ringed in the surface, each series also its own shape (a
-/// circle, a square, a diamond) so colour is never the only channel, over
-/// the recessive grid. The x scale is rounded out so no marker sits on the
-/// edge; the y scale fits the data (it need not reach zero). A legend names
-/// the series when there are two or more.
+/// A chart of points with a number on both axes, such as height and weight.
+/// Each series has its own colour and shape. For lines over time, use a line
+/// chart.
 ///
-/// A mouse picks the nearest point in both directions, a finger scrubs, a
-/// tap holds; the picked marker grows and a card reads it. The keyboard
-/// (one tab stop): Left and Right step along x, Up and Down to the next
-/// series, Home and End, Escape lets go; its focus is Fluent's focus ring,
-/// after a key only. A screen reader hears [semanticLabel] and the data in
-/// a sentence, or the picked point; "Show data table" calls [onShowTable].
-///
-/// Each series' points go in x order.
+/// The user picks a point to read its values.
 ///
 /// ```dart
 /// Fluent2Scatter(semanticLabel: 'Steps by sleep', formatX: (h) => '$h h', series: const [RawChartSeries(label: 'Days', points: [RawChartPoint(6, 4200), RawChartPoint(7.5, 8100), RawChartPoint(8, 9600)])])
 /// ```
 class Fluent2Scatter extends StatelessWidget {
-  /// A scatter of [series].
+  /// A chart of [series].
   const Fluent2Scatter({
     super.key,
     required this.series,
@@ -60,35 +48,36 @@ class Fluent2Scatter extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// The data: each series' points in order along x.
+  /// The series, each with its points in the order of x.
   final List<RawChartSeries> series;
 
   /// Its name, said first ("Steps by sleep").
   final String semanticLabel;
 
-  /// How an x value is written on the axis and in the readout.
+  /// Writes an x value as text.
   final String Function(double value)? formatX;
 
-  /// How a y value is written on the axis and in the readout.
+  /// Writes a y value as text.
   final String Function(double value)? formatY;
 
-  /// How a value is written for a screen reader and the readout, in place
-  /// of [formatY].
+  /// Writes a y value as text, instead of [formatY].
   final RawChartValueFormat? valueFormat;
 
-  /// The data in a sentence for a screen reader.
+  /// A summary of the data for a screen reader; when null, one is made from the
+  /// values.
   final String? semanticSummary;
 
-  /// The plot's height, its axes' words included.
+  /// The height, with the axes but without the legend.
   final double height;
 
-  /// Called with the point picked, or null when none is.
+  /// Called with the picked point, or null when none is.
   final ValueChanged<RawChartPointRef?>? onActivePointChanged;
 
-  /// Which touches and clicks pick a point.
+  /// Whether a tap, a drag or both pick a point.
   final RawChartInteraction interaction;
 
-  /// Shows the values as a table ("Show data table"); null: not offered.
+  /// Called when a screen reader's user asks for the values as a table; null
+  /// doesn't offer it.
   final VoidCallback? onShowTable;
 
   /// {@macro flutter.widgets.Focus.focusNode}
@@ -503,8 +492,7 @@ class _DotPainter extends CustomPainter {
       old.mirrored != mirrored;
 }
 
-/// Places the readout above the point it reads (below when there is no
-/// room), clear of a finger, inside the chart.
+/// Places the text beside the point.
 class _ReadoutLayout extends SingleChildLayoutDelegate {
   _ReadoutLayout(this.anchor, this.gap);
 
@@ -534,7 +522,7 @@ class _ReadoutLayout extends SingleChildLayoutDelegate {
       old.anchor != anchor || old.gap != gap;
 }
 
-/// The picked point in words, on Fluent's card.
+/// The text for the picked point.
 class _Readout extends StatelessWidget {
   const _Readout({
     required this.title,

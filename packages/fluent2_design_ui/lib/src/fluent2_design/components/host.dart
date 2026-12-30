@@ -7,38 +7,19 @@ import '../theme.dart';
 import 'app.dart' show Fluent2ScrollBehavior;
 import 'toast.dart';
 
-/// Fluent 2's one mount in an app, over its navigator: the theme for the
-/// appearance in force, the background, the toasts, the tap targets and the
-/// status bar's text colour.
+/// Sets up Fluent 2 above an app's navigator: the theme, the page colour,
+/// toasts, tap targets and the status bar. [Fluent2App] already has one; in
+/// another app, put it in the `builder`.
 ///
-/// It builds Fluent 2's own theme ([Fluent2ThemeData.lapis]) in light and
-/// dark mode, or takes [light] and [dark] as given (an app's own, from
-/// [Fluent2ThemeData.from]), in [flavor]'s Fluent 2 when one is given
-/// (Windows 11's controls for [Fluent2Flavor.windows]). It sets both at [density]
-/// when one is given. It
-/// changes both as [customize] says (the theme with the app's own corners
-/// or typeface). It follows the platform's appearance unless
-/// [brightness] pins one, and eases to a new appearance or theme over
-/// Fluent's durationNormal (at once with reduced motion). It puts the theme
-/// in scope with a [Fluent2Theme], paints the page's background, hosts the
-/// toasts ([Fluent2Toaster]), declares Fluent's tap targets (40 at a finger,
-/// 24 at a pointer), sets the status bar's text colour, and holds text scaling at
-/// [maxTextScale] (200%), the largest size its parts are laid out for.
-///
-/// Fluent 2's parts follow the platform in force for behaviour (scroll
-/// physics, a field's selection handles and menu, the page motion and the
-/// swipe back, a finger's tap targets): ui_core's [RawPlatformScope], the
-/// device's unless the host is given a [platform]: a preview drawing one
-/// platform's screen on another device passes the one it draws. What the
-/// device does itself stays the device's.
-/// [Fluent2App] mounts one; under a `MaterialApp`, a `CupertinoApp` or a
-/// `WidgetsApp`, give it the app's `builder:`.
+/// It uses Fluent's own theme or [light] and [dark], follows the system's light
+/// or dark setting unless [brightness] is set, and animates changes. Text grows
+/// with the system's setting up to [maxTextScale].
 ///
 /// ```dart
 /// WidgetsApp(color: const Color(0xFF0F6CBD), pageRouteBuilder: <T>(settings, builder) => Fluent2PageRoute<T>(settings: settings, builder: builder), builder: (context, child) => Fluent2Host(child: child!), home: const HomePage())
 /// ```
 class Fluent2Host extends StatelessWidget {
-  /// Mounts Fluent 2 over [child].
+  /// Sets up Fluent 2 for [child].
   const Fluent2Host({
     required this.child,
     this.light,
@@ -51,63 +32,50 @@ class Fluent2Host extends StatelessWidget {
     super.key,
   });
 
-  /// The theme in light mode; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
+  /// The theme in light mode; Fluent's own when null.
   final Fluent2ThemeData? light;
 
-  /// The theme in dark mode; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
+  /// The theme in dark mode; Fluent's own when null.
   final Fluent2ThemeData? dark;
 
-  /// Light or dark; null follows the platform.
+  /// Light or dark mode; the system's setting when null.
   final Brightness? brightness;
 
-  /// The platform whose behaviour Fluent 2's parts follow (scroll physics,
-  /// text selection, the page motion), put in a [RawPlatformScope] round
-  /// the look; null follows the ambient one.
+  /// The platform whose behaviour to follow, for scrolling, text selection and
+  /// page transitions; the device's when null. Useful for a preview.
   final TargetPlatform? platform;
 
-  /// How compact the controls stand, in light and dark mode alike, whatever
-  /// the window's width; null keeps each theme's own (Fluent 2's own is
-  /// [Fluent2Density.standard]). [customize] sees the theme at this
-  /// density.
+  /// How compact the controls are in both themes; when null, each theme's own.
   ///
   /// ```dart
   /// Fluent2Host(density: Fluent2Density.compact, child: child!)
   /// ```
   final Fluent2Density? density;
 
-  /// Which Fluent 2 both appearances draw: [Fluent2Flavor.windows] for
-  /// Windows 11's controls, [Fluent2Flavor.adaptivePlatformFlavor] for them
-  /// on Windows alone; null keeps each theme's own (Fluent 2's own is
-  /// [Fluent2Flavor.web]). [customize] sees the theme in this flavour.
+  /// The web or the Windows version, for both themes; when null, each theme's
+  /// own. Use [Fluent2Flavor.adaptivePlatformFlavor] for the Windows version on
+  /// Windows only.
   ///
   /// ```dart
   /// Fluent2Host(flavor: Fluent2Flavor.windows, child: child!)
   /// ```
   final Fluent2Flavor? flavor;
 
-  /// Changes both appearances' themes, Fluent 2's own or [light] and
-  /// [dark]: their density, their corners, their typeface. A change of
-  /// theme or appearance still eases across.
+  /// Changes both themes, after [flavor] and [density].
   ///
   /// ```dart
   /// Fluent2Host(customize: (theme) => theme.copyWith(density: Fluent2Density.compact), child: child!)
   /// ```
   final Fluent2ThemeData Function(Fluent2ThemeData theme)? customize;
 
-  /// The app: its navigator, as `MaterialApp.builder` hands it.
+  /// The app's navigator, the `child` that `builder` gets.
   final Widget child;
 
-  /// The largest text scale a Fluent 2 page lays out at: twice the size,
-  /// the 200% a reader may ask for (WCAG 1.4.4).
+  /// The largest text scale used, 200%.
   static const double maxTextScale = 2.0;
 
-  /// The app's own root navigator, where Fluent 2 raises what covers the
-  /// whole app (a sheet, a dialog, a menu, a toast): the outermost Navigator
-  /// between [context] and the host above it. A render host that nests the
-  /// app under a navigator of its own (a preview frame) stays outside, so
-  /// what the app mounts above its navigator (its provider scope, its
-  /// router) reaches the route. With no navigator below the host (a page
-  /// preview), the nearest one.
+  /// The app's outermost navigator below the host, where dialogs, sheets and
+  /// menus open. Without one below the host, the nearest navigator.
   ///
   /// ```dart
   /// Fluent2Host.navigatorOf(context).push(route)
@@ -127,7 +95,7 @@ class Fluent2Host extends StatelessWidget {
     return outermost ?? Navigator.of(context);
   }
 
-  /// The status bar's polarity over [theme]'s background.
+  /// The status bar style that is readable over [theme]'s page colour.
   static SystemUiOverlayStyle systemBarsOf(Fluent2ThemeData theme) =>
       theme.isDark ? SystemUiOverlayStyle.light : SystemUiOverlayStyle.dark;
 
@@ -239,8 +207,8 @@ class Fluent2Host extends StatelessWidget {
   }
 }
 
-/// Where the app below a [Fluent2Host] begins: [Fluent2Host.navigatorOf]
-/// looks for navigators up to here and no further.
+/// Marks where the app below a [Fluent2Host] begins; [Fluent2Host.navigatorOf]
+/// doesn't look above it.
 class _HostMark extends StatelessWidget {
   const _HostMark({required this.child});
 
@@ -250,18 +218,17 @@ class _HostMark extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// Stands [child] on the media background: the host's dark tokens under a
-/// light status bar, for chrome drawn over a full-bleed photograph or
-/// video (the shell's bar on a media tab). Nothing in it blurs.
+/// Gives [child] the dark theme and a light status bar, for controls over a
+/// photo or a video.
 ///
 /// ```dart
 /// Fluent2MediaBackground(child: bar)
 /// ```
 class Fluent2MediaBackground extends StatelessWidget {
-  /// Stands [child] on the media background.
+  /// [child] in the dark theme.
   const Fluent2MediaBackground({required this.child, super.key});
 
-  /// The chrome drawn over the media.
+  /// The controls over the photo or video.
   final Widget child;
 
   @override

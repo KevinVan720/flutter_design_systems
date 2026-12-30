@@ -23,9 +23,9 @@ A grouped list puts rows that belong together under one name.
 
 `MinimalDividers.rules(…)`
 
-- `EdgeInsetsGeometry indent = EdgeInsets.zero`: How far the rules stand in from the rows' sides, when `ruled`.
+- `EdgeInsetsGeometry indent = EdgeInsets.zero`: How far the lines stay from the sides, when `ruled`.
 
-`MinimalDividers.none(…)`: No line: the rows stand `gap` apart, their rhythm dividing them. Also takes `double gap = 0`. Without `indent`.
+`MinimalDividers.none(…)`: No lines, and `gap` between the rows. Also takes `double gap = 0`. Without `indent`.
 
 Used with it: [`MinimalListTile`](list-row.md), [`MinimalSectionHeader`](section-header.md).
 

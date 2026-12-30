@@ -1,9 +1,8 @@
 import 'package:flutter/widgets.dart';
 
-/// The lines a button's words may take: two, as Fluent wraps a long label, and
-/// three in the large text a reader asked for. Plumbing of the buttons.
+/// How many lines a button's label may have: two, or three with large text.
 class Fluent2LabelRoom {
-  /// The room of words in [type].
+  /// The lines for a label in [type].
   factory Fluent2LabelRoom(BuildContext context, TextStyle type) {
     final scaler = MediaQuery.textScalerOf(context);
     return Fluent2LabelRoom._(
@@ -14,13 +13,12 @@ class Fluent2LabelRoom {
 
   const Fluent2LabelRoom._(this.line, this.lines);
 
-  /// One line's height.
+  /// The height of one line.
   final double line;
 
-  /// How many lines there may be.
+  /// The most lines.
   final int lines;
 
-  /// What one line leaves over and under it in a button [height] tall, 6 at
-  /// the most: the room more lines keep to the rim.
+  /// The space above and below one line in a button of [height], at most 6.
   double spare(double height) => ((height - line) / 2).clamp(0, 6);
 }

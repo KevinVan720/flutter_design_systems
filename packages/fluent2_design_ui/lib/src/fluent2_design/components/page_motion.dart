@@ -4,9 +4,8 @@ import 'package:ui_core/ui_core.dart';
 
 import '../theme.dart';
 
-/// The Fluent route transitions for each platform. Supply this map to your
-/// app's `PageTransitionsTheme` so Material page routes use Fluent motion.
-/// On iOS the transition also follows the leading-edge swipe-back gesture.
+/// Fluent's page transitions for each platform, for a `PageTransitionsTheme`.
+/// On iOS they keep the swipe back from the screen's edge.
 ///
 /// ```dart
 /// MaterialApp(theme: ThemeData(pageTransitionsTheme: const PageTransitionsTheme(builders: fluent2PageTransitions)), home: home)
@@ -23,20 +22,17 @@ const Map<TargetPlatform, PageTransitionsBuilder> fluent2PageTransitions = {
   TargetPlatform.windows: Fluent2PageTransitionsBuilder(),
 };
 
-/// Builds the Fluent transition for a pushed or popped page. The incoming
-/// page fades in and travels 20 logical pixels from the trailing edge.
-/// A full-screen dialog rises from below. The underlying page stays still.
-/// Pushes take 250 ms and pops take 200 ms. With reduced motion enabled,
-/// the route switches immediately.
+/// Fluent's page transition: the new page fades in and slides 20 pixels from
+/// the end, or up from below for a full-screen dialog. With reduced motion the
+/// change is immediate.
 ///
-/// [fluent2PageTransitions] installs this builder on each platform and
-/// preserves the iOS swipe-back gesture.
+/// [fluent2PageTransitions] uses it for every platform.
 ///
 /// ```dart
 /// PageTransitionsTheme(builders: {TargetPlatform.android: Fluent2PageTransitionsBuilder(), TargetPlatform.iOS: SwipeBackPageTransitionsBuilder(Fluent2PageTransitionsBuilder())})
 /// ```
 class Fluent2PageTransitionsBuilder extends PageTransitionsBuilder {
-  /// Fluent 2's page motion.
+  /// Fluent's page transition.
   const Fluent2PageTransitionsBuilder();
 
   @override
@@ -59,18 +55,13 @@ class Fluent2PageTransitionsBuilder extends PageTransitionsBuilder {
   );
 }
 
-/// A page coming in as Fluent 2 moves one ([Fluent2PageTransitionsBuilder]),
-/// for a route an app builds itself: [child] rises from transparent as it
-/// travels [travel] from the reading end (up from below with [rises]) while
-/// [animation] runs forward, and back the same way while it runs in reverse.
-/// The page under it holds still. With reduced motion asked for, it shows
-/// as the push starts and is gone as the pop starts.
+/// Fluent's page transition as a widget, for a route you build yourself.
 ///
 /// ```dart
 /// PageRouteBuilder<void>(transitionDuration: Fluent2Motion.gentle, reverseTransitionDuration: Fluent2Motion.normal, pageBuilder: (context, animation, secondary) => const FilePage(), transitionsBuilder: (context, animation, secondary, child) => Fluent2PageTransition(animation: animation, child: child))
 /// ```
 class Fluent2PageTransition extends StatelessWidget {
-  /// [child] moved by [animation].
+  /// Moves [child] with [animation].
   const Fluent2PageTransition({
     required this.animation,
     required this.child,
@@ -78,14 +69,13 @@ class Fluent2PageTransition extends StatelessWidget {
     super.key,
   });
 
-  /// How far a page travels, in logical pixels: Fluent's slide.
+  /// How far a page slides, in logical pixels.
   static const double travel = 20;
 
-  /// The route's own animation, 0 (out) to 1 (in).
+  /// The route's animation, from 0 (hidden) to 1 (shown).
   final Animation<double> animation;
 
-  /// Whether the page comes up from below (a full-screen dialog) rather
-  /// than in from the reading end.
+  /// Whether the page comes from below instead of from the end.
   final bool rises;
 
   /// The page.

@@ -16,29 +16,29 @@ A meter shows how much of a limited amount is in use.
 - `Fluent2SpinnerSize size = Fluent2SpinnerSize.medium`: Fluent's `size`: how large it turns.
 - `Widget? label`: Names the quantity being measured.
 - `bool below = true`: Places the label beside or below the ring.
-- `bool inverted = false`: Drawn on a brand fill.
+- `bool inverted = false`: Whether it is on the brand colour, which makes it light.
 - `double? value`: The current value, as a fraction of the maximum.
 
 ## Its pieces
 
 `Fluent2SegmentBar(…)`
 
-- `required List<Fluent2SegmentBarPart> segments`: The parts, in order.
-- `double? total`: The whole; null is the parts' sum.
-- `double thickness = 8`: The bar's thickness.
-- `bool legend = true`: Draw the key under the bar.
-- `String? freeLabel`: What is left of `total`, in words ("Free"), which makes it a part to pick as the others; null: only the empty track.
-- `String Function(double)? formatValue`: A value in words ("84.2 GB"), where a part has no `Fluent2SegmentBarPart.valueText` of its own; null: the number.
-- `ValueChanged<int?>? onActivePartChanged`: Hears the part picked, by its place in `segments`, or `segments`' length for what is free; null: none.
-- `String? semanticLabel`: What the bar measures ("Storage, 6.2 GB of 10 GB").
+- `required List<Fluent2SegmentBarPart> segments`: The segments, in order.
+- `double? total`: The whole; the sum of the segments when null.
+- `double thickness = 8`: The thickness of the bar.
+- `bool legend = true`: Whether there is a legend below the bar.
+- `String? freeLabel`: A name for what is left of `total`, such as "Free", to show it in the legend.
+- `String Function(double)? formatValue`: Writes a value as text, such as "84.2 GB", for segments without a `Fluent2SegmentBarPart.valueText`.
+- `ValueChanged<int?>? onActivePartChanged`: Called with the index of the picked segment, or null for none.
+- `String? semanticLabel`: The name for a screen reader.
 
 `Fluent2SegmentBarPart(label, value, …)`
 
-- `String label`: The part's name, in the legend.
-- `double value`: How much of the whole the part is.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place in the legend; `label` still names it (for a screen reader).
-- `String? valueText`: The value's words in the legend; null prints `value`.
-- `Fluent2ChartHue? hue`: The part's colour; null takes the next chart hue.
+- `String label`: The name, shown in the legend.
+- `double value`: How large the segment is, in the same unit as the others.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `String? valueText`: The value as text in the legend, such as "3.1 GB".
+- `Fluent2ChartHue? hue`: The colour; the next colour of the charts when null.
 
 `Fluent2SpinnerSize`: `extraTiny`, `tiny`, `extraSmall`, `small`, `medium`, `large`, `extraLarge`, `huge`
 

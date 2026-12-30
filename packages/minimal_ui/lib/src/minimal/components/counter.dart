@@ -6,30 +6,14 @@ import '../component_themes.dart';
 import '../helpers/timed.dart';
 import '../theme.dart';
 
-/// A number that MOVES: the screen's one live quantity — a streak, a total,
-/// a count kept today — rolls to its new value instead of swapping glyphs.
-///
-/// Minimal's roll is an odometer's: only the characters that changed
-/// move, each sliding out and its successor in (upward when the value grew,
-/// downward when it fell) inside its own clipped slot, in
-/// [MinimalMotion.base] (120 ms, a control's budget, not a page push's) with
-/// no overshoot. Characters are aligned from the end, so units stay put
-/// while a new leading digit rolls in. The characters keep their printed
-/// order, left to right, in either reading direction: a figure reads the
-/// same in every language. It reads best in a mono style (every figure the
-/// same width), which is why [style] defaults to [MinimalThemeData.figure].
-///
-/// It is a ONE-SHOT per value change, never a loop, and it lands on exactly
-/// the value it was given; a value that changes on the way turns the roll
-/// round where it is. Under Reduce Motion (Android's, iOS's or the web's) it
-/// swaps.
-/// [format] renders the value (`12d`, `€1,284`); it announces as printed.
+/// A number that rolls to its new value, such as a total or a streak. It gets
+/// smaller when there isn't enough room.
 ///
 /// ```dart
 /// MinimalCounter(streak, textStyle: t.giant, format: (v) => '${v}d')
 /// ```
 class MinimalCounter extends StatelessWidget {
-  /// [value] in mono figures.
+  /// A counter that shows [value].
   const MinimalCounter(
     this.value, {
     super.key,
@@ -38,21 +22,18 @@ class MinimalCounter extends StatelessWidget {
     this.style,
   });
 
-  /// The count.
+  /// The number.
   final int value;
 
-  /// The type the number prints in; null takes the style's `textStyle` over
-  /// [MinimalThemeData.figure].
+  /// The text style; when null, the style's over [MinimalThemeData.figure].
   final TextStyle? textStyle;
 
-  /// The counter's style, over `components.counter`: `foreground` the
-  /// figure's colour and `textStyle` its type (under [textStyle]). It draws
-  /// only the figure: `fill`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `shadows`, `depth`, `iconColor` and `iconSize` do not apply.
+  /// Its style, over [MinimalComponentThemes.counter].
+  ///
+  /// Uses only `foregroundColor`, `textStyle` and `motion`.
   final MinimalStyle? style;
 
-  /// How the value is rendered; plain digits when omitted.
+  /// Makes the text for the number, such as `12d`; null shows only the number.
   final String Function(int)? format;
 
   @override

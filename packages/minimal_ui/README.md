@@ -1,31 +1,48 @@
 # minimal_ui
 
-Minimal is a design system for Flutter in the manner of shadcn/ui: neutral surfaces, hairlines instead of boxes,
-tabular figures and one accent colour, across a full set of navigation, forms, dense lists and tables, overlays and
-charts, in light and dark mode, in its own palette or one you build.
+A quiet design system for Flutter in the manner of shadcn/ui: neutral greys, thin lines in place of boxes, small text
+and one accent colour. It suits an app that people work in for hours, with lists, tables and forms. Order and weight
+show what matters most, not frames or colours.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Minimal on a 1024 × 768 desktop in light mode: a project's talk with three pictures to choose a cover from, and a card that asks before it sends.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_light.webp" width="26%" alt="Minimal on a 402 × 874 phone in light mode: the running timer between hairlines, and questions from agents with one blue button each.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_light.webp" width="71.9%" alt="Minimal on a 1024 × 768 desktop in light mode: a project's chat with three pictures to choose a cover from, and a card that asks before it sends.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_light.webp" width="26%" alt="Minimal on a 402 × 874 phone in light mode: the running timer between thin lines, and questions from agents with one blue button each.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Minimal on a 1024 × 768 desktop in dark mode: a week's report as a plain table, who worked on what, the hours in even columns.">
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/phone_dark.webp" width="26%" alt="Minimal on a 402 × 874 phone in dark mode: the week's hours as thin bars, over the entries of each day.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal) · [API
-reference](https://pub.dev/documentation/minimal_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal) · [API reference](https://pub.dev/documentation/minimal_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=minimal&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/minimal_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
 ```sh
-flutter pub add minimal_ui
+flutter pub add minimal_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Minimal:
-`dart run skills@ get --skill minimal-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+`lucide_icons_flutter` has the icons that the examples use.
+
+For a coding agent, the package has a skill: `dart run skills@ get --skill minimal-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -34,7 +51,6 @@ import 'package:minimal_ui/minimal_ui.dart';
 
 void main() => runApp(
   const MinimalApp(
-    title: 'Books',
     home: MinimalScaffold(
       topBar: MinimalAppBar(title: 'Books'),
       body: MinimalListTile(title: Text('Middlemarch')),
@@ -43,151 +59,31 @@ void main() => runApp(
 );
 ```
 
-On Flutter 3.50 and later, `flutter create` writes a `main.dart` that imports material_ui and builds a `MaterialApp`:
-replace both with the import and the `MinimalApp` above.
+`MinimalApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `MinimalHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into Shelf, a reading list: three destinations, a book list that opens
-each book beside it on a wide window and on its own page on a phone, a form that checks itself and takes a date, a
-dialog answered, and settings that choose between Minimal's palette and the app's own green.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, app shell, shell action, layout, scaffold, page, sheet page, page route, fade route, app bar, action bar, tab bar, navigation bar, navigation rail, navigation drawer, toolbar and more |
-| Forms | button, icon button, button group, split button, toggle group, link, kbd, form, form field, form section, form row, text field, text form field, text area, password field, search field, checkbox group, date-time picker, ruler picker, dial picker, slide to confirm, hold to confirm, mentions and more |
-| Lists and data | list section, list tile, meta row, divider, dismissible, refresh indicator, scroll area, resizable, reveal, data table, section, section header, swipe actions, property, description list, table, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
-| Overlays | dialog, sheet, bottom sheet, action sheet, menu, popover, hover card, tooltip, tour, image viewer |
-| Feedback | snack bar, toaster, status view, segment bar, week dots, tag, badge, status badge, status icon, priority icon, banner, empty state, error state, loading state, skeleton, linear progress indicator, swap, counter, arriving text and more |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline, heatmap, scatter chart, gauge, stat, minimal chart palette |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+## Documentation
 
-Minimal ships one palette, designed in light and dark mode: a blue accent on neutral greys.
+- [Minimal's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/minimal/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/minimal_ui/latest/)
 
-```dart
-MinimalApp(
-  light: MinimalThemeData.from(primary: const Color(0xFF2F7D5B)),
-  dark: MinimalThemeData.from(
-    primary: const Color(0xFF5FB98E),
-    brightness: Brightness.dark,
-  ),
-  home: const MinimalScaffold(
-    topBar: MinimalAppBar(title: 'Books'),
-    body: MinimalListTile(title: Text('Middlemarch')),
-  ),
-)
-```
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-## Make it yours
+## Licence
 
-Three levels, each over the one before it: the theme's values change every part at once, a part theme in
-`MinimalThemeData.components` changes one kind of part across the app, and a part's own `style:` changes that part.
-
-- **Light and dark.** `MinimalApp(brightness:)` (and `MinimalHost`'s) left null follows the platform;
-  `Brightness.light` or `Brightness.dark` pins it.
-- **Your own colours.** Build them as Colour shows and hand them to `light:` and `dark:`; one left null stays
-  Minimal's.
-- **Density.** `MinimalDensity.standard` (32 px controls, 44 px rows), `.comfortable` (one step tighter) and
-  `.compact` (two steps, 28 px controls), or any `MinimalDensity(horizontal:, vertical:)`.
-- **Corners.** `MinimalThemeData.shapeScheme` holds the corners every part reads (4, 8, 10, 14 and 18, and round), and
-  `MinimalThemeData.shapeRanges` names the bands Minimal's own design keeps each step in, from square up to the most a
-  control takes before it reads as a pill (8, 12, 14, 20 and 24).
-- **Lines.** `hairline` is the rule between rows and under bars (1), `borderWidth` the border round a control, a field or a card
-  (1), and `focusWidth` the focus ring (2).
-- **Cards.** `cardTreatment` sets every card's: `outlined` (Minimal's, the card fill in a hairline border), `flat` (the
-  muted fill inside the border), `inset` (the sunken fill inside the border), `raised` (the smallest shadow, no border) or `tinted`
-  (the accent's tint, no border).
-- **Depth.** `elevation` is the shadow under what floats (menus, popovers, toasts, sheets, dialogs):
-  `MinimalElevation.of(brightness)` is Minimal's, `MinimalElevation.none` casts none.
-- **Typeface and type.** `MinimalTypeface.app(sans:, mono:)` sets your fonts in place of the bundled Geist and Geist
-  Mono; `MinimalTypeface(sans:, mono:)` takes ui_core `RawTypeface`s, cap heights and all.
-- **Icons and your own marks.** A part takes its glyph as a widget.
-- **Every style property, on every part.** `MinimalStyle` is ui_core's `RawStyle`: `fill`, `foreground`, `iconColor`,
-  `edge`, `overlay`, `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  `textStyle`, `iconSize`, `mouseCursor` and `depth`, each resolved with the part's states (hovered, pressed, focused,
-  selected, disabled, error, dragged).
-
-One style over any theme, colours kept:
-
-```dart
-MinimalThemeData brand(MinimalThemeData theme) => theme.copyWith(
-  shapeScheme: const MinimalShapes(radius: 10).scheme,
-  density: MinimalDensity.comfortable,
-  hairline: .5,
-  cardTreatment: MinimalCardTreatment.flat,
-  dividers: const MinimalDividers.rules(
-    indent: EdgeInsetsDirectional.only(start: 52),
-  ),
-  components: theme.components.copyWith(
-    primaryButton: const MinimalStyle(
-      fixedSize: WidgetStatePropertyAll(Size.fromHeight(40)),
-    ),
-    checkbox: const MinimalStyle(
-      fixedSize: WidgetStatePropertyAll(Size.square(20)),
-    ),
-  ),
-);
-```
-
-One part in its own fill and room:
-
-```dart
-Widget saveButton(VoidCallback onSave) => MinimalButton(
-  onPressed: onSave,
-  style: MinimalStyle(
-    backgroundColor: WidgetStateProperty.resolveWith(
-      (states) => states.contains(WidgetState.pressed)
-          ? const Color(0xFF0B5F59)
-          : const Color(0xFF0F766E),
-    ),
-    borderRadius: const WidgetStatePropertyAll(
-      BorderRadius.all(Radius.circular(20)),
-    ),
-    padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 20)),
-  ),
-  child: const Text('Save'),
-);
-```
-- **Presets.** `example/lib/presets/minimal_presets.dart` builds thirteen from the public API, as code to copy:
-  Console, Paper, Bento, Magazine, Flip phone, Dairy, Merge, Swiss poster, Metro map, Pinboard, Control room, Data
-  centre and E-reader. Seven come with a font of their own: copy it from `example/assets/fonts` and list it under
-  `fonts:` in your app's `pubspec.yaml`. Merge, Swiss poster and Control room have a second theme for the sidebar and
-  the tab bar, Data centre one for a bar across the window: wrap those parts in a `MinimalTheme` with it.
-
-## Good to know
-
-- **Imports.** `package:minimal_ui/minimal_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core
-  types the parts take, so a page needs no other import; name icons from
-  `package:lucide_icons_flutter/lucide_icons.dart`. `package:minimal_ui/minimal_parts.dart` carries what a part is
-  built from, for parts of your own.
-- **The app.** `MinimalApp` is the app, as `CupertinoApp` is Cupertino's.
-- **On MaterialApp or CupertinoApp.** An app that keeps `MaterialApp` (from material_ui), `CupertinoApp` (from
-  cupertino_ui) or a bare `WidgetsApp` mounts the host in its builder: `builder: (context, child) =>
-  MinimalHost(child: child!)`. Minimal needs no Material or Cupertino words; an app with Material or Cupertino
-  widgets gives theirs (`localizationsDelegates: GlobalMaterialLocalizations.delegates`).
-- **The shell.** `MinimalAppShell` puts its destinations (`MinimalNavItem`s) in a tab bar at a phone's foot, in a rail
-  from 600 wide and in a sidebar from 960.
-- **Pages and rows.** A `MinimalScaffold` is a top bar, a body and a `footer` for the page's buttons.
-- **Forms.** `MinimalTextFormField` is the form field: in a `MinimalForm`, `MinimalForm.submit(context)` checks every
-  field, shows each error under its field and moves focus to the first, or saves each field and calls `onSubmitted`.
-- **Which choice control.** One of two to four short words, all in view: `MinimalSegmentedButton` (one short word a
-  segment).
-- **Dialogs and toasts.** `showMinimalDialog` completes with the answer the dialog pops with: a `MinimalDialog` with a
-  confirm and a cancel pops true or false, and null when dismissed.
-- **Keyboard and focus.** Tab moves between controls; the arrow keys choose tabs, step through a chart's values and
-  move in menus.
-- **Touch and motion.** Every control reaches ui_core's tap target (`RawTapTargets.of(context).sizeOn()`): 40 × 40
-  for a finger, 24 × 24 for a pointer.
-- **Languages and right to left.** Controls follow the reading direction.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.18.0 and
-lucide_icons_flutter.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Geist and Geist Mono use the SIL Open Font License 1.1. Lucide icons use
-the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT license. Full notices are in
-`THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Geist and Geist Mono come with the package under the SIL Open Font License 1.1, and the icons are Lucide's
+(ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

@@ -19,47 +19,21 @@ import 'field/field.dart' show Fluent2FormSection;
 import 'sheet.dart';
 import 'top_bar.dart';
 
-/// Root of every page: the background (the page's background on a phone, the content layer
-/// on the desktop), its top bar and the [body] in a column at the gutter.
-/// On a phone the bar is pinned over the page on the acrylic with a hairline
-/// under it, and the page scrolls under it; on the desktop the bar stands
-/// in the page and scrolls away with it, spanning the layer (its title on
-/// the column's start, its commands and the account's bell and avatar at
-/// the layer's end, as an app's head does), and the column under it runs
-/// at most 1120 wide from the layer's start.
+/// A page: a top bar, the [body] and optionally a [footer], with Fluent's
+/// margins. On a phone the bar stays at the top while the page scrolls; on the
+/// desktop it scrolls away, and the content is at most 1120 wide.
 ///
-/// Top contract. A [Fluent2AppBar] in [topBar] takes the register its route
-/// earns: a tab's title on a root, the way back and the title on a pushed
-/// page, the sheet's head on a sheet. Leave [topBar] unset and the route's
-/// own bar is derived: the way back on a pushed page, the close on a sheet,
-/// nothing on a root, so a page authors a bar only to add a title or
-/// commands, never to draw its own back or close.
-/// `topBar: Fluent2AppBar.none` is the explicit opt-out.
+/// Without a [topBar], a pushed page gets a back button and a sheet a close
+/// button.
 ///
-/// The column. On a phone the page stands 16 in from either edge and keeps
-/// 24 under its last part; on the desktop the gutter is 24 with 40 under
-/// it.
-///
-/// Bottom contract. The body reserves whatever stands over the bottom
-/// edge: the safe-area inset or, on a nav root, the shell's tab bar,
-/// published as [RawShellInsets]. In scroll mode the reserve is scroll
-/// padding; with `scroll: false` it is published as MediaQuery bottom
-/// padding for the page's own scrollable. A nav root never owns the bottom
-/// edge: a [footer] (the page's acts, a primary button with its secondary)
-/// belongs to pushed, sheet and shell-free pages, standing in a band of
-/// the surface over a hairline.
-///
-/// On a sheet's card the page is the sheet: the card's space, the handle on
-/// a phone, its bar as the head, the body 8 under it and the footer 16
-/// under that.
-///
-/// While a phone's keyboard is up the page and its footer stand over it.
+/// The page keeps its content above the tab bar of a [Fluent2AppShell], the
+/// device's bottom inset and the keyboard.
 ///
 /// ```dart
 /// Fluent2Scaffold(topBar: const Fluent2AppBar(title: Text('Files')), body: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: sections))
 /// ```
 class Fluent2Scaffold extends StatefulWidget {
-  /// A page: [topBar] over [body].
+  /// A page with [body].
   const Fluent2Scaffold({
     super.key,
     required this.body,
@@ -72,36 +46,28 @@ class Fluent2Scaffold extends StatefulWidget {
   /// The page's content.
   final Widget body;
 
-  /// Usually a [Fluent2AppBar]; unset derives the route's own (see above).
+  /// The bar at the top, usually a [Fluent2AppBar] with a title. When null, a
+  /// pushed page or a sheet still gets its back or close button;
+  /// [Fluent2AppBar.none] shows no bar.
   final Widget? topBar;
 
-  /// Pinned above the bottom edge: the page's acts. Gets the footer band
-  /// and the safe-area inset. A place's first page under a shell's tab bar
-  /// has none (the bar stands on that edge; a debug build asserts): put a
-  /// form's acts at the end of its column there, or open the form as a
-  /// pushed page or a sheet, where the footer is.
+  /// Shown at the bottom, above the device's inset, usually the page's main
+  /// buttons.
   ///
-  /// On a desk the footer's acts stand in the page's column, not at the
-  /// window's far corner: under a form (a [body] that is a
-  /// [Fluent2FormSection], or a column of sections and gaps) on the form's
-  /// 560 measure, under any other page on the content column's 1120. The
-  /// band and its hairline still span the window. On a phone the acts keep
-  /// the screen's gutters.
+  /// Leave it null on the first page of a tab, where the tab bar is; there, put
+  /// the buttons at the end of the content.
   ///
-  /// One [Fluent2Button] is as wide as the page on a phone; from 600 wide it
-  /// is as wide as its words, at the end.
+  /// On a phone, one [Fluent2Button] is as wide as the page.
   final Widget? footer;
 
-  /// Wrap the page in a scroll view: a page of sections scrolls as one.
-  /// Set it false when [body] scrolls itself (a [ListView], a
-  /// [Fluent2ScrollArea]), which then fills the page.
+  /// Whether the page scrolls its [body]. Set it to false when [body] scrolls
+  /// by itself, as a [ListView] does.
   final bool scroll;
 
-  /// Override the page's space round its content.
+  /// The space around the content; [insetsOf] when null.
   final EdgeInsetsGeometry? padding;
 
-  /// The space round a page's content at [context]: the gutter at the
-  /// sides, the foot under the last part.
+  /// The default space around a page's content.
   static EdgeInsets insetsOf(BuildContext context) =>
       Fluent2Layout.isWide(context)
       ? const EdgeInsets.fromLTRB(
@@ -380,12 +346,11 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     );
   }
 
-  /// The screen's content as one keyline region: its sections, cards and
-  /// fields start on one line and end on another (the keyline check).
+  /// The content; a check of the layout looks for it here.
   Widget _held(Widget body) => body;
 
-  /// Whether [body] is a form's column: a [Fluent2FormSection], or a
-  /// column of sections and the gaps between them.
+  /// Whether [body] is a form: a [Fluent2FormSection], or a column of only
+  /// those and gaps.
   static bool _isForm(Widget body) => switch (body) {
     Fluent2FormSection() => true,
     Flex(:final children) =>
@@ -396,15 +361,11 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
     _ => false,
   };
 
-  /// [footer]'s one act is as wide as a phone's page; from 600 it is as wide
-  /// as its words, at the end.
+  /// [footer] below 600 pixels wide, where a single button fills the width.
   static Widget _acts(BuildContext context, Widget footer) =>
       fluent2Roomy(context) ? footer : Fluent2ActsFill(child: footer);
 
-  /// [footer] on a desk: in the page's column from its start, as wide as a
-  /// form's measure under a form, else as the content column, which stops
-  /// at 1120 where the window leaves a gutter past it (as [build]'s
-  /// column does).
+  /// [footer] on the desktop: as wide as the form or the content above it.
   Widget _deskActs(
     BuildContext context,
     Widget footer, {
@@ -470,13 +431,13 @@ class _Fluent2ScreenState extends State<Fluent2Scaffold> {
   }
 }
 
-/// The band a phone's bar is pinned in: the status bar's space over the
-/// bar, both on the acrylic, a hairline under them. Plumbing of the screen.
+/// The background of a phone's top bar, up to the top of the screen.
+/// [Fluent2Scaffold] uses it.
 class Fluent2BarBand extends StatelessWidget {
-  /// The band a phone bar [child] is pinned in, [top] tall above it.
+  /// The background of [child], with [top] pixels above it.
   const Fluent2BarBand({required this.top, required this.child, super.key});
 
-  /// The status bar's space over the bar.
+  /// The height of the status bar.
   final double top;
 
   /// The bar.
@@ -505,15 +466,10 @@ class Fluent2BarBand extends StatelessWidget {
   }
 }
 
-/// The page's gutter at a phone's pinned top bar: the screen hands it to
-/// the bar instead of padding the bar itself, and the bar stands each end
-/// that far in less the space its end part keeps round what it shows, so
-/// the back arrow, the avatar's typeface and the last glyph meet the keylines
-/// the page's words use while every target stays whole.
-/// Plumbing of the screen and the bar, as [Fluent2BarBand] is; pages never
-/// place one.
+/// Hands the page's margins to a phone's top bar, so that its icons line up
+/// with the content below. [Fluent2Scaffold] uses it.
 class Fluent2BarGutter extends InheritedWidget {
-  /// Hands [child]'s bar the page gutter at its [start] and [end].
+  /// Hands [start] and [end] to the bar in [child].
   const Fluent2BarGutter({
     required this.start,
     required this.end,
@@ -521,14 +477,13 @@ class Fluent2BarGutter extends InheritedWidget {
     super.key,
   });
 
-  /// The gutter at the bar's start and at its end.
+  /// The margin at the bar's start.
   final double start;
 
-  /// The gutter at the bar's end.
+  /// The margin at the bar's end.
   final double end;
 
-  /// The gutter round [context]'s bar; null outside a screen's pinned bar
-  /// (a bar placed on its own keeps to the space it is given).
+  /// The nearest margins, or null outside a [Fluent2Scaffold]'s bar.
   static Fluent2BarGutter? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<Fluent2BarGutter>();
 

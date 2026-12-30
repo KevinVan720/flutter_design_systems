@@ -20,8 +20,7 @@ import 'button.dart';
 import 'icon_button.dart';
 import 'toast.dart';
 
-/// The code register's measure: the block's line height, and the key
-/// cap's height, padding and type.
+/// Sizes of code and keys.
 abstract final class _CodeMetrics {
   static const double lineHeight = 18;
   static const double kbdHeight = 20;
@@ -29,24 +28,16 @@ abstract final class _CodeMetrics {
   static const double kbdType = 11;
 }
 
-/// A block of code, a command or a token in mono on the sunken well — an
-/// API key to paste, a webhook payload, a CLI line — with an optional
-/// caption band ([label], usually the language or the file) and a copy
-/// action that puts [code] on the clipboard and confirms with a toast.
+/// A block of code, a command or a key, with a button that copies it. For the
+/// changes to a file use [MinimalCodeBlock.lines].
 ///
-/// Long lines scroll sideways, by the arrow keys as well, rather than wrapping
-/// (`wrap: true` wraps them); [lineNumbers] adds a faint number column, each number beside the
-/// first line of its own line of code however that line wraps. Pass [onCopy] to
-/// learn that it was copied; `copyable: false` drops the action.
-///
-/// [MinimalCodeBlock.lines] shows a change: the lines it adds and takes away
-/// stand on a faint tint behind their sign.
+/// Long lines scroll sideways, or continue on the next line with [wrap].
 ///
 /// ```dart
 /// MinimalCodeBlock('curl -X POST https://api.example.com/v1/orders', label: 'bash')
 /// ```
 class MinimalCodeBlock extends StatelessWidget {
-  /// A block showing [code].
+  /// A block with [code].
   const MinimalCodeBlock(
     this.code, {
     super.key,
@@ -60,11 +51,8 @@ class MinimalCodeBlock extends StatelessWidget {
     this.style,
   }) : _lines = null;
 
-  /// A block showing [lines], each with its own number, colours and change: a
-  /// line that is new stands behind a `+` on the success tint, one taken away
-  /// behind a `−` on the destructive one. Copying puts the code as it stands
-  /// after the change on the clipboard; a screen reader hears "Added" and
-  /// "Removed" before their lines, in the reader's language.
+  /// A block with [lines] that can be marked as added or removed. The copy
+  /// button leaves out the removed ones.
   ///
   /// ```dart
   /// MinimalCodeBlock.lines(const [RawCodeLine('a'), RawCodeLine('b', change: RawLineChange.added)])
@@ -83,42 +71,37 @@ class MinimalCodeBlock extends StatelessWidget {
   }) : code = RawCodeLine.textOf(lines),
        _lines = lines;
 
-  /// The code, as it prints; of [MinimalCodeBlock.lines], as it stands after
-  /// the change.
+  /// The code. For [MinimalCodeBlock.lines], without the removed lines.
   final String code;
 
   final List<RawCodeLine>? _lines;
 
-  /// The caption band's text: the language, a file name.
+  /// A label above the code, such as the language or a file name.
   final String? label;
 
-  /// Whether it offers a copy action.
+  /// Whether it has a copy button.
   final bool copyable;
 
-  /// Called after [code] reaches the clipboard.
+  /// Called after the code is copied.
   final VoidCallback? onCopy;
 
-  /// The toast the copy confirms with.
+  /// The message after copying; [MinimalLocalizations.copied] when null.
   final String? copiedMessage;
 
-  /// Wrap long lines instead of scrolling them sideways.
+  /// Whether a long line continues on the next one instead of scrolling.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. Give the
-  /// reader's direction to words that are no code, such as a changed text.
+  /// The direction of the lines; null is from left to right. For a text that
+  /// isn't code, give the reader's.
   final TextDirection? textDirection;
 
-  /// Whether it numbers its lines.
+  /// Whether the lines have numbers.
   final bool lineNumbers;
 
-  /// The block's style, over `components.codeBlock`: `fill` the well (the
-  /// sunken fill unless given), `side` (or `edge`) its border, `shape`,
-  /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
-  /// lift, `padding` the code's space (12 round it unless given; a copy
-  /// action keeps its corner clear), `minimumSize`, `maximumSize` and
-  /// `fixedSize` the well's size, `foreground` and `textStyle` the code's
-  /// colour and text style (the mono grid keeps its line height unless given), and
-  /// `iconColor` and `iconSize` the copy glyph.
+  /// Its style, over [MinimalComponentThemes.codeBlock]. `iconSize` and
+  /// `iconColor` are for the copy button.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   Future<void> _copy(BuildContext context) async {
@@ -330,31 +313,23 @@ class MinimalCodeBlock extends StatelessWidget {
   }
 }
 
-/// An inline key cap — `⌘`, `K`, `Esc` — the shortcut a menu row or a
-/// command palette prints beside an action: a small mono label on the
-/// quiet fill in a flat hairline box, as every Minimal edge is.
-/// [MinimalKbd.chord] prints a whole chord (`'⌘ K'`) as caps side by side,
-/// left to right in every language, as a code reads, and announced as one
-/// shortcut. The modifier symbols (`⌘ ⇧ ⌥ ⌃`), which the
-/// mono typeface does not carry, are drawn as glyphs — so a component that
-/// prints a shortcut prints caps, never the symbols as text.
+/// A key of the keyboard, such as `K` or `Esc`, to show a shortcut. For several
+/// keys use [MinimalKbd.chord], or [MinimalKbd.shortcut] for a shortcut of
+/// Flutter.
 ///
 /// ```dart
 /// MinimalKbd.chord('⌘ K')
 /// ```
 class MinimalKbd extends StatelessWidget {
-  /// A key cap saying [keyLabel].
+  /// The key [keyLabel].
   const MinimalKbd(this.keyLabel, {super.key, this.style});
 
-  /// A chord of space-separated keys (`'⌘ ⇧ P'`) as caps side by side,
-  /// announced once as `Shortcut Command Shift P`; [style] dresses each cap.
+  /// Several keys with spaces between them, such as `'⌘ ⇧ P'`.
   static Widget chord(String keys, {Key? key, MinimalStyle? style}) =>
       _Chord(keys, key: key, style: style);
 
-  /// A keyboard shortcut's keys as caps side by side, in the platform's
-  /// order and the reader's words, as Flutter's own menus print them
-  /// (ui_core's [rawShortcutKeys]: `⇧ ⌘ N` on a Mac, `Ctrl Shift N`
-  /// elsewhere), announced once in words (`Shortcut Shift+Command+N`).
+  /// The keys of a Flutter shortcut, as the platform writes them: `⇧ ⌘ N` on a
+  /// Mac, `Ctrl Shift N` elsewhere.
   ///
   /// ```dart
   /// MinimalKbd.shortcut(const SingleActivator(LogicalKeyboardKey.keyK, meta: true))
@@ -365,20 +340,16 @@ class MinimalKbd extends StatelessWidget {
     MinimalStyle? style,
   }) => _Shortcut(keys, key: key, style: style);
 
-  /// What the cap prints.
+  /// The key.
   final String keyLabel;
 
-  /// The cap's style, over `components.kbd`: `fill` its surface (the quiet fill
-  /// unless given), `side` (or `edge`) its border, `shape`, `borderRadius`
-  /// and `corners` its outline, `shadows` and `depth` a lift, `padding`
-  /// its space, `minimumSize`, `maximumSize` and `fixedSize` its size (a
-  /// 20 px square at least unless given), `foreground` and `textStyle` the
-  /// key's colour and text style, and `iconColor` and `iconSize` a modifier's glyph.
+  /// Its style, over [MinimalComponentThemes.kbd].
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// How a screen reader names [key] in English: the modifier symbols by
-  /// their names (`⌘` is `Command`), any other key as it prints. Minimal's
-  /// parts say [MinimalLocalizations.keyName], in the app's language.
+  /// The English name of [key], such as `Command` for `⌘`. For the app's
+  /// language use [MinimalLocalizations.keyName].
   static String spokenName(String key) => _modifiers[key]?.$2 ?? key;
 
   static const Map<String, (IconData, String)> _modifiers = {
@@ -458,7 +429,7 @@ class MinimalKbd extends StatelessWidget {
   }
 }
 
-/// A chord's caps side by side, announced as one shortcut.
+/// The keys of [MinimalKbd.chord].
 class _Chord extends StatelessWidget {
   const _Chord(this.keys, {super.key, this.style});
 
@@ -488,7 +459,7 @@ class _Chord extends StatelessWidget {
   }
 }
 
-/// A shortcut's caps side by side ([MinimalKbd.shortcut]).
+/// The keys of [MinimalKbd.shortcut].
 class _Shortcut extends StatelessWidget {
   const _Shortcut(this.keys, {super.key, this.style});
 

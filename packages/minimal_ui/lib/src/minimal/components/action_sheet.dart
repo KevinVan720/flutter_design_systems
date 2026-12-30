@@ -1,4 +1,4 @@
-/// A short list of things to do with one object, raised from the bottom.
+/// A list of actions that opens from the bottom.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,10 +16,10 @@ import '../theme.dart';
 import 'pressable.dart';
 import 'sheet.dart';
 
-/// One action of a [MinimalActionSheet].
+/// An action in a [MinimalActionSheet].
 @immutable
 class MinimalActionSheetAction {
-  /// An action in a [MinimalActionSheet].
+  /// An action labelled [label].
   const MinimalActionSheetAction(
     this.label, {
     this.icon,
@@ -27,36 +27,28 @@ class MinimalActionSheetAction {
     this.destructive = false,
   });
 
-  /// What the action says.
+  /// The label.
   final Widget label;
 
-  /// A glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Null greys the action.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The action deletes or discards: its text takes the destructive colour.
+  /// Whether it deletes or discards something: its text is red.
   final bool destructive;
 }
 
-/// A short list of things to do with one object — a photo's Share, Save
-/// and Delete; a message's Reply and Copy — raised from the bottom on a
-/// phone: ONE card in the sheet's material holding an optional [title] and
-/// [message], a row for each action (a glyph and the text, the destructive
-/// one in the destructive colour) and, last, under a hairline like every row,
-/// Cancel, centred in the muted text colour: the quiet way out, not a second card.
-///
-/// Each row is a cell of the card: its pressed overlay and focus ring take the
-/// card's corners where it meets them and are square between rows. Raise it
-/// with [showMinimalActionSheet], which closes the sheet before an action
-/// runs. On a wide window an anchored `MinimalMenu` is the better answer.
+/// A list of actions for one thing, such as a photo, with a cancel button last.
+/// Open it with [showMinimalActionSheet]. On a wide window, use a
+/// `MinimalMenu`.
 ///
 /// ```dart
 /// showMinimalActionSheet(context, title: const Text('Photo'), actions: [MinimalActionSheetAction(const Text('Share'), onPressed: share), MinimalActionSheetAction(const Text('Delete'), destructive: true, onPressed: delete)])
 /// ```
 class MinimalActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const MinimalActionSheet({
     super.key,
     required this.actions,
@@ -66,28 +58,24 @@ class MinimalActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The actions, top to bottom.
+  /// The actions.
   final List<MinimalActionSheetAction> actions;
 
-  /// What the actions act on.
+  /// What the actions are for.
   final Widget? title;
 
-  /// A line under the title.
+  /// A second line under [title].
   final Widget? message;
 
-  /// The Cancel row's action; null shows no Cancel.
+  /// Called by the cancel button; null leaves the button out.
   final VoidCallback? onCancel;
 
-  /// The sheet's style, over `components.actionSheet` (itself over
-  /// `components.bottomSheet` for the card): `fill`, `side` (or `edge`),
-  /// `shape`, `borderRadius`, `corners`, `shadows` and `depth` the card
-  /// (the rows' overlays follow its corners), `side` (or `edge`) also the
-  /// rules between rows, and for each row (`disabled` when it has nothing
-  /// to run) `padding` its space, `minimumSize`, `maximumSize` and
-  /// `fixedSize` its height, `foreground` and `textStyle` the action's colour
-  /// and type (a destructive action keeps the danger colour, Cancel the quiet
-  /// one), `iconColor` and `iconSize` its glyph, and `tapTargetSize` its
-  /// press target.
+  /// Its style, over [MinimalComponentThemes.actionSheet] and
+  /// [MinimalComponentThemes.bottomSheet]. The padding, the size, the text and
+  /// the icon are those of each action, the rest is the card's; `side` is also
+  /// the line between two actions.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -219,7 +207,7 @@ class _Row extends StatelessWidget {
   final bool last;
   final bool autofocus;
 
-  /// Cancel's register: centred in the muted text colour.
+  /// Whether it is the cancel button: in the middle, in grey.
   final bool quiet;
 
   @override
@@ -279,16 +267,11 @@ class _Row extends StatelessWidget {
   }
 }
 
-/// Raises a [MinimalActionSheet] over the app from the bottom, on a dimmed
-/// page, with a Cancel row. An action's press closes the sheet first, then
-/// runs; a tap on the scrim, a drag down, Escape or Cancel closes it with
-/// nothing done, and focus goes back to the control that raised it. It
-/// rises on a spring with no overshoot; the route is ui_core's
-/// ([RawBottomSheetRoute]). In a window [dialogFrom] wide it stands in the
-/// middle, as a dialog, at a bottom sheet's width
-/// ([MinimalBottomSheet.centredWidth]); null keeps it at the foot there too. A
-/// phone sees it span the screen inside its margins. [style] dresses the sheet as
-/// [MinimalActionSheet.style] does.
+/// Opens a [MinimalActionSheet] with a cancel button. Pressing an action closes
+/// the sheet first and then calls the action.
+///
+/// In a window at least [dialogFrom] wide it stands in the middle; null keeps
+/// it at the bottom.
 Future<void> showMinimalActionSheet(
   BuildContext context, {
   required List<MinimalActionSheetAction> actions,

@@ -1,31 +1,48 @@
 # studio_ui
 
-Studio is a design system for Flutter that draws an app as audio hardware: brushed metal panels, keys that light,
-glass readouts, faders, meters and transport keys, across a full set of navigation, forms, lists, overlays and charts,
-in light and dark mode, in Studio's anodised finish or one of the app's own.
+A design system for Flutter that looks like recording gear: brushed metal, lit buttons, faders, knobs, level meters and
+numbers behind glass. Controls are on the metal, what people read is behind glass, and one lamp colour says what is
+live. It suits an app for sound or film, such as a recorder, a mixer or a player.
 
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_light.webp" width="71.9%" alt="Studio on a 1024 × 768 desktop in light mode: a week's hours as blocks on an amber window set in brushed silver, a meter for the weekly target under it.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_light.webp" width="26%" alt="Studio on a 402 × 874 phone in light mode: the running timer on an amber display, over keys to stop and switch, and a bank of keys for the places.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_light.webp" width="26%" alt="Studio on a 402 × 874 phone in light mode: the running timer on an amber display, over buttons to stop and switch, and a row of them for the main pages.">
 </p>
 <p>
 <img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/desktop_dark.webp" width="71.9%" alt="Studio on a 1024 × 768 desktop in dark mode: questions from agents on graphite metal, an amber lamp in each answer, the running timer on a display.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_dark.webp" width="26%" alt="Studio on a 402 × 874 phone in dark mode: a project's talk on graphite metal, with three pictures to choose from and a lit Send now key.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/phone_dark.webp" width="26%" alt="Studio on a 402 × 874 phone in dark mode: a project's chat on graphite metal, with three pictures to choose from and a lit Send now button.">
 </p>
 
-[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [Try it in
-Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio) · [API
-reference](https://pub.dev/documentation/studio_ui/latest/)
+[Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio) · [API reference](https://pub.dev/documentation/studio_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=studio&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/studio_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
 
 ## Install
 
 ```sh
-flutter pub add studio_ui
+flutter pub add studio_ui lucide_icons_flutter
 ```
 
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like Studio:
-`dart run skills@ get --skill studio-ui-screens` puts it in your app. In an app with no folder of your agent yet, add
-`--agent claude`, `cursor`, `codex` or another the command lists.
+`lucide_icons_flutter` has the icons that the examples use.
+
+For a coding agent, the package has a skill: `dart run skills@ get --skill studio-ui-screens` puts it in your app.
 
 ## A first app
 
@@ -35,142 +52,42 @@ import 'package:studio_ui/studio_ui.dart';
 void main() => runApp(
   const StudioApp(
     home: StudioScreen(
-      topBar: StudioAppBar(title: Text('Episodes')),
+      topBar: StudioAppBar(title: Text('Books')),
       body: StudioListGroup(
-        children: [StudioListTile(title: Text('Room tone'))],
+        children: [StudioListTile(title: Text('Middlemarch'))],
       ),
     ),
   ),
 );
 ```
 
-`StudioApp` is the whole app: Studio's light and dark themes (the platform's choice, or `brightness:`), its toasts and
-the metal under every page, Studio's page change for every route, its scroll bars, and the labels every part says, the
-text selection menu's included.
+`StudioApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `StudioHost` in the `builder:`.
 
-`example/lib/main.dart` grows this into a podcast recorder.
+## Components
 
-## What's inside
-
-| Group | Parts |
+| Group | Components |
 |---|---|
-| Shell and navigation | app, host, page route, scroll behavior, app shell, shell action, scaffold, screen, page, app bar, navigation bar, navigation rail, side navigation, tab bar, menu bar, breadcrumb, toolbar and more |
-| Forms | button, icon button, transport key, split key, floating key, toggle bank, key row, link, form, form field, text field, text form field, password field, search field, code field, input group, checkbox group, date-time picker, ruler picker, slide to confirm, hold to confirm, mentions and more |
-| Lists and data | list group, list tile, swipe row, reorderable list, description list, table, data table, tree, timeline, disclosure, scroll area, pull to refresh, display, readout, media, carousel, accordion, message bubble, animated rows, follow end, code block, sound bars, board, thumbnail and more |
-| Overlays | dialog, sheet, menu, popover, hover card, tooltip, tour, image viewer |
-| Feedback | toaster, tag, badge, banner, status view, error state, loading state, skeleton, progress bar, spinner, meter, lamp, lamp ring, work mark, swap, counter, arriving text |
-| Charts | line chart, area chart, bar chart, pie chart, sparkline, scatter chart, heatmap, gauge, stat |
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-## Colour
+It also has `StudioKnob`, `StudioTransportKey`, `StudioDisplay` and `StudioReadout`.
 
-Studio's own finish is **anodised**: silver in light mode and graphite in dark mode under amber lamps (`StudioThemeData.light()`
-and `.dark()`, what `StudioApp` wears when given no theme).
+## Documentation
 
-```dart
-import 'package:studio_ui/studio_ui.dart';
+- [Studio's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/studio/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/studio_ui/latest/)
 
-const lamp = Color(0xFF2CD4C0);
-const metal = Color(0xFF7FA8AC);
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
-void main() => runApp(
-  StudioApp(
-    theme: StudioThemeData.from(indicator: lamp, finish: metal),
-    darkTheme: StudioThemeData.from(
-      indicator: lamp,
-      finish: metal,
-      brightness: Brightness.dark,
-    ),
-    home: const StudioScreen(
-      topBar: StudioAppBar(title: Text('Episodes')),
-      body: StudioListGroup(children: [StudioListTile(title: Text('Room tone'))]),
-    ),
-  ),
-);
-```
+## Licence
 
-## Make it yours
-
-Everything Studio draws is a setting with the look's own as its default: an app changes what it likes and keeps the
-rest.
-
-- **Light and dark.** `StudioApp(brightness:)` left null follows the platform; `Brightness.light` or `Brightness.dark`
-  pins it.
-- **Signature options.** On the theme, each a value with `copyWith` and `lerp`.
-- **Corners.** The theme's `shapeScheme` sets every part's radius by step.
-- **Texture.** `textureStrength` brushes the metal from 0 (smooth) through 1 (the default grain) and on; high-contrast
-  mode takes the grain off.
-- **Type and density.** A theme's `typeface` takes any `RawTypeface` (a family, its package, its cap height and
-  fallbacks; `RawTypeface.fromAsset` reads the cap height from the font file) for a brand or a script.
-- **Sizes and shapes on every part.** Each part reads every style property it has a place for, from its `style:`, then
-  its part theme, then the look's own.
-- **One part, or one subtree.** Every part has a theme in `StudioThemeData.components` (`StudioComponentThemes`:
-  `button`, `textField`, `knob`, `readout`, `lamp`, `menu`, `table` and the rest, set through `copyWith(buttonStyle:
-  ...)` or `components:`) and a `style:` of its own, both a `StudioStyle`.
-- **Glyphs.** The theme's `glyphs` draw each role the parts share (back, close, search, the sort arrows and the rest).
-- **Motion.** The theme's `motion` (`StudioMotion`) holds the springs: a key's press, a toggle's throw, a knob's
-  detent, a lit bar's move, a lamp and an overlay.
-- **Tap areas and tokens of your own.** `tapTargets` (`RawTapTargets`) sets the least tap area for a finger and a
-  pointer.
-- **Your own text and glyphs.** A label, title, message or note is a widget.
-- **Pages.** `StudioApp` opens its routes and named routes in Studio's way, the iOS back gesture included.
-
-One style for every checkbox and button:
-
-```dart
-  final theme = StudioThemeData.anodised(Brightness.light).copyWith(
-    checkboxStyle: StudioStyle.from(fixedSize: const Size.square(28)),
-    buttonStyle: StudioStyle.from(
-      minimumSize: const Size(0, 40),
-      borderRadius: const BorderRadius.all(Radius.circular(12)),
-      side: const BorderSide(width: 2),
-    ),
-  );
-  ```
-
-One part, over its part theme:
-
-```dart
-StudioKnob(
-  value: 0.4,
-  onChanged: (value) {},
-  semanticLabel: 'Gain',
-  style: StudioStyle.from(fixedSize: const Size.square(64)),
-);
-```
-
-## Good to know
-
-- **Imports.** `package:studio_ui/studio_ui.dart` holds every part and re-exports Flutter's widgets and the ui_core
-  types the parts take, so a page needs no other import; name icons from
-  `package:lucide_icons_flutter/lucide_icons.dart`. `package:studio_ui/studio_parts.dart` carries what a part is built
-  from, for parts of your own.
-- **On another app widget.** An app that keeps `MaterialApp`, `CupertinoApp` or `WidgetsApp` puts `StudioHost` in its
-  `builder:` (`builder: (context, child) => StudioHost(child: child!)`).
-- **The shell.** `StudioAppShell` puts its destinations (`StudioDestination`s) in a bank of keys at a phone's foot, in
-  a rail from 600 wide and in a side panel from 1024, with the app's `brand`.
-- **Pages and rows.** A `StudioScreen` is a bar, a body and a `footer` for the page's actions.
-- **Row actions.** Wrap each row in a `StudioSwipeRow` inside the `StudioListGroup`.
-- **Forms.** `StudioForm` is the form: `StudioForm.submit(context)` checks every `StudioTextFormField`'s `validator`,
-  shows each error in its field's help line beside a lit lamp and moves focus to the first, or calls each field's
-  `onSaved` and then `onSubmit`.
-- **Dialogs and toasts.** `showStudioDialog` completes with what the dialog pops, null when dismissed.
-- **Labels and focus.** Every part reads to a screen reader with its role and name; an icon key takes a `tooltip` for
-  its name. The keyboard lights a part's own light, its edge or its legend; under a pointer the same light warms
-  half-way, and an open list's row lights whole.
-- **Touch and motion.** Every target is at least ui_core's minimum, `RawTapTargets.of(context).sizeOn()`: 40 by 40
-  for a finger, 24 by 24 for a pointer.
-- **Languages and right to left.** `StudioApp` registers the labels the parts say themselves (Cancel, Search, a
-  picker's months) in ui_core's 30 languages, Studio's own (English; extend `DefaultStudioLocalizations` for another
-  language, and pass its delegate in `localizationsDelegates`) and the text selection menu's.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core
-^3.18.0 and lucide_icons_flutter. An app with Material or Cupertino widgets of its own gives their words itself,
-as the 5.0.0 changelog shows.
-
-## Licence and notices
-
-The package uses the BSD 3-Clause License. Barlow, Overpass Mono and Noto Sans Arabic (for chart labels in Arabic) use
-the SIL Open Font License 1.1. Lucide icons use the ISC license (with Feather's MIT), and lucide_icons_flutter the MIT
-license. Full notices are in `THIRD_PARTY_NOTICES/`.
+BSD 3-Clause. Barlow, Overpass Mono and Noto Sans Arabic come with the package under the SIL Open Font License 1.1,
+and the icons are Lucide's (ISC and MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

@@ -23,7 +23,7 @@ An avatar stands for a person, with a photo or initials.
 `MinimalPlaceholderImage(kind, index)`
 
 - `MinimalMediaKind kind`: What it stands for.
-- `int index`: Which one: the same index draws the same placeholder.
+- `int index`: Which one it is; they differ a little in their grey.
 
 Used with it: [`MinimalButton`](button.md).
 

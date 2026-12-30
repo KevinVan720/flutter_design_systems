@@ -1,6 +1,5 @@
-// The README's two "Make it yours" examples, word for word: the theme's
-// (brand) and one part's (saveButton). make_it_yours_test holds the README
-// to them and builds them.
+// Two ways to change what Minimal draws: in the theme (brand) and at one
+// part (saveButton). make_it_yours_test builds them.
 import 'package:minimal_ui/minimal_ui.dart';
 
 MinimalThemeData brand(MinimalThemeData theme) => theme.copyWith(

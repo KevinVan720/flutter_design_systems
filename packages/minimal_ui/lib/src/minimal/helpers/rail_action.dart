@@ -9,14 +9,12 @@ import 'slots.dart';
 import '../theme.dart';
 import '../components/shell_action.dart';
 
-/// The shell's act as a rail's leading square: the text colour square (the accent's
-/// when [MinimalShellAction.primary]) the bottom bar ends with, standing at the
-/// top of the rail instead. [MinimalAppShell] stands it in its rail form.
+/// The main action of a [MinimalAppShell], at the top of its rail.
 class MinimalRailAction extends StatelessWidget {
-  /// The rail's square for [action].
+  /// A button for [action].
   const MinimalRailAction({super.key, required this.action});
 
-  /// The act it performs.
+  /// The action.
   final MinimalShellAction action;
 
   @override

@@ -1,5 +1,5 @@
-/// What Minimal's charts share beside their plots: the readout card over a
-/// picked value, and the disclosure that holds a chart's values as a table.
+/// What Minimal's charts share: the card with the values at a place, and the
+/// values as a table.
 library;
 
 import 'dart:math' as math;
@@ -12,10 +12,9 @@ import '../theme.dart';
 import 'controls.dart';
 import 'styled.dart';
 
-/// The readout's card, over the plot's top beside the guide line: the
-/// picked place's [label] and a row for each series' value at it.
+/// The card with the values at the place that is picked in a chart.
 class MinimalChartReadout extends StatelessWidget {
-  /// A card for [rows] beside the guide at [x] in a plot [width] wide.
+  /// A card with [rows] beside the line at [x].
   const MinimalChartReadout({
     super.key,
     required this.label,
@@ -24,16 +23,16 @@ class MinimalChartReadout extends StatelessWidget {
     required this.width,
   });
 
-  /// The picked place's name, over the rows.
+  /// The label of the place.
   final String? label;
 
-  /// Each series' name, its value's words and its colour.
+  /// The name, the value and the colour of each series.
   final List<(String, String, Color)> rows;
 
-  /// The guide's x from the plot's left edge.
+  /// Where the line is, from the left edge of the chart.
   final double x;
 
-  /// The plot's width, which the card stays inside.
+  /// The width of the chart, which the card stays inside.
   final double width;
 
   static const double _width = 140;
@@ -141,12 +140,10 @@ class MinimalChartReadout extends StatelessWidget {
   }
 }
 
-/// The disclosure under a chart that opens its values as a table: shown
-/// when [toggle] asks for it or a screen reader's "Show data table" opened
-/// it. The chart stays the column's first child either way, so opening the
-/// table keeps the reading it was on.
+/// A chart with its values as a table below it, which a row or a screen reader
+/// opens.
 class MinimalChartWithTable extends StatefulWidget {
-  /// The chart [chart] builds, with [table] under it.
+  /// [chart] with [table] below it.
   const MinimalChartWithTable({
     super.key,
     required this.chart,
@@ -155,16 +152,16 @@ class MinimalChartWithTable extends StatefulWidget {
     this.height = 0,
   });
 
-  /// The chart, given what opens its table.
+  /// Builds the chart; `showTable` opens the table.
   final Widget Function(VoidCallback showTable) chart;
 
-  /// The chart's values as a table.
+  /// Builds the table.
   final Widget Function() table;
 
-  /// Whether the disclosure shows before a screen reader asks for it.
+  /// Whether the row that opens the table always shows.
   final bool toggle;
 
-  /// The chart's height, which gives way in a shorter box.
+  /// The height of the chart; less where there isn't enough room.
   final double height;
 
   @override
@@ -194,7 +191,7 @@ class _MinimalChartWithTableState extends State<MinimalChartWithTable> {
   );
 }
 
-/// The disclosure that holds a chart's [table], titled "Show data table".
+/// The row that opens [table], titled "Show data table".
 Widget minimalChartTable(
   BuildContext context, {
   required bool open,
@@ -213,9 +210,7 @@ Widget minimalChartTable(
   ),
 );
 
-/// A cell of a chart's table, as MinimalTable sets one: the heads in the
-/// label's small type, names in the body's, figures in mono at the
-/// column's end in the quiet text colour, every row on a hairline.
+/// A cell of a chart's table.
 Widget minimalChartTableCell(
   BuildContext context,
   RawChartTableCellDetails cell,

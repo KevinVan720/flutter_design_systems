@@ -1,6 +1,5 @@
-/// A field and its add-ons as one control, a password field with its
-/// show/hide toggle, and a one-time code in boxes, painted on ui_core's
-/// input group, password reveal and code field.
+/// A field with a fixed text or a button in it, a password field and a field
+/// for a one-time code.
 library;
 
 import 'dart:math' as math;
@@ -30,23 +29,14 @@ import 'icon_button.dart';
 import 'input.dart';
 import 'pressable.dart';
 
-/// A field with add-ons inside one box: a fixed text before or after the
-/// value (`https://`, `.com`, `kg`), a glyph, a button. The box is a
-/// [MinimalTextField]'s, and so are its states: its rule turns to the focus
-/// accent, 1.5 px in from the outline, while anything in it has focus, and
-/// the danger rule at rest when [errorText] says. A text add-on stands on the
-/// quiet fill behind a hairline, as one part of the box. A tap on the box
-/// or a plain add-on puts the caret in the field.
-///
-/// The behaviour is ui_core's ([RawInputGroup]); Minimal paints it.
-/// [style] dresses the box over `components.textField`, as a text field's
-/// `style` does.
+/// A text field with something fixed before or after the text, such as
+/// `https://`, a unit or a button.
 ///
 /// ```dart
 /// MinimalInputGroup(labelText: 'Website', prefixText: 'https://', suffixText: '.com', controller: site)
 /// ```
 class MinimalInputGroup extends StatefulWidget {
-  /// A group around one field.
+  /// A field with [labelText] above it.
   const MinimalInputGroup({
     super.key,
     this.labelText,
@@ -79,7 +69,7 @@ class MinimalInputGroup extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The message under the box; also turns its rule to the destructive colour.
+  /// The error text under it; the border turns red.
   final String? errorText;
 
   /// The text; null creates a controller.
@@ -88,42 +78,44 @@ class MinimalInputGroup extends StatefulWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// A fixed text at the box's start, before the value.
+  /// Fixed text before the field's text.
   final String? prefixText;
 
-  /// A fixed text at the box's end, after the value.
+  /// Fixed text after the field's text.
   final String? suffixText;
 
-  /// A widget at the start, after [prefixText]: a 16 px glyph.
+  /// Something before the text and after [prefixText], such as an icon.
   final Widget? leading;
 
-  /// A widget at the end, before [suffixText]: a small ghost button.
+  /// Something after the text and before [suffixText], such as a small button.
   final Widget? trailing;
 
-  /// Set the value in Geist Mono with tabular figures.
+  /// Whether the text is in Geist Mono, for a number, an id or a time.
   final bool mono;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// The keyboard the platform shows.
+  /// The keyboard to show.
   final TextInputType? keyboardType;
 
   /// {@macro minimal.textInputAction}
   final TextInputAction? textInputAction;
 
-  /// What the field lets through as it is typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Called with the text as it changes.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action submits the text.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// The box's style, over `components.textField`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Its style, over [MinimalComponentThemes.textField].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final MinimalStyle? style;
 
   /// {@macro minimal.autofocus}
@@ -410,10 +402,7 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
   }
 }
 
-/// A field's label over it and its message under it, as a
-/// [MinimalTextField] sets them; dimmed whole when disabled. ui_core's
-/// decorator names the control by the label and gives it the error and the
-/// help as its hint; Minimal draws the text.
+/// [child] with its label above and its help or error text below.
 Widget _framed(
   MinimalThemeData t, {
   required String? label,
@@ -473,20 +462,14 @@ Widget _framed(
   return enabled ? column : Opacity(opacity: t.disabledOpacity, child: column);
 }
 
-/// A password field: a [MinimalTextField] that hides what is typed, and at
-/// its end an eye that shows it (and hides it again), announced as Show
-/// password or Hide password. The field keeps its focus and caret as it
-/// flips; the keyboard never learns a shown password. With [hideOnBlur] a
-/// shown password hides again when focus leaves the field.
-///
-/// The behaviour is ui_core's ([RawPasswordReveal]); Minimal paints it.
-/// [style] dresses the box over `components.textField`.
+/// A password field with a button that shows the password. The keyboard never
+/// learns it.
 ///
 /// ```dart
 /// MinimalPasswordField(labelText: 'Password', controller: password, onSubmitted: (_) => signIn())
 /// ```
 class MinimalPasswordField extends StatefulWidget {
-  /// A password field.
+  /// A password field with [labelText] above it.
   const MinimalPasswordField({
     super.key,
     this.labelText,
@@ -512,30 +495,25 @@ class MinimalPasswordField extends StatefulWidget {
   /// The label above it.
   final String? labelText;
 
-  /// The label as a widget, in [labelText]'s place (as
-  /// [MinimalTextField.label]).
+  /// Has no effect yet; use [labelText].
   final Widget? label;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// The hint as a widget, in [hintText]'s place (as
-  /// [MinimalTextField.hint]).
+  /// Has no effect yet; use [hintText].
   final Widget? hint;
 
-  /// A quiet line under the box (the rules a new password keeps); the
-  /// [errorText] replaces it.
+  /// The help text under it, such as the rules for a new password.
   final String? helperText;
 
-  /// The help as a widget, in [helperText]'s place (as
-  /// [MinimalTextField.helper]).
+  /// Has no effect yet; use [helperText].
   final Widget? helper;
 
-  /// The message under the box.
+  /// The error text under it.
   final String? errorText;
 
-  /// The error as a widget, in [errorText]'s place (as
-  /// [MinimalTextField.error]).
+  /// Has no effect yet; use [errorText].
   final Widget? error;
 
   /// The text; null creates a controller.
@@ -550,26 +528,25 @@ class MinimalPasswordField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether a shown password hides when focus leaves the field.
+  /// Whether the password is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// A password being made (sign-up, a change): the platform offers a strong
-  /// one rather than the saved one.
+  /// Whether it is for a new password: the platform then offers a strong one
+  /// and not the saved one.
   final bool newPassword;
 
   /// {@macro minimal.textInputAction}
   final TextInputAction? textInputAction;
 
-  /// Called with the text as it changes.
+  /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action submits it.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// The box's style, over `components.textField`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.textField].
+  ///
+  /// Doesn't use `foregroundColor`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -681,24 +658,14 @@ class _MinimalPasswordFieldState extends State<MinimalPasswordField> {
   }
 }
 
-/// A one-time code (a sign-in code, a PIN) as a row of boxes over one
-/// input: paste, the platform's SMS autofill and Backspace work as in any
-/// field. The boxes join edge to edge in groups of [groupSize] (three and
-/// three for six), a short dash between groups: a group is one outline,
-/// its boxes split by single hairlines. A box prints its figure in Geist Mono; the box the next
-/// figure goes in wears the focus colour, with a caret while it is empty.
-/// [errorText] turns every border to the destructive colour and prints its message under
-/// the boxes. A long press or a secondary click offers Paste, in Minimal's
-/// menu, while the clipboard holds text.
-///
-/// The behaviour is ui_core's ([RawOtpField]); Minimal paints it. The
-/// boxes read `components.textField` (fill, edge or side, shape).
+/// A field for a one-time code or a PIN, with a box for each character. Pasting
+/// and autofill from a text message work too.
 ///
 /// ```dart
 /// MinimalInputOtp(length: 6, labelText: 'Code from your email', onCompleted: verify)
 /// ```
 class MinimalInputOtp extends StatelessWidget {
-  /// A code of [length] boxes.
+  /// A field for [length] characters.
   const MinimalInputOtp({
     super.key,
     this.length = 6,
@@ -722,36 +689,36 @@ class MinimalInputOtp extends StatelessWidget {
          'a group joins at least one box',
        );
 
-  /// How many boxes.
+  /// How many characters the code has.
   final int length;
 
-  /// How many boxes a group joins; null: halves for an even [length] of 6 or
-  /// 8, one group otherwise.
+  /// How many boxes are joined; when null, two groups for a [length] of 6 or 8
+  /// and one group otherwise.
   final int? groupSize;
 
-  /// The code's name, over the boxes; also what a screen reader calls it.
+  /// The label above it, also the name for a screen reader.
   final String? labelText;
 
-  /// The message under the boxes; also turns their borders to the destructive colour.
+  /// The error text under it; the borders turn red.
   final String? errorText;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called with the code as it changes.
+  /// Called as the code changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called once each time the code becomes whole.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// Called with the code when the keyboard's action key is pressed.
+  /// Called with the code when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// The caller's formatters (upper-casing letters, say), run before the
-  /// code's own filter and length, which have the last word.
+  /// Your own rules for what can be typed, such as capitals only. They run
+  /// before the field's own.
   final List<TextInputFormatter> inputFormatters;
 
-  /// What autofill may offer; a one-time code by default.
+  /// What autofill can offer.
   final Iterable<String> autofillHints;
 
   /// Whether it can be used.
@@ -760,17 +727,17 @@ class MinimalInputOtp extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether the figures are hidden (a PIN).
+  /// Whether the characters are hidden, as for a PIN.
   final bool obscureText;
 
-  /// The keyboard the platform shows.
+  /// The keyboard to show; it also decides which characters can be typed.
   final TextInputType keyboardType;
 
-  /// The boxes' style, over `components.textField`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
-  /// `padding` doesn't apply: each box centres its figure, and `fixedSize`
-  /// sizes the box.
+  /// Its style, over [MinimalComponentThemes.textField]. `fixedSize` is the
+  /// size of one box.
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
 
   @override
@@ -986,9 +953,7 @@ class MinimalInputOtp extends StatelessWidget {
   }
 }
 
-/// The code field's menu at the press: Minimal's card of 32 px items, kept
-/// on screen. Paste is the one item ui_core offers; its word is the
-/// framework's, in the app's language.
+/// The menu with Paste for the code field.
 class _CodeMenu extends StatelessWidget {
   const _CodeMenu({required this.anchors, required this.items});
 

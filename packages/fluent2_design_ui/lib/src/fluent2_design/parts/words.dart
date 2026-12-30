@@ -3,11 +3,7 @@ import 'package:flutter/widgets.dart';
 
 import '../styled.dart';
 
-/// A part's words slot: [content] set in [style] (and [maxLines],
-/// [overflow], [textAlign], [softWrap], [textScaler]) as the part set its
-/// own words, so a `Text` with no style of its own draws exactly as the
-/// part's words did and any other widget is laid out as given, under the
-/// same text style.
+/// A component's text: [content] with [style] and the other settings as its defaults, so a plain `Text` takes them all.
 Widget fluent2Text(
   Widget content, {
   TextStyle? style,
@@ -26,8 +22,7 @@ Widget fluent2Text(
   textScaler: textScaler,
 );
 
-/// [own], with what the part's style asks of its text ([Fluent2PartContentStyle])
-/// over it.
+/// [own] with the text style of the component's style over it.
 TextStyle? fluent2OwnTextStyle(BuildContext context, TextStyle? own) {
   final asked = Fluent2PartContentStyle.maybeOf(context)?.textStyle;
   if (asked == null) return own;
@@ -74,8 +69,7 @@ class _Words extends StatelessWidget {
   }
 }
 
-/// What [content] says, when it is a `Text` or a `RichText`; null for any
-/// other widget (it says what it says itself).
+/// The text of a `Text` or a `RichText`; null for any other widget.
 String? fluent2PlainText(Widget? content) => switch (content) {
   Text(:final data?) => data,
   Text(:final textSpan?) => textSpan.toPlainText(),
@@ -83,10 +77,8 @@ String? fluent2PlainText(Widget? content) => switch (content) {
   _ => null,
 };
 
-/// [content] as a span of a part's rich words: a plain `Text`'s words
-/// (after [before], then [after]) in [style], as the part's own words were; any other
-/// widget (a styled `Text` too) set in the line, in [widgetStyle] (or
-/// [style]).
+/// [content] as part of a longer text, with [before] and [after] around it. A `Text` with a style of its own or any
+/// other widget is placed in the line as it is.
 InlineSpan fluent2Span(
   BuildContext context,
   Widget content, {
@@ -105,8 +97,7 @@ InlineSpan fluent2Span(
   ),
 };
 
-/// A part's widget field in its diagnostics: a `Text`'s words quoted, as
-/// the field read when it held a `String`; any other widget by its type.
+/// A widget for debug output, with the text of a `Text` in quotes.
 DiagnosticsProperty<Widget> fluent2WidgetProperty(
   String name,
   Widget? value, {

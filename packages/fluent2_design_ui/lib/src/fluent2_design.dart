@@ -1,5 +1,5 @@
-/// Fluent 2 themes and widgets for Flutter, including forms, navigation,
-/// data grids, charts, and dialogs.
+/// Fluent 2 themes and widgets for Flutter, with forms, navigation, data grids,
+/// charts and dialogs.
 library;
 
 export 'fluent2_design/chrome_metrics.dart';

@@ -15,7 +15,7 @@ A skeleton shows the shape of content that is still loading.
 `Fluent2Skeleton(…)`
 
 - `required Widget child`: Placeholder items arranged like the arriving content.
-- `Fluent2SkeletonAppearance appearance = Fluent2SkeletonAppearance.opaque`: Fluent's `appearance`: opaque or translucent.
+- `Fluent2SkeletonAppearance appearance = Fluent2SkeletonAppearance.opaque`: The colour.
 - `Fluent2SkeletonAnimation animation = Fluent2SkeletonAnimation.wave`: Selects the shimmer or pulse treatment.
 - `String? semanticLabel`: Supplies a description of the loading state.
 
@@ -27,9 +27,9 @@ A skeleton shows the shape of content that is still loading.
 
 `Fluent2SkeletonItem(…)`
 
-- `Fluent2SkeletonShape shape = Fluent2SkeletonShape.rectangle`: Fluent's `shape`: rectangle, circle or square.
-- `double size = 16`: A rectangle's height, a circle's or square's side.
-- `double? width`: A rectangle's width; null fills the width it is given (160 in a `Row`, which gives none).
+- `Fluent2SkeletonShape shape = Fluent2SkeletonShape.rectangle`: The shape.
+- `double size = 16`: The height of a rectangle, or the width and height of a circle or square.
+- `double? width`: The width of a rectangle; when null it fills the parent, or is 160 in a `Row`.
 
 Used with it: [`Fluent2Button`](button.md).
 

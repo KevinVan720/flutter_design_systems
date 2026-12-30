@@ -14,12 +14,12 @@ A work mark says how a piece of work stands: waiting, working, needs you, paused
 
 `Fluent2StatusGlyph(status, …)`
 
-- `Fluent2TaskStatus status`: The task status it shows; of a mark for `work`, the one nearest to its state.
-- `String? label`: The text after the glyph; null draws the glyph alone.
-- `Fluent2StatusGlyphSize size = Fluent2StatusGlyphSize.medium`: Fluent's `size`: how large it is drawn.
+- `Fluent2TaskStatus status`: The state of the task.
+- `String? label`: The label after the icon; null shows the icon alone.
+- `Fluent2StatusGlyphSize size = Fluent2StatusGlyphSize.medium`: The size.
 - `String? semanticLabel`: What a screen reader says in place of the state.
 
-`Fluent2StatusGlyph.work(…)`: The glyph of work in the state `work`: the empty circle while it waits, the spinner's ring while it works, the circle with two bars while it is paused, and a full circle with a question mark in the brand, a tick in success's green or a cross in danger's red where it needs the reader, is done or has failed. Also takes `RawWorkState work`. Without `status`.
+`Fluent2StatusGlyph.work(…)`: An icon for work that runs by itself, in the state `work`. Also takes `RawWorkState work`. Without `status`.
 
 ## Its pieces
 

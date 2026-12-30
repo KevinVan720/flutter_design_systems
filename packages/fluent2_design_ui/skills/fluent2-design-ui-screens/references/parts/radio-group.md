@@ -18,17 +18,17 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required T? value`: The single chosen delivery method.
 - `required ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
 - `Widget? label`: Names the choice the group represents.
-- `Fluent2RadioLayout layout = Fluent2RadioLayout.vertical`: Fluent's `layout`: the radios under one another or side by side.
-- `bool invalid = false`: Whether its value is wrong: each radio's ring turns red (`paletteRedBorder2`), as an invalid input's stroke does, and each radio, and it says it is invalid.
+- `Fluent2RadioLayout layout = Fluent2RadioLayout.vertical`: How the options are laid out.
+- `bool invalid = false`: Whether the circles are red for an error.
 
 ## Its pieces
 
 `Fluent2Radio<T>(value, label, …)`
 
-- `T value`: What choosing it sets the group's value to.
-- `Widget label`: Its text.
-- `Widget? secondary`: What shows after its text, as `RadioListTile.secondary` does: a palette's swatches, say.
-- `bool enabled = true`: False draws it inert in the disabled text colours.
+- `T value`: The value it stands for.
+- `Widget label`: The label.
+- `Widget? secondary`: Shown after the label, such as a colour sample.
+- `bool enabled = true`: Whether it can be selected.
 
 `Fluent2RadioLayout`: `vertical`, `horizontal`, `horizontalStacked`
 

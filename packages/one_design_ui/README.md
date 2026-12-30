@@ -1,21 +1,41 @@
 # one_design_ui
 
-Flutter controls for one hand: a page rests with its name in an empty upper third, and what you press stands within
-reach of the thumb. White groups on pale grey, one blue for what is on, and buttons that float over the page.
-
-An independent Flutter look after One UI 9, not affiliated with or endorsed by Samsung. It has none of Samsung's artwork,
-icons or typefaces.
+A design system for Flutter after One UI 9, made for one hand: large titles above, white groups within reach of the
+thumb. A page starts with its title in an empty upper third, so that what people press is lower down. It suits an app
+for a large phone, such as settings, health or a gallery.
 
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="The One UI look on a 1024 × 768 desktop in light mode: projects with their hours on the left, the talk of the open one on the right, on pale grey.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_light.webp" width="26%" alt="The One UI look on a 402 × 874 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_light.webp" width="71.9%" alt="One UI on a 1024 × 768 desktop in light mode: projects with their hours on the left, the chat of the open one on the right, on pale grey.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_light.webp" width="26%" alt="One UI on a 402 × 874 phone in light mode: the running timer in the upper third, the buttons within reach of the thumb.">
 </p>
 <p>
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_dark.webp" width="71.9%" alt="The One UI look on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards.">
-<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_dark.webp" width="26%" alt="The One UI look on a 402 × 874 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/desktop_dark.webp" width="71.9%" alt="One UI on a 1024 × 768 desktop in dark mode: the running timer, the week's hours as bars, and questions from agents on dark cards.">
+<img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/phone_dark.webp" width="26%" alt="One UI on a 402 × 874 phone in dark mode: the week's total alone in the upper third, the days as bars under it, and a floating bar.">
 </p>
 
 [Docs and demo](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/) · [Try it in Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui) · [API reference](https://pub.dev/documentation/one_design_ui/latest/)
+
+[Stint](https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui), a sample app, in light and dark mode:
+
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/today_light.webp" width="96" alt="Today, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/tasks_light.webp" width="96" alt="Tasks, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/detail_light.webp" width="96" alt="A task, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/projects_light.webp" width="96" alt="Projects, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/time_light.webp" width="96" alt="Time, light mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/chats_light.webp" width="96" alt="Chats, light mode"></a>
+</p>
+<p>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=today"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/today_dark.webp" width="96" alt="Today, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=tasks"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/tasks_dark.webp" width="96" alt="Tasks, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=detail"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/detail_dark.webp" width="96" alt="A task, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=projects"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/projects_dark.webp" width="96" alt="Projects, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=time"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/time_dark.webp" width="96" alt="Time, dark mode"></a>
+<a href="https://wenkaifan0720.github.io/flutter_design_systems/docs/stint/?look=one_ui&page=chats"><img src="https://raw.githubusercontent.com/wenkaifan0720/flutter_design_systems/main/packages/one_design_ui/screenshots/stint/chats_dark.webp" width="96" alt="Chats, dark mode"></a>
+</p>
+
+An independent design system for Flutter after One UI 9, not affiliated with or endorsed by Samsung. It has none of
+Samsung's artwork, icons or typefaces.
 
 ## Install
 
@@ -23,29 +43,22 @@ icons or typefaces.
 flutter pub add one_design_ui
 ```
 
-The typefaces come with the package: Figtree, and Geist Mono for code.
-
-The package carries a skill that tells a coding agent which part to use and what makes a screen look like One UI:
-`dart run skills@ get --skill one-design-ui-screens` puts it in your app. In an app with no folder of your agent yet,
-add `--agent claude`, `cursor`, `codex` or another the command lists.
+For a coding agent, the package has a skill: `dart run skills@ get --skill one-design-ui-screens` puts it in your app.
 
 ## A first app
 
 ```dart
 import 'package:one_design_ui/one_design_ui.dart';
 
-const tasks = ['Water the plants', 'Call the printer'];
-
 void main() => runApp(
-  OneApp(
-    title: 'Hello',
+  const OneApp(
     home: OneScreen(
-      appBar: const OneSliverAppBar(title: Text('Today')),
+      appBar: OneSliverAppBar(title: Text('Books')),
       slivers: [
-        OneSliverListGroup(
-          itemCount: tasks.length,
-          itemBuilder: (context, index) =>
-              OneListTile(title: Text(tasks[index])),
+        SliverToBoxAdapter(
+          child: OneListGroup(
+            children: [OneListTile(title: Text('Middlemarch'))],
+          ),
         ),
       ],
     ),
@@ -53,64 +66,31 @@ void main() => runApp(
 );
 ```
 
-`OneApp` follows the system's light or dark look unless you give it a `brightness`.
+`OneApp` is the whole app, with the theme, page transitions and toasts. In a `MaterialApp`, `CupertinoApp` or
+`WidgetsApp`, put a `OneHost` in the `builder:`.
 
-## Making it yours
+## Components
 
-`OneFeel` holds what you can turn: the accent, how round the corners are and how far they run into the sides, the
-lines between rows, the empty part over a page, how solid the floating bars are, how thick a slider is, how much a
-press darkens and how deep the shadows are. The same object goes in three places, and the nearest one wins, value by
-value:
+| Group | Components |
+|---|---|
+| Actions | button, icon button, floating action button, button group, toolbar, toggle group, split button, slide to confirm, link, keyboard key |
+| Inputs | text field, text area, mentions, search field, password field, input group, one-time code, number field, select, combobox, multi-select, checkbox, checkbox group, radio group, switch, slider, range slider, segmented control, chips, rating, file upload, date picker, date range picker, time picker, date-time picker, inline calendar, wheel picker, ruler picker, dial picker, color picker, form field |
+| Navigation | app bar, bottom navigation bar, navigation rail, navigation drawer, tabs, breadcrumbs, pagination, step progress, page indicator dots, menu bar, command palette, app shell |
+| Containers | card, list row, grouped list, section header, disclosure, accordion, table, data table, divider, scroll area, resizable panels, carousel, reorderable list, board, animated rows, swipe actions, pull to refresh, tree view, timeline, chat bubble, followed list, arriving text, code block, sound bars, avatar, avatar group, count badge, tag, media with fallback, empty state, description list |
+| Overlays | dialog, bottom sheet, side sheet, action sheet, popover, hover card, tooltip, tour, image viewer, menu, toast or snackbar, banner |
+| Feedback | linear progress, circular progress, skeleton, status view, work mark, swap, meter |
+| Charts | line chart, bar chart, area chart, scatter chart, pie or donut chart, heatmap, gauge, sparkline, stat tile, counter |
 
-```dart
-// The whole app: no empty part over a page.
-OneThemeData.light(feel: const OneFeel(headroom: 0))
+## Documentation
 
-// One kind of part.
-OneThemeData.light(sliderStyle: const OneFeel(track: 28).asStyle())
+- [One UI's page](https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/one_ui/): its colours, what else can be changed, and how to build an
+  app with it.
+- [Components](https://wenkaifan0720.github.io/flutter_design_systems/docs/): each one live, with its code.
+- [API reference](https://pub.dev/documentation/one_design_ui/latest/)
 
-// One part.
-OneListGroup(
-  style: const OneFeel(corners: 0.5, lines: false).asStyle(),
-  children: rows,
-)
-```
-
-`OneColors.from` makes a set of colours from one, as a phone does from its wallpaper; with `page: true` the page and
-the groups take a breath of it too:
-
-```dart
-OneThemeData.light(colors: OneColors.from(const Color(0xFF3F8F5B), page: true))
-```
-
-The theme has three more settings: `bar` puts a phone's bar at its foot in place of floating (`OneBarPlace.fixed`),
-`density` brings the parts closer together, and `typeface` sets your own typeface.
-
-## Phones and wide windows
-
-`OneScaffold` holds an app's places. On a phone they are a floating bar as wide as its tabs, with the main action
-beside it. From 760 wide they are icons at the side, and from 1100 a list with names. A dialog opens near what was
-pressed there, and at the foot of a phone.
-
-`OneScaffold.branches` keeps a navigator for each place. A page opens with `OnePageRoute`, or as a `OnePage` in a
-router's list. In an app that stands on another app widget, one `OneHost` goes round every page:
-
-```dart
-MaterialApp(
-  localizationsDelegates: RawWidgetsLocalizations.delegates,
-  builder: (context, page) => OneHost(child: page!),
-  home: const Today(),
-)
-```
-
-A page doesn't run over a wide window: `OneScreen` keeps its content 1200 wide in the middle of the room, and
-`maxWidth: OneScreen.forms` makes it 760 for a form or settings. Any other width goes too.
-
-## Platforms and requirements
-
-Flutter 3.47.0 or later (Dart 3.13), on Android, iOS, web, macOS, Windows and Linux. It depends on ui_core ^3.19.0.
+It needs Flutter 3.47.0 or later and runs on Android, iOS, web, macOS, Windows and Linux.
 
 ## Licence
 
-BSD 3-Clause. The typefaces (SIL Open Font License 1.1) and the icons (Lucide, ISC; Phosphor, MIT) carry their own
-licences; see [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).
+BSD 3-Clause. The typefaces, Figtree and Geist Mono, come with the package under the SIL Open Font License 1.1, and the
+icons are from Lucide (ISC) and Phosphor (MIT). See [THIRD_PARTY_NOTICES](THIRD_PARTY_NOTICES).

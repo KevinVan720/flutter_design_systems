@@ -1,8 +1,5 @@
-/// The surfaces of Fluent 2's navigation destinations, each drawn for a press's
-/// states: the phone tab bar's tab and the nav pane's item (its glyph alone
-/// when folded to a rail). The standalone [Fluent2NavigationBar] and
-/// [Fluent2NavigationDrawer] and the app shell draw their destinations with
-/// them, so the three look alike. Not exported.
+/// How a tab of a [Fluent2NavigationBar] and an item of a
+/// [Fluent2NavigationDrawer] look.
 library;
 
 import 'dart:ui' show lerpDouble;
@@ -23,10 +20,9 @@ import '../components/icon/icon.dart';
 import 'words.dart';
 import '../parts/subtle.dart';
 
-/// A phone tab bar's tab in [states]: its [icon] over its [label] at the
-/// bar's shared [scale], the brand's mark along the top while [selected].
+/// A tab of the tab bar on a phone.
 class Fluent2TabSurface extends StatelessWidget {
-  /// The tab showing [icon] over [label].
+  /// A tab with [icon] and [label].
   const Fluent2TabSurface({
     this.content,
     super.key,
@@ -38,26 +34,25 @@ class Fluent2TabSurface extends StatelessWidget {
     required this.states,
   });
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// Its glyph while [selected]; the filled [icon] when null.
+  /// The icon while selected; when null, [icon] is drawn filled.
   final Widget? selectedIcon;
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// Drawn in place of [label] (an app's own widget); [label] still names
-  /// it.
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? content;
 
-  /// Whether it is the current one.
+  /// Whether it is the current destination.
   final bool selected;
 
-  /// The text scale the bar's labels share.
+  /// The text scale of all labels.
   final double scale;
 
-  /// The press's states.
+  /// The current states.
   final Set<WidgetState> states;
 
   @override
@@ -146,11 +141,9 @@ class Fluent2TabSurface extends StatelessWidget {
   }
 }
 
-/// A nav pane's item in [states]: 40 tall, its glyph 20 and 16 before its
-/// [label], a subtle fill under the pointer and while [selected], the
-/// selection indicator at its start; [collapsed], the glyph alone.
+/// An item of the navigation pane, or with [collapsed] of the rail.
 class Fluent2PaneItemSurface extends StatelessWidget {
-  /// The item showing [icon] and [label].
+  /// An item with [icon] and [label].
   const Fluent2PaneItemSurface({
     this.content,
     super.key,
@@ -163,29 +156,28 @@ class Fluent2PaneItemSurface extends StatelessWidget {
     this.trailing,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// The glyph while selected; null wears [icon]'s filled twin.
+  /// The icon while selected; when null, [icon] is drawn filled.
   final Widget? selectedIcon;
 
-  /// The text.
+  /// The label.
   final String label;
 
-  /// Drawn in place of [label] (an app's own widget); [label] still names
-  /// it.
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? content;
 
   /// Whether it is the current destination.
   final bool selected;
 
-  /// The press's states.
+  /// The current states.
   final Set<WidgetState> states;
 
-  /// Whether the pane is a rail, the item its glyph alone.
+  /// Whether it shows only its icon.
   final bool collapsed;
 
-  /// What stands at the item's end (a count).
+  /// Shown at the end, such as a count.
   final Widget? trailing;
 
   @override
@@ -304,11 +296,7 @@ class Fluent2PaneItemSurface extends StatelessWidget {
     );
   }
 
-  /// NavigationViewItem: 36 tall in a 40 row, the subtle fills under the
-  /// pointer and while [selected] (`NavigationViewItemBackground*`), the
-  /// words in the first text colour (the second pressed) and regular weight, and
-  /// the accent indicator (3 by 16, its corner 2) at its start, sliding
-  /// from the item chosen before ([Fluent2PaneTrack]).
+  /// The item as Windows 11 draws it.
   Widget _windows(BuildContext context, Fluent2ThemeData t) {
     final w = Fluent2WinColors.of(t);
     final press = states.press;
@@ -419,14 +407,13 @@ class Fluent2PaneItemSurface extends StatelessWidget {
   }
 }
 
-/// Where a pane's selection indicator stood last, so on Windows the next
-/// one slides from there (NavigationView's selection moving between items).
-/// Plumbing of the nav pane and the shell's pane and rail.
+/// Remembers where the mark on the selected item was, so that on Windows it
+/// slides to the next one.
 class Fluent2PaneTrack extends StatefulWidget {
-  /// A track round the pane's items in [child].
+  /// Remembers the mark in [child].
   const Fluent2PaneTrack({super.key, required this.child});
 
-  /// The pane's column.
+  /// The items.
   final Widget child;
 
   @override
@@ -434,7 +421,7 @@ class Fluent2PaneTrack extends StatefulWidget {
 }
 
 class _PaneTrackState extends State<Fluent2PaneTrack> {
-  /// The chosen item's indicator in the track's box, at its last layout.
+  /// Where the mark was.
   Rect? last;
 
   @override
@@ -451,11 +438,8 @@ class _PaneTrackScope extends InheritedWidget {
   bool updateShouldNotify(_PaneTrackScope oldWidget) => false;
 }
 
-/// The Windows selection indicator: 3 by 16 in [color], its corner 2. Shown
-/// on a newly chosen item, it runs from where the last one stood
-/// (`PlayIndicatorAnimations`, 600 ms): its leading edge reaches the new
-/// item in the first third (0.9,0.1,1,0.2), its trailing edge follows in
-/// the rest (0.1,0.9,0.2,1). At once under Reduce Motion.
+/// The mark on the selected item on Windows, which slides from the last item to
+/// this one.
 class _WinPaneIndicator extends StatefulWidget {
   const _WinPaneIndicator({required this.color});
 
@@ -472,10 +456,10 @@ class _WinPaneIndicatorState extends State<_WinPaneIndicator>
     duration: Fluent2WinMetrics.paneSelection,
   );
 
-  /// The last indicator's top from this one's, while it runs.
+  /// The distance from the last mark to this one.
   double _from = 0;
 
-  /// Hidden for the frame before it knows where to run from.
+  /// Whether it is hidden until it knows where to start.
   bool _waiting = false;
 
   _PaneTrackState? _track;

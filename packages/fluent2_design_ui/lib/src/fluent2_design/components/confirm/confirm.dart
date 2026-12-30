@@ -1,5 +1,5 @@
-/// Confirmations nobody gives by accident: a knob slid along a track, and a
-/// button held until it has filled.
+/// Two controls for a step that shouldn't happen by accident: slide to confirm
+/// and hold to confirm.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -29,23 +29,19 @@ const double _track = 40, _inset = 4;
 // The least width of a button that is held.
 const double _holdWidth = 152;
 
-/// Slide to confirm: a knob on a track, for a step that should never happen by
-/// accident, like paying. The knob goes with the finger or the mouse and fills
-/// the track behind it. At the end it confirms; let go before, it goes back.
+/// A track with a knob that the user slides to the end to confirm, for a step
+/// that shouldn't happen by accident, such as a payment. When it is let go
+/// before the end, the knob goes back.
 ///
-/// [onConfirm] may return a Future: the knob shows the work, then a check, or
-/// it goes back when it fails. Done stays done; to start again, give it a new
-/// key.
-///
-/// Without sliding: press the knob, then the place that opens at the end of
-/// the track. With the keyboard, the arrow keys and End move the knob and
-/// Enter confirms at the end. In a right-to-left page it runs to the left.
+/// If [onConfirm] returns a Future, the knob shows that it is working and then
+/// a check mark, or goes back when it fails. Once done it stays done; give it a
+/// new key to use it again.
 ///
 /// ```dart
 /// Fluent2SlideToConfirm(label: r'Slide to pay $48.00', doneLabel: r'Paid $48.00', onConfirm: () {})
 /// ```
 class Fluent2SlideToConfirm extends StatelessWidget {
-  /// A track that says [label] and calls [onConfirm] at its end.
+  /// A track with [label] that calls [onConfirm] at its end.
   const Fluent2SlideToConfirm({
     super.key,
     required this.label,
@@ -60,27 +56,28 @@ class Fluent2SlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the track: what sliding does.
+  /// The text on the track, such as "Slide to pay".
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs,
-  /// it can't be slid again.
+  /// Called when the user has confirmed; null disables it. It can't be used
+  /// again while the returned Future runs.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; "Working" in the app's
+  /// language when null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The icon on the knob; null: a chevron.
+  /// The icon on the knob; an arrow when null.
   final Widget? icon;
 
-  /// Whether it deletes something: what the knob leaves behind it is in the
-  /// danger colour.
+  /// Whether it deletes something, which makes it red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; when null, the error goes to
+  /// Flutter's error report.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro fluent2.focusNode}
@@ -89,10 +86,11 @@ class Fluent2SlideToConfirm extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// This slide's style, over `components.confirm`.
-  /// It reads `fill` (what the knob leaves behind it), `foreground` (the
-  /// words), `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`,
-  /// `depth` and `shadows`.
+  /// Its style, over [Fluent2ComponentThemes.confirm].
+  ///
+  /// Uses only `fill` (the colour behind the handle), `foreground` (the text),
+  /// `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth`
+  /// and `shadows`.
   final Fluent2Style? style;
 
   @override
@@ -287,21 +285,19 @@ class Fluent2SlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a button that fills from its start while it is held, for a
-/// step that should never happen by accident, like deleting. Full, it confirms.
-/// Let go before, it empties again and says to keep holding.
+/// A button that has to be held until it is full, for a step that shouldn't
+/// happen by accident, such as deleting. When it is let go before, it empties
+/// again.
 ///
-/// [onConfirm] may return a Future: the button shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// If [onConfirm] returns a Future, the button shows that it is working and
+/// then a check mark, or that it failed. Once done it stays done; give it a new
+/// key to use it again.
 ///
 /// ```dart
 /// Fluent2HoldToConfirm(label: 'Hold to delete', isDestructiveAction: true, onConfirm: () {})
 /// ```
 class Fluent2HoldToConfirm extends StatelessWidget {
-  /// A button that says [label] and calls [onConfirm] once it is full.
+  /// A button with [label] that calls [onConfirm] when it is full.
   const Fluent2HoldToConfirm({
     super.key,
     required this.label,
@@ -317,30 +313,31 @@ class Fluent2HoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the button: what holding does.
+  /// The label, such as "Hold to delete".
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when the user has confirmed; null disables it. It can't be used
+  /// again while the returned Future runs.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; "Working" in the app's
+  /// language when null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// An icon before [label].
   final Widget? icon;
 
-  /// Whether it deletes something: its words, and what fills it, are in the
-  /// danger colour.
+  /// Whether it deletes something, which makes it red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; when null, the error goes to
+  /// Flutter's error report.
   final RawConfirmErrorCallback? onError;
 
   /// {@macro fluent2.focusNode}
@@ -349,10 +346,11 @@ class Fluent2HoldToConfirm extends StatelessWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// This button's style, over `components.confirm`.
-  /// It reads `fill` (what fills it), `foreground` (its icon and words),
-  /// `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Its style, over [Fluent2ComponentThemes.confirm].
+  ///
+  /// Uses only `fill` (what fills the button), `foreground` (the icon and the
+  /// text), `edge`, `side`, `shape`, `borderRadius`, `corners`, `textStyle`,
+  /// `depth` and `shadows`.
   final Fluent2Style? style;
 
   @override

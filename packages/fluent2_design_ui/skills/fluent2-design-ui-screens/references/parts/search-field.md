@@ -13,17 +13,17 @@ A search field narrows a list to what matches the words typed into it.
 
 `Fluent2SearchBox(…)`
 
-- `String? value`: The text it starts with; null starts empty.
+- `String? value`: The text.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`
-- `VoidCallback? onClear`: Called when the clear button empties it.
+- `VoidCallback? onClear`: Called when the clear button is pressed, after `onChanged` with an empty text.
 - `TextEditingController? controller`
 - `FocusNode? focusNode`
 - `String? hintText`: Prompt shown before a query is entered.
-- `Widget? hint`: `hintText` as a widget of the app's own, drawn in its place in the placeholder's type and text colour; `hintText` (or a `Text`'s words) still names the field to a screen reader.
-- `String? semanticLabel`: The spoken name; null says `hintText`.
+- `Widget? hint`: Shown instead of `hintText`, which still names the field for a screen reader.
+- `String? semanticLabel`: The name for a screen reader; the hint when null.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
-- `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`: how large it is drawn.
+- `Fluent2InputSize size = Fluent2InputSize.medium`: The size.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces

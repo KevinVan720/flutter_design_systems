@@ -20,35 +20,29 @@ import 'package:ui_core/ui_core.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// A toolbar's size, Fluent's `size`, which sets its space alone (Fluent's
-/// ToolbarButton is a medium button, 32, at every size): [small] 4 at its
-/// sides and none over and under; [medium] 4 over and under and 8 at its
-/// sides (the default); [large] 4 over and under and 20 at its sides.
+/// The space around the buttons of a toolbar. The buttons are always 32 tall.
 enum Fluent2ToolbarSize {
-  /// The small size.
+  /// 4 at the sides, none above and below.
   small,
 
-  /// The medium size.
+  /// 8 at the sides, 4 above and below; the default.
   medium,
 
-  /// The large size.
+  /// 20 at the sides, 4 above and below.
   large,
 }
 
 enum _ToolbarKind { button, toggle, divider }
 
-/// One part of a [Fluent2Toolbar]: a command ([Fluent2ToolbarItem.button]),
-/// an on/off command ([Fluent2ToolbarItem.toggle]) or Fluent's
-/// `ToolbarDivider` between groups ([Fluent2ToolbarItem.divider]). A
-/// command is its glyph alone (named by its label for a screen reader) or,
-/// with [showLabel], its glyph and its text.
+/// A button, a toggle or a divider in a [Fluent2Toolbar] or a
+/// [Fluent2ToolbarGroup].
 ///
 /// ```dart
 /// Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.share), label: 'Share', onPressed: share)
 /// ```
 @immutable
 class Fluent2ToolbarItem {
-  /// A command: [icon], named by [label], doing [onPressed].
+  /// A button with [icon]. [label] is its name, shown only with [showLabel].
   const Fluent2ToolbarItem.button({
     this.labelWidget,
     required Widget this.icon,
@@ -60,8 +54,8 @@ class Fluent2ToolbarItem {
        onChanged = null,
        checkedIcon = null;
 
-  /// An on/off command: [checked] wears [checkedIcon] on the subtle
-  /// selected surface; a press asks [onChanged] for the other state.
+  /// A button that is on or off, with [icon]. [label] is its name, shown only
+  /// with [showLabel].
   const Fluent2ToolbarItem.toggle({
     this.labelWidget,
     required Widget this.icon,
@@ -73,7 +67,7 @@ class Fluent2ToolbarItem {
   }) : _kind = _ToolbarKind.toggle,
        onPressed = null;
 
-  /// The hairline between two groups of commands.
+  /// A line between two groups of buttons.
   const Fluent2ToolbarItem.divider({this.labelWidget})
     : _kind = _ToolbarKind.divider,
       icon = null,
@@ -86,53 +80,44 @@ class Fluent2ToolbarItem {
 
   final _ToolbarKind _kind;
 
-  /// The item's glyph; null for a word-only item.
+  /// The icon; null for a divider.
   final Widget? icon;
 
-  /// The item's words, shown or read as its name.
+  /// The label, shown with [showLabel], and the name for a screen reader.
   final String? label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// Called when the item is pressed; null puts it out of use.
+  /// Called when a button is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// Whether a toggle item is on.
+  /// Whether a toggle is on.
   final bool checked;
 
-  /// Called with a toggle item's new state; null makes the item a plain button.
+  /// Called with the new value of a toggle; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The glyph a toggle item shows while on; null keeps [icon].
+  /// The icon while a toggle is on; when null, the filled version of a
+  /// [Fluent2Icon].
   final Widget? checkedIcon;
 
-  /// Draws the text after the glyph.
+  /// Whether the label is shown after the icon.
   final bool showLabel;
 
   bool get _isDivider => _kind == _ToolbarKind.divider;
 }
 
-/// Fluent 2's Toolbar: a row of subtle commands (icon buttons, toggles
-/// that stay pressed, labelled buttons) in groups split by its dividers,
-/// 4 over and under it and 8 at its sides. When the row runs out of space
-/// (measured at the commands' own size, so larger text folds sooner) its
-/// last commands fold into the more button at its end, which opens a
-/// [Fluent2Menu] of them (a toggle a checkable item). [vertical] stacks it
-/// in a column. 44 tall on a phone.
+/// A row of buttons for a page or an editor. The ones that don't fit move into
+/// a menu at the end.
 ///
-/// The toolbar is one Tab stop: Tab enters on the command last used, else
-/// the first, and the next Tab leaves. Left and Right (Up and Down when
-/// [vertical]) move between the commands, round the ends, mirrored right to
-/// left; Home and End go to the first and the last; commands that are off
-/// are passed over. Read as a group named [semanticLabel].
+/// For a few buttons inside other content, use [Fluent2ToolbarGroup].
 ///
 /// ```dart
 /// Fluent2Toolbar(items: [Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.add), label: 'New', onPressed: create), const Fluent2ToolbarItem.divider(), Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.share), label: 'Share', onPressed: share)])
 /// ```
 class Fluent2Toolbar extends StatelessWidget {
-  /// A toolbar of [items].
+  /// A toolbar with [items].
   const Fluent2Toolbar({
     required this.items,
     this.size = Fluent2ToolbarSize.medium,
@@ -142,17 +127,16 @@ class Fluent2Toolbar extends StatelessWidget {
     super.key,
   });
 
-  /// The toolbar's buttons, toggles and dividers, in order.
+  /// The buttons, toggles and dividers, in order.
   final List<Fluent2ToolbarItem> items;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The space around the buttons.
   final Fluent2ToolbarSize size;
 
-  /// Whether the items stand one under another.
+  /// Whether they are one below the other.
   final bool vertical;
 
-  /// What a screen reader calls the toolbar; null is "Toolbar" in the app's
-  /// language.
+  /// The name for a screen reader; "Toolbar" in the app's language when null.
   final String? semanticLabel;
 
   Fluent2ButtonSize get _buttonSize => _toolbarButtonSize;
@@ -174,10 +158,8 @@ class Fluent2Toolbar extends StatelessWidget {
   Widget _part(Fluent2ToolbarItem item) =>
       _toolbarPart(item, vertical: vertical);
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.toolbar], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -247,8 +229,7 @@ class Fluent2Toolbar extends StatelessWidget {
 // Fluent's ToolbarButton is a medium button at every toolbar size.
 const _toolbarButtonSize = Fluent2ButtonSize.medium;
 
-/// One part of a toolbar or a toolbar group: a subtle command, a toggle or
-/// a divider.
+/// A button, a toggle or a divider.
 Widget _toolbarPart(Fluent2ToolbarItem item, {required bool vertical}) {
   if (item._isDivider) {
     return vertical
@@ -296,21 +277,14 @@ Widget _toolbarPart(Fluent2ToolbarItem item, {required bool vertical}) {
   );
 }
 
-/// Fluent 2's ToolbarGroup: commands that belong together (a document's
-/// text formatting, a file's sharing) standing side by side as a
-/// toolbar's subtle buttons, toggles and dividers, read as a group named
-/// [semanticLabel]. It has no space of its own: it stands in a row or a
-/// [Fluent2Toolbar]'s place, and unlike a toolbar it never folds its
-/// commands into a more button: where they don't fit on one line (large
-/// text on a phone) they run on to the next. It keeps to its commands'
-/// width. Fluent joins no buttons in one frame: related acts share a
-/// toolbar's group, not a border.
+/// A few buttons that belong together, without the space around them that a
+/// [Fluent2Toolbar] has. The ones that don't fit go to the next line.
 ///
 /// ```dart
 /// Fluent2ToolbarGroup(semanticLabel: 'Share', items: [Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.link), label: 'Copy link', onPressed: copy), Fluent2ToolbarItem.button(icon: Fluent2Icon(Fluent2Icons.mail), label: 'Email', onPressed: email)])
 /// ```
 class Fluent2ToolbarGroup extends StatelessWidget {
-  /// A group of [items], read as [semanticLabel].
+  /// A group with [items].
   const Fluent2ToolbarGroup({
     required this.items,
     required this.semanticLabel,
@@ -319,19 +293,17 @@ class Fluent2ToolbarGroup extends StatelessWidget {
     super.key,
   });
 
-  /// The group's commands, toggles and dividers, in order.
+  /// The buttons, toggles and dividers, in order.
   final List<Fluent2ToolbarItem> items;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Whether the items stand one under another.
+  /// Whether they are one below the other.
   final bool vertical;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.toolbar], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -368,18 +340,14 @@ class Fluent2ToolbarGroup extends StatelessWidget {
   }
 }
 
-/// One toggle of a [Fluent2ToolbarToggleGroup]: Fluent's
-/// ToolbarRadioButton in a one-choice group, its ToolbarToggleButton in a
-/// group of any number. Its [icon] alone (named by [label] for a screen
-/// reader) or, with [showLabel], its glyph and its text; while chosen it
-/// wears [checkedIcon], else [icon]'s filled twin.
+/// A toggle of a [Fluent2ToolbarToggleGroup].
 ///
 /// ```dart
 /// Fluent2ToolbarToggle('flagged', icon: Fluent2Icon(Fluent2Icons.flag), label: 'Flagged')
 /// ```
 @immutable
 class Fluent2ToolbarToggle<T> {
-  /// A toggle that stands for [value].
+  /// A toggle for [value].
   const Fluent2ToolbarToggle(
     this.value, {
     this.labelWidget,
@@ -390,48 +358,38 @@ class Fluent2ToolbarToggle<T> {
     this.enabled = true,
   });
 
-  /// What the toggle stands for in the group's selection.
+  /// The value it stands for.
   final T value;
 
-  /// The toggle's glyph.
+  /// The icon.
   final Widget icon;
 
-  /// The toggle's words, shown with [showLabel] or read as its name.
+  /// The label, shown with [showLabel], and the name for a screen reader.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The glyph it wears while chosen; null wears [icon]'s filled twin.
+  /// The icon while it is selected; when null, the filled version of a
+  /// [Fluent2Icon].
   final Widget? checkedIcon;
 
-  /// Draws the text after the glyph.
+  /// Whether the label is shown after the icon.
   final bool showLabel;
 
-  /// False puts this toggle out of use.
+  /// Whether it can be used.
   final bool enabled;
 }
 
-/// Fluent 2's toolbar toggles that belong together, on the toolbar's
-/// subtle surfaces: a ToolbarRadioGroup (one choice of several: a list's
-/// layout) or, with [multiSelectionEnabled], ToolbarToggleButtons that
-/// share a name (such as mail filters). A chosen toggle uses the selected
-/// typeface and filled glyph. Tab enters the group once. Arrows choose in a
-/// single-choice group (Flutter's [RadioGroup], each toggle a `RawRadio`,
-/// with ui_core's [RawRadioGroupTraversal] round them) and move focus among
-/// independent toggles.
-/// Space and Enter activate the focused item. Read as a radio group or a group of toggles
-/// named [semanticLabel]. It keeps to its toggles' width, and where they don't
-/// fit on one line (large text on a phone) they run on to the next. One
-/// choice of a view's few modes with a sliding thumb is the segmented
-/// control ([Fluent2SegmentedButton]) instead.
+/// Toggles of a toolbar that belong together: only one can be selected, such as
+/// the alignment of a text, or several with [multiSelectionEnabled]. Outside a
+/// toolbar, use [Fluent2SegmentedButton].
 ///
 /// ```dart
 /// Fluent2ToolbarToggleGroup<String>(semanticLabel: 'Show', multiSelectionEnabled: true, toggles: const [Fluent2ToolbarToggle('flagged', icon: Fluent2Icon(Fluent2Icons.flag), label: 'Flagged'), Fluent2ToolbarToggle('attached', icon: Fluent2Icon(Fluent2Icons.attach), label: 'With files')], selected: shown, onSelectionChanged: (next) => setState(() => shown = next))
 /// ```
 class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
-  /// A group of [toggles], [selected] chosen.
+  /// A group with [toggles], of which [selected] are on.
   const Fluent2ToolbarToggleGroup({
     required this.toggles,
     required this.selected,
@@ -447,30 +405,27 @@ class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
   /// The toggles, in order.
   final List<Fluent2ToolbarToggle<T>> toggles;
 
-  /// The values of the chosen toggles.
+  /// The values of the selected toggles.
   final Set<T> selected;
 
-  /// Called with the new selection when the user changes it; null puts the
-  /// group out of use.
+  /// Called with the new selection; null disables the group.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Whether any number may be chosen (ToolbarToggleButtons); false is one
-  /// choice (a ToolbarRadioGroup).
+  /// Whether several can be selected at once.
   final bool multiSelectionEnabled;
 
-  /// Whether a one-choice group may be left with none chosen.
+  /// Whether the selected one can be turned off again, when only one can be
+  /// selected.
   final bool emptySelectionAllowed;
 
-  /// Whether the toggles stand one under another.
+  /// Whether they are one below the other.
   final bool vertical;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.toolbar]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.toolbar], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -557,9 +512,7 @@ class Fluent2ToolbarToggleGroup<T> extends StatelessWidget {
   }
 }
 
-/// A one-choice toolbar group: Flutter's [RadioGroup] of `RawRadio`s, each
-/// drawn as a toolbar toggle. Home and End still move to the first and last
-/// enabled toggles.
+/// A group in which one toggle can be selected.
 class _ToolbarRadioGroup<T> extends StatefulWidget {
   const _ToolbarRadioGroup({
     required this.toggles,
@@ -698,9 +651,7 @@ class _ToolbarRadioGroupState<T> extends State<_ToolbarRadioGroup<T>> {
   }
 }
 
-/// A toolbar toggle's hover: the pointer over it whatever the last input
-/// was, as over a pressable. `region` wraps the surface: it tracks the pointer,
-/// and the surface's whole box, its gaps too, takes the press.
+/// Tells [builder] whether the pointer is over the toggle.
 class _ToolbarRadio extends StatefulWidget {
   const _ToolbarRadio({super.key, required this.builder});
 
@@ -730,9 +681,7 @@ class _ToolbarRadioState extends State<_ToolbarRadio> {
   );
 }
 
-/// A toolbar toggle's surface in its states: an icon button's, or a toggle
-/// button's with its text, on the subtle appearance, ringed while the
-/// keyboard holds it.
+/// How a toggle looks in its state.
 class _ToggleFace<T> extends StatelessWidget {
   const _ToggleFace({
     required this.toggle,
@@ -816,7 +765,7 @@ class _ToggleFace<T> extends StatelessWidget {
   }
 }
 
-/// The more button a toolbar folds its last commands into.
+/// The button that opens the menu with the other buttons.
 class _More extends StatelessWidget {
   const _More({required this.items, required this.size});
 
@@ -869,8 +818,7 @@ class _More extends StatelessWidget {
   );
 }
 
-/// Fluent's `ToolbarDivider`: a vertical hairline in the default divider's
-/// stroke with 12 either side (a horizontal one in a vertical toolbar).
+/// A line between two groups of buttons.
 class _ToolbarDivider extends StatelessWidget {
   const _ToolbarDivider({required this.vertical});
 
@@ -892,8 +840,7 @@ class _ToolbarDivider extends StatelessWidget {
   }
 }
 
-/// A group at its own parts' width, at the start of a row or column that
-/// would stretch it, so neither its node nor its focus reaches past them.
+/// Keeps [child] at its own width.
 class _OwnWidth extends StatelessWidget {
   const _OwnWidth({required this.child});
 

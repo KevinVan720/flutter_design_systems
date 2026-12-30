@@ -17,18 +17,18 @@ A bottom navigation bar keeps the main places of an app within reach of the thum
 - `required List<Fluent2NavItem> items`: The destinations in reading order.
 - `required int selectedIndex`: Zero-based index of the visible page.
 - `required ValueChanged<int> onDestinationSelected`: Receives the index of the chosen destination.
-- `Widget? accessory`: What rides over the bar (a now-playing strip, a call in progress).
-- `Fluent2ShellAction? action`: The shell's act, floating over the bar's end.
-- `bool solid = false`: Paint the solid background and blur nothing (the media background).
+- `Widget? accessory`: Shown above the bar, such as a player or a call in progress.
+- `Fluent2ShellAction? action`: The app's main action, a floating button above the bar.
+- `bool solid = false`: Whether it has a solid background instead of a blurred one.
 
 ## Its pieces
 
 `Fluent2NavItem(icon, label, selectedIcon, labelWidget)`
 
-- `Widget icon`: The destination's glyph.
-- `String label`: The destination's word, under the glyph and spoken.
-- `Widget? selectedIcon`: The glyph while selected (Fluent's filled design); null wears `icon`'s filled twin.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
+- `Widget icon`: The icon.
+- `String label`: The label, also the name for a screen reader.
+- `Widget? selectedIcon`: The icon while selected; when null, `icon` is drawn filled.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
 
 Used with it: [`Fluent2ShellAction`](page.md).
 

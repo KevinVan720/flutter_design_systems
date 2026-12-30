@@ -74,6 +74,16 @@ void main() {
     }
   });
 
+  // Nothing runs under a phone's bar, so there is nothing to blur: a browser would
+  // do it anew in every frame of a page that scrolls.
+  testWidgets("a phone's bar blurs nothing", (tester) async {
+    for (final place in Place.tabs) {
+      await studio.open(tester, 'page=${place.name}');
+      expect(find.byType(CupertinoTabBar), findsOneWidget);
+      expect(find.byType(BackdropFilter), findsNothing, reason: place.name);
+    }
+  });
+
   testWidgets('an iPad has a tile for each place, and lists what is in it', (
     tester,
   ) async {

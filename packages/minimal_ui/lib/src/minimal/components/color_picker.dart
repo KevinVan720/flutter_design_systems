@@ -1,5 +1,4 @@
-/// A colour from an area, a hue slider, an alpha slider, a hex field and
-/// swatches, painted on ui_core's colour picker.
+/// A colour picker.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -18,34 +17,14 @@ import 'pressable.dart';
 const double _track = 12;
 const double _thumb = 16;
 
-/// The one gap between the picker's parts: the area, each strip, the hex
-/// row and the swatches.
+/// The gap between the area, the sliders and the fields.
 const double _gap = MinimalSpacing.s16;
 
-/// A strip's band: its track with half a gap above and below, so two
-/// strips stand one gap apart and each takes the hits nearer its own track.
+/// The height of a slider with half a gap above and below.
 const double _band = _track + _gap;
 
-/// A colour picked by eye or by number: a label's colour, a calendar's, a
-/// brand accent. A saturation and brightness area for the hue (its outline
-/// `shapes.small`, a hairline round it) over a hue slider and, with
-/// [showAlpha], an opacity slider on a checker; beside the hex field, a
-/// swatch of the colour; under them, [swatches] to pick at a press. One
-/// 16 px gap stands between each part and the next.
-///
-/// The area and each slider take the keyboard (an arrow a step, Shift ten)
-/// and tell a screen reader their values. Their gradients are the colour
-/// space itself, not reading order, so they run left to right in every
-/// language, as the area's saturation does: each thumb stands over its
-/// colour, and the right arrow moves it right. The hex field takes `#RGB`,
-/// `#RRGGBB` or `#RRGGBBAA` as typed. It spans a phone's column; from a
-/// tablet up it stops at [MinimalLayout.controlMax], on its start, as every
-/// control that fills its column does. The behaviour is ui_core's
-/// ([RawColorPicker]); Minimal paints it.
-///
-/// With no [onChanged] it is disabled: every part dims to the theme's [MinimalThemeData.disabledOpacity],
-/// takes no press, drag, typing or focus, and the hex field and the
-/// swatches tell a screen reader they are disabled.
+/// A colour picker: an area for the shade, a slider for the hue, a field for
+/// the hex code and your own [swatches].
 ///
 /// ```dart
 /// MinimalColorPicker(value: colour, onChanged: setColour, swatches: const [Color(0xFF2563EB), Color(0xFF16A34A)])
@@ -65,28 +44,23 @@ class MinimalColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// Called with the colour as it changes; null disables the picker.
+  /// Called with the colour as it changes; null disables it.
   final ValueChanged<Color>? onChanged;
 
-  /// Whether it offers an opacity slider (and the hex keeps its alpha).
+  /// Whether it has a slider for the opacity.
   final bool showAlpha;
 
-  /// Colours to pick at a press, under the field.
+  /// Colours to choose with one press, below the hex field.
   final List<Color> swatches;
 
-  /// The area's height; null takes the style's size, else 160.
+  /// The height of the area; null uses the style's size, or 160.
   final double? areaHeight;
 
-  /// The picker's style, over `components.colorPicker` (`disabled` without
-  /// [onChanged]; a swatch `selected` while it is the colour): `shape`,
-  /// `borderRadius` and `corners` the area's and the hex swatch's outline,
-  /// `side` (or `edge`) their borders, `shadows` and `depth` the area's lift,
-  /// `minimumSize`, `maximumSize` and `fixedSize` the area's height (under
-  /// [areaHeight]), `padding` space round the picker, and `overlay` and
-  /// `tapTargetSize` the swatches' press. The colour is the picker's: it has
-  /// no background, words or glyph of its own (the hex field takes
-  /// `components.textField`), so `fill`, `foreground`, `textStyle`,
-  /// `iconColor` and `iconSize` do not apply.
+  /// Its style, over [MinimalComponentThemes.colorPicker]. The size and the
+  /// shape are the area's.
+  ///
+  /// Doesn't use `backgroundColor`, `foregroundColor`, `textStyle` and
+  /// `iconSize`.
   final MinimalStyle? style;
 
   @override
@@ -389,15 +363,8 @@ class _MinimalColorPickerState extends State<MinimalColorPicker> {
   }
 }
 
-/// [slider], ui_core's, laid out at its thumb's target and stood in
-/// a [_band] (its track and half a gap above and below), widened past the
-/// column on both sides so the thumb's centre travels from half a thumb
-/// inside one edge to half a thumb inside the other, as a `MinimalSlider`'s
-/// does. What stands past the band paints but takes no hits, so two strips
-/// one gap apart split the space between them. It runs left to right in
-/// either reading direction, as ui_core's area does: right to left, ui_core
-/// would mirror the thumb and its arrow keys, while the strip under it keeps
-/// the colour's own order.
+/// [slider], a little wider than the column, so that its thumb reaches both
+/// ends of the track.
 Widget _bleed(RawColorSlider slider) {
   final target = slider.thumbSize;
   final reach = target.width / 2 - _thumb / 2;
@@ -422,9 +389,8 @@ Widget _bleed(RawColorSlider slider) {
   );
 }
 
-/// A channel's track: the hue spectrum, or the colour fading in over a
-/// checker; it reaches [overhang] past the thumbs' travel at both ends,
-/// the end colours held.
+/// Paints the track of a slider: the hues, or the colour over squares for the
+/// opacity. It reaches [overhang] past the thumb's travel.
 class _ChannelTrack extends CustomPainter {
   const _ChannelTrack({
     required this.channel,

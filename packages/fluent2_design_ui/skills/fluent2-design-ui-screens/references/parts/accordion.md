@@ -18,20 +18,20 @@ An accordion is a stack of headings that each open their own text.
 - `Set<Object>? expanded`: The open sections' values, when the caller keeps them.
 - `Set<Object> initiallyExpanded = const <Object>{}`: The values of the sections open at first.
 - `void Function(Object, bool)? onExpansionChanged`: Called with the section pressed and whether it is now open.
-- `Fluent2AccordionSize size = Fluent2AccordionSize.medium`: Fluent's `size`: the headers' height and type.
-- `Fluent2ExpandIconPosition expandIconPosition = Fluent2ExpandIconPosition.start`: Fluent's `expandIconPosition`: the chevron at the start or the end.
+- `Fluent2AccordionSize size = Fluent2AccordionSize.medium`: The size of the headers.
+- `Fluent2ExpandIconPosition expandIconPosition = Fluent2ExpandIconPosition.start`: Where the arrow is.
 - `int? headingLevel`: Each header's level to a screen reader.
 
 ## Its pieces
 
 `Fluent2AccordionItem(…)`
 
-- `Widget? titleWidget`: `title` as a widget of the app's own, drawn in its place; `title` still names it (for a screen reader, search and type-ahead).
-- `required Object value`: The value that names the section in the accordion's open set.
-- `required String title`: The header's words.
-- `required Widget child`: What the section shows while open.
-- `Widget? icon`: The glyph before `title`; null shows none.
-- `bool enabled = true`: False draws the header disabled; it does not open or shut.
+- `Widget? titleWidget`: Shown instead of `title`, which still names it for a screen reader.
+- `required Object value`: The value that identifies the section.
+- `required String title`: The title.
+- `required Widget child`: The content, shown while the section is open.
+- `Widget? icon`: An icon before `title`.
+- `bool enabled = true`: Whether it can be opened and closed.
 
 `Fluent2AccordionSize`: `small`, `medium`, `large`, `extraLarge`
 

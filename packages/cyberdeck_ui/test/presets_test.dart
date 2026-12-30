@@ -5,7 +5,6 @@
 library;
 
 import 'dart:convert';
-import 'dart:io';
 
 import 'package:cyberdeck_ui/cyberdeck_parts.dart'
     show RawCornerStyle, cyberdeckRegisteredFamily;
@@ -162,28 +161,6 @@ class _Parts extends StatelessWidget {
 
 void main() {
   setUpAll(_loadFonts);
-
-  // The README's presets are the example's, word for word, one block each.
-  test(
-    "the README names the example's presets and the file that builds them",
-    () {
-      const path = 'example/lib/presets/cyberdeck_presets.dart';
-      final readme = File('README.md')
-          .readAsStringSync()
-          .replaceAll(RegExp(r'\s+'), ' ');
-      expect(readme, contains('`$path`'));
-      final names = [
-        for (final m in RegExp(
-          r"name: '([^']+)'",
-        ).allMatches(File(path).readAsStringSync()))
-          m.group(1)!,
-      ].skip(1);
-      expect(names, isNotEmpty);
-      for (final name in names) {
-        expect(readme, contains(name), reason: name);
-      }
-    },
-  );
 
   // A palette a style may be worn in besides its own: the look's own inks,
   // and a brand's.

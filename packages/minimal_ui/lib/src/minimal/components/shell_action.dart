@@ -4,16 +4,14 @@ import 'package:flutter/widgets.dart';
 
 import 'app_shell.dart';
 
-/// The app's one act from every place of a [MinimalAppShell]: its glyph,
-/// what it does, and the text a screen reader hears for the icon-only
-/// square.
+/// The most important action of an app, for a [MinimalAppShell].
 ///
 /// ```dart
 /// MinimalShellAction(icon: const Icon(LucideIcons.plus), label: 'Add a book', onPressed: (context) => Navigator.of(context).push(MinimalPageRoute<void>(builder: (context) => const BookForm())))
 /// ```
 @immutable
 class MinimalShellAction {
-  /// The act beside the shell's places.
+  /// An action with [icon].
   const MinimalShellAction({
     required this.icon,
     required this.onPressed,
@@ -22,20 +20,19 @@ class MinimalShellAction {
     this.key,
   });
 
-  /// The glyph it wears.
+  /// The icon.
   final Widget icon;
 
-  /// What it does, given the context it was pressed in.
+  /// Called when pressed, with the context of the button.
   final void Function(BuildContext context) onPressed;
 
-  /// What the act does, announced for the icon-only square; null says
-  /// the localized "New".
+  /// The label in the sidebar, and the name for a screen reader elsewhere;
+  /// [MinimalLocalizations.create] when null.
   final String? label;
 
-  /// Accent-fill the square for the app whose act IS its standing
-  /// invitation; otherwise it wears the text colour.
+  /// Whether its button is in the accent colour.
   final bool primary;
 
-  /// The key of the action button.
+  /// The key of the button.
   final Key? key;
 }

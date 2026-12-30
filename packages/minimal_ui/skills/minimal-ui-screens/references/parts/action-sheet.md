@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showMinimalActionSheet(context, …)` gives `Future<void>`: Raises a `MinimalActionSheet` over the app from the bottom, on a dimmed page, with a Cancel row.
+`showMinimalActionSheet(context, …)` gives `Future<void>`: Opens a `MinimalActionSheet` with a cancel button.
 
 - `BuildContext context`
 - `required List<MinimalActionSheetAction> actions`: Lists the choices in reading order.
@@ -24,10 +24,10 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 `MinimalActionSheetAction(label, …)`
 
-- `Widget label`: What the action says.
-- `Widget? icon`: A glyph before the label.
-- `VoidCallback? onPressed`: Null greys the action.
-- `bool destructive = false`: The action deletes or discards: its text takes the destructive colour.
+- `Widget label`: The label.
+- `Widget? icon`: An icon before the label.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `bool destructive = false`: Whether it deletes or discards something: its text is red.
 
 Used with it: [`MinimalButton`](button.md).
 

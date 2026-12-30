@@ -1,19 +1,13 @@
-/// The room over and under a button's words that gives way when the button is held
-/// lower than it would stand.
+/// The space above and below a button's label.
 library;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Puts [room] over and under [child], a button's words in at most [lines] lines
-/// of [line] each.
-///
-/// In a button that is held lower than it would stand (in a bar, in a box an app
-/// gives it) the words come first: the room gives way, and of the lines only
-/// those are set that stand there whole, so the last one ends in the words' own
-/// ellipsis and is not cut off by the button's edge.
+/// Adds [room] above and below [child], a button's label. In a button that is lower than that, the space shrinks first,
+/// and then whole lines are left out.
 class Fluent2WordsRoom extends SingleChildRenderObjectWidget {
-  /// [child] with [room] over and under it, where there is any.
+  /// [child] with [room] above and below it.
   const Fluent2WordsRoom({
     super.key,
     required this.room,
@@ -22,13 +16,13 @@ class Fluent2WordsRoom extends SingleChildRenderObjectWidget {
     required super.child,
   });
 
-  /// What is left free over the words, and under them.
+  /// The space above the label, and the same below it.
   final double room;
 
-  /// One line's height, at the reader's text size.
+  /// The height of one line at the current text size.
   final double line;
 
-  /// The most lines the words may take.
+  /// The most lines.
   final int lines;
 
   @override

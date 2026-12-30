@@ -8,18 +8,13 @@ import '../helpers/slots.dart';
 import '../theme.dart';
 import 'tag.dart';
 
-/// A glyph in a square — the leading element of a row that names a kind of
-/// thing (a settings entry, a category, an integration): 28 px by default,
-/// the glyph in the tone's colour. The neutral tone stands on the surface in a
-/// 1 px hairline; any other tone fills with its quiet tint and draws no border,
-/// as a toned tag (the tone's colour and fill are its only colours).
-/// Decorative: the row beside it says the text.
+/// An icon on a small square, such as for a setting at the start of its row.
 ///
 /// ```dart
 /// MinimalListTile(title: Text('Notifications'), leading: MinimalIconTile(Icon(LucideIcons.bell)))
 /// ```
 class MinimalIconTile extends StatelessWidget {
-  /// [icon] on a tinted square.
+  /// [icon] on a square.
   const MinimalIconTile(
     this.icon, {
     super.key,
@@ -28,22 +23,20 @@ class MinimalIconTile extends StatelessWidget {
     this.style,
   });
 
-  /// The glyph.
+  /// The icon.
   final Widget icon;
 
-  /// The tint and the glyph's colour.
+  /// What it means, which gives it its colour.
   final MinimalTone tone;
 
-  /// The square's side: 24, 28, 32 or 40; null takes the style's size, else
-  /// 28. The glyph steps with it.
+  /// Its width and height; null uses the style's size, or 28. The size of the
+  /// icon follows it.
   final double? size;
 
-  /// The tile's style, over `components.iconTile`: `fill` the square (the
-  /// tone's tint unless given), `side` (or `edge`) its border, `shape`,
-  /// `borderRadius` and `corners` its outline, `shadows` and `depth` a
-  /// lift, `minimumSize`, `maximumSize` and `fixedSize` its side (the
-  /// shorter one) where [size] is null, and `iconColor` and `iconSize` the
-  /// glyph.
+  /// Its style, over [MinimalComponentThemes.iconTile].
+  ///
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle`, `overlayColor` and
+  /// `tapTargetSize`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override

@@ -20,13 +20,7 @@ import 'pressable.dart';
 import 'status.dart';
 import 'tag.dart';
 
-/// The table's measure: its header band, its rows (a dense 40, the tap
-/// minimum tap target itself and under the list's 44, because a table row is read far
-/// more than it is tapped), the side inset of its first and last cells
-/// (the screen gutter, so the first column lines up with the page's type
-/// above it), the header's type and sort glyph, a text cell's vertical
-/// padding, and how far a sortable header's tap area reaches above the
-/// band. The space between columns is [MinimalColumnMetrics]'.
+/// Sizes of a table.
 abstract final class _TableMetrics {
   static const double header = 30;
   static const double row = 40;
@@ -37,31 +31,15 @@ abstract final class _TableMetrics {
   static const double cellPad = 6;
 }
 
-/// One column of a [MinimalTable]: its header [label], how much of the width
-/// it takes, and how its cells print.
-///
-/// A column is either a fixed [width] or a share of what the fixed ones
-/// leave ([flex]). Under a larger text scale a fixed width grows as far as
-/// its header, its text cells or its badges need (never past the scale
-/// itself). Columns share the width by need: where the table is short of
-/// space a fixed column first gives up its space past its content, then the
-/// gaps close from 16 to 8 px (never between two [numeric] or [mono]
-/// columns, whose figures would read as one), then the shared columns'
-/// words are cut, never under 72 px and never into a badge. A column with
-/// a widget cell keeps its width, and its widgets shorten.
-///
-/// [numeric] is the figure register — mono, tabular and right-aligned, so a
-/// column of quantities or times lines up on its last digit. [mono] prints
-/// an identifier column (`1047`, `HAB-4`) in the quiet mono without
-/// right-aligning it. [sortable] makes the header a control that reports to
-/// [MinimalTable.onSort]; the table never reorders rows itself.
+/// A column of a [MinimalTable]. Without a [width] it shares what the others
+/// leave, by [flex].
 ///
 /// ```dart
 /// MinimalColumn('Qty', width: 44, numeric: true, sortable: true)
 /// ```
 @immutable
 class MinimalColumn {
-  /// A column headed [label].
+  /// A column labelled [label].
   const MinimalColumn(
     this.label, {
     this.width,
@@ -72,89 +50,76 @@ class MinimalColumn {
     this.alignEnd,
   }) : assert(width == null || width > 0, 'a fixed column has a width');
 
-  /// The header text; the table upper-cases it.
+  /// Its label, shown in capitals.
   final String label;
 
-  /// A fixed width in logical pixels; null shares the free width by [flex].
+  /// Its width. It grows with the reader's text size, and can shrink to its
+  /// content; null shares the rest.
   final double? width;
 
-  /// Its share of the width over what the shared columns' words ask for,
-  /// when it has no fixed width.
+  /// Its share of the width that is left over, without a [width].
   final int flex;
 
-  /// Figures: mono, tabular, right-aligned.
+  /// Whether it holds numbers: in Geist Mono, at the end.
   final bool numeric;
 
-  /// Identifiers: mono in the quiet text colour, aligned at the start.
+  /// Whether it holds ids or codes: in Geist Mono, in grey.
   final bool mono;
 
-  /// Whether its header sorts the table.
+  /// Whether pressing its label calls [MinimalTable.onSort].
   final bool sortable;
 
-  /// Right-align the column's header and cells; null aligns [numeric]
-  /// columns at the end and everything else at the start.
+  /// Whether its cells stand at the end. When null, only [numeric] ones do.
   final bool? alignEnd;
 
   bool get _end => alignEnd ?? numeric;
 }
 
-/// One cell of a [MinimalTableRow]: plain text in the column's register, a
-/// status badge, or any widget.
-///
-/// Text inherits its column's register — mono for [MinimalColumn.numeric]
-/// and [MinimalColumn.mono] columns, 13 px Geist otherwise. [strong] is the
-/// row's name (a customer, a habit) at medium weight; [tone] tints the
-/// text for a value that needs the eye (a late time).
+/// A cell of a [MinimalTableRow]: a text, a status badge or any widget.
 ///
 /// ```dart
 /// MinimalCell.badge('Ready', tone: MinimalTone.success)
 /// ```
 @immutable
 class MinimalCell {
-  /// A text cell.
+  /// A text.
   const MinimalCell(String this.text, {this.strong = false, this.tone})
     : child = null,
       badge = false;
 
-  /// A [MinimalStatusBadge]: the table's status register (`● Ready`).
+  /// A [MinimalStatusBadge] labelled [text].
   const MinimalCell.badge(String this.text, {this.tone = MinimalTone.neutral})
     : child = null,
       strong = false,
       badge = true;
 
-  /// Any widget, aligned like the column's text.
+  /// Any widget. It isn't measured, so give its column a [MinimalColumn.width].
   const MinimalCell.widget(Widget this.child)
     : text = null,
       strong = false,
       tone = null,
       badge = false;
 
-  /// What the cell prints.
+  /// The text.
   final String? text;
 
-  /// A widget in place of text.
+  /// The widget in place of a text.
   final Widget? child;
 
-  /// Whether it prints in the strong text colour: a row's name.
+  /// Whether the text stands out, for the name of the row.
   final bool strong;
 
-  /// Its tone: a status's.
+  /// What the value means, which gives it its colour.
   final MinimalTone? tone;
 
-  /// Whether it prints as a status badge.
+  /// Whether it is a status badge.
   final bool badge;
 }
 
-/// How strong a faded row prints: faint, its quietest words still at 2.6:1
-/// on the page in light and dark mode (at half strength they read under 2:1).
+/// The opacity of a faded row.
 const double _faded = 0.7;
 
-/// One row of a [MinimalTable]: its cells, one per column, and its state.
-///
-/// [faded] is the settled row that stays for reference (picked up, closed),
-/// drawn fainter with its quietest words still read; [selected] is the row the page is acting on, on the
-/// selection fill. [onPressed] overrides
-/// the table's [MinimalTable.onRowPressed] for this row.
+/// A row of a [MinimalTable], with a cell for each column.
 ///
 /// ```dart
 /// MinimalTableRow([MinimalCell('1039'), MinimalCell('Jonas Weber')], faded: true)
@@ -170,56 +135,35 @@ class MinimalTableRow {
     this.semanticLabel,
   });
 
-  /// Its cells, one per column.
+  /// The cells, one for each column.
   final List<MinimalCell> cells;
 
-  /// Whether it prints faint: archived, past.
+  /// Whether it is paler, for something that is done or closed.
   final bool faded;
 
   /// Whether it is selected.
   final bool selected;
 
-  /// Opens the row; null leaves it still.
+  /// Called when pressed; null calls [MinimalTable.onRowPressed].
   final VoidCallback? onPressed;
 
-  /// What a screen reader announces for the row; null reads its cells.
+  /// What a screen reader reads for the row; null reads its cells.
   final String? semanticLabel;
 }
 
-/// Minimal's dense data table — the back-office list where every row is
-/// a record and every column a field: a 30 px header on the quiet fill
-/// with uppercase labels, 40 px rows divided by hairlines (the dense-list
-/// register under the list's 44, at the minimum tap target, with the table
-/// palette's 36 and the menu's 32), figures in
-/// right-aligned mono, dot badges for status, and no card around it. It
-/// runs edge to edge, so stand it in a `padding: EdgeInsets.zero` screen.
+/// A table. Your app sorts it: [onSort] gives the column, and the app passes
+/// the rows in the new order. For one that sorts, filters and pages by itself,
+/// use a `MinimalDataTable`.
 ///
-/// Sorting is the page's: tap a [MinimalColumn.sortable] header and
-/// [onSort] reports the column and direction; the page reorders [rows] and
-/// passes [sortColumn] and [sortAscending] back for the indicator — `↑` or
-/// `↓` after that column's label, the only glyph a header prints. Its
-/// columns stand 16 px apart where there is space and share the width by
-/// need ([MinimalColumn]). When they cannot fit without cutting what must
-/// stay whole, the table scrolls sideways as one piece, every word whole
-/// (each column at its want), its text fading at
-/// the cut edge while its band and rules run on to the frame's edge, rather
-/// than spill out of what holds it.
-///
-/// The header stays put while the rows scroll under it in two cases. Given
-/// a bounded height (an `Expanded`, a `SizedBox`), the table scrolls its
-/// own rows. In a scrolling page, use [MinimalTable.sliver] inside a
-/// `CustomScrollView` (a `scroll: false` screen): the header pins to the
-/// top of the page while the table's rows pass under it, and leaves with
-/// the table's last row; a sortable pinned header stands on a 7 px band of
-/// the page's background, its tap area's reach. A plain [MinimalTable] in a
-/// scrolling page is as
-/// tall as its rows, and its header scrolls away with them.
+/// With a limited height its rows scroll under the header; in a scrolling page
+/// use [MinimalTable.sliver]. When the columns don't fit, the table scrolls
+/// sideways.
 ///
 /// ```dart
 /// MinimalTable(columns: const [MinimalColumn('#', width: 40, mono: true), MinimalColumn('Customer'), MinimalColumn('Qty', width: 38, numeric: true)], rows: [for (final o in orders) MinimalTableRow([MinimalCell(o.id), MinimalCell(o.name, strong: true), MinimalCell('${o.qty}')])], onRowPressed: open)
 /// ```
 class MinimalTable extends StatelessWidget {
-  /// A table of [rows] under [columns].
+  /// A table of [rows] with [columns].
   const MinimalTable({
     super.key,
     required this.columns,
@@ -233,9 +177,8 @@ class MinimalTable extends StatelessWidget {
     this.style,
   }) : _sliver = false;
 
-  /// The table as a sliver, for a `CustomScrollView`: its header pins while
-  /// its rows scroll under it. A table too wide for the view scrolls
-  /// sideways as one piece instead, its header with it.
+  /// A table for a `CustomScrollView`, whose header stays at the top while its
+  /// rows scroll. When it scrolls sideways, the header scrolls away too.
   const MinimalTable.sliver({
     super.key,
     required this.columns,
@@ -249,59 +192,44 @@ class MinimalTable extends StatelessWidget {
     this.style,
   }) : _sliver = true;
 
-  /// The columns, start to end.
+  /// The columns.
   final List<MinimalColumn> columns;
 
-  /// The rows, top to bottom.
+  /// The rows.
   final List<MinimalTableRow> rows;
 
-  /// A tapped row's index in [rows]; null leaves rows inert.
+  /// Called with the index of the row that is pressed; null for rows that can't
+  /// be pressed.
   final ValueChanged<int>? onRowPressed;
 
-  /// The column the rows are sorted by, for the header's indicator.
+  /// The index of the column the rows are sorted by, which gets an arrow.
   final int? sortColumn;
 
-  /// Whether the sorted column runs up.
+  /// Whether they are sorted from low to high.
   final bool sortAscending;
 
-  /// A sortable header was tapped: the column, and the direction the page
-  /// should sort it in (the other way when it already sorts by it).
+  /// Called with the index of the column whose label is pressed, and whether to
+  /// sort from low to high; null for a table that can't be sorted.
   final void Function(int column, bool ascending)? onSort;
 
-  /// The quiet line a table with no rows prints under its header.
+  /// Shown when there are no rows; [MinimalLocalizations.noRows] when null.
   final Widget? emptyLabel;
 
-  /// The narrowest the table lays out before it scrolls sideways. It is
-  /// never less than the columns need uncut: each fixed column's content
-  /// (all of a widget column's width), each shared column's words up to
-  /// 72 px and its badges whole, 8 px between columns.
+  /// The least width of the table; where there is less room it scrolls
+  /// sideways. It is never less than the columns need.
   final double? minWidth;
 
-  /// The table's style, over `components.table`. For each row's state
-  /// (`selected`), `fill` is the row's surface (the selection overlay when
-  /// selected, none otherwise); `side` (or `edge`) is the rules between the
-  /// rows and round the header band; `shape`, `borderRadius` and `corners`
-  /// outline a row's surface and the sortable headers' pressed overlay; `padding` is
-  /// the inset at either end of a row and the cells' space above and below;
-  /// `minimumSize`, `maximumSize` and `fixedSize` hold a row's height (the
-  /// header band keeps its 30 px); `foreground` colours the plain cells (an id,
-  /// a figure or a toned cell keeps its colour) and `textStyle` merges over
-  /// every text cell's type, measured as drawn. `iconSize` sizes the sorted
-  /// column's arrow. The header keeps its register.
+  /// Its style, over [MinimalComponentThemes.table]; [WidgetState.selected] is
+  /// a selected row. `backgroundColor`, `shape` and the height are those of a
+  /// row, `side` is the lines, `iconSize` the sort arrow.
+  ///
+  /// Doesn't use `depth`, `shadows`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   final bool _sliver;
 
-  /// Each column as the width plan sees it, from what its content needs:
-  /// its header (with space for the sort arrow), its text cells and its
-  /// badges, measured at the text scale.
-  ///
-  /// A fixed column takes its declared width, grown under a larger text
-  /// scale as far as its content needs and never past the scale itself (a
-  /// faded `Picked up` keeps its one word); short of space it gives way down
-  /// to its content. A widget cell is not measured, so a column with one
-  /// keeps its width. A shared column wants its widest words, and is cut to
-  /// no less than 72 px of them and never into a badge.
+  /// What each column needs for its label, its texts and its badges, at the
+  /// reader's text size.
   List<MinimalPlanColumn> _plan(BuildContext context, RawStyleOf so) {
     final t = context.minimalTheme;
     final scaler = MediaQuery.textScalerOf(context);
@@ -602,14 +530,11 @@ class MinimalTable extends StatelessWidget {
   }
 }
 
-/// The header's register: [MinimalThemeData.label] a step down.
+/// The text style of the header.
 TextStyle _headerType(MinimalThemeData t) =>
     t.label.copyWith(fontSize: _TableMetrics.headerType);
 
-/// A text cell's register in [column]: mono for figures and identifiers,
-/// 13 px Geist otherwise. Mono cells (ids, quantities, times) keep the
-/// quiet text colour so the row's name leads; a strong or toned cell asks for the
-/// eye.
+/// The text style of [cell] in [column].
 TextStyle _cellStyle(
   MinimalThemeData t,
   MinimalColumn column,
@@ -629,15 +554,10 @@ TextStyle _cellStyle(
   return cell.strong ? style.medium : style;
 }
 
-/// The table's columns laid out for one width: the plan's widths and gaps,
-/// and the column (the last shared one) that takes what rounding leaves.
+/// The widths of the columns, and the column that takes what is left over.
 typedef _Layout = ({MinimalColumnPlan plan, int? fill, EdgeInsets inset});
 
-/// Lays [cells] out on the table's grid: each column at its planned width,
-/// the planned gaps between, the inset at both ends. Cells are centred on
-/// the row and each cell's words carry their capitals on its middle, so a
-/// 12 px mono id and a 13 px name read as one line (their baselines a third
-/// of a pixel apart), level with a badge or a control in the next cell.
+/// [cells] in a row, at the widths of [layout].
 Widget _grid(_Layout layout, List<Widget> cells, {bool lend = false}) {
   final n = cells.length;
   (double, double) side(int i) => lend ? _lent(layout, i, n) : (0.0, 0.0);
@@ -666,10 +586,8 @@ Widget _grid(_Layout layout, List<Widget> cells, {bool lend = false}) {
   );
 }
 
-/// The halves of the gaps at column [i]'s start and end (of [n]) its header
-/// cell takes, padding its text back by as much: a sortable header's
-/// target reaches into the space between columns, its text keeps their
-/// column.
+/// How much of the gaps before and after column [i] its label takes, for a
+/// larger tap target.
 (double, double) _lent(_Layout layout, int i, int n) => (
   i > 0 ? layout.plan.gapBefore(i) / 2 : 0.0,
   i + 1 < n ? layout.plan.gapBefore(i + 1) / 2 : 0.0,
@@ -746,7 +664,7 @@ class _HeaderRow extends StatelessWidget {
   }
 }
 
-/// A rule kept for its space on a table's background, which draws it.
+/// A line that isn't visible, where the background draws it.
 const Color _clear = Color(0x00000000);
 
 class _HeaderCell extends StatelessWidget {
@@ -765,7 +683,7 @@ class _HeaderCell extends StatelessWidget {
   final OutlinedBorder shape;
   final double glyphSize;
 
-  /// The gaps' halves at its start and end the cell takes ([_lent]).
+  /// How much of the gaps before and after it the cell takes.
   final (double, double) lent;
   final TextStyle type;
   final bool active;
@@ -876,7 +794,7 @@ class _BodyRow extends StatelessWidget {
   final _Layout layout;
   final MinimalTableRow row;
 
-  /// The table's last row, drawn without the rule under it.
+  /// Whether it is the last row, which has no line below.
   final bool last;
   final List<MinimalStyle?> styles;
   final VoidCallback? onPressed;

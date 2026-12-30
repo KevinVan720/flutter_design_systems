@@ -1,9 +1,7 @@
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// The menu-button pattern's opening keys: a control that opens a menu
-/// opens it on Enter and Space (its press) and on Down. (A context menu's
-/// keys, Shift+F10 and the context-menu key, are ui_core's.)
+/// The keys that open a menu.
 final Set<LogicalKeyboardKey> _openingKeys = {
   LogicalKeyboardKey.enter,
   LogicalKeyboardKey.numpadEnter,
@@ -12,15 +10,11 @@ final Set<LogicalKeyboardKey> _openingKeys = {
   LogicalKeyboardKey.arrowDown,
 };
 
-/// Whether a menu opening now was opened from the keyboard: one of the keys
-/// that opens a menu is held as it opens. A menu the keyboard opened starts
-/// on its chosen item; one the pointer opened starts on none.
+/// Whether the menu that opens now was opened from the keyboard.
 bool minimalOpenedByKeys() =>
     HardwareKeyboard.instance.logicalKeysPressed.any(_openingKeys.contains);
 
-/// [child], a control that opens a menu with [open], also opening it on
-/// Down; null [open] leaves [child] as it is. Takes no focus and adds no
-/// semantics of its own.
+/// [child] with the arrow down key calling [open]; null adds nothing.
 Widget minimalOpensOnDown({
   required VoidCallback? open,
   required Widget child,
@@ -42,11 +36,10 @@ Widget minimalOpensOnDown({
   );
 }
 
-/// Inside it, a pressable under keyboard focus draws no ring: the row it
-/// presses paints the keyboard's place itself (an open menu's item, on the
-/// muted fill).
+/// Hides the focus ring of the controls in [child], where the row around them
+/// shows the focus.
 class MinimalPaintsFocus extends InheritedWidget {
-  /// [child]'s pressables leaving their focus to the row.
+  /// [child] without focus rings.
   const MinimalPaintsFocus({super.key, required super.child});
 
   /// Whether [context] is inside one.

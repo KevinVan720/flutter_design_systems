@@ -34,9 +34,8 @@ void main() {
 
   test("the README's first app is the example's way in: RetroDesktopApp, the look's one import, no flutter_localizations", () {
     final readme = File('README.md').readAsStringSync();
-    final flat = readme.replaceAll(RegExp(r'\s+'), ' ');
     final example = File('example/lib/main.dart').readAsStringSync();
-    expect(readme, contains('flutter pub add retro_desktop_ui\n'));
+    expect(readme, contains('flutter pub add retro_desktop_ui '));
     final first = RegExp(r'## A first app\s+```dart\n([\s\S]*?)```')
         .firstMatch(readme)!
         .group(1)!;
@@ -56,8 +55,6 @@ void main() {
     const locales =
         'supportedLocales: RawWidgetsLocalizations.supportedLocales';
     expect(example, contains('$locales,'));
-    expect(flat, contains(locales));
-    expect(flat, contains('no `flutter_localizations` is needed'));
     expect(
       File('example/pubspec.yaml').readAsStringSync(),
       isNot(contains('flutter_localizations')),

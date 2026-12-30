@@ -14,23 +14,22 @@ import 'controls.dart';
 import 'face.dart';
 import 'styled.dart';
 
-/// A button's fill, as `MinimalButtonVariant` names them: the primary
-/// fill, the bordered neutral, bare colour, the destructive fill.
+/// The kinds of button, as `MinimalButtonVariant`.
 enum MinimalButtonTone {
-  /// The primary fill.
+  /// The accent colour.
   primary,
 
-  /// The bordered neutral.
+  /// With a border.
   secondary,
 
-  /// Bare colour.
+  /// Only a label.
   ghost,
 
-  /// The destructive fill.
+  /// Red.
   destructive,
 }
 
-/// A button's height, as `MinimalButtonSize` names them: 28, 32 or 40 px.
+/// The heights of a button, as `MinimalButtonSize`.
 enum MinimalButtonScale {
   /// 28 px.
   small,
@@ -42,11 +41,8 @@ enum MinimalButtonScale {
   large,
 }
 
-/// The destructive fill and the text on it. In light mode, the danger tone. In
-/// dark mode the full tone stands off the dark background as hard as the accent
-/// does, so a Discard would shout over the Save beside it: the fill is the
-/// tone at 60% over the background, as shadcn's dark destructive is, and the
-/// words are white.
+/// The background and the text colour of a destructive button. In dark mode the
+/// red is darker than [MinimalThemeData.destructive].
 (Color, Color) minimalDangerFill(MinimalThemeData t) {
   if (t.isLightAppearance) return (t.destructive, t.destructiveForeground);
   return (
@@ -55,11 +51,9 @@ enum MinimalButtonScale {
   );
 }
 
-/// A `MinimalButton`'s paint for [tone], [scale] and [style], at the theme
-/// in force where it is made.
+/// Paints a `MinimalButton`, for your own control that should look like one.
 class MinimalButtonPaint {
-  /// The paint of a button of [tone] and [scale], [style] over the tone's
-  /// component theme.
+  /// How a button of [tone] and [scale] is drawn; [style] wins over the theme's.
   factory MinimalButtonPaint.of(
     BuildContext context, {
     MinimalButtonTone tone = MinimalButtonTone.primary,
@@ -125,37 +119,37 @@ class MinimalButtonPaint {
     required this.type,
   });
 
-  /// The theme it was made at.
+  /// The theme.
   final MinimalThemeData t;
 
-  /// The style layers, the caller's over the variant's.
+  /// The styles, yours before the theme's.
   final List<MinimalStyle?> layers;
 
-  /// The variant's fill; null for a bare (ghost) button.
+  /// The background; null for a button that is only a label.
   final Color? bg;
 
-  /// The variant's colour.
+  /// The colour of the label.
   final Color fg;
 
-  /// The variant's border colour; null for none.
+  /// The colour of the border; null for none.
   final Color? border;
 
-  /// The size's height, before density and text size.
+  /// The height, before density and text size.
   final double height;
 
-  /// The size's side padding.
+  /// The side padding.
   final double hPad;
 
-  /// The size's glyph.
+  /// The size of the icon.
   final double iconSize;
 
-  /// The size's type.
+  /// The style of the label.
   final TextStyle type;
 
-  /// The style at rest, as a pressable reads it.
+  /// The style of an enabled button that nothing touches.
   RawStyleOf get rest => RawStyleOf(layers, const {});
 
-  /// The surface and label colors for this button's current state.
+  /// The background and the text colour for the states in [style].
   (Color?, Color) colors(RawStyleOf style) {
     final disabled = style.states.contains(WidgetState.disabled);
     return (
@@ -164,8 +158,8 @@ class MinimalButtonPaint {
     );
   }
 
-  /// The button's box for [states], its [content] drawn in the foreground
-  /// colour of the moment; [expand] fills the width.
+  /// The button for [states] around [content], which gets the text colour. With
+  /// [expand] it fills the width.
   Widget box(
     BuildContext context,
     Set<WidgetState> states, {

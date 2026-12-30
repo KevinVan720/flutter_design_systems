@@ -8,8 +8,7 @@ import 'package:ui_core/ui_core.dart';
 import '../styled.dart';
 import '../theme.dart';
 
-/// [corners] over a part's own [own], every step as given; null when
-/// [corners] names none (the part draws its own corners).
+/// [corners] with [own] for those it doesn't name; null when it names none.
 RawCorners? fluent2PartCorners(
   Fluent2ThemeData t,
   RawCorners? corners,
@@ -19,9 +18,8 @@ RawCorners? fluent2PartCorners(
   return corners.over(RawCorners.all(own));
 }
 
-/// The outline [corners] draw on a part whose own step is [own], each corner
-/// at its step in [t]'s scale, start and end as the part reads; null when
-/// [corners] names none.
+/// The outline with [corners], and [own] for those it doesn't name; null when
+/// it names none.
 OutlinedBorder? fluent2CornersOutline(
   Fluent2ThemeData t,
   RawCorners? corners,
@@ -31,8 +29,8 @@ OutlinedBorder? fluent2CornersOutline(
   return drawn == null ? null : t.shapeScheme.corners.borderOf(drawn);
 }
 
-/// The outline [radius] draws: each corner at its radius, cut in [t]'s corner
-/// style; null when [radius] is null (the part draws its own corners).
+/// The outline with [radius] in the theme's corner style; null when [radius] is
+/// null.
 OutlinedBorder? fluent2RadiusOutline(
   Fluent2ThemeData t,
   BorderRadiusGeometry? radius,
@@ -40,20 +38,17 @@ OutlinedBorder? fluent2RadiusOutline(
     ? null
     : RawCornerBorder(style: t.shapeScheme.corners.style, borderRadius: radius);
 
-/// [outer] for a surface [by] inside it (a switch's thumb in its track, a
-/// radio's dot in its ring, a chosen plate in its strip), drawn on the
-/// inner surface's own rect: its corners run concentric with [outer]'s. An
-/// outline ui_core cannot inset is drawn as given.
+/// [outer] for something that lies [by] inside it, with corners that follow the
+/// outer ones.
 OutlinedBorder fluent2Within(OutlinedBorder outer, EdgeInsetsGeometry by) =>
     RawCornerBorder.maybeFrom(outer)?.inset(by) ?? outer;
 
-/// The radius of a round end in [corners] on a part [height] tall: half its
-/// height, at most the scale's `fullMaxRadius`.
+/// The radius of a fully round end at [height], limited by the scale's
+/// `fullMaxRadius`.
 double fluent2RoundEnd(RawCornerScale corners, double height) =>
     math.min(height / 2, corners.fullMaxRadius ?? double.infinity);
 
-/// The radius [step] stands for in [t]'s scale on a part [height] tall: a
-/// full corner is a round end ([fluent2RoundEnd]).
+/// The radius of [step] in the theme at [height].
 Radius fluent2StepRadius(Fluent2ThemeData t, RawCorner? step, double height) =>
     switch (step) {
       null || RawCorner.none => Radius.zero,
@@ -63,9 +58,7 @@ Radius fluent2StepRadius(Fluent2ThemeData t, RawCorner? step, double height) =>
       _ => Radius.circular(t.shapeScheme.corners.radius(step)),
     };
 
-/// [corners] as radii on a part [height] tall, those whose flag is false
-/// left square: what a joined part (a split button's half, a sheet's top
-/// edge) draws.
+/// [corners] as radii at [height]; a corner whose flag is false is square.
 BorderRadiusDirectional fluent2CornerRadii(
   Fluent2ThemeData t,
   RawCorners corners,
@@ -87,15 +80,11 @@ BorderRadiusDirectional fluent2CornerRadii(
       : Radius.zero,
 );
 
-/// What Fluent 2's parts read of their corners.
+/// Reads a component's corners from its style.
 extension Fluent2CornerReading on Fluent2StyleOf {
-  /// The outline a part whose own step is [own] draws: a layer's `shape`
-  /// as given (it wins); else a layer's `borderRadius`, cut in [t]'s corner
-  /// style; else a layer's `corners` over the part's own, drawn in [t]'s
-  /// scale. A layer that names a radius or corners in other states draws
-  /// the part's own here as the same kind of outline, so a change of
-  /// corners eases. Null when no layer names any (the part draws its own
-  /// corner).
+  /// The outline a style asks for: its `shape`, or else its `borderRadius`, or
+  /// else its `corners`, with [own] for those it doesn't name. Null when it
+  /// asks for none.
   OutlinedBorder? outline(Fluent2ThemeData t, RawCorner own) {
     final drawn =
         shape ??
@@ -107,16 +96,15 @@ extension Fluent2CornerReading on Fluent2StyleOf {
         : null;
   }
 
-  /// The corners a layer names over the part's own [own]; null when a
-  /// layer's `shape` or `borderRadius` wins or none names corners.
+  /// The corners a style asks for, with [own] for those it doesn't name. Null
+  /// when it asks for none or sets a `shape` or a `borderRadius`.
   RawCorners? partCorners(Fluent2ThemeData t, RawCorner own) =>
       shape != null || borderRadius != null
       ? null
       : fluent2PartCorners(t, corners, own);
 }
 
-/// [outer] drawn [by] inside its border: each corner [by] less, never under
-/// none, so the inner line stays concentric with the outer one.
+/// The corners for something that lies [by] inside [outer].
 BorderRadius fluent2InnerRadii(
   BorderRadiusGeometry outer,
   double by,

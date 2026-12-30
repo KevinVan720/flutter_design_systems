@@ -16,55 +16,46 @@ import '../../parts/message_reveal.dart';
 import '../../styled.dart';
 import '../../parts/words.dart';
 
-/// What a field's validation says, Fluent's `validationState`: [error]
-/// the red diamond and red words (and the control's red stroke),
-/// [warning] the orange warning, [success] the green check, [none] the
-/// words alone in the third text colour.
+/// What the message under a field says by its colour and icon.
 enum Fluent2ValidationState {
-  /// No validation message.
+  /// Only the message, in grey.
   none,
 
-  /// An error: the message and its glyph in the danger colour.
+  /// Something is wrong: a red message, and the field gets a red border.
   error,
 
-  /// A warning: its glyph in the warning colour.
+  /// A warning, with an orange icon.
   warning,
 
-  /// A success: its glyph in the success colour.
+  /// All is well, with a green icon.
   success,
 }
 
-/// How a field lays out, Fluent's `orientation`: [vertical] the label
-/// over the control, [horizontal] the label in the start third beside it
-/// (vertical again once the field is under 400 wide).
+/// Where a field's label is.
 enum Fluent2FieldOrientation {
-  /// The label above the control.
+  /// Above the field.
   vertical,
 
-  /// The label before the control.
+  /// Beside the field, in the first third of the width. Under 400 wide it is above it.
   horizontal,
 }
 
-/// A label's weight, Fluent's Label `weight`.
+/// How bold a label is.
 enum Fluent2LabelWeight {
-  /// A regular label.
+  /// Regular.
   regular,
 
-  /// A semibold label.
+  /// Semibold.
   semibold,
 }
 
-/// Fluent 2's Label: [text] in body1 (caption1 small, 16/22 semibold
-/// large) in the first text colour, and, when [required], the asterisk 4 after it
-/// in `paletteRedForeground1` (Fluent's `paletteRedForeground3` reads
-/// faintly on the light presets' background); the disabled text colour when not
-/// [enabled].
+/// The label of a field. [Fluent2FormField] adds one to its field by itself.
 ///
 /// ```dart
 /// Fluent2Label(Text('Display name'), required: true)
 /// ```
 class Fluent2Label extends StatelessWidget {
-  /// A label reading [text].
+  /// A label with [text].
   const Fluent2Label(
     this.text, {
     this.required = false,
@@ -75,25 +66,22 @@ class Fluent2Label extends StatelessWidget {
     super.key,
   });
 
-  /// The label's words.
+  /// The text.
   final Widget text;
 
-  /// Whether the field must be filled (a red asterisk follows).
+  /// Whether a red asterisk shows that the field is required.
   final bool required;
 
-  /// Fluent's `size`: small, medium or large type.
+  /// The size of the text.
   final Fluent2InputSize size;
 
-  /// Fluent's `weight`: regular or semibold.
+  /// How bold it is.
   final Fluent2LabelWeight weight;
 
-  /// False draws it in the disabled text colour.
+  /// Whether it can be used; false shows it as disabled.
   final bool enabled;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.label]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.label], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -167,18 +155,13 @@ class Fluent2Label extends StatelessWidget {
   }
 }
 
-/// Fluent 2's InfoLabel: a [Fluent2Label] with the info button after it
-/// (the 16 info glyph, 12 small and 20 large, in the second text colour, its
-/// filled design and the brand text colour under the pointer, 4 round it) that
-/// opens a popover (at most 264 wide, 12 round its text in caption1,
-/// body1 large) saying [info]. Read as the label, then a button named
-/// "Information about" the label.
+/// A label with an info button that opens a small popover.
 ///
 /// ```dart
 /// Fluent2InfoLabel(Text('Retention'), info: Text('Files in the bin are deleted after 30 days.'))
 /// ```
 class Fluent2InfoLabel extends StatefulWidget {
-  /// A label reading [text], an info button after it.
+  /// A label with [text] and an info button.
   const Fluent2InfoLabel(
     this.text, {
     required this.info,
@@ -200,27 +183,24 @@ class Fluent2InfoLabel extends StatefulWidget {
        enabled = true,
        _says = false;
 
-  /// The label's words.
+  /// The text.
   final Widget text;
 
   final bool _says;
 
-  /// What the popover says.
+  /// The content of the popover.
   final Widget info;
 
-  /// Whether the field must be filled (a red asterisk follows).
+  /// Whether a red asterisk shows that the field is required.
   final bool required;
 
-  /// Fluent's `size`: small, medium or large type.
+  /// The size of the text.
   final Fluent2InputSize size;
 
-  /// False draws it in the disabled text colour.
+  /// Whether it can be used; false disables the info button too.
   final bool enabled;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.label]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.label], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -359,9 +339,7 @@ class _Fluent2InfoLabelState extends State<Fluent2InfoLabel> {
   }
 }
 
-/// The validation line under a control: the 12 state glyph 4 before its
-/// words in caption1, the text red for an error and in the third text colour
-/// otherwise; an error is announced as it appears.
+/// The message under a field.
 class _Validation extends StatelessWidget {
   const _Validation(this.state, this.message);
 
@@ -413,26 +391,14 @@ class _Validation extends StatelessWidget {
   }
 }
 
-/// Fluent 2's Field: its [labelText] (a [Fluent2Label], or a [Fluent2InfoLabel]
-/// when [info] is given; the asterisk when [required]) 4 over the
-/// [child] control, then the validation line ([validationMessage] with its
-/// [validationState]'s glyph: an error by default) and the [helperText] in
-/// caption1 in the third text colour, 2 apart. The control takes the field's label
-/// as its spoken name and, for an error, its red stroke.
-/// [Fluent2FieldOrientation.horizontal] stands the label in the start third.
-/// A single control (a text field, a select, a switch, a slider) takes the
-/// label, hint and validity into its own node; a child of several controls
-/// (a spin button's steppers round its entry, a radio group, a segmented
-/// control, toolbar toggles, tags) is named by the label as a group, each
-/// control keeping its own node a screen reader's tap reaches; the label is
-/// read once ([mergeSemantics]), a select or a date picker whose
-/// `semanticLabel` is the label's words too.
+/// A field with its label above it and its help or error text below. Put the control in [child]; it gets the label as
+/// its name and a red border when there is an error.
 ///
 /// ```dart
 /// Fluent2FormField(labelText: 'Email', required: true, helperText: 'We send the invite here.', child: Fluent2TextField(value: email, onChanged: (v) => setState(() => email = v)))
 /// ```
 class Fluent2FormField extends StatelessWidget {
-  /// A form field: [labelText] over [child], with its hint and validation under.
+  /// A field with [labelText] around [child].
   const Fluent2FormField({
     required this.child,
     this.labelText,
@@ -451,52 +417,44 @@ class Fluent2FormField extends StatelessWidget {
     super.key,
   });
 
-  /// The control the field labels.
+  /// The control, such as a [Fluent2TextField].
   final Widget child;
 
-  /// The label's words; null shows none.
+  /// The label above it.
   final String? labelText;
 
-  /// [labelText] as a widget of the app's own, drawn in its place in the
-  /// label's type and text colour; [labelText] (or a [Text]'s words) still names
-  /// the control to a screen reader.
+  /// Shown instead of [labelText], which still names the control for a screen reader.
   final Widget? label;
 
-  /// Whether the field must be filled (a red asterisk follows its label).
+  /// Whether a red asterisk after the label shows that the field is required.
   final bool required;
 
-  /// A hint under the control; null shows none.
+  /// The help text under it.
   final String? helperText;
 
-  /// [helperText] as a widget of the app's own, drawn in its place in the
-  /// helper's type and text colour; a [Text]'s words are what a screen reader hears.
+  /// Shown instead of [helperText].
   final Widget? helper;
 
-  /// The validation message under the control; null shows none.
+  /// The message under the control, usually what is wrong. See [validationState].
   final String? validationMessage;
 
-  /// [validationMessage] as a widget of the app's own, drawn in its place
-  /// in the message's type and text colour; a [Text]'s words are what a screen
-  /// reader hears.
+  /// Shown instead of [validationMessage].
   final Widget? validation;
 
-  /// Null is an error once there is a [validationMessage], else none.
+  /// What the message says; when null, an error if there is a [validationMessage] or a [validation].
   final Fluent2ValidationState? validationState;
 
-  /// What the label's info button says; null draws a plain label.
+  /// The content of an info button's popover beside the label; null shows no button.
   final Widget? info;
 
-  /// The label above the control, or before it.
+  /// Whether the label is above the control or beside it.
   final Fluent2FieldOrientation orientation;
 
-  /// Fluent's `size`: the label's type.
+  /// The size of the text.
   final Fluent2InputSize size;
 
-  /// Whether the label, hint and validity join the control's own node:
-  /// true always (one node for the whole child), false never (the label
-  /// names the child as a group, each control keeping its node), null as
-  /// the child's controls say: one control is one node with the label,
-  /// several keep their own (the shared [RawInputDecorator]).
+  /// Whether a screen reader gets the label and the control as one item. When null, a single control is one item with
+  /// its label, and several controls stay separate under it.
   final bool? mergeSemantics;
 
   // The name a select or a date picker gives its own node, seen through the
@@ -531,10 +489,7 @@ class Fluent2FormField extends StatelessWidget {
     return validationMessage != null || validation != null;
   }
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.formField]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.formField], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -784,17 +739,13 @@ class Fluent2FormField extends StatelessWidget {
   }
 }
 
-/// A titled group of fields, as Fluent's forms and settings pages set
-/// them: the [title] in subtitle2 (a header to a screen reader) and its
-/// [description] in body1 in the third text colour 4 under it, then the
-/// [children] (fields, a checkbox, a switch) 16 apart, 12 under the head,
-/// and a [footnote] in caption1 under the last.
+/// A group of fields with an optional heading, at most 560 wide.
 ///
 /// ```dart
 /// Fluent2FormSection(title: Text('Notifications'), description: Text('How Northwind reaches you.'), children: [Fluent2FormField(labelText: 'Email', child: Fluent2TextField(value: email, onChanged: setEmail)), Fluent2Switch(value: push, label: Text('Push notifications'), onChanged: setPush)])
 /// ```
 class Fluent2FormSection extends StatelessWidget {
-  /// A section of a form: [title] and [description] over [children].
+  /// A section with [children].
   const Fluent2FormSection({
     required this.children,
     this.title,
@@ -804,22 +755,19 @@ class Fluent2FormSection extends StatelessWidget {
     super.key,
   });
 
-  /// The section's fields, in order.
+  /// The fields, in order.
   final List<Widget> children;
 
-  /// The section's heading; null shows none.
+  /// The heading.
   final Widget? title;
 
-  /// A line under the heading; null shows none.
+  /// A line under the heading.
   final Widget? description;
 
-  /// A quiet line under the fields; null shows none.
+  /// A small line under the last field.
   final Widget? footnote;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.formField]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.formField], around the whole component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override

@@ -5,17 +5,13 @@ import 'package:flutter/widgets.dart' show IconData, WidgetState;
 import '../icons.dart';
 import '../tokens.dart';
 
-/// [icon]'s filled design, or [icon] when it is not a regular Fluent glyph
-/// (a filled one already, another surface's).
+/// The filled version of [icon], or [icon] itself when there is none.
 IconData fluent2Filled(IconData icon) => icon.fontFamily == 'Fluent2Icons'
     ? (_filled[icon.codePoint] ?? icon)
     : icon;
 
-/// [icon] as a control wears it in [states] under [fill]: by
-/// [Fluent2IconFill.interactive] the filled design under the pointer and
-/// while pressed, as Fluent's bundled icons fill in, the regular one at rest
-/// and while disabled; [Fluent2IconFill.always] and
-/// [Fluent2IconFill.never] whatever the states.
+/// The version of [icon] for a control in [states]: with
+/// [Fluent2IconFill.interactive], filled while hovered or pressed.
 IconData fluent2FillOn(
   IconData icon,
   Set<WidgetState> states, [
@@ -28,9 +24,8 @@ IconData fluent2FillOn(
   fill,
 );
 
-/// [icon] under [fill], [active] (hovered, pressed or chosen) or not: by
-/// [Fluent2IconFill.interactive] filled while active, else filled always or
-/// never.
+/// The version of [icon] for a component that is [active] or not: with
+/// [Fluent2IconFill.interactive], filled while active.
 IconData fluent2FillWhen(IconData icon, bool active, Fluent2IconFill fill) =>
     switch (fill) {
       Fluent2IconFill.never => icon,

@@ -14,8 +14,7 @@ import '../theme.dart';
 import 'pressable.dart';
 import 'tag.dart';
 
-/// The audit log's measure: the time column (scaled with the text so a
-/// stamp never wraps), the space after it, and a row's vertical padding.
+/// Sizes of a history.
 abstract final class _ActivityMetrics {
   static const double timeColumn = 92;
   static const double gap = 10;
@@ -24,20 +23,14 @@ abstract final class _ActivityMetrics {
   static const double mark = 18;
 }
 
-/// Minimal's audit trail — what happened to a record and when, newest
-/// first: one [MinimalActivity] per row, a mono time column on the left, the
-/// event in the text colour, hairlines between (the last entry draws none, as a
-/// list's last row). It holds the page's measure (it is not full-bleed).
-/// When any entry has a [MinimalActivity.tone], every entry keeps the dot's
-/// slot, so the events start on one keyline; so with a [MinimalActivity.mark].
-/// An empty log prints
-/// [emptyLabel] in the faint text colour.
+/// The history of something: what happened and when, with one [MinimalActivity]
+/// in each row.
 ///
 /// ```dart
 /// MinimalTimeline(entries: [MinimalActivity(at: DateTime(2026, 8, 28, 7, 12), text: 'Marked done')])
 /// ```
 class MinimalTimeline extends StatelessWidget {
-  /// A log of [entries], newest first as given.
+  /// A history of [entries].
   const MinimalTimeline({
     super.key,
     required this.entries,
@@ -45,19 +38,19 @@ class MinimalTimeline extends StatelessWidget {
     this.style,
   });
 
-  /// The entries, in the order they print.
+  /// The entries, in the order they are shown; usually the newest first.
   final List<MinimalActivity> entries;
 
-  /// What an empty log says, in the faint text colour.
+  /// Shown when there are no entries; [MinimalLocalizations.noActivity] when
+  /// null.
   final Widget? emptyLabel;
 
-  /// The log's style, over `components.timeline`: `padding` the space round
-  /// the entries (none unless given), and `fill`, `shape`, `borderRadius`
-  /// or `corners` a frame round them as one group, clipped to its outline,
-  /// with `side` (or `edge`) its border and `shadows` and `depth` its lift;
-  /// `foreground` and `textStyle` the empty line's colour and text style. Each
-  /// entry rules itself and reads its own style: `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `iconColor` and `iconSize` do not apply.
+  /// Its style, over [MinimalComponentThemes.timeline]. A `backgroundColor` or
+  /// a `shape` puts a frame around all entries; `foregroundColor` and
+  /// `textStyle` are for [emptyLabel].
+  ///
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`,
+  /// `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -118,7 +111,7 @@ class MinimalTimeline extends StatelessWidget {
   }
 }
 
-/// Marks a log's last entry, which draws no rule under it.
+/// Marks the last entry, which has no line below it.
 class _LastEntry extends InheritedWidget {
   const _LastEntry({required super.child});
 
@@ -129,8 +122,8 @@ class _LastEntry extends InheritedWidget {
   bool updateShouldNotify(_LastEntry oldWidget) => false;
 }
 
-/// Whether the entries of a log keep a dot's or a mark's slot before their
-/// words.
+/// Whether the entries keep room for a dot or a mark, so that their texts line
+/// up.
 class _DotSlot extends InheritedWidget {
   const _DotSlot({
     required this.kept,
@@ -152,24 +145,17 @@ class _DotSlot extends InheritedWidget {
       kept != oldWidget.kept || marked != oldWidget.marked;
 }
 
-/// One event in a [MinimalTimeline]: when it happened (printed as a mono
-/// stamp, `28 Aug 07:12`), what happened, and optionally who did it and
-/// a quiet [detail] (`· note added`). [tone] marks an event with a status
-/// dot (a failure, a completion). [onPressed] opens the event.
+/// An entry of a [MinimalTimeline]: when something happened, what, and
+/// optionally who did it.
 ///
-/// An event that sets a figure (a date, an amount, an id) passes the text
-/// as [text] and the figure as [figure], which prints after them in the
-/// mono typeface at the event's size: `set it due` `25 Sep`. Never type a
-/// figure into [text], where it would print in the body typeface.
-///
-/// The time is data, never read off a clock: pass the moment the event
-/// was recorded. [stamp] overrides the printed stamp (`Today`, `2026`).
+/// Give a number, a date or an id in it as [figure], which is shown in Geist
+/// Mono after [text].
 ///
 /// ```dart
 /// MinimalActivity(at: DateTime(2026, 8, 27, 7, 40), text: 'Marked done', detail: 'note added')
 /// ```
 class MinimalActivity extends StatelessWidget {
-  /// An entry of a [MinimalTimeline].
+  /// An entry that says [text], from [at].
   const MinimalActivity({
     super.key,
     required this.at,
@@ -192,29 +178,26 @@ class MinimalActivity extends StatelessWidget {
   /// What happened.
   final String text;
 
-  /// A figure the event set, printed after [text] in the mono typeface with
-  /// tabular figures: the `25 Sep` of `set it due 25 Sep`.
+  /// A number, a date or an id after [text], in Geist Mono: the `25 Sep` of
+  /// `set it due 25 Sep`.
   final String? figure;
 
-  /// Who did it, printed first at medium weight: `Ana marked done`.
+  /// Who did it, shown first: `Ana marked done`.
   final String? actor;
 
-  /// A quiet tail after the event: `note added`.
+  /// A note at the end, such as `note added`.
   final String? detail;
 
-  /// A status dot before the event. In a [MinimalTimeline] where any entry
-  /// has one, an entry without keeps its slot empty.
+  /// The colour of a dot before the text; null for none.
   final MinimalTone? tone;
 
-  /// A mark of your own before the event, such as a [MinimalStatusIcon.work];
-  /// a screen reader hears it with the entry. In a [MinimalTimeline] where any
-  /// entry has one, an entry without keeps its slot empty.
+  /// Something of your own before the text, such as a [MinimalStatusIcon.work].
   final Widget? mark;
 
-  /// The printed time; null prints [MinimalFormat.stamp] of [at].
+  /// The time as text; [MinimalFormat.stamp] of [at] when null.
   final String? stamp;
 
-  /// Opens the entry; null leaves it a plain row.
+  /// Called when pressed; null for an entry that can't be pressed.
   final VoidCallback? onPressed;
 
   /// {@macro minimal.focusNode}
@@ -223,14 +206,10 @@ class MinimalActivity extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The entry's style, over `components.activity`: `fill` its surface (none
-  /// unless given), `side` (or `edge`) the rule under it, `shape`,
-  /// `borderRadius` and `corners` the surface's and the pressed overlay's outline,
-  /// `shadows` and `depth` a lift, `padding` its space, `minimumSize`,
-  /// `maximumSize` and `fixedSize` its height, `foreground` and
-  /// `textStyle` the event's colour and text style, and `tapTargetSize` the press
-  /// target. `iconColor` and `iconSize` do not apply: its [tone] is a dot and
-  /// its [mark] your own.
+  /// Its style, over [MinimalComponentThemes.activity]. `side` is the line
+  /// below it, `foregroundColor` and `textStyle` are for [text].
+  ///
+  /// Doesn't use `iconSize`.
   final MinimalStyle? style;
 
   @override

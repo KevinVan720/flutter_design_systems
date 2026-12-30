@@ -17,17 +17,17 @@ A segmented control is a row of short options, one of which is always on.
 - `required List<MinimalButtonSegment<T>> segments`: Available reporting periods in reading order.
 - `required T value`: Period currently selected.
 - `ValueChanged<T>? onChanged`: Receives the chosen period.
-- `String? semanticLabel`: What the choice is about, announced before the segments.
-- `bool small = false`: The 28 px register, for a toolbar or a dense header.
-- `bool expand = true`: Fill the available width (the default), or hug the labels.
+- `String? semanticLabel`: The name for a screen reader.
+- `bool small = false`: Whether it is 28 high instead of 32, for a toolbar.
+- `bool expand = true`: Whether it fills the width, up to `MinimalLayout.controlMax` on a window wider than a phone; otherwise it is as wide as its labels.
 
 ## Its pieces
 
 `MinimalButtonSegment<T>(value, label, …)`
 
-- `T value`: What choosing this segment reports.
-- `Widget label`: The segment's words.
-- `Widget? icon`: A glyph before the text.
+- `T value`: Its value.
+- `Widget label`: The label: one short word.
+- `Widget? icon`: An icon before the label.
 
 ## Choose a reporting period
 

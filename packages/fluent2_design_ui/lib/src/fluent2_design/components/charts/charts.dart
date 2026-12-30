@@ -15,42 +15,31 @@ import '../pressable/pressable.dart';
 import 'table_view.dart';
 import '../../styled.dart';
 
-/// The colours Fluent 2's charts draw data in: the [brand] (Fluent's
-/// `compoundBrandBackground`, a single series' default), five of Fluent's
-/// shared palette hues for parts and categories ([cornflower], [pumpkin],
-/// [magenta], [forest], [lavender], in that fixed order:
-/// [categorical]), and [neutral] for "Other" (`neutralStrokeAccessible`).
-///
-/// Light wears each hue's own Fluent primary (`palette<Hue>BorderActive`);
-/// dark the midpoint of its light and dark primaries (a step nearer the
-/// dark one where the midpoint reads faintly on a card), since the dark
-/// tokens are pastel steps (OKLCH L above 0.7) a fill reads washed out
-/// in. Both sets stand clear of the surfaces and keep neighbours apart for
-/// colour-blind readers.
+/// The colours of the charts. Several series get [cornflower], [pumpkin],
+/// [magenta], [forest] and [lavender], in this order.
 enum Fluent2ChartHue {
   /// The brand colour, for a single series.
   brand,
 
-  /// Fluent's cornflower, the first categorical hue.
+  /// Blue, the first.
   cornflower,
 
-  /// Fluent's pumpkin, the second.
+  /// Orange, the second.
   pumpkin,
 
-  /// Fluent's magenta, the third.
+  /// Magenta, the third.
   magenta,
 
-  /// Fluent's forest, the fourth.
+  /// Green, the fourth.
   forest,
 
-  /// Fluent's lavender, the fifth.
+  /// Lavender, the fifth.
   lavender,
 
-  /// The neutral grey, for "Other".
+  /// Grey, for "Other".
   neutral;
 
-  /// The parts' hues in their fixed order: a part keeps its hue whatever
-  /// else is shown.
+  /// The colours for several series, in their order.
   static const List<Fluent2ChartHue> categorical = [
     cornflower,
     pumpkin,
@@ -59,7 +48,7 @@ enum Fluent2ChartHue {
     lavender,
   ];
 
-  /// This hue in [t]'s appearance.
+  /// The colour in [t].
   Color of(Fluent2ThemeData t) {
     // Dark: the midpoint toward the dark primary (magenta three quarters
     // of the way, lighter, as its midpoint sinks into a card).
@@ -93,18 +82,14 @@ enum Fluent2ChartHue {
   }
 }
 
-/// An axis-less inline trend: [values] as one 2 line in its [hue] (the
-/// brand by default) across the width, its last point marked with an 8
-/// dot in a 2 ring of the background ([background], the surface by default), an
-/// [area] tint of the hue at 10% under it. Derived: Fluent's charting has
-/// a Sparkline; this one is drawn from the tokens to common chart
-/// mark specs. Read as [semanticLabel] with where it starts and ends.
+/// A small line without axes, for a trend in a card or a row. For a chart that
+/// can be read, use [Fluent2LineChart].
 ///
 /// ```dart
 /// Fluent2Sparkline(values: const [3, 5, 4, 7, 6, 9], semanticLabel: 'Files shared this week', area: true)
 /// ```
 class Fluent2Sparkline extends StatelessWidget {
-  /// A sparkline of [values].
+  /// A line through [values].
   const Fluent2Sparkline({
     required this.values,
     this.hue = Fluent2ChartHue.brand,
@@ -117,32 +102,30 @@ class Fluent2Sparkline extends StatelessWidget {
     super.key,
   });
 
-  /// The values, oldest first.
+  /// The values, the oldest first.
   final List<double> values;
 
-  /// The line's colour.
+  /// The colour.
   final Fluent2ChartHue hue;
 
-  /// Tint the area under the line.
+  /// Whether the area below the line is coloured too.
   final bool area;
 
-  /// The sparkline's height.
+  /// The height.
   final double height;
 
-  /// Its width; null takes the parent's.
+  /// The width; as wide as the parent when null.
   final double? width;
 
-  /// The colour it stands on (the ring round the last point); null is the
-  /// surface.
+  /// The background it is on, for the ring around the last point; the surface
+  /// colour when null.
   final Color? background;
 
-  /// What it shows ("Files shared this week").
+  /// What the chart shows, for a screen reader.
   final String? semanticLabel;
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.charts], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
   @override
@@ -273,43 +256,34 @@ bool _sameValues(List<double> a, List<double> b) {
   return true;
 }
 
-/// One bar of a [Fluent2BarChart]: its axis [label] ("Mon"), its [value]
-/// and the text that value is printed and said in ([valueText], "3 h";
-/// null prints the number).
+/// A bar of a [Fluent2BarChart].
 ///
 /// ```dart
 /// Fluent2Bar('Mon', 3, valueText: '3 h')
 /// ```
 @immutable
 class Fluent2Bar {
-  /// A bar called [label] worth [value].
+  /// A bar with [label] and [value].
   const Fluent2Bar(this.label, this.value, {this.valueText});
 
-  /// The bar's name, beside or under it.
+  /// The label under it.
   final String label;
 
-  /// The bar's value.
+  /// The value. Below zero it is drawn as zero.
   final double value;
 
-  /// The value's words; null prints [value].
+  /// The value as text, such as "3 h"; the plain number when null.
   final String? valueText;
 }
 
-/// Vertical bars across categories or days: [bars] grown from one hairline
-/// baseline in their [hue] (the brand by default), at most 24 wide with a
-/// 4 rounded top; the [highlight]ed one in the full hue and the rest at a
-/// lighter tint of it, each value printed over its cap in caption1 (the
-/// highlighted one in the first text colour, strong) and each label under the
-/// baseline in caption1. With [onHighlight] each bar is a button that
-/// picks it. Derived: Fluent's charting has a VerticalBarChart; this one
-/// is drawn from the tokens to common chart mark specs. Read as [semanticLabel],
-/// then every bar and its value.
+/// Vertical bars, to compare values such as the hours of each day. For a trend
+/// over many points, use [Fluent2LineChart].
 ///
 /// ```dart
 /// Fluent2BarChart(semanticLabel: 'Meeting hours this week', highlight: 2, bars: const [Fluent2Bar('Mon', 3), Fluent2Bar('Tue', 5), Fluent2Bar('Wed', 6)])
 /// ```
 class Fluent2BarChart extends StatelessWidget {
-  /// A bar chart of [bars].
+  /// A chart with [bars].
   const Fluent2BarChart({
     required this.bars,
     this.highlight,
@@ -326,19 +300,20 @@ class Fluent2BarChart extends StatelessWidget {
   /// The bars, in order.
   final List<Fluent2Bar> bars;
 
-  /// The bar drawn in the full hue; null draws them all full.
+  /// The index of a bar to highlight; when null, all look the same.
   final int? highlight;
 
-  /// Told the bar pressed; null leaves the bars still.
+  /// Called with the index of a pressed bar, usually to change [highlight];
+  /// null makes the bars no buttons.
   final ValueChanged<int>? onHighlight;
 
-  /// The bars' colour.
+  /// The colour.
   final Fluent2ChartHue hue;
 
-  /// The whole chart's height, labels included.
+  /// The height, with the labels.
   final double height;
 
-  /// What it shows ("Meeting hours this week").
+  /// What the chart shows, for a screen reader.
   final String? semanticLabel;
 
   static String _text(BuildContext context, Fluent2Bar b) =>
@@ -352,19 +327,15 @@ class Fluent2BarChart extends StatelessWidget {
   static String _shown(BuildContext context, Fluent2Bar b) =>
       _text(context, b).replaceAllMapped(_figureWord, (m) => '${m[1]}\u00A0');
 
-  /// How it looks over its component theme
-  /// ([Fluent2ComponentThemes.charts]): a plate, border, outline, padding and
-  /// least size round the whole part, and the text colour of the text and icons it
-  /// leaves unstyled ([Fluent2Styled]).
+  /// Its style, over [Fluent2ComponentThemes.charts], around the whole
+  /// component; see [Fluent2Styled].
   final Fluent2Style? style;
 
-  /// Whether a "Show data table" disclosure under the chart opens its
-  /// values as a table for anyone. A screen reader's "Show data table"
-  /// opens the table either way.
+  /// Whether a "Show data table" button under the chart shows the values as a
+  /// table. A screen reader can always ask for the table.
   final bool showTableToggle;
 
-  /// The table's first column heading (what the rows are: "Month"); none
-  /// when null.
+  /// The heading of the table's first column, such as "Month".
   final String? labelHeader;
 
   @override
@@ -725,8 +696,7 @@ class Fluent2BarChart extends StatelessWidget {
   }
 }
 
-/// Words wider than their bar's slot, centred on it and held inside the
-/// chart: [before] and [after] are the room beside the slot, left and right.
+/// Centres a text that is wider than its bar.
 class _OverSlot extends SingleChildLayoutDelegate {
   const _OverSlot({required this.before, required this.after});
 
@@ -757,8 +727,7 @@ class _OverSlot extends SingleChildLayoutDelegate {
       old.before != before || old.after != after;
 }
 
-/// Fluent's focus indicator round a box: a 1 stroke of [inner] on its edge
-/// and a 2 stroke of [outer] outside that, both following its [radius].
+/// The focus ring around a bar.
 class _FocusRing extends CustomPainter {
   const _FocusRing({
     required this.radius,

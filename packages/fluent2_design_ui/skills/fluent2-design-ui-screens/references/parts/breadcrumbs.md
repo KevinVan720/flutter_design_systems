@@ -14,18 +14,18 @@ Breadcrumbs show where a page lies and lead back to the levels above it.
 `Fluent2Breadcrumb(…)`
 
 - `required List<Fluent2BreadcrumbItem> items`: Path from the outermost folder to the current location.
-- `Fluent2BreadcrumbSize size = Fluent2BreadcrumbSize.medium`: Fluent's `size`: the crumbs' height and type.
-- `int? maxDisplayedItems`: At most this many places shown (the overflow button aside); null shows as many as the space holds.
-- `String? semanticLabel`: What a screen reader calls the path; null is "Breadcrumb" in the app's language.
+- `Fluent2BreadcrumbSize size = Fluent2BreadcrumbSize.medium`: The size.
+- `int? maxDisplayedItems`: The most pages to show, the others are in the menu; as many as fit when null.
+- `String? semanticLabel`: The name for a screen reader; "Breadcrumb" in the app's language when null.
 
 ## Its pieces
 
 `Fluent2BreadcrumbItem(label, …)`
 
-- `String label`: The crumb's words.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `VoidCallback? onPressed`: Called when the crumb is pressed; null for the current page.
-- `Widget? icon`: The glyph before `label`; null shows none.
+- `String label`: The label.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `VoidCallback? onPressed`: Called when pressed; null disables it.
+- `Widget? icon`: An icon before `label`.
 
 `Fluent2BreadcrumbSize`: `small`, `medium`, `large`
 

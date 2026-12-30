@@ -18,21 +18,21 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required Set<T> selected`: Current layout.
 - `required ValueChanged<Set<T>>? onSelectionChanged`: Receives the new selection.
 - `required String semanticLabel`: Names the group.
-- `bool multiSelectionEnabled = false`: Whether any number may be chosen (ToolbarToggleButtons); false is one choice (a ToolbarRadioGroup).
-- `bool emptySelectionAllowed = false`: Whether a one-choice group may be left with none chosen.
-- `bool vertical = false`: Whether the toggles stand one under another.
+- `bool multiSelectionEnabled = false`: Whether several can be selected at once.
+- `bool emptySelectionAllowed = false`: Whether the selected one can be turned off again, when only one can be selected.
+- `bool vertical = false`: Whether they are one below the other.
 
 ## Its pieces
 
 `Fluent2ToolbarToggle<T>(value, …)`
 
-- `T value`: What the toggle stands for in the group's selection.
-- `Widget? labelWidget`: `label` as a widget of the app's own, drawn in its place; `label` still names it (for a screen reader, search and type-ahead).
-- `required Widget icon`: The toggle's glyph.
-- `required String label`: The toggle's words, shown with `showLabel` or read as its name.
-- `Widget? checkedIcon`: The glyph it wears while chosen; null wears `icon`'s filled twin.
-- `bool showLabel = false`: Draws the text after the glyph.
-- `bool enabled = true`: False puts this toggle out of use.
+- `T value`: The value it stands for.
+- `Widget? labelWidget`: Shown instead of `label`, which still names it for a screen reader.
+- `required Widget icon`: The icon.
+- `required String label`: The label, shown with `showLabel`, and the name for a screen reader.
+- `Widget? checkedIcon`: The icon while it is selected; when null, the filled version of a `Fluent2Icon`.
+- `bool showLabel = false`: Whether the label is shown after the icon.
+- `bool enabled = true`: Whether it can be used.
 
 ## Choose a layout
 

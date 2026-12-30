@@ -28,14 +28,14 @@ A data table is a table whose rows people can sort.
 
 `MinimalDataColumn<R>(label, …)`
 
-- `String label`: Its heading, printed in capitals.
-- `required String Function(R) value`: The text a row shows in it.
-- `Comparable<Object?> Function(R)? sortKey`: What a row sorts by; null with `sortable` sorts by `value`.
-- `bool sortable = false`: Whether a press on its header sorts it (always, with a `sortKey`).
-- `bool numeric = false`: Figures: right-aligned, in mono.
-- `bool mono = false`: Its values in mono (an id, a code).
-- `int flex = 1`: Its share of the width the figure and id columns leave, over what the shared columns' words ask for; `numeric` and `mono` columns take their own width instead.
-- `Widget Function(BuildContext, R)? cellBuilder`: Paints a row's cell in place of `value`'s words (a status badge).
+- `String label`: Its label, shown in capitals.
+- `required String Function(R) value`: The text of a row in this column.
+- `Comparable<Object?> Function(R)? sortKey`: What the rows are sorted by; null sorts by the text.
+- `bool sortable = false`: Whether pressing its label sorts the rows.
+- `bool numeric = false`: Whether it holds numbers: in Geist Mono, at the end, and never cut.
+- `bool mono = false`: Whether it holds ids or codes: in Geist Mono and never cut.
+- `int flex = 1`: Its share of the width that is left over.
+- `Widget Function(BuildContext, R)? cellBuilder`: Builds a cell in place of the text, such as a status badge.
 
 ## Sort the stock list
 

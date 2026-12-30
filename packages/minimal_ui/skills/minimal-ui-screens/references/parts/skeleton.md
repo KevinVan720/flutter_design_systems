@@ -14,13 +14,13 @@ A skeleton shows the shape of content that is still loading.
 
 `MinimalSkeleton(…)`
 
-- `double? width`: Null fills the width it is given (160 in a `Row`, which gives none).
-- `double? height`: Its height; null takes the style's, else 12.
-- `OutlinedBorder? shape`: The block's outline; null takes `shapes.mark`.
+- `double? width`: Its width; null uses the style's size, or the whole width.
+- `double? height`: Its height; null uses the style's size, or 12.
+- `OutlinedBorder? shape`: Its shape; null uses the style's, or small corners.
 
-`MinimalSkeleton.text(…)`: `lines` lines of text, a body's line apart, the last at 60%. Also takes `int lines = 3`. Without `width`, `height`, `shape`.
+`MinimalSkeleton.text(…)`: Lines of text, the last one shorter. Also takes `int lines = 3`. Without `width`, `height`, `shape`.
 
-`MinimalSkeleton.circle(…)`: A circle `size` across: an avatar loading. Also takes `double size = 32`. Without `width`, `height`, `shape`.
+`MinimalSkeleton.circle(…)`: A circle as wide as `size`, for an avatar. Also takes `double size = 32`. Without `width`, `height`, `shape`.
 
 Used with it: [`MinimalButton`](button.md).
 

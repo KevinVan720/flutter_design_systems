@@ -21,17 +21,14 @@ import '../sheet.dart';
 import '../icon/icon.dart';
 import '../../parts/words.dart';
 
-/// One option of a listbox, Fluent's `Option`: the [value] it stands for,
-/// its [label], a glyph before it ([icon]), a [secondary] word at its end;
-/// a disabled one ([enabled] false) is drawn in the disabled text colour and never
-/// chosen.
+/// An option of a [Fluent2Select] or a [Fluent2Combobox].
 ///
 /// ```dart
 /// Fluent2Option('design', 'Design review', icon: Fluent2Icon(Fluent2Icons.people))
 /// ```
 @immutable
 class Fluent2Option<T> {
-  /// An option for [value], labelled [label].
+  /// An option for [value] with [label].
   const Fluent2Option(
     this.value,
     this.label, {
@@ -41,27 +38,25 @@ class Fluent2Option<T> {
     this.enabled = true,
   });
 
-  /// The value the option stands for.
+  /// The value it stands for.
   final T value;
 
-  /// The option's words.
+  /// The label.
   final String label;
 
-  /// [label] as a widget of the app's own, drawn in its place; [label]
-  /// still names it (for a screen reader, search and type-ahead).
+  /// Shown instead of [label], which still names it for a screen reader.
   final Widget? labelWidget;
 
-  /// The glyph before [label]; null shows none.
+  /// An icon before [label].
   final Widget? icon;
 
-  /// Quieter words at the option's end; null shows none.
+  /// A second, grey text at the end.
   final String? secondary;
 
-  /// False draws the option disabled; it cannot be chosen.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// Whether [other] is the same option, the same [value] under the same
-  /// [label]: a page that builds its options anew keeps the chosen one.
+  /// The chosen value of the phone's sheet.
   @override
   bool operator ==(Object other) =>
       other is Fluent2Option<T> && other.value == value && other.label == label;
@@ -76,11 +71,10 @@ class _Picked<T> {
   final T value;
 }
 
-/// An option's glyph in the list, and the typeface's column for it.
+/// The size of an option's icon.
 const double _optionGlyph = 20;
 
-/// The chevron's size and its space before it, by field size (Fluent's
-/// expand icon: 16, 20, 24, 2 or 6 after the text).
+/// The icon that shows the field opens, its size and the space before it.
 (IconData, double, double) _chevron(Fluent2InputSize size) => switch (size) {
   Fluent2InputSize.small => (
     Fluent2Icons.chevronDown16,
@@ -95,27 +89,19 @@ const double _optionGlyph = 20;
   ),
 };
 
-/// Fluent 2's Dropdown: a field-styled button (32 tall, 12 in at its start
-/// and 10 at its end, in a [Fluent2Form] or a [Fluent2FormSection] the column's
-/// width, as a text field's; elsewhere its widest option's, at least 250 and
-/// at most 320 from a 600 window) saying the
-/// chosen option's label, or its [prompt] in the fourth text colour, before the
-/// down chevron in the accessible stroke; where the options carry glyphs,
-/// the chosen one's glyph before its text, its column kept while the
-/// prompt shows, so the text stands where the list's do. It opens the
-/// listbox of [options] (the chosen one in the brand's fill, its pill and
-/// check): on a tablet, the desktop or under a pointer the popover under
-/// the field (`shadow16`, 4 round its rows), the field's width or its
-/// widest option's, its rows a finger's tall under a finger; on a phone a
-/// bottom sheet headed by [semanticLabel]. A choice calls [onChanged]; null draws it
-/// disabled. Enter, Space and the down arrow open it, the arrows move
-/// through the list, Escape closes it.
+/// A field that opens a list to choose one option from: a popover, or a sheet
+/// from the bottom on a phone. To type and filter the options, use
+/// [Fluent2Combobox].
+///
+/// In a [Fluent2Form] or a [Fluent2FormSection] it is as wide as the column.
+/// Elsewhere, from a window width of 600, it is as wide as its longest option,
+/// between 250 and 320.
 ///
 /// ```dart
 /// Fluent2Select<String>(semanticLabel: 'Channel', prompt: 'Choose a channel', value: channel, options: const [Fluent2Option('general', 'General'), Fluent2Option('design', 'Design')], onChanged: (v) => setState(() => channel = v))
 /// ```
 class Fluent2Select<T> extends StatefulWidget {
-  /// A select of [options] showing [value].
+  /// A select with [options], of which [value] is chosen.
   const Fluent2Select({
     required this.options,
     required this.value,
@@ -131,9 +117,7 @@ class Fluent2Select<T> extends StatefulWidget {
     super.key,
   });
 
-  /// This field's own look, slot by slot, over the text field theme
-  /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
-  /// names.
+  /// Its style, over [Fluent2ThemeData.textFieldTheme].
   ///
   /// Doesn't use `foreground`. Also uses `depth` and `shadows`.
   final Fluent2Style? style;
@@ -141,24 +125,24 @@ class Fluent2Select<T> extends StatefulWidget {
   /// The options, in order.
   final List<Fluent2Option<T>> options;
 
-  /// The chosen option's value; null shows the prompt.
+  /// The value of the chosen option; null shows the [prompt].
   final T? value;
 
-  /// Called with the value of the option chosen; null puts it out of use.
+  /// Called with the value of the chosen option; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The spoken name and the phone sheet's title; null takes the
-  /// enclosing field's label.
+  /// The name for a screen reader and the title of the sheet on a phone; when
+  /// null, the label of the form field around it.
   final String? semanticLabel;
 
-  /// The text before anything is chosen; null is "Select an option" in the
-  /// app's language.
+  /// Shown while nothing is chosen; "Select an option" in the app's language
+  /// when null.
   final String? prompt;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2InputSize size;
 
   /// {@macro fluent2.invalid}
@@ -509,23 +493,17 @@ class _Fluent2SelectState<T> extends State<Fluent2Select<T>> {
   }
 }
 
-/// Fluent 2's Combobox: a text field with the down chevron at its end
-/// whose typed words filter the listbox of [options] under it (the
-/// popover, on a phone too, so the keyboard stays up). Down or Up opens
-/// the list on the chosen option (else the first in use), every option
-/// listed until the text is edited; the arrows then move the active
-/// option (the focus ring on it) round the list, past an option out of
-/// use; Enter or a press chooses it and the field then says its label;
-/// Escape closes the list, and leaving the field puts back the chosen
-/// label. An app's [search] can find the options instead, the list saying
-/// "Loading" while it runs and offering "Try again" when it fails. A choice
-/// calls [onChanged]; null draws it disabled. Read as a text field named [semanticLabel].
+/// A text field that filters its list of options while the user types. Only an
+/// option can be chosen: other text is replaced by the chosen label when the
+/// field loses the focus.
+///
+/// Set [search] to find the options elsewhere, such as on a server.
 ///
 /// ```dart
 /// Fluent2Combobox<String>(semanticLabel: 'Assignee', hintText: 'Type a name', value: owner, options: [for (final p in people) Fluent2Option(p.id, p.name)], onChanged: (v) => setState(() => owner = v))
 /// ```
 class Fluent2Combobox<T> extends StatefulWidget {
-  /// A combobox of [options]: a field that filters them as the user types.
+  /// A combo box with [options], of which [value] is chosen.
   const Fluent2Combobox({
     required this.options,
     required this.value,
@@ -545,9 +523,7 @@ class Fluent2Combobox<T> extends StatefulWidget {
     super.key,
   });
 
-  /// This field's own look, slot by slot, over the text field theme
-  /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
-  /// names.
+  /// Its style, over [Fluent2ThemeData.textFieldTheme].
   ///
   /// Doesn't use `foreground` and `tapTargetSize`. Also uses `depth` and
   /// `shadows`.
@@ -556,35 +532,34 @@ class Fluent2Combobox<T> extends StatefulWidget {
   /// The options, in order.
   final List<Fluent2Option<T>> options;
 
-  /// The chosen option's value; null leaves the field empty.
+  /// The value of the chosen option; null leaves the field empty.
   final T? value;
 
-  /// Called with the value of the option chosen; null puts it out of use.
+  /// Called with the value of the chosen option; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls the field; null reads the surrounding form
-  /// field's label.
+  /// The name for a screen reader; when null, the surrounding form field's
+  /// label.
   final String? semanticLabel;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// [hintText] as a widget of the app's own, drawn in its place in the
-  /// placeholder's type and text colour; [hintText] (or a [Text]'s words) still names
-  /// the field to a screen reader.
+  /// Shown instead of [hintText], which still names the field for a screen
+  /// reader.
   final Widget? hint;
 
   /// {@macro fluent2.appearance}
   final Fluent2InputAppearance appearance;
 
-  /// Fluent's `size`: how large it is drawn.
+  /// The size.
   final Fluent2InputSize size;
 
   /// {@macro fluent2.invalid}
   final bool invalid;
 
-  /// What the list says when nothing matches the typed words; null is
-  /// [RawWidgetsLocalizations.noResultsLabel].
+  /// Shown when no option matches; "No matches" in the app's language when
+  /// null.
   final String? empty;
 
   /// {@macro fluent2.focusNode}
@@ -593,15 +568,12 @@ class Fluent2Combobox<T> extends StatefulWidget {
   /// {@macro fluent2.autofocus}
   final bool autofocus;
 
-  /// Finds the options for the typed words, in place of filtering
-  /// [options]: an app's own search, at once or on its way. Only the latest
-  /// words' answer shows. While it is on its way the list shows a spinner and
-  /// "Loading"; when it throws, the list says the search failed and offers
-  /// "Try again", which Down reaches, the field keeping the focus.
+  /// Finds the options for the typed text, instead of filtering [options]. The
+  /// list shows "Loading" while it runs, and "Try again" when it fails.
   final FutureOr<Iterable<Fluent2Option<T>>> Function(String query)? search;
 
-  /// How long typing rests before [search] runs: one search a pause, not
-  /// one a letter. Null runs it at every change.
+  /// How long to wait after the last key before [search] runs; null runs it on
+  /// every change.
   final Duration? debounceDuration;
 
   @override

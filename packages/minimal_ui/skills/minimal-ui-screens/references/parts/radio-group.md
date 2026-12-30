@@ -17,21 +17,21 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `required List<MinimalRadioOption<T>> options`: Pickup and Courier in reading order.
 - `required T? value`: The single chosen delivery method.
 - `ValueChanged<T>? onChanged`: Updates the confirmation when another method is chosen.
-- `Axis direction = Axis.vertical`: Options in a column (the default) or along a row.
-- `String? semanticLabel`: The group's name, for a screen reader.
-- `FocusNode? focusNode`: The focus of the chosen option, or of the first enabled one while none is chosen, for a caller that moves focus to the group: a `RawFormField` round it, which a failed submit focuses; null keeps the options' own.
-- `String? errorText`: What is wrong, under the options in the destructive colour, as a `MinimalFormField` prints it; every circle turns destructive and each option is heard as invalid.
-- `bool invalid = false`: Whether the choice is wrong with no message of its own (shadcn/ui's `aria-invalid` on each item): the circles in the destructive colour, each option heard as invalid.
+- `Axis direction = Axis.vertical`: Whether the options stand below each other or in a row, which continues on the next line when it is full.
+- `String? semanticLabel`: The name for a screen reader.
+- `FocusNode? focusNode`: The focus node of the chosen option, or of the first enabled one; null creates one.
+- `String? errorText`: The error text under it.
+- `bool invalid = false`: Whether the choice is wrong: the circles are red, without an error text.
 
 ## Its pieces
 
 `MinimalRadioOption<T>(…)`
 
-- `required T value`: The value it stands for.
-- `required Widget label`: What it says.
-- `Widget? subtitle`: A line under the label.
-- `Widget? secondary`: What shows after the label, as `RadioListTile.secondary` does: a palette's swatches, say.
-- `bool enabled = true`: False greys this option alone.
+- `required T value`: Its value.
+- `required Widget label`: The label.
+- `Widget? subtitle`: A second line.
+- `Widget? secondary`: Something after the label, as `RadioListTile.secondary`.
+- `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a delivery method
 

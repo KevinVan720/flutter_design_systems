@@ -26,7 +26,7 @@ void main() {
   testWidgets('the start runs: its row stands in the theme', (tester) async {
     start.main();
     await tester.pump();
-    expect(find.text('Room tone'), findsOneWidget);
+    expect(find.text('Middlemarch'), findsOneWidget);
     final theme = StudioTheme.of(tester.element(find.byType(StudioListTile)));
     expect(theme.colors.indicator, StudioThemeData.light().colors.indicator);
   });

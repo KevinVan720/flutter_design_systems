@@ -9,19 +9,10 @@ import 'field.dart';
 import 'styled.dart';
 import 'text_field_frame.dart';
 
-/// The one way Minimal edits text, on ui_core's [RawTextField]: the look
-/// draws the box (its border, fill, ring, side space and a minimum height
-/// from a control's height), and the editable inside it is bare, exactly one
-/// line of text tall, placed by alignment. A line then stands where the look
-/// put it at any density and text size.
-///
-/// Icons, buttons, add-ons, counters, help and error are the look's own
-/// widgets beside or under the box. The caret is the theme's primary,
-/// [MinimalFieldMetrics.cursor] wide; the selection menu is
-/// [MinimalTextSelectionMenu], the handles [minimalSelectionControls] and
-/// the lens [MinimalTextMagnifier]. The rest is [RawTextField]'s.
+/// Only the text of a field, without a border or a label, for a field you draw
+/// yourself.
 class MinimalBareTextField extends StatelessWidget {
-  /// A bare field showing [hint] in [hintStyle] while empty.
+  /// A text input with the hint [hint].
   const MinimalBareTextField({
     super.key,
     this.controller,
@@ -55,18 +46,17 @@ class MinimalBareTextField extends StatelessWidget {
   /// The focus, as `TextField.focusNode`.
   final FocusNode? focusNode;
 
-  /// The typed text's style.
+  /// The style of the text.
   final TextStyle? style;
 
-  /// The text shown while the field is empty.
+  /// Shown while it is empty.
   final String? hint;
 
-  /// The [hint]'s style.
+  /// The style of [hint].
   final TextStyle? hintStyle;
 
-  /// Caps the hint's lines. A one-line box gives 1: Flutter keeps the box at
-  /// the hint's height once text is typed, so a hint that wraps would hold
-  /// the box at two lines and leave the typed line at its top.
+  /// The most lines of the hint. Give 1 to a field of one line, or a long hint
+  /// makes it taller.
   final int? hintMaxLines;
 
   /// As `TextField.enabled`.
@@ -117,7 +107,7 @@ class MinimalBareTextField extends StatelessWidget {
   /// As `TextField.onEditingComplete`.
   final VoidCallback? onEditingComplete;
 
-  /// How the text could go on, whole ([RawTextField.suggestion]).
+  /// How the text could go on, as [RawTextField.suggestion].
   final String? suggestion;
 
   @override
@@ -190,18 +180,13 @@ const TextStyle _materialBase = TextStyle(
 // The keyboard's look, as TextField took it from the theme.
 Brightness _brightness(BuildContext context) => context.minimalTheme.brightness;
 
-/// The height one line of [style] takes at the text scale in [context]: the
-/// look's styles set a line height and even leading, so a line's box is its
-/// scaled size times its height.
+/// The height of a line in [style] at the reader's text size.
 double minimalLineHeight(BuildContext context, TextStyle style) =>
     MediaQuery.textScalerOf(context).scale(style.fontSize ?? 14) *
     (style.height ?? 1);
 
-/// The padding above and below a field's text inside its borders so that a
-/// first line [line] tall stands where a single line does in a box [height]
-/// tall with borders [borderWidth] wide: half of what the line leaves, never
-/// under [least]. One line in such a box is centred by alignment; this places
-/// the first of several.
+/// The padding above and below several lines, so that the first stands where a
+/// single line would in a field of [height]. It is never less than [least].
 double minimalLinePadding({
   required double height,
   required double borderWidth,
@@ -212,14 +197,11 @@ double minimalLinePadding({
   return padding < least ? least : padding;
 }
 
-/// Minimal's selection handles for the platform
-/// ([MinimalTextSelectionControls.forPlatform]): a pin under each end of the
-/// selection on a phone or a tablet, none on a desktop. A handle the field
-/// hides takes no tap.
+/// The handles of selected text on this platform: none on a desktop.
 TextSelectionControls minimalSelectionControls(BuildContext context) =>
     MinimalTextSelectionControls.forPlatform(RawPlatformScope.of(context));
 
-/// The colour behind selected text: the primary at 24%.
+/// The colour behind selected text.
 Color minimalSelectionColor(MinimalThemeData t) =>
     t.primary.withValues(alpha: 0.24);
 

@@ -1,6 +1,7 @@
 name: gloss_ui
 description: >-
-  Skeuomorphic widgets for Flutter with glazed controls, recessed panels, accessible forms, navigation, and charts in coordinated light and dark themes.
+  A skeuomorphic design system for Flutter: glossy buttons and recessed panels, with navigation, forms, lists,
+  overlays and charts in light and dark mode.
 version: 5.9.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/gloss/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/gloss/
@@ -15,7 +16,7 @@ topics:
 screenshots:
   - description: "Gloss on a 1024 × 768 desktop in light mode: three projects as glossy green folders with glass tubes for their hours, under a bar of round buttons."
     path: screenshots/desktop_light.webp
-  - description: "Gloss on a 402 × 874 phone in light mode: the running timer in large green figures over a glass tube, and a glossy green Stop button."
+  - description: "Gloss on a 402 × 874 phone in light mode: the running timer in large green numbers over a glass tube, and a glossy green Stop button."
     path: screenshots/phone_light.webp
   - description: "Gloss on a 1024 × 768 desktop in dark mode: the running timer on a dark card, a glossy green Stop button, and questions from agents under it."
     path: screenshots/desktop_dark.webp

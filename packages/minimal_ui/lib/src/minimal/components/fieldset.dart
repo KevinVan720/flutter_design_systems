@@ -1,5 +1,4 @@
-/// A fieldset: one legend, help and error for a set of controls; and a
-/// checkbox group in one.
+/// A group of controls with one label, and a group of checkboxes.
 library;
 
 import 'dart:math' as math;
@@ -15,23 +14,17 @@ import '../localizations.dart';
 import '../theme.dart';
 import 'check.dart';
 
-/// Controls that answer one question together, as shadcn/ui's FieldSet: the
-/// [labelText] over them as the legend (a quiet asterisk after it when
-/// [required]), the [helperText] under the legend in the muted colour, the
-/// [children] in a column (or a row, [direction]) 12 px apart, and the
-/// [errorText] under them in the destructive colour.
+/// Controls that answer one question together, with one label, help text and
+/// error.
 ///
-/// A screen reader hears the legend as the group's name, the error and help
-/// as its hint, and the group invalid while [errorText] is set; each control
-/// keeps its own node. The error marks every control inside wrong too (each
-/// checkbox's edge in the destructive colour), as shadcn/ui marks each
-/// control `aria-invalid`. The behaviour is ui_core's ([RawInputDecorator]).
+/// While there is an [errorText], checkboxes, radios and fields in it get a red
+/// border.
 ///
 /// ```dart
 /// MinimalFieldset(labelText: 'Notify me', children: [MinimalSwitch(value: mail, onChanged: setMail, label: Text('By email')), MinimalSwitch(value: push, onChanged: setPush, label: Text('By push'))])
 /// ```
 class MinimalFieldset extends StatelessWidget {
-  /// A fieldset round [children].
+  /// A group of [children].
   const MinimalFieldset({
     super.key,
     required this.children,
@@ -55,14 +48,15 @@ class MinimalFieldset extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether an answer is required: an asterisk, and "required" said after
-  /// the legend.
+  /// Whether an answer is needed: it shows an asterisk after the label. Your
+  /// app checks the answer.
   final bool required;
 
-  /// Whether the controls take input; the words dim with them.
+  /// Whether it looks enabled. Disable the controls in it too.
   final bool enabled;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the controls stand below each other or in a row, which continues
+  /// on the next line when it is full.
   final Axis direction;
 
   @override
@@ -166,25 +160,17 @@ class MinimalFieldset extends StatelessWidget {
   }
 }
 
-/// Checkboxes that answer one question, any number of them checked, in a
-/// [MinimalFieldset]: the legend ([labelText]), help and error for the set,
-/// and a [MinimalCheckbox] per option with its label beside it (a tap on the
-/// label checks it too). With [selectAllLabel], a parent checkbox heads the
-/// set, the options indented under it: checked while every option is,
-/// clear while none is, and mixed between; a press checks every option that
-/// takes one, or clears them once all are checked.
+/// Checkboxes for one question, any number of them checked. With a
+/// [selectAllLabel], a checkbox above them checks or clears all.
 ///
-/// The options checked are [value], the page's, or the group's own from
-/// [initialValue]; [onChanged] hears each change in the options' order, and
-/// a null [onChanged] turns every box off ([isEnabled] turns off one).
-/// Each box is a tab stop and Space checks it, as shadcn/ui's checkboxes.
-/// The behaviour is ui_core's ([RawCheckboxGroup]).
+/// Keep the checked options yourself in [value], or leave it null and give only
+/// an [initialValue].
 ///
 /// ```dart
 /// MinimalCheckboxGroup<String>(labelText: 'Sidebar', options: const ['Recents', 'Home'], labelOf: (o) => o, value: shown, onChanged: setShown)
 /// ```
 class MinimalCheckboxGroup<T> extends StatelessWidget {
-  /// A checkbox per option in [options], in a fieldset.
+  /// A checkbox for each of the [options].
   const MinimalCheckboxGroup({
     super.key,
     required this.options,
@@ -202,21 +188,19 @@ class MinimalCheckboxGroup<T> extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The options, in order.
+  /// The options.
   final List<T> options;
 
-  /// The words beside an option's box.
+  /// The label of an option.
   final String Function(T option) labelOf;
 
-  /// The options checked, the page's; null keeps them here, from
-  /// [initialValue].
+  /// The checked options; null keeps them inside, starting with [initialValue].
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at first, when [value] is null.
   final Set<T> initialValue;
 
-  /// Told the options checked, in the options' order; null turns every box
-  /// off.
+  /// Called with the checked options; null disables all of them.
   final ValueChanged<Set<T>>? onChanged;
 
   /// The label above it.
@@ -225,24 +209,25 @@ class MinimalCheckboxGroup<T> extends StatelessWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, or null: every box's edge turns the
-  /// destructive colour.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it has to be filled in.
+  /// Whether an answer is needed: it shows an asterisk after the label. Your
+  /// app checks the answer.
   final bool required;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be used; null for all of them.
   final bool Function(T option)? isEnabled;
 
-  /// The words of a parent checkbox over the options ("Select all"); null:
-  /// none.
+  /// The label of a checkbox above the options that checks or clears all; null
+  /// for none.
   final String? selectAllLabel;
 
-  /// Down (the default) or along, wrapping.
+  /// Whether the checkboxes stand below each other or in a row, which continues
+  /// on the next line when it is full.
   final Axis direction;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
   @override
