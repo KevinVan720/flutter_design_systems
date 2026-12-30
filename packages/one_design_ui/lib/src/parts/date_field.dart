@@ -339,17 +339,10 @@ Widget oneDateSegment(
   final part = OnePart(context, layers, {if (!enabled) WidgetState.disabled});
   final c = part.colors;
   final here = segment.states.contains(WidgetState.focused);
-  // An hour of one figure stands at the colon after it, not in the middle of
-  // the room for two. A press beside it goes to it too.
-  final narrow =
-      segment.type == RawDateSegmentType.hour && segment.text.length == 1;
   // The parts stand close, as in a written date, and are as high to hit as the
   // field. The first one's words begin where a text field's do.
   return ConstrainedBox(
-    constraints: BoxConstraints(
-      minWidth: narrow ? 0 : 24,
-      minHeight: oneFieldHeight(context, part),
-    ),
+    constraints: BoxConstraints(minHeight: oneFieldHeight(context, part)),
     child: Center(
       widthFactor: 1,
       heightFactor: 1,
@@ -358,7 +351,7 @@ Widget oneDateSegment(
         child: OneWellSpot(
           active: here,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 1, vertical: 2),
+            padding: const EdgeInsets.symmetric(vertical: 2),
             child: Text(
               segment.text,
               style: _segmentText(part, segment.isPlaceholder ? c.hint : c.ink),

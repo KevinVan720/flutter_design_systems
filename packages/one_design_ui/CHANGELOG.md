@@ -1,3 +1,12 @@
+## 1.0.3
+
+### Fixed
+
+- The arrows of a `OneBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
+  width of a tap target round it, which moved them away. It is as high to press as before.
+- The strokes of a date are as close to a day or a month of one figure as to one of two, and the first figure starts
+  where the words of a `OneTextField` do. A press beside the figures goes to the nearest.
+
 ## 1.0.2
 
 ### Fixed
