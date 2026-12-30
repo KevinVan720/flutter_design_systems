@@ -132,6 +132,15 @@ void main() {
     }
   });
 
+  test("Paper's shadows are of its own ink", () {
+    final light = paper.colors(Brightness.light);
+    expect(light.shade, light.text);
+    expect(
+      paper.colors(Brightness.dark).shade,
+      RetroDesktopThemeData.classic(Brightness.dark).colors.shade,
+    );
+  });
+
   test('each preset sets what it says', () {
     for (final b in Brightness.values) {
       final teal = presetTheme(tealDesk, b);
