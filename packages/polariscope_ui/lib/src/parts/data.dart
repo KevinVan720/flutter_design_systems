@@ -180,8 +180,8 @@ class PolariscopeListGroup extends StatelessWidget {
   }
 }
 
-/// Inside an accordion's plate: its disclosures draw no plate of their own,
-/// and tell it which row has keyboard focus.
+/// Tells the disclosures of an accordion that they are in one, and which row
+/// has the keyboard's focus.
 class _AccordionScope extends InheritedWidget {
   const _AccordionScope({required this.onFocusRect, required super.child});
 
@@ -461,8 +461,8 @@ class _DisclosureBody extends StatelessWidget {
   }
 }
 
-/// Disclosures on one plate, hairlines between them: one open at a time, or any
-/// number with [multiple]. The arrows move between the headers.
+/// A group of disclosures, of which one can be open at a time, or any number
+/// with [multiple].
 ///
 /// ```dart
 /// PolariscopeAccordion<String>(
@@ -475,7 +475,7 @@ class _DisclosureBody extends StatelessWidget {
 ///
 /// {@category Containers}
 class PolariscopeAccordion<T> extends StatefulWidget {
-  /// A plate of the disclosures in [children], each with a value.
+  /// An accordion with [children].
   const PolariscopeAccordion({
     super.key,
     required this.children,
@@ -487,28 +487,28 @@ class PolariscopeAccordion<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The disclosures, each given a [PolariscopeDisclosure.value].
+  /// The rows, each with its own [PolariscopeDisclosure.value].
   final List<Widget> children;
 
-  /// The values open, for a caller that keeps them; null: it keeps its own.
+  /// The values of the open rows; when null, it keeps them itself.
   final Set<T>? expanded;
 
-  /// The values open at first, when it keeps its own.
+  /// The values of the rows that are open at first, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Called with the values open after a press.
+  /// Called with the values of the open rows, after one was opened or closed.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
   /// Whether more than one can be open.
   final bool multiple;
 
-  /// Whether the last open one can close.
+  /// Whether the last open row can be closed.
   final bool collapsible;
 
-  /// Its style over [PolariscopeThemeData.accordionStyle]: `backgroundColor`
-  /// (its plate), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light ([PolariscopeBands.asStyle],
-  /// [PolariscopeEffects.asStyle]).
+  /// Its style, over [PolariscopeThemeData.accordionStyle].
+  ///
+  /// Uses `backgroundColor`, `foregroundColor`, `textStyle` and `borderRadius`,
+  /// and [PolariscopeBands] and [PolariscopeEffects].
   final PolariscopeStyle? style;
 
   @override

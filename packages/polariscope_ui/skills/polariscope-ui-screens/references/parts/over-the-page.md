@@ -19,10 +19,10 @@ The plate of a bottom sheet: a grip, a title, its content.
 `PolariscopeSheet(…)`
 
 - `required Widget child`: The content.
-- `Widget? title`: The heading.
-- `List<Widget> footer = const []`: Keys at the foot.
-- `VoidCallback? onClose`: Closes the sheet: a close key in the heading when given.
-- `ScrollController? scrollController`: The content's scroll controller, so a drag hands over to the sheet.
+- `Widget? title`: The title.
+- `List<Widget> footer = const []`: The buttons at the bottom, the main one last.
+- `VoidCallback? onClose`: Called when the close button is pressed; null shows no button.
+- `ScrollController? scrollController`: The scroll controller of the content.
 
 ## `PolariscopeSideSheet`
 
@@ -31,10 +31,10 @@ The plate of a side sheet.
 `PolariscopeSideSheet(…)`
 
 - `required Widget child`: The content.
-- `Widget? title`: The heading.
-- `List<Widget> footer = const []`: Keys at the foot.
-- `VoidCallback? onClose`: Closes the sheet: a close key in the heading when given.
-- `RawSheetEdge edge = RawSheetEdge.end`: The edge it stands at.
+- `Widget? title`: The title.
+- `List<Widget> footer = const []`: The buttons at the bottom, the main one last.
+- `VoidCallback? onClose`: Called when the close button is pressed; null shows no button.
+- `RawSheetEdge edge = RawSheetEdge.end`: The side of the window.
 
 ## `PolariscopeContextMenu`
 

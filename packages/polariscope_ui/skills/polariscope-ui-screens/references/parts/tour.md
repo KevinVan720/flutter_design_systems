@@ -24,12 +24,12 @@ A tour leads people through a screen, one part at a time.
 
 `PolariscopeTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The part it points at; null centres the card.
-- `required Widget title`: The card's heading.
-- `Widget? body`: More words.
-- `String? semanticLabel`: What a screen reader says for the step.
-- `RawPopoverSide side = RawPopoverSide.below`: Which side of the target the card stands.
-- `bool targetInteractive = false`: Whether the target takes presses during the step.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget that the step is about; when null, the card is in the middle.
+- `required Widget title`: The title.
+- `Widget? body`: A text below the title.
+- `String? semanticLabel`: What a screen reader reads for the step.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the target that the card is on, when there is room.
+- `bool targetInteractive = false`: Whether the target can be used during the step.
 
 Used with it: [`PolariscopeButton`](button.md).
 
