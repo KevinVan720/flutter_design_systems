@@ -86,8 +86,8 @@ abstract final class Ahead {
     // A finger, a key or words that arrive stop it until there has been none for a second. What never rests, such as a caret or a spinner, puts it off
     // for three seconds at most.
     final lull = Lull(null, const Duration(seconds: 3), true);
-    Future<void> quiet() =>
-        lull.next(soon: true, waits: () => trial.value = null);
+    Future<void> quiet({bool soon = true}) =>
+        lull.next(soon: soon, waits: () => trial.value = null);
 
     // Asks for the programs of [some], all at once: they are made beside the page, where nobody waits for them.
     Future<void> ask(Iterable<WarmUpDrawing> some) async {
@@ -120,7 +120,7 @@ abstract final class Ahead {
           await _pause(17);
         }
         for (final inLayer in [false, if (onPage) true]) {
-          await quiet();
+          await quiet(soon: !onPage);
           trial.value = (c) => _underThePage(c, draw, inLayer: inLayer);
           await binding.endOfFrame;
           await _pause(4);
@@ -144,7 +144,9 @@ abstract final class Ahead {
     await use(glass);
     await ask(others);
     await made();
-    await use(others);
+    await use(others.where((one) => !one.onPage));
+    // The page itself waits for the programs of these, for a fifth of a second each. Beside a spinner that would be seen, so they wait for its end.
+    await use(others.where((one) => one.onPage));
     trial.value = null;
     lull.dispose();
     image.dispose();
