@@ -37,7 +37,9 @@ Color lettersOn(Color ground, {required Color dark}) {
   return RawPalette.contrastRatio(white, ground) < 3 ? dark : white;
 }
 
-/// A talk's picture: its project's sign, the face it is with, or two faces.
+/// A talk's picture: its project's sign, the face it is with, or two faces. It
+/// stands at the talk's title, which a screen reader says; it says nothing
+/// itself.
 class TalkFace extends StatelessWidget {
   const TalkFace(this.talk, {super.key, this.size = 36});
 
@@ -47,12 +49,18 @@ class TalkFace extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final kit = context.kit;
-    if (talk.project case final project?) {
-      return kit.projectMark(context, project);
-    }
-    if (talk.only case final who?) return kit.face(context, who, size: size);
-    if (talk.members.length < 2) return kit.face(context, 'maya', size: size);
-    return kit.faces(context, talk.members, size: size);
+    return ExcludeSemantics(
+      child: switch (talk) {
+        Talk(:final project?) => kit.projectMark(context, project),
+        Talk(only: final who?) => kit.face(context, who, size: size),
+        Talk(:final members) when members.length < 2 => kit.face(
+          context,
+          'maya',
+          size: size,
+        ),
+        _ => kit.faces(context, talk.members, size: size),
+      },
+    );
   }
 }
 

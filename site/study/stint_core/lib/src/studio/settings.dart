@@ -98,7 +98,7 @@ class SettingsPage extends StatelessWidget {
                 child: Row(
                   spacing: kit.along(kit.markGap),
                   children: [
-                    kit.face(context, 'maya'),
+                    ExcludeSemantics(child: kit.face(context, 'maya')),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
@@ -148,7 +148,7 @@ class SettingsPage extends StatelessWidget {
         for (final agent in agents)
           kit.row(
             context,
-            leading: kit.face(context, agent.id),
+            leading: ExcludeSemantics(child: kit.face(context, agent.id)),
             title: agent.name,
             facts: w.asksFirst([
               for (final (what, rule) in crew.rules[agent.id]!)

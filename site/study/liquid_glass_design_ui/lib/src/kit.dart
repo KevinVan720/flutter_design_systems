@@ -239,7 +239,7 @@ class _GlassKit extends StudioKit {
   @override
   Widget account(BuildContext context, {required String name, required List<String> facts, required Widget signOut, required Widget card}) {
     if (largeText(context)) return card;
-    return Lines([_Row(leading: face(context, 'maya'), title: name, facts: facts.join(' · '), act: signOut, faced: true)]);
+    return Lines([_Row(leading: ExcludeSemantics(child: face(context, 'maya')), title: name, facts: facts.join(' · '), act: signOut, faced: true)]);
   }
 
   @override

@@ -556,7 +556,7 @@ class HoursOf extends StatelessWidget {
               child: Row(
                 spacing: kit.along(10),
                 children: [
-                  kit.face(context, who, size: 28),
+                  ExcludeSemantics(child: kit.face(context, who, size: 28)),
                   Expanded(
                     child: KitText(
                       c.personName(who),

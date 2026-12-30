@@ -11,6 +11,12 @@ import 'package:ui_core/ui_core.dart' show RawFollowEnd, RawMotion;
 import 'figures.dart';
 import 'screen.dart';
 
+// Everybody's name, as a screen reader says it.
+final _everyName = {
+  for (final person in team) person.name.inLanguage(StintLanguage.en),
+  for (final agent in agents) agent.name,
+};
+
 /// Walks what people and agents do together in Stint: a question answered, a
 /// chat, a project and a task begun, a task given to an agent, the board, a
 /// phone's stages, and all of it in every language and size.
@@ -282,6 +288,52 @@ void checkCrew({
         reason: '$language: $high',
       );
     }
+  });
+
+  testWidgets('a name is said once where its picture stands beside it', (
+    tester,
+  ) async {
+    final twice = <String>{};
+    for (final width in [phone, desktop]) {
+      for (final page in [
+        'today',
+        'project&id=guide',
+        'team',
+        'report',
+        'chats',
+        'chat&id=quill',
+        'chat&id=noor',
+        'chat&id=chat-1',
+        'settings',
+      ]) {
+        await studio.open(tester, 'page=$page', width: width);
+        void hear(String where) {
+          // Whom the picture just before shows.
+          String? shown;
+          for (final node in heard(tester)) {
+            final data = node.getSemanticsData(), said = data.label.trim();
+            final parts = said.split(RegExp(r'\n|, '));
+            for (final (at, part) in parts.indexed.skip(1)) {
+              if (parts.take(at).contains(part) && _everyName.contains(part)) {
+                twice.add('$where at ${width.round()}: $said');
+              }
+            }
+            if (shown != null && '$shown '.startsWith('${parts.first} ')) {
+              twice.add('$where at ${width.round()}: $shown, $said');
+            }
+            shown = data.flagsCollection.isImage && _everyName.contains(said)
+                ? said
+                : null;
+          }
+        }
+
+        hear(page);
+        if (control(starting(w.aboutIt)).evaluate().isEmpty) continue;
+        await press(tester, starting(w.aboutIt));
+        hear('$page, ${w.aboutIt}');
+      }
+    }
+    expect(twice, isEmpty, reason: twice.join('\n'));
   });
 
   testWidgets('each project and the way to all of them have their own sign', (
