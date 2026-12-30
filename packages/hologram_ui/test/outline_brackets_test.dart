@@ -194,6 +194,36 @@ void main() {
     });
   }
 
+  testWidgets("a sheet's brackets at the window's edge lie past it", (
+    tester,
+  ) async {
+    final theme = HologramThemeData.dark().copyWith(effects: brackets);
+    await tester.pumpWidget(
+      HologramApp(
+        theme: theme,
+        darkTheme: theme,
+        home: Builder(
+          builder: (context) => HologramButton(
+            onPressed: () => showHologramBottomSheet<void>(
+              context: context,
+              dialogFrom: null,
+              builder: (_) => const Text('Words'),
+            ),
+            child: const Text('Open'),
+          ),
+        ),
+      ),
+    );
+    await tester.tap(find.text('Open'));
+    await tester.pumpAndSettle();
+    final sheet = find.byWidgetPredicate(
+      (w) => w is HologramSurface && w.kind == HologramSurfaceKind.sheet,
+    );
+    final window = tester.view.physicalSize / tester.view.devicePixelRatio;
+    // An arm is 16 long on a panel of this size.
+    expect(tester.getRect(sheet).bottom - window.height, greaterThan(15));
+  });
+
   testWidgets('focus burns the bottom edge between two brackets', (
     tester,
   ) async {
