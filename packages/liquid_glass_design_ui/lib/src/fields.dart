@@ -658,9 +658,15 @@ class _GlassTextFieldState extends State<GlassTextField> with _KeyRing {
                                       padding: const EdgeInsets.only(
                                         right: _caret + 1,
                                       ),
+                                      // A message's is one line, cut short, as Apple's in a field that grows: it holds the
+                                      // field's height once there are words.
                                       child: Text(
                                         widget.hintText ?? '',
                                         textAlign: widget.textAlign,
+                                        maxLines: composer ? 1 : null,
+                                        overflow: composer
+                                            ? TextOverflow.ellipsis
+                                            : null,
                                         style: TextStyle(
                                           color: (glass ? _hintOnGlass : _hint)
                                               .at(dark, strong),
