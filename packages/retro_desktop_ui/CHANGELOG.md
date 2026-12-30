@@ -35,6 +35,7 @@
 - In a browser the first scroll over a page with cards has no pause any more.
 - At a large text size a `RetroDesktopDateRangeField` shows its whole range, on a second line where it needs one. The
   last date was cut off.
+- A `RetroDesktopPieChart` with a single share shows it, as a whole ring. The chart stayed empty.
 
 ## 5.10.0
 
