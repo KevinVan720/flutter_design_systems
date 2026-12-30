@@ -228,6 +228,29 @@ void checkCrew({
     await letWork(tester);
   });
 
+  for (final scale in [1, 2]) {
+    testWidgets('no figure is cut where hours are counted, letters ${scale}x', (
+      tester,
+    ) async {
+      final cut = <String>[];
+      for (final language in ['en', 'es', 'zh', 'ar']) {
+        for (final page in ['today', 'time', 'report']) {
+          await studio.open(
+            tester,
+            'page=$page&lang=$language&scale=$scale',
+            width: phone,
+            height: 3200,
+          );
+          cut.addAll([
+            for (final line in cutFigures(tester).toSet())
+              '$language, $page: $line',
+          ]);
+        }
+      }
+      expect(cut, isEmpty, reason: cut.join('\n'));
+    });
+  }
+
   testWidgets('figures beside each other are of one size', (tester) async {
     for (final language in ['en', 'es', 'zh', 'ar']) {
       final said = StintWords(

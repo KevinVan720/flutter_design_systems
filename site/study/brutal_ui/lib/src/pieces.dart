@@ -133,6 +133,13 @@ class _Pasted extends StatelessWidget {
   }
 }
 
+/// A figure's [style] in the reader's language. Chinese is not set closer: a
+/// browser would cut the last stroke of a line, which stands out of it then.
+TextStyle _spaced(BuildContext context, TextStyle style) =>
+    context.words.language == StintLanguage.zh
+    ? style.copyWith(letterSpacing: 0)
+    : style;
+
 /// A figure in its cell, as large as the cell takes.
 class _Figure extends StatelessWidget {
   const _Figure({required this.label, required this.value, this.note});
@@ -155,7 +162,7 @@ class _Figure extends StatelessWidget {
               value,
               maxLines: 1,
               softWrap: false,
-              style: context.brutalTheme.textTheme.display,
+              style: _spaced(context, context.brutalTheme.textTheme.display),
             ),
           ),
           if (note case final note?) Text(note, style: text.quiet),
@@ -387,82 +394,94 @@ class _Days extends StatelessWidget {
           '$name ${w.duration(minutes[i])}',
       ].join(w.listSeparator),
       excludeSemantics: true,
-      child: SizedBox(
-        height:
-            height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: LayoutBuilder(
-                builder: (_, box) => Row(
-                  crossAxisAlignment: CrossAxisAlignment.end,
-                  spacing: BrutalSpacing.small,
-                  children: [
-                    for (final (i, minutes) in minutes.indexed)
-                      Expanded(
-                        child: minutes == 0
-                            ? const SizedBox.shrink()
-                            : Column(
-                                mainAxisSize: MainAxisSize.min,
-                                spacing: figures ? BrutalSpacing.tight : 0,
-                                children: [
-                                  if (figures)
-                                    Text(
-                                      w.chartHours(minutes / 60),
-                                      maxLines: 1,
-                                      softWrap: false,
-                                      style: text.small.copyWith(
-                                        color: c.foreground,
+      child: BarWords(
+        words: w,
+        names: names,
+        minutes: minutes,
+        style: text.small,
+        figures: figures,
+        spacing: BrutalSpacing.small,
+        builder: (hours) => SizedBox(
+          height:
+              height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: LayoutBuilder(
+                  builder: (_, box) => Row(
+                    crossAxisAlignment: CrossAxisAlignment.end,
+                    spacing: BrutalSpacing.small,
+                    children: [
+                      for (final (i, minutes) in minutes.indexed)
+                        Expanded(
+                          child: minutes == 0
+                              ? const SizedBox.shrink()
+                              : Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  spacing: figures ? BrutalSpacing.tight : 0,
+                                  children: [
+                                    if (figures)
+                                      Text(
+                                        hours[i],
+                                        maxLines: 1,
+                                        softWrap: false,
+                                        style: text.small.copyWith(
+                                          color: c.foreground,
+                                        ),
                                       ),
-                                    ),
-                                  SizedBox(
-                                    width: double.infinity,
-                                    height: math.max(
-                                      theme.borderWidth,
-                                      (box.maxHeight - above) * minutes / scale,
-                                    ),
-                                    child: DecoratedBox(
-                                      decoration: BoxDecoration(
-                                        color: i == today ? c.foreground : null,
-                                        border: Border(
-                                          top: _side(theme),
-                                          left: _side(theme),
-                                          right: _side(theme),
+                                    SizedBox(
+                                      width: double.infinity,
+                                      height: math.max(
+                                        theme.borderWidth,
+                                        (box.maxHeight - above) *
+                                            minutes /
+                                            scale,
+                                      ),
+                                      child: DecoratedBox(
+                                        decoration: BoxDecoration(
+                                          color: i == today
+                                              ? c.foreground
+                                              : null,
+                                          border: Border(
+                                            top: _side(theme),
+                                            left: _side(theme),
+                                            right: _side(theme),
+                                          ),
                                         ),
                                       ),
                                     ),
-                                  ),
-                                ],
-                              ),
-                      ),
-                  ],
+                                  ],
+                                ),
+                        ),
+                    ],
+                  ),
                 ),
               ),
-            ),
-            const BrutalRule(),
-            const SizedBox(height: BrutalSpacing.tight),
-            Row(
-              spacing: BrutalSpacing.small,
-              children: [
-                for (final (i, name) in names.indexed)
-                  Expanded(
-                    child: Text(
-                      name,
-                      maxLines: 1,
-                      softWrap: false,
-                      textAlign: TextAlign.center,
-                      style: i == today
-                          ? text.small.copyWith(
-                              color: c.foreground,
-                              fontWeight: FontWeight.w700,
-                            )
-                          : text.small,
+              const BrutalRule(),
+              const SizedBox(height: BrutalSpacing.tight),
+              Row(
+                spacing: BrutalSpacing.small,
+                children: [
+                  for (final (i, name) in names.indexed)
+                    Expanded(
+                      child: Text(
+                        name,
+                        maxLines: 1,
+                        softWrap: false,
+                        textAlign: TextAlign.center,
+                        style: i == today
+                            ? text.small.copyWith(
+                                color: c.foreground,
+                                fontWeight: FontWeight.w700,
+                              )
+                            : text.small,
+                      ),
                     ),
-                  ),
-              ],
-            ),
-          ],
+                ],
+              ),
+            ],
+          ),
         ),
       ),
     );

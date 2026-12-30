@@ -95,7 +95,7 @@ class _WeekPane extends StatelessWidget {
       for (var i = 0; i < 7; i++) w.weekdayShort(addDays(week, i)),
     ];
     final figures = [for (final minutes in daily) w.duration(minutes)];
-    final before = widest(names), after = widest(figures);
+    final before = widest(names);
     return TermPane(
       title: Text(w.weekTotal),
       child: Column(
@@ -121,45 +121,55 @@ class _WeekPane extends StatelessWidget {
             label:
                 '${w.logged}. ${[for (var i = 0; i < 7; i++) '${w.weekday(addDays(week, i))} ${figures[i]}'].join(w.listSeparator)}',
             excludeSemantics: true,
-            child: Column(
-              children: [
-                for (final (i, minutes) in daily.indexed)
-                  Row(
-                    spacing: grid.cellWidth,
-                    children: [
-                      SizedBox(
-                        width: before,
-                        child: Text(
-                          names[i],
-                          softWrap: false,
-                          style: i == today ? ink.boldStyle : ink.dimStyle,
-                        ),
-                      ),
-                      Expanded(
-                        child: LayoutBuilder(
-                          builder: (context, box) => TermProgressBar(
-                            value: minutes / most,
-                            cols: grid.colsIn(box.maxWidth),
-                            showPercent: false,
-                            color: i == today
-                                ? null
-                                : ink.accent.withValues(alpha: .6),
+            child: LayoutBuilder(
+              builder: (context, box) {
+                // Where the hours leave a bar no room they are written "3:30".
+                final room = box.maxWidth - before - grid.cols(2 + 4);
+                final said = widest(figures) <= room
+                    ? figures
+                    : [for (final minutes in daily) w.hours(minutes)];
+                final after = widest(said);
+                return Column(
+                  children: [
+                    for (final (i, minutes) in daily.indexed)
+                      Row(
+                        spacing: grid.cellWidth,
+                        children: [
+                          SizedBox(
+                            width: before,
+                            child: Text(
+                              names[i],
+                              softWrap: false,
+                              style: i == today ? ink.boldStyle : ink.dimStyle,
+                            ),
                           ),
-                        ),
+                          Expanded(
+                            child: LayoutBuilder(
+                              builder: (context, box) => TermProgressBar(
+                                value: minutes / most,
+                                cols: grid.colsIn(box.maxWidth),
+                                showPercent: false,
+                                color: i == today
+                                    ? null
+                                    : ink.accent.withValues(alpha: .6),
+                              ),
+                            ),
+                          ),
+                          SizedBox(
+                            width: after,
+                            child: Text(
+                              said[i],
+                              textAlign: TextAlign.end,
+                              softWrap: false,
+                              overflow: TextOverflow.visible,
+                              style: minutes == 0 ? ink.dimStyle : null,
+                            ),
+                          ),
+                        ],
                       ),
-                      SizedBox(
-                        width: after,
-                        child: Text(
-                          figures[i],
-                          textAlign: TextAlign.end,
-                          softWrap: false,
-                          overflow: TextOverflow.visible,
-                          style: minutes == 0 ? ink.dimStyle : null,
-                        ),
-                      ),
-                    ],
-                  ),
-              ],
+                  ],
+                );
+              },
             ),
           ),
         ],

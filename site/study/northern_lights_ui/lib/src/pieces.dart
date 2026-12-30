@@ -393,69 +393,76 @@ class _Days extends StatelessWidget {
           '$name ${w.duration(minutes[i])}',
       ].join(w.listSeparator),
       excludeSemantics: true,
-      child: SizedBox(
-        height:
-            height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            for (final (i, name) in names.indexed)
-              Expanded(
-                child: Column(
-                  spacing: 8,
-                  children: [
-                    if (figures)
-                      Text(
-                        minutes[i] == 0 ? '' : w.chartHours(minutes[i] / 60),
-                        maxLines: 1,
-                        softWrap: false,
-                        style: text.small,
-                      ),
-                    Expanded(
-                      child: LayoutBuilder(
-                        builder: (context, box) => Align(
-                          alignment: Alignment.bottomCenter,
-                          child: SizedBox(
-                            width: 32,
-                            height: math.max(
-                              4,
-                              box.maxHeight * minutes[i] / scale,
-                            ),
-                            child: AuroraSurface(
-                              effects: theme.effects,
-                              running: i == today && runs,
-                              face: AuroraFace(
-                                fill: minutes[i] == 0
-                                    ? c.track
-                                    : i == today
-                                    ? c.chosen
-                                    : c.raised,
-                                radius: minutes[i] == 0 ? 2 : 9,
-                                reach: 0,
-                                flare:
-                                    i == today &&
-                                        runs &&
-                                        theme.effects.light != 0
-                                    ? const AuroraFlare(width: 1, height: 60)
-                                    : null,
+      child: BarWords(
+        words: w,
+        names: names,
+        minutes: minutes,
+        style: text.small,
+        figures: figures,
+        builder: (hours) => SizedBox(
+          height:
+              height * MediaQuery.textScalerOf(context).scale(1).clamp(1, 1.5),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final (i, name) in names.indexed)
+                Expanded(
+                  child: Column(
+                    spacing: 8,
+                    children: [
+                      if (figures)
+                        Text(
+                          hours[i],
+                          maxLines: 1,
+                          softWrap: false,
+                          style: text.small,
+                        ),
+                      Expanded(
+                        child: LayoutBuilder(
+                          builder: (context, box) => Align(
+                            alignment: Alignment.bottomCenter,
+                            child: SizedBox(
+                              width: 32,
+                              height: math.max(
+                                4,
+                                box.maxHeight * minutes[i] / scale,
+                              ),
+                              child: AuroraSurface(
+                                effects: theme.effects,
+                                running: i == today && runs,
+                                face: AuroraFace(
+                                  fill: minutes[i] == 0
+                                      ? c.track
+                                      : i == today
+                                      ? c.chosen
+                                      : c.raised,
+                                  radius: minutes[i] == 0 ? 2 : 9,
+                                  reach: 0,
+                                  flare:
+                                      i == today &&
+                                          runs &&
+                                          theme.effects.light != 0
+                                      ? const AuroraFlare(width: 1, height: 60)
+                                      : null,
+                                ),
                               ),
                             ),
                           ),
                         ),
                       ),
-                    ),
-                    Text(
-                      name,
-                      maxLines: 1,
-                      softWrap: false,
-                      style: i == today
-                          ? text.small.copyWith(color: c.ink)
-                          : text.small,
-                    ),
-                  ],
+                      Text(
+                        name,
+                        maxLines: 1,
+                        softWrap: false,
+                        style: i == today
+                            ? text.small.copyWith(color: c.ink)
+                            : text.small,
+                      ),
+                    ],
+                  ),
                 ),
-              ),
-          ],
+            ],
+          ),
         ),
       ),
     );
