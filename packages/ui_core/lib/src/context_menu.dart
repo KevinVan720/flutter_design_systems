@@ -1,8 +1,4 @@
-/// A context menu, headless: a menu of [RawMenuEntry]s over a region,
-/// opened at the pointer by a right click (a secondary tap) or a long press,
-/// at the focused widget by Shift+F10 or the Menu key, and by a screen
-/// reader's "Show menu". Its rows are a menubar's: commands, submenus,
-/// dividers, checks, typed letters, the highlight following the pointer.
+/// A menu that opens with a right click or a long press.
 library;
 
 import 'dart:async';
@@ -21,44 +17,16 @@ import 'internal/menu_items.dart';
 import 'internal/surface_focus.dart';
 import 'localizations.dart';
 import 'menubar.dart';
-import 'motion.dart' show RawMotion, RawMotionPolicy;
+import 'motion.dart' show RawMotion;
 import 'open_request.dart';
 
-/// A menu of [menuChildren] that opens over [child], where the user asks
-/// for it.
+/// Opens a menu of [menuChildren] over [child] with a right click, a long
+/// press, Shift+F10 or the Menu key.
 ///
-/// - A right click (a secondary tap: a two-finger click on a trackpad)
-///   opens it at the pointer, and so does a long press of a finger or a
-///   stylus, with the long press's haptic ([RawHaptics.longPress]) when
-///   [enableFeedback]. The menu opens below the point from its start in
-///   reading order, above it or towards its other end where there is no
-///   room, and never under it. No row is highlighted until the pointer or a
-///   key picks one.
-/// - Shift+F10, or the Menu key, opens it at the focused widget's leading
-///   bottom corner, while the focus is inside [child], its first row
-///   highlighted.
-/// - A screen reader finds "Show menu" ([RawWidgetsLocalizations.showMenuTooltip])
-///   among the region's actions, and a long press (Android's double tap and
-///   hold) says it. On the web, where a screen reader has neither, it is a
-///   button named for the region, one of several on a page ("Show menu for
-///   Report.pdf", [RawWidgetsLocalizations.showMenuForLabel]): by
-///   [regionLabel], else the region's words, else the first line of the
-///   words of the first part in it (a tile's title).
-/// - On the web, the browser's own menu stays shut while a pointer is over
-///   the region or pressed in it, focus is in it, or its menu is open; it
-///   works as before elsewhere, and an app that turned it off itself keeps
-///   it off.
-/// - A context menu inside another's region opens alone: the innermost
-///   wins.
-///
-/// The region is a node of its own, holding "Show menu"; name it with
-/// [regionLabel], or, around one thing (a message, a file's tile), give
-/// [mergeSemantics] so the child's node is the region's and carries the
-/// menu's actions.
-///
-/// Escape, a tap outside it or Android's back closes it, and the focus goes
-/// back to where it was. A command closes it, then runs.
-/// [onOpenChangeRequested] is asked first with what asked.
+/// A screen reader gets a "Show menu" action; name the area with [regionLabel],
+/// or set [mergeSemantics] when [child] is a single thing, such as a message.
+/// On the web the browser's own menu doesn't open there. With one context menu
+/// inside another, the inner one opens.
 ///
 /// ```dart
 /// RawContextMenu(
@@ -104,113 +72,90 @@ class RawContextMenu extends StatefulWidget {
     this.mouseCursor,
   }) : assert(dampingRatio > 0 && stiffness > 0);
 
-  /// The semantics identifier of the web's "Show menu" button, the same in
-  /// every language: a test can find it by this, or tell it from the
-  /// region's own controls (it lies under them, the size of the region, so
-  /// a pointer reaches those and a screen reader reaches it in reading order).
+  /// The semantics identifier of the "Show menu" button that screen readers get
+  /// on the web. Use it to find the button in a test.
   static const readerButtonIdentifier = 'RawContextMenu.showMenu';
 
-  /// The menu's rows: commands, submenus and dividers. Empty: no menu, no
-  /// action for a screen reader, and the browser's own menu on the web.
+  /// The menu's items. When empty, no menu opens.
   final List<RawMenuEntry> menuChildren;
 
-  /// Paints a row ([RawMenuLevel.menu]).
+  /// Builds an item.
   final RawMenuItemBuilder itemBuilder;
 
-  /// Paints the menu's panel round its rows (scroll them when
-  /// [RawPopoverInfo.maxSize] is short). [RawPopoverInfo.position] is
-  /// the point it opened at.
+  /// Builds the menu's surface round its items. Let them scroll when they don't
+  /// fit in [RawPopoverInfo.maxSize].
   final RawMenuBarOverlayBuilder surfaceBuilder;
 
-  /// The region that opens it.
+  /// The area that opens the menu.
   final Widget child;
 
-  /// Paints a divider; null: a 1 px gap.
+  /// Builds the line between items; null leaves a gap of 1 pixel.
   final WidgetBuilder? dividerBuilder;
 
-  /// Opens it at a point of [child] from outside (`open(position:)`) and
-  /// closes it; null: it makes its own. The caller disposes nothing: a
-  /// [MenuController] holds no resources.
+  /// Opens the menu at a point of [child] with `open(position:)`, and closes
+  /// it. Null creates one.
   final MenuController? controller;
 
-  /// Told when it opens (true) and when it has closed (false).
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Asked before a person opens or closes it, with what asked: a right
-  /// click, long press, Shift+F10, the Menu key or a screen reader's "Show
-  /// menu" ([RawOpenChangeReason.anchor]), a press outside it or in its
-  /// region ([RawOpenChangeReason.outsidePress]), Escape
-  /// ([RawOpenChangeReason.escape]), Android's back
-  /// ([RawOpenChangeReason.back]) and a command's row
-  /// ([RawOpenChangeReason.itemPress]: refused, the menu stays open and the
-  /// command still runs). False refuses. Null, the default: nothing is
-  /// asked. Its [controller]'s own open and close ask nothing.
+  /// Asked before the user opens or closes it; return false to refuse. Null
+  /// allows everything. A refused item still runs its command. The [controller]
+  /// doesn't ask.
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
-  /// What a screen reader calls the menu; null: none.
+  /// The menu's name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader calls the region, the node holding "Show menu"
-  /// ("Files"), for a [child] of several parts, each heard inside it; null:
-  /// the words of the parts that merge into it. On the web, the name its
-  /// "Show menu" button gives it ("Show menu for Files"). Not used with
-  /// [mergeSemantics].
+  /// The name of the area for a screen reader, such as "Files"; null uses the
+  /// text in it. On the web it also names the button: "Show menu for Files".
+  /// Not used with [mergeSemantics].
   final String? regionLabel;
 
-  /// Whether the region and everything in [child] are heard as one node:
-  /// the child's words and actions with the menu's "Show menu" and long
-  /// press. For a child that is one thing (a message, a file's tile, a
-  /// picture); a child of several controls keeps them apart without it.
-  /// False by default.
+  /// Whether a screen reader reads [child] as one thing, together with "Show
+  /// menu". Use it for a message or a picture, and not for a [child] with
+  /// several controls.
   final bool mergeSemantics;
 
-  /// Whether the page behind the open menu is hidden from a screen reader,
-  /// as behind a modal route: the reader reaches only the menu until it
-  /// closes ([RawPopover.blockSemantics]). Null, the default: hidden, but
-  /// for a menu opened from inside another surface, which leaves that one in
-  /// reach. False leaves the page in reach.
+  /// Whether a screen reader can't reach the page while the menu is open. Null
+  /// does so, except for a menu opened from inside another popover
+  /// ([RawPopover.blockSemantics]).
   final bool? blockSemantics;
 
-  /// Whether a pointer over a row moves keyboard focus there; true by default,
-  /// as [RawMenuBar.highlightFollowsPointer].
+  /// Whether the item under the pointer takes the keyboard focus, as
+  /// [RawMenuBar.highlightFollowsPointer].
   final bool highlightFollowsPointer;
 
-  /// Whether a long press that opens it plays [RawHaptics.longPress];
-  /// true by default.
+  /// Whether a long press vibrates ([RawHaptics.longPress]).
   final bool enableFeedback;
 
-  /// Whether it opens in the root overlay, over every navigator; false by
-  /// default: the nearest overlay.
+  /// Whether it opens in the root overlay and not in the nearest one.
   final bool useRootOverlay;
 
-  /// Whether a tap that closes the menu goes no further: one outside it, and
-  /// one on [child], whose controls take no press while the menu is open.
-  /// False by default ([RawPopover.consumeOutsideTaps]).
+  /// Whether a tap that closes the menu does nothing else, also one on [child].
   final bool consumeOutsideTaps;
 
-  /// The cursor over the menu's rows; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over a row that presses, the one under it over one that does not.
+  /// The mouse cursor over the items; a [WidgetStateMouseCursor] can differ by
+  /// state. Null uses the click cursor over items that can be selected.
   final MouseCursor? mouseCursor;
 
-  /// How the menu comes and goes: a spring ([RawMotion.spring]); a timed token
-  /// or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it. Null:
-  /// `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the deprecated
-  /// [dampingRatio] and [stiffness] when given.
+  /// How the menu opens and closes. Null is `RawMotion.spring(dampingRatio: 1,
+  /// stiffness: 1400)`, or the old [dampingRatio] and [stiffness].
+  ///
+  /// A timed motion runs as a spring of the same duration, unless it is
+  /// `RawTimedMotion.exact`.
   final RawMotion? motion;
 
-  /// How the menu goes; null: [motion] ([RawPopover.closeMotion]).
+  /// How the menu closes; null uses [motion] ([RawPopover.closeMotion]).
   final RawMotion? closeMotion;
 
-  /// The open and close spring's damping ratio (a design system's motion
-  /// token); 1 by default, critically damped.
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The open and close spring's stiffness; 1400 by default.
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )

@@ -1,5 +1,4 @@
-/// Lines of code: their numbers, what a change adds and takes away, and a copy
-/// that leaves both out.
+/// Lines of code, with their numbers and changes.
 library;
 
 import 'dart:async';
@@ -14,36 +13,36 @@ import 'internal/own_place.dart';
 import 'localizations.dart';
 import 'motion.dart';
 
-/// What a change does to a line of code.
+/// How a change to the code affects a line.
 ///
 /// {@category Data display}
 enum RawLineChange {
-  /// The line is new.
+  /// The line is added.
   added,
 
-  /// The line is taken away.
+  /// The line is removed.
   removed,
 }
 
-/// One line of a [RawCodeBlock].
+/// A line of a [RawCodeBlock].
 ///
 /// {@category Data display}
 @immutable
 class RawCodeLine {
-  /// A line reading [text].
+  /// A line with [text].
   const RawCodeLine(this.text, {this.change, this.number, this.span});
 
-  /// The line, without its line break.
+  /// The text, without a line break.
   final String text;
 
-  /// Whether a change adds the line or takes it away; null: neither.
+  /// Whether the line is added or removed; null for neither.
   final RawLineChange? change;
 
-  /// Its number; null: one more than the line's before. A line taken away
-  /// isn't counted and shows none of its own.
+  /// The line number; null continues from the line before. A removed line isn't
+  /// counted and shows no number, unless you give one.
   final int? number;
 
-  /// The line in its colours, the same letters as [text]; null: plain.
+  /// The same text with colours; null for none.
   final InlineSpan? span;
 
   /// The lines of [code].
@@ -51,64 +50,41 @@ class RawCodeLine {
     for (final line in code.split('\n')) RawCodeLine(line),
   ];
 
-  /// What a copy of [lines] holds: the code as it stands after the change,
-  /// without numbers, signs or the lines taken away.
+  /// The text to copy for [lines]: without line numbers, signs and removed
+  /// lines.
   static String textOf(Iterable<RawCodeLine> lines) => [
     for (final line in lines)
       if (line.change != RawLineChange.removed) line.text,
   ].join('\n');
 }
 
-/// What a [RawCodeBlock]'s builder draws from.
+/// What a [RawCodeBlock]'s builder gets to draw what is round the lines.
 ///
 /// {@category Data display}
 @immutable
 class RawCodeBlockDetails {
-  /// A block's details; the block makes them.
+  /// Made by the code block.
   const RawCodeBlockDetails({
     required this.copied,
     required this.isFocused,
     required this.copy,
   });
 
-  /// Whether the code was copied a moment ago: true for two seconds.
+  /// Whether the code was just copied; true for two seconds.
   final bool copied;
 
-  /// Whether the keyboard is on the lines, to scroll them: draw the design
-  /// system's focus round them.
+  /// Whether the lines have the keyboard focus, for a focus ring.
   final bool isFocused;
 
-  /// Puts the code on the clipboard.
+  /// Copies the code.
   final VoidCallback copy;
 }
 
-/// Lines of code in the design system's own monospace.
+/// Lines of code, with line numbers and added or removed lines if you want
+/// them.
 ///
-/// ## Anatomy
-///
-/// A line's number and its sign (`+` or `−`, where any line has a
-/// [RawCodeLine.change]) stand before it, and [rowColor] runs under the whole
-/// row. Long lines scroll sideways together, or [wrap]. [builder] puts the
-/// frame, a caption and the copy button round them. Code reads from left to
-/// right in every language; words that are no code (a changed text) take the
-/// [textDirection] of their own.
-///
-/// ## Keyboard
-///
-/// Lines wider than the block are a stop for Tab
-/// ([RawCodeBlockDetails.isFocused]): Left and Right scroll them, Home goes to
-/// their start and End to their end.
-///
-/// ## Copying
-///
-/// [RawCodeBlockDetails.copy] and a selection hold the code alone
-/// ([RawCodeLine.textOf]): no numbers and no signs, and the button leaves out
-/// the lines taken away. A screen reader hears [copiedLabel].
-///
-/// ## Screen reader
-///
-/// Each line is read as it stands, a changed one after [addedLabel] or
-/// [removedLabel]. Numbers aren't read.
+/// [builder] draws the frame and a button to copy the code. Long lines scroll
+/// sideways, also with the arrow keys, unless you set [wrap].
 ///
 /// ```dart
 /// RawCodeBlock(
@@ -120,7 +96,7 @@ class RawCodeBlockDetails {
 ///
 /// {@category Data display}
 class RawCodeBlock extends StatefulWidget {
-  /// A block of [lines].
+  /// A code block with [lines].
   const RawCodeBlock({
     super.key,
     required this.lines,
@@ -142,47 +118,48 @@ class RawCodeBlock extends StatefulWidget {
   /// The lines, in order.
   final List<RawCodeLine> lines;
 
-  /// The code's text style, a monospace.
+  /// The text style of the code, with a monospace typeface.
   final TextStyle textStyle;
 
-  /// The numbers' style, over [textStyle].
+  /// The text style of the line numbers, added to [textStyle].
   final TextStyle? numberStyle;
 
-  /// Whether the lines are numbered.
+  /// Whether the lines have numbers.
   final bool lineNumbers;
 
-  /// Whether a long line goes on under itself instead of scrolling.
+  /// Whether long lines wrap. When false, they scroll.
   final bool wrap;
 
-  /// Which way the lines run; null: from left to right, as code does. From
-  /// right to left the numbers and the signs stand at the right.
+  /// The direction of the lines; null is left to right in every language.
   final TextDirection? textDirection;
 
-  /// The colour under a changed row; null: none.
+  /// The colour behind an added or a removed line; null for none.
   final Color? Function(RawLineChange change)? rowColor;
 
-  /// The colour of a changed row's sign; null: the numbers'.
+  /// The colour of the sign before an added or a removed line; null uses the
+  /// colour of the line numbers.
   final Color? Function(RawLineChange change)? signColor;
 
-  /// The room round the lines, inside what scrolls.
+  /// The space round the lines, which scrolls with them.
   final EdgeInsets padding;
 
-  /// Told after the code was copied.
+  /// Called after the code was copied.
   final VoidCallback? onCopy;
 
-  /// What a screen reader hears before a line that is new; null:
+  /// What a screen reader reads before an added line; null uses
   /// [RawWidgetsLocalizations.codeLineAddedLabel].
   final String? addedLabel;
 
-  /// What a screen reader hears before a line taken away; null:
+  /// What a screen reader reads before a removed line; null uses
   /// [RawWidgetsLocalizations.codeLineRemovedLabel].
   final String? removedLabel;
 
-  /// What a screen reader hears after a copy; null:
+  /// What a screen reader says when the code was copied; null uses
   /// [RawWidgetsLocalizations.copiedLabel].
   final String? copiedLabel;
 
-  /// Puts the frame and the copy button round the lines.
+  /// Builds what is round the lines in `child`, such as a frame with a button
+  /// to copy the code.
   final Widget Function(
     BuildContext context,
     RawCodeBlockDetails details,

@@ -1,18 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// [text] in capitals, right for [locale]'s language.
+/// [text] in capital letters, by the rules of the language of [locale].
 ///
-/// [String.toUpperCase] ignores the language. This gives what it does but in
-/// two cases:
+/// [String.toUpperCase] doesn't know these rules: in Turkish and Azerbaijani,
+/// `i` becomes `İ`; in Greek, capital letters lose their accents.
 ///
-/// * Turkish and Azerbaijani (`tr`, `az`): `i` takes its dot in capitals and
-///   `ı` has none, so `bilgi` is `BİLGİ`, not `BILGI`.
-/// * Greek letters, in any language: capitals drop accents and breathings and
-///   keep a diaeresis, so `Κράτηση` is `ΚΡΑΤΗΣΗ`, not `ΚΡΆΤΗΣΗ`. An accent that
-///   kept two vowels apart becomes a diaeresis (`άι` is `ΑΪ`), and `ή` standing
-///   alone, the word "or", keeps its accent.
-///
-/// Capitals are for the eye: give a screen reader the words as written.
+/// Use it only for what is shown, and give a screen reader the original text.
 ///
 /// ```dart
 /// Text(

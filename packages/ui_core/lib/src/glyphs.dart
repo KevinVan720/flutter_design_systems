@@ -1,17 +1,14 @@
-/// Glyphs by role: the back arrow, the close cross, a chevron, a check. A
-/// design system's theme holds a [RawGlyphs] set; its parts draw each glyph
-/// by role ([RawGlyphs.build]), so an app swaps the whole set, or a few
-/// roles, without touching a part.
+/// The icons of a design system, by what they mean ([RawGlyphs]).
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// A glyph's role: what it says (back, close, a check), not how it looks.
+/// What an icon means, such as back, close or a check mark; [RawGlyphs] holds
+/// the icon for it.
 ///
-/// Roles are open: the ones here are what parts share; a design system adds
-/// its own (`static const lamp = RawGlyph('appliance.lamp')`). A role is one
-/// const, equal only to itself, so const maps of roles compile.
+/// A design system can add its own. Make them `const`, because only the same
+/// constant is equal.
 ///
 /// ```dart
 /// const RawGlyph('appliance.lamp')
@@ -20,16 +17,15 @@ import 'package:flutter/widgets.dart';
 /// {@category Styles & themes}
 @immutable
 final class RawGlyph {
-  /// A role named [name]; [directional] when it points along the reading
-  /// direction, and so mirrors right to left.
+  /// A meaning called [name].
   const RawGlyph(this.name, {this.directional = false});
 
-  /// Its name, for diagnostics and a missing role's message.
+  /// The name, for error messages.
   final String name;
 
-  /// Whether it points along the reading direction (back, forward, a
-  /// chevron to the start or end): [RawGlyphs.build] mirrors it right to
-  /// left. Drawn as it reads left to right.
+  /// Whether the icon points along the reading direction, such as a back arrow.
+  /// It is then mirrored in right-to-left languages, so give the left-to-right
+  /// one.
   final bool directional;
 
   /// Back: an arrow to the start.
@@ -44,58 +40,58 @@ final class RawGlyph {
   /// A menu: three lines.
   static const menu = RawGlyph('menu');
 
-  /// More actions: an ellipsis.
+  /// More: three dots.
   static const more = RawGlyph('more');
 
-  /// Expand: a chevron down.
+  /// Expand: an arrow down.
   static const expand = RawGlyph('expand');
 
-  /// Collapse: a chevron up.
+  /// Collapse: an arrow up.
   static const collapse = RawGlyph('collapse');
 
-  /// A dropdown's arrow.
+  /// The arrow of a dropdown.
   static const dropdown = RawGlyph('dropdown');
 
-  /// A chevron to the start (a previous page, a month back).
+  /// An arrow to the start, such as for the page before.
   static const chevronStart = RawGlyph('chevronStart', directional: true);
 
-  /// A chevron to the end (a row that opens, a month on).
+  /// An arrow to the end, such as for the next page.
   static const chevronEnd = RawGlyph('chevronEnd', directional: true);
 
   /// A check mark.
   static const check = RawGlyph('check');
 
-  /// A checkbox's mixed state: a dash.
+  /// The dash of a checkbox that is neither checked nor unchecked.
   static const indeterminate = RawGlyph('indeterminate');
 
-  /// Search: a magnifier.
+  /// Search: a magnifying glass.
   static const search = RawGlyph('search');
 
-  /// Clear a field.
+  /// Clears a field.
   static const clear = RawGlyph('clear');
 
-  /// A date's calendar.
+  /// A calendar.
   static const calendar = RawGlyph('calendar');
 
-  /// A time's clock.
+  /// A clock.
   static const clock = RawGlyph('clock');
 
-  /// Show a hidden password.
+  /// Shows a hidden password.
   static const reveal = RawGlyph('reveal');
 
-  /// Hide a shown password.
+  /// Hides a password.
   static const conceal = RawGlyph('conceal');
 
-  /// A column sorted up.
+  /// A column sorted with the smallest first.
   static const sortAscending = RawGlyph('sortAscending');
 
-  /// A column sorted down.
+  /// A column sorted with the largest first.
   static const sortDescending = RawGlyph('sortDescending');
 
-  /// A column that sorts, not sorted yet.
+  /// A column that can be sorted, but isn't.
   static const sortable = RawGlyph('sortable');
 
-  /// A row's grip, to drag it.
+  /// The handle to drag a row.
   static const dragHandle = RawGlyph('dragHandle');
 
   /// Add: a plus.
@@ -104,10 +100,10 @@ final class RawGlyph {
   /// Remove: a minus.
   static const remove = RawGlyph('remove');
 
-  /// Upload a file.
+  /// Uploads a file.
   static const upload = RawGlyph('upload');
 
-  /// Busy: work under way.
+  /// Something is loading.
   static const busy = RawGlyph('busy');
 
   /// Information.
@@ -122,8 +118,7 @@ final class RawGlyph {
   /// An error.
   static const error = RawGlyph('error');
 
-  /// The roles parts share, in the order above: what a design system's full
-  /// set draws.
+  /// All of the above, which a design system should have an icon for.
   static const List<RawGlyph> values = [
     back,
     forward,
@@ -209,18 +204,10 @@ class _TextGlyph {
   String toString() => "'$text'";
 }
 
-/// A design system's glyphs, by role: what its parts draw for back, close, a
-/// chevron.
+/// The icons of a design system, by what they mean ([RawGlyph]).
 ///
-/// Each glyph is drawn in the [IconTheme]'s size and colour, as an [Icon]
-/// is, and left out of the semantics tree: a part says what it does in a
-/// label. A [RawGlyph.directional] role is drawn as it reads left to right
-/// and mirrored right to left. A role the set lacks asserts in a debug build
-/// and draws an empty box of the icon size in release.
-///
-/// A design system's theme holds its set; an app swaps roles with [merge]
-/// (`theme.glyphs.merge(RawGlyphs.icons({RawGlyph.close: myClose}))`). A
-/// design system's own set may extend this class and add roles of its own.
+/// An app can replace some of them with [merge]. Icons take the size and colour
+/// of the [IconTheme], as an [Icon] does, and a screen reader skips them.
 ///
 /// ```dart
 /// RawGlyphs({RawGlyph.close: (context) => const Text('×')})
@@ -230,11 +217,11 @@ class _TextGlyph {
 /// {@category Styles & themes}
 @immutable
 class RawGlyphs with Diagnosticable {
-  /// Glyphs drawn by [builders], one a role.
+  /// Icons drawn by widgets, one builder for each.
   const RawGlyphs([Map<RawGlyph, WidgetBuilder> builders = const {}])
     : _drawn = builders;
 
-  /// Glyphs drawn from an icon font: each role an [Icon] of its [IconData].
+  /// Icons from an icon font.
   ///
   /// ```dart
   /// const RawGlyphs.icons({
@@ -243,11 +230,8 @@ class RawGlyphs with Diagnosticable {
   /// ```
   const RawGlyphs.icons(Map<RawGlyph, IconData> icons) : _drawn = icons;
 
-  /// Glyphs drawn as characters (a terminal's `>` and `x`): each role its
-  /// text, at the icon size in the icon colour, in [style] (its family and
-  /// weight; a size or colour given there wins), centred in a square of the
-  /// icon size. A directional role's text is laid out left to right and the
-  /// set mirrors it, so a bracket the text engine would mirror flips once.
+  /// Icons drawn as text, such as `>` and `x` in a terminal, in [style]. They
+  /// take the size and colour of the [IconTheme] unless [style] has its own.
   ///
   /// ```dart
   /// RawGlyphs.text(const {
@@ -263,26 +247,24 @@ class RawGlyphs with Diagnosticable {
 
   const RawGlyphs._(this._drawn);
 
-  /// The empty set.
+  /// No icons.
   static const RawGlyphs empty = RawGlyphs();
 
   // A role's builder (WidgetBuilder), icon (IconData) or characters
   // (_TextGlyph).
   final Map<RawGlyph, Object> _drawn;
 
-  /// The roles it draws.
+  /// What it has icons for.
   Iterable<RawGlyph> get roles => _drawn.keys;
 
-  /// Whether it draws [glyph].
+  /// Whether it has an icon for [glyph].
   bool has(RawGlyph glyph) => _drawn.containsKey(glyph);
 
-  /// [glyph], drawn in the [IconTheme]'s size and colour, left out of the
-  /// semantics tree, and mirrored right to left when it is directional.
+  /// Builds the icon for [glyph], in the size and colour of the [IconTheme]. It
+  /// is mirrored in right-to-left languages if [RawGlyph.directional] is true.
   ///
-  /// The glyph is built where the returned widget is placed, under a
-  /// [Builder] of its own, as an [Icon] reads its theme where it stands: an
-  /// `IconTheme.merge` or a [Directionality] between [context] and the
-  /// glyph reaches it, and a builder role is handed the [Builder]'s context.
+  /// An icon that is missing throws an assertion error in debug mode, and
+  /// leaves an empty space otherwise.
   Widget build(BuildContext context, RawGlyph glyph) {
     final drawn = _drawn[glyph];
     assert(
@@ -317,14 +299,14 @@ class RawGlyphs with Diagnosticable {
     );
   }
 
-  /// This set with [other]'s roles over it: `theme.glyphs.merge(app's)`.
+  /// A copy with the icons of [other] added or replaced.
   RawGlyphs merge(RawGlyphs? other) {
     if (other == null || other._drawn.isEmpty) return this;
     if (_drawn.isEmpty) return other;
     return RawGlyphs._({..._drawn, ...other._drawn});
   }
 
-  /// [a] before half way, [b] from there: a glyph does not blend.
+  /// [a] in the first half of [t], then [b].
   static RawGlyphs lerp(RawGlyphs a, RawGlyphs b, double t) => t < .5 ? a : b;
 
   @override

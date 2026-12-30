@@ -1,7 +1,5 @@
-/// A menu's rows, shared by the menubar, the context menu and the split
-/// button: commands, submenus and dividers from [RawMenuEntry], their
-/// focus and typed letters, and, with the highlight following the pointer,
-/// one current row highlighted. Inside ui_core; not exported.
+/// The items of a menu, for the menu bar, the context menu and the split
+/// button. Not exported.
 library;
 
 import 'dart:async';
@@ -14,10 +12,10 @@ import '../menu_row.dart';
 import '../menubar.dart';
 import 'surface_focus.dart';
 
-/// How a menu's rows and panels are painted, handed down its submenus.
+/// The builders that draw a menu, passed on to its submenus.
 @immutable
 class RawMenuPainters {
-  /// The builders a menu paints its rows, panels and dividers with.
+  /// The builders for a menu.
   const RawMenuPainters({
     required this.itemBuilder,
     required this.surfaceBuilder,
@@ -27,29 +25,29 @@ class RawMenuPainters {
     this.mouseCursor,
   });
 
-  /// The cursor over a row; null: [RawMenuRow]'s.
+  /// The mouse cursor over an item; null uses [RawMenuRow]'s.
   final MouseCursor? mouseCursor;
 
-  /// Paints a row.
+  /// Builds an item.
   final RawMenuItemBuilder itemBuilder;
 
-  /// Paints a panel round its rows.
+  /// Builds the surface round the items.
   final RawMenuBarOverlayBuilder surfaceBuilder;
 
-  /// Paints a divider; null: a 1 px gap.
+  /// Builds the line between items; null leaves a gap of 1 pixel.
   final WidgetBuilder? dividerBuilder;
 
-  /// Restores the active menu title when the keyboard takes over.
+  /// Called when a key is pressed in the menu.
   final VoidCallback? onKeyNavigation;
 
-  /// Whether a pointer over a row moves keyboard focus there.
+  /// Whether the item under the pointer takes the keyboard focus.
   final bool highlightFollowsPointer;
 }
 
-/// A menu's panel of [entries], painted by [painters]: its rows and typed
-/// letters. A command closes [root] (the whole menu) and runs.
+/// The items of a menu, in the surface that [painters] builds. A command closes
+/// [root], the whole menu, and runs.
 class RawMenuItems extends StatefulWidget {
-  /// The panel of [entries] in the surface [info] describes.
+  /// The items [entries] in the popover that [info] describes.
   const RawMenuItems({
     super.key,
     required this.info,
@@ -59,20 +57,19 @@ class RawMenuItems extends StatefulWidget {
     this.closeRoot,
   });
 
-  /// Closes the whole menu as a command runs, asking first (the root
-  /// surface's `closeFor` a row's press); null: [root]'s own close.
+  /// Closes the whole menu when a command is selected; null closes [root].
   final VoidCallback? closeRoot;
 
-  /// The surface the panel is in: where it sits, its room and its close.
+  /// The popover the items are in.
   final RawPopoverInfo info;
 
-  /// The commands, submenus and dividers the panel shows, in order.
+  /// The items, in order.
   final List<RawMenuEntry> entries;
 
-  /// The whole menu's controller, which a command closes.
+  /// The controller of the whole menu.
   final MenuController root;
 
-  /// How it is painted.
+  /// The builders.
   final RawMenuPainters painters;
 
   @override

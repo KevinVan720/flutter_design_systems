@@ -15,16 +15,8 @@ import 'platform.dart';
 import 'pressable.dart';
 import 'tap_target.dart';
 
-/// Selection handles a design system draws, for
-/// `RawTextField.selectionControls` (or any [EditableText]'s).
-///
-/// [handleBuilder] draws one handle in a box of [handleSize]; the overlay
-/// around it takes the drags. [handleAnchor] is the point of that box that
-/// stands on the selection's end. A tap on a handle goes to the field (a
-/// tap on the caret's handle shows or hides the menu, as on Android). A
-/// handle the field has hidden takes no tap: Flutter keeps a focused field's
-/// handles in the overlay while hidden, faded out, and one under the caret
-/// would otherwise take a tap meant for what is below it.
+/// The handles at the ends of a text selection, drawn by you. For
+/// `RawTextField.selectionControls` or Flutter's [EditableText].
 ///
 /// ```dart
 /// RawTextSelectionControls(
@@ -41,17 +33,16 @@ import 'tap_target.dart';
 /// {@category Forms & fields}
 class RawTextSelectionControls extends TextSelectionControls
     with TextSelectionHandleControls {
-  /// Handles drawn by [handleBuilder] in boxes of [handleSize].
+  /// Handles from [handleBuilder], with the size from [handleSize].
   RawTextSelectionControls({
     required this.handleBuilder,
     required this.handleSize,
     this.handleAnchor,
   });
 
-  /// Draws one handle: a selection's start ([TextSelectionHandleType.left]
-  /// in a left-to-right text), its end, or the caret's
-  /// ([TextSelectionHandleType.collapsed]), for a line `textLineHeight`
-  /// tall. It fills the box [handleSize] gives.
+  /// Builds a handle for a line that is `textLineHeight` high: the one at the
+  /// start or the end of a selection, or the one at the cursor
+  /// ([TextSelectionHandleType.collapsed]).
   final Widget Function(
     BuildContext context,
     TextSelectionHandleType type,
@@ -59,11 +50,11 @@ class RawTextSelectionControls extends TextSelectionControls
   )
   handleBuilder;
 
-  /// A handle's size for a line `textLineHeight` tall.
+  /// The size of a handle for a line that is `textLineHeight` high.
   final Size Function(double textLineHeight) handleSize;
 
-  /// The point of a handle's box that stands on the selection's end, at the
-  /// bottom of its line; null: the box's top centre.
+  /// The point of the handle that touches the bottom of the line at the end of
+  /// the selection; null uses the middle of its top edge.
   final Offset Function(TextSelectionHandleType type, double textLineHeight)?
   handleAnchor;
 
@@ -89,12 +80,8 @@ class RawTextSelectionControls extends TextSelectionControls
       handleAnchor?.call(type, textLineHeight) ??
       Offset(getHandleSize(textLineHeight).width / 2, 0);
 
-  /// Plain handles in the field's caret colour
-  /// ([DefaultSelectionStyle.cursorColor]), shaped and placed as
-  /// `TextField`'s on [platform]: a drop on Android and Fuchsia, a bar
-  /// with a dot on iOS (where a handle takes no tap, and the caret's is an
-  /// empty box that still takes a drag), none on macOS, Windows and Linux,
-  /// where a pointer selects.
+  /// The usual handles of [platform], in the colour of the cursor. macOS,
+  /// Windows and Linux have none.
   static TextSelectionControls platform(TargetPlatform platform) =>
       switch (platform) {
         TargetPlatform.android || TargetPlatform.fuchsia => _dropHandles,
@@ -315,63 +302,60 @@ class _RenderHandleHitArea extends RenderProxyBox {
   }
 }
 
-/// One entry of a [RawTextSelectionMenu], in the words of
-/// [RawWidgetsLocalizations].
+/// An item of a [RawTextSelectionMenu], such as "Copy".
 ///
 /// {@category Forms & fields}
 @immutable
 class RawTextSelectionMenuItem {
-  /// An entry labelled [label] doing [onPressed].
+  /// An item with the text [label].
   const RawTextSelectionMenuItem({
     required this.label,
     required this.onPressed,
     required this.type,
   });
 
-  /// What the entry says.
+  /// The text.
   final String label;
 
-  /// What it does; null: it is shown disabled (iOS's "No Replacements
-  /// Found").
+  /// Called when it is pressed; null shows it disabled.
   final VoidCallback? onPressed;
 
-  /// Which entry it is: cut, copy, paste, a spell check suggestion
-  /// ([ContextMenuButtonType.custom])...
+  /// What the item does. A spelling suggestion is a
+  /// [ContextMenuButtonType.custom].
   final ContextMenuButtonType type;
 }
 
-/// How a [RawTextSelectionMenu] stands.
+/// Whether a [RawTextSelectionMenu] is a row or a column.
 ///
 /// {@category Forms & fields}
 enum RawTextSelectionMenuLayout {
-  /// A row over the selection, or under it where there is no room above: on
-  /// Android, iOS and Fuchsia.
+  /// A row above the selection, or below it when there is too little space. For
+  /// Android and iOS.
   bar,
 
-  /// A column at the pointer: on macOS, Windows and Linux. A spell check
-  /// menu under a word on Android stands as one too.
+  /// A column at the pointer. For macOS, Windows and Linux.
   list,
 }
 
-/// What a [RawTextSelectionMenu]'s builder lays out.
+/// What a [RawTextSelectionMenu]'s builder gets to draw it.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawTextSelectionMenuDetails {
-  /// A menu of [items] standing as [layout] says.
+  /// Made by the menu.
   const RawTextSelectionMenuDetails({
     required this.items,
     required this.layout,
   });
 
-  /// The entries, in order.
+  /// The items, in order.
   final List<RawTextSelectionMenuItem> items;
 
-  /// How the menu stands: lay a bar out as a row, a list as a column.
+  /// Whether to put the items in a row or in a column.
   final RawTextSelectionMenuLayout layout;
 }
 
-/// Lays out a [RawTextSelectionMenu]'s entries.
+/// Builds a [RawTextSelectionMenu].
 ///
 /// {@category Forms & fields}
 typedef RawTextSelectionMenuBuilder = Widget Function(
@@ -379,12 +363,11 @@ typedef RawTextSelectionMenuBuilder = Widget Function(
   RawTextSelectionMenuDetails menu,
 );
 
-/// The menu over a selection, placed as `TextField` places its own: on a
-/// phone or tablet a bar above the selection (below it where there is no
-/// room above, clear of the screen's padding), on a desktop a list at the
-/// pointer. The design system draws it in [builder]; a bar with more
-/// entries than fit in a phone's width can page them with
-/// [RawTextSelectionMenuBar], as Cupertino's toolbar does.
+/// The menu for a text selection, with items such as "Copy" and "Paste". On a
+/// phone it is above the selection, and on a desktop at the pointer.
+///
+/// [builder] draws it. When a row may have more items than fit on a phone, use
+/// a [RawTextSelectionMenuBar] in it.
 ///
 /// ```dart
 /// RawTextField(
@@ -408,7 +391,7 @@ typedef RawTextSelectionMenuBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawTextSelectionMenu extends StatelessWidget {
-  /// A menu of [buttonItems] at [anchors].
+  /// A menu with [buttonItems] at [anchors].
   const RawTextSelectionMenu({
     super.key,
     required this.anchors,
@@ -417,22 +400,22 @@ class RawTextSelectionMenu extends StatelessWidget {
     this.layout,
   });
 
-  /// Where the selection is ([EditableTextState.contextMenuAnchors]).
+  /// Where the selection is, such as from
+  /// [EditableTextState.contextMenuAnchors].
   final TextSelectionToolbarAnchors anchors;
 
-  /// The entries ([EditableTextState.contextMenuButtonItems]). With none,
-  /// the menu shows nothing.
+  /// The items, such as from [EditableTextState.contextMenuButtonItems].
+  /// Without any, nothing shows.
   final List<ContextMenuButtonItem> buttonItems;
 
-  /// Draws the menu.
+  /// Builds the menu.
   final RawTextSelectionMenuBuilder builder;
 
-  /// How the menu stands; null: the platform's ([RawPlatformScope.of]).
+  /// Whether the menu is a row or a column; null follows the platform.
   final RawTextSelectionMenuLayout? layout;
 
-  /// The menu for [editableTextState]'s selection: its entries, labelled, at
-  /// its anchors, drawn by [builder]. For a field's
-  /// `contextMenuBuilder`.
+  /// The menu for the selection of [editableTextState], to return from the
+  /// `contextMenuBuilder` of a text field.
   static Widget editable(
     BuildContext context,
     EditableTextState editableTextState, {
@@ -443,9 +426,8 @@ class RawTextSelectionMenu extends StatelessWidget {
     builder: builder,
   );
 
-  /// What [item] says: its own label, else [RawWidgetsLocalizations]' word
-  /// for its type ([RawWidgetsLocalizations.cutButtonLabel], ...); nothing
-  /// for a custom entry with no label.
+  /// The text of [item] in the user's language. It is empty for a custom item
+  /// without a label.
   static String labelOf(BuildContext context, ContextMenuButtonItem item) {
     if (item.label != null) return item.label!;
     final words = RawWidgetsLocalizations.of(context);
@@ -463,10 +445,8 @@ class RawTextSelectionMenu extends StatelessWidget {
     };
   }
 
-  /// The entries of iOS's own edit menu ([SystemContextMenu]) for
-  /// [editableTextState], as Flutter picks them, with Look Up, Search Web and
-  /// Share in [RawWidgetsLocalizations]' words (iOS words Cut, Copy, Paste
-  /// and Select All itself).
+  /// The items for the menu that iOS draws itself ([SystemContextMenu]), in the
+  /// user's language.
   static List<IOSSystemContextMenuItem> systemItems(
     BuildContext context,
     EditableTextState editableTextState,
@@ -490,10 +470,11 @@ class RawTextSelectionMenu extends StatelessWidget {
     ];
   }
 
-  /// The spell check menu's entries for the word at [editableTextState]'s
-  /// caret, as `TextField`'s menus offer them: up to three suggestions,
-  /// then Delete; on iOS and macOS the suggestions alone, or "No Replacements
-  /// Found" (disabled) when there are none. Null off a misspelled word.
+  /// The spelling suggestions for the word at the cursor, or null when the word
+  /// has no mistake.
+  ///
+  /// There are at most three. Android, Windows and Linux add "Delete"; iOS and
+  /// macOS show a disabled item when there are no suggestions.
   static List<ContextMenuButtonItem>? spellCheckItems(
     BuildContext context,
     EditableTextState editableTextState,
@@ -578,10 +559,8 @@ class RawTextSelectionMenu extends StatelessWidget {
     editableTextState.hideToolbar();
   }
 
-  /// The spell check menu for [editableTextState], drawn by [builder] and
-  /// placed as `TextField`'s: a bar at the selection on iOS and macOS, a
-  /// list under the word elsewhere. Nothing off a misspelled word. For
-  /// `SpellCheckConfiguration.spellCheckSuggestionsToolbarBuilder`.
+  /// The menu with spelling suggestions for [editableTextState], to return from
+  /// a `SpellCheckConfiguration.spellCheckSuggestionsToolbarBuilder`.
   static Widget spellCheck(
     BuildContext context,
     EditableTextState editableTextState, {
@@ -613,18 +592,14 @@ class RawTextSelectionMenu extends StatelessWidget {
     );
   }
 
-  /// [spellCheck] drawn by [defaultBuilder]:
-  /// `RawTextField.inferSpellCheckConfiguration`'s menu.
+  /// The [spellCheck] menu drawn by [defaultBuilder].
   static Widget defaultSpellCheckMenuBuilder(
     BuildContext context,
     EditableTextState editableTextState,
   ) => spellCheck(context, editableTextState, builder: defaultBuilder);
 
-  /// A plain menu, so a field works before a design system draws its own:
-  /// the entries in [DefaultTextStyle]'s font on a surface light or dark as
-  /// the platform is ([MediaQuery.platformBrightnessOf]), each at least the
-  /// tap target ([RawTapTargets]), a disabled one dimmed. Its bar pages
-  /// what doesn't fit ([RawTextSelectionMenuBar]).
+  /// Draws a plain menu, light or dark as the device is, for when your design
+  /// system has none.
   static Widget defaultBuilder(
     BuildContext context,
     RawTextSelectionMenuDetails menu,
@@ -964,8 +939,8 @@ class _PlainMenu extends StatelessWidget {
   }
 }
 
-/// Builds a [RawTextSelectionMenuBar]'s control to the previous or the next
-/// page; [onPressed] turns the page.
+/// Builds the button of a [RawTextSelectionMenuBar] that goes to the page
+/// before or after.
 ///
 /// {@category Forms & fields}
 typedef RawTextSelectionMenuBarControlBuilder = Widget Function(
@@ -973,30 +948,11 @@ typedef RawTextSelectionMenuBarControlBuilder = Widget Function(
   VoidCallback onPressed,
 );
 
-/// A text selection menu's bar that shows as many of its [children] as fit
-/// in its width and pages the rest, as Cupertino's toolbar does on iOS: a
-/// control to the next page ends each page that has more after it, and a
-/// control to the previous page starts each page after the first. A design
-/// system gives the items and the two controls and draws the bar's frame
-/// around it, as Cupertino's toolbar builder wraps its paged row.
+/// A row of menu items that shows as many of its [children] as fit, and the
+/// others on further pages, as iOS does.
 ///
-/// Pages fill in order: a child joins the page while it fits beside the
-/// controls the page shows (the next page's when more children follow). A
-/// child too wide for a page of its own is given the page's room. Every
-/// child and control takes the height of the tallest, so the bar keeps its
-/// height from page to page. Only the page shown paints, takes taps and
-/// reaches the semantics tree (and a test's finders, as an offstage widget
-/// does not).
-///
-/// A page turns from the controls, from a horizontal fling (toward the
-/// line's start for the next page, as on iOS, mirrored right to left), and
-/// as the focus moves: Tab and Shift+Tab go through every child in order,
-/// and through each control where it shows, and the bar turns to the page
-/// of the child they reach. A control pressed by key that leaves with the
-/// page it turns from hands the focus to the other control. A turn fades
-/// the page out and the next in on [motion], the bar resizing on it too.
-/// Other children (another count, or one that is not an update of the one
-/// before it) start again at the first page.
+/// The buttons from [previousBuilder] and [nextBuilder] change the page, and so
+/// does a swipe. Draw the frame round it yourself.
 ///
 /// ```dart
 /// RawTextSelectionMenuBar(
@@ -1025,8 +981,7 @@ typedef RawTextSelectionMenuBarControlBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawTextSelectionMenuBar extends StatefulWidget {
-  /// A bar of [children] in pages, turned by the controls [previousBuilder]
-  /// and [nextBuilder] build.
+  /// A row of [children], with buttons that change the page.
   const RawTextSelectionMenuBar({
     super.key,
     required this.previousBuilder,
@@ -1035,21 +990,18 @@ class RawTextSelectionMenuBar extends StatefulWidget {
     required this.children,
   });
 
-  /// The items, in order: often a button for each of the menu's
-  /// [RawTextSelectionMenuItem]s.
+  /// The items, in order.
   final List<Widget> children;
 
-  /// Builds the control to the previous page, shown on each page after the
-  /// first. [RawWidgetsLocalizations.previousPageTooltip] is its name.
+  /// Builds the button for the page before. Name it with
+  /// [RawWidgetsLocalizations.previousPageTooltip].
   final RawTextSelectionMenuBarControlBuilder previousBuilder;
 
-  /// Builds the control to the next page, shown on each page before the
-  /// last. [RawWidgetsLocalizations.nextPageTooltip] is its name.
+  /// Builds the button for the page after. Name it with
+  /// [RawWidgetsLocalizations.nextPageTooltip].
   final RawTextSelectionMenuBarControlBuilder nextBuilder;
 
-  /// How a page turns: the page fades out and the next fades in, and the
-  /// bar resizes. Null: Cupertino's toolbar's, 125 ms on [Curves.decelerate].
-  /// Reduced motion, and a [RawMotionScope], apply as to every part.
+  /// How the page changes; null fades in 125 milliseconds, as on iOS.
   final RawMotion? motion;
 
   static const RawMotion _cupertino = RawMotion.timed(
@@ -1713,14 +1665,8 @@ class _PlainEntry extends StatelessWidget {
   }
 }
 
-/// A lens over the text under a drag, placed and moved as the platform's
-/// own, the platform its field presents ([RawPlatformScope.of]): on Android
-/// as Material's `TextMagnifier` (kept over the line and
-/// within it, a move to another line taking 70 ms, the focal point shifted
-/// at the field's edges), on iOS as `CupertinoTextMagnifier` (it follows
-/// the touch above the line, fades in and out with [controller], and leaves
-/// as the drag goes 48 pixels below the line). For a
-/// [TextMagnifierConfiguration]'s builder.
+/// A magnifier over the text while the user drags the cursor or a handle, as on
+/// Android or iOS. For the builder of a [TextMagnifierConfiguration].
 ///
 /// ```dart
 /// TextMagnifierConfiguration(
@@ -1734,7 +1680,7 @@ class _PlainEntry extends StatelessWidget {
 ///
 /// {@category Forms & fields}
 class RawTextMagnifier extends StatefulWidget {
-  /// A lens over the drag [magnifierInfo] tells of.
+  /// A magnifier that follows [magnifierInfo].
   const RawTextMagnifier({
     super.key,
     required this.magnifierInfo,
@@ -1745,28 +1691,24 @@ class RawTextMagnifier extends StatefulWidget {
     this.filterQuality = FilterQuality.high,
   });
 
-  /// Where the drag is, from the configuration's builder.
+  /// Where the drag is, from the builder of the [TextMagnifierConfiguration].
   final ValueNotifier<MagnifierInfo> magnifierInfo;
 
-  /// Shows and hides the lens, from the configuration's builder; the iOS
-  /// lens fades in and out with it.
+  /// Shows and hides the magnifier, from the builder of the
+  /// [TextMagnifierConfiguration].
   final MagnifierController? controller;
 
-  /// The lens's size; null: the platform's (77.37 by 37.9 on Android, 80 by
-  /// 47.5 on iOS).
+  /// The size; null uses that of the platform.
   final Size? size;
 
-  /// How much the lens enlarges; null: the platform's (1.25 on Android, 1
-  /// on iOS).
+  /// How much it magnifies; null is 1.25 on Android and 1 on iOS.
   final double? magnificationScale;
 
-  /// The lens's shape, border and shadows; null: the platform's, its iOS
-  /// border in the caret colour ([DefaultSelectionStyle.cursorColor]).
+  /// The shape, border and shadows; null uses those of the platform.
   final MagnifierDecoration? decoration;
 
-  /// How the lens samples what it enlarges: [FilterQuality.high], Flutter's
-  /// [RawMagnifier]'s, smooths it; [FilterQuality.none] keeps each pixel a
-  /// sharp square, for a pixel-art lens.
+  /// How the magnified text is drawn. Use [FilterQuality.none] for sharp
+  /// pixels, as in pixel art.
   final FilterQuality filterQuality;
 
   @override

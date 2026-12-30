@@ -1,13 +1,4 @@
-/// A surface anchored to a widget, headless: popovers, hover cards and menu
-/// anchors. Placement beside the anchor (or at a point in it) that flips to
-/// the side with room and shifts to stay on screen, clear of the on-screen
-/// keyboard (right to left aware), outside taps and Escape to close, focus
-/// moved in on open and returned on close, arrow keys through a menu, hover
-/// intent with delays. The design system paints the anchor and the surface.
-///
-/// Built on the widgets layer's [RawMenuAnchor] and [MenuController], so a
-/// surface nested in another closes with it and a menubar's menus share one
-/// group.
+/// Popovers, menus and hover cards that open beside a widget.
 library;
 
 import 'dart:async';
@@ -37,24 +28,24 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'open_request.dart';
 
-/// Which side of the anchor a surface sits on. [start] and [end] follow the
+/// The side of its anchor that a popover opens on. [start] and [end] follow the
 /// text direction.
 ///
 /// {@category Overlays & routes}
 enum RawPopoverSide {
-  /// Under the anchor.
+  /// Below the anchor.
   below,
 
-  /// Over the anchor.
+  /// Above the anchor.
   above,
 
-  /// Before the anchor in reading order (left in left-to-right text).
+  /// Beside the anchor at its start: the left in left-to-right text.
   start,
 
-  /// After the anchor in reading order.
+  /// Beside the anchor at its end.
   end;
 
-  /// The side across the anchor.
+  /// The opposite side.
   RawPopoverSide get opposite => switch (this) {
     below => above,
     above => below,
@@ -62,80 +53,68 @@ enum RawPopoverSide {
     end => start,
   };
 
-  /// Whether the surface sits above or below.
+  /// Whether it is above or below the anchor.
   bool get isVertical => this == below || this == above;
 }
 
-/// How a surface lines up with its anchor along the side it sits on.
+/// How a popover lines up with its anchor.
 ///
 /// {@category Overlays & routes}
 enum RawPopoverAlign {
-  /// Their start edges line up (left edges in left-to-right text; top edges
-  /// beside the anchor).
+  /// At their start edges; at their top edges when the popover is beside the
+  /// anchor.
   start,
 
-  /// Their centres line up.
+  /// At their centres.
   center,
 
-  /// Their end edges line up.
+  /// At their end edges.
   end,
 }
 
-/// How much of its own height (its width, beside the anchor) a surface
-/// wants on its side before it takes the other: [RawPopoverPlacement.fit].
+/// How much space a popover needs on its side before it opens on the other one
+/// ([RawPopoverPlacement.fit]).
 ///
 /// {@category Overlays & routes}
 enum RawPopoverFit {
-  /// It shrinks to the room on its side and scrolls inside (a list, a
-  /// menu): it wants [RawPopoverPlacement.preferredExtent], or less when it
-  /// is shorter, so a long list stays under its field while 200 px fit.
+  /// For a list or a menu: it becomes as small as the space on its side and
+  /// scrolls. It stays there while it has
+  /// [RawPopoverPlacement.preferredExtent], or its own height when that is
+  /// less.
   scroll,
 
-  /// It does not shrink (a calendar, a grid, a picker's wheels): it wants
-  /// its whole measured extent, and takes the other side when its own can't
-  /// hold it and the other has more room, so a month never runs off the
-  /// screen, or shrinks and scrolls, while the other side holds it. It is
-  /// measured on the roomier side, so a surface that caps itself at
-  /// [RawPopoverInfo.maxSize] still shows its whole extent.
+  /// For a calendar or a grid: it isn't made smaller. It opens on the other
+  /// side when only that one has space for it, and covers its anchor when
+  /// neither has.
   ///
-  /// Above or below an anchor where neither side holds it, it has the
-  /// screen's whole height and lies over the anchor as far as it must, so the
-  /// buttons at a picker's foot stay on the screen. Over an on-screen
-  /// keyboard it keeps to the roomier side, and what is typed stays in view.
-  ///
-  /// A surface that grows as it opens (a `SizeTransition`, an `Align` whose
-  /// height factor follows [RawPopoverInfo.animation], an `AnimatedSize`)
-  /// is measured whole from its first frame, so it opens on the side it
-  /// ends on and keeps it through the reveal and back. This holds when the
-  /// growing part is the surface itself or sits under single-child widgets
-  /// such as a padding or a scroll view; a part growing inside a `Column`
-  /// counts only as far as it has grown.
+  /// Over an on-screen keyboard it doesn't cover its anchor. One that grows as
+  /// it opens is measured at its full size, unless the part of it that grows
+  /// stands inside a `Column`.
   whole,
 }
 
-/// What opens an anchored surface.
+/// What opens a popover.
 ///
 /// {@category Overlays & routes}
 enum RawPopoverTrigger {
-  /// The anchor's press toggles it ([RawOverlayAnchor.toggle]): a popover
-  /// or a menu.
+  /// A press on the anchor, which must call [RawOverlayAnchor.toggle]: for a
+  /// popover or a menu.
   press,
 
-  /// A pointer resting on the anchor, keyboard focus on it, a long press, or a
-  /// screen reader's action on it ([RawWidgetsLocalizations.showMoreLabel]): a
-  /// hover card.
+  /// For a hover card: a pointer resting on the anchor, keyboard focus, a long
+  /// press, or a screen reader's action.
   hover,
 
   /// Only its controller.
   manual,
 }
 
-/// Where a surface goes relative to its anchor.
+/// Where a popover opens relative to its anchor.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawPopoverPlacement {
-  /// A placement on [side], lined up by [align].
+  /// Opens on [side], lined up by [align].
   const RawPopoverPlacement({
     this.side = RawPopoverSide.below,
     this.align = RawPopoverAlign.start,
@@ -148,60 +127,41 @@ class RawPopoverPlacement {
     this.maxWidth = 320,
   }) : assert(maxWidth > 0);
 
-  /// The side it prefers.
+  /// The side it opens on when there is space.
   final RawPopoverSide side;
 
-  /// How it lines up along that side.
+  /// How it lines up with the anchor.
   final RawPopoverAlign align;
 
-  /// Space between anchor and surface.
+  /// The space between the anchor and the popover.
   final double gap;
 
-  /// The least space between the surface and the screen's edge (beyond the
-  /// safe area).
+  /// The least space to the edges of the screen, inside the safe area.
   final double margin;
 
-  /// Whether it may move to the opposite side when its own lacks room.
-  /// A leading-aligned menu with [matchAnchorWidth] can also align its
-  /// trailing edge with the anchor to fit the screen. A trailing-aligned
-  /// menu shifts only as far as the screen margin requires.
+  /// Whether it may open on the opposite side when its own has too little
+  /// space.
   final bool flip;
 
-  /// The room it wants on its side before it flips: it flips when its side
-  /// has less than this (or than its own extent, when shorter) and the
-  /// opposite side has more. With [fit] at [RawPopoverFit.whole], it wants
-  /// its whole extent instead, once measured.
+  /// The space it needs on its side; with less, it opens on the opposite side
+  /// if that has more. Unused with [RawPopoverFit.whole], which needs its whole
+  /// size.
   final double preferredExtent;
 
-  /// Whether it shrinks to the room on its side and scrolls
-  /// ([RawPopoverFit.scroll], a list's, the default) or wants its whole
-  /// extent there before it picks the side ([RawPopoverFit.whole], a
-  /// calendar's or a grid's).
+  /// Whether it gets smaller and scrolls, as a list, or needs its whole size,
+  /// as a calendar.
   final RawPopoverFit fit;
 
-  /// Whether, above or below the anchor, it is a list opened from a field
-  /// (a select's, a combobox's, a menu from a form field): as wide as the
-  /// anchor, wider only as far as its widest item needs, up to [maxWidth],
-  /// never to the screen; with [align] at [RawPopoverAlign.start] it
-  /// starts on the anchor's leading edge. Its width is set before its first
-  /// frame, so a reveal inside it (an `Align` or a `SizeTransition` growing
-  /// its height) stays under the field from the start. On by default; a
-  /// popover that keeps its own width (a calendar under a date field, a
-  /// picker) turns it off and sizes itself, its reveals sized to their
-  /// child (`widthFactor: 1`) so they never spread to the overlay's width.
-  /// Beside the anchor it has no effect.
+  /// Whether it is as wide as its anchor, as the list of a select. It gets
+  /// wider for a wider item, up to [maxWidth]. True by default; set it to false
+  /// for a popover with a width of its own, such as a calendar.
   ///
-  /// The widest item is read from the surface's intrinsic width, as
-  /// `IntrinsicWidth` reads it: rows in a `Column` (in a
-  /// `SingleChildScrollView` when they may scroll) say their width. A lazy
-  /// list (a `ListView`) can't say it before it lays out, so it keeps the
-  /// anchor's width.
+  /// It has no effect beside the anchor. A lazy list, such as a `ListView`,
+  /// always keeps the anchor's width.
   final bool matchAnchorWidth;
 
-  /// With [matchAnchorWidth], the widest the surface grows past its anchor
-  /// to fit its widest item, in logical pixels; an anchor wider than this
-  /// keeps its own width. A long item past it wraps or fades, as the design
-  /// system draws it.
+  /// How wide it may get for a wide item with [matchAnchorWidth]. An anchor
+  /// that is wider keeps its own width.
   final double maxWidth;
 
   @override
@@ -231,12 +191,12 @@ class RawPopoverPlacement {
   );
 }
 
-/// The anchor, as [RawPopover.anchorBuilder] gets it.
+/// What [RawPopover.anchorBuilder] gets to open and close the popover.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawOverlayAnchor {
-  /// The anchor of an overlay driven by [controller].
+  /// The anchor of a popover with [controller].
   const RawOverlayAnchor({
     required this.controller,
     required this.isOpen,
@@ -245,13 +205,11 @@ class RawOverlayAnchor {
     required this.toggle,
   });
 
-  /// The overlay's controller: what [open], [close] and [toggle] call once
-  /// [RawPopover.onOpenChangeRequested] lets them. Its own open and close
-  /// ask nothing.
+  /// The popover's controller. Its own open and close don't ask
+  /// [RawPopover.onOpenChangeRequested], while [open], [close] and [toggle] do.
   final MenuController controller;
 
-  /// Whether the surface is open. It becomes false as dismissal starts,
-  /// so the anchor's expanded state follows the active menu.
+  /// Whether the popover is open; false as soon as it begins to close.
   final bool isOpen;
 
   /// Opens it.
@@ -260,18 +218,17 @@ class RawOverlayAnchor {
   /// Closes it.
   final VoidCallback close;
 
-  /// Opens it when closed, closes it when open: the anchor's press.
+  /// Opens or closes it. Call it when the anchor is pressed.
   final VoidCallback toggle;
 }
 
-/// What [RawPopover.overlayBuilder] paints the surface from.
+/// What [RawPopover.overlayBuilder] gets to draw the popover.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawPopoverInfo {
-  /// Info for a surface on [side] of [anchorRect], opened at [position] when
-  /// it opened at a point, whose place is told to [surfaceRect] (none, by
-  /// default).
+  /// A popover on [side] of [anchorRect]. Without a [surfaceRect] its place is
+  /// unknown.
   const RawPopoverInfo({
     required this.side,
     required this.anchorRect,
@@ -283,57 +240,41 @@ class RawPopoverInfo {
     ValueChanged<RawOpenChangeReason>? closeFor,
   }) : _closeWith = closeFor;
 
-  /// The side it sits on, after any flip: where an arrow points from, the
-  /// edge a grow animation starts at.
+  /// The side it opened on, which can be the opposite of the one you asked for.
   final RawPopoverSide side;
 
   /// The anchor's rectangle in the overlay.
   final Rect anchorRect;
 
-  /// The most room it has on that side; a long surface scrolls within it.
-  /// With [RawPopoverFit.whole], where neither side holds it, the size of the
-  /// bounds.
-  /// Placed by a [RawPopover.positionDelegate], which may put it anywhere,
-  /// the size of the bounds it keeps to
-  /// ([RawPopoverPositionContext.bounds]).
+  /// The most space it has; a longer popover should scroll.
   final Size maxSize;
 
-  /// 0 to 1 as it opens, 1 to 0 as it closes, on a spring; under Reduce Motion
-  /// in a short fade, within 100 ms. An underdamped spring passes 1 before it rests:
-  /// clamp it before an `Opacity`, which asserts outside 0 to 1, and let it
-  /// overshoot only in a scale or a move.
+  /// Goes from 0 to 1 as it opens and back as it closes. A spring can go past
+  /// 1, so limit it to 1 for an `Opacity`.
   final Animation<double> animation;
 
-  /// Closes it, focus going back to where it was: for an item's press.
-  /// [RawPopover.onOpenChangeRequested] hears [RawOpenChangeReason.close].
+  /// Closes it and returns the focus. [RawPopover.onOpenChangeRequested] is
+  /// asked, with [RawOpenChangeReason.close].
   final VoidCallback close;
 
   final ValueChanged<RawOpenChangeReason>? _closeWith;
 
-  /// Closes it as [close] does, [RawPopover.onOpenChangeRequested] hearing
-  /// [reason]: a menu's row closes it for [RawOpenChangeReason.itemPress].
+  /// Closes it as [close] does, with a [reason] of your own, such as
+  /// [RawOpenChangeReason.itemPress] for a menu item.
   void closeFor(RawOpenChangeReason reason) {
     final closeWith = _closeWith;
     closeWith == null ? close() : closeWith(reason);
   }
 
-  /// The point it opened at, in the anchor's coordinates, as given to
-  /// `MenuController.open(position:)` (a context menu at the pointer); null
-  /// when it opened from the anchor. A surface opened at a point draws no
-  /// arrow: [side] is the side of the point it took.
+  /// The point it opened at, in the anchor's coordinates, as for a context
+  /// menu; null when it opened from the anchor.
   final Offset? position;
 
-  /// The surface's rectangle in the overlay once it is laid out, after any
-  /// flip and shift; null before its first layout.
+  /// Where the popover stands in the overlay; null before its first layout.
   ///
-  /// It is set as the surface is laid out, before it is painted. So a
-  /// `CustomPainter` given it as its `repaint` listenable, which reads it in
-  /// `paint`, points a tail or an arrow at the anchor from the first frame
-  /// and follows the surface as it moves: the anchor's middle in the
-  /// surface's own coordinates is `anchorRect.center - surfaceRect.value!
-  /// .topLeft` (or [position] less the surface's offset from the anchor, for
-  /// a surface opened at a point). A widget that reads it while it builds (a
-  /// `ValueListenableBuilder`) is one frame late: paint the tail instead.
+  /// Use it to draw an arrow that points at the anchor: give it to a
+  /// `CustomPainter` as its `repaint` and read it in `paint`. A widget that
+  /// reads it while building is one frame late.
   final ValueListenable<Rect?> surfaceRect;
 }
 
@@ -351,21 +292,20 @@ class _NoSurfaceRect implements ValueListenable<Rect?> {
   void removeListener(VoidCallback listener) {}
 }
 
-/// Places a [RawPopover]'s surface where its caller says: the surface's
-/// top-left corner in the overlay, from [RawPopoverPositionContext].
+/// Returns the top-left corner of a [RawPopover] in the overlay.
 ///
 /// {@category Overlays & routes}
 typedef RawPopoverPositionDelegate = Offset Function(
   RawPopoverPositionContext context,
 );
 
-/// What a [RawPopoverPositionDelegate] places the surface from: the anchor,
-/// the surface's size and the room round them, in the overlay's coordinates.
+/// What a [RawPopoverPositionDelegate] gets to place a popover, in the
+/// overlay's coordinates.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawPopoverPositionContext {
-  /// The context of a surface of [surfaceSize] anchored at [anchorRect].
+  /// A popover of [surfaceSize] with its anchor at [anchorRect].
   const RawPopoverPositionContext({
     required this.anchorRect,
     required this.surfaceSize,
@@ -376,32 +316,28 @@ class RawPopoverPositionContext {
     this.position,
   });
 
-  /// The anchor's rectangle in the overlay.
+  /// The anchor's rectangle.
   final Rect anchorRect;
 
-  /// The surface's size, laid out within [bounds] (the delegate may place it
-  /// anywhere in them, over its anchor too) by [RawPopoverPlacement]'s
-  /// widths, not within the room on [side].
+  /// The popover's size. It can be as large as [bounds].
   final Size surfaceSize;
 
   /// The overlay's size.
   final Size overlaySize;
 
-  /// What the popover keeps to when it places itself, and what the surface
-  /// is sized within: the overlay less the safe area, the on-screen
-  /// keyboard, a [RawPopoverPadding] and [RawPopoverPlacement.margin]. A
-  /// delegate may place the surface past it.
+  /// The space a popover keeps to: the overlay without the safe area, the
+  /// on-screen keyboard, a [RawPopoverPadding] and
+  /// [RawPopoverPlacement.margin]. You may place it outside.
   final Rect bounds;
 
-  /// The side [RawPopoverInfo.side] says: the placement's side, or the other
-  /// after a flip.
+  /// The side the popover would open on by itself.
   final RawPopoverSide side;
 
-  /// The reading direction at the popover.
+  /// The text direction.
   final TextDirection textDirection;
 
-  /// The point it opened at, in the anchor's coordinates
-  /// ([RawPopoverInfo.position]); null when it opened from the anchor.
+  /// The point it opened at, in the anchor's coordinates; null when it opened
+  /// from the anchor.
   final Offset? position;
 
   @override
@@ -427,15 +363,9 @@ class RawPopoverPositionContext {
   );
 }
 
-/// The edges a surface opened under it keeps clear of, beyond the screen's
-/// safe area and the on-screen keyboard: a design system's own chrome over
-/// its pages, such as a desktop side bar a page's overlay runs under.
-///
-/// Every [RawPopover] below it (and so every menu, list, popover,
-/// context menu and tooltip of ui_core's) keeps its surface inside the
-/// overlay less [padding], as it keeps clear of a notch. Put it round the
-/// pages the chrome stands over: a side bar 280 wide at the start of the
-/// screen, say.
+/// Keeps popovers, menus and tooltips below it away from the edges of the
+/// overlay by [padding], beside the safe area. Use it round pages that run
+/// under a bar of your own, such as a side bar.
 ///
 /// ```dart
 /// RawPopoverPadding(
@@ -446,20 +376,17 @@ class RawPopoverPositionContext {
 ///
 /// {@category Overlays & routes}
 class RawPopoverPadding extends InheritedWidget {
-  /// Keeps the surfaces opened in [child] [padding] clear of the overlay's
-  /// edges.
+  /// Keeps popovers opened in [child] away from the edges by [padding].
   const RawPopoverPadding({
     super.key,
     required this.padding,
     required super.child,
   });
 
-  /// How far in from each edge of the overlay a surface stays, resolved by
-  /// the reading direction where it is directional.
+  /// The distance from each edge of the overlay.
   final EdgeInsetsGeometry padding;
 
-  /// The padding above [context], resolved by its reading direction; none
-  /// ([EdgeInsets.zero]) when there is none above it.
+  /// The nearest padding at [context]; [EdgeInsets.zero] without one.
   static EdgeInsets of(BuildContext context) {
     final padding = context
         .dependOnInheritedWidgetOfExactType<RawPopoverPadding>()
@@ -479,7 +406,7 @@ class RawPopoverPadding extends InheritedWidget {
   }
 }
 
-/// Paints the anchor.
+/// Builds the anchor.
 ///
 /// {@category Overlays & routes}
 typedef RawOverlayAnchorBuilder = Widget Function(
@@ -487,7 +414,7 @@ typedef RawOverlayAnchorBuilder = Widget Function(
   RawOverlayAnchor anchor,
 );
 
-/// Paints the surface.
+/// Builds the popover.
 ///
 /// {@category Overlays & routes}
 typedef RawPopoverOverlayBuilder = Widget Function(
@@ -495,12 +422,9 @@ typedef RawPopoverOverlayBuilder = Widget Function(
   RawPopoverInfo info,
 );
 
-/// Hover intent: open after the pointer rests, close after it leaves, so a
-/// surface does not flash as a pointer crosses its anchor and a pointer can
-/// travel from the anchor into the surface. Defaults follow Radix's hover
-/// card: 700 ms to open, 300 ms to close.
+/// Opens after a pointer has rested and closes after it has left.
 class _HoverIntent extends ChangeNotifier {
-  /// Intent with these delays.
+  /// Waits [openDelay] and [closeDelay].
   _HoverIntent({
     this.openDelay = const Duration(milliseconds: 700),
     this.closeDelay = const Duration(milliseconds: 300),
@@ -509,18 +433,17 @@ class _HoverIntent extends ChangeNotifier {
   /// How long a pointer rests before it opens.
   final Duration openDelay;
 
-  /// How long after the pointer leaves before it closes.
+  /// How long it stays after the pointer has left.
   final Duration closeDelay;
 
   Timer? _timer;
   bool _open = false;
   bool _inside = false;
 
-  /// Whether it wants the surface open.
+  /// Whether it should be open.
   bool get isOpen => _open;
 
-  /// Whether something the surface opened is open, a menu say: it stays then,
-  /// wherever the pointer goes.
+  /// Whether something opened from inside it is open; it stays open then.
   bool get isKept => _isKept;
   bool _isKept = false;
   set isKept(bool value) {
@@ -533,8 +456,7 @@ class _HoverIntent extends ChangeNotifier {
     }
   }
 
-  /// A pointer entered the anchor or the surface (or focus came to the
-  /// anchor): both count, so the pointer can cross from one to the other.
+  /// The pointer or the focus came to the anchor or the popover.
   void enter() {
     _inside = true;
     _timer?.cancel();
@@ -542,7 +464,7 @@ class _HoverIntent extends ChangeNotifier {
     _timer = Timer(openDelay, () => _set(true));
   }
 
-  /// The pointer left the anchor or the surface.
+  /// The pointer left the anchor or the popover.
   void exit() {
     _inside = false;
     _timer?.cancel();
@@ -550,13 +472,13 @@ class _HoverIntent extends ChangeNotifier {
     _timer = Timer(closeDelay, () => _set(false));
   }
 
-  /// Opens now: a long press on touch.
+  /// Opens without waiting.
   void openNow() {
     _timer?.cancel();
     _set(true);
   }
 
-  /// Closes now: Escape, or a tap elsewhere.
+  /// Closes without waiting.
   void closeNow() {
     _timer?.cancel();
     _set(false);
@@ -601,28 +523,16 @@ class _LeaveArrows extends Action<DirectionalFocusIntent> {
   Object? invoke(DirectionalFocusIntent intent) => null;
 }
 
-/// A surface anchored to [anchorBuilder]'s widget: a popover
-/// ([RawPopoverTrigger.press], [focusOnOpen]), a hover card
-/// ([RawPopoverTrigger.hover]) or a menu ([arrowKeyNavigation] on).
+/// Shows a popover, a menu or a hover card beside the widget that
+/// [anchorBuilder] builds.
 ///
-/// On open, focus moves into the surface (when [focusOnOpen]) and Tab stays
-/// inside it; Escape, a tap outside or Android's back closes it, and focus
-/// goes back to where it was (the anchor). For a popover opened from inside
-/// another, a tap in the outer one is a tap outside. The surface takes the
-/// side with room ([RawPopoverPlacement]) and [RawPopoverInfo.side] says
-/// which; it keeps clear of the screen's safe area, the on-screen keyboard and
-/// a [RawPopoverPadding] above it. [RawPopoverInfo.surfaceRect] says where it
-/// landed, for a tail or an arrow.
+/// For a menu, set [arrowKeyNavigation]; for a hover card,
+/// [RawPopoverTrigger.hover]. Escape, a tap outside and Android's back button
+/// close it, and the focus returns to where it was. It stays inside the screen
+/// and clear of the on-screen keyboard.
 ///
-/// `controller.open(position: offset)` (an offset in the anchor) opens it at
-/// that point, as a context menu opens at the pointer: below the point and
-/// from its start in reading order, above it or towards its other end where
-/// there is no room. [RawPopoverInfo.position] says so.
-///
-/// [positionDelegate] places the surface where the caller says instead (a
-/// menu at the page's own place), sized by the bounds it keeps to rather
-/// than one side's room, the popover keeping all else. [role] says what the
-/// surface is to a screen reader (a menu, a dialog).
+/// Call `controller.open(position: offset)` to open it at a point of the
+/// anchor, as a context menu does.
 ///
 /// ```dart
 /// RawPopover(
@@ -635,7 +545,7 @@ class _LeaveArrows extends Action<DirectionalFocusIntent> {
 /// {@category Recipes}
 /// {@category Overlays & routes}
 class RawPopover extends StatefulWidget {
-  /// A surface anchored to [anchorBuilder]'s widget.
+  /// A popover beside the widget that [anchorBuilder] builds.
   const RawPopover({
     super.key,
     required this.anchorBuilder,
@@ -669,140 +579,98 @@ class RawPopover extends StatefulWidget {
     this.positionDelegate,
   }) : assert(dampingRatio > 0 && stiffness > 0);
 
-  /// Paints the anchor; a press trigger calls [RawOverlayAnchor.toggle].
+  /// Builds the anchor. With [RawPopoverTrigger.press], call
+  /// [RawOverlayAnchor.toggle] when it is pressed.
   final RawOverlayAnchorBuilder anchorBuilder;
 
-  /// Paints the surface.
+  /// Builds the popover.
   final RawPopoverOverlayBuilder overlayBuilder;
 
-  /// Opens and closes it from outside, and opens it at a point
-  /// (`open(position:)`); null: it makes its own.
+  /// Opens and closes it from outside, also at a point (`open(position:)`).
+  /// Null creates one.
   final MenuController? controller;
 
   /// What opens it.
   final RawPopoverTrigger trigger;
 
-  /// Where it goes.
+  /// Where it opens.
   final RawPopoverPlacement placement;
 
-  /// Whether focus moves into the surface when it opens (a popover, a menu)
-  /// and Tab stays inside it; true by default. A hover card leaves focus on
-  /// its anchor.
+  /// Whether the focus moves into it when it opens. Set it to false for a hover
+  /// card.
   ///
-  /// A widget in the surface that asks for focus as it mounts
-  /// (`autofocus: true`: a select's chosen option, a calendar's chosen day)
-  /// takes it, however the surface was opened, and is kept in view.
-  /// Otherwise it goes to the surface's first focusable widget, except in a
-  /// menu ([arrowKeyNavigation]) a pointer opened: there it goes to the
-  /// surface itself and no item is highlighted, as a menu opened with a
-  /// click shows none; Down then focuses the first item and Up the last. A
-  /// menu opened from the keyboard, or by a screen reader, starts on its
-  /// first item.
+  /// The focus goes to a widget with `autofocus: true`, or to the first that
+  /// can have it. A menu opened with a pointer highlights no item until an
+  /// arrow key is pressed.
   final bool focusOnOpen;
 
-  /// Whether Up and Down move focus through the surface's items, wrapping,
-  /// and Home and End go to the first and last: a menu; false by default.
-  /// The arrows on the anchor are then the anchor's own and its ancestors'
-  /// (a menubar moves along on them), never a move by geometry.
+  /// Whether the arrow keys, Home and End move between its items, as in a menu.
   final bool arrowKeyNavigation;
 
-  /// What a screen reader calls the surface.
+  /// The popover's name for a screen reader.
   final String? semanticLabel;
 
-  /// What the surface is to a screen reader, on its node beside
-  /// [semanticLabel]: [SemanticsRole.menu] for a menu, [SemanticsRole.dialog]
-  /// for a popover that holds a task of its own. Null, the default: no role.
-  ///
-  /// The role is the surface's node's alone; the nodes inside keep their
-  /// own. Flutter's debug checks of the role hold as anywhere: a menu holds
-  /// at least one node, and a [SemanticsRole.menuItem] the design system
-  /// gives a row sits under a menu.
+  /// The popover's role for a screen reader, such as [SemanticsRole.menu] or
+  /// [SemanticsRole.dialog]; null for none. Items with [SemanticsRole.menuItem]
+  /// need a menu round them.
   final SemanticsRole? role;
 
-  /// Whether the page behind the open surface is hidden from a screen
-  /// reader, as the page behind a modal route is ([BlockSemantics]): the
-  /// reader reaches only the surface until it closes, as VoiceOver does in
-  /// an iOS menu or popover and TalkBack in a Material menu that opens as a
-  /// route. The anchor is hidden with the page.
+  /// Whether a screen reader can't reach the page while it is open.
   ///
-  /// Null, the default: hidden for a menu ([arrowKeyNavigation]) and for a
-  /// surface that takes the focus as it opens ([focusOnOpen]); not for a
-  /// hover card ([RawPopoverTrigger.hover]), whose anchor keeps the focus,
-  /// nor for a surface opened from inside another one (a submenu), which
-  /// leaves that one in reach. False leaves the page in reach while it is
-  /// open; true hides it from inside another surface too, that surface with
-  /// it.
-  ///
-  /// The page is back as soon as the surface starts to close.
+  /// Null does so for a menu and for a popover that takes the focus
+  /// ([focusOnOpen]), but not for a hover card or one opened from inside
+  /// another.
   final bool? blockSemantics;
 
-  /// Whether a system back (Android's button or gesture, a
-  /// `Navigator.maybePop`) closes it while it is open, and the page stays, as
-  /// by default. False leaves back to the page, for a surface beside which the
-  /// page is used on: then the page's own back button and iOS's swipe back
-  /// work under it.
+  /// Whether Android's back button closes it before it leaves the page. Set it
+  /// to false when the page stays in use beside it.
   final bool holdsBack;
 
-  /// Whether Tab goes round in it, from its last item to its first, as by
-  /// default. False lets Tab go on into the page at its ends, and from the
-  /// page into it, for a surface beside which the page is used on.
+  /// Whether Tab stays inside it and goes round. Set it to false when the page
+  /// stays in use beside it.
   final bool loopsFocus;
 
-  /// Called when it opens (true) or closes (false).
+  /// Called with true when it opens and false when it closes.
   final ValueChanged<bool>? onOpenChanged;
 
-  /// Asked before a person opens or closes it, with what asked: the
-  /// anchor's [RawOverlayAnchor.open], [RawOverlayAnchor.close] and
-  /// [RawOverlayAnchor.toggle] ([RawOpenChangeReason.anchor]), a hover
-  /// card's pointer or keyboard focus ([RawOpenChangeReason.hover]), Escape
-  /// ([RawOpenChangeReason.escape]), a press outside it
-  /// ([RawOpenChangeReason.outsidePress]), Android's back
-  /// ([RawOpenChangeReason.back]), and [RawPopoverInfo.close]
-  /// ([RawOpenChangeReason.close]) or [RawPopoverInfo.closeFor]. False
-  /// refuses: it stays as it is, and the focus where it is. Null, the
-  /// default: nothing is asked. [onOpenChanged] tells what went through.
+  /// Asked before the user opens or closes it; return false to refuse. Null
+  /// allows everything.
   ///
-  /// Not asked: its [controller]'s own open and close (the anchor's
-  /// `controller` too), and the closes the popover makes itself, as a
-  /// route is pushed over its anchor, the focus leaves its route, the page
-  /// scrolls under it, the window resizes or another menu of its group
-  /// opens.
+  /// It isn't asked when the [controller] opens or closes it, or when it closes
+  /// by itself, as when another page covers it, the page scrolls or the window
+  /// changes size.
   final RawOpenChangeRequestCallback? onOpenChangeRequested;
 
-  /// A hover card's wait before it opens.
+  /// How long the pointer rests before a hover card opens.
   final Duration hoverOpenDelay;
 
-  /// A hover card's wait before it closes once the pointer leaves.
+  /// How long a hover card stays after the pointer has left.
   final Duration hoverCloseDelay;
 
-  /// Whether a tap outside that closes it goes no further.
+  /// Whether a tap outside only closes it and doesn't reach the page.
   final bool consumeOutsideTaps;
 
-  /// Whether it shows in the root overlay rather than the nearest.
+  /// Whether it opens in the root overlay and not in the nearest one.
   final bool useRootOverlay;
 
-  /// How the surface comes and goes: a spring ([RawMotion.spring]); a timed
-  /// token or [RawMotion.none] runs as [RawMotionPolicy.simulationOf] gives it.
-  /// Null: `RawMotion.spring(dampingRatio: 1, stiffness: 1400)`, or the
-  /// deprecated [dampingRatio] and [stiffness] when given.
+  /// How it opens and closes. Null is `RawMotion.spring(dampingRatio: 1,
+  /// stiffness: 1400)`, or the old [dampingRatio] and [stiffness].
+  ///
+  /// A timed motion runs as a spring of the same duration, unless it is
+  /// [RawTimedMotion.exact].
   final RawMotion? motion;
 
-  /// How the surface goes, for a design system whose menus close on a motion of
-  /// their own; null: [motion].
-  ///
-  /// A surface that goes on a motion of its own is out of the way at once: a
-  /// tap beside it meanwhile reaches the page, [consumeOutsideTaps] or not.
+  /// How it closes; null uses [motion]. With this set, a tap reaches the page
+  /// while it closes, even with [consumeOutsideTaps].
   final RawMotion? closeMotion;
 
-  /// The presence spring's damping ratio (ζ).
-  /// Deprecated: [motion] holds it.
+  /// The spring's damping ratio. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
   final double dampingRatio;
 
-  /// The presence spring's stiffness (k).
-  /// Deprecated: [motion] holds it.
+  /// The spring's stiffness. Use [motion].
   @Deprecated(
     'Use motion: RawMotion.spring(dampingRatio: ..., stiffness: ...). This was deprecated in ui_core 3.1.0.',
   )
@@ -812,50 +680,21 @@ class RawPopover extends StatefulWidget {
       motion ??
       RawMotion.spring(dampingRatio: dampingRatio, stiffness: stiffness);
 
-  /// Places the surface where the caller says, as Flutter's
-  /// `RawTooltip.positionDelegate` places a tooltip: from the anchor, the
-  /// surface's size and the room round them, it returns the surface's
-  /// top-left corner in the overlay, which the popover keeps as given, in
-  /// either reading direction
-  /// ([RawPopoverPositionContext.textDirection] says which). Null: the
-  /// popover places itself by [placement].
+  /// Places the popover yourself: returns its top-left corner in the overlay.
+  /// Null places it by [placement].
   ///
-  /// A surface the delegate places may land anywhere (turned over its
-  /// anchor, say), so it is sized by the bounds the popover keeps to
-  /// ([RawPopoverPositionContext.bounds]: the overlay less the safe area,
-  /// the on-screen keyboard, a [RawPopoverPadding] and
-  /// [RawPopoverPlacement.margin]), not by the room on one side of its
-  /// anchor: as tall as it needs up to the bounds' height, as wide as
-  /// [placement]'s widths allow within theirs, and [RawPopoverInfo.maxSize]
-  /// is the bounds' size. [placement] still picks the side
-  /// [RawPopoverInfo.side] says.
-  ///
-  /// The popover keeps all else: it opens, closes and moves focus as before,
-  /// and a screen reader hears the same. [RawPopoverInfo.surfaceRect] says
-  /// where it landed.
-  ///
-  /// A menu 12 px under its anchor, its trailing edge on the anchor's:
+  /// It can then be as large as [RawPopoverPositionContext.bounds] and may
+  /// cover its anchor. A menu 12 below its anchor, with their ends in line:
   /// `(c) => Offset(c.textDirection == TextDirection.ltr ? c.anchorRect.right -
   /// c.surfaceSize.width : c.anchorRect.left, c.anchorRect.bottom + 12)`.
   final RawPopoverPositionDelegate? positionDelegate;
 
-  /// Keeps the popovers round [context] open while [future] runs: a route
-  /// that a widget in a popover's surface pushes and waits on (a select's
-  /// list or sheet, a picker) covers the popover rather than closing it, as
-  /// a route pushed over its anchor would, and the popover is there again,
-  /// focus and all, as the route goes. A popover opened from inside another
-  /// keeps that one open with it. Returns [future].
+  /// Keeps the popovers round [context] open until [future] completes, for a
+  /// page or a dialog that you open from inside one: `await
+  /// RawPopover.stayOpenWhile(context, Navigator.of(context).push(route))`.
   ///
-  /// Until [future] completes, a press in the route or on its barrier is the
-  /// route's, not a press outside the popover, and nothing closes the
-  /// popover but its surface's own close ([RawPopoverInfo.close],
-  /// [RawPopoverInfo.closeFor]).
-  ///
-  /// Pass it the push from a context in the surface:
-  /// `await RawPopover.stayOpenWhile(context, Navigator.of(context).push(route))`.
-  /// Outside a popover's surface it does nothing. An overlay shown from the
-  /// surface (an [OverlayPortal]'s child) goes in a [RawPopoverTapRegion]
-  /// instead.
+  /// Without it, the new page closes them. For an [OverlayPortal] use a
+  /// [RawPopoverTapRegion]. Returns [future].
   static Future<T> stayOpenWhile<T>(BuildContext context, Future<T> future) {
     for (
       var surface = context.getInheritedWidgetOfExactType<_InSurface>();
@@ -1013,29 +852,21 @@ class RawPopover extends StatefulWidget {
   }
 }
 
-/// A [TapRegion] in the group of the popover round it: a press on [child] is
-/// a press in that popover, which stays open.
+/// Makes a press on [child] count as a press inside the popover round it, so
+/// that the popover stays open.
 ///
-/// A list, a menu or a picker that a widget in a popover's surface shows in
-/// an overlay of its own (an [OverlayPortal]'s child, drawn outside the
-/// surface) goes in one, so that a pick in it does not close the popover.
-/// `RawCombobox` and `RawTagInput` put their lists in one, and
-/// `RawTextField` its selection menu. A [RawPopover]
-/// opened from inside another needs none: it is in that one's group
-/// already. A route pushed from the surface keeps the popover open by
-/// [RawPopover.stayOpenWhile].
-///
-/// Outside a popover's surface it is [child] alone.
+/// Put it round a list or a menu that a widget in a popover shows in an
+/// [OverlayPortal]. ui_core's own widgets already have it. For a page or a
+/// dialog use [RawPopover.stayOpenWhile]. Outside a popover it does nothing.
 class RawPopoverTapRegion extends StatelessWidget {
-  /// Puts [child] in the group of the popover round it.
+  /// Makes [child] count as inside the popover round it.
   const RawPopoverTapRegion({super.key, required this.child});
 
-  /// What a press in is a press in the popover.
+  /// The content.
   final Widget child;
 
-  /// The tap region group of the popover round [context], for an overlay
-  /// built outside it (an [OverlayEntry]'s child, a field's selection menu)
-  /// to put in a [TapRegion] of its own: null outside a popover's surface.
+  /// The group for a [TapRegion] of your own round an overlay that isn't built
+  /// below the popover, such as an [OverlayEntry]'s; null outside a popover.
   static Object? groupIdOf(BuildContext context) =>
       context.getInheritedWidgetOfExactType<_InSurface>()?.groupId;
 

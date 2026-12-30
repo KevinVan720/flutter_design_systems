@@ -1,28 +1,17 @@
-/// [tileShader]: a pattern drawn once and repeated.
+/// Repeats a small drawing as a pattern.
 library;
 
 import 'dart:math' as math;
 import 'dart:typed_data';
 import 'dart:ui';
 
-/// A shader that repeats what [draw] draws on an area of [size], from the canvas's
-/// origin on to all sides: a grain, a screen of dots, a weave.
+/// A shader that repeats what [draw] draws in an area of [size], such as dots or a grain.
 ///
-/// It is drawn once, on a screen with [pixelRatio] pixels to a logical one (that of
-/// the app's first view when null), and kept under [key], so that the thousands of
-/// dots of a grain cost no more than a plain colour, also while a page scrolls.
-/// [key] names everything [draw] depends on but its size. What reaches past an edge
-/// of the area comes in at the opposite one, so the pattern has no seams: [draw] is
-/// called nine times, once for the area and once for each around it. With thousands
-/// of marks leave out those beyond [Canvas.getLocalClipBounds].
+/// It is drawn only once and kept under [key], so use another key whenever [draw] draws something else. What goes over
+/// an edge comes in at the opposite one. For squares that stay sharp, use [FilterQuality.none]. Null for [pixelRatio]
+/// uses that of the app's first view.
 ///
-/// Where the area lies between two pixels of the screen the pattern is smoothed. For
-/// square specks that stay sharp give a [filterQuality] of [FilterQuality.none].
-///
-/// Ask for it in each paint; don't dispose it.
-///
-/// Draw it in white and tint it with a [ColorFilter], or in its own colours and
-/// make it fainter with the paint's:
+/// Call it at each paint, and don't dispose the shader:
 ///
 /// ```dart
 /// canvas.drawRect(

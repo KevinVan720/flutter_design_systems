@@ -4,19 +4,11 @@ import 'dart:math' as math;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Moves the focus to [node], as Tab and the arrows do, and scrolls it into
-/// view wherever it is: a [FocusTraversalPolicy.requestFocusCallback] for an
-/// app.
+/// Focuses [node] and always scrolls it into view: use it as the
+/// [FocusTraversalPolicy.requestFocusCallback] of an app.
 ///
-/// Flutter's own scrolls only the way the key goes. On a page the reader has
-/// scrolled with the wheel, Tab then takes the focus to a control above the
-/// view and leaves it there, out of sight. A web page always scrolls to it.
-/// A control already in sight stays where it is. One it scrolls to stands 12
-/// from the edge of the view, where Flutter's own stands flush with it and the
-/// edge cuts its focus ring or glow; at the ends of the page there may be less.
-///
-/// A design system's app puts it over its pages, under the app's own
-/// `builder`, so that an app with a policy of its own keeps that:
+/// After the page was scrolled with the mouse, Flutter's own can leave the
+/// focused control out of view. Put this round the pages of the app:
 ///
 /// ```dart
 /// FocusTraversalGroup(
@@ -25,11 +17,8 @@ import 'package:flutter/widgets.dart';
 /// )
 /// ```
 ///
-/// A part that makes a [FocusTraversalGroup] of its own hands on the callback
-/// of the group round it, since Tab out of the part asks the part's policy:
-/// `ReadingOrderTraversalPolicy(requestFocusCallback:
-/// FocusTraversalGroup.maybeOf(context)?.requestFocusCallback)`. ui_core's
-/// parts do.
+/// A widget with a [FocusTraversalGroup] of its own should pass on
+/// `FocusTraversalGroup.maybeOf(context)?.requestFocusCallback`.
 ///
 /// {@category Accessibility}
 void rawFocusInView(

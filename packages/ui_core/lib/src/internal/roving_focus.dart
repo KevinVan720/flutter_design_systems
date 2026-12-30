@@ -1,17 +1,15 @@
-/// One tab stop over a row of items, the arrows moving along it (the
-/// WAI-ARIA "roving tabindex"): a tab bar's tabs, a shell's destinations.
-/// Inside ui_core; not exported.
+/// Focus nodes for items of which Tab reaches only one. Not exported.
 library;
 
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// The focus nodes of a row of items, one of them the tab stop.
+/// The focus nodes of a row of items, of which Tab reaches one.
 class RovingFocus {
-  /// Nodes named [debugLabel] and their place.
+  /// Focus nodes with the name [debugLabel] and a number.
   RovingFocus(this.debugLabel);
 
-  /// What each node is called in a focus tree's dump.
+  /// The debug label of the nodes.
   final String debugLabel;
 
   final List<FocusNode> _nodes = [];
@@ -19,7 +17,7 @@ class RovingFocus {
   /// The node of item [index].
   FocusNode operator [](int index) => _nodes[index];
 
-  /// Keeps one node per item, [count] of them.
+  /// Keeps [count] nodes, one for each item.
   void sync(int count) {
     while (_nodes.length < count) {
       _nodes.add(FocusNode(debugLabel: '$debugLabel ${_nodes.length}'));
@@ -29,17 +27,15 @@ class RovingFocus {
     }
   }
 
-  /// Makes item [stop] the only one Tab lands on; null: none.
+  /// Lets Tab reach only item [stop]; null for none.
   void stopAt(int? stop) {
     for (var i = 0; i < _nodes.length; i++) {
       _nodes[i].skipTraversal = i != stop;
     }
   }
 
-  /// Has the widgets that hold the nodes ask again whether those can take the
-  /// focus. A part round them that shuts the focus out, or lets it in again,
-  /// tells them nothing (ExcludeFocus), and a screen reader hears from them
-  /// whether it can focus them.
+  /// Makes the widgets of the nodes check again whether those can take the
+  /// focus. They don't notice it when an [ExcludeFocus] round them changes.
   void askAgain() {
     for (final node in _nodes) {
       // A property that changes tells the node's listeners; back again, it is
@@ -50,10 +46,9 @@ class RovingFocus {
     }
   }
 
-  /// The item [event] moves to from item [from] of [count]: along [axis]
-  /// with its arrows (mirrored right to left), wrapping at the ends; Home
-  /// and End to the first and the last. Items not [enabled] are skipped.
-  /// Null when [event] is none of those keys.
+  /// The item that [event] moves to from item [from], or null for any other
+  /// key. It goes round at the ends and passes over items that aren't
+  /// [enabled].
   static int? target(
     KeyEvent event, {
     required int from,

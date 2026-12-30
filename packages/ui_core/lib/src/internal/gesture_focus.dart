@@ -1,13 +1,5 @@
-/// The focus a user gesture takes from a route, given back when it ends.
-/// Inside ui_core; not exported.
-///
-/// While a user gesture runs on a navigator (a sheet's drag, a swipe back),
-/// Flutter's [ModalRoute] lets nothing in its scope hold the focus, so the
-/// focus inside a route leaves it, for the page under it; when the gesture
-/// ends, nothing brings it back. A sheet dragged and let go open would leave
-/// Escape and the rest of the keyboard to the page under its barrier, and a
-/// page swiped away would leave the page under it without the focus a back
-/// button gives it.
+/// Gives the focus back to a route after a gesture such as a back swipe, which
+/// takes it away. Inside ui_core; not exported.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,9 +8,8 @@ import 'package:flutter/widgets.dart';
 
 import 'quiet_focus.dart';
 
-/// Tells [navigator] that a user gesture is over whose route went under the
-/// finger, so nothing else will. It goes as the tree is torn down, when
-/// nothing may rebuild: told after the frame.
+/// Tells [navigator] after the frame that a gesture has ended, for a route that
+/// was removed during the gesture.
 void stopGestureLater(NavigatorState? navigator) {
   if (navigator == null) return;
   WidgetsBinding.instance
@@ -28,17 +19,13 @@ void stopGestureLater(NavigatorState? navigator) {
     ..ensureVisualUpdate();
 }
 
-/// Holds the focus through the user gestures on a route: once they are
-/// over, the navigator's current route has it back (the route itself when
-/// it stays, the one under it when it went), on the child that held it
-/// there (its scope remembers which).
+/// Gives the focus back to the current route when the gestures on a route have
+/// ended.
 class GestureFocus {
   NavigatorState? _navigator;
   ValueListenable<bool>? _gestures;
 
-  /// As a gesture on [route] starts, before its navigator is told: if the
-  /// route holds the focus, the current route has it back once the
-  /// navigator's user gestures are over.
+  /// Call this when a gesture on [route] starts.
   void hold(ModalRoute<Object?> route) {
     final navigator = route.navigator;
     if (_gestures != null || navigator == null) return;

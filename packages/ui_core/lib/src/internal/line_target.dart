@@ -1,5 +1,4 @@
-/// How far a tap reaches on a control in a line of words, the step of a
-/// breadcrumb: no wider than its words, it takes the room beside them.
+/// Makes the tap target of a short control in a line of text wider, such as in a breadcrumb.
 library;
 
 import 'dart:math' as math;
@@ -9,14 +8,13 @@ import 'package:flutter/widgets.dart';
 
 import '../backdrop_blur.dart' show RawPaintsNothing;
 
-/// A target whose taps reach past its own box, to [reachWidth] in all: as far at
-/// both sides as its line has room, and never past the middle between it and the
-/// next target.
+/// A render box with a tap target of [reachWidth], as far as there is space for it. It never goes past the middle to
+/// the next target.
 mixin LineReach on RenderBox {
-  /// The least width a tap reaches; 0 for a box that is its own target.
+  /// The smallest width of the tap target; 0 uses the box.
   double get reachWidth;
 
-  /// Where a tap reaches it, in its own coordinates.
+  /// The tap target.
   Rect get reach {
     final own = Offset.zero & size;
     final more = reachWidth - size.width;
@@ -71,8 +69,7 @@ mixin LineReach on RenderBox {
     return found;
   }
 
-  /// Sends a tap at [position], beside the box and in its [reach], to where the
-  /// box is nearest: [hit] tests it there.
+  /// Sends a tap at [position] beside the box, but in its tap target, to the nearest place in the box.
   bool hitBeside(
     BoxHitTestResult result,
     Offset position,
@@ -95,13 +92,12 @@ mixin LineReach on RenderBox {
   }
 }
 
-/// Gives [child], a control in a line of words, the taps beside it, up to [width]
-/// in all, and a screen reader's outline as wide.
+/// Gives [child] a tap target of at least [width].
 class LineTarget extends SingleChildRenderObjectWidget {
-  /// Reaches [width] round [child].
+  /// Gives [child] a tap target of at least [width].
   const LineTarget({super.key, required this.width, required super.child});
 
-  /// The least width a tap reaches.
+  /// The smallest width of the tap target.
   final double width;
 
   @override
@@ -115,11 +111,11 @@ class LineTarget extends SingleChildRenderObjectWidget {
   ) => renderObject.reachWidth = width;
 }
 
-/// [LineTarget]'s render object.
+/// The render object of [LineTarget].
 class RenderLineTarget extends RenderProxyBox
     with LineReach
     implements RawPaintsNothing {
-  /// Reaches [_reachWidth] round its child.
+  /// Creates it with a tap target of at least the given width.
   RenderLineTarget(this._reachWidth);
 
   @override

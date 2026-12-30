@@ -3,10 +3,9 @@ import 'dart:ui' show Size;
 
 import 'package:flutter/gestures.dart';
 
-/// A drag in any direction that is the part's from the press on, in a page
-/// that scrolls too: a colour area, which goes up and down as well as across.
+/// A drag in any direction that starts at once, also in a page that scrolls.
 class PressPanRecognizer extends PanGestureRecognizer {
-  /// A drag for [debugOwner].
+  /// Creates a drag for [debugOwner].
   PressPanRecognizer({super.debugOwner});
 
   @override
@@ -19,14 +18,13 @@ class PressPanRecognizer extends PanGestureRecognizer {
   String get debugDescription => 'press pan';
 }
 
-/// A drag round a ring: the part's as soon as it goes along the ring, so the
-/// page keeps a drag from the middle, or across the ring's top. A mouse has no
-/// page to drag: with one it is the part's from the press on.
+/// A drag along a ring. It starts when the finger moves along the ring, so that
+/// other drags still scroll the page. With a mouse it starts at once.
 class RingPanRecognizer extends PanGestureRecognizer {
-  /// A drag for [debugOwner].
+  /// Creates a drag for [debugOwner].
   RingPanRecognizer({super.debugOwner});
 
-  /// The size of the box the ring fills.
+  /// The size of the box with the ring.
   Size size = Size.zero;
 
   Offset? _from;

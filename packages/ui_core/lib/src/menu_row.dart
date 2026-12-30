@@ -1,5 +1,4 @@
-/// A row of a menu that a design system builds itself: the pointer and the arrow
-/// keys have one place in it.
+/// One item of a menu.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -8,19 +7,12 @@ import 'package:flutter/widgets.dart';
 
 import 'anchored_overlay.dart';
 import 'internal/surface_focus.dart';
-import 'menubar.dart';
 import 'pressable.dart';
 
-/// A row of a menu: a [RawButton] whose highlight is the pointer's and the arrow
-/// keys' in one.
+/// An item for a menu of your own, in a [RawPopover] with `arrowKeyNavigation`.
 ///
-/// Put rows of it in a [RawPopover] with `arrowKeyNavigation` for a menu of
-/// actions that is painted as the design system likes. The keyboard focus goes to
-/// the row a pointer moves over, and the arrow keys go on from there, so one row
-/// at most is highlighted: [WidgetState.hovered] when the pointer moved last,
-/// [WidgetState.focused] when a key moved last. None is highlighted once the
-/// pointer has left the menu, nor in a menu opened with a press until the pointer
-/// or a key goes to a row.
+/// The item under the pointer takes the keyboard focus, so that only one is highlighted: [WidgetState.hovered] after
+/// the pointer moved, [WidgetState.focused] after a key.
 ///
 /// ```dart
 /// RawPopover(
@@ -39,7 +31,7 @@ import 'pressable.dart';
 ///
 /// {@category Overlays & routes}
 class RawMenuRow extends StatefulWidget {
-  /// A row that [onPressed] presses; null disables it.
+  /// An item that calls [onPressed]; null disables it.
   const RawMenuRow({
     super.key,
     required this.onPressed,
@@ -57,48 +49,43 @@ class RawMenuRow extends StatefulWidget {
     this.semanticSelected,
   });
 
-  /// Whether it takes the focus as it mounts, in a menu that opens on its chosen
-  /// row.
+  /// Whether it takes the focus when the menu opens, as for the selected item.
   final bool autofocus;
 
-  /// A screen reader's selected flag, for a row that is a choice; null
-  /// leaves it out.
+  /// Whether a screen reader calls it selected; null says nothing.
   final bool? semanticSelected;
 
-  /// The cursor over it; null: [RawButton]'s.
+  /// The mouse cursor; null uses [RawButton]'s.
   final MouseCursor? mouseCursor;
 
-  /// The row's focus; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Presses it; null disables it.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// What a screen reader calls it, in place of the text inside it. Null: that
-  /// text.
+  /// The name for a screen reader; null uses the text inside.
   final String? semanticLabel;
 
-  /// What a screen reader adds (its shortcut).
+  /// What a screen reader adds, such as the shortcut.
   final String? semanticHint;
 
-  /// Its check, for a row that toggles.
+  /// Whether it is checked; null when it can't be.
   final bool? checked;
 
-  /// Whether it is painted [WidgetState.selected]: the chosen row of several, or
-  /// one whose submenu is open.
+  /// Whether it is [WidgetState.selected], such as the current choice or an item whose submenu is open.
   final bool selected;
 
-  /// Whether its submenu is open, for a row that opens one.
+  /// Whether its submenu is open; null when it has none.
   final bool? expanded;
 
-  /// Whether a pointer over it moves the keyboard focus here, as
-  /// [RawMenuBar.highlightFollowsPointer]; false: its states are its own.
+  /// Whether it takes the keyboard focus when the pointer moves over it.
   final bool highlightFollowsPointer;
 
-  /// Told as a pointer comes over it (a submenu's row opens its menu).
+  /// Called when the pointer moves over it, such as to open a submenu.
   final VoidCallback? onPointerOver;
 
-  /// Paints it for its states.
+  /// Builds the item for its states.
   final Widget Function(BuildContext context, Set<WidgetState> states) builder;
 
   @override

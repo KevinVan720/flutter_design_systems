@@ -1,5 +1,4 @@
-/// A stat, headless: a figure with its name, which way it moved and whether
-/// that is good news, said as one sentence to a screen reader.
+/// A number that matters, with its name and how it changed.
 library;
 
 import 'dart:math' as math;
@@ -12,51 +11,49 @@ import 'backdrop_blur.dart';
 import 'chart_scale.dart' show RawChartValueFormat;
 import 'localizations.dart';
 
-/// Which way a [RawStat] moved.
+/// Whether a [RawStat] went up or down.
 ///
 /// {@category Data display}
 enum RawStatTrend {
-  /// It rose.
+  /// It went up.
   up,
 
-  /// It fell.
+  /// It went down.
   down,
 
-  /// It held.
+  /// It stayed the same.
   flat,
 }
 
-/// Whether a [RawStat]'s move is good news, which its colour says.
+/// Whether the change of a [RawStat] is good, such as for its colour.
 ///
 /// {@category Data display}
 enum RawStatSentiment {
-  /// Good news: a rise where more is better, a fall where less is.
+  /// Good: more where more is better, or less where less is better.
   positive,
 
-  /// Bad news.
+  /// Bad.
   negative,
 
-  /// Neither: no change, or no change given.
+  /// Neither, or there is no change.
   neutral,
 }
 
-/// A run of a stat's written value: a figure or a unit. "15h 45m" is four:
-/// 15, h, 45, m.
+/// A piece of a value, a number or a unit: "15h 45m" has four.
 ///
 /// {@category Data display}
 @immutable
 class RawStatValuePart {
-  /// A run of [text]; a unit when [isUnit].
+  /// A piece with [text].
   const RawStatValuePart(this.text, {this.isUnit = false});
 
-  /// A unit's run: drawn smaller and quieter on the figure's baseline, as a
-  /// design system sets it.
+  /// A unit, for you to draw smaller than the number.
   const RawStatValuePart.unit(this.text) : isUnit = true;
 
-  /// Its text.
+  /// The text.
   final String text;
 
-  /// Whether it is a unit ("h", "%", "kg", "$") rather than a figure.
+  /// Whether it is a unit, such as "h" or "%".
   final bool isUnit;
 
   @override
@@ -85,12 +82,12 @@ final RegExp _rtlLetter = RegExp(
   unicode: true,
 );
 
-/// A [RawStat] as its builder draws it.
+/// What a [RawStat]'s builder gets to draw it.
 ///
 /// {@category Data display}
 @immutable
 class RawStatDetails {
-  /// A stat's details; the stat makes them.
+  /// Made by the [RawStat].
   const RawStatDetails({
     required this.label,
     required this.value,
@@ -104,51 +101,40 @@ class RawStatDetails {
     this.history = const [],
   });
 
-  /// What the figure is ("Revenue").
+  /// The name, such as "Revenue".
   final String label;
 
-  /// The figure, written ("$12,400").
+  /// The value as text, such as "$12,400".
   final String value;
 
-  /// [value] as runs of figures and units ([RawStat.valueParts]), for a
-  /// design system that sets the units smaller; one figure run of [value]
-  /// when none were given.
+  /// The value in pieces, to draw the units smaller. It is one piece when
+  /// [RawStat.valueParts] is null.
   final List<RawStatValuePart> valueParts;
 
-  /// How much it moved, without a sign ("12%"); null: no change shown.
+  /// How much it changed, without a sign, such as "12%"; null for no change.
   final String? change;
 
-  /// Which way it moved; null when no [change] is given.
+  /// Whether it went up or down; null without a [change].
   final RawStatTrend? trend;
 
-  /// Whether the move is good news.
+  /// Whether the change is good.
   final RawStatSentiment sentiment;
 
-  /// What it is measured against ("vs last month"); null: nothing.
+  /// What it is compared with, such as "vs last month"; null for none.
   final String? comparison;
 
-  /// A line under the figure ("Updated 5 min ago"); null: none.
+  /// A line below the value, such as "Updated 5 min ago"; null for none.
   final String? footnote;
 
-  /// The recent values for a micro chart (thin bars or ticks), oldest
-  /// first, the last one now; empty: no chart.
+  /// The last values, oldest first, for a small chart; empty for none.
   final List<double> history;
 
-  /// What a screen reader hears after [label]: the figure, the move in
-  /// words, [comparison], the micro chart's summary and [footnote]
-  /// ("$12,400, up 12%, vs last month"). A design system that makes the stat
-  /// a button gives it this.
+  /// What a screen reader hears after the [label]. Use it when you put the stat
+  /// in a button of your own.
   final String semanticsValue;
 
-  /// [change] with its sign: "+12%", "−3%" (a minus sign, U+2212), or as it
-  /// is when it held; null when there is no [change].
-  ///
-  /// A signed change is set in a left-to-right isolate (U+2066 … U+2069), so
-  /// its sign stands before its figures in a right-to-left line too ("+25%",
-  /// not "25%+"). One worded in a right-to-left script is set in a
-  /// right-to-left isolate (U+2067 … U+2069), its sign at the right, where
-  /// its words start. The marks are invisible, and the surrounding words keep
-  /// their own direction.
+  /// The [change] with its sign, such as "+12%"; null without a [change]. The
+  /// sign is on the right side of the number in every language.
   String? get signedChange => switch ((change, trend)) {
     (final c?, RawStatTrend.up) => _signed('+', c),
     (final c?, RawStatTrend.down) => _signed('−', c),
@@ -162,7 +148,7 @@ class RawStatDetails {
   }
 }
 
-/// Draws a [RawStat] from its details.
+/// Builds a [RawStat].
 ///
 /// {@category Data display}
 typedef RawStatBuilder = Widget Function(
@@ -170,43 +156,14 @@ typedef RawStatBuilder = Widget Function(
   RawStatDetails details,
 );
 
-/// A figure with its name and how it moved: a dashboard's key number.
+/// A number that matters, such as the revenue on a dashboard, with its name and
+/// how it changed.
 ///
-/// ## Anatomy
+/// [builder] draws it. [changeOf] writes the change between two numbers. Set
+/// [increaseIsPositive] to false where less is better, such as for costs.
 ///
-/// [builder] draws everything (the figure, its name, an arrow, a coloured
-/// change, a sparkline) from the [RawStatDetails]: the written [value],
-/// [change] without a sign and its [trend], the [RawStatSentiment] its
-/// colour follows ([increaseIsPositive] turns it round for a figure where
-/// less is better: costs, errors, response time), and [comparison].
-///
-/// [changeOf] writes the change between two numbers, as a share or as a
-/// figure, in the reader's digits. [valueParts] splits the figure from its
-/// units ("15h 45m") so the units can be set smaller on its baseline.
-///
-/// ## Slots
-///
-/// A design system draws up to five: the name (with an icon of its own),
-/// the figure with its units ([valueParts]), the change on the name's row,
-/// a micro chart of [history] (now last), and a [footnote] line. Only the
-/// figure is required.
-///
-/// ## A row of stats
-///
-/// Wrapping the drawn figure in a [RawStatValue] makes the stat's baseline
-/// the figure's: in a [Row] with [CrossAxisAlignment.baseline] the figures
-/// of a row of stats line up even where one name wraps onto two lines.
-///
-/// ## Screen reader
-///
-/// One node: [label], then the figure, the move in words, [comparison],
-/// [historySummary] and [footnote] ("Revenue, $12,400, up 12%, vs last
-/// month, Updated 5 min ago"), never a colour or an arrow alone. Nothing the
-/// builder paints is read: the micro chart is a picture, heard only as its
-/// one-phrase summary.
-///
-/// No Material part matches: the trend and its sentiment follow Tremor's
-/// delta badge (`isIncreasePositive`) and Polaris' metric card.
+/// To line up the numbers of several stats in a [Row], put each in a
+/// [RawStatValue] and use [CrossAxisAlignment.baseline].
 ///
 /// ```dart
 /// RawStat(
@@ -220,7 +177,7 @@ typedef RawStatBuilder = Widget Function(
 ///
 /// {@category Data display}
 class RawStat extends StatelessWidget {
-  /// A stat called [label] showing [value].
+  /// A stat with the name [label] and the [value].
   const RawStat({
     super.key,
     required this.label,
@@ -236,53 +193,49 @@ class RawStat extends StatelessWidget {
     this.historySummary,
   }) : assert(change == null || trend != null, 'A change needs its trend');
 
-  /// What the figure is ("Revenue").
+  /// The name, such as "Revenue".
   final String label;
 
-  /// The figure, written as the reader reads it ("$12,400"; see
-  /// [RawChartValueFormat]).
+  /// The value as text, such as "$12,400". [RawChartValueFormat] can write it.
   final String value;
 
-  /// Draws the stat.
+  /// Builds the stat.
   final RawStatBuilder builder;
 
-  /// How much it moved, without a sign ("12%"); null: no change shown.
+  /// How much it changed, without a sign, such as "12%"; null for no change. It
+  /// needs a [trend].
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// Whether it went up or down.
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news (true by default); false for a figure
-  /// where less is better.
+  /// Whether going up is good.
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last month"), in the reader's
-  /// language; null: nothing.
+  /// What it is compared with, such as "vs last month"; null for none.
   final String? comparison;
 
-  /// [value] as runs of figures and units, in order (`[RawStatValuePart('15'),
-  /// RawStatValuePart.unit('h'), …]`), for the builder; null: [value] as one
-  /// figure. A screen reader still hears [value].
+  /// The [value] in pieces, for a builder that draws the units smaller; null
+  /// uses the whole value. A screen reader reads [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// A line under the figure ("Updated 5 min ago", "Target 15,000"), read
-  /// last; null: none.
+  /// A line below the value, such as "Updated 5 min ago"; null for none.
   final String? footnote;
 
-  /// The recent values for a micro chart, oldest first, the last one now;
-  /// null: no chart. The builder draws it; a screen reader hears
-  /// [historySummary] instead.
+  /// The last values, oldest first, for a small chart that the builder draws;
+  /// null for none. Describe it in [historySummary].
   final List<double>? history;
 
-  /// The micro chart in one phrase ("rising for 6 weeks"), in the reader's
-  /// language; null: the chart is not read.
+  /// The small chart as a short text for a screen reader, such as "rising for 6
+  /// weeks"; null doesn't mention it.
   final String? historySummary;
 
-  /// The change from [previous] to [current], written for [localizations]:
-  /// a share of [previous] ("12%", in the reader's digits, with
-  /// [fractionDigits] decimals) when [asShare], else the difference written
-  /// by [format]; and its trend. A [previous] of zero gives the difference.
-  /// A change too small to write at those decimals is [RawStatTrend.flat].
+  /// The change from [previous] to [current] as text, and whether it went up or
+  /// down.
+  ///
+  /// It is a percentage, or with [asShare] false, or a [previous] of 0, the
+  /// difference written by [format]. A change that rounds to 0 is
+  /// [RawStatTrend.flat].
   static ({String change, RawStatTrend trend}) changeOf(
     double previous,
     double current,
@@ -386,15 +339,10 @@ class RawStat extends StatelessWidget {
   }
 }
 
-/// Stats beside each other whose figures are drawn in one size.
+/// Draws the values of several stats in the same size.
 ///
-/// A figure that shrinks to fit ([RawStatValue.fit]) shrinks alone: in a row of
-/// two the longer one is the smaller one. Under a group each [RawStatValue] that
-/// fits is shrunk as far as the one that needs it most.
-///
-/// They shrink at once. In the same room they grow again when that one is
-/// shorter by more than a letter's width or so, and not with every change of a
-/// figure that runs, such as a timer's: none of them jumps back and forth.
+/// It works on each [RawStatValue] in [child] that has [RawStatValue.fit]: when
+/// one of them has to shrink, the others shrink as much.
 ///
 /// ```dart
 /// const RawStatGroup(
@@ -409,7 +357,7 @@ class RawStat extends StatelessWidget {
 ///
 /// {@category Data display}
 class RawStatGroup extends SingleChildRenderObjectWidget {
-  /// Draws the figures in [child] in one size.
+  /// Draws the values in [child] in the same size.
   const RawStatGroup({super.key, required Widget super.child});
 
   @override
@@ -459,14 +407,12 @@ class _RenderStatGroup extends RenderProxyBox implements RawPaintsNothing {
   }
 }
 
-/// The drawn figure of a [RawStat]: the stat's baseline is this child's,
-/// so a [Row] of stats aligned by [CrossAxisAlignment.baseline] lines up
-/// their figures, whatever stands above them.
+/// The value of a [RawStat]. Put it round the number in your builder, so that a
+/// [Row] with [CrossAxisAlignment.baseline] lines up the numbers of several
+/// stats.
 ///
-/// A figure too long for its tile (a narrow screen, large text) shrinks to
-/// fit when [fit] is true, its baseline with it. Shrink it here rather than
-/// in a [FittedBox]: a [FittedBox] shrinks the drawing but not the baseline
-/// the row lines up by. In a [RawStatGroup] the figures beside it shrink with it.
+/// To shrink a number that is too long, set [fit]; in a [FittedBox] the numbers
+/// would no longer line up.
 ///
 /// ```dart
 /// const RawStatValue(child: Text(r'$12,400'))
@@ -474,7 +420,7 @@ class _RenderStatGroup extends RenderProxyBox implements RawPaintsNothing {
 ///
 /// {@category Data display}
 class RawStatValue extends SingleChildRenderObjectWidget {
-  /// Marks [child] as the stat's figure.
+  /// Marks [child] as the value.
   const RawStatValue({
     super.key,
     this.fit = false,
@@ -482,13 +428,10 @@ class RawStatValue extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// Whether a figure wider or taller than the room it is given shrinks to
-  /// fit, as a [FittedBox] with [BoxFit.scaleDown] shrinks it, and its
-  /// baseline with it. False by default: the figure lays out as it is.
+  /// Whether the value shrinks when it is too large for the space.
   final bool fit;
 
-  /// Where a figure that [fit]s sits in its room: at the reading start,
-  /// centred top to bottom, by default.
+  /// Where the value is in the space when it [fit]s.
   final AlignmentGeometry alignment;
 
   @override

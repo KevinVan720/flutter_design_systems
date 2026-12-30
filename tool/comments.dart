@@ -12,12 +12,19 @@
 //   - names in brackets that neither the package has, nor ui_core, nor Flutter. Whether a member is one of the type it
 //     is named with, such as [RawStyle.fill], tool/doc_examples.dart asks.
 //
-// Files copied from Flutter are left out. The packages in tool/comments_done.txt have nothing of it: there it lists each and exits 1. --list lists them for
-// every package named, --json gives them to another tool. Run it from the repository's root after flutter pub get.
+// Files copied from Flutter or from elsewhere (_copied) are left out. The packages in tool/comments_done.txt have
+// nothing of it: there it lists each and exits 1. --list lists them for every package named, --json gives them to
+// another tool. Run it from the repository's root after flutter pub get.
 import 'dart:convert';
 import 'dart:io';
 
 const _mostLines = 8;
+
+/// Files copied from elsewhere, whose comments stay as they came.
+const _copied = {
+  // Google's material_color_utilities.
+  'packages/ui_core/lib/src/internal/hct.dart',
+};
 
 /// A word as it stands in a comment, and what a reader would call it.
 final _ours = <(RegExp, String)>[
@@ -238,7 +245,8 @@ void main(List<String> args) {
             .toList()
           ..sort((a, b) => a.path.compareTo(b.path))) {
       if (!file.path.endsWith('.dart') ||
-          file.path.contains('/internal/flutter')) {
+          file.path.contains('/internal/flutter') ||
+          _copied.contains(file.path)) {
         continue;
       }
       final (found, c, w) = _read(file, own);

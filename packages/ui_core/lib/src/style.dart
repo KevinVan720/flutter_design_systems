@@ -8,11 +8,10 @@ import 'internal/hct.dart';
 import 'motion.dart';
 import 'shapes.dart';
 
-/// Draws under or over a part's content at its [states], as Material's
-/// `ButtonStyle.backgroundBuilder` and `foregroundBuilder` do: [child] is
-/// what the part would draw there (the content of its visible box for a
-/// foreground builder; null, or the design system's own plate, for a
-/// background builder).
+/// Draws behind or in front of a component's content for its [states], as
+/// Material's `ButtonStyle.backgroundBuilder` and `foregroundBuilder`. [child]
+/// is what the component would draw there itself; it can be null for a
+/// background.
 ///
 /// {@category Styles & themes}
 typedef RawStyleWidgetBuilder = Widget Function(
@@ -21,14 +20,11 @@ typedef RawStyleWidgetBuilder = Widget Function(
   Widget? child,
 );
 
-/// The key of a design system's own slot on a [RawStyle] ([RawStyle.slots]):
-/// a value no other design system has (Neumorphism's relief, Brutal's shadow
-/// fill), kept through [RawStyle.copyWith], [RawStyle.merge],
-/// [RawStyle.layered] and [RawStyle.lerp], and read with [RawStyleOf.slot],
-/// so no design system subclasses [RawStyle] for it. Keys are equal only to
-/// themselves: a design system declares each once, as a constant.
+/// The key of a style property that only one design system has, kept in
+/// [RawStyle.slots] and read with [RawStyleOf.slot]. With it no design system
+/// has to subclass [RawStyle].
 ///
-/// [lerp] blends two values; null switches at the middle.
+/// Declare each key once, as a constant: a key equals only itself.
 ///
 /// ```dart
 /// const relief = RawStyleSlot<double>('demo.relief');
@@ -39,13 +35,13 @@ typedef RawStyleWidgetBuilder = Widget Function(
 /// {@category Styles & themes}
 @immutable
 final class RawStyleSlot<T> {
-  /// A slot named [name] (for diagnostics), blended by [lerp].
+  /// A property called [name], blended by [lerp].
   const RawStyleSlot(this.name, {this.lerp});
 
-  /// Its name in diagnostics: the design system's name, a dot, the slot's.
+  /// Its name when debugging: the design system's, a dot, then the property's.
   final String name;
 
-  /// Blends two of its values; null: the one nearer the end wins.
+  /// Blends two values; null switches from one to the other halfway.
   final T Function(T a, T b, double t)? lerp;
 
   // Between [a] and [b], each a value of this slot or null.
@@ -62,52 +58,43 @@ final class RawStyleSlot<T> {
   String toString() => 'RawStyleSlot<$T>($name)';
 }
 
-/// How one part of a design system looks, as Material's `ButtonStyle` is:
-/// every slot that can change with the part's state resolves for its states
-/// ([WidgetState.disabled], [WidgetState.hovered], [WidgetState.focused],
-/// [WidgetState.pressed], [WidgetState.selected], [WidgetState.error]); the
-/// rest ([alignment], [tapTargetSize], [motion], the builders) hold for
-/// every state.
+/// How a component is drawn, as Material's `ButtonStyle`. Most properties can
+/// differ by state.
 ///
-/// A part reads each slot from its own `style:` first, then from its
-/// component theme, then from the theme-wide values (shapes, strokes,
-/// density, typeface, motion), then from the design system's own default:
-/// instance, part theme, theme, default. A slot that is null, or resolves
-/// to null for the states at hand, falls through to the next. [RawStyleOf]
-/// reads the first two layers for a part.
+/// A property that is null, or null for the current states, comes from the
+/// component theme, then the theme, then the design system's default.
 ///
-/// | slot | what it sets |
+/// | property | what it sets |
 /// |---|---|
-/// | [backgroundColor] | the fill of the visible box or plate |
-/// | [foregroundColor] | the text and icons on it |
-/// | [iconColor] | an icon's colour, where it differs from [foregroundColor] |
-/// | [sideColor] | the rim's colour, at the design system's width |
-/// | [overlayColor] | the overlay on the visible box in the states it names |
-/// | [side] | the whole rim, colour and width, the width drawn as given; it wins over [sideColor] |
-/// | [shape] | the outline: any [OutlinedBorder], drawn as given; it wins over [borderRadius] and [corners] |
-/// | [borderRadius] | each corner's radius, drawn in the design system's corner style; it wins over [corners] |
-/// | [corners] | the step each corner takes on the design system's scale |
-/// | [padding] | the room between the rim and what stands inside |
-/// | [minimumSize] | the visible box's minimum size |
-/// | [maximumSize] | the visible box's maximum size |
-/// | [fixedSize] | the visible box's size, between the minimum and maximum |
-/// | [alignment] | where the content stands in the visible box |
-/// | [textStyle] | the text style, merged over the design system's (its colour comes from [foregroundColor]) |
-/// | [iconSize] | an icon's size |
-/// | [mouseCursor] | the pointer's cursor over the part |
-/// | [depth] | the design system's own relief, 1 its design, 0 flat |
-/// | [shadows] | raw shadows; they win over [depth] |
-/// | [tapTargetSize] | the minimum tap area; [Size.zero] hugs the visible box |
-/// | [motion] | how the part moves between states; [RawMotion.none] lands at once |
-/// | [backgroundBuilder] | drawn under the content |
-/// | [foregroundBuilder] | drawn over the content |
+/// | [backgroundColor] | the background |
+/// | [foregroundColor] | the text and icons |
+/// | [iconColor] | the icons, where they differ from the text |
+/// | [sideColor] | the border's colour |
+/// | [overlayColor] | the colour laid over it, by state |
+/// | [side] | the whole border; wins over [sideColor] |
+/// | [shape] | the outline; wins over [borderRadius] and [corners] |
+/// | [borderRadius] | the radius of each corner; wins over [corners] |
+/// | [corners] | the step of the corner scale for each corner |
+/// | [padding] | the space between the border and the content |
+/// | [minimumSize] | the smallest size |
+/// | [maximumSize] | the largest size |
+/// | [fixedSize] | the size, between the smallest and the largest |
+/// | [alignment] | where the content stands |
+/// | [textStyle] | the text style, without its colour |
+/// | [iconSize] | the size of the icons |
+/// | [mouseCursor] | the mouse cursor |
+/// | [depth] | the design system's own depth or shadow: 1 as designed, 0 flat |
+/// | [shadows] | your own shadows; win over [depth] |
+/// | [tapTargetSize] | the smallest tap target |
+/// | [motion] | how it moves between states |
+/// | [backgroundBuilder] | drawn behind the content |
+/// | [foregroundBuilder] | drawn in front of the content |
 ///
-/// Every value is drawn as given: a design system holds no slot to its own
-/// ranges. Each part's doc says which slots it reads. A design system names
-/// this class as its own (`typedef ComicStyle = RawStyle;`), so every design
-/// system's parts take the same style, read the same way, and builds one
-/// from a colour with [RawStyle.from] (its `styleFrom`, in its own state
-/// tones).
+/// Not every component uses every property; its `style` says which. A design
+/// system adds properties of its own with [slots].
+///
+/// See also [RawStyleOf], which reads a component's styles, and
+/// [RawStateTones], the hover, press and disabled colours of [RawStyle.from].
 ///
 /// ```dart
 /// final style = RawStyle(
@@ -122,21 +109,10 @@ final class RawStyleSlot<T> {
 /// );
 /// ```
 ///
-/// A design system that needs a slot of its own (a groove's depth, a glow)
-/// keys it with a [RawStyleSlot] in [slots] and reads it with
-/// [RawStyleOf.slot]: the slot goes through [copyWith], [merge], [lerp] and
-/// `==` as the others do, so no design system subclasses this class for one.
-///
-/// See also:
-///
-///  * [RawStyleOf], a part's layers read at its states.
-///  * [RawStateTones], the state tones [RawStyle.from] derives.
-///  * `ButtonStyle`, Material's counterpart, which this follows.
-///
 /// {@category Styles & themes}
 @immutable
 class RawStyle with Diagnosticable {
-  /// Every slot null: the next layer's, down to the design system's own.
+  /// A style with the given properties; the others are null.
   ///
   /// [fill], [foreground], [edge] and [overlay] are the old names of
   /// [backgroundColor], [foregroundColor], [sideColor] and [overlayColor]:
@@ -195,20 +171,12 @@ class RawStyle with Diagnosticable {
        sideColor = sideColor ?? edge,
        overlayColor = overlayColor ?? overlay;
 
-  /// A style from single values, as Material's `ButtonStyle.styleFrom`: each
-  /// colour as given at rest, and its hovered, focused, pressed and disabled
-  /// tones from [tones] (Material's state layer by default). A design
-  /// system's own `styleFrom` calls this with its own tones.
+  /// A style from plain values, as Material's `ButtonStyle.styleFrom`.
   ///
-  /// [backgroundColor] is the visible box's colour at rest; [tones] gives it
-  /// hovered, focused, pressed and disabled ([disabledBackgroundColor] wins
-  /// when disabled). [foregroundColor], [iconColor] and [sideColor] are as
-  /// given while enabled and take [tones]' disabled foreground colour
-  /// ([disabledForegroundColor] wins). The overlay is the one [tones] derives
-  /// from [foregroundColor]. A cursor is [enabledMouseCursor] while enabled and
-  /// [disabledMouseCursor] when disabled. Every other value holds for every
-  /// state. A value left null leaves its slot null, so it falls through to
-  /// the next layer.
+  /// [tones] derives the hovered, focused, pressed and disabled colours from
+  /// the ones you give. [disabledBackgroundColor] and [disabledForegroundColor]
+  /// replace the derived ones, the second for text and icons but not for the
+  /// border. The overlay colour comes from [foregroundColor].
   ///
   /// ```dart
   /// RawStyle.from(
@@ -367,12 +335,8 @@ class RawStyle with Diagnosticable {
     );
   }
 
-  /// [layers] in priority order, as one style: each slot is the first
-  /// layer's that resolves to a value for the states at hand (the first
-  /// non-null for a slot that holds for every state). How a composite part
-  /// forwards its own style and its component theme to a part inside it.
-  /// Unlike [merge], which keeps a whole slot, this falls through inside a
-  /// slot, state by state.
+  /// Several styles as one: for each property and state, the first of [layers]
+  /// that has a value. [merge] instead takes a property whole, for all states.
   ///
   /// ```dart
   /// final forwarded = RawStyle.layered([style, themed]);
@@ -436,23 +400,20 @@ class RawStyle with Diagnosticable {
     );
   }
 
-  /// The colour of the visible box or plate.
+  /// The background colour.
   final WidgetStateProperty<Color?>? backgroundColor;
 
-  /// The colour of what stands on the visible box: the text and icons, a
-  /// tick, a lever.
+  /// The colour of text, icons and marks on the background.
   final WidgetStateProperty<Color?>? foregroundColor;
 
-  /// An icon's colour on the visible box, where it differs from
-  /// [foregroundColor]; null: [foregroundColor]'s.
+  /// The colour of icons; null uses [foregroundColor].
   final WidgetStateProperty<Color?>? iconColor;
 
-  /// The rim's colour, drawn at the design system's width.
+  /// The border's colour, at the design system's width.
   final WidgetStateProperty<Color?>? sideColor;
 
-  /// The overlay colour over the visible box in the states it names, drawn
-  /// in the part's outline. Each design system says which states its own
-  /// overlay covers.
+  /// The colour laid over the component, by state. Each design system decides
+  /// for which states it has one of its own.
   final WidgetStateProperty<Color?>? overlayColor;
 
   /// The old name of [backgroundColor].
@@ -471,105 +432,89 @@ class RawStyle with Diagnosticable {
   @Deprecated('Use overlayColor. This was renamed in ui_core 3.1.0.')
   WidgetStateProperty<Color?>? get overlay => overlayColor;
 
-  /// The whole rim, colour and width; the width is drawn as given. Wins over
-  /// [sideColor].
+  /// The whole border, colour and width. It wins over [sideColor].
   final WidgetStateProperty<BorderSide?>? side;
 
-  /// The outline, as Material's `ButtonStyle.shape`: any [OutlinedBorder]
-  /// (a design system's own, Flutter's, or one an app writes), drawn as
-  /// given. It wins over [borderRadius] and [corners].
+  /// The outline, as Material's `ButtonStyle.shape`: any [OutlinedBorder]. It
+  /// wins over [borderRadius] and [corners].
   ///
-  /// A design system insets a [RawCornerBorder] or one of Flutter's rounded,
-  /// bevelled, superellipse or stadium borders concentrically for its inner
-  /// panes and focus ([RawCornerBorder.maybeFrom]); any other border's inner
-  /// parts use the same border on the inset rect, which may not be
-  /// concentric.
+  /// Inner outlines, such as a focus ring, stay parallel to it only for a
+  /// [RawCornerBorder] and Flutter's own rounded, bevelled, superellipse and
+  /// stadium borders.
   final WidgetStateProperty<OutlinedBorder?>? shape;
 
-  /// Each corner's radius, drawn in the design system's own corner style (a
-  /// [RawCornerBorder] of the theme's [RawCornerStyle]), every corner free.
-  /// Wins over [corners]; [shape] wins over it.
+  /// The radius of each corner, in the design system's corner style. It wins
+  /// over [corners]; [shape] wins over it.
   final WidgetStateProperty<BorderRadiusGeometry?>? borderRadius;
 
-  /// The step each corner takes ([RawCorners]) on the design system's corner
-  /// scale, over the part's own, drawn as given ([RawCornerScale.borderOf]),
-  /// so it follows the theme. Start and end mirror in a right-to-left app. A
-  /// lerp switches it halfway; a part whose design moves its shapes morphs
-  /// the border it resolves to. [shape] and [borderRadius] win over it.
+  /// The step of the design system's corner scale for each corner, so that it
+  /// follows the theme. Start and end swap in right-to-left. [shape] and
+  /// [borderRadius] win over it.
   final WidgetStateProperty<RawCorners?>? corners;
 
-  /// The room between the rim and what stands inside.
+  /// The space between the border and the content.
   final WidgetStateProperty<EdgeInsetsGeometry?>? padding;
 
-  /// The minimum size of the visible box.
+  /// The smallest size of what is drawn.
   final WidgetStateProperty<Size?>? minimumSize;
 
-  /// The maximum size of the visible box; [Size.infinite] or null: no maximum.
+  /// The largest size of what is drawn; [Size.infinite] or null for no limit.
   final WidgetStateProperty<Size?>? maximumSize;
 
-  /// The visible box's size, held between [minimumSize] and [maximumSize], as
-  /// `ButtonStyle.fixedSize`: an infinite side is the least on that side.
+  /// The size of what is drawn, kept between [minimumSize] and [maximumSize],
+  /// as `ButtonStyle.fixedSize`. An infinite side is ignored.
   final WidgetStateProperty<Size?>? fixedSize;
 
-  /// Where the content stands in the visible box, for every state.
+  /// Where the content stands, in every state.
   final AlignmentGeometry? alignment;
 
-  /// The text style, merged over the design system's.
+  /// The text style, merged over the design system's. Its colour comes from
+  /// [foregroundColor].
   final WidgetStateProperty<TextStyle?>? textStyle;
 
-  /// The size the part's icons are drawn at.
+  /// The size of icons.
   final WidgetStateProperty<double?>? iconSize;
 
-  /// The cursor over the part: a [WidgetStateMouseCursor] resolves per
-  /// state as well.
+  /// The mouse cursor.
   final WidgetStateProperty<MouseCursor?>? mouseCursor;
 
-  /// The design system's own relief, offset or shadow for the part, as a
-  /// multiple of its design: 1 the design, 0 flat. Each design system says
-  /// what it scales. [shadows] win over it.
+  /// How strong the design system's own depth or shadow is: 1 as designed, 0
+  /// flat. Each design system says what it changes. [shadows] wins over it.
   final WidgetStateProperty<double?>? depth;
 
-  /// Raw shadows round the visible box, drawn as given; they win over
-  /// [depth] (and replace a design system's own relief where the design
-  /// system draws shadows). A design system keeps room for them by
-  /// [rawShadowExtent].
+  /// Your own shadows, in place of the design system's; they win over [depth].
   final WidgetStateProperty<List<BoxShadow>?>? shadows;
 
-  /// The least area a tap reaches round the visible box, for every state:
-  /// [Size.zero] hugs the visible box (Material's shrink-wrap), null takes
-  /// the minimum tap target of the nearest `RawTapTargetScope`.
+  /// The smallest tap target, in every state. [Size.zero] adds nothing round
+  /// what is drawn; null uses the nearest `RawTapTargetScope`.
   final Size? tapTargetSize;
 
-  /// How the part moves between its states, for every state: a spring, a
-  /// duration on a curve, or [RawMotion.none]; null takes the design
-  /// system's own. The mode in force ([RawMotionScope.of]) still holds: off
-  /// lands at once.
+  /// How it moves between states; null uses the design system's own. With
+  /// motion switched off ([RawMotionScope.of]) it changes at once.
   final RawMotion? motion;
 
-  /// Drawn under the part's content, in its outline's box.
+  /// Draws behind the content, within the outline's box.
   final RawStyleWidgetBuilder? backgroundBuilder;
 
-  /// Drawn over (or round) the part's content: the child is the content.
+  /// Draws in front of or round the content, which is its child.
   final RawStyleWidgetBuilder? foregroundBuilder;
 
-  /// A design system's own slots, each by its key ([RawStyleSlot]): what a
-  /// design system draws that no other does. Each resolves per state, falls
-  /// through the layers key by key, and blends by its key's lerp.
+  /// The properties that only this design system has, each under its
+  /// [RawStyleSlot].
   final Map<RawStyleSlot<Object?>, WidgetStateProperty<Object?>> slots;
 
-  /// Whether every slot is null.
+  /// Whether every property is null.
   bool get isEmpty => _slots.every((slot) => slot == null) && slots.isEmpty;
 
-  /// [slot] for [states], or [fallback].
+  /// The value of [slot] for [states], or [fallback].
   static Color resolve(
     WidgetStateProperty<Color?>? slot,
     Set<WidgetState> states,
     Color fallback,
   ) => slot?.resolve(states) ?? fallback;
 
-  /// The first of [layers] whose [slot] gives a value for [states]: how a
-  /// part reads its `style:`, then its component theme. Null when none
-  /// does, so the part goes on to the theme-wide values and its own default.
+  /// The value of [slot] for [states] from the first of [layers] that has one;
+  /// null when none has.
   ///
   /// ```dart
   /// final fill =
@@ -589,7 +534,7 @@ class RawStyle with Diagnosticable {
     return null;
   }
 
-  /// This with the named slots changed.
+  /// A copy with the given properties replaced.
   RawStyle copyWith({
     WidgetStateProperty<Color?>? backgroundColor,
     WidgetStateProperty<Color?>? foregroundColor,
@@ -650,8 +595,9 @@ class RawStyle with Diagnosticable {
     slots: slots ?? this.slots,
   );
 
-  /// This, with [other]'s slots where this has none, as `ButtonStyle.merge`:
-  /// a slot is kept whole. [RawStyle.layered] falls through within one.
+  /// This style, with [other]'s value where a property here is null, as
+  /// `ButtonStyle.merge`. [RawStyle.layered] also looks inside a property,
+  /// state by state.
   RawStyle merge(RawStyle? other) {
     if (other == null) return this;
     return copyWith(
@@ -682,14 +628,8 @@ class RawStyle with Diagnosticable {
     );
   }
 
-  /// Between [a] and [b], slot by slot, as `ButtonStyle.lerp`: colours,
-  /// sides, radii, insets, sizes, alignments, depths, shadows and type blend;
-  /// shapes morph where their borders can (`OutlinedBorder.lerp`) and snap
-  /// at the middle where they cannot; a value on one side only snaps at the
-  /// middle. [corners] are steps, which switch at the middle; a part whose
-  /// design moves its shapes morphs the border they resolve to. Cursors and
-  /// builders switch at the middle. A design system's own [slots] blend by
-  /// their keys' lerp, state by state.
+  /// A style between [a] and [b], as `ButtonStyle.lerp`. Corner steps, cursors,
+  /// builders and a value that only one of them has switch halfway.
   static RawStyle? lerp(RawStyle? a, RawStyle? b, double t) {
     if (identical(a, b) || t == 0) return a;
     if (t == 1) return b;
@@ -892,16 +832,11 @@ class RawStyle with Diagnosticable {
   }
 }
 
-/// How a design system tones one colour for a part's states: the fill, the
-/// foreground colour and the overlay on it hovered, focused, pressed and
-/// disabled. [RawStyle.from] reads it, so a design system's `styleFrom`
-/// turns one colour an app gives into every state in the design system's
-/// own manner.
+/// Derives a component's hovered, focused, pressed and disabled colours from
+/// one colour, for [RawStyle.from].
 ///
-/// Two come with ui_core: [RawStateTones.layer], Material's state layer (an
-/// overlay of the foreground colour on the fill), and [RawStateTones.tone],
-/// steps of HCT tone in the fill itself. A design system with a rule of its
-/// own (a ramp of shades, a lift of light, a glaze) subclasses this.
+/// Use [RawStateTones.layer], Material's way, or [RawStateTones.tone], or
+/// extend this for a rule of your own.
 ///
 /// ```dart
 /// const RawStateTones.tone(
@@ -915,11 +850,10 @@ abstract class RawStateTones {
   /// For subclasses.
   const RawStateTones();
 
-  /// Material's state layer: the fill as given in every enabled state, an
-  /// overlay of the foreground colour on it at [hovered] (8 %), [focused]
-  /// (10 %) or [pressed] (10 %) of its alpha, pressed first, then hovered,
-  /// then focused; disabled, the fill at [disabledFill] (12 %) and the
-  /// foreground colour at [disabledForeground] (38 %) of their alpha.
+  /// Material's way: a layer of the foreground colour over the background, at
+  /// the opacity [hovered] (8 %), [focused] (10 %) or [pressed] (10 %).
+  /// Disabled, the background has the opacity [disabledFill] (12 %) and the
+  /// foreground [disabledForeground] (38 %).
   const factory RawStateTones.layer({
     double hovered,
     double focused,
@@ -928,13 +862,10 @@ abstract class RawStateTones {
     double disabledForeground,
   }) = _LayerTones;
 
-  /// Steps of HCT tone in the fill itself, toward its foreground colour: a
-  /// fill of tone under 50 (a light foreground colour on it) lightens, any
-  /// other darkens, by [hovered] (4), [focused] (6) or [pressed] (8) tones,
-  /// the largest of the states it is in; no overlay. Disabled, the fill at
-  /// [disabledFill] (12 %) and the foreground colour at [disabledForeground]
-  /// (38 %) of their alpha. Near tone 0 or 100 a step stops at the end, so
-  /// pressed may equal hovered.
+  /// Changes the background itself: a dark one gets lighter and a light one
+  /// darker, by [hovered] (4), [focused] (6) or [pressed] (8) steps of its HCT
+  /// tone, which runs from 0 to 100. Disabled, the background has the opacity
+  /// [disabledFill] (12 %) and the foreground [disabledForeground] (38 %).
   const factory RawStateTones.tone({
     double hovered,
     double focused,
@@ -943,16 +874,15 @@ abstract class RawStateTones {
     double disabledForeground,
   }) = _HctTones;
 
-  /// The fill colour of the visible box at [states], from [base], its colour
-  /// at rest.
+  /// The background colour in [states], from [base], its normal colour.
   Color fill(Color base, Set<WidgetState> states);
 
-  /// The foreground colour (text, icons, a rim) at [states], from [base],
-  /// its colour at rest.
+  /// The colour of text, icons or a border in [states], from [base], its normal
+  /// colour.
   Color foreground(Color base, Set<WidgetState> states);
 
-  /// The overlay colour on the fill at [states], from the foreground colour
-  /// [foreground]; null: none.
+  /// The colour laid over the background in [states], from the [foreground]
+  /// colour; null for none.
   Color? overlay(Color foreground, Set<WidgetState> states);
 }
 
@@ -1072,10 +1002,8 @@ final class _HctTones extends RawStateTones {
       '$disabledForeground)';
 }
 
-/// A part's style layers read at its states: its own `style:`, then its
-/// component theme (first wins). Each getter is the first layer's value for
-/// [states], or null, so the part goes on to the theme-wide values and its
-/// own default.
+/// Reads a component's styles for its current states: its own `style` first,
+/// then its component theme. Each getter is null when neither has a value.
 ///
 /// ```dart
 /// final look = RawStyleOf([style, themed], states);
@@ -1085,13 +1013,13 @@ final class _HctTones extends RawStateTones {
 /// {@category Styles & themes}
 @immutable
 class RawStyleOf {
-  /// The [layers] read at [states].
+  /// Reads [layers] for [states].
   const RawStyleOf(this.layers, this.states);
 
-  /// The styles, first wins.
+  /// The styles; the first with a value wins.
   final List<RawStyle?> layers;
 
-  /// The part's states.
+  /// The component's states.
   final Set<WidgetState> states;
 
   T? _first<T>(WidgetStateProperty<T?>? Function(RawStyle s) slot) =>
@@ -1106,16 +1034,16 @@ class RawStyleOf {
     return null;
   }
 
-  /// The colour of the visible box.
+  /// The background colour.
   Color? get backgroundColor => _first((s) => s.backgroundColor);
 
-  /// The colour of the text and icons.
+  /// The colour of text and icons.
   Color? get foregroundColor => _first((s) => s.foregroundColor);
 
-  /// An icon's colour; null: [foregroundColor]'s.
+  /// The colour of icons; null uses [foregroundColor].
   Color? get iconColor => _first((s) => s.iconColor);
 
-  /// The rim's colour.
+  /// The border's colour.
   Color? get sideColor => _first((s) => s.sideColor);
 
   /// The old name of [backgroundColor].
@@ -1134,69 +1062,68 @@ class RawStyleOf {
   @Deprecated('Use overlayColor. This was renamed in ui_core 3.1.0.')
   WidgetStateProperty<Color?>? get overlay => overlayColor;
 
-  /// The whole rim.
+  /// The whole border.
   BorderSide? get side => _first((s) => s.side);
 
   /// The outline.
   OutlinedBorder? get shape => _first((s) => s.shape);
 
-  /// Each corner's radius, in the design system's corner style.
+  /// The radius of each corner.
   BorderRadiusGeometry? get borderRadius => _first((s) => s.borderRadius);
 
-  /// The step each corner takes.
+  /// The step of the corner scale for each corner.
   RawCorners? get corners => _first((s) => s.corners);
 
-  /// The room inside, resolved for [direction].
+  /// The space round the content, for [direction].
   EdgeInsets? padding(TextDirection direction) =>
       _first((s) => s.padding)?.resolve(direction);
 
-  /// The minimum size of the visible box.
+  /// The smallest size of what is drawn.
   Size? get minimumSize => _first((s) => s.minimumSize);
 
-  /// The maximum size of the visible box.
+  /// The largest size of what is drawn.
   Size? get maximumSize => _first((s) => s.maximumSize);
 
-  /// The fixed size of the visible box.
+  /// The size of what is drawn.
   Size? get fixedSize => _first((s) => s.fixedSize);
 
-  /// Where the content stands in the visible box.
+  /// Where the content stands.
   AlignmentGeometry? get alignment => _given((s) => s.alignment);
 
-  /// The style of the text the part shows.
+  /// The text style.
   TextStyle? get textStyle => _first((s) => s.textStyle);
 
-  /// The size the part's icons are drawn at.
+  /// The size of icons.
   double? get iconSize => _first((s) => s.iconSize);
 
-  /// The mouse cursor over the part.
+  /// The mouse cursor.
   MouseCursor? get mouseCursor => _first((s) => s.mouseCursor);
 
-  /// The design system's own relief, as a multiple of its design.
+  /// How strong the design system's own depth is; 1 as designed.
   double? get depth => _first((s) => s.depth);
 
-  /// Raw shadows, which win over [depth].
+  /// Your own shadows, which win over [depth].
   List<BoxShadow>? get shadows => _first((s) => s.shadows);
 
-  /// The least tap area.
+  /// The smallest tap target.
   Size? get tapTargetSize => _given((s) => s.tapTargetSize);
 
-  /// How the part moves.
+  /// How it moves between states.
   RawMotion? get motion => _given((s) => s.motion);
 
-  /// Drawn under the content.
+  /// Draws behind the content.
   RawStyleWidgetBuilder? get backgroundBuilder =>
       _given((s) => s.backgroundBuilder);
 
-  /// Drawn over the content.
+  /// Draws in front of the content.
   RawStyleWidgetBuilder? get foregroundBuilder =>
       _given((s) => s.foregroundBuilder);
 
-  /// A design system's own slot [key]: the first layer's value for [states].
+  /// The value of the design system's own property [key].
   T? slot<T>(RawStyleSlot<T> key) =>
       key._cast(RawStyle.first(layers, (s) => s.slots[key], states));
 
-  /// The overlay colour for any states, as a press reads it to paint its
-  /// overlay; null when no layer has one.
+  /// The overlay colour for any states; null when no style has one.
   WidgetStateProperty<Color?>? get overlayColor =>
       layers.any((l) => l?.overlayColor != null)
       ? WidgetStateProperty.resolveWith(
@@ -1204,17 +1131,15 @@ class RawStyleOf {
         )
       : null;
 
-  /// The same layers at other [states].
+  /// The same styles, read for other [states].
   RawStyleOf at(Set<WidgetState> states) => RawStyleOf(layers, states);
 
-  /// The shape for any states, as a press reads it for its ring and overlay;
-  /// [fallback] when no layer gives one.
+  /// The outline for any states; [fallback] where no style has one.
   WidgetStateProperty<OutlinedBorder?> shapes(OutlinedBorder? fallback) =>
       WidgetStateProperty.resolveWith((states) => at(states).shape ?? fallback);
 
-  /// The values resolved at [states], as one style, so a grouped part can
-  /// hand its states to a part inside it (a list row's checkbox drawn as the
-  /// row is pressed).
+  /// The values for [states] as a style that no longer changes, so that a row
+  /// can draw a control inside it in the row's own states.
   RawStyle freeze() {
     WidgetStateProperty<T?>? fixed<T>(T? value) =>
         value == null ? null : WidgetStatePropertyAll(value);

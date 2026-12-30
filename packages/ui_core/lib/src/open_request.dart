@@ -1,61 +1,55 @@
-/// Why an overlay is asked to open or close, and the callback that may
-/// refuse it: ui_core's popovers, menus, dialogs and sheets ask their
-/// `onOpenChangeRequested` before a person's open or close goes through.
+/// Why an overlay is asked to open or close, and the callback that can refuse.
 library;
 
 import 'package:flutter/foundation.dart';
 
 /// What asked an overlay to open or close.
 ///
-/// An overlay asks only for what a person did. Its controller's own open and
-/// close, `Navigator.pop`, a route pushed over its anchor, the page
-/// scrolling under it, the window resizing and another menu of its group
-/// opening close it without asking.
+/// An overlay asks only when the user opens or closes it. It doesn't ask when
+/// its controller or `Navigator.pop` closes it, when another page covers it, or
+/// when the page scrolls or the window changes size.
 ///
 /// {@category Overlays & routes}
 enum RawOpenChangeReason {
-  /// The anchor: pressed, or its keys (Enter, Space, Down on a menu button);
-  /// for a context menu, the right click, long press, Shift+F10 or Menu key
-  /// that opens it.
+  /// The control it belongs to was pressed. For a context menu: the right
+  /// click, long press or key that opens it.
   anchor,
 
-  /// The pointer resting on the anchor, or leaving it and the surface; a
-  /// keyboard's focus arriving or leaving (a hover card).
+  /// The pointer came to rest on its anchor or left it. For a hover card, also
+  /// the keyboard focus.
   hover,
 
-  /// A press outside it: on a route's barrier, outside a popover, or in a
-  /// context menu's region.
+  /// A press outside it.
   outsidePress,
 
   /// Escape, or a screen reader's dismiss gesture on a sheet.
   escape,
 
-  /// The system back: Android's back button or gesture, the browser's back,
-  /// or a `Navigator.maybePop` from elsewhere.
+  /// Android's back button or gesture, the browser's back, or a
+  /// `Navigator.maybePop`.
   back,
 
-  /// A menu row chosen: refused, the menu stays open and the row's command
-  /// still runs (a row that checks an option, say).
+  /// A menu item was chosen. If you refuse, the menu stays open and the item's
+  /// action still runs.
   itemPress,
 
-  /// The overlay's own close: `RawPopoverInfo.close`, or a route's details'
-  /// `close` (a close button).
+  /// Its own close button: `RawPopoverInfo.close` or the `close` of a route's
+  /// details.
   close,
 
-  /// A sheet dragged or flung away; refused, it springs back open.
+  /// A sheet was dragged or flung away. If you refuse, it springs back open.
   drag,
 }
 
-/// A request to open or close an overlay, as its `onOpenChangeRequested`
-/// hears it.
+/// A request to open or close an overlay, given to its `onOpenChangeRequested`.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawOpenChangeRequest {
-  /// A request to open ([open] true) or close it, for [reason].
+  /// A request to open ([open] true) or close, for [reason].
   const RawOpenChangeRequest({required this.open, required this.reason});
 
-  /// Whether it is asked to open; false: to close.
+  /// True for opening, false for closing.
   final bool open;
 
   /// What asked.
@@ -75,13 +69,11 @@ class RawOpenChangeRequest {
       'RawOpenChangeRequest(${open ? 'open' : 'close'}, ${reason.name})';
 }
 
-/// Asked before an overlay opens or closes at a person's hand: true lets it,
-/// false refuses and leaves it as it is. Asked again for the next request; a
-/// refused close leaves the focus where it is.
+/// Asked before the user opens or closes an overlay; return false to refuse.
 ///
-/// A form that asks before its unsaved words are lost refuses Escape, a
-/// barrier tap and Back, and keeps its own close button:
-/// `(request) => request.open || request.reason == RawOpenChangeReason.close || !unsaved`.
+/// A form with unsaved changes can refuse all but its own close button:
+/// `(request) => request.open || request.reason == RawOpenChangeReason.close ||
+/// !unsaved`.
 ///
 /// {@category Overlays & routes}
 typedef RawOpenChangeRequestCallback = bool Function(

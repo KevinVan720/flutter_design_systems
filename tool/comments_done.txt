@@ -2,3 +2,4 @@ civic_ui
 fluent2_design_ui
 gloss_ui
 minimal_ui
+ui_core

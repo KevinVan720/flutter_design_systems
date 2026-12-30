@@ -2,22 +2,13 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart' show PointerDeviceKind, kTouchSlop;
 import 'package:flutter/widgets.dart';
 
-/// How far a press may slide off a `RawButton` before it is let go, and whether
-/// it is pressed again when the pointer comes back.
+/// How far a pointer may slide away from a `RawButton` before the press is
+/// dropped, and whether the press comes back with the pointer.
 ///
-/// [fallback], what a part gets when no design system says otherwise, is
-/// Flutter's own: the press is let go once the pointer is [kTouchSlop] from
-/// where it came down, and it is not pressed again ([RawPressReach.fromDown]).
-/// A design system whose platform keeps a press longer declares its reach with
-/// a [RawPressReachScope] round the app, as iOS's buttons keep a press until the
-/// finger is some 70 points past their edge; a part that is let go otherwise,
-/// such as a row let go at its own edge, sets its own on `RawButton.reach`.
-///
-/// In a scroll view that can take the pointer the press is let go where the
-/// scroll view takes it (its drag's slop, from MediaQuery's gestureSettings),
-/// whatever the reach, so the page's drag still wins; and a pull that takes the
-/// pointer from the button, as a sheet's does, lets the press go when it takes
-/// it. A long press keeps its own slop.
+/// The default, [fallback], drops it [kTouchSlop] from where it began, as
+/// Flutter does. Use [RawPressReach.beyondEdge] with a [RawPressReachScope]
+/// round the app for buttons that behave as on iOS. In a scroll view, a scroll
+/// always ends the press.
 ///
 /// ```dart
 /// RawPressReachScope(reach: const RawPressReach.beyondEdge(70), child: app)
@@ -26,40 +17,33 @@ import 'package:flutter/widgets.dart';
 /// {@category Controls}
 @immutable
 class RawPressReach with Diagnosticable {
-  /// Lets the press go once the pointer is [distance] from where it came
-  /// down; it is not pressed again when it comes back.
+  /// Drops the press when the pointer is [distance] from where it went down. It
+  /// doesn't come back.
   const RawPressReach.fromDown(this.distance)
     : assert(distance >= 0, 'a reach is not negative'),
       pointer = distance,
       fromEdge = false;
 
-  /// Lets the press go once a finger or a pen is more than [distance] outside
-  /// the box that takes the part's taps, and a mouse or a trackpad more than
-  /// [pointer] (0: as soon as it leaves the box, as a desktop's controls track
-  /// the mouse); presses it again when the pointer comes back within. Let go
-  /// within, it acts; beyond, it does nothing.
-  ///
-  /// Counted from the box that takes the taps, not from the shape drawn on
-  /// it, where the two differ: a small control whose taps are taken on a
-  /// larger box round it reaches as far past that box.
+  /// Drops the press when a finger or pen is more than [distance] outside the
+  /// tap target, or a mouse or trackpad more than [pointer]. It comes back when
+  /// the pointer does.
   const RawPressReach.beyondEdge(this.distance, {this.pointer = 0})
     : assert(distance >= 0 && pointer >= 0, 'a reach is not negative'),
       fromEdge = true;
 
-  /// The reach when no design system declares its own: let go [kTouchSlop]
-  /// from where the press came down, as Flutter's tap is.
+  /// Flutter's own reach: [kTouchSlop] from where the pointer went down.
   static const RawPressReach fallback = RawPressReach.fromDown(kTouchSlop);
 
-  /// How far the pointer may go: from where it came down, or past the box's
-  /// edge when [fromEdge].
+  /// How far the pointer may go: from where it went down, or past the edge when
+  /// [fromEdge].
   final double distance;
 
-  /// How far a mouse or a trackpad may go past the box's edge, when
-  /// [fromEdge]; else [distance].
+  /// How far a mouse or trackpad may go past the edge when [fromEdge];
+  /// otherwise the same as [distance].
   final double pointer;
 
-  /// Whether the reach is counted from the edge of the part's box, and the
-  /// press comes back with the pointer, rather than from where it came down.
+  /// Whether the distance counts from the edge of the tap target, not from
+  /// where the pointer went down.
   final bool fromEdge;
 
   /// How far a pointer of [kind] may go.
@@ -70,11 +54,10 @@ class RawPressReach with Diagnosticable {
       ? pointer
       : distance;
 
-  /// The reach in effect at [context]: the nearest [RawPressReachScope]'s,
-  /// else [fallback].
+  /// The reach at [context]: the nearest [RawPressReachScope]'s, or [fallback].
   static RawPressReach of(BuildContext context) => maybeOf(context) ?? fallback;
 
-  /// The nearest [RawPressReachScope]'s reach, or null when there is none.
+  /// The nearest [RawPressReachScope]'s reach; null without one.
   static RawPressReach? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<RawPressReachScope>()?.reach;
 
@@ -98,8 +81,7 @@ class RawPressReach with Diagnosticable {
   }
 }
 
-/// Declares the [reach] of the presses under it, as a theme does;
-/// [RawPressReach.of] reads it.
+/// Sets the [reach] of the buttons below it.
 ///
 /// ```dart
 /// const RawPressReachScope(
@@ -110,14 +92,14 @@ class RawPressReach with Diagnosticable {
 ///
 /// {@category Controls}
 class RawPressReachScope extends InheritedTheme {
-  /// Declares [reach] for [child].
+  /// Sets [reach] for [child].
   const RawPressReachScope({
     super.key,
     required this.reach,
     required super.child,
   });
 
-  /// The reach of the presses under it.
+  /// The reach of the buttons below it.
   final RawPressReach reach;
 
   @override

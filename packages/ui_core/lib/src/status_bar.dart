@@ -3,22 +3,11 @@ import 'package:flutter/widgets.dart';
 
 import 'platform.dart';
 
-/// On iOS and macOS, a tap on the status bar scrolls the screen's primary
-/// scroll view to its top, as Material's `Scaffold` does for its body: a
-/// design system's screen puts it round its body.
+/// Scrolls the page to its top when the user taps the status bar on iOS or macOS, as Material's `Scaffold` does. Put it
+/// round the body of a page.
 ///
-/// The scroll view is the one [PrimaryScrollController.maybeOf] gives, which
-/// a page route gives the scroll views on its page (a `ListView` with
-/// `primary: true`; any vertical one with no controller on iOS), animated
-/// to its top in a second on [Curves.easeOutCirc], as `Scaffold`'s is.
-///
-/// Only a screen in front scrolls. Like `Scaffold`, it marks the strip the
-/// status bar covers (the top of [MediaQuery.paddingOf]) and scrolls only when
-/// a hit test at the window's top left corner reaches that mark: a screen
-/// under another, or not at the window's top, or with no status bar above it,
-/// is left. The mark lets taps through to [child]. With a sheet of ui_core's open
-/// (`RawBottomSheetRoute`) the tap scrolls what is in the sheet. The platform is
-/// [RawPlatformScope.of]'s, as `Scaffold`'s is `ThemeData.platform`.
+/// It scrolls the page's [PrimaryScrollController], so a scroll view with a controller of its own doesn't move. Only
+/// the page in front scrolls.
 ///
 /// ```dart
 /// RawStatusBarScrollToTop(
@@ -32,10 +21,10 @@ import 'platform.dart';
 ///
 /// {@category Overlays & routes}
 class RawStatusBarScrollToTop extends StatefulWidget {
-  /// Scrolls [child]'s primary scroll view to its top on a status-bar tap.
+  /// Scrolls [child] to its top on a tap on the status bar.
   const RawStatusBarScrollToTop({super.key, required this.child});
 
-  /// The screen's body, laid out as if this were not there.
+  /// The body of the page.
   final Widget child;
 
   @override
@@ -43,22 +32,20 @@ class RawStatusBarScrollToTop extends StatefulWidget {
       _RawStatusBarScrollToTopState();
 }
 
-/// A sheet's: it scrolls what is on [controller], which the sheet gives its scroll
-/// view, on the primary one and on those that [follow]. Not exported.
+/// The same for a sheet: it scrolls [controller] and those added with [follow]. Not exported.
 class SheetStatusBarScrollToTop extends RawStatusBarScrollToTop {
-  /// Scrolls what is in a sheet to its top on a status-bar tap.
+  /// Scrolls a sheet to its top on a tap on the status bar.
   const SheetStatusBarScrollToTop({
     super.key,
     required this.controller,
     required super.child,
   });
 
-  /// The sheet's own controller.
+  /// The sheet's controller.
   final ScrollController controller;
 
-  /// Has the tap lead what scrolls by [more] to its top too, where [context] is in
-  /// a sheet, and returns what ends that. For a part of ui_core that scrolls by
-  /// a controller of its own.
+  /// Makes the tap scroll [more] as well when [context] is in a sheet. Call the function it returns to stop; null
+  /// outside a sheet.
   static VoidCallback? follow(
     BuildContext context,
     List<ScrollController> more,

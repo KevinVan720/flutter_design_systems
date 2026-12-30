@@ -1,28 +1,20 @@
-/// Loading a design system's fonts by hand: a test, or a host that leaves
-/// them out of its font manifest.
+/// Loads the fonts of a design system, for tests or for an app that doesn't
+/// list them in its pubspec.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// Loads font files into Flutter, each family from its files, and completes
-/// when every one has loaded or failed.
+/// Loads the font files in [families], by the font family a text style uses
+/// (`packages/<package>/<family>` for a package).
 ///
-/// A file that can't be loaded never fails the future: an app that waits for
-/// its fonts before `runApp` still starts, and text in that file's weight is
-/// drawn in the family's other files or the fallback font. The file is tried
-/// three times over three quarters of a second, then reported to
-/// [FlutterError.reportError] by name, and the others load all the same.
+/// You don't need it for fonts in the pubspec of an app or a package, which
+/// Flutter loads by itself, except in tests. [bundle] is where the files are;
+/// null uses the [rootBundle].
 ///
-/// A file that has been loaded isn't loaded again, however often this is called.
-///
-/// [families] gives each family, under the name a text style asks for
-/// (`packages/<package>/<family>` for a package's), the assets of its files.
-/// They are read from [bundle], the [rootBundle] by default.
-///
-/// An app needs no call for the fonts its pubspec, or a package's, lists:
-/// Flutter registers those as it starts. `flutter_test` doesn't, so a design
-/// system offers one call that loads all of its own:
+/// It never fails: a file that can't be loaded after three tries is reported to
+/// [FlutterError.reportError], and its text uses another font. A file is loaded
+/// only once.
 ///
 /// ```dart
 /// Future<void> acmeLoadFonts() => rawLoadFonts(const {

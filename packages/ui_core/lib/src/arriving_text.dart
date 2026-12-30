@@ -1,5 +1,4 @@
-/// Text that arrives in pieces: words come in where they stay, and what has
-/// arrived never moves.
+/// Text whose words appear one after the other as they arrive.
 library;
 
 import 'dart:math' as math;
@@ -13,13 +12,12 @@ import 'package:flutter/widgets.dart';
 import 'motion.dart';
 import 'tap_target.dart';
 
-/// Words of a [RawArrivingText] on their way in, as a design system draws
-/// them.
+/// What [RawArrivalPainter.paintArrival] gets to draw new words.
 ///
 /// {@category Typography}
 @immutable
 class RawArrival {
-  /// Words on their way; the text makes them.
+  /// Made by the text.
   const RawArrival({
     required this.box,
     required this.presence,
@@ -27,68 +25,43 @@ class RawArrival {
     required this.paint,
   });
 
-  /// Where they stand, on one line, in the canvas's coordinates.
+  /// The position and size of the new text, all on one line.
   final Rect box;
 
-  /// How far they are there, 0 to 1.
+  /// How far it has appeared, from 0 to 1.
   final double presence;
 
-  /// The direction they are read in.
+  /// The direction of the new text.
   final TextDirection textDirection;
 
-  /// Paints them where they stand and nothing round them. Move, fade or cut
-  /// the canvas before calling it.
+  /// Paints the new text. Fade, move or clip the canvas before you call it.
   final VoidCallback paint;
 }
 
-/// Draws the words on their way in and what stands after the last one.
+/// Draws the new words of a [RawArrivingText], and a cursor after them.
 ///
 /// {@category Typography}
 abstract class RawArrivalPainter {
-  /// Const constructor for subclasses.
+  /// For subclasses.
   const RawArrivalPainter();
 
-  /// Paints [arrival]'s words as far as they are there.
+  /// Draws the new words in [arrival].
   void paintArrival(Canvas canvas, RawArrival arrival);
 
-  /// Paints what stands after the last word while more is to come and none is
-  /// on its way: a cursor. [after] is as tall as the line and no wider than a
-  /// hair, at the last word's end. Nothing by default.
+  /// Draws a cursor at [after], the end of the last word, while more text is to
+  /// come and no word is appearing. Draws nothing by default.
   void paintEnd(Canvas canvas, Rect after, TextDirection textDirection) {}
 }
 
-/// Text that is still being written: live captions, dictation, a translation
-/// while someone speaks. Give it all the text so far, again and again; the
-/// new words come in and the rest stands still.
+/// Text that is still being written, such as live captions. Give it the whole
+/// text each time there is more; the new words appear, and the others stay
+/// where they are.
 ///
-/// ## Arriving
+/// The last word is held back until a space follows it or the text is [done].
 ///
-/// The last word is held back until it is whole (a space follows it, or the
-/// text is [done]), so no word jumps to the next line as it grows. New words
-/// come in one after another, drawn by [painter], and all set out within
-/// about a quarter of a second however many come at once: text that comes in
-/// bursts reads as a steady flow. Text there from the start stands still,
-/// unless it [isNew].
-///
-/// Under Reduce Motion new words stand there at once.
-///
-/// ## Long text
-///
-/// One paragraph is one [RawArrivingText]: only the last one is laid out
-/// again as words come in, so a long text costs what its last paragraph
-/// does. Put the paragraphs in a `ListView`.
-///
-/// ## Widgets in the text
-///
-/// A widget in the text (a source's number, a name) stands within its line.
-/// Under a finger it answers from as far round it as a touch target reaches
-/// ([RawTapTargets]), the nearest one where two are close; the line is not
-/// moved for it.
-///
-/// ## Screen reader
-///
-/// The text that has arrived is read as any text. Its arriving isn't
-/// announced: say once that it began and once that it ended.
+/// Use one for each paragraph of a long text, and put them in a `ListView`. A
+/// screen reader isn't told of new words, so tell it yourself when the text
+/// starts and ends.
 ///
 /// ```dart
 /// RawArrivingText(
@@ -100,7 +73,7 @@ abstract class RawArrivalPainter {
 ///
 /// {@category Typography}
 class RawArrivingText extends StatefulWidget {
-  /// [span], the text so far.
+  /// The text in [span], as far as it has arrived.
   const RawArrivingText(
     this.span, {
     super.key,
@@ -113,31 +86,29 @@ class RawArrivingText extends StatefulWidget {
     this.isNew = false,
   });
 
-  /// All the text so far.
+  /// The whole text so far.
   final InlineSpan span;
 
-  /// Whether nothing more will come.
+  /// Whether the text is complete.
   final bool done;
 
-  /// Draws the words on their way in.
+  /// Draws the new words.
   final RawArrivalPainter painter;
 
-  /// The text's style, over the [DefaultTextStyle] as a [Text]'s.
+  /// The text style, added to the [DefaultTextStyle].
   final TextStyle? style;
 
-  /// How the lines stand; null: as the [DefaultTextStyle] says.
+  /// How the lines are aligned; null uses the [DefaultTextStyle].
   final TextAlign? textAlign;
 
-  /// How words come in: its time and curve
-  /// ([RawMotion.durationOf], [RawMotion.curveOf]).
+  /// How each word appears. With Reduce Motion they appear at once.
   final RawMotion motion;
 
-  /// Whether words wait until the ones before them are there, as if typed;
-  /// else they overlap.
+  /// Whether each word waits until the one before it has appeared, as if typed.
   final bool oneByOne;
 
-  /// Whether the words it starts with come in as well: the next paragraph of
-  /// a text that is still being written. Read once, at the start.
+  /// Whether the text it has at first also appears word by word, as for a new
+  /// paragraph. A later change has no effect.
   final bool isNew;
 
   @override
