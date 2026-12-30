@@ -547,6 +547,13 @@ class _ClayTextFieldState extends State<ClayTextField> {
             ),
           ),
         );
+        // Beside several lines it has the middle of a field of one line.
+        Widget beside(Widget child) => oneLine
+            ? child
+            : ConstrainedBox(
+                constraints: BoxConstraints(minHeight: sized.minHeight),
+                child: Center(widthFactor: 1, heightFactor: 1, child: child),
+              );
         final field = MouseRegion(
           cursor: widget.enabled
               ? SystemMouseCursors.text
@@ -563,45 +570,54 @@ class _ClayTextFieldState extends State<ClayTextField> {
                     ? clayPointedWell(c, face)
                     : face,
                 child: Row(
+                  // The suffix keeps to the last line, the icon to the first.
                   crossAxisAlignment: oneLine
                       ? CrossAxisAlignment.center
-                      : CrossAxisAlignment.start,
+                      : CrossAxisAlignment.end,
                   children: [
-                    if (widget.prefixIcon != null)
-                      Padding(
-                        padding: EdgeInsetsDirectional.only(
-                          start: ClaySpacing.regular,
-                          top: oneLine ? 0 : ClaySpacing.medium,
-                        ),
-                        child: IconTheme.merge(
-                          data: IconThemeData(
-                            size: layered.iconSize ?? 20,
-                            color: widget.enabled
-                                ? c.textSecondary
-                                : c.textDisabled,
-                          ),
-                          child: widget.prefixIcon!,
-                        ),
-                      ),
                     Expanded(
-                      child: Padding(
-                        padding:
-                            layered.padding(Directionality.of(context)) ??
-                            EdgeInsetsDirectional.only(
-                              start: widget.prefixIcon != null
-                                  ? ClaySpacing.medium
-                                  : ClaySpacing.regular,
-                              end: widget.suffix != null
-                                  ? ClaySpacing.small
-                                  : ClaySpacing.regular,
+                      child: Row(
+                        crossAxisAlignment: oneLine
+                            ? CrossAxisAlignment.center
+                            : CrossAxisAlignment.start,
+                        children: [
+                          if (widget.prefixIcon != null)
+                            Padding(
+                              padding: const EdgeInsetsDirectional.only(
+                                start: ClaySpacing.regular,
+                              ),
+                              child: beside(
+                                IconTheme.merge(
+                                  data: IconThemeData(
+                                    size: layered.iconSize ?? 20,
+                                    color: widget.enabled
+                                        ? c.textSecondary
+                                        : c.textDisabled,
+                                  ),
+                                  child: widget.prefixIcon!,
+                                ),
+                              ),
                             ),
-                        child: oneLine
-                            ? RawCapCenter(
+                          Expanded(
+                            child: Padding(
+                              padding:
+                                  layered.padding(Directionality.of(context)) ??
+                                  EdgeInsetsDirectional.only(
+                                    start: widget.prefixIcon != null
+                                        ? ClaySpacing.medium
+                                        : ClaySpacing.regular,
+                                    end: widget.suffix != null
+                                        ? ClaySpacing.small
+                                        : ClaySpacing.regular,
+                                  ),
+                              child: RawCapCenter(
                                 capHeightFactor: ClayTheme.of(context)
                                     .capHeightFactor,
                                 child: entry,
-                              )
-                            : entry,
+                              ),
+                            ),
+                          ),
+                        ],
                       ),
                     ),
                     // The suffix's words end where the field's words would: its
@@ -611,9 +627,11 @@ class _ClayTextFieldState extends State<ClayTextField> {
                         padding: const EdgeInsetsDirectional.only(
                           end: ClayMetrics.fieldInset,
                         ),
-                        child: DefaultTextStyle(
-                          style: theme.textTheme.secondary,
-                          child: widget.suffix!,
+                        child: beside(
+                          DefaultTextStyle(
+                            style: theme.textTheme.secondary,
+                            child: widget.suffix!,
+                          ),
                         ),
                       ),
                   ],
