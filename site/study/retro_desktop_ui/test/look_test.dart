@@ -248,6 +248,37 @@ void main() {
     expect(talk.top, page.top);
   });
 
+  // Too narrow for one line of controls, the switch took the whole of its line,
+  // and the key at the end lay over it.
+  for (final language in StintLanguage.values) {
+    testWidgets('New task stands beside the views, not over them, '
+        '${language.name}', (tester) async {
+      final w = StintWords(language);
+      for (final width in [680.0, 834.0, 1024.0, 1280.0, 1440.0]) {
+        for (final letters in ['1', '1.5', '2']) {
+          for (final view in ['board', 'list']) {
+            final page =
+                'page=tasks&layout=$view&scale=$letters&lang=${language.name}';
+            await studio.open(tester, page, width: width);
+            fits(tester, '$page at ${width.round()}');
+            final key = tester.getRect(drawn(w.newTask).last);
+            for (final arrangement in Arrangement.values) {
+              final view = tester.getRect(
+                drawn(w.arrangementName(arrangement)).first,
+              );
+              // The faces reach out beyond their words.
+              expect(
+                view.inflate(8).overlaps(key.inflate(8)),
+                isFalse,
+                reason: '$page at ${width.round()}: $view, $key',
+              );
+            }
+          }
+        }
+      }
+    });
+  }
+
   // Where the close key stands at a title's end, the grip of the title lay over it.
   for (final (language, close) in [('en', 'Close'), ('ar', 'الإغلاق')]) {
     testWidgets('a press on its close key closes a window, $language', (
