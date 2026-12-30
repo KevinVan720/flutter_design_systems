@@ -1,7 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter/services.dart';
-import 'package:ui_core/ui_core.dart' show RawPlatformScope;
+import 'package:ui_core/ui_core.dart' show RawBackdropScope, RawPlatformScope;
 
 import '../parts/light_frame.dart';
 import '../parts/toaster.dart';
@@ -143,7 +143,7 @@ class FrostedHost extends StatelessWidget {
           child: Builder(
             builder: (context) {
               final now = context.frostedTheme;
-              return ColoredBox(
+              return RawBackdropScope(
                 color: now.colorScheme.background,
                 // Words anywhere under the host, a page's own or a part's,
                 // start from the look's body in the page ink: never the

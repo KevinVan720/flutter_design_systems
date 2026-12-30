@@ -154,8 +154,9 @@ FrostedOnGlass(
 - **How much glass.** The panes of a page share one blur, so ten cards cost a phone about what one does, and a list is
   one pane with rows (`FrostedListSection`). Buttons and fields in a card blur nothing. Every bar, menu and sheet over
   the page adds a blur of its own, so keep to the bars that `FrostedScaffold` and `FrostedAppShell` bring.
-- **Glass on the web.** Two parts blur what is behind them, each in its own clip: the navigation bar and the frost
-  under the top bar.
+- **Glass on the web.** The cards of a page show one kept picture of its light. A bar, a menu or a sheet is blurred only
+  while something moves under it, from a drawing a few pixels across. For a pane of your own use a `FrostedSurface`: a
+  `BackdropFilter` in the page is blurred by the browser in every frame.
 - **Text size and motion.** Pages lay out up to 200% text and controls grow taller rather than cut their words.
 - **Touch.** Targets are 40 px or more (ui_core's minimum, WCAG 2.2's minimum); chips in a group reach into the room
   between them.

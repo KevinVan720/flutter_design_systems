@@ -2,6 +2,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 /// Gives a clipping child (a scroll view) [reach] of space past the top and
 /// bottom of the line it stands in, and [across] (else [reach]) past its
@@ -56,7 +57,7 @@ class FrostedBleed extends SingleChildRenderObjectWidget {
   }
 }
 
-class _RenderBleed extends RenderShiftedBox {
+class _RenderBleed extends RenderShiftedBox implements RawPaintsNothing {
   _RenderBleed(this._reach, this._across) : super(null);
 
   double _reach;
@@ -187,7 +188,7 @@ class FrostedBleedArea extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderBleedRoom();
 }
 
-class _RenderBleedRoom extends RenderProxyBox {
+class _RenderBleedRoom extends RenderProxyBox implements RawPaintsNothing {
   final Set<_RenderBleed> _bleeds = {};
 
   @override

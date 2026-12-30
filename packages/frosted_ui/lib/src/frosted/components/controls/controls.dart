@@ -702,7 +702,8 @@ class _SharesData extends ContainerBoxParentData<RenderBox> {}
 class _RenderSegmentShares extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _SharesData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _SharesData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _SharesData>
+    implements RawPaintsNothing {
   _RenderSegmentShares(this._direction, this._fill);
 
   static const double _gap = FrostedChromeMetrics.segmentsGap;
@@ -1718,7 +1719,8 @@ class _CellData extends ContainerBoxParentData<RenderBox> {}
 class _RenderCells extends RenderBox
     with
         ContainerRenderObjectMixin<RenderBox, _CellData>,
-        RenderBoxContainerDefaultsMixin<RenderBox, _CellData> {
+        RenderBoxContainerDefaultsMixin<RenderBox, _CellData>
+    implements RawPaintsNothing {
   _RenderCells(
     this._columns,
     this._gap,

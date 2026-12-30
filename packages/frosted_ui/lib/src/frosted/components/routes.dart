@@ -72,14 +72,19 @@ class FrostedPageRoute<T> extends PageRoute<T>
   final bool maintainState;
 
   @override
-  Widget buildContent(BuildContext context) => ColoredBox(
-    color: context.frostedTheme.colorScheme.background,
-    child: builder(context),
-  );
+  Widget buildContent(BuildContext context) =>
+      _onBackground(context, builder(context));
 
   @override
   String get debugLabel => '${super.debugLabel}(${settings.name})';
 }
+
+// Painted apart from the page, so that what changes on the page leaves what its
+// glass shows as it was.
+Widget _onBackground(BuildContext context, Widget page) => ColoredBox(
+  color: context.frostedTheme.colorScheme.background,
+  child: RepaintBoundary(child: page),
+);
 
 // A route that reads its page on every build, so a page updated in place
 // (same key, new child) shows its new content.
@@ -90,10 +95,8 @@ class _FrostedPageRoute<T> extends PageRoute<T>
   FrostedPage<T> get _page => settings as FrostedPage<T>;
 
   @override
-  Widget buildContent(BuildContext context) => ColoredBox(
-    color: context.frostedTheme.colorScheme.background,
-    child: _page.child,
-  );
+  Widget buildContent(BuildContext context) =>
+      _onBackground(context, _page.child);
 
   @override
   bool get maintainState => _page.maintainState;

@@ -5,6 +5,14 @@
 - `RawStatGroup` round `FrostedStat`s that stand beside each other draws their figures in one size. Each shrank to its
   own tile, so the longer figure was the smaller one.
 
+### Changed
+
+- In a browser a page of glass takes a fraction of the work. Each pane was blurred for itself in every frame, also while
+  only a caret blinked. The cards of a page now show one kept picture of its light, and a bar, a menu or a sheet blurs a
+  drawing a few pixels across, and only while something moves under it. A scrolled page of twenty panes went from some 40
+  steps for the graphics card over 8 times the window to 5 steps over 1.1 times. It looks as before. `FrostedApp` and
+  `FrostedHost` bring it with them; everywhere but on the web nothing changed.
+
 ### Fixed
 
 - The arrows of a `FrostedBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the

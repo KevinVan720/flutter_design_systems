@@ -3,6 +3,7 @@ import 'dart:ui' as ui;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawPaintsNothing;
 
 /// The box one light is laid over: the app below a host. A page's backdrop
 /// under it ([FrostedAnchoredLight]) paints the part of that one light that
@@ -17,7 +18,7 @@ class FrostedLightFrame extends SingleChildRenderObjectWidget {
   RenderObject createRenderObject(BuildContext context) => _RenderLightFrame();
 }
 
-class _RenderLightFrame extends RenderProxyBox {
+class _RenderLightFrame extends RenderProxyBox implements RawPaintsNothing {
   final Set<_RenderAnchoredLight> _lights = <_RenderAnchoredLight>{};
   final _KeptWashes _washes = _KeptWashes();
 

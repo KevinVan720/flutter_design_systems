@@ -936,20 +936,24 @@ class _FrostedKit extends StudioKit {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Expanded(
-          child: Stack(
-            clipBehavior: Clip.none,
-            children: [
-              Positioned(
-                left: -bleed.left,
-                right: -bleed.right,
-                top: -bleed.top,
-                bottom: 0,
-                child: Stack(
-                  fit: StackFit.expand,
-                  children: [talk, const _GoesOut()],
+          // Painted apart: a key in the field lays the page out again, and what
+          // the field's glass shows stays as it is.
+          child: RepaintBoundary(
+            child: Stack(
+              clipBehavior: Clip.none,
+              children: [
+                Positioned(
+                  left: -bleed.left,
+                  right: -bleed.right,
+                  top: -bleed.top,
+                  bottom: 0,
+                  child: Stack(
+                    fit: StackFit.expand,
+                    children: [talk, const _GoesOut()],
+                  ),
                 ),
-              ),
-            ],
+              ],
+            ),
           ),
         ),
         field,

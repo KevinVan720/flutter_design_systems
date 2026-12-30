@@ -7,3 +7,7 @@ import 'package:flutter/foundation.dart';
 /// of every outline it clips to or fills that is no plain round box, again in
 /// each frame of a scroll. A test may say so.
 bool frostedWithoutWasm = kIsWeb && !kIsWasm;
+
+/// Whether this is a web build: the page is drawn anew in every frame there. A
+/// test may say so.
+bool frostedOnWeb = kIsWeb;

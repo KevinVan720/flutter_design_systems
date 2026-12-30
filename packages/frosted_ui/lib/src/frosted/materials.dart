@@ -42,17 +42,18 @@ enum FrostedMaterial {
   bool get isGlass => this != paint;
 }
 
-/// The filter of a pane that lays white over it at the [glass]'s floor, where a
-/// recipe's own ([FrostedMaterialRecipe.clearedFilter]) has that grey added:
-/// the colours that come out are the same, and where nothing is behind the pane,
-/// as in a layer that fades it, nothing is laid. It turned solid grey there.
-ui.ImageFilter frostedPaneFilter(
+/// The blur of a pane that lays its [FrostedMaterialRecipe.floor] itself, and
+/// the matrix for what is blurred. The recipe's own filter
+/// ([FrostedMaterialRecipe.clearedFilter]) has that grey added:
+/// the colours that come out are the same, but where nothing is behind the glass,
+/// as in a layer that fades it, nothing is laid.
+(double, List<double>) frostedPaneBlur(
   FrostedMaterialRecipe glass,
   double level, {
   double presence = 1,
 }) {
   final left = 1 - glass.floor * presence.clamp(0.0, 1.0);
-  return glass._filterAt(level, presence, of: left > 0 ? left : 1);
+  return glass._blurAt(level, presence, of: left > 0 ? left : 1);
 }
 
 /// How one glass is drawn: the backdrop blurred by [blur], saturated by
@@ -145,6 +146,18 @@ class FrostedMaterialRecipe {
 
   // [clearedFilter], its colours as a share of [of].
   ui.ImageFilter _filterAt(double level, double presence, {double of = 1}) {
+    final (sigma, matrix) = _blurAt(level, presence, of: of);
+    return ui.ImageFilter.compose(
+      outer: ui.ColorFilter.matrix(matrix),
+      inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
+    );
+  }
+
+  (double, List<double>) _blurAt(
+    double level,
+    double presence, {
+    double of = 1,
+  }) {
     final formed = presence.clamp(0.0, 1.0);
     final sigma = blur * (1 - .7 * level.clamp(0.0, 1.0)) * formed;
     final matrix = _matrix;
@@ -152,10 +165,7 @@ class FrostedMaterialRecipe {
       final identity = i % 6 == 0 ? 1.0 : 0.0;
       matrix[i] = (identity + (matrix[i] - identity) * formed) / of;
     }
-    return ui.ImageFilter.compose(
-      outer: ui.ColorFilter.matrix(matrix),
-      inner: ui.ImageFilter.blur(sigmaX: sigma, sigmaY: sigma),
-    );
+    return (sigma, matrix);
   }
 
   // The luma weights CSS's saturate() keeps.
