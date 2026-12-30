@@ -1,12 +1,12 @@
-// A checkbox stays a box with every corner scale: its cut is at most a third of
-// its side.
+// A checkbox stays a box with every corner scale: its cut is at most a quarter
+// of its side.
 import 'package:cyberdeck_ui/cyberdeck_parts.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 void main() {
   testWidgets('a checkbox with a deep cut is still a box', (tester) async {
     final own = CyberdeckThemeData.dark();
-    for (final (extraSmall, cut) in [(4.0, 4.0), (15.0, 22 / 3)]) {
+    for (final (extraSmall, cut) in [(4.0, 4.0), (15.0, 22 / 4)]) {
       await tester.pumpWidget(
         CyberdeckApp(
           theme: own.copyWith(

@@ -474,8 +474,8 @@ class CyberdeckCheckIndicator extends StatelessWidget {
       corners: layered.corners,
       shape: layered.shape,
       borderRadius: layered.borderRadius,
-      // Cut any deeper it is a diamond, no longer a box.
-      most: size.shortestSide / 3,
+      // Cut any deeper it is as good as round, no longer a box.
+      most: size.shortestSide / 4,
     );
     final fill =
         layered.backgroundColor ??
