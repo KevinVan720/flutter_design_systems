@@ -27,6 +27,7 @@ import 'package:ui_core_test/panel_theme.dart';
 import 'package:ui_core_test/round_ends.dart';
 import 'package:ui_core_test/select_beside_combobox.dart';
 import 'package:ui_core_test/select_keys.dart';
+import 'package:ui_core_test/shader_pixels.dart';
 import 'package:ui_core_test/sheet.dart';
 import 'package:ui_core_test/small_parts.dart';
 import 'package:ui_core_test/states_read.dart';
@@ -1154,6 +1155,16 @@ void _fieldHeight() {
   );
 }
 
+/// The shader_pixels library's example.
+void _shaderPixels() {
+  testWidgets('a page of cards goes through the program twice at most', (
+    tester,
+  ) async {
+    await tester.pumpWidget(const PlannerApp(home: PlannerCards()));
+    expect(shaderScreens(tester), lessThan(2));
+  });
+}
+
 /// The field_line library's example.
 void _fieldLine() {
   testFieldLine(
@@ -1594,6 +1605,7 @@ void main() {
     expect(_evenGaps, isNotNull);
     expect(_fieldHeight, isNotNull);
     expect(_fieldLine, isNotNull);
+    expect(_shaderPixels, isNotNull);
     expect(_messageInView, isNotNull);
     expect(_statesRead, isNotNull);
     expect(_panelTheme, isNotNull);
@@ -1612,4 +1624,10 @@ void main() {
     examples: const {},
     wrap: (child) => child,
   );
+}
+
+class PlannerCards extends StatelessWidget {
+  const PlannerCards({super.key});
+  @override
+  Widget build(BuildContext context) => const SizedBox();
 }
