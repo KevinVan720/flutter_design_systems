@@ -110,13 +110,9 @@ class NeumorphicChart extends StatelessWidget {
   }) : assert(height >= 60);
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
-  /// The accessible name of the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The series drawn together on a shared scale.
@@ -1089,7 +1085,7 @@ class NeumorphicPieChart extends StatefulWidget {
     this.labelHeader,
   }) : assert(size >= 96);
 
-  /// The accessible name of the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The parts, in key order, at most six: fold the rest into one 'Other'.
@@ -1114,10 +1110,6 @@ class NeumorphicPieChart extends StatefulWidget {
   final bool loading;
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1601,7 +1593,7 @@ class NeumorphicSparkline extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

@@ -50,7 +50,7 @@ class HyperScrollArea extends StatelessWidget {
   /// Whether the keyboard reaches the area itself.
   final bool focusable;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.scrollAreaStyle]: the bar's grey, and the

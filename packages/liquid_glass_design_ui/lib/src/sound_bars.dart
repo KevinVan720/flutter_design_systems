@@ -87,7 +87,7 @@ class GlassSoundBars extends StatelessWidget {
   /// What a screen reader calls it; a voice message or a recording, in the app's language, when null.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   // A bar with the room after it.

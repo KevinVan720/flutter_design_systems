@@ -13,7 +13,7 @@ A text area takes an answer of several lines.
 
 `GlassTextField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? hintText`: Words shown while it is empty, in a faint grey; a screen reader hears them as the field's hint.
 - `GlassTextFieldStyle? fieldStyle`: A soft grey capsule, or a white box with a hairline.
@@ -38,7 +38,7 @@ A text area takes an answer of several lines.
 - `TextAlign textAlign = TextAlign.start`: Where the words and the hint lie across the field: at its end for a number, as Apple's are.
 - `String? suggestion`: How the text could read: all of it, with what is typed so far.
 - `String? errorText`: What is wrong with the words, in words under it, or null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

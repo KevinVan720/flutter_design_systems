@@ -138,7 +138,7 @@ class GlassProgressBar extends StatefulWidget {
   /// What a screen reader says for it, before the [label]. Without a [valueLabel] it also says the share done.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -346,7 +346,7 @@ class GlassSpinner extends StatefulWidget {
   /// What a screen reader says for it; "In progress", in the app's language, without it or a [label].
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// When set, every spinner shows this step of its turn and stays still: for pictures that must match. A turn has 16 steps.
@@ -548,7 +548,7 @@ class GlassGauge extends StatefulWidget {
   /// What a screen reader says for it, before the [label]. Without a [valueLabel] it also says the share.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -909,7 +909,7 @@ class GlassRedacted extends StatelessWidget {
   /// What a screen reader says while [redacted], such as 'Loading'.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// What it stands for.
@@ -1226,7 +1226,7 @@ class GlassMeter extends StatefulWidget {
   /// What a screen reader hears as its level; the share of the scale when null.
   final String? semanticValue;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -1428,7 +1428,7 @@ class GlassStepProgress extends StatefulWidget {
   /// Whether it can be used; false while the task works, and it fades.
   final bool enabled;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

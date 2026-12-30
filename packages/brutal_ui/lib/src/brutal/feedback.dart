@@ -82,10 +82,7 @@ class BrutalNotice extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.noticeStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`.
   final BrutalStyle? style;
 
   /// The lead cell's colour for [tone] in [colors]: text colour for news, the
@@ -293,10 +290,7 @@ class BrutalStateView extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.stateViewStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder`
-  /// and `foregroundBuilder`.
+  /// Doesn't use `padding`. Also uses `iconSize`.
   final BrutalStyle? style;
 
   /// The side of the glyph's cell.
@@ -426,7 +420,7 @@ class BrutalSpinner extends StatefulWidget {
   ///
   /// `textStyle` doesn't apply: a spinner has no words.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override
@@ -569,9 +563,7 @@ class BrutalProgressBar extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.progressBarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override

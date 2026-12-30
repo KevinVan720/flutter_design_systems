@@ -70,7 +70,7 @@ class AntTable extends StatelessWidget {
   /// Whether lines stand between the columns and round it all.
   final bool bordered;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AntThemeData.tableStyle]: the words, the ground, its lines,

@@ -71,7 +71,7 @@ class RetroDesktopThumbnail extends StatelessWidget {
 
   /// Its style, over [RetroDesktopThemeData.cardTheme].
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Uses only `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final RetroDesktopStyle? style;
 
   @override

@@ -85,7 +85,7 @@ class StreamlineDialPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag or a key starts changing the value.
@@ -94,10 +94,10 @@ class StreamlineDialPicker extends StatelessWidget {
   /// Called as a drag ends, or after a key changed the value.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [StreamlineThemeData.dialPickerStyle]: `foregroundColor`
@@ -556,7 +556,7 @@ class StreamlineRulerPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag or a key starts changing the value.
@@ -565,10 +565,10 @@ class StreamlineRulerPicker extends StatelessWidget {
   /// Called once the value has settled.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   static const double _between = 10;
@@ -897,7 +897,7 @@ class StreamlineWheelPicker extends StatelessWidget {
   /// Called with each new choice; null turns it off.
   final ValueChanged<List<int>>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many items each drum shows: 3 for a narrow window.

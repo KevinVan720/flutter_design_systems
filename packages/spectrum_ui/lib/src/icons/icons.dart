@@ -77,7 +77,7 @@ class SpectrumIcon extends StatelessWidget {
   /// Its colour; the [IconTheme]'s when null.
   final Color? color;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it grows with the reader's text size; the [IconTheme]'s when

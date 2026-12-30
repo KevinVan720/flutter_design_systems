@@ -13,15 +13,15 @@ A password field hides what is typed into it, and shows it when asked.
 
 `ExpressivePasswordField(…)`
 
-- `TextEditingController? controller`: The text; one is made when null.
-- `FocusNode? focusNode`: The field's focus.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `ExpressiveTextFieldKind kind = ExpressiveTextFieldKind.filled`: Filled or outlined.
 - `String? labelText`: Identifies the password even when the entry is concealed.
 - `String? hintText`: Shown while it is empty.
-- `String? helperText`: A line under the field.
-- `String? errorText`: What is wrong, under the field in `error`.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when first built.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool hideOnBlur = false`: Whether the text hides again when the field loses focus.
 - `Iterable<String> autofillHints = const <String>[AutofillHints.password]`: What autofill offers.
 - `TextInputAction? textInputAction`: The keyboard's action.

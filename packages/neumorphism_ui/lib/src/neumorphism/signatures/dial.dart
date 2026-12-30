@@ -1431,10 +1431,10 @@ class NeumorphicGauge extends StatelessWidget {
   /// Called when the item is activated.
   final VoidCallback? onPressed;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.dialStyle].
@@ -1664,7 +1664,7 @@ class NeumorphicKnob extends StatelessWidget {
   /// Its stops; null turns it in hundredths.
   final int? divisions;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How a screen reader says a value; null: a percentage.

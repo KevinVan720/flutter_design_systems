@@ -22,7 +22,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `double? optimum`: The best value, which sets which zone is good; null: the middle.
 - `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
 - `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `String? semanticLabel`: What a screen reader calls it; null: `label`.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `String? semanticValue`: What a screen reader hears in place of the reading.
 - `double size = 168`: The gauge's width. A half circle, as Carbon Charts draws its semi gauge: a flat arc on the layer's accent, square at its ends, filled to the reading.
 

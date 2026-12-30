@@ -18,8 +18,8 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Called on a tap; null turns it off.
 - `bool? selected`: Whether a toggle is on; null when it is not a toggle.
 - `bool outlined = false`: Whether it shows a control's edge at rest.
-- `FocusNode? focusNode`: The focus node.
-- `bool autofocus = false`: Whether it takes focus first.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Add a day
 

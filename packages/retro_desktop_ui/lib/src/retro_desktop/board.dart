@@ -86,17 +86,11 @@ class RetroDesktopBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The cards' style, over [RetroDesktopThemeData.boardTheme] and
   /// [RetroDesktopThemeData.cardTheme].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override

@@ -24,11 +24,11 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - `RawChartValueFormat? valueFormat`: How the value is written: suffix ' °C', one decimal.
 - `int tickCount = 5`: How many labelled ticks stand round the scale, its ends included.
 - `double size = 180`: The dial's width.
-- `String? semanticLabel`: What a screen reader calls it; null, `label`.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `ValueChanged<double>? onChangeStart`: Called with the value when a drag or a key starts to move it.
 - `ValueChanged<double>? onChangeEnd`: Called with the value when a move ends.
-- `FocusNode? focusNode`: The dial's focus node.
-- `bool autofocus = false`: Whether it takes the focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

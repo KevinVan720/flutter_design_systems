@@ -171,7 +171,7 @@ class PixelButtonGroupItem {
     this.statesController,
   });
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Its words; with [PixelButtonGroup.iconsOnly], its name to a screen
@@ -226,7 +226,7 @@ class PixelButtonGroup extends StatelessWidget {
   /// Whether the keys show their glyphs alone (each item needs an icon).
   final bool iconsOnly;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -370,7 +370,7 @@ class PixelToggleGroup<T> extends StatelessWidget {
   /// Whether the keys show their glyphs alone (each option needs an icon).
   final bool iconsOnly;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -482,7 +482,7 @@ class PixelSegmentedButton<T> extends StatelessWidget {
   /// after that.
   final bool expanded;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -790,7 +790,7 @@ class PixelLink extends StatelessWidget {
   /// What a press does; null turns it off.
   final VoidCallback? onPressed;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
@@ -799,7 +799,7 @@ class PixelLink extends StatelessWidget {
   /// What a screen reader says, when the words are not enough.
   final String? semanticLabel;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   @override
@@ -900,7 +900,7 @@ class PixelKbd extends StatelessWidget {
   /// What is printed on the cap.
   final String label;
 
-  /// What a screen reader says for it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// The caps of [shortcut] as the platform writes them (⌘ K on a Mac,

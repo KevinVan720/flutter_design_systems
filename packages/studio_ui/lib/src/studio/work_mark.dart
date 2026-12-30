@@ -47,7 +47,7 @@ class StudioWorkMark extends StatelessWidget {
   /// This part's style, over [StudioComponentThemes.workMark]: `fill` the unlit
   /// key, `foreground` the legends on it, `iconColor` the light.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor` and `motion`.
+  /// Uses only `fill`, `foreground`, `iconColor` and `motion`.
   final StudioStyle? style;
 
   @override

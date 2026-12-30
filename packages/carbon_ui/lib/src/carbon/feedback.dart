@@ -255,10 +255,7 @@ class CarbonTag extends StatelessWidget {
   /// and over it ([RawStyle.backgroundBuilder],
   /// [RawStyle.foregroundBuilder]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `overlay`, `mouseCursor` and `motion`.
   final CarbonStyle? style;
 
   /// The Carbon colour a [tone] stands for.
@@ -496,8 +493,7 @@ class CarbonProgressBar extends StatelessWidget {
   /// [RawStyle.maximumSize]) and the motion the fill grows on
   /// ([RawStyle.motion]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `motion`.
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`, `fixedSize` and `motion`.
   final CarbonStyle? style;
 
   @override

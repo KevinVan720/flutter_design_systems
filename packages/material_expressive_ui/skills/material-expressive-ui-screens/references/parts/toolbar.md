@@ -44,8 +44,8 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `bool vibrant = true`: Standard and outlined only: the tokens' colours (Compose's `iconToggleButtonVibrantColors`, which its toggles' `shapes` overloads default to) or, false, the ambient icon colour.
 - `String? semanticLabel`: What a screen reader says.
 - `String? tooltip`: A tooltip message: what a screen reader calls the button when it has no `semanticLabel` (a `semanticLabel` names it alone, the tooltip not said after it).
-- `FocusNode? focusNode`: The focus node; one is made when null.
-- `bool autofocus = false`: Whether to take focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ExpressiveIconToggleButton.filled(…)`: A filled icon toggle button (`FilledIconToggleButton`).
 

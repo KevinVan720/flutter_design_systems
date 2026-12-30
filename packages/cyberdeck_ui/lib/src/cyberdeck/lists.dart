@@ -115,13 +115,11 @@ class CyberdeckCard extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
+  /// Also uses `overlay`, `mouseCursor`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   Widget _face(BuildContext context, Set<WidgetState> states) {
@@ -305,10 +303,6 @@ class CyberdeckSectionHeader extends StatelessWidget {
   final Widget? trailing;
 
   /// Overrides, over [CyberdeckThemeData.sectionHeaderStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -570,9 +564,6 @@ class CyberdeckListHeader extends StatelessWidget {
   /// `fixedSize` size the bar. `shape`, `borderRadius` and `corners`
   /// don't apply: the bar is a band across its frame, square under the
   /// frame's own corners.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -750,8 +741,8 @@ class CyberdeckDataFrame extends StatelessWidget {
   /// [CyberdeckThemeData.cardStyle]: the frame's fill, edge or side, shape,
   /// corners and padding.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
-  /// `padding`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -907,13 +898,10 @@ class CyberdeckListTile extends StatelessWidget {
   /// `depth` and `shadows` don't apply: a row is clipped to its outline, flat
   /// in its list.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-  /// `motion`.
+  /// Also uses `iconColor`, `overlay`, `iconSize`, `mouseCursor` and `motion`.
   final CyberdeckStyle? style;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// A control after the row's end (its menu key, a `CyberdeckIconButton`).
@@ -1358,9 +1346,7 @@ class CyberdeckTag extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.tagStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Also uses `iconColor`.
   final CyberdeckStyle? style;
 
   @override

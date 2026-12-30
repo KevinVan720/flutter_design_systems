@@ -79,10 +79,8 @@ class StudioCheckbox extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.checkbox].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding`, `textStyle` and `iconSize`. Also uses
+  /// `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   /// The key's side.
@@ -277,10 +275,7 @@ class StudioCheckRow extends StatelessWidget {
 
   /// The key's style, over [StudioComponentThemes.checkbox].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -557,10 +552,8 @@ class StudioRadio<T> extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.radio].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding`, `textStyle` and `iconSize`. Also uses
+  /// `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   /// Whether the choice is wrong: the key takes the danger light on its edge, as a checkbox's `isError` lights its
@@ -729,7 +722,7 @@ class StudioRadioGroup<T> extends StatelessWidget {
   /// by default.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What is wrong, under the group beside a lit lamp, as under a text
@@ -743,10 +736,7 @@ class StudioRadioGroup<T> extends StatelessWidget {
 
   /// The keys' style, over [StudioComponentThemes.radio].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1032,9 +1022,9 @@ class StudioSwitch extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.switchTheme].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foreground`, `iconColor`, `padding`, `alignment`,
+  /// `textStyle`, `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`. Also uses `tapTargetSize`.
   final StudioStyle? style;
 
   /// The slot's size.
@@ -1489,15 +1479,12 @@ class StudioSegmentedButton<T> extends StatefulWidget {
   /// Whether it spans its column; null: below 600 px wide it does.
   final bool? expand;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [StudioComponentThemes.segmentedButton].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -1845,11 +1832,6 @@ class StudioPaletteSwatch extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.paletteSwatch].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The palette shown.

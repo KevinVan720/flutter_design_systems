@@ -998,12 +998,6 @@ class RetroDesktopWindow extends StatelessWidget {
   final bool fills;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
@@ -1452,12 +1446,6 @@ class RetroDesktopWell extends StatelessWidget implements RetroDesktopFlush {
   final EdgeInsetsGeometry? padding;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1530,12 +1518,6 @@ class RetroDesktopToolbar extends StatelessWidget {
   final String? semanticLabel;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The child widgets in reading order.
@@ -1959,12 +1941,6 @@ class RetroDesktopWindowShade extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
@@ -2077,12 +2053,6 @@ class RetroDesktopAlert extends StatelessWidget {
   });
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// Whether changes are announced as a live region.
@@ -2370,9 +2340,8 @@ class RetroDesktopDesktop extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(

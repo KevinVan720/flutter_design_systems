@@ -46,7 +46,7 @@ class BrutalWorkMark extends StatelessWidget {
   /// This part's style, over [BrutalThemeData.workMarkStyle]: `foreground` the
   /// square and what is in it, `fill` the block of done work.
   ///
-  /// Reads only `foreground`, `fill` and `motion`.
+  /// Uses only `foreground`, `fill` and `motion`.
   final BrutalStyle? style;
 
   @override

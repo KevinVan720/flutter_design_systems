@@ -23,8 +23,8 @@ A slider sets a value by moving a handle along a track.
 - `ValueChanged<double>? onChangeEnd`: Called as a drag ends.
 - `String? semanticLabel`: Names the slider for a screen reader.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says the value.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the volume
 

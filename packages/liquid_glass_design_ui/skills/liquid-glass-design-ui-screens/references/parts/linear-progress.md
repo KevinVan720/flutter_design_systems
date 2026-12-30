@@ -18,7 +18,7 @@ Linear progress shows how far a task has come, as a bar that fills.
 - `Widget? label`: What is going on, above the bar.
 - `Widget? valueLabel`: How far it is, below the bar, smaller and grey.
 - `String? semanticLabel`: What a screen reader says for it, before the `label`.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md).
 

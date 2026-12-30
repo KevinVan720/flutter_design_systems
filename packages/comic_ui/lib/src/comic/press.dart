@@ -386,13 +386,13 @@ class ComicPressable extends StatelessWidget {
   /// What it holds is wrong: the part is told ([WidgetState.error]).
   final bool error;
 
-  /// An optional focus node to use as the focus node for this widget.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The states, when the caller watches or drives them.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// A corner its pop and tint follow when [outline] is null; 0 takes the theme's control step (`shapes.small`).

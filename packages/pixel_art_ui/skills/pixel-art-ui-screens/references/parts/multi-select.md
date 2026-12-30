@@ -21,13 +21,13 @@ A multi-select is a field that holds several answers from a list.
 - `T? Function(String)? onCreate`: Makes a value of typed words; null takes only the options.
 - `int? maxTags`: The most tags it takes; null, no limit.
 - `List<String> separators = const [',']`: Typed text that ends a tag.
-- `TextEditingController? controller`: The words being typed; null, its own.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The typing line's focus node.
 - `String? labelText`: The words over the well.
 - `String? hintText`: The words on an empty typing line while no tag is chosen.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
-- `bool enabled = true`: Whether it takes input.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `bool enabled = true`: Whether it can be used.
 - `PixelStyle? menuStyle`: Overrides, over `PixelThemeData.menuStyle`, for the suggestions, as `PixelMenuWindow.style` and `PixelMenuRow.style` read them.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).

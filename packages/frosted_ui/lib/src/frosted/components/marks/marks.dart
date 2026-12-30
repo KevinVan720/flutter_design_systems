@@ -143,10 +143,6 @@ class FrostedMonogram extends StatelessWidget {
   /// This part's style, over the theme's `components.mark`: its own surface's
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -250,10 +246,6 @@ class FrostedIconMark extends StatelessWidget {
   /// This part's style, over the theme's `components.mark`: its own surface's
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -343,10 +335,6 @@ class FrostedDateBlock extends StatelessWidget {
   /// This part's style, over the theme's `components.mark`: its own surface's
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -492,10 +480,7 @@ class FrostedTag extends StatelessWidget {
   /// edge or side, outline, shadows, depth and space ([FrostedStyled.isSurface]), its
   /// size, and its text and glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -626,10 +611,6 @@ class FrostedSwatch extends StatelessWidget {
 
   /// This part's style, over the theme's `components.mark`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -742,9 +723,7 @@ class FrostedCheckbox extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`.
   final FrostedStyle? style;
 
   bool? get _next => switch (value) {

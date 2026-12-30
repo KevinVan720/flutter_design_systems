@@ -71,10 +71,6 @@ class LacquerButtonGroup extends StatelessWidget {
   ///
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -280,7 +276,7 @@ class LacquerToggle<T> {
   /// A glyph before the text.
   final Widget? icon;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 }
 
@@ -324,7 +320,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
   /// Whether the toggles show their glyphs alone.
   final bool iconsOnly;
 
-  /// The group's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.toggleStyle]: `foreground` the
@@ -334,9 +330,7 @@ class LacquerToggleGroup<T> extends StatelessWidget {
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `fill`.
   final LacquerStyle? style;
 
   @override
@@ -567,9 +561,7 @@ class LacquerSplitButton extends StatelessWidget {
   /// Also `padding` the space inside it; `iconSize` its glyphs; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   @override
@@ -787,7 +779,7 @@ class LacquerLink extends StatelessWidget {
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: a link
   /// is text with an underline, never an outline.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -875,7 +867,7 @@ class LacquerKbd extends StatelessWidget {
   /// What is printed on the cap.
   final Widget label;
 
-  /// What a screen reader says for it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Overrides: `fill` the cap, `side` its border, `shape`, `borderRadius` or
@@ -884,9 +876,7 @@ class LacquerKbd extends StatelessWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `iconSize`.
   final LacquerStyle? style;
 
   @override

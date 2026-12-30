@@ -241,7 +241,7 @@ class StreamlinePopover extends StatelessWidget {
   /// Builds what the plate holds; call close to shut it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its widest.

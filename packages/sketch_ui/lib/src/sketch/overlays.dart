@@ -61,9 +61,7 @@ class SketchDialog extends StatelessWidget {
   /// on. `overlay`, `iconColor` and `iconSize` don't apply: the paper is
   /// not a key and holds no glyph of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor` and `motion`.
   final SketchStyle? style;
 
   /// The widest a dialog stands.
@@ -337,9 +335,7 @@ class SketchSheet extends StatelessWidget {
   /// spring it slides up on. `overlay`, `iconColor` and `iconSize` don't
   /// apply: the paper is not a key and holds no glyph of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor` and `motion`.
   final SketchStyle? style;
 
   /// The widest a sheet stands.
@@ -1023,10 +1019,7 @@ class SketchToaster extends StatelessWidget {
   /// `overlay` doesn't apply: the note is not a key (its keys overlay on
   /// their own).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final SketchStyle? style;
 
   @override

@@ -82,11 +82,10 @@ class ExpressiveFileUpload extends StatelessWidget {
   /// [WidgetState.dragged] while [dragging] and [WidgetState.error] with
   /// an [errorText].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `corners`, `padding`, `minimumSize`, `textStyle`, `iconSize`,
-  /// `borderRadius`, `maximumSize`, `fixedSize`, `elevation` and `shadows`. A
-  /// plain `side` or `outline` (the same out of error) keeps the error colour
-  /// in error, at the side's width.
+  /// Doesn't use `overlayColor`, `iconColor`, `alignment`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`. A plain `side` or `outline`
+  /// (the same out of error) keeps the error colour in error, at the side's
+  /// width.
   final ExpressiveComponentThemeData? style;
 
   /// The browse button's focus node; one is made when null.

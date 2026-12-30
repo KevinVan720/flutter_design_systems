@@ -327,8 +327,8 @@ class Fluent2Toast extends StatelessWidget {
   /// This toast's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.toastTheme]): the slots its doc names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   /// What it says.

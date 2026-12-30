@@ -195,7 +195,7 @@ class HologramPopover extends StatelessWidget {
   /// What it holds; close shuts it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How it lines up with what opens it: with its start, its middle or its end.
@@ -326,7 +326,7 @@ class HologramContextMenu extends StatelessWidget {
   /// The region that opens it.
   final Widget child;
 
-  /// What a screen reader calls the region.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.menuStyle], as [HologramMenu.style].
@@ -881,7 +881,7 @@ class HologramSheetAction {
   /// A glyph before its words.
   final Widget? icon;
 
-  /// What a screen reader says in place of [label].
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 }
 

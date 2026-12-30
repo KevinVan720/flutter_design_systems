@@ -40,7 +40,7 @@ class HologramHost extends StatefulWidget {
   /// The theme in dark mode ([HologramThemeData.dark] when null).
   final HologramThemeData? darkTheme;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The effects dial, over the theme's own.
@@ -315,7 +315,7 @@ class HologramApp extends StatefulWidget {
   /// The theme in dark mode.
   final HologramThemeData? darkTheme;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The effects dial, over the themes' own.

@@ -56,17 +56,13 @@ class Fluent2NavigationRail extends StatelessWidget {
   /// What stands at the rail's foot.
   final Widget? footer;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How it looks over its component theme
   /// ([Fluent2ComponentThemes.navigationRail]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -179,7 +175,7 @@ class Fluent2Pagination extends StatelessWidget {
   /// Told the page pressed; null draws it out of use.
   final ValueChanged<int>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Page numbers with the gaps shown as null: the ends, and two either side
@@ -201,10 +197,6 @@ class Fluent2Pagination extends StatelessWidget {
   /// ([Fluent2ComponentThemes.pagination]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -384,10 +376,6 @@ class Fluent2StepProgress extends StatelessWidget {
   /// ([Fluent2ComponentThemes.progressBar]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -485,7 +473,7 @@ class Fluent2PageDots extends StatelessWidget {
   /// The current page, from 0.
   final int selectedIndex;
 
-  /// What a screen reader calls them.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Told the dot pressed; null leaves them telling.
@@ -511,10 +499,6 @@ class Fluent2PageDots extends StatelessWidget {
   /// ([Fluent2ComponentThemes.pagination]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

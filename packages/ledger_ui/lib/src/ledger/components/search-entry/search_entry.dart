@@ -63,17 +63,14 @@ class LedgerSearchEntry extends StatelessWidget {
   /// node it gives.
   final FocusNode? focusNode;
 
-  /// Whether the entry takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look, over `components.textField`: the field's, handed to its
   /// [LedgerSearchField], and the filter square's paper, rule, corners, height
   /// and glyph.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

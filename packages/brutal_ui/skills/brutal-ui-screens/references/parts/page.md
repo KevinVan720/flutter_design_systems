@@ -22,7 +22,7 @@ The app itself: theme, dark theme, paper, toasts, page motion.
 - `BrutalThemeData? theme`: The theme in light mode; null, `palette` in light mode.
 - `BrutalThemeData? darkTheme`: The theme in dark mode; null, `palette` in dark mode.
 - `RawNamedPalette? palette`: The palette in light and dark mode where `theme` or `darkTheme` is null: the app's own (built with `RawNamedPalette`); null, Brutal's own.
-- `Brightness? brightness`: The brightness to draw in; null follows the device.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `BrutalDensity? density`: How tight the controls stand, in light and dark mode; null keeps the theme's own.
 - `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`
@@ -77,7 +77,7 @@ A cell with an icon at the end of a BrutalAppBar.
 `BrutalAppBarAction(…)`
 
 - `required Widget icon`: The glyph, 24 px.
-- `required String semanticLabel`: What a screen reader calls it.
+- `required String semanticLabel`: The name for a screen reader.
 - `required VoidCallback? onPressed`: Called when pressed; null disables it.
 
 ## `BrutalShellAction`

@@ -19,7 +19,7 @@ Chips are small labels that each turn a filter on or off.
 - `ValueChanged<bool>? onSelected`: Receives the next value of a filter chip.
 - `VoidCallback? onDeleted`: Shows a remove key; called when it is pressed.
 - `Widget? icon`: A glyph before the label.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

@@ -60,10 +60,10 @@ class Fluent2CheckboxGroup<T> extends StatelessWidget {
   /// keeps its state, also under the parent's press.
   final bool Function(T value)? isEnabled;
 
-  /// The field's label: the question the boxes answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A hint under the boxes.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix (Fluent's error `validationMessage`); null while the answer

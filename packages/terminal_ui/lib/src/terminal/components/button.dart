@@ -89,22 +89,19 @@ class TermButton extends StatelessWidget {
   final bool filled;
 
   /// {@template term.focusNode}
-  /// Its focus; one given is the caller's to dispose, and null makes and
-  /// disposes its own.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
   /// {@template term.autofocus}
-  /// Whether it takes focus when first shown.
+  /// Whether it takes the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 
   /// Overrides for the fill, the label, the brackets and the text's style,
   /// by state.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   @override
@@ -380,9 +377,8 @@ class TermIconButton extends StatelessWidget {
 
   /// Overrides for the fill, the glyph, the brackets and the text's style.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `padding` and `alignment`. Also uses `iconSize` and
+  /// `tapTargetSize`.
   final TermStyle? style;
 
   @override

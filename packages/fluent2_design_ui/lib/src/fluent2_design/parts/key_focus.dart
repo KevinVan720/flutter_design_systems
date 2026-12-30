@@ -36,10 +36,10 @@ class Fluent2KeyFocus extends StatefulWidget {
   /// How far inside [child]'s box the ringed object stands.
   final EdgeInsets ringInsets;
 
-  /// The caller's focus node; null keeps one of the widget's own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first builds.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Told when the keyboard's focus arrives (true) or leaves (false).

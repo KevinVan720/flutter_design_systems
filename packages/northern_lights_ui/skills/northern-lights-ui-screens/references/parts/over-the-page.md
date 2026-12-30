@@ -43,5 +43,5 @@ Commands on a right click or a long press.
 `AuroraContextMenu(…)`
 
 - `required List<RawMenuEntry> entries`: The menu's rows.
-- `String? semanticLabel`: The menu's name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 - `required Widget child`: What it is for.

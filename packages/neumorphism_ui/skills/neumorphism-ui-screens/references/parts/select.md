@@ -14,15 +14,15 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 `NeumorphicSelect<T>(…)`
 
-- `FocusNode? focusNode`: An optional focus node for the control; it uses its own when null.
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required List<NeumorphicMenuItem<T>> options`: Paper sizes in menu order.
 - `T? value`: Currently committed paper size.
 - `ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
 - `String? hintText`: Text shown before an option has been selected.
-- `String? helperText`: Supporting text beneath the input.
-- `String? errorText`: An error message displayed beneath the input.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 
 ## Its pieces
 
@@ -32,7 +32,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required Widget? label`: The text identifying this item or control.
 - `Widget? icon`: The glyph displayed with the content.
 - `Widget? note`: Supporting text displayed with the primary content.
-- `bool enabled = true`: Whether the control accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 - `bool selected = false`: Whether this item is selected.
 - `bool danger = false`: Whether this entry represents a destructive action: its text and glyph are in the danger colour, and one without a glyph has the warning mark.
 

@@ -18,8 +18,8 @@ A checkbox answers one question with yes or no.
 - `bool tristate = false`: Whether `value` may be null (Compose's `TriStateCheckbox`).
 - `bool isError = false`: Whether to draw the error colours.
 - `String? semanticLabel`: Names the choice.
-- `FocusNode? focusNode`: The focus node; one is made when null.
-- `bool autofocus = false`: Whether to take focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ExpressiveCheckbox.mark(…)`: The box alone, for a row that takes the tap itself (as `ExpressiveCheckboxRow` does): no touch target, no ripple, no focus, only the box at its 24dp with its states' colours. Also takes `bool enabled = true`. Without `onChanged`, `focusNode`, `autofocus`.
 

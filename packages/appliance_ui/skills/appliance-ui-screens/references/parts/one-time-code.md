@@ -20,7 +20,7 @@ A one-time code field takes a code of a known length, with a place for each char
 - `ValueChanged<String>? onCompleted`: Called with the code once every cell is full.
 - `String? semanticLabel`: Names the single code entry.
 - `bool isError = false`: Whether the code is wrong: the cells' borders turn red.
-- `bool enabled = true`: Whether the field takes a code.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 - `bool obscureText = false`: Whether the characters are hidden.
 

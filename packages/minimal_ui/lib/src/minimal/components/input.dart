@@ -147,7 +147,7 @@ class MinimalTextField extends StatefulWidget {
   /// "required" said with its name, as [MinimalFormField.required].
   final bool required;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, shown while the field is empty in the hint's
@@ -165,7 +165,7 @@ class MinimalTextField extends StatefulWidget {
   /// A glyph at the field's start, in the tertiary colour.
   final Widget? icon;
 
-  /// The text; null keeps its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// Whether it hides what is typed.
@@ -188,16 +188,16 @@ class MinimalTextField extends StatefulWidget {
   /// The bare register's type step; [MinimalThemeData.bodyLarge] unstated.
   final TextStyle? textStyle;
 
-  /// Its focus; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro minimal.readOnly}
   final bool readOnly;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard it asks for.
@@ -224,7 +224,7 @@ class MinimalTextField extends StatefulWidget {
   /// hands it to the keyboard.
   final bool? enableSuggestions;
 
-  /// A quiet line under the field; the [errorText] replaces it.
+  /// The help text under it.
   final String? helperText;
 
   /// The help as a widget, drawn in [helperText]'s place; a screen reader

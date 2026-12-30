@@ -70,22 +70,22 @@ class MinimalInputGroup extends StatefulWidget {
     this.autofocus = false,
   });
 
-  /// The field's name, over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// What the empty field shows.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A quiet line under the box; the [errorText] replaces it.
+  /// The help text under it.
   final String? helperText;
 
   /// The message under the box; also turns its rule to the destructive colour.
   final String? errorText;
 
-  /// The field's text.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A fixed text at the box's start, before the value.
@@ -103,7 +103,7 @@ class MinimalInputGroup extends StatefulWidget {
   /// Set the value in Geist Mono with tabular figures.
   final bool mono;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The keyboard the platform shows.
@@ -509,14 +509,14 @@ class MinimalPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The field's name, over the box.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in [labelText]'s place (as
   /// [MinimalTextField.label]).
   final Widget? label;
 
-  /// What the empty field shows.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, in [hintText]'s place (as
@@ -538,16 +538,16 @@ class MinimalPasswordField extends StatefulWidget {
   /// [MinimalTextField.error]).
   final Widget? error;
 
-  /// The password.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether a shown password hides when focus leaves the field.
@@ -735,7 +735,7 @@ class MinimalInputOtp extends StatelessWidget {
   /// The message under the boxes; also turns their borders to the destructive colour.
   final String? errorText;
 
-  /// The input's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called with the code as it changes.
@@ -754,10 +754,10 @@ class MinimalInputOtp extends StatelessWidget {
   /// What autofill may offer; a one-time code by default.
   final Iterable<String> autofillHints;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether the figures are hidden (a PIN).

@@ -12,9 +12,8 @@ import '../theme.dart';
 /// indicator 8 in from the start, the ring round the whole control); wrap a
 /// row of your own in this where a design hangs it instead.
 class Fluent2HangingIndent extends StatelessWidget {
-  /// The leading indicator's padding hangs in the gutter. When [focused]
-  /// is supplied, the ring follows the surface. Set [labelFirst] when the
-  /// label already starts on the column's keyline.
+  /// The leading indicator's padding hangs in the gutter. When [focused] is
+  /// supplied, the ring follows the surface.
   const Fluent2HangingIndent({
     required this.child,
     this._focused,

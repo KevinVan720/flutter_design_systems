@@ -23,7 +23,7 @@ A colour picker takes a colour and shows its hex code.
 - `List<Color> saved = _saved`: The colours saved, along its foot.
 - `ValueChanged<List<Color>>? onSavedChanged`: Called with the colours saved when the plus adds one; null: the plus keeps them only while it is there.
 - `GlassColorPickerWords words = const GlassColorPickerWords()`: Its words.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 
@@ -49,8 +49,8 @@ A colour picker takes a colour and shows its hex code.
 - `String? title`: The words over the picker, as the label beside the well reads.
 - `bool supportsOpacity = true`: Whether the colour's opacity can be chosen too.
 - `GlassColorPickerWords words = const GlassColorPickerWords()`: The picker's words.
-- `String? semanticLabel`: What a screen reader calls it.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Choose a colour
 

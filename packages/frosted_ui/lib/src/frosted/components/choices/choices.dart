@@ -83,9 +83,7 @@ class FrostedRadio<T> extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconColor` and `iconSize`.
   final FrostedStyle? style;
 
   @override
@@ -395,10 +393,6 @@ class FrostedRadioGroup<T> extends StatelessWidget {
 
   /// This part's style, over the theme's `components.choiceGroup`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -571,9 +565,7 @@ class FrostedChip extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -810,7 +802,7 @@ class FrostedRating extends StatelessWidget {
   /// The score.
   final double value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Called with the score set; null leaves it stating.
@@ -833,10 +825,6 @@ class FrostedRating extends StatelessWidget {
 
   /// This part's style, over the theme's `components.rating`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1164,7 +1152,7 @@ class FrostedFileUpload extends StatelessWidget {
   /// [hintText] says what the files are for.
   final bool acceptsDrops;
 
-  /// What is wrong, under it in the over text colour.
+  /// The error text under it.
   final String? errorText;
 
   /// [errorText] as a widget of the app's own, drawn in its place in the
@@ -1176,10 +1164,7 @@ class FrostedFileUpload extends StatelessWidget {
   /// fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -1467,10 +1452,6 @@ class FrostedCheckRow extends StatelessWidget {
 
   /// This part's style, over the theme's `components.row`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1625,7 +1606,7 @@ class FrostedCheckboxGroup<T> extends StatelessWidget {
   /// What is wrong, under the checks; null while the answer is fine.
   final String? errorText;
 
-  /// Whether it must be answered.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// The words of a check over the options that checks or clears them all;
@@ -1637,9 +1618,7 @@ class FrostedCheckboxGroup<T> extends StatelessWidget {
 
   /// The checks' style, over the theme's `components.checkbox`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `iconColor` and `padding`.
   final FrostedStyle? style;
 
   @override
@@ -1843,15 +1822,11 @@ class FrostedChoices<T> extends StatelessWidget {
   /// Hands over the value pressed.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.choiceGroup`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

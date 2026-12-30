@@ -14,5 +14,5 @@ A button that has to be held, for a step that should never happen by accident.
 - `Widget? icon`: The icon before the words; null: none.
 - `bool isDestructiveAction = false`: Whether it deletes something: its light speaks in danger.
 - `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.

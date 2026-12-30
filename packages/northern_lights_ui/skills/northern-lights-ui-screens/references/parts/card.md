@@ -18,8 +18,8 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `VoidCallback? onTap`: Called when the card is tapped. Without it the card is not a button.
 - `bool running = false`: Whether the card shows something in progress, such as a running timer.
 - `String? semanticLabel`: What a screen reader says in place of what is on it.
-- `FocusNode? focusNode`: Its focus when it is pressed; its own when null.
-- `WidgetStatesController? statesController`: Its states when it is pressed, to read or to set.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`AuroraButton`](button.md).
 

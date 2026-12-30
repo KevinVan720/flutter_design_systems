@@ -19,8 +19,8 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `String? labelText`: Visible name of the selection field.
 - `String? hintText`: Shown while nothing is chosen; "Choose one" when null (in English: the shared text has no such prompt).
-- `String? helperText`: Help under the rule.
-- `String? errorText`: What is wrong, under the rule in the danger red.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool isRequired = false`: Whether a choice must be made.
 - `FocusNode? focusNode`: Its focus; the select's own when null.
 - `bool autofocus = false`

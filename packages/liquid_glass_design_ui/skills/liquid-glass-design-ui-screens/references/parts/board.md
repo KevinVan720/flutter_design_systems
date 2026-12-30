@@ -23,8 +23,8 @@ A board shows cards in columns, and people drag a card to another place or anoth
 - `double? columnWidth`: A column’s width, where they don’t all fit.
 - `EdgeInsets padding = EdgeInsets.zero`: The room round the columns, which scrolls with them.
 - `ScrollController? controller`: Scrolls the board sideways.
-- `String? semanticLabel`: What a screen reader calls the board.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `String? semanticLabel`: The name for a screen reader.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Move a card
 

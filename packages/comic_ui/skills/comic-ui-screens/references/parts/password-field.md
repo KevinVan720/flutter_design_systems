@@ -13,13 +13,13 @@ A password field hides what is typed into it, and shows it when asked.
 
 `ComicPasswordField(…)`
 
-- `TextEditingController? controller`: The caller-owned text.
-- `FocusNode? focusNode`: The caller-owned focus.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Identifies the password even when the entry is concealed.
-- `String? hintText`: The placeholder.
-- `String? helperText`: The help under it.
-- `String? errorText`: What is wrong, in the help's place.
-- `bool enabled = true`: Whether it takes input.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool enabled = true`: Whether it can be used.
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
 - `ValueChanged<String>? onSubmitted`: Told when the keyboard's done.
 - `bool hideOnBlur = false`: Hides a shown password again when focus leaves the field.

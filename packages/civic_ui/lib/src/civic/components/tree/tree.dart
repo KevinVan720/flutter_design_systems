@@ -65,7 +65,7 @@ class CivicTree<T extends Object> extends StatelessWidget {
   /// A press on a row with nothing under it, or its Enter.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides for this tree's look.
@@ -73,8 +73,7 @@ class CivicTree<T extends Object> extends StatelessWidget {
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: its rows are
   /// full-width bands, as a list's, with no outline.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge` and `shadows`.
   final CivicStyle? style;
 
   @override

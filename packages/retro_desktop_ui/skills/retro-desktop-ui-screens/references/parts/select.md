@@ -20,7 +20,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
 - `String? prompt`: The text displayed before a value is selected.
 - `Widget? hint`: The hint as a widget, drawn in its place; it wins over `prompt`.
-- `String? helperText`: Supporting text shown below the input.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
 - `String? errorText`: The validation error, when the value needs attention.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
@@ -34,7 +34,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `T value`: The current value to display or edit.
 - `String label`: The visible or accessible name of this part.
 - `Widget? icon`: The glyph shown with the content.
-- `bool enabled = true`: Whether the part accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

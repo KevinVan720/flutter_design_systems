@@ -25,13 +25,13 @@ A multi-select is a field that holds several answers from a list.
 - `String Function(T) displayStringForOption = _plain`: A value's words.
 - `T? Function(String)? onCreate`: Turns typed text into a value of its own; null takes only `options`.
 - `int? maxTags`: The most values it takes.
-- `String? hintText`: The placeholder, while nothing is typed.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
 - `String? helperText`
 - `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
 - `String? errorText`
 - `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
-- `FocusNode? focusNode`: The field's focus.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `double maxListHeight = 300`: The tallest the list stands before it scrolls.
 - `bool autofocus = false`
 

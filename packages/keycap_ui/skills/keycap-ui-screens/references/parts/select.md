@@ -22,11 +22,11 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? helper`: Help as a widget, in place of `helperText`'s.
 - `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
 - `String? semanticLabel`: The select's name for a screen reader, when there is no `labelText`.
-- `String? hintText`: The text shown while nothing is chosen.
+- `String? hintText`: Shown while nothing is chosen.
 - `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
 - `String? helperText`: Help under the select.
 - `String? errorText`: What is wrong, under the select.
-- `FocusNode? focusNode`: The key's focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool well = false`: Whether it lies in a well, as a form's text fields do, not on a key.
 
 ## Its pieces

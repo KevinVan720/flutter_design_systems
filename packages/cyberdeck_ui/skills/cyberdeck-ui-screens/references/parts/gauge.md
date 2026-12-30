@@ -22,7 +22,7 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `double? optimum`: The best value, which sets which zone is good; null: the middle.
 - `String? label`: What it reads, under the reading: Storage. A screen reader hears it as the name.
 - `RawChartValueFormat? valueFormat`: How the reading and the scale's ends are written: suffix ' GB'.
-- `String? semanticLabel`: What a screen reader calls it; null: `label`.
+- `String? semanticLabel`: The name for a screen reader; null uses `label`.
 - `String? semanticValue`: What a screen reader hears in place of the reading.
 - `double size = 168`: The gauge's width. A ring of 24 flat, square-ended segments, each a slot of the well edged in the rule; those up to the reading lit and edged in the fill's edge.
 

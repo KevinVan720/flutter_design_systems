@@ -68,33 +68,33 @@ class ClayDateTimePicker extends StatelessWidget {
   /// null turns the field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text above the well.
+  /// The label above it.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering.
   /// Used over [labelText].
   final Widget? label;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under the field, as a widget. Used over [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// What is wrong, as a widget, in the danger text colour; it replaces the
   /// help. Used over [errorText].
   final Widget? error;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// The time the slab offers while [value] is null; null leaves it empty,

@@ -77,8 +77,7 @@ class CivicImage extends StatelessWidget {
 
   /// Overrides for this picture's look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
   final CivicStyle? style;
 
   @override

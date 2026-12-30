@@ -342,7 +342,7 @@ class RawSlider extends StatefulWidget {
   /// it set.
   final ValueChanged<double>? onChangeEnd;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader hears for a value, as
@@ -355,7 +355,7 @@ class RawSlider extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]

@@ -21,7 +21,7 @@ Chips are small labels that each turn a filter on or off.
 - `String? deleteButtonTooltipMessage`: Overrides the localized removal name; also shows a disabled remove control.
 - `Widget? icon`: Optional mark before the label.
 - `FocusNode? focusNode`: The caller's focus node for the chip's press, if any.
-- `bool autofocus = false`: Whether the chip asks for the focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ComicChip.filter(…)`: Creates a filter chip: a choice the reader turns on and off, highlighted when `selected`. Also takes `required ValueChanged<bool>? onSelected`. Without `onPressed`, `onDeleted`, `deleteButtonTooltipMessage`.
 

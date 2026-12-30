@@ -22,7 +22,7 @@ The app itself: theme, dark theme, housing, toasts, page motion.
 - `ApplianceThemeData? theme`: The theme in light mode; null, `palette` in light mode.
 - `ApplianceThemeData? darkTheme`: The theme in dark mode; null, `palette` in dark mode.
 - `RawNamedPalette? palette`: The palette in light and dark mode where `theme` or `darkTheme` is null: the app's own (built with `RawNamedPalette`); null, Appliance's own.
-- `Brightness? brightness`: The brightness to draw in; null follows the device.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `RawDensity? density`: How tight the controls stand, in light and dark mode; null keeps the theme's own.
 - `Locale? locale`
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`

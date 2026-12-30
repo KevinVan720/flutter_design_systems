@@ -75,7 +75,7 @@ class AntCard extends StatelessWidget {
   /// Its focus where it is pressed; its own when null.
   final FocusNode? focusNode;
 
-  /// Its states where it is pressed, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Its look over [AntThemeData.cardStyle]: the ground, its line, the words, the

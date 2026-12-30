@@ -52,13 +52,13 @@ class AntLink extends StatelessWidget {
   /// Whether it leads to something that can't be taken back: red.
   final bool danger;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of its words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// Its states, to read or to set.

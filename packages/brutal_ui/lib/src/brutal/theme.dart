@@ -17,6 +17,10 @@ import 'shared/glyph_slot.dart' show BrutalGlyph;
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
 /// component theme on [BrutalThemeData], then from the look's own default.
 ///
+/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+/// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+/// `foregroundBuilder`. Where it uses others, its `style` says so.
+///
 /// ```dart
 /// final wide = BrutalStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
 /// ```

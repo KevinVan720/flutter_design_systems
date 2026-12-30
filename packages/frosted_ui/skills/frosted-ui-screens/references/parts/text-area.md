@@ -19,15 +19,15 @@ A text area takes an answer of several lines.
 - `String? value`: The text, when the page owns it.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
 - `TextEditingController? controller`: The text's controller, when the page keeps one.
-- `FocusNode? focusNode`: The field's focus, when the page keeps one.
-- `String? hintText`: The text in the empty well.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
 - `String? helperText`: One line of help under the well.
 - `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `String? errorText`: What is wrong with the text, in place of `helperText`.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
-- `bool enabled = true`: Whether it takes text.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLength`: The longest the text may grow, in characters.
 - `int minLines = 3`: Height of the empty editing area, in lines.
 - `int maxLines = 8`: Maximum visible lines before the text scrolls.

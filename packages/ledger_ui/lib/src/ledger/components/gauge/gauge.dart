@@ -92,10 +92,6 @@ class LedgerGauge extends StatelessWidget {
   static const double _h = 16;
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -504,10 +500,6 @@ class LedgerStackBar extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -946,10 +938,6 @@ class LedgerChartKey extends StatelessWidget {
   final List<LedgerKeyEntry> entries;
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

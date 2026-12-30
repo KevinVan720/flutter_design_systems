@@ -18,7 +18,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Runs when the reader chooses a paper size.
 - `required List<CivicSelectItem<T>> items`: Paper sizes in menu order.
 - `String? labelText`: Visible name of the selection field.
-- `String? helperText`: How to answer.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What to fix; null while the answer is fine.
 - `Widget? label`: The label as a widget, in place of `labelText`: a `Text` is set as the label's words are, and a screen reader hears its text.
 - `Widget? helper`: The help as a widget, in place of `helperText`.

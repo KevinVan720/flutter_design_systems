@@ -14,9 +14,9 @@ A text field takes an answer of a few words on one line.
 
 `ComicTextField(…)`
 
-- `TextEditingController? controller`: The caller-owned editing controller.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `String? initialValue`: Initial text when no editing controller is supplied.
-- `String? hintText`: Placeholder text shown when the field is empty.
+- `String? hintText`: Shown while it is empty.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
 - `ValueChanged<String>? onSubmitted`: Reports text submitted from the keyboard.
@@ -30,11 +30,11 @@ A text field takes an answer of a few words on one line.
 - `bool onPaper = false`: Uses the paper surface for a reply, in light mode.
 - `bool obscureText = false`: Hides entered text.
 - `String? labelText`: Visible name of the editable field.
-- `String? helperText`: Supporting text under the field; an error takes its place.
+- `String? helperText`: The help text under it.
 - `String? errorText`: The error message and invalid semantics, when present.
 - `bool enabled = true`: Whether input and selection are available.
-- `FocusNode? focusNode`: An optional focus node owned by the caller.
-- `bool autofocus = false`: Whether the field requests initial focus.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputAction? textInputAction`: The action shown on the keyboard.
 - `Iterable<String>? autofillHints`: Hints passed to the platform autofill service.
 - `List<TextInputFormatter>? inputFormatters`: Input formatters applied by Flutter's text editor.

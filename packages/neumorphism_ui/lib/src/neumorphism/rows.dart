@@ -232,7 +232,7 @@ class NeumorphicKvRow extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `padding`, `textStyle` and `iconSize`.
+  /// Uses only `foreground`, `padding`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -316,7 +316,7 @@ class NeumorphicTotalRow extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -409,8 +409,7 @@ class NeumorphicStepRow extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -589,8 +588,7 @@ class NeumorphicWhoRow extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -746,16 +744,15 @@ class NeumorphicListTile extends StatelessWidget {
   /// items do.
   final bool top;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `edge`, `side`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1765,8 +1762,7 @@ class NeumorphicTodoRow extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1919,16 +1915,15 @@ class NeumorphicLevelRow extends StatelessWidget {
   /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
   final bool isFirst;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.listTileStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2106,10 +2101,6 @@ class NeumorphicStats extends StatelessWidget {
        assert(side >= 0);
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The statistics, in display order.
@@ -2253,7 +2244,7 @@ class NeumorphicFigure extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `textStyle` and `iconSize`.
+  /// Uses only `foreground`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2344,10 +2335,6 @@ class NeumorphicNudge extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The primary heading.
@@ -2526,10 +2513,6 @@ class NeumorphicEmptyState extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The primary heading.

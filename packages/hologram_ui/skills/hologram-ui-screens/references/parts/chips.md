@@ -18,7 +18,7 @@ Chips are small labels that each turn a filter on or off.
 - `bool selected = false`: Whether a filter chip is on.
 - `ValueChanged<bool>? onSelected`: Called with the next value; null for a tag.
 - `HologramTone? tone`: A status a tag speaks in.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Its pieces
 

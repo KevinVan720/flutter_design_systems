@@ -20,13 +20,13 @@ A multi-select is a field that holds several answers from a list.
 - `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of filtering `options`: a search over the network or a database.
 - `Duration? debounceDuration`: How long typing rests before `search` runs; null runs it at every change.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: Placeholder text.
+- `String? hintText`: Shown while it is empty.
 - `String Function(T)? displayStringForOption`: A value's text; `toString` by default.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be taken; one that cannot is shown out of use, and the keys pass over it.
 - `T? Function(String)? onCreate`: Makes a value from typed text (Enter or a comma); null allows only `options`.
 - `int? maxTags`: The most it holds.
 - `String? errorText`: Validation text; non-null marks the field invalid.
-- `String? helperText`: Supporting text under the groove.
+- `String? helperText`: The help text under it.
 
 ## Tag a draft
 

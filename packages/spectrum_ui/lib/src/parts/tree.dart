@@ -55,7 +55,7 @@ class SpectrumTree<T extends Object> extends StatelessWidget {
   /// Called with a node that is opened: a double press, or Enter.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.treeStyle]: the rows, their words and

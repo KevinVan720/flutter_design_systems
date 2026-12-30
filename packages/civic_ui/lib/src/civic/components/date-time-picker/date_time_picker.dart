@@ -69,13 +69,13 @@ class CivicDateTimePicker extends StatelessWidget {
   /// null turns the field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
   /// An example of the answer.
@@ -90,7 +90,7 @@ class CivicDateTimePicker extends StatelessWidget {
   /// `datePickerHelpText` in another language.
   final String? chooseLabel;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// The time the surface offers while [value] is null; null leaves it

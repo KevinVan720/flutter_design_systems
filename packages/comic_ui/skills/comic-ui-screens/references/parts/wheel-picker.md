@@ -21,7 +21,7 @@ A wheel picker turns through a list of values, one step at a time.
 - `ValueChanged<T>? onChanged`: Receives the day at the selected stop.
 - `double itemExtent = 44`: A row's height.
 - `int visible = 5`: How many rows show (odd: one in the band, the rest around it).
-- `FocusNode? focusNode`: The caller-owned focus.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`
 
 ## Choose a day with a wheel

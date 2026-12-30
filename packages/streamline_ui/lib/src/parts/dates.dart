@@ -104,10 +104,10 @@ class StreamlineCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
@@ -123,7 +123,7 @@ class StreamlineCalendar extends StatefulWidget {
   /// calendar off.
   final ValueChanged<StreamlineDateRange>? onRangeChanged;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
@@ -138,7 +138,7 @@ class StreamlineCalendar extends StatefulWidget {
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   final bool _range;
@@ -316,10 +316,10 @@ class CalendarFace extends StatelessWidget {
   /// How many months show.
   final int months;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Called with each day chosen.

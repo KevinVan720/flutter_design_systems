@@ -20,8 +20,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `AntSize size = AntSize.middle`: How large a star is.
 - `AntIconData? icon`: What stands in a star's place, such as a heart.
 - `String? semanticLabel`: Its name for a screen reader; "Rating" in the reader's language when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

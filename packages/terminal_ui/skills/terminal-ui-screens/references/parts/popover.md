@@ -19,7 +19,7 @@ A popover is a small panel beside the thing that opened it.
 - `Widget? title`: Heading of the anchored pane.
 - `int cols = 36`: The most cells across it takes.
 - `RawPopoverAlign align = RawPopoverAlign.start`: How it lines up with what opened it: at the end for a button at the end of a page.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`TermButton`](button.md).
 

@@ -87,7 +87,7 @@ class StudioCodeBlock extends StatelessWidget {
   /// This part's style, over [StudioComponentThemes.codeBlock]: the display's,
   /// `textStyle` the code's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `depth`, `shadows` and `textStyle`.
   final StudioStyle? style;
 

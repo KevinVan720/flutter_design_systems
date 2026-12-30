@@ -241,9 +241,7 @@ class ApplianceSlider extends StatefulWidget {
   /// The cap's style, over [ApplianceThemeData.sliderStyle]. Its sizes and
   /// corners are the cap's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   /// The cursor over the slot and the cap; a [WidgetStateMouseCursor]
@@ -500,9 +498,7 @@ class ApplianceRangeSlider extends StatelessWidget {
   /// The caps' style, over [ApplianceThemeData.sliderStyle]. Its sizes and
   /// corners are each cap's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -746,7 +742,7 @@ class ApplianceKnob<T> extends StatefulWidget {
 
   /// Its style, over [ApplianceThemeData.sliderStyle]: foreground (the chosen mark), textStyle.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `textStyle`.
   final ApplianceStyle? style;
 
@@ -1041,7 +1037,7 @@ class ApplianceRating extends StatefulWidget {
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: the stars are
   /// printed, a lamp lit beside them while focused.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize` and
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final ApplianceStyle? style;
 

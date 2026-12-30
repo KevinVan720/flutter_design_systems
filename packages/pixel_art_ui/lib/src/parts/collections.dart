@@ -430,7 +430,7 @@ class PixelTable extends StatelessWidget {
   /// Whether every other row sits on a dithered band.
   final bool striped;
 
-  /// What a screen reader calls the table.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.tableStyle]: the cells' words
@@ -1088,7 +1088,7 @@ class PixelTree<T extends Object> extends StatelessWidget {
   /// Called when a node is opened (Enter, a press on a leaf).
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [PixelThemeData.treeStyle], for each row's state: a

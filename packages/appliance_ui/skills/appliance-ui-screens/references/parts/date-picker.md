@@ -18,17 +18,17 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
 - `required DateTime firstDate`: Earliest available date.
 - `required DateTime lastDate`: Latest available date.
-- `String? labelText`: The label over the well.
+- `String? labelText`: The label above it.
 - `String? hintText`: What the well says before a day is chosen; null reads the reader's words for it ("Select date").
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
 - `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
 - `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
 - `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
-- `String? semanticLabel`: The field's name for a screen reader, when `labelText` is not shown.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `bool Function(DateTime)? selectable`: Whether a day can be chosen; null: every day between the two.
-- `DateTime? currentDate`: Today, for the calendar's mark; the clock's otherwise.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `FocusNode? focusNode`: The field's focus, for a caller that moves focus to it: a `RawFormField` round it, which a failed submit focuses; null keeps one of its own.
 
 ## Set a due date

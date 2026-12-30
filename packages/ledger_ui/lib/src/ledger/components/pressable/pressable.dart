@@ -377,7 +377,7 @@ class LedgerRadioPress<T> extends StatefulWidget {
   /// [child] shows both on a face of its own ([LedgerPressStates]).
   final bool impressed;
 
-  /// Its focus; never disposed when given.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}

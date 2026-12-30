@@ -81,7 +81,7 @@ class CarbonMessageBubble extends StatelessWidget {
   /// ([RawStyle.foregroundColor]), its edge ([RawStyle.side]) and the space
   /// inside it ([RawStyle.padding]).
   ///
-  /// Reads only `fill`, `foreground`, `side` and `padding`.
+  /// Uses only `fill`, `foreground`, `side` and `padding`.
   final CarbonStyle? style;
 
   @override

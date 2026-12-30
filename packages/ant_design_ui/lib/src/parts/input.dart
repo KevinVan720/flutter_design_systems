@@ -74,25 +74,25 @@ class AntInput extends StatefulWidget {
     this.required = false,
   });
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// What stands in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it when it has no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// What stands before the text and is not part of it: an icon, or words such
@@ -148,7 +148,7 @@ class AntInput extends StatefulWidget {
   /// Whether it can be read and copied but not changed.
   final bool readOnly;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The most lines it shows; null grows with the text.
@@ -379,7 +379,7 @@ class AntEntryBox extends StatefulWidget {
   /// How its box looks.
   final AntFieldVariant variant;
 
-  /// What stands in it while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Whether it holds several lines.
@@ -851,16 +851,16 @@ class AntSearch extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Its name for a screen reader, where no [labelText] shows one; "Search" in
@@ -890,7 +890,7 @@ class AntSearch extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [AntThemeData.inputStyle].

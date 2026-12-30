@@ -54,7 +54,7 @@ class LacquerSlider extends StatefulWidget {
   /// How many steps; smooth when null.
   final int? divisions;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The value as text, for a screen reader.
@@ -75,7 +75,7 @@ class LacquerSlider extends StatefulWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
+  /// Uses only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final LacquerStyle? style;
 
@@ -476,7 +476,7 @@ class LacquerRangeSlider extends StatelessWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
+  /// Uses only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final LacquerStyle? style;
 
@@ -632,7 +632,7 @@ class LacquerProgressBar extends StatefulWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
+  /// Uses only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final LacquerStyle? style;
 

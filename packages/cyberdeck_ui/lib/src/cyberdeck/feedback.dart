@@ -67,9 +67,7 @@ class CyberdeckBanner extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.bannerStyle] and
   /// [CyberdeckThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   Color _toneInk(CyberdeckColors c) => switch (tone) {
@@ -256,9 +254,7 @@ class CyberdeckEmptyState extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.emptyStateStyle] and
   /// [CyberdeckThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Also uses `iconColor` and `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -388,7 +384,7 @@ class CyberdeckSpinner extends StatefulWidget {
   /// Overrides, over [CyberdeckThemeData.spinnerStyle] and
   /// [CyberdeckThemeData.progressStyle]: `side`'s width is the stroke's.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize` and
+  /// Uses only `foreground`, `edge`, `side`, `minimumSize`, `maximumSize` and
   /// `fixedSize`.
   final CyberdeckStyle? style;
 
@@ -547,8 +543,7 @@ class CyberdeckSkeleton extends StatefulWidget {
   /// Overrides, over [CyberdeckThemeData.skeletonStyle] and
   /// [CyberdeckThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `padding` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -666,9 +661,7 @@ class CyberdeckStatusView extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.statusViewStyle] and
   /// [CyberdeckThemeData.cardStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override

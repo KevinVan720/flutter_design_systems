@@ -23,9 +23,9 @@ A multi-select is a field that holds several answers from a list.
 - `T? Function(String)? onCreate`: Makes a value of typed words, or null to refuse them; null takes suggestions only.
 - `String? labelText`: Names the collection of selected tags.
 - `String? hintText`: The placeholder in the typing row while it is empty, under the chosen tags too, until `maxTags` are chosen.
-- `String? helperText`: The help under it.
-- `String? errorText`: What is wrong, in the help's place.
-- `bool enabled = true`: Whether it takes input.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `bool enabled = true`: Whether it can be used.
 - `int? maxTags`: The most tags it takes; null for no limit.
 - `bool Function(T)? isOptionEnabled`: Whether a suggestion can be taken; null: all can.
 - `FocusNode? focusNode`: The editor's caller-owned focus.

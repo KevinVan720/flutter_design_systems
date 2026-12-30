@@ -98,10 +98,10 @@ class PolariscopeCheckbox extends StatelessWidget {
   /// What a screen reader hears, when [label] is not words.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   bool? get _next => switch (value) {
@@ -260,10 +260,10 @@ class PolariscopeRadio<T> extends StatefulWidget {
   /// What a screen reader hears, when [label] is not words.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [PolariscopeThemeData.radioStyle]: `backgroundColor` (the
@@ -442,10 +442,10 @@ class PolariscopeSwitch extends StatelessWidget {
   /// What a screen reader hears, when [label] is not words.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [PolariscopeThemeData.switchStyle]: `backgroundColor` (its

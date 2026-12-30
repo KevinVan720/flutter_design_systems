@@ -30,7 +30,7 @@ class StudioFieldFrame extends StatelessWidget {
   /// The label stamped above it, and the control's name.
   final String? labelText;
 
-  /// A note under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, in the note's place; empty marks the control invalid
@@ -46,10 +46,10 @@ class StudioFieldFrame extends StatelessWidget {
   /// What is wrong as a widget, in [errorText]'s place; it marks the control invalid.
   final Widget? error;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The control's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// How the label, the control and the text lines up.

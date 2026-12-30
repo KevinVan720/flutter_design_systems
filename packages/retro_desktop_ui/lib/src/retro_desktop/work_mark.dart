@@ -53,7 +53,7 @@ class RetroDesktopWorkMark extends StatelessWidget {
   /// This part's style, over [RetroDesktopThemeData.workMarkTheme]: `fill` the
   /// paper of the pictures, `foreground` their lines.
   ///
-  /// Reads only `fill`, `foreground` and `motion`.
+  /// Uses only `fill`, `foreground` and `motion`.
   final RetroDesktopStyle? style;
 
   @override

@@ -32,7 +32,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - `FocusNode? monthFocusNode`: The month box's focus.
 - `FocusNode? yearFocusNode`: The year box's focus.
 - `void Function(CivicDatePart, String)? onChanged`: Called with the box and its text as they are typed.
-- `bool enabled = true`: Whether the boxes take input.
+- `bool enabled = true`: Whether it can be used.
 
 ## Its pieces
 

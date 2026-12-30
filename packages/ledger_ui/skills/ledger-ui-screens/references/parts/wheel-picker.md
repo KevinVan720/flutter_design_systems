@@ -18,8 +18,8 @@ A wheel picker turns through a list of values, one step at a time.
 - `String? labelText`: What the picker is of: the compact line's text, its pills' and its wheels' spoken names and its sheet's title.
 - `LedgerDatePickerMode mode = LedgerDatePickerMode.date`: Whether it sets the day, the time or both.
 - `LedgerDatePickerPresentation presentation = LedgerDatePickerPresentation.compact`: Shows the wheel.
-- `DateTime? firstDate`: The earliest day that may be chosen.
-- `DateTime? lastDate`: The latest day that may be chosen.
+- `DateTime? firstDate`: The first day that can be chosen.
+- `DateTime? lastDate`: The last day that can be chosen.
 - `DateTime? currentDate`: The day the calendar rings; none when null.
 - `bool use24hFormat = false`: Whether the clock is read on the twenty-four hour face, as it is anyway where the reader's language reads one (German's 21:05).
 - `VoidCallback? onClear`: Called when the reader clears a chosen date (an optional one): its sheet then offers Clear beside Done once a date is chosen.

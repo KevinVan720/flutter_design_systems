@@ -14,19 +14,19 @@ A password field hides what is typed into it, and shows it when asked.
 `AntPassword(…)`
 
 - `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Its name, over it.
 - `String? hintText`: What stands in it while it is empty.
 - `String? helperText`: A line of help under it.
 - `String? errorText`: What is wrong, in place of `helperText`.
-- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `Widget? prefix`: What stands before the text: an icon.
 - `ValueChanged<String>? onChanged`: Called with the text at each change.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the reader is done with it.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What a password manager can fill in; take `AutofillHints.newPassword` where an account is made.
 - `bool enabled = true`: Whether it can be used.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool required = false`: Whether it has to be filled in.
 - `bool hideOnBlur = true`: Whether the letters are dots again when the field loses the focus.
 - `AntSize? size`: How large it is; its form's size when null, and the middle one outside one.

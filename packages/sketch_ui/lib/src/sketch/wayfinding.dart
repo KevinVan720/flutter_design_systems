@@ -67,7 +67,7 @@ class SketchBreadcrumb extends StatelessWidget {
   /// `borderRadius`, `corners` and `shadows` don't apply: a trail is text
   /// on the page.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `edge`, `side`, `padding` and `textStyle`.
   final SketchStyle? style;
 
   @override
@@ -244,10 +244,7 @@ class SketchPagination extends StatelessWidget {
   /// ([RawStyle.mouseCursor]); the glyphs of the keys back and on
   /// ([RawStyle.iconColor], [RawStyle.iconSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-  /// `shadows`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -468,9 +465,8 @@ class SketchStepProgress extends StatelessWidget {
   /// [RawStyle.textStyle]) and the space round it all ([RawStyle.padding]).
   /// `overlay` doesn't apply: a step takes no press.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `shadows`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -781,9 +777,8 @@ class SketchPageDots extends StatelessWidget {
   /// `overlay`, `foreground`, `textStyle` and `padding` don't apply: a
   /// dot is a pencil mark.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -928,7 +923,7 @@ class SketchMenuBar extends StatelessWidget {
   /// The menus, in order.
   final List<SketchMenuBarMenu> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.menuBarStyle]: the strip's paper
@@ -942,9 +937,8 @@ class SketchMenuBar extends StatelessWidget {
   /// `corners` and `shadows` don't apply: the bar is a ruled strip of the
   /// page.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   /// Overrides for the menus it opens, over [SketchThemeData.menuStyle], as
@@ -1167,7 +1161,7 @@ class SketchCommandPalette extends StatelessWidget {
   /// What it says when nothing matches; null: the app's "No results".
   final String? emptyText;
 
-  /// Whether the box takes the focus once built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [SketchThemeData.commandPaletteStyle]: the sheet's
@@ -1181,11 +1175,6 @@ class SketchCommandPalette extends StatelessWidget {
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its height ([RawStyle.minimumSize]) and its
   /// pointer ([RawStyle.mouseCursor]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   /// Overrides for the search box, over [SketchThemeData.textFieldStyle]:

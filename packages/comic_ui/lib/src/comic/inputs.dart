@@ -221,19 +221,19 @@ class ComicBareEditor extends StatelessWidget {
   /// The editor's focus.
   final FocusNode focusNode;
 
-  /// The editor's text.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// The prompt.
   final String? hint;
 
-  /// Its spoken name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader hears after the name.
   final String? semanticHint;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Told each edit.
@@ -439,30 +439,28 @@ class ComicPasswordField extends StatefulWidget {
 
   /// This password field's style, over [ComicComponentThemes.textFieldStyle]: handed to its [ComicTextField], which reads it over its part theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
 
-  /// The caller-owned text.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its name, above the frame.
   final String? labelText;
 
-  /// The placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the help's place.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Told each edit.
@@ -651,30 +649,28 @@ class ComicInputGroup extends StatefulWidget {
 
   /// This input group's style, over [ComicComponentThemes.textFieldStyle]: text style and foreground (its text beside the entry); its size properties size the entry's frame, not its label.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
 
-  /// The caller-owned text.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its name, above the frame.
   final String? labelText;
 
-  /// The placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// The help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the help's place.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Told each edit.
@@ -894,9 +890,7 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
 
   /// This multi select's style, over [ComicComponentThemes.textFieldStyle]: its field's fill, border and words, as a text field reads them; textStyle sets the typed and the chosen words, iconSize each chosen value's cross; its size properties set its width, and a height is the frame's least, its chosen running onto more lines under it.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `foreground`. Also uses `iconSize`.
   final ComicStyle? style;
 
   /// The chosen values, in order.
@@ -928,13 +922,13 @@ class ComicMultiSelect<T extends Object> extends StatefulWidget {
   /// The placeholder in the typing row while it is empty, under the chosen tags too, until [maxTags] are chosen.
   final String? hintText;
 
-  /// The help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in the help's place.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The most tags it takes; null for no limit.
@@ -1314,8 +1308,7 @@ class ComicRangeSlider extends StatelessWidget {
 
   /// This range slider's style, over [ComicComponentThemes.sliderStyle]: fill (the run between the thumbs), side or edge (the borders), text style (its text); its size properties set its length, its height staying its text's and track's.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground` and `padding`.
   final ComicStyle? style;
 
   /// Its name, above the rail.
@@ -1594,8 +1587,7 @@ class ComicCalendar extends StatelessWidget {
   ///
   /// `padding` doesn't apply: the month's grid stands edge to edge in its space, its days on the target's pitch.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill` and `edge`.
   final ComicStyle? style;
 
   /// The calendar's month, focus and choice.
@@ -2003,14 +1995,13 @@ class ComicDateRangePicker extends StatefulWidget {
   ///
   /// `padding` doesn't apply: its months stand edge to edge, as the calendar's do.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill` and `edge`.
   final ComicStyle? style;
 
-  /// The earliest day it takes.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it takes.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The span.
@@ -2276,10 +2267,6 @@ class ComicWheelPicker<T> extends StatefulWidget {
   }) : assert(visible > 0 && visible % 2 == 1);
 
   /// This wheel picker's style, over [ComicComponentThemes.timePickerStyle]: fill (the wheel), side or edge (its border), text style and foreground (the rows at rest).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// What it picks, for a screen reader.
@@ -2303,7 +2290,7 @@ class ComicWheelPicker<T> extends StatefulWidget {
   /// How many rows show (odd: one in the band, the rest around it).
   final int visible;
 
-  /// The caller-owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro comic.autofocus}
@@ -2557,16 +2544,16 @@ class ComicInputOtp extends StatefulWidget {
   /// Told the keyboard's done.
   final ValueChanged<String>? onSubmitted;
 
-  /// What is wrong, under the boxes.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The input's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it asks for focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard's action key.
@@ -2594,8 +2581,7 @@ class ComicInputOtp extends StatefulWidget {
   ///
   /// Its size properties size the row of boxes, each box as tall as asked; the label and the error line stand outside it.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground` and `padding`.
   final ComicStyle? style;
 
   @override

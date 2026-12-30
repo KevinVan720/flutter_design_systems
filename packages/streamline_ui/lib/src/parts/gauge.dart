@@ -77,7 +77,7 @@ class StreamlineGauge extends StatelessWidget {
   /// the gauge is: from about 150 it is larger than the text round it.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader says for the reading.

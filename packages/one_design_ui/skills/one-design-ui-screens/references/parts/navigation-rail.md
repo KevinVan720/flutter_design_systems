@@ -19,7 +19,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `bool extended = false`: Whether to show the labels beside the icons, as a sidebar.
 - `Widget? header`: Content above the items.
 - `Widget? footer`: Content at the bottom of the rail.
-- `String? semanticLabel`: Its name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`OneDestination`](page.md), [`OneIcon`](page.md).
 

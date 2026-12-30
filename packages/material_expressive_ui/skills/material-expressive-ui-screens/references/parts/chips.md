@@ -21,8 +21,8 @@ Chips are small labels that each turn a filter on or off.
 - `String? deleteLabel`: What a screen reader calls the remove target (Material's `deleteButtonTooltipMessage`); "Remove `label`" when null.
 - `Widget? icon`: The leading glyph (a filter chip shows the check in its place while selected).
 - `bool enabled = true`: Whether the chip takes input; disabled colours when false.
-- `FocusNode? focusNode`: The focus node of its press target; null lets the target keep its own.
-- `bool autofocus = false`: Whether it takes focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ExpressiveChip.assist(…)`: An assist chip. Also takes `Widget? trailingIcon`, `bool elevated = false`. Without `selected`, `onDeleted`, `deleteLabel`.
 

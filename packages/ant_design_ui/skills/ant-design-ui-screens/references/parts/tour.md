@@ -30,7 +30,7 @@ A tour leads people through a screen, one part at a time.
 - `required Widget title`: What it says.
 - `Widget? description`: More about it.
 - `Widget? cover`: A picture over the words.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `AntPlacement placement = AntPlacement.bottom`: Where the card stands beside the part.
 - `bool targetInteractive = false`: Whether the part can be used meanwhile.
 

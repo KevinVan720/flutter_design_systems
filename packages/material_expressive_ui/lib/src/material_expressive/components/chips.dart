@@ -162,13 +162,7 @@ class ExpressiveChip extends StatelessWidget {
 
   /// Stateful visual overrides before the chip theme.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   final _ChipKind _kind;
@@ -216,10 +210,10 @@ class ExpressiveChip extends StatelessWidget {
 
   VoidCallback? get _action => enabled ? onPressed : null;
 
-  /// The focus node of its press target; null lets the target keep its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

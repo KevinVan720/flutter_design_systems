@@ -88,9 +88,7 @@ class LedgerMemo extends StatelessWidget {
 
   /// Its look, over `components.slip`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -270,9 +268,7 @@ class LedgerMemoSlip extends StatelessWidget {
 
   /// Its look, over `components.slip`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -346,7 +342,7 @@ class LedgerDialogLead extends StatelessWidget {
 
   /// Its look, over `components.slip`.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -408,7 +404,7 @@ class LedgerDoneHead extends StatelessWidget {
 
   /// Its look, over `components.slip`.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
@@ -502,9 +498,7 @@ class LedgerBeforeRow extends StatelessWidget {
 
   /// Its look, over `components.slip`.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `fill`, `overlay`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

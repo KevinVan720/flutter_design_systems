@@ -37,7 +37,7 @@ class ClayProgressBar extends StatelessWidget {
   /// How full it is, 0 to 1.
   final double value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its thickness.
@@ -49,8 +49,7 @@ class ClayProgressBar extends StatelessWidget {
   /// This bar's own style, over [ClayThemeData.progressStyle]: `fill` the
   /// volume.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -155,12 +154,12 @@ class ClayProgressRing extends StatelessWidget {
   /// The band's colour; the accent by default.
   final Color? color;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This ring's own style, over [ClayThemeData.progressStyle].
   ///
-  /// Reads only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ClayStyle? style;
 
   @override
@@ -346,8 +345,8 @@ class ClaySpinner extends StatefulWidget {
   /// Its own style, over [ClayThemeData.spinnerStyle]: `fill` the ball,
   /// `edge` the well it rolls round.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`. Also uses
+  /// `edge`.
   final ClayStyle? style;
 
   @override

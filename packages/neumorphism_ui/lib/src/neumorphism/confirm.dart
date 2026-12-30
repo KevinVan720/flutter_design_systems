@@ -82,17 +82,16 @@ class NeumorphicSlideToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// An optional externally owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.confirmStyle]: `fill` the floor behind the knob,
   /// `foreground` the words still ahead of it.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final NeumorphicStyle? style;
 
   @override
@@ -351,17 +350,16 @@ class NeumorphicHoldToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// An optional externally owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.confirmStyle]: `fill` what fills the key,
   /// `foreground` its glyph and words until it is full.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final NeumorphicStyle? style;
 
   @override

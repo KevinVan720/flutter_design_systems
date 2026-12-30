@@ -16,7 +16,7 @@ A time picker takes a time of day.
 - `required BrutalTime value`: Hour and minute of the reminder.
 - `required ValueChanged<BrutalTime>? onChanged`: Receives the updated reminder time.
 - `int minuteInterval = 5`: The minutes' step.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `String? errorText`: What is wrong, under it, as a text field shows it: its rule goes red.
 
 ## Its pieces

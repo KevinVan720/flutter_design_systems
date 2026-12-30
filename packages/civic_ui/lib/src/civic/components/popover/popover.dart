@@ -87,9 +87,7 @@ class CivicPopover extends StatelessWidget {
 
   /// Overrides for this popover's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconSize`.
   final CivicStyle? style;
 
   @override

@@ -13,18 +13,18 @@ A password field hides what is typed into it, and shows it when asked.
 
 `PixelPasswordField(…)`
 
-- `TextEditingController? controller`: The words; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The words over the well.
-- `String? hintText`: The words in an empty well.
+- `String? hintText`: Shown while it is empty.
 - `String? helperText`: Help under the well.
 - `String? errorText`: What is wrong, under the well.
 - `ValueChanged<String>? onChanged`: Called as the words change.
 - `ValueChanged<String>? onSubmitted`: Called when the reader submits.
 - `FormFieldValidator<String>? validator`: Checks the words in a `RawForm`, as `PixelTextField.validator`.
 - `FormFieldSetter<String>? onSaved`: Called with the words when the form is saved.
-- `bool required = false`: Whether an answer is required.
-- `bool enabled = true`: Whether it takes input.
+- `bool required = false`: Whether it has to be filled in.
+- `bool enabled = true`: Whether it can be used.
 - `Iterable<String>? autofillHints = const [AutofillHints.password]`: What autofill may offer.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).

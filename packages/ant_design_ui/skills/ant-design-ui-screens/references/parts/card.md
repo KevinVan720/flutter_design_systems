@@ -23,7 +23,7 @@ A card holds one subject and its actions, apart from the rest of the page.
 - `VoidCallback? onPressed`: Called on a press; null for a card that is not pressed.
 - `String? semanticLabel`: What a screen reader calls it, before what is on it.
 - `FocusNode? focusNode`: Its focus where it is pressed; its own when null.
-- `WidgetStatesController? statesController`: Its states where it is pressed, to read or to set.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 - `Widget? child`: What belongs to it.
 
 ## Its pieces

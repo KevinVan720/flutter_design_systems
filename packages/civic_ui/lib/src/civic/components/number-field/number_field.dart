@@ -71,7 +71,7 @@ class CivicNumberField extends StatelessWidget {
   /// The decimals a typed number keeps; null: as many as [step] has.
   final int? fractionDigits;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
   /// How to answer: the limits, in words.
@@ -83,7 +83,7 @@ class CivicNumberField extends StatelessWidget {
   /// How many figures wide the well stands.
   final int widthInCharacters;
 
-  /// The typed text, when the caller holds it.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
@@ -94,9 +94,7 @@ class CivicNumberField extends StatelessWidget {
 
   /// Overrides for the well's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final CivicStyle? style;
 
   @override

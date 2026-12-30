@@ -290,13 +290,7 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
 
   /// Stateful visual overrides before the FAB theme.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// What a screen reader says: the action (`New message`).
@@ -315,10 +309,10 @@ class ExpressiveFloatingActionButton extends StatelessWidget {
   /// A tooltip message, announced as the FAB's hint.
   final String? tooltip;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -774,11 +768,8 @@ class ExpressiveFabMenuItem {
 
   /// Visual overrides before the menu's item style and FAB theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `iconColor`, `borderRadius`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `mouseCursor`, `elevation`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `corners`, `padding`, `minimumSize`, `textStyle` and
+  /// `iconSize`. Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The glyph: one of [ExpressiveSymbols].
@@ -906,11 +897,7 @@ class ExpressiveFabMenu extends StatefulWidget {
 
   /// Visual overrides for the toggle before the FAB theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// Visual overrides shared by the menu's text pills.

@@ -24,8 +24,8 @@ A slider sets a value by moving a handle along a track.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value. By default as a percentage.
 - `ValueChanged<double>? onChangeStart`: Called with the value as a drag begins.
 - `ValueChanged<double>? onChangeEnd`: Called with the value as it ends.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Set the volume

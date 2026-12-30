@@ -19,9 +19,9 @@ A checkbox group is one question with several answers, any number of which can b
 - `Widget? label`: Its words, after the box (before it, right to left).
 - `GlassControlSize size = GlassControlSize.regular`: How large it is drawn.
 - `String? semanticLabel`: What a screen reader calls it; its `label`'s words when null.
-- `FocusNode? focusNode`: Its focus node, when the caller moves focus itself.
-- `bool autofocus = false`: Whether it takes the focus when it is first shown.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

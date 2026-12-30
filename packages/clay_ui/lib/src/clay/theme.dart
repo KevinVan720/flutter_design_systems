@@ -29,6 +29,11 @@ import 'page_transitions.dart';
 /// Material's buttons do. Clay has no strokes, so `side` and `edge` are not
 /// read.
 ///
+/// A component uses `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+/// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
+/// `textStyle`, `depth`, `iconSize` and `shadows`. Where it uses others, its
+/// `style` says so.
+///
 /// ```dart
 /// const ClayStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)))
 /// ```

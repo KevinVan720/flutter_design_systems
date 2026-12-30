@@ -16,7 +16,7 @@ A link is text that takes people somewhere else.
 - `VoidCallback? onPressed`: Opens the guide or returns to the library.
 - `FocusNode? focusNode`: Caller-owned focus and sentence underline.
 - `bool inSentence = true`: Underlines the link when it appears within prose.
-- `bool autofocus = false`: Whether the part asks for the focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`ComicPageRoute`](page.md).
 

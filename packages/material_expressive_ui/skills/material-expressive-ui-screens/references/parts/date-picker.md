@@ -28,7 +28,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - `Widget? headline`: The header's headline; the selected date (or "Selected date") when null.
 - `bool showHeader = true`: Whether the header (title, headline, toggle, divider) shows.
 - `bool showModeToggle = true`: Whether the header's mode toggle shows.
-- `DateTime? currentDate`: The day outlined as today; the current day when null.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `int? firstDayOfWeek`: The weekday the calendar's weeks start on (`DateTime.monday` … `DateTime.sunday`); the locale's (`ExpressiveLocalizations.firstDayOfWeek`) when null.
 - `String? errorText`: What is wrong, under the picker in the error colour, as an `ExpressiveFormField` writes it, and said with the picker as its hint.
 

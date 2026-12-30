@@ -88,9 +88,7 @@ class CivicTabBar extends StatefulWidget {
 
   /// Overrides for the tabs' look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `edge`.
   final CivicStyle? style;
 
   @override

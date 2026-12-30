@@ -22,11 +22,11 @@ A multi-select is a field that holds several answers from a list.
 - `required String Function(T) displayStringForOption`: Each value's words.
 - `T? Function(String)? onCreate`: Makes a value of words that match no option; null: only options.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: The grey words in the empty field.
-- `String? helperText`: Help under the box.
-- `String? errorText`: What is wrong, under the box in red.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `int? maxTags`: The most tags it holds.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool Function(T)? isOptionEnabled`: Whether an option may be taken; a disabled option stands grey among the suggestions, the keys pass it by and neither a press nor Enter takes it.
 
 ## Tag a draft

@@ -124,10 +124,10 @@ class HologramCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
@@ -142,7 +142,7 @@ class HologramCalendar extends StatefulWidget {
   /// Called with the span once both ends are chosen; null turns it off.
   final ValueChanged<HologramDateRange>? onRangeChanged;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: every day between the bounds.
@@ -156,7 +156,7 @@ class HologramCalendar extends StatefulWidget {
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [HologramThemeData.calendarStyle], for each day's state
@@ -779,28 +779,28 @@ class HologramDatePicker extends StatefulWidget {
   /// field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words shown while no day is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether a day is required: a star after the label, and said.
   final bool required;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: every day between the bounds.
@@ -809,7 +809,7 @@ class HologramDatePicker extends StatefulWidget {
   /// Whether a Clear key stands under the calendar while a day is chosen.
   final bool clearable;
 
-  /// Its focus; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides for the field, over [HologramThemeData.datePickerStyle]: the
@@ -943,28 +943,28 @@ class HologramDateRangePicker extends StatefulWidget {
   /// the field off.
   final ValueChanged<HologramDateRange?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words shown while no span is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether a span is required: a star after the label, and said.
   final bool required;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -975,7 +975,7 @@ class HologramDateRangePicker extends StatefulWidget {
   /// Whether a Clear key stands under the calendar while a span is chosen.
   final bool clearable;
 
-  /// Its focus; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides for the field, as [HologramDatePicker.style] reads them.
@@ -1206,13 +1206,13 @@ class HologramTimeField extends StatelessWidget {
   /// Called with the new time; null turns it off.
   final ValueChanged<HologramTime?>? onChanged;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether a time is required: a star after the label, and said.
@@ -1221,7 +1221,7 @@ class HologramTimeField extends StatelessWidget {
   /// Whether the clock runs to 24; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Overrides, over [HologramThemeData.timeFieldStyle]: the light
@@ -1315,28 +1315,28 @@ class HologramDateTimePicker extends StatefulWidget {
   /// Called with the moment committed; null turns the field off.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// What it asks for, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words shown while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether a moment is required: a star after the label, and said.
   final bool required;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day may be chosen; null: every day between the bounds.
@@ -1345,7 +1345,7 @@ class HologramDateTimePicker extends StatefulWidget {
   /// Whether the clock runs to 24; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
-  /// Its focus; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides for the field and the time, as [HologramDatePicker.style]

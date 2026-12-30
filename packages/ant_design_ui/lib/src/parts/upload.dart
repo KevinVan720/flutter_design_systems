@@ -69,7 +69,7 @@ class AntUploadZone extends StatelessWidget {
   /// Whether files are held over it.
   final bool isDropTarget;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its look over [AntThemeData.uploadStyle]: the ground, the dashes, the

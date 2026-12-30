@@ -23,8 +23,8 @@ A line chart shows how a value rises and falls over time.
 - `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
 - `String? emptyLabel`: What the plot says with nothing to show; "No results" in the reader's language when null.
 - `ValueChanged<PixelChartPoint?>? onActivePointChanged`: Called with the point picked, or null.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

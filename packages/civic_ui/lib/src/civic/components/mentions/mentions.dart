@@ -53,8 +53,7 @@ class CivicMentions extends StatelessWidget {
   /// The list's style, over [CivicThemeData.mentionsStyle] and
   /// [CivicThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
   final CivicStyle? style;
 
   // The list's width at the reader's normal text size.

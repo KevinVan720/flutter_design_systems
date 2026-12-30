@@ -93,7 +93,7 @@ class SpectrumTable extends StatelessWidget {
   /// Whether it has no edge round it.
   final bool quiet;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.tableStyle]: the words, the corner and

@@ -23,8 +23,8 @@ A slider sets a value by moving a handle along a track.
 - `String Function(double)? valueText`: The value as text, for a screen reader ("16 pt").
 - `ValueChanged<double>? onChangeStart`: Called as a drag starts.
 - `ValueChanged<double>? onChangeEnd`: Called as it ends.
-- `FocusNode? focusNode`: The key's focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MouseCursor? mouseCursor`: The cursor over the track and the cap; a `WidgetStateMouseCursor` resolves per state (disabled, dragged), as material_ui's `Slider` resolves its own.
 
 ## Set the volume

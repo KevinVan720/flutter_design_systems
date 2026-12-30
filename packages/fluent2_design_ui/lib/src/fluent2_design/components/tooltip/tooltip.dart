@@ -59,9 +59,8 @@ class Fluent2TooltipBubble extends StatelessWidget {
   /// This tooltip's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.tooltipTheme]): the slots its doc names.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   /// The tip's words.
@@ -228,9 +227,8 @@ class Fluent2Tooltip extends StatelessWidget {
   /// This tooltip's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.tooltipTheme]): the slots its doc names.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   /// The tip's words.

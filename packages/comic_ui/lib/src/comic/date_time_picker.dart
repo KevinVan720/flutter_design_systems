@@ -75,25 +75,25 @@ class ComicDateTimePicker extends StatelessWidget {
   /// null turns the field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// What it asks for, over it, and the dialog's title.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether the label carries the form's required mark.
   final bool required;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// The time the dialog offers while [value] is null; null leaves it empty,

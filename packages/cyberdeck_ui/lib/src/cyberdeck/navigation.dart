@@ -95,8 +95,7 @@ class CyberdeckStatusStrip extends StatelessWidget {
   /// `fill`, `edge` or `side`, `shape`, `corners` and `padding`, the
   /// values' `textStyle`.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground`.
   final CyberdeckStyle? style;
 
   @override
@@ -496,9 +495,6 @@ class CyberdeckAppBar extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.appBarStyle]. `shape`,
   /// `borderRadius` and `corners` don't apply: the bar spans the window's
   /// top, square, its trim drawn along it.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -692,10 +688,9 @@ class CyberdeckDestination {
   /// and `side`, `overlay` by state, its glyph's `foreground` and
   /// `iconSize`, its name's `textStyle`.
   ///
-  /// Reads only `foreground`, `iconColor`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `fill` and `edge`. Also uses `iconColor`, `overlay`,
+  /// `iconSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 }
 
@@ -806,10 +801,8 @@ class CyberdeckScaffold extends StatelessWidget {
   /// columns' background; the rest reaches every place (see
   /// [CyberdeckDestination.style]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `edge`. Also uses `iconColor`, `overlay`, `iconSize`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   Widget _destination(
@@ -1491,7 +1484,7 @@ class CyberdeckScreen extends StatefulWidget {
   /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize` and
   /// `fixedSize` don't apply: a screen fills its page, square to the window.
   ///
-  /// Reads only `fill`, `edge`, `side` and `padding`.
+  /// Doesn't use `foreground` and `textStyle`.
   final CyberdeckStyle? style;
 
   /// The widest a page's content stands by default.
@@ -1786,9 +1779,7 @@ class CyberdeckTabBar extends StatefulWidget {
 
   /// Overrides, over [CyberdeckThemeData.tabBarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// Also uses `iconColor`, `overlay`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -2031,9 +2022,7 @@ class CyberdeckTabSurface extends StatelessWidget {
   /// block, `foreground` the text at rest, `edge` or `side` the outline at
   /// rest, with `overlay`, `padding`, `minimumSize` and `textStyle`.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
+  /// Also uses `iconColor`, `overlay`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 

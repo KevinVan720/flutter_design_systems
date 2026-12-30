@@ -13,12 +13,12 @@ A text area takes an answer of several lines.
 
 `StudioTextField(…)`
 
-- `TextEditingController? controller`: The text; yours to dispose.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: Name that stays with the note.
 - `String? hintText`: What shows in it while it is empty: a format or an example.
-- `String? helperText`: A note under it.
-- `String? errorText`: What is wrong, under it in place of the helper.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
 - `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
 - `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
@@ -28,7 +28,7 @@ A text area takes an answer of several lines.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
 - `ValueChanged<String>? onSubmitted`: Called when the text is submitted.
 - `VoidCallback? onEditingComplete`: Called when editing completes.
-- `bool enabled = true`: Whether it takes text.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be read and selected but not changed.
 - `bool autofocus = false`
 - `bool obscureText = false`: Whether its text is hidden (a password).
@@ -40,7 +40,7 @@ A text area takes an answer of several lines.
 - `int? maxLines = 1`: Maximum visible lines before the text scrolls.
 - `int? minLines`: Height of the empty editing area, in lines.
 - `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
-- `String? semanticLabel`: What a screen reader calls it, when not its `labelText`.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 
 ## Write a note
 

@@ -20,7 +20,7 @@ A button group joins a few buttons that act on the same thing.
 - `Axis direction = Axis.horizontal`: Along the page, or down it.
 - `bool quiet = false`: Whether the buttons have no background until you point at them.
 - `bool justified = false`: Whether they share the whole width.
-- `bool enabled = true`: Whether they can be used.
+- `bool enabled = true`: Whether it can be used.
 - `SpectrumStaticColor? staticColor`: Their colour on a picture or a coloured ground.
 - `String? semanticLabel`: The name of the group, for a screen reader.
 

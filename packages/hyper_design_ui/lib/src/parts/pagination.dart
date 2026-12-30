@@ -47,7 +47,7 @@ class HyperPagination extends StatelessWidget {
   /// Called with the page to open; null turns the row off.
   final ValueChanged<int>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.paginationStyle]: the feel, the pill and

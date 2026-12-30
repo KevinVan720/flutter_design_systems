@@ -80,7 +80,7 @@ class CivicDateInput extends StatelessWidget {
   /// The year box's label.
   final String yearLabel;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
   /// An example of the answer.
@@ -128,16 +128,12 @@ class CivicDateInput extends StatelessWidget {
   /// Called with the box and its text as they are typed.
   final void Function(CivicDatePart part, String value)? onChanged;
 
-  /// Whether the boxes take input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Overrides for the boxes' look.
   ///
   /// `iconSize` doesn't apply: its boxes hold figures, no glyph.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   /// The boxes in the order the reader writes a date, as

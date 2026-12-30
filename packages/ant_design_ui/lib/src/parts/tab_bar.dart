@@ -83,7 +83,7 @@ class AntTabBar extends StatelessWidget {
   /// Whether a line is over it.
   final bool line;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AntThemeData.tabBarStyle]: the ground, the line over it, the

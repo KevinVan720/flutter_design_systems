@@ -19,8 +19,8 @@ A text area takes an answer of several lines.
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.
 - `TextEditingController? controller`
 - `FocusNode? focusNode`
-- `bool autofocus = false`: Whether it takes focus when it first builds.
-- `String? hintText`: The text shown while it is empty.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? hintText`: Shown while it is empty.
 - `String? suggestion`: How the text could go on, whole (as `Fluent2TextField.suggestion`).
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in its place in the placeholder's type and text colour; `hintText` (or a `Text`'s words) still names the field to a screen reader.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`

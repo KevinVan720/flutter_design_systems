@@ -162,9 +162,8 @@ class StudioDialog extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.dialog].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -552,9 +551,8 @@ class StudioSheet extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.bottomSheet].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -812,9 +810,8 @@ class StudioToaster extends StatelessWidget {
 
   /// Every toast's style, over [StudioComponentThemes.toast].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override

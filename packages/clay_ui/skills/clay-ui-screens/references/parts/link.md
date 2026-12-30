@@ -14,7 +14,7 @@ A link is text that takes people somewhere else.
 
 - `Widget label`: The label text.
 - `required VoidCallback? onPressed`: What it does; null disables it.
-- `FocusNode? focusNode`: Its focus node, for an app that moves the focus itself.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 Used with it: [`ClayPageRoute`](page.md).
 

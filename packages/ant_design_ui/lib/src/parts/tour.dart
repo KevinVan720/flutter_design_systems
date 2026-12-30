@@ -40,7 +40,7 @@ class AntTourStep {
   /// A picture over the words.
   final Widget? cover;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Where the card stands beside the part.

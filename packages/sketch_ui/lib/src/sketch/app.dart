@@ -137,7 +137,7 @@ class SketchApp extends StatefulWidget {
   /// The theme in dark mode; Sketch's own ([SketchThemeData.dark]) when null.
   final SketchThemeData? darkTheme;
 
-  /// Light or dark, whatever the device says; the device's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The look's effects ([SketchEffects.quiet], [SketchEffects.plain], a
@@ -532,7 +532,7 @@ class SketchHost extends StatelessWidget {
   /// The theme in dark mode; Sketch's own ([SketchThemeData.dark]) when null.
   final SketchThemeData? darkTheme;
 
-  /// Light or dark, whatever the platform says; by the platform when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The look's effects ([SketchEffects.quiet], [SketchEffects.plain], a

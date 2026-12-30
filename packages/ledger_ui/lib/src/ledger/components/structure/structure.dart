@@ -131,9 +131,7 @@ class LedgerHead extends StatelessWidget {
 
   /// Its look, over `components.head`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -380,8 +378,8 @@ class LedgerMoreLink extends StatelessWidget {
 
   /// Its look, over `components.head`.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and
+  /// `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -631,9 +629,7 @@ class LedgerRow extends StatelessWidget {
 
   /// Its look, over `components.row`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   @override
@@ -1042,8 +1038,7 @@ class LedgerKeyValue extends StatelessWidget {
 
   /// Its look, over `components.row`.
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -1234,8 +1229,7 @@ class LedgerFacts extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: the facts are cells
   /// between rules, with no surface to round.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `overlay`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -1510,8 +1504,7 @@ class LedgerNotes extends StatelessWidget {
 
   /// Its look, over `components.notice`.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -1607,8 +1600,7 @@ class LedgerRecordHead extends StatelessWidget {
 
   /// Its look, over `components.head`.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -1716,9 +1708,7 @@ class LedgerMonthRule extends StatelessWidget {
 
   /// Its look, over `components.head`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -1801,9 +1791,7 @@ class LedgerFlag extends StatelessWidget {
 
   /// Its look, over `components.notice`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `overlay`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -1937,10 +1925,6 @@ class LedgerQuickActions extends StatelessWidget {
   final List<LedgerQuickAction> actions;
 
   /// Its look, over `components.quickActions`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -2125,8 +2109,7 @@ class LedgerDelta extends StatelessWidget {
 
   /// Its look, over `components.figure`.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -2195,7 +2178,7 @@ class LedgerLeaderFill extends StatelessWidget {
 
   /// Its look, over `components.leader`.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LedgerStyle? style;
 
   @override

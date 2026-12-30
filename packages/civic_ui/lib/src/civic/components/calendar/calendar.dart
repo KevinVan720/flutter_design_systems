@@ -86,8 +86,8 @@ class CivicCalendar extends StatefulWidget {
 
   /// Overrides for the days' look.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `shadows`.
   final CivicStyle? style;
 
   /// A month's widest at the reader's usual text: seven days of 56, near

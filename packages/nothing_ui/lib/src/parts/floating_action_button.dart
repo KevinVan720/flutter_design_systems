@@ -53,10 +53,10 @@ class NothingFloatingActionButton extends StatelessWidget {
   /// Whether it has the theme's accent: the one thing that matters.
   final bool accent;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.

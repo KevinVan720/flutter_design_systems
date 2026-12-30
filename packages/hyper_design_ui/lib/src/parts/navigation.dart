@@ -1156,7 +1156,7 @@ class HyperNavigationBar extends StatelessWidget {
   /// Called with the place chosen; null turns them off.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.navigationStyle], as [HyperScaffold.style].
@@ -1252,7 +1252,7 @@ class HyperNavigationRail extends StatelessWidget {
   /// What stands at the rail's foot.
   final Widget? footer;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.navigationStyle], as [HyperScaffold.style].

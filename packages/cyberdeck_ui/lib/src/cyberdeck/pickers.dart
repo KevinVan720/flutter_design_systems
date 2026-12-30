@@ -51,10 +51,10 @@ class CyberdeckCalendar extends StatefulWidget {
     this.style,
   });
 
-  /// Earliest selectable date.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// Latest selectable date.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// Initially selected single date.
@@ -89,10 +89,8 @@ class CyberdeckCalendar extends StatefulWidget {
   /// `minimumSize` height (36 by default) and `textStyle`. Chosen days are
   /// marked as [CyberdeckThemeData.selection] says.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `foreground`. Also uses `overlay`, `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -410,13 +408,13 @@ class CyberdeckDatePicker extends StatelessWidget {
   /// Called when a date is chosen; null disables the picker.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// Earliest selectable date.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// Latest selectable date.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Optional label above the field.
+  /// The label above it.
   final String? labelText;
 
   /// The text shown while [value] is null.
@@ -425,7 +423,7 @@ class CyberdeckDatePicker extends StatelessWidget {
   /// in any of ui_core's languages; a string is shown as given.
   final String? hintText;
 
-  /// Optional validation error message.
+  /// The error text under it.
   final String? errorText;
 
   /// The label above the field, any widget, in place of [labelText].
@@ -440,9 +438,7 @@ class CyberdeckDatePicker extends StatelessWidget {
   /// Overrides for the field, over [CyberdeckThemeData.selectStyle], as
   /// [CyberdeckSelect.style].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// Also uses `overlay`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -714,13 +710,13 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   /// Called when the range changes; null disables the field.
   final ValueChanged<RawDateRange?>? onChanged;
 
-  /// Earliest selectable date.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// Latest selectable date.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -728,7 +724,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   /// by default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Optional label above the field.
+  /// The label above it.
   final String? labelText;
 
   /// The text shown while [value] is null; null for none.
@@ -747,9 +743,7 @@ class CyberdeckDateRangePicker extends StatelessWidget {
   /// Overrides for the field, over [CyberdeckThemeData.selectStyle], as
   /// [CyberdeckSelect.style].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
+  /// Also uses `overlay`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -994,7 +988,7 @@ class CyberdeckTimePicker extends StatelessWidget {
   /// Called when the time updates; null disables input.
   final ValueChanged<RawTimeOfDay?>? onChanged;
 
-  /// Optional label above the field.
+  /// The label above it.
   final String? labelText;
 
   /// Overrides 12/24-hour clock display.
@@ -1012,9 +1006,7 @@ class CyberdeckTimePicker extends StatelessWidget {
   /// `side`, `shape`, `corners`, `padding` and `iconSize`; the
   /// segments' `foreground` and `textStyle`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows`, `backgroundBuilder` and
+  /// Also uses `iconSize`, `depth`, `shadows`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
@@ -1201,7 +1193,7 @@ class CyberdeckWheelPicker extends StatelessWidget {
   /// Called when the selection settles; null disables interaction.
   final ValueChanged<int>? onChanged;
 
-  /// Screen-reader name.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CyberdeckThemeData.wheelPickerStyle] and
@@ -1209,8 +1201,7 @@ class CyberdeckWheelPicker extends StatelessWidget {
   /// `corners`, `minimumSize` height (168 by default), `foreground` for the
   /// chosen row and `textStyle` for the rows.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `padding`.
   final CyberdeckStyle? style;
 
   @override
@@ -1336,9 +1327,8 @@ class CyberdeckColorPicker extends StatefulWidget {
   /// [CyberdeckThemeData.cardStyle]: `fill`, `edge` or `side`, `shape`,
   /// `corners`, `padding`, `textStyle` for the hex read-out.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `foreground`. Also uses `depth`, `shadows`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override

@@ -115,11 +115,6 @@ class SketchDisclosure extends StatefulWidget {
   /// the spring it opens on ([RawStyle.motion]). `fill`, `shape`,
   /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a
   /// disclosure is a heading over a line, with no surface.
-  ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -469,8 +464,8 @@ class SketchTable extends StatelessWidget {
   /// `corners`, `depth` and `shadows` don't apply: a plain table is ruled
   /// lines on the page, with no surface.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -665,9 +660,8 @@ class SketchDataTable<R> extends StatelessWidget {
   /// `fill`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
   /// don't apply: a data table is ruled rows on the page, with no surface.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1120,7 +1114,7 @@ class SketchScrollArea extends StatelessWidget {
   /// Which way it scrolls.
   final Axis axis;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.scrollAreaStyle]: the thumb's colour
@@ -1131,9 +1125,8 @@ class SketchScrollArea extends StatelessWidget {
   /// [RawStyle.shadows], the space inside its line ([RawStyle.padding]) and
   /// its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `shadows`.
+  /// Doesn't use `iconColor`, `overlay`, `textStyle`, `iconSize`,
+  /// `mouseCursor`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1257,7 +1250,7 @@ class SketchSplitView extends StatelessWidget {
   /// `depth`, `shadows` and `padding` don't apply: a split view is two
   /// panes and a line.
   ///
-  /// Reads only `iconColor`, `edge`, `side`, `minimumSize`, `maximumSize`,
+  /// Uses only `iconColor`, `edge`, `side`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `mouseCursor`.
   final SketchStyle? style;
 
@@ -1466,9 +1459,8 @@ class SketchCarousel extends StatelessWidget {
   /// the space between the line and the slides ([RawStyle.padding]), the
   /// keys' glyphs ([RawStyle.iconColor], [RawStyle.iconSize]) and its size.
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `shadows`.
+  /// Doesn't use `foreground`, `overlay`, `textStyle`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1624,9 +1616,8 @@ class SketchReorderableList<T extends Object> extends StatelessWidget {
   /// (its paper [RawStyle.backgroundColor], its outline [RawStyle.shape],
   /// [RawStyle.borderRadius] or [RawStyle.corners], and [RawStyle.shadows]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and `shadows`.
+  /// Doesn't use `overlay`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1792,9 +1783,8 @@ class SketchSwipeRow extends StatelessWidget {
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows`
   /// don't apply: the actions are panels cut by the row's edge.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and
-  /// `motion`.
+  /// Doesn't use `edge`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -1903,8 +1893,8 @@ class SketchPullToRefresh extends StatelessWidget {
   /// `shape`, `borderRadius`, `corners`, `depth`, `shadows` and `padding`
   /// don't apply: the mark stands alone over the list.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `iconSize`.
+  /// Doesn't use `overlay`, `textStyle`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override
@@ -2000,7 +1990,7 @@ class SketchTree<T extends Object> extends StatelessWidget {
   /// Called when a node is opened.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.treeStyle], for each row's state
@@ -2013,9 +2003,7 @@ class SketchTree<T extends Object> extends StatelessWidget {
   /// `borderRadius`, `corners`, `depth` and `shadows` don't apply: a
   /// tree's rows are shaded rows on the page, with no surface.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize` and `mouseCursor`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

@@ -53,15 +53,12 @@ class LedgerChip extends StatelessWidget {
   /// How many things it matches, after the text.
   final int? count;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// This chip's look, over `components.chip`. `selected` is among its states.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

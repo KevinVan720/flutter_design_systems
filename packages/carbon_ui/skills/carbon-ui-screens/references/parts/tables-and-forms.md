@@ -21,7 +21,7 @@ A name, a help text and an error round a control that has none.
 - `required Widget child`: The control.
 - `String? labelText`: What the control is: set over it in the small label type, and its name to a screen reader.
 - `Widget? label`: What the control is, drawn over it in place of `labelText` (a `Text` takes the label hand); a screen reader hears `labelText`, else its words.
-- `String? helperText`: Help under it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: Help under it, in place of `helperText`.
 - `String? errorText`: What is wrong, under it; an empty string marks it wrong without words.
 - `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.

@@ -101,7 +101,7 @@ class SketchButton extends StatelessWidget {
   /// Whether it takes the width it is given.
   final bool expand;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
@@ -126,11 +126,7 @@ class SketchButton extends StatelessWidget {
   /// and what stands under and over it ([RawStyle.backgroundBuilder],
   /// [RawStyle.foregroundBuilder]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder`
-  /// and `foregroundBuilder`.
+  /// Also uses `alignment` and `tapTargetSize`.
   final SketchStyle? style;
 
   RawStyle? _themed(SketchThemeData theme) => switch (_kind) {
@@ -378,7 +374,7 @@ class SketchIconButton extends StatelessWidget {
   /// The glyph.
   final Widget icon;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Called on a press; null turns it off.
@@ -387,7 +383,7 @@ class SketchIconButton extends StatelessWidget {
   /// Whether it is held down (a toggle), or null when it is not a toggle.
   final bool? selected;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, over [SketchThemeData.iconButtonStyle], for its state
@@ -404,10 +400,7 @@ class SketchIconButton extends StatelessWidget {
   /// [RawStyle.foregroundBuilder]). `padding` and `textStyle` don't apply:
   /// a glyph stands alone in its circle.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `iconSize`, `mouseCursor`, `shadows`, `tapTargetSize`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override

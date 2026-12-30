@@ -124,24 +124,22 @@ class CyberdeckCheckbox extends StatelessWidget {
   /// Whether it is in error: its line in the danger text colour.
   final bool isError;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CyberdeckThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `overlay`, `mouseCursor`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   bool? get _next => switch (value) {
@@ -241,17 +239,17 @@ class CyberdeckCheckboxGroup<T> extends StatelessWidget {
   /// keeps its state, also under the select-all box's press.
   final bool Function(T value)? isEnabled;
 
-  /// The question the boxes answer, over them.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under the boxes.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the boxes in the danger colour; null while the
   /// answer is fine.
   final String? errorText;
 
-  /// Whether it must be answered.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// The words of a box over the options that checks or clears them all;
@@ -263,10 +261,8 @@ class CyberdeckCheckboxGroup<T> extends StatelessWidget {
 
   /// Overrides for the boxes, over [CyberdeckThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding`. Also uses `overlay`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -447,9 +443,8 @@ class CyberdeckCheckIndicator extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `overlay`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -674,24 +669,22 @@ class CyberdeckRadio<T> extends StatelessWidget {
   /// Called with [value] when it is chosen; null turns it off.
   final ValueChanged<T>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CyberdeckThemeData.radioStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `overlay`, `mouseCursor`,
+  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   @override
@@ -731,9 +724,8 @@ class CyberdeckRadioIndicator extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.radioStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `overlay`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -918,7 +910,7 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
   /// A column of choices, or a row that wraps.
   final Axis direction;
 
-  /// The group's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What is wrong, under the group; it draws each radio in error and each
@@ -929,10 +921,8 @@ class CyberdeckRadioGroup<T> extends StatelessWidget {
   /// Overrides for the radios, over [CyberdeckThemeData.radioStyle]:
   /// `textStyle` is the text's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `overlay`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1061,24 +1051,22 @@ class CyberdeckSwitch extends StatelessWidget {
   /// Called with the new value; null turns it off.
   final ValueChanged<bool>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CyberdeckThemeData.switchStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `textStyle`. Also uses `overlay`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   @override
@@ -1121,10 +1109,8 @@ class CyberdeckSwitchIndicator extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.switchStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `textStyle`. Also uses `overlay`, `depth`, `shadows`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1321,9 +1307,8 @@ class CyberdeckSwitchListTile extends StatelessWidget {
   /// fill, `overlay` by state, minimum size, padding and words. The switch
   /// reads [CyberdeckThemeData.switchStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `mouseCursor` and `motion`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`. Also
+  /// uses `iconColor`, `overlay`, `iconSize`, `mouseCursor` and `motion`.
   final CyberdeckStyle? style;
 
   /// The row's words, usually a [Text]: the switch's name. Drawn in the row's
@@ -1398,9 +1383,8 @@ class CyberdeckCheckboxListTile extends StatelessWidget {
   /// fill, `overlay` by state, minimum size, padding and words. The
   /// checkbox reads [CyberdeckThemeData.checkboxStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `overlay`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `mouseCursor` and `motion`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`. Also
+  /// uses `iconColor`, `overlay`, `iconSize`, `mouseCursor` and `motion`.
   final CyberdeckStyle? style;
 
   /// The row's words, usually a [Text]: the checkbox's name. Drawn in the
@@ -1583,16 +1567,14 @@ class CyberdeckChip extends StatelessWidget {
 
   /// Overrides, over [CyberdeckThemeData.chipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `depth`, `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `iconSize`, `mouseCursor`, `depth`,
+  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   @override
@@ -1840,14 +1822,12 @@ class CyberdeckSegmentedButton<T> extends StatelessWidget {
   /// Called with a new choice; null turns the control off.
   final ValueChanged<T>? onChanged;
 
-  /// The control's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CyberdeckThemeData.segmentedButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `motion`.
+  /// Also uses `iconColor`, `iconSize` and `motion`.
   final CyberdeckStyle? style;
 
   @override
@@ -2202,8 +2182,7 @@ class CyberdeckPaletteSwatch extends StatelessWidget {
   /// `textStyle` doesn't apply: a swatch shows no words; its edge takes the text colour
   /// of the text beside it.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `fill`, `foreground` and `padding`.
   final CyberdeckStyle? style;
 
   /// The palette shown.

@@ -51,9 +51,7 @@ class LedgerKbd extends StatelessWidget {
 
   /// Its look, over `components.kbd`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override

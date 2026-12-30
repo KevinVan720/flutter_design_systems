@@ -37,7 +37,7 @@ class AuroraMenuBar extends StatelessWidget {
   /// The menus, each an entry with entries of its own.
   final List<AuroraMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AuroraThemeData.menuStyle]: the light, the menus' faces
@@ -146,7 +146,7 @@ class AuroraContextMenu extends StatelessWidget {
   /// The menu's rows.
   final List<AuroraMenuEntry> entries;
 
-  /// The menu's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AuroraThemeData.menuStyle]: the face, the rows' words and

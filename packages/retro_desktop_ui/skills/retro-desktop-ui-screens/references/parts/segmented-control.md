@@ -29,7 +29,7 @@ A segmented control is a row of short options, one of which is always on.
 - `String label`: The visible or accessible name of this part.
 - `Widget? icon`: The glyph shown with the content.
 - `String? name`: The name identifying this item.
-- `bool enabled = true`: Whether the part accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

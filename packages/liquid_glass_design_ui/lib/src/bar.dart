@@ -578,7 +578,7 @@ class GlassButtonGroup extends StatefulWidget {
   /// Regular or clear glass.
   final GlassKind kind;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// A colour to dye the glass in. The words on it are white, or black on a light colour; on one that lets light through, whichever of the
@@ -4361,7 +4361,7 @@ class GlassBarStatus extends StatelessWidget {
   /// Regular or clear glass.
   final GlassKind kind;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -4685,7 +4685,7 @@ class GlassToolbar extends StatelessWidget {
   /// Its groups, words and spacers, in reading order.
   final List<Widget> children;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

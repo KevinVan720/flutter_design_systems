@@ -13,7 +13,7 @@ A form field puts a label, a hint and an error message around one input.
 
 `CivicTextField(…)`
 
-- `TextEditingController? controller`: The text; the field's own when null, and never disposed when given.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: Visible name for the entry.
 - `String? helperText`: Instruction displayed beside the entry.
@@ -31,7 +31,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool isPageHeading = false`: Whether the label is the page's heading.
 - `bool isQuestion = false`: Whether the label is a question of its own on a page that asks a few (What is your name?): it stands at a fieldset's legend size, as the questions beside it do, so one field is never asked twice.
 - `bool isError = false`: Whether it takes the error edge with no words of its own: a date's box, whose question says what is wrong.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether the text is hidden (a password).
 - `bool autofocus = false`

@@ -127,9 +127,7 @@ class CivicListRow extends StatelessWidget {
 
   /// Overrides for this row's look.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `iconSize`.
+  /// Doesn't use `fill`, `edge` and `shadows`.
   final CivicStyle? style;
 
   /// {@macro civic.focusNode}
@@ -417,8 +415,8 @@ class CivicListGroup extends StatelessWidget {
 
   /// Overrides for this group's card.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `padding`, `textStyle`, `iconSize` and
+  /// `shadows`.
   final CivicStyle? style;
 
   @override

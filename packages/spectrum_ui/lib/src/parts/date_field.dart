@@ -67,19 +67,19 @@ class SpectrumDateField extends StatelessWidget {
   /// null turns the field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it takes.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The last day it takes.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -185,13 +185,13 @@ class SpectrumTimeField extends StatelessWidget {
   /// Whether the hours go to 24; as the device has it when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -322,7 +322,7 @@ class SpectrumDatePicker extends StatelessWidget {
   /// Whether the hours go to 24; as the device has it when null.
   final bool? alwaysUse24HourFormat;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
@@ -331,13 +331,13 @@ class SpectrumDatePicker extends StatelessWidget {
   /// How many months stand side by side.
   final int months;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -544,7 +544,7 @@ class SpectrumDateRangePicker extends StatefulWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
@@ -558,13 +558,13 @@ class SpectrumDateRangePicker extends StatefulWidget {
   /// How many months stand side by side.
   final int months;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.

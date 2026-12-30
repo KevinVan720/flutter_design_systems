@@ -70,11 +70,7 @@ class ExpressiveChoiceTile extends StatelessWidget {
 
   /// Stateful visual overrides before the option theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The choice, in `titleMedium` (emphasized when selected).
@@ -95,10 +91,10 @@ class ExpressiveChoiceTile extends StatelessWidget {
   // Checkbox (any number) rather than radio (one of a set) semantics.
   final bool _multi;
 
-  /// The focus node of its press target; null lets the target keep its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -498,7 +494,7 @@ class ExpressiveChoiceOption<T> {
   /// The tile's second line.
   final Widget? supportingText;
 
-  /// Whether the option can be chosen.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
@@ -539,11 +535,7 @@ class ExpressiveChoiceGroup<T> extends StatelessWidget {
 
   /// Stateful visual overrides for each option tile.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The options, in order.
@@ -552,7 +544,7 @@ class ExpressiveChoiceGroup<T> extends StatelessWidget {
   // Any number of the options, rather than one.
   final bool _multi;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   final T? _value;

@@ -20,7 +20,7 @@ An icon button is a button with a symbol in place of words.
 - `bool outlined = false`: Whether it is outlined in the line colour, as `CyberdeckButton` is.
 - `FocusNode? focusNode`: The button's focus node.
 - `bool autofocus = false`: Whether it takes focus when it first appears.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 
 ## Add a day
 

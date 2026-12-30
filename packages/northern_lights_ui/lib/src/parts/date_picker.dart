@@ -110,22 +110,22 @@ class AuroraDatePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
@@ -134,7 +134,7 @@ class AuroraDatePicker extends StatelessWidget {
   /// Whether the calendar has a button that takes the day away.
   final bool clearable;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its look over [AuroraThemeData.selectStyle].
@@ -251,22 +251,22 @@ class AuroraDateRangePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
@@ -277,7 +277,7 @@ class AuroraDateRangePicker extends StatelessWidget {
   /// by default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its look over [AuroraThemeData.selectStyle].
@@ -401,22 +401,22 @@ class AuroraDateTimePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
   final bool required;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; all can when null.
@@ -428,7 +428,7 @@ class AuroraDateTimePicker extends StatelessWidget {
   /// Whether the calendar has a button that takes the day and the time away.
   final bool clearable;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its look over [AuroraThemeData.selectStyle].

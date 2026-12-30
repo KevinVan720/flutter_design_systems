@@ -24,8 +24,8 @@ A pie or donut chart shows how a whole is divided.
 - `NothingChartInteraction interaction = NothingChartInteraction.tapAndDrag`: Which presses pick a part. A pointer over a part and the arrow keys always do.
 - `ValueChanged<int?>? onActiveSliceChanged`: Called with the picked part.
 - `VoidCallback? onShowTable`: Called when a screen reader asks for the data as a table.
-- `FocusNode? focusNode`: Its focus; null, its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`NothingButton`](button.md).
 

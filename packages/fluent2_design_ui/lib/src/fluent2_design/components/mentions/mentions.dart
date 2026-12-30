@@ -56,9 +56,8 @@ class Fluent2Mentions extends StatelessWidget {
   /// Holds the field.
   final Widget child;
 
-  /// The panel's style, over `components.mentions` and `components.menu`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// The panel's style, over `components.mentions` and `components.menu`. It Doesn't use `foreground`, `minimumSize`,
+  /// `maximumSize`, `fixedSize` and `tapTargetSize`. Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   // The list's width at the reader's normal text size.

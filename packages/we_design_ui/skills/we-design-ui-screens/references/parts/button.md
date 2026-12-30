@@ -22,8 +22,8 @@ A button runs an action on the current screen.
 - `bool loading = false`: Whether its work goes on.
 - `WeButtonSize size = WeButtonSize.large`: How large it is.
 - `bool expand = false`: Whether it takes the whole width of its place.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? semanticLabel`: What a screen reader says in place of the words.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 

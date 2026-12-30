@@ -138,7 +138,7 @@ class RetroDesktopDateField extends StatefulWidget {
   /// The hint as a widget, drawn in its place; it wins over [hintText].
   final Widget? hint;
 
-  /// Supporting text under the box; an error takes their place.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
@@ -170,19 +170,13 @@ class RetroDesktopDateField extends StatefulWidget {
   /// When [validator] runs before the form is submitted; null: as the form says.
   final AutovalidateMode? autovalidateMode;
 
-  /// Optional externally owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Requests focus when mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -519,7 +513,7 @@ class RetroDesktopDateRangeField extends StatefulWidget {
   /// Called with the span chosen in the dialog, both its ends set. Null: the field is disabled.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// The day the dialog marks as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the dialog's calendar or in a row over it, the one
@@ -539,7 +533,7 @@ class RetroDesktopDateRangeField extends StatefulWidget {
   /// The hint as a widget, drawn in its place; it wins over [hintText].
   final Widget? hint;
 
-  /// Supporting text under the box; an error takes their place.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
@@ -555,19 +549,13 @@ class RetroDesktopDateRangeField extends StatefulWidget {
   /// The name a screen reader speaks when there is no [labelText].
   final String? semanticLabel;
 
-  /// Optional externally owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Requests focus when mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -785,7 +773,7 @@ class RetroDesktopTimeField extends StatefulWidget {
   /// The hint as a widget, drawn in its place; it wins over [hintText].
   final Widget? hint;
 
-  /// Supporting text under the box; an error takes their place.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
@@ -811,19 +799,13 @@ class RetroDesktopTimeField extends StatefulWidget {
   /// When [validator] runs before the form is submitted; null: as the form says.
   final AutovalidateMode? autovalidateMode;
 
-  /// Optional externally owned focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Requests focus when mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   @override
@@ -1026,7 +1008,7 @@ class RetroDesktopSearchField extends StatefulWidget {
     this.enabled = true,
   });
 
-  /// Placeholder text shown while the input has no value.
+  /// Shown while it is empty.
   final String hintText;
 
   /// The hint as a widget, drawn in its place; it wins over [hintText].
@@ -1034,11 +1016,7 @@ class RetroDesktopSearchField extends StatefulWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
   /// {@macro retro_desktop.controller}
@@ -1066,7 +1044,7 @@ class RetroDesktopSearchField extends StatefulWidget {
   /// [errorText].
   final Widget? error;
 
-  /// Supporting text shown below the input.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
@@ -1081,13 +1059,13 @@ class RetroDesktopSearchField extends StatefulWidget {
   /// The action offered by the platform keyboard.
   final TextInputAction textInputAction;
 
-  /// Whether this input requests focus when first mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Called when the platform completes the editing operation.
   final VoidCallback? onEditingComplete;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
   @override
   State<RetroDesktopSearchField> createState() => _SearchState();
@@ -1310,11 +1288,7 @@ class RetroDesktopInputOtp extends StatefulWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
   /// An optional externally owned controller, which holds the code; the
@@ -1330,7 +1304,7 @@ class RetroDesktopInputOtp extends StatefulWidget {
   /// Called with the code when the keyboard's action key is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Supporting text shown below the input.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
@@ -1343,10 +1317,10 @@ class RetroDesktopInputOtp extends StatefulWidget {
   /// [errorText].
   final Widget? error;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether this input requests focus when first mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether the characters show as dots (a PIN).
@@ -1650,7 +1624,7 @@ class RetroDesktopOption<T> {
   /// The glyph shown with the content.
   final Widget? icon;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 }
 
@@ -1704,7 +1678,7 @@ class RetroDesktopSelect<T> extends StatefulWidget {
   /// The hint as a widget, drawn in its place; it wins over [prompt].
   final Widget? hint;
 
-  /// Supporting text shown below the input.
+  /// The help text under it.
   final String? helperText;
 
   /// The helper as a widget, drawn under the box in its place; it wins over [helperText].
@@ -1718,12 +1692,6 @@ class RetroDesktopSelect<T> extends StatefulWidget {
   final Widget? error;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// {@macro retro_desktop.ownFocusNode}
@@ -2130,22 +2098,18 @@ class RetroDesktopSwitch extends StatelessWidget {
   /// {@macro retro_desktop.onChanged}
   final ValueChanged<bool>? onChanged;
 
-  /// The visible or accessible name of this part.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro retro_desktop.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether this input requests focus when first mounted.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => RetroDesktopPressable(
@@ -2224,12 +2188,6 @@ class RetroDesktopSwitchRow extends StatelessWidget {
   final ValueChanged<bool>? onChanged;
 
   /// {@macro retro_desktop.style}
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => RetroDesktopPressable(
@@ -2326,7 +2284,7 @@ class RetroDesktopRadio<T> {
   /// the label alone, and a press on it chooses the option.
   final Widget? secondary;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 }
 
@@ -2354,7 +2312,7 @@ class RetroDesktopButtonSegment<T> {
   /// The glyph shown with the content.
   final Widget? icon;
 
-  /// Whether the part accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 }
 
@@ -2410,11 +2368,7 @@ class RetroDesktopRadioGroup<T> extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2543,11 +2497,7 @@ class RetroDesktopSegmentedButton<T> extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => _labelled(
@@ -3382,8 +3332,8 @@ class RetroDesktopSlider extends StatefulWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final RetroDesktopStyle? style;
 
   /// The cursor over the track and the thumb; a [WidgetStateMouseCursor]

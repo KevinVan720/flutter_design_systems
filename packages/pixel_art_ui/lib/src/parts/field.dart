@@ -40,7 +40,7 @@ class PixelField extends StatelessWidget {
   /// What the control is: over it, and its name to a screen reader.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it; an empty string marks it wrong without words.

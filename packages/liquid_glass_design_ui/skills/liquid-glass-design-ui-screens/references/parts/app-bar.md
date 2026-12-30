@@ -39,7 +39,7 @@ An app bar names the current page and holds its main actions.
 
 `GlassToolbarSearch(…)`
 
-- `TextEditingController? controller`: The words searched for; it keeps its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? hintText`: Shown while it is empty; "Search", in the app's language, when null.
 - `ValueChanged<String>? onChanged`: Called on every change of the words.

@@ -10,7 +10,7 @@ The app itself: Sketch in light and dark mode, page motion, toasts.
 - `Widget? home`
 - `SketchThemeData? theme`: The theme in light mode; Sketch's own (`SketchThemeData.light`) when null.
 - `SketchThemeData? darkTheme`: The theme in dark mode; Sketch's own (`SketchThemeData.dark`) when null.
-- `Brightness? brightness`: Light or dark, whatever the device says; the device's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `SketchEffects? effects`: The look's effects (`SketchEffects.quiet`, `SketchEffects.plain`, a mix) over either theme's; the theme's own when null.
 - `Map<String, Widget Function(BuildContext)> routes = const <String, WidgetBuilder>{}`
 - `String? initialRoute`

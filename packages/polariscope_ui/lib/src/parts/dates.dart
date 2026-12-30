@@ -90,10 +90,10 @@ class PolariscopeCalendar extends StatefulWidget {
        onDateChanged = null,
        _range = true;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
@@ -109,7 +109,7 @@ class PolariscopeCalendar extends StatefulWidget {
   /// calendar.
   final ValueChanged<PolariscopeDateRange>? onRangeChanged;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
@@ -123,7 +123,7 @@ class PolariscopeCalendar extends StatefulWidget {
   /// default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   final bool _range;
@@ -245,7 +245,7 @@ class _CalendarFace extends StatelessWidget {
   /// How many months show.
   final int months;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Called with each day chosen.
@@ -694,25 +694,25 @@ class PolariscopeDatePicker extends StatelessWidget {
   /// Called with the day chosen, or null when cleared; null disables it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The words over it.
   final String? label;
 
-  /// Shown while no day is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
@@ -721,7 +721,7 @@ class PolariscopeDatePicker extends StatelessWidget {
   /// Whether the calendar offers a key to clear the day.
   final bool clearable;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [PolariscopeThemeData.datePickerStyle]: `backgroundColor`
@@ -825,25 +825,25 @@ class PolariscopeDateRangePicker extends StatelessWidget {
   /// Called with the span chosen; null disables it.
   final ValueChanged<PolariscopeDateRange>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The words over it.
   final String? label;
 
-  /// Shown while no span is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -851,7 +851,7 @@ class PolariscopeDateRangePicker extends StatelessWidget {
   /// by default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [PolariscopeThemeData.datePickerStyle]: as
@@ -1070,10 +1070,10 @@ class PolariscopeTimeField extends StatelessWidget {
   /// The words over it.
   final String? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether it takes seconds.
@@ -1082,7 +1082,7 @@ class PolariscopeTimeField extends StatelessWidget {
   /// Whether it keeps a 24-hour clock; the system's choice when null.
   final bool? alwaysUse24HourFormat;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.timeFieldStyle]: `backgroundColor`
@@ -1157,22 +1157,22 @@ class PolariscopeDateField extends StatelessWidget {
   /// it.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first date it takes.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The last date it takes.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
   /// The words over it.
   final String? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.timeFieldStyle]: as
@@ -1249,25 +1249,25 @@ class PolariscopeDateTimePicker extends StatelessWidget {
   /// Called with the moment chosen; null disables it.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The words over it.
   final String? label;
 
-  /// Shown while no moment is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Today; the clock's day when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
@@ -1276,7 +1276,7 @@ class PolariscopeDateTimePicker extends StatelessWidget {
   /// Whether it keeps a 24-hour clock; the system's choice when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [PolariscopeThemeData.datePickerStyle]: as

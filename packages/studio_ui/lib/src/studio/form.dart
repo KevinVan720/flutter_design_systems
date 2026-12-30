@@ -136,10 +136,10 @@ class StudioTextFormField extends StatefulWidget {
   /// What it holds, printed above the window.
   final String? labelText;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A quiet line under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// The label as a widget, in [labelText]'s place (the widget wins): a [Text] is printed as the label is, any other
@@ -161,7 +161,7 @@ class StudioTextFormField extends StatefulWidget {
   /// Whether the text can be selected and copied but not changed.
   final bool readOnly;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether it hides what is typed.

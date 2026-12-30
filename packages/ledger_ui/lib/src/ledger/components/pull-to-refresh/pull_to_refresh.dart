@@ -111,8 +111,7 @@ class LedgerPullToRefresh extends StatelessWidget {
   /// Its look, over `components.progress`: the pull's rule (its text colour and
   /// size), its text, and the ring it hands it to while it fetches.
   ///
-  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override

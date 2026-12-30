@@ -14,8 +14,8 @@ A file upload takes a file from someone’s device.
 - `ValueChanged<int>? onRemoved`: Called with the index of a file to take away; null shows no keys.
 - `String? labelText`: The words over it.
 - `Widget? message`: What to attach, and how big, over the box.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool dragging = false`: Whether a dragged file is over the box: it dithers, as under a pointer, until the file leaves or is let go.
 
 ## Attach a file

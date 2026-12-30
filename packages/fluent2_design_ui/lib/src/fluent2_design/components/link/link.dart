@@ -61,7 +61,7 @@ class Fluent2Link extends StatelessWidget {
   /// The most lines its text takes; null takes as many as they need.
   final int? maxLines;
 
-  /// What a screen reader says in place of [text].
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// {@macro fluent2.focusNode}

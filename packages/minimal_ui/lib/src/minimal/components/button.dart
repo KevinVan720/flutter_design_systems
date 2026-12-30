@@ -102,13 +102,12 @@ class MinimalButton extends StatelessWidget {
   final MinimalStyle? style;
 
   /// {@template minimal.focusNode}
-  /// Its focus node, for a caller that moves focus to it; null keeps one
-  /// of its own.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
   /// {@template minimal.autofocus}
-  /// Whether it takes keyboard focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 

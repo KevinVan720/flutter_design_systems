@@ -87,8 +87,7 @@ class ApplianceCodeBlock extends StatelessWidget {
   /// This part's style, over [ApplianceThemeData.codeBlockStyle]: the
   /// display's, `textStyle` the code's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows` and `textStyle`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
 
   @override

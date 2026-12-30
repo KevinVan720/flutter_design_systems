@@ -17,8 +17,8 @@ A floating action button stays within reach while the page scrolls.
 - `required VoidCallback? onPressed`: Called when the key is pressed; null turns it off.
 - `String? semanticLabel`: Names the action for a screen reader, when there is no label.
 - `Widget? label`: Words beside the glyph: the extended key.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`PolariscopeIcon`](plastic.md).
 

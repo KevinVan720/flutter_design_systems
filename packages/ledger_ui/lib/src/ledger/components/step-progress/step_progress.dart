@@ -47,9 +47,7 @@ class LedgerStepProgress extends StatelessWidget {
 
   /// Its look, over `components.progress`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `padding`.
   final LedgerStyle? style;
 
   @override

@@ -58,10 +58,10 @@ class AuroraCard extends StatelessWidget {
   /// What a screen reader says in place of what is on it.
   final String? semanticLabel;
 
-  /// Its focus when it is pressed; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states when it is pressed, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Its look over [AuroraThemeData.cardStyle]: the light, the panel, the

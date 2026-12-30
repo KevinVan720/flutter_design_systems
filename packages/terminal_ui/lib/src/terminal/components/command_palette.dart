@@ -92,9 +92,7 @@ class TermCommandPalette extends StatefulWidget {
   /// `fill` (the cursor on the highlighted row) and `foreground` (the text). The
   /// frame is a [TermPane]'s, styled by [TermComponentThemes.pane].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor` and `shadows`.
+  /// Also uses `shadows`.
   final TermStyle? style;
 
   /// The commands, in the order they list with no query.

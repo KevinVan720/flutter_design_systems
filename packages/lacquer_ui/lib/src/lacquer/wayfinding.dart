@@ -62,7 +62,7 @@ class LacquerBreadcrumb extends StatelessWidget {
   /// current place (and any place without a link), `textStyle` over its typeface,
   /// `iconColor` the lozenges between places.
   ///
-  /// Reads only `foreground`, `iconColor` and `textStyle`.
+  /// Uses only `foreground`, `iconColor` and `textStyle`.
   final LacquerStyle? style;
 
   @override
@@ -254,8 +254,7 @@ class LacquerPagination extends StatelessWidget {
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `side` and `iconSize`.
   final LacquerStyle? style;
 
   @override
@@ -496,8 +495,8 @@ class LacquerStepProgress extends StatelessWidget {
   /// Also `padding` the space inside it; and `fixedSize`, `minimumSize` or
   /// `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners` and `iconSize`.
+  /// Also uses `iconColor` and `edge`.
   final LacquerStyle? style;
 
   @override
@@ -748,7 +747,7 @@ class LacquerPageDots extends StatelessWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
   // How much of its brass a held page's lozenge shows; half of it under the
@@ -892,7 +891,7 @@ class LacquerMenuBar extends StatelessWidget {
   /// The menus, in order.
   final List<LacquerMenuBarMenu> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [LacquerThemeData.menuStyle]: `fill`, `side`, `shape`,
@@ -903,9 +902,7 @@ class LacquerMenuBar extends StatelessWidget {
   /// Also `iconSize` its glyphs; `depth` its shadow (1 the design, 0 none); and
   /// `fixedSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override
@@ -1124,7 +1121,7 @@ class LacquerCommandPalette extends StatelessWidget {
   /// What it shows when nothing matches; null: "No results".
   final Widget? empty;
 
-  /// Whether the well takes the focus once built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [LacquerThemeData.commandPaletteStyle] and then
@@ -1134,9 +1131,7 @@ class LacquerCommandPalette extends StatelessWidget {
   /// each command at its states `foreground`, `iconColor`, `iconSize`,
   /// `textStyle`, `padding` and `minimumSize`.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconColor`, `depth` and `shadows`.
   final LacquerStyle? style;
 
   LacquerStyle? _styleIn(BuildContext context) =>

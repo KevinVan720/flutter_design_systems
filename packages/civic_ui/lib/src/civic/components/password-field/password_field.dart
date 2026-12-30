@@ -41,8 +41,7 @@ class CivicPasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The password; the field's own when null, and never disposed when
-  /// given.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
@@ -61,7 +60,7 @@ class CivicPasswordField extends StatefulWidget {
   /// offers to make and keep one.
   final bool isNewPassword;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro civic.autofocus}
@@ -76,10 +75,6 @@ class CivicPasswordField extends StatefulWidget {
   /// Overrides for the box's look.
   ///
   /// `iconSize` doesn't apply: it shows no glyph (its reveal is a checkbox).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

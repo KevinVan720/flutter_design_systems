@@ -33,7 +33,7 @@ A menu is a list of commands or choices that opens from a button.
 - `required Widget? label`: The text identifying this item or control.
 - `Widget? icon`: The glyph displayed with the content.
 - `Widget? note`: Supporting text displayed with the primary content.
-- `bool enabled = true`: Whether the control accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 - `bool selected = false`: Whether this item is selected.
 - `bool danger = false`: Whether this entry represents a destructive action: its text and glyph are in the danger colour, and one without a glyph has the warning mark.
 

@@ -100,16 +100,16 @@ class HologramButton extends StatelessWidget {
   /// `padding`, `minimumSize`, `borderRadius`, `mouseCursor`.
   final RawStyle? style;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of the words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Drives the button's states from outside.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   RawStyle? _themed(HologramThemeData theme) => switch (_kind) {
@@ -255,10 +255,10 @@ class HologramIconButton extends StatelessWidget {
   /// This button's style over the theme's.
   final RawStyle? style;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

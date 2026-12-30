@@ -84,7 +84,7 @@ class CivicNavigationBar extends StatelessWidget {
 
   /// Overrides for these places' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `textStyle`.
+  /// Uses only `fill`, `foreground`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   /// Minimum height of a destination row, excluding the safe area.
@@ -193,8 +193,7 @@ class CivicSideNavigation extends StatelessWidget {
 
   /// Overrides for these places' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-  /// `corners` and `textStyle`.
+  /// Uses only `fill`, `foreground`, `edge`, `shape`, `borderRadius`, `corners` and `textStyle`.
   final CivicStyle? style;
 
   /// What stands above the places.

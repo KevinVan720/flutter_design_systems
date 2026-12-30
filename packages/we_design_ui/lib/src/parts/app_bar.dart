@@ -154,7 +154,7 @@ class WeBreadcrumb extends StatelessWidget {
   /// The steps, the first page first.
   final List<WeCrumb> crumbs;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [WeThemeData.linkStyle]: the words and the

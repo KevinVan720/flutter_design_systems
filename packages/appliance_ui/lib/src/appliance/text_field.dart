@@ -44,7 +44,7 @@ class ApplianceFieldLabel extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.fieldLabelStyle]: `foreground`,
   /// `textStyle` and `padding` (8 under it unless given).
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   @override
@@ -111,7 +111,7 @@ class ApplianceFieldMessage extends StatelessWidget {
   /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: the line takes
   /// the field's width and its text's height.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ApplianceStyle? style;
 
   /// The help drawn in place of [parts]' (a field's `helper`): a [Text] in
@@ -247,7 +247,7 @@ class ApplianceTextField extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
   /// What the well says while it is empty: a format, never the label.
@@ -260,7 +260,7 @@ class ApplianceTextField extends StatefulWidget {
   /// Null: none.
   final String? suggestion;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the well beside a red lamp.
@@ -284,7 +284,7 @@ class ApplianceTextField extends StatefulWidget {
   /// [Text]'s words.
   final Widget? error;
 
-  /// The field's name for a screen reader, when [labelText] is not shown.
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// A glyph at the well's start (a search's lens).
@@ -320,7 +320,7 @@ class ApplianceTextField extends StatefulWidget {
   /// Formatters run on every change.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text can be selected but not changed.
@@ -337,9 +337,7 @@ class ApplianceTextField extends StatefulWidget {
 
   /// The well's style, over [ApplianceThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override

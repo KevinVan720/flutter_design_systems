@@ -40,7 +40,7 @@ class PolariscopeHost extends StatelessWidget {
   /// The dark theme; Polariscope's own when null.
   final PolariscopeThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The material's strength over the theme's own, when given.
@@ -215,7 +215,7 @@ class PolariscopeApp extends StatefulWidget {
   /// The dark theme.
   final PolariscopeThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The material's strength over the themes' own.

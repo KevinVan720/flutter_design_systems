@@ -76,7 +76,7 @@ class MinimalSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Inline in a page, or in a bar with a Cancel.
@@ -100,13 +100,13 @@ class MinimalSearchField extends StatefulWidget {
   /// browser it then takes no typing.
   final VoidCallback? onEditingComplete;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its focus; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// A Cancel beside the field while it has focus: clears, leaves the field

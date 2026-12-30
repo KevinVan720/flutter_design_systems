@@ -13,13 +13,13 @@ A form field puts a label, a hint and an error message around one input.
 
 `OneTextField(…)`
 
-- `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label above the field.
-- `String? hintText`: What stands in it while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The line under the field turns red.
-- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `Widget? leading`: An icon before the text.
 - `Widget? trailing`: An icon or a small button after it.
 - `String? prefixText`: Words before the text that are not part of it, such as a currency.
@@ -36,7 +36,7 @@ A form field puts a label, a hint and an error message around one input.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether it can be read and copied but not changed.
 - `bool isFloating = false`: Whether it lies over the foot of a page, as in `OneScreen.foot`, on a white piece in place of over a line.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The most lines it shows; null grows with the text.
 - `int? minLines`: The least lines it shows.
 - `TextAlign textAlign = TextAlign.start`: Where the text stands: at the end for a figure at the end of a row.

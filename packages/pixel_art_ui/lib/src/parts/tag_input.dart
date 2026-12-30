@@ -58,25 +58,25 @@ class PixelTagInput<T extends Object> extends StatefulWidget {
   /// Typed text that ends a tag.
   final List<String> separators;
 
-  /// The words being typed; null, its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// The typing line's focus node.
   final FocusNode? focusNode;
 
-  /// The words over the well.
+  /// The label above it.
   final String? labelText;
 
   /// The words on an empty typing line while no tag is chosen.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Overrides, over [PixelThemeData.tagInputStyle] (then

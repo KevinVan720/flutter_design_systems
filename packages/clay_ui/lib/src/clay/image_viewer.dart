@@ -75,8 +75,8 @@ class ClayThumbnail extends StatelessWidget {
   /// This picture's own style, over [ClayThemeData.mediaStyle]: `fill` the clay
   /// round it.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override

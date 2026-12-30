@@ -118,10 +118,6 @@ class LedgerMenu<T> extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its look, over `components.menu`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -399,9 +395,7 @@ class LedgerSuggestion extends StatelessWidget {
 
   /// Its look, over `components.notice`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -597,10 +591,6 @@ class LedgerOption extends StatelessWidget {
   final bool selected;
 
   /// Its look, over `components.row`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -757,9 +747,7 @@ class LedgerIconPicker extends StatelessWidget {
 
   /// Its look, over `components.toggleGroup`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -953,10 +941,6 @@ class LedgerWays extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its look, over `components.quickActions`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -1208,9 +1192,7 @@ class LedgerAllocationRow extends StatelessWidget {
 
   /// Its look, over `components.row`.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `edge`, `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override

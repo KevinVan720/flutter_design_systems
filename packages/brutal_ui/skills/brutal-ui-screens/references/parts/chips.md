@@ -18,7 +18,7 @@ Chips are small labels that each turn a filter on or off.
 - `required bool selected`: Whether the saved-items filter is active.
 - `required ValueChanged<bool>? onSelected`: Updates the filter when the reader activates the chip.
 - `Widget? icon`: A glyph before the text.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

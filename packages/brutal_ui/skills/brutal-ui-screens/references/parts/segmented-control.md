@@ -18,7 +18,7 @@ A segmented control is a row of short options, one of which is always on.
 - `required T value`: Period currently selected.
 - `required ValueChanged<T>? onChanged`: Receives the chosen period.
 - `bool? expand`: Whether it spans its column; null: below 600 px wide it does.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

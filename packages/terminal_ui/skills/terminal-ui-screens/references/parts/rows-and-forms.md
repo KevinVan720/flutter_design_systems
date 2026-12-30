@@ -7,11 +7,11 @@ Controls that answer one question, under one label.
 `TermFieldset(…)`
 
 - `required List<Widget> children`: The controls.
-- `String? labelText`: The legend: what the controls answer.
-- `String? helperText`: A note under the controls.
-- `String? errorText`: What is wrong with the set, in the note's place, or null.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool required = false`: Whether an answer is required: a `*` after the legend, and a screen reader says so.
-- `bool enabled = true`: Whether the controls are on.
+- `bool enabled = true`: Whether it can be used.
 - `Axis direction = Axis.vertical`: Down (the default) or along the line, a cell apart, wrapping.
 
 ## `TermTimeField`

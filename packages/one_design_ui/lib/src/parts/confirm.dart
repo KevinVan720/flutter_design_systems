@@ -83,10 +83,10 @@ class OneSlideToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [OneThemeData.confirmStyle]: the accent, the track
@@ -392,10 +392,10 @@ class OneHoldToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [OneThemeData.confirmStyle]: the accent it fills with, the

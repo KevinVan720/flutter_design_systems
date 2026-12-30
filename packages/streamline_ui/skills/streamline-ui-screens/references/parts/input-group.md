@@ -13,8 +13,8 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `StreamlineInputGroup(…)`
 
-- `TextEditingController? controller`: Holds its words; one of its own when null.
-- `FocusNode? focusNode`: Its focus; one of its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? label`: The engraved label above it.
 - `String? hintText`: Shown while the line is empty.
 - `String? helperText`: Help below it.
@@ -27,7 +27,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `ValueChanged<String>? onSubmitted`: Called on Enter.
 - `TextInputType keyboardType = TextInputType.text`: The keyboard a phone shows.
 - `List<TextInputFormatter>? inputFormatters`: What it lets through.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel
 

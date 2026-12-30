@@ -161,7 +161,7 @@ class AuroraButtonGroup extends StatelessWidget {
   /// Whether they share the whole width.
   final bool expand;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AuroraThemeData.buttonStyle]: the light, the buttons'
@@ -278,7 +278,7 @@ class AuroraToggleGroup<T> extends StatelessWidget {
   /// Whether they share the whole width.
   final bool expand;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AuroraThemeData.toggleGroupStyle]: the light, the faces, words

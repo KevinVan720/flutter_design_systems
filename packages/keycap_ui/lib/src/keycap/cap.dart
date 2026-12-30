@@ -1340,7 +1340,7 @@ class KeycapWell extends StatelessWidget {
   /// [RawStyle.borderRadius] its corners' radii (over [radius]), else
   /// [RawStyle.corners] its corners (steps of the theme's scale).
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.
   final KeycapStyle? style;
 

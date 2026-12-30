@@ -147,10 +147,6 @@ class FrostedWheelPicker<T> extends StatelessWidget {
 
   /// This part's style, over the theme's `components.wheelPicker`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -424,9 +420,7 @@ class FrostedTimePicker extends StatelessWidget {
 
   /// This picker's own style, over `FrostedThemeData.components.timePicker`: the band the chosen row stands in: its fill, edge or side and shape, each per state.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground`, `iconColor` and `iconSize`.
   final FrostedStyle? style;
 
   @override
@@ -754,13 +748,13 @@ class FrostedDatePicker extends StatefulWidget {
   /// Hands over the day pressed; null leaves the days inert.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The earliest day that can be chosen; null sets no minimum.
+  /// The first day that can be chosen; null sets no limit.
   final DateTime? firstDate;
 
-  /// The latest day that can be chosen; null sets no ceiling.
+  /// The last day that can be chosen; null sets no limit.
   final DateTime? lastDate;
 
-  /// Today, for its ring; null asks the device's clock.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Hands over the first day of the month shown each time an arrow steps
@@ -774,9 +768,7 @@ class FrostedDatePicker extends StatefulWidget {
 
   /// This picker's own style, over `FrostedThemeData.components.datePicker`: the day cells' fill (selected for the chosen day), words, edge (today's ring) or side, overlay and shape, each per state, a day's size (38 across by default), its shadows and the month arrows' glyph size. `padding` doesn't apply: a day's figure stands centred on its bead.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `iconColor`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -1659,10 +1651,10 @@ class FrostedDateTimePicker extends StatelessWidget {
   /// field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The earliest day it takes.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it takes.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The text over the glass, the field's spoken name and the card's title.
@@ -1684,7 +1676,7 @@ class FrostedDateTimePicker extends StatelessWidget {
   /// over text colour.
   final Widget? error;
 
-  /// The day the month rings as today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// The time the card offers with a day while [value] is null; null leaves

@@ -45,16 +45,16 @@ class HyperSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Its name for a screen reader, where no [labelText] shows one; "Search" in
@@ -70,7 +70,7 @@ class HyperSearchField extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether a button that ends the search stands beside it while it is used.

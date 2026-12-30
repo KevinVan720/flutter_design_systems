@@ -15,16 +15,16 @@ A password field hides what is typed into it, and shows it when asked.
 
 - `String? labelText`: Identifies the password even when the entry is concealed.
 - `Widget? label`: The label as a widget, in `labelText`'s place (as `MinimalTextField.label`).
-- `String? hintText`: What the empty field shows.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint as a widget, in `hintText`'s place (as `MinimalTextField.hint`).
 - `String? helperText`: A quiet line under the box (the rules a new password keeps); the `errorText` replaces it.
 - `Widget? helper`: The help as a widget, in `helperText`'s place (as `MinimalTextField.helper`).
 - `String? errorText`: The message under the box.
 - `Widget? error`: The error as a widget, in `errorText`'s place (as `MinimalTextField.error`).
-- `TextEditingController? controller`: The password.
-- `FocusNode? focusNode`: The field's focus.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool hideOnBlur = false`: Whether a shown password hides when focus leaves the field.
 - `bool newPassword = false`: A password being made (sign-up, a change): the platform offers a strong one rather than the saved one.
 - `TextInputAction? textInputAction`

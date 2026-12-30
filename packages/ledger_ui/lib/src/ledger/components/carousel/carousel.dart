@@ -51,7 +51,7 @@ class LedgerCarousel extends StatelessWidget {
   /// Builds slide `index`.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The slides' height.
@@ -83,9 +83,7 @@ class LedgerCarousel extends StatelessWidget {
 
   /// Its look, over `components.carousel`.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground`, `overlay` and `textStyle`.
   final LedgerStyle? style;
 
   @override

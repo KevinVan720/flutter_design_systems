@@ -76,10 +76,10 @@ class HologramSlideToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [HologramThemeData.confirmStyle]: `sideColor` (its light),
@@ -355,10 +355,10 @@ class HologramHoldToConfirm extends StatelessWidget {
   /// Hears what [onConfirm] failed with; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [HologramThemeData.confirmStyle]: `sideColor` (its light),

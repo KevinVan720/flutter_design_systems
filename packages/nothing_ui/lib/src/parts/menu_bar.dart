@@ -38,7 +38,7 @@ class NothingMenuBar extends StatelessWidget {
   /// The menus, each an entry with entries of its own.
   final List<NothingMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [NothingThemeData.menuStyle]: the menus' faces and
@@ -150,7 +150,7 @@ class NothingContextMenu extends StatelessWidget {
   /// The menu's rows.
   final List<NothingMenuEntry> entries;
 
-  /// The menu's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [NothingThemeData.menuStyle]: the face, the rows' words and

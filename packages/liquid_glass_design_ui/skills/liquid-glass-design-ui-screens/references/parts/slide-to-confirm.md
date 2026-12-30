@@ -22,7 +22,7 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `RawConfirmErrorCallback? onError`: Hears what the action failed with.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 Used with it: [`GlassButton`](icon-button.md), [`GlassHoldToConfirm`](rows-and-forms.md).
 

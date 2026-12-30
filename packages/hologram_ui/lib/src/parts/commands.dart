@@ -94,7 +94,7 @@ class HologramMenuBar extends StatelessWidget {
   /// The menus.
   final List<HologramMenuBarMenu> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.menuBarStyle]: `backgroundColor`

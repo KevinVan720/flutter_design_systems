@@ -72,7 +72,7 @@ class RetroDesktopSoundBars extends StatelessWidget {
   /// well, `foreground` the blocks that are heard, `edge` those still to come,
   /// `iconColor` the newest of a recording.
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `iconColor`.
+  /// Uses only `fill`, `foreground`, `edge` and `iconColor`.
   final RetroDesktopStyle? style;
 
   @override

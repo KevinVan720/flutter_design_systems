@@ -22,7 +22,7 @@ A list row shows one item of a list: its name, and a second line where needed.
 - `VoidCallback? onTap`: Called when the row is pressed; null for a row that is not a button.
 - `bool selected = false`: Whether the row is the chosen one: inverted into the fill colour.
 - `bool showRule = true`: Whether a 1 px rule runs under it.
-- `WidgetStatesController? statesController`: Its states, to read them or hold one on.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 - `Widget? action`: A control after the row's end (its menu key, a `CyberdeckIconButton`).
 
 ## Read a message

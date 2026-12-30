@@ -72,7 +72,7 @@ class LedgerActionBar extends StatelessWidget {
   /// disposes the node it gives.
   final FocusNode? focusNode;
 
-  /// Whether the built-in button takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// A glyph before the action's text.
@@ -93,9 +93,7 @@ class LedgerActionBar extends StatelessWidget {
 
   /// Its look, over `components.actionBar`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   @override

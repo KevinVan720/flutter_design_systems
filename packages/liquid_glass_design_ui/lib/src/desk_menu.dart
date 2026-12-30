@@ -207,7 +207,7 @@ class DeskMenu extends StatefulWidget {
   /// Asked to close it.
   final VoidCallback onClose;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// What a screen reader calls it.

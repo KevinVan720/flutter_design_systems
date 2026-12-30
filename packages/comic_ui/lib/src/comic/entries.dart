@@ -65,10 +65,10 @@ class ComicTextArea extends StatelessWidget {
   /// The field's name, above the frame.
   final String? labelText;
 
-  /// The placeholder while the field is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Supporting text under the field; an error takes its place.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, in the help's place, with the field said as invalid.
@@ -77,7 +77,7 @@ class ComicTextArea extends StatelessWidget {
   /// The starting text when no controller is given.
   final String? initialValue;
 
-  /// The caller's controller, if any.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// Receives edits.
@@ -92,17 +92,15 @@ class ComicTextArea extends StatelessWidget {
   /// The fewest lines it shows; null shows [maxLines] from the start.
   final int? minLines;
 
-  /// The caller's focus node, if any.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the area asks for the focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) => ComicTextField(
@@ -218,7 +216,7 @@ class ComicSearchField extends StatefulWidget {
   /// Caller-owned focus and initial focus request.
   final FocusNode? focusNode;
 
-  /// Requests focus when the control first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Editor traversal and semantic decorator.
@@ -229,9 +227,7 @@ class ComicSearchField extends StatefulWidget {
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final ComicStyle? style;
   @override
   State<ComicSearchField> createState() => _ComicSearchFieldState();
@@ -388,7 +384,7 @@ class ComicSelectOption<T> {
   /// Its visible name.
   final String label;
 
-  /// Whether it can be selected.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
@@ -436,9 +432,7 @@ class ComicSelect<T> extends StatelessWidget {
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.focusNode}
@@ -575,9 +569,7 @@ class ComicCheckRow extends StatelessWidget {
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.autofocus}
@@ -740,7 +732,7 @@ class ComicCheckboxGroup<T> extends StatelessWidget {
   /// keeps its state, also under the select-all box's press.
   final bool Function(T value)? isEnabled;
 
-  /// Help under the boxes.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, in the danger tone in place of [helperText]; null while
@@ -759,9 +751,7 @@ class ComicCheckboxGroup<T> extends StatelessWidget {
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   @override
@@ -981,7 +971,7 @@ class ComicRadio<T> {
   /// swatches. It only shows; a screen reader hears [label].
   final Widget? leading;
 
-  /// Whether this option can be selected.
+  /// Whether it can be chosen.
   final bool enabled;
 }
 
@@ -1028,9 +1018,7 @@ class ComicRadioGroup<T> extends StatefulWidget {
   ///
   /// Its size properties size each option's ring, not the group.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ComicStyle? style;
   @override
   State<ComicRadioGroup<T>> createState() => _ComicRadioGroupState<T>();
@@ -1440,9 +1428,7 @@ class ComicSegmentedButton<T> extends StatefulWidget {
 
   /// {@macro comic.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Also uses `iconColor`, `overlay` and `iconSize`.
   final ComicStyle? style;
   @override
   State<ComicSegmentedButton<T>> createState() => _ComicSegmentedState<T>();
@@ -1723,10 +1709,6 @@ class ComicFileUpload extends StatefulWidget {
   });
 
   /// This file upload's style, over [ComicComponentThemes.fileUploadStyle]: fill (the drop zone; at hovered, a file held over it), edge (its border), shape, padding, foreground and textStyle (its title).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// What the files are for.

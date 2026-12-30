@@ -19,11 +19,11 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Called with the chosen value. Null disables the field.
 - `String? labelText`: The label above the field.
 - `String? hintText`: The hint shown until something is chosen.
-- `String? helperText`: A line of help under it.
+- `String? helperText`: The help text under it.
 - `String? errorText`: An error message under the field. The line under the field turns red.
-- `bool required = false`: Whether a choice has to be made.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `WidgetStatesController? statesController`: The field's states, to read or to set.
+- `bool required = false`: Whether it has to be filled in.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 - `OneStyle? menuStyle`: The menu's look over `OneThemeData.menuStyle`.
 
 ## Its pieces

@@ -65,7 +65,7 @@ class CivicOptionRow extends StatelessWidget {
   /// The text; null stands the box alone (its caller names it).
   final String? labelText;
 
-  /// A hint under the text.
+  /// The help text under it.
   final String? helperText;
 
   /// {@macro civic.focusNode}
@@ -151,7 +151,7 @@ class CivicOptionContent extends StatelessWidget {
   /// The text; null stands the box alone.
   final String? labelText;
 
-  /// A hint under the text.
+  /// The help text under it.
   final String? helperText;
 
   /// Drawn before the text, on the middle of their first line (a swatch, a

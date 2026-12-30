@@ -100,16 +100,16 @@ class BrutalSelect<T> extends StatefulWidget {
   /// Called with the value chosen; null disables the select.
   final ValueChanged<T>? onChanged;
 
-  /// The text over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// What the box says while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under the box.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the box in red.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, over [labelText]; a [Text] reads as its text.
@@ -129,10 +129,7 @@ class BrutalSelect<T> extends StatefulWidget {
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor`.
   final BrutalStyle? style;
 
   @override

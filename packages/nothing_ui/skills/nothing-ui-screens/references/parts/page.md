@@ -21,7 +21,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `Color? color`: The app's colour for the system; the light page's when null.
 - `NothingThemeData? theme`: The light theme; `NothingThemeData.light` when null.
 - `NothingThemeData? darkTheme`: The dark theme; `NothingThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `Locale? locale`: The language; the system's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.

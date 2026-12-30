@@ -44,9 +44,7 @@ class ComicCard extends StatelessWidget {
 
   /// Frame style above the card component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The card's heading.
@@ -101,7 +99,7 @@ class ComicListSection extends StatelessWidget {
 
   /// This list section's style, over [ComicComponentThemes.listSectionStyle]: fill, side, shape and padding (the group around the rows), over the card style.
   ///
-  /// Reads only `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Uses only `edge`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.
   final ComicStyle? style;
 
@@ -200,8 +198,7 @@ class ComicDisclosure extends StatefulWidget {
   ///
   /// `side`, `shape`, `borderRadius` and `corners` don't apply: it stands between rules, with no outline.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Doesn't use `fill` and `edge`. Also uses `tapTargetSize`.
   final ComicStyle? style;
 
   /// The header and accessible name.
@@ -603,7 +600,7 @@ class ComicTable extends StatelessWidget {
 
   /// This table's style, over [ComicComponentThemes.tableStyle]: foreground and textStyle (the cells), edge or side (the rules), padding (each cell).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `edge`, `side`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// Column labels in reading order.

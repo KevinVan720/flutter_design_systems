@@ -187,7 +187,7 @@ class CivicApp extends StatefulWidget {
   /// the app's own (built with `RawNamedPalette`); null, Civic's own.
   final RawNamedPalette? palette;
 
-  /// The brightness to draw in; null follows the device.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour Civic's parts follow (scrolling, selection,

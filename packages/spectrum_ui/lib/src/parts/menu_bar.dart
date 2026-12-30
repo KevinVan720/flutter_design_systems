@@ -39,7 +39,7 @@ class SpectrumMenuBar extends StatelessWidget {
   /// The menus, each an entry with entries of its own.
   final List<SpectrumMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.menuStyle]: the menus' faces and
@@ -165,7 +165,7 @@ class SpectrumContextMenu extends StatelessWidget {
   /// The menu's rows.
   final List<SpectrumMenuEntry> entries;
 
-  /// The menu's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.menuStyle]: the face, the rows' words and

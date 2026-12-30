@@ -105,9 +105,7 @@ class LedgerIconButton extends StatelessWidget {
 
   /// This button's look, over `components.iconButton`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   /// Whether it carries the green dot.
@@ -118,7 +116,7 @@ class LedgerIconButton extends StatelessWidget {
   /// ordinary button.
   final bool? selected;
 
-  /// The button's focus; never disposed when given.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro ledger.autofocus}
@@ -321,9 +319,7 @@ class LedgerBell extends StatelessWidget {
 
   /// Its look, over `components.iconButton`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

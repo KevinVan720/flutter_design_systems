@@ -34,7 +34,7 @@ A text field takes an answer of a few words on one line.
 - `TextInputType? keyboardType`: The keyboard the platform shows for it; null is the text keyboard.
 - `TextInputAction? textInputAction`: The keyboard's action button; null is the platform's choice.
 - `List<TextInputFormatter>? inputFormatters`: Formatters that check and shape the text as they are typed.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool obscureText = false`: Whether to obscure the text.
 - `String? validationMessage`: A validation message under the field, which also draws the error stroke; inside a `Fluent2FormField` the field's own message stands instead.
 - `Widget? validation`: `validationMessage` as a widget of the app's own, drawn in its place in the message's type and text colour; a `Text`'s words are what a screen reader hears.

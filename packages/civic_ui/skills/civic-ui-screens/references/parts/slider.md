@@ -20,7 +20,7 @@ A slider sets a value by moving a handle along a track.
 - `double max = 1`: The track’s end.
 - `int? divisions`: How many steps the track has.
 - `String? labelText`: Asks for the value.
-- `String? helperText`: How to use it.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What to fix; null while the value is fine.
 - `bool isQuestion = false`: Whether the label is a question of its own on a page that asks a few (How much do you read a week?): it stands at a fieldset's legend size, as a question's does; else in the body's weight, as every field's label.
 - `String Function(double)? valueLabel`: Says the value as text, over the track and to a screen reader.

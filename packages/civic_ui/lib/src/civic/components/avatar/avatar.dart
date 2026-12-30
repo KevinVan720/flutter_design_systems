@@ -40,9 +40,7 @@ class CivicAvatar extends StatelessWidget {
 
   /// Overrides for this avatar's look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
   /// [name]'s initials: "Ana Ruiz" is "AR", "Ana" is "A"; capitals in
@@ -188,9 +186,7 @@ class CivicAvatarGroup extends StatelessWidget {
 
   /// Overrides for the avatars' look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
   @override

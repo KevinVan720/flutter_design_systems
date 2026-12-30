@@ -70,8 +70,7 @@ class Fluent2ListItem extends StatelessWidget {
   /// `padding` and `minimumSize`. The theme's density moves a desktop
   /// row's height and padding; a phone's row keeps its 44.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners` and `tapTargetSize`. Also uses `overlay`.
   final Fluent2Style? style;
 
   /// The item's main words.
@@ -560,9 +559,7 @@ class Fluent2ListGroup extends StatelessWidget {
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   @override
@@ -694,10 +691,6 @@ class Fluent2SectionHeader extends StatelessWidget {
   /// ([Fluent2ComponentThemes.listGroup]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

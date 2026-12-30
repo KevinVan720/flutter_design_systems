@@ -136,7 +136,7 @@ class LedgerWordmark extends StatelessWidget {
   /// round the mark and its touch target. `fill`, `side` and the corners
   /// don't apply: a wordmark is text colour on the bar, with no surface.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `tapTargetSize`.
   final LedgerStyle? style;
 

@@ -51,7 +51,7 @@ class AntPagination extends StatelessWidget {
   /// How large the numbers' boxes are.
   final AntSize size;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AntThemeData.paginationStyle]: the boxes, their lines and

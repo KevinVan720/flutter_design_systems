@@ -137,10 +137,7 @@ class StudioFloatingKey extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.floatingKey].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// {@macro design.focusNode}
@@ -314,15 +311,12 @@ class StudioKeyRow extends StatelessWidget {
   /// The keys, in order.
   final List<StudioKeyRowItem> items;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Each key's style, over [StudioComponentThemes.keyRow].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -639,10 +633,7 @@ class StudioToggleBank<T> extends StatelessWidget {
 
   /// Each key's style, over [StudioComponentThemes.toggleBank].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -835,11 +826,7 @@ class StudioSplitKey extends StatelessWidget {
 
   /// Both halves' style.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Also uses `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   @override
@@ -1041,10 +1028,8 @@ class StudioLink extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.link].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `alignment`, `textStyle`, `mouseCursor`, `depth`,
-  /// `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `fill`, `iconColor`, `minimumSize`, `maximumSize`, `fixedSize`
+  /// and `iconSize`. Also uses `tapTargetSize` and `motion`.
   final StudioStyle? style;
 
   @override
@@ -1158,9 +1143,8 @@ class StudioKbd extends StatelessWidget {
 
   /// Each cap's style, over [StudioComponentThemes.kbd].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override

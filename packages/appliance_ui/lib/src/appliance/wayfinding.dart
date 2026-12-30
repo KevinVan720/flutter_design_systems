@@ -92,7 +92,7 @@ class ApplianceBreadcrumb extends StatelessWidget {
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
   /// apply: a crumb is printed words, with no surface to shape or raise.
   ///
-  /// Reads only `foreground`, `padding`, `textStyle` and `tapTargetSize`.
+  /// Uses only `foreground`, `padding`, `textStyle` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -360,9 +360,7 @@ class AppliancePagination extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.paginationStyle], then
   /// [ApplianceThemeData.buttonStyle]: textStyle (the figures).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -519,8 +517,7 @@ class ApplianceStepProgress extends StatelessWidget {
   /// `padding`, `depth` and `shadows` don't apply: its rings are printed on the
   /// panel, the steps sharing its width.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill` and `edge`.
   final ApplianceStyle? style;
 
   @override
@@ -714,7 +711,7 @@ class AppliancePageDots extends StatelessWidget {
   /// lamp in a ring printed round it, its light blooming round it while
   /// focused.
   ///
-  /// Reads only `foreground`, `padding` and `tapTargetSize`.
+  /// Uses only `foreground`, `padding` and `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -882,14 +879,12 @@ class ApplianceMenuBar extends StatelessWidget {
   /// The top menus.
   final List<RawMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.menuStyle]: fill (the bar), the rows.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1037,7 +1032,7 @@ class ApplianceCommandPalette extends StatelessWidget {
   /// ("No results").
   final String? emptyLabel;
 
-  /// Whether the well takes the focus when shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The list's greatest height before it scrolls.
@@ -1045,9 +1040,7 @@ class ApplianceCommandPalette extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.menuStyle]: the rows.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override

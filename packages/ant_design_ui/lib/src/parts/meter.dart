@@ -68,7 +68,7 @@ class AntMeter extends StatelessWidget {
   /// is free; null: none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// How thick the bar is; 8 when null, as an `AntProgress` is.

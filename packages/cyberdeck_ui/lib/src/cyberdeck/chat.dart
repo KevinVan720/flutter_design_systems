@@ -78,8 +78,8 @@ class CyberdeckMessageBubble extends StatelessWidget {
 
   /// The block's style.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners` and `padding`.
+  /// Doesn't use `edge`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override

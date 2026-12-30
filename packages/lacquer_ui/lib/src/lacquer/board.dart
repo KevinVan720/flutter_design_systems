@@ -84,14 +84,13 @@ class LacquerBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides a card, over [LacquerThemeData.boardStyle], at each of its states
   /// (`dragged` while it is held).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`. Also uses `edge`, `depth` and `shadows`.
   final LacquerStyle? style;
 
   @override

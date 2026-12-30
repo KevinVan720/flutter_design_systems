@@ -733,10 +733,10 @@ class NeumorphicRelief extends StatelessWidget {
   /// The whole relief opens something, in its compact form.
   final VoidCallback? onPressed;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.heroStyle].
@@ -744,9 +744,7 @@ class NeumorphicRelief extends StatelessWidget {
   /// `side` doesn't apply: the wall, its bays and its sills are moulded by their own painters, with no outline to
   /// take one.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `edge` and `iconSize`. Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

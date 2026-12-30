@@ -60,7 +60,7 @@ class BrutalFieldButton extends StatelessWidget {
   /// The glyph.
   final Widget icon;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What a press does; null disables it.
@@ -68,7 +68,7 @@ class BrutalFieldButton extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
@@ -159,13 +159,13 @@ class BrutalSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text searched for. Yours to dispose; given none, it makes its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The text over the box.
+  /// The label above it.
   final String? labelText;
 
   /// The grey words in the empty box; null says the reader's word for search
@@ -181,7 +181,7 @@ class BrutalSearchField extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// What a screen reader calls it when [labelText] is not the name; the hint
@@ -202,10 +202,7 @@ class BrutalSearchField extends StatefulWidget {
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
@@ -368,22 +365,22 @@ class BrutalPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The password. Yours to dispose; given none, the field makes its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The text over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// The grey words in the empty box.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the box.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the box in red.
+  /// The error text under it.
   final String? errorText;
 
   /// Called on every edit.
@@ -401,7 +398,7 @@ class BrutalPasswordField extends StatelessWidget {
   /// Formatters run on every edit.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro design.autofocus}
@@ -426,10 +423,7 @@ class BrutalPasswordField extends StatelessWidget {
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   @override
@@ -673,30 +667,25 @@ class BrutalInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// The text entered. Yours to dispose; given none, it makes its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The text over the box.
+  /// The label above it.
   final String? labelText;
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
-  /// The grey words in the empty entry.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the box.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the box in red.
+  /// The error text under it.
   final String? errorText;
 
   /// The cell before the entry.
@@ -714,7 +703,7 @@ class BrutalInputGroup extends StatefulWidget {
   /// Called when the keyboard's action key is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   @override
@@ -987,7 +976,7 @@ class BrutalCodeField extends StatefulWidget {
   /// The text over the cells, and the field's name.
   final String? labelText;
 
-  /// Help under the cells.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the cells in red.
@@ -1002,7 +991,7 @@ class BrutalCodeField extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the characters are hidden.
@@ -1027,10 +1016,7 @@ class BrutalCodeField extends StatefulWidget {
 
   /// The cells' style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `padding`.
   final BrutalStyle? style;
 
   @override
@@ -1517,16 +1503,16 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
   /// Called with the option taken.
   final ValueChanged<T>? onSelected;
 
-  /// The text over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// The grey words in the empty box.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the box.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the box in red.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, over [labelText]; a [Text] reads as its text.
@@ -1548,15 +1534,12 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
   /// Whether only an option may stand in the box.
   final bool requireSelection;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -1728,30 +1711,25 @@ class BrutalTagInput<T extends Object> extends StatefulWidget {
   /// Makes a value of words that match no option; null: only options.
   final T? Function(String text)? onCreate;
 
-  /// The text over the box.
+  /// The label above it.
   final String? labelText;
 
-  /// The grey words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the box.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the box in red.
+  /// The error text under it.
   final String? errorText;
 
   /// The most tags it holds.
   final int? maxTags;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The box's style, over [BrutalThemeData.textFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -2317,10 +2295,10 @@ class BrutalFormField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// The label over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it in red; null when nothing.
@@ -2351,7 +2329,7 @@ class BrutalFormField extends StatelessWidget {
   /// [BrutalThemeData.fieldLabelStyle]): `foreground`, `padding` and
   /// `textStyle`.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final BrutalStyle? style;
 
   @override

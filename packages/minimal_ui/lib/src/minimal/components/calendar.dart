@@ -341,10 +341,10 @@ class MinimalCalendar extends StatefulWidget {
     this.style,
   });
 
-  /// The earliest day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen day.
@@ -505,10 +505,10 @@ class MinimalDateRangePicker extends StatefulWidget {
     this.invalid = false,
   });
 
-  /// The earliest day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The chosen range: ui_core's [RawDateRange], its first and last day.

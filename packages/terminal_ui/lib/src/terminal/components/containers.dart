@@ -109,8 +109,8 @@ class TermDisclosure extends StatefulWidget {
   /// Overrides, over the theme's [TermComponentThemes.disclosure]:
   /// `foreground` (the title) and `edge` (the marker).
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `alignment`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   /// Which section of a [TermAccordion] it is: the accordion keeps its open
@@ -453,7 +453,7 @@ class TermTable extends StatelessWidget {
   /// The rows, a widget per column.
   final List<List<Widget>> rows;
 
-  /// What a screen reader calls the table.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over the theme's [TermComponentThemes.table]: `foreground`
@@ -461,8 +461,7 @@ class TermTable extends StatelessWidget {
   /// `borderRadius` and `corners` don't apply: a table's rules run between
   /// its rows; it has no outline.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `fill`, `padding` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -621,10 +620,6 @@ class TermDataTable<R> extends StatelessWidget {
   /// selected row), `foreground` (the cells) and `edge` (the rule under
   /// the headings). `shape`, `borderRadius` and `corners` don't apply: a
   /// table's rules run between its rows; it has no outline.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `alignment`, `textStyle` and
-  /// `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -1103,8 +1098,8 @@ class TermDivider extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.divider]: `edge` (the
   /// rule) and `foreground` (its label).
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `fill`, `borderRadius`, `corners`, `padding`, `alignment` and
+  /// `mouseCursor`. Also uses `iconSize`.
   final TermStyle? style;
 
   @override
@@ -1184,7 +1179,7 @@ class TermScrollArea extends StatelessWidget {
   /// When the bar shows.
   final RawScrollbarVisibility visibility;
 
-  /// What a screen reader calls the area.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over the theme's [TermComponentThemes.scrollbar]: `fill`
@@ -1193,7 +1188,7 @@ class TermScrollArea extends StatelessWidget {
   /// `mouseCursor` doesn't apply: the bar is Flutter's scroll bar, which keeps the arrow
   /// over its thumb.
   ///
-  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `alignment`.
   final TermStyle? style;
 
@@ -1396,13 +1391,13 @@ class TermSplitView extends StatelessWidget {
   /// The least the second may have.
   final double minSecond;
 
-  /// What a screen reader calls the divider.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over the theme's [TermComponentThemes.splitView]: `edge`
   /// (the rule) and `fill` (the rule while held).
   ///
-  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `mouseCursor`.
   final TermStyle? style;
 
@@ -1503,9 +1498,7 @@ class TermReorderableList<T extends Object> extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.listTile]: `fill` (the
   /// row on the move), `foreground` (the text) and `edge` (its frame).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `mouseCursor`.
+  /// Doesn't use `padding` and `alignment`.
   final TermStyle? style;
 
   @override
@@ -1644,7 +1637,7 @@ class TermPullToRefresh extends StatelessWidget {
   /// `mouseCursor` doesn't apply: it answers a drag of the list under it, not a pointer
   /// over it.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `textStyle`.
   final TermStyle? style;
 
@@ -1764,14 +1757,13 @@ class TermTree<T extends Object> extends StatelessWidget {
   /// A leaf's Enter or press.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over the theme's [TermComponentThemes.tree]: `fill` (the
   /// keyboard's row), `foreground` (the names) and `edge` (the guides).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners` and `padding`.
   final TermStyle? style;
 
   @override
@@ -2059,8 +2051,8 @@ class TermTimeline extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.timeline]:
   /// `foreground` (the titles) and `edge` (the rule between marks).
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -2223,8 +2215,7 @@ class TermAvatar extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.avatar]: `fill` (the
   /// block) and `foreground` (the initials).
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `padding`, `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -2302,8 +2293,7 @@ class TermAvatarGroup extends StatelessWidget {
   /// Overrides for each avatar, over the theme's
   /// [TermComponentThemes.avatar].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `padding`, `alignment` and `mouseCursor`.
   final TermStyle? style;
 
   // Its width with [n] avatars shown: each four cells (or the app's size)
@@ -2417,8 +2407,7 @@ class TermMedia extends StatelessWidget {
   /// shade before it loads), `edge` (the frame) and `foreground` (the alt
   /// text).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners` and `mouseCursor`.
   final TermStyle? style;
 
   @override
@@ -2538,8 +2527,8 @@ class TermDescriptionList extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.descriptionList]:
   /// `foreground` (the values) and `edge` (the leaders).
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   @override

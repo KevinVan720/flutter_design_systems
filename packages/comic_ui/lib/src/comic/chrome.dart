@@ -132,9 +132,7 @@ class ComicGroupChip extends StatelessWidget {
   ///
   /// `side` doesn't apply: the chip has no border; its press and focus take its shape.
   ///
-  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `tapTargetSize`.
+  /// Doesn't use `fill`, `edge` and `padding`. Also uses `tapTargetSize`.
   final ComicStyle? style;
 
   /// The displayed name of this record or person.
@@ -149,7 +147,7 @@ class ComicGroupChip extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// {@template comic.focusNode}
-  /// The caller's focus node, if any; the part makes its own when null.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
@@ -276,8 +274,7 @@ class ComicNavigationBar extends StatelessWidget {
   ///
   /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
+  /// Doesn't use `foreground` and `textStyle`. Also uses `shadows`.
   final ComicStyle? style;
 
   /// Items displayed in their supplied order.
@@ -1040,8 +1037,7 @@ class ComicScaffold extends StatelessWidget {
   ///
   /// `depth` doesn't apply: its footer band stands flat in the page, with no plate to scale.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `shadows`.
+  /// Doesn't use `foreground` and `textStyle`. Also uses `shadows`.
   final ComicStyle? style;
 
   /// The widest a page's content stands on a desktop: [maxWidth]'s default, a column that reads, from a list to a
@@ -1332,9 +1328,7 @@ class ComicBackButton extends StatelessWidget {
   ///
   /// `padding` doesn't apply: it is an icon button, its glyph on the middle of its square.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconColor`, `overlay`, `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// Overrides the localized back or close label.
@@ -1430,9 +1424,7 @@ class ComicAppBar extends StatelessWidget {
   ///
   /// `iconSize` doesn't apply: its actions are icon buttons, each sized by its own style (`iconButtonStyle`).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Also uses `shadows`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -1697,8 +1689,7 @@ class ComicMedia extends StatelessWidget {
   /// This media's own style (it has no part theme): `fill` is the background shown until the picture loads, `side` the
   /// contour's line, and `shape`, `borderRadius` or `corners` its outline (the medium step unless given).
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// The picture, such as an `AssetImage` or a `NetworkImage`; null shows [placeholder] alone.
@@ -1841,9 +1832,7 @@ class ComicPictureCard extends StatelessWidget {
 
   /// Appearance above the shared card component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -1968,7 +1957,7 @@ class ComicLoadingState extends StatelessWidget {
 
   /// This loading state's style, over [ComicComponentThemes.emptyStateStyle]: padding, foreground and textStyle (the thought's dots).
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// Overrides the localized loading announcement.
@@ -2037,8 +2026,7 @@ class ComicErrorState extends StatelessWidget {
 
   /// This error state's style, over [ComicComponentThemes.emptyStateStyle]: as [ComicEmptyState] reads it.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The primary heading.

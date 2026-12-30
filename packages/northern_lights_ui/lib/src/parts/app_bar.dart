@@ -184,7 +184,7 @@ class AuroraBreadcrumb extends StatelessWidget {
   /// The steps, the first page first.
   final List<AuroraCrumb> crumbs;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AuroraThemeData.linkStyle]: the light, the words and the

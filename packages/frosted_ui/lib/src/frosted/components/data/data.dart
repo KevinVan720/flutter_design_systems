@@ -71,7 +71,7 @@ class FrostedDataTable<R> extends StatelessWidget {
   /// the table's whole width. The [controller] knows which rows are open.
   final Widget? Function(BuildContext context, R row)? detailBuilder;
 
-  /// What a screen reader calls the table.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   static const double _row = 52;
@@ -83,10 +83,7 @@ class FrostedDataTable<R> extends StatelessWidget {
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs; the pagination
   /// under it keeps its own.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -524,16 +521,12 @@ class FrostedTreeView<T extends Object> extends StatelessWidget {
   /// Called as Return or a press opens a node.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.tree`: a plate round the
   /// part, its text and glyphs ([FrostedStyled]); its rows keep their own
   /// surfaces, which show the chosen row.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

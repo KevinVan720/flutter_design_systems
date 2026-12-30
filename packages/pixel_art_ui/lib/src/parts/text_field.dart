@@ -118,25 +118,25 @@ class PixelTextField extends StatefulWidget {
 
   final bool _bare;
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The words over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// The words in an empty well.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the well; it marks the field in error.
   final String? errorText;
 
-  /// Its name for a screen reader when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// A glyph at the well's start.
@@ -178,13 +178,13 @@ class PixelTextField extends StatefulWidget {
   /// Rules for what may be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text can be read and selected but not changed.
   final bool readOnly;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The most lines it grows to; null for no limit.

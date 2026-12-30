@@ -99,9 +99,7 @@ class CivicTable<R> extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: a table stands on
   /// rules, with no outline; its ticks are a checkbox's square.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final CivicStyle? style;
 
   @override

@@ -300,8 +300,7 @@ class ComicKvRow extends StatelessWidget {
 
   /// This kv row's style, over [ComicComponentThemes.listTileStyle]: foreground and textStyle (the label), padding.
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill` and `edge`.
   final ComicStyle? style;
 
   /// The visible or spoken name of the component.
@@ -480,7 +479,7 @@ class ComicTotalRow extends StatelessWidget {
 
   /// This total row's style, over [ComicComponentThemes.listTileStyle]: foreground and textStyle (the label and the sum), padding.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ComicStyle? style;
 
   /// The visible or spoken name of the component.
@@ -575,9 +574,7 @@ class ComicListTile extends StatelessWidget {
 
   /// This list tile's style, over [ComicComponentThemes.listTileStyle]: fill (the row's plate in its states: selected, pressed), foreground and textStyle (the title), padding and shape (the plate's outline).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// The primary heading.
@@ -1383,8 +1380,7 @@ class ComicTimedRow extends StatelessWidget {
 
   /// This timed row's style, over [ComicComponentThemes.listTileStyle]: foreground and textStyle (the text), padding.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
 
   /// The time printed with this content.
@@ -1530,9 +1526,7 @@ class ComicSwitchRow extends StatelessWidget {
 
   /// Per-state appearance of the inner switch: its size properties size the switch, not the row.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// {@macro comic.label}
@@ -1551,7 +1545,7 @@ class ComicSwitchRow extends StatelessWidget {
   /// Reports a new value; null disables changes.
   final ValueChanged<bool>? onChanged;
 
-  /// Caller-owned focus for the row as one switch.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro comic.autofocus}
@@ -1673,9 +1667,6 @@ class ComicFacts extends StatelessWidget {
   /// This facts's style, over [ComicComponentThemes.tableStyle]: fill (the band), side (its top rule and the rules between cells), padding (each cell), foreground and textStyle (the figures).
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: its rows stand between rules, with no outline.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Items displayed in their supplied order.
@@ -1901,7 +1892,7 @@ class ComicFormField extends StatelessWidget {
   /// Whether it must be filled: a mark beside the label, and said aloud.
   final bool required;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The control's focus: a press on the label asks for it.

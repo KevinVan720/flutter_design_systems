@@ -20,8 +20,8 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `Widget? icon`: The icon on the block; null: an arrow.
 - `bool isDestructiveAction = false`: Draws it in the colour of danger.
 - `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 
@@ -35,8 +35,8 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `Widget? icon`: The icon at the button's end; null: none.
 - `bool isDestructiveAction = false`: Whether it deletes something: its words, and what fills it, are in the danger colour.
 - `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`CarbonButton`](button.md).
 

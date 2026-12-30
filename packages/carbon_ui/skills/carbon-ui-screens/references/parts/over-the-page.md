@@ -19,7 +19,7 @@ Commands on a right click or a long press.
 
 - `required List<CarbonMenuItem> items`: What it holds.
 - `required Widget child`: What it is the menu of.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 

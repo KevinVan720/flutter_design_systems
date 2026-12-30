@@ -13,7 +13,7 @@ A link is text that takes people somewhere else.
 `NeumorphicLink(…)`
 
 - `required Widget child`: The widget shown on the control.
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `VoidCallback? onPressed`: Opens the guide or returns to the library.
 - `FocusNode? focusNode`: The link's keyboard focus.
 - `AlignmentGeometry alignment = AlignmentDirectional.centerStart`: Placement of a hugging surface inside a wider slot.

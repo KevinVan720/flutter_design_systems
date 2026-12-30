@@ -29,7 +29,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `required T value`: What choosing it means.
 - `required Widget label`: What it says; with `ClayToggleGroup.iconsOnly`, what a screen reader says.
 - `Widget? icon`: Its glyph: an `Icon` or any widget, drawn at the toggle's icon size in its text colour.
-- `bool enabled = true`: Whether it can be pressed.
+- `bool enabled = true`: Whether it can be used.
 
 ## Choose a layout
 

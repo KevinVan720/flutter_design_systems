@@ -104,9 +104,7 @@ class CivicDialog extends StatelessWidget {
 
   /// Overrides for this dialog's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconSize`.
   final CivicStyle? style;
 
   /// The widest a dialog stands.

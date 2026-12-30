@@ -64,7 +64,7 @@ class CyberdeckBreadcrumb extends StatelessWidget {
   /// `iconSize` for the separator, `shape` and `corners` for the focus
   /// marks.
   ///
-  /// Reads only `foreground`, `iconColor`, `shape`, `borderRadius`, `corners`,
+  /// Uses only `foreground`, `iconColor`, `shape`, `borderRadius`, `corners`,
   /// `padding`, `textStyle`, `iconSize` and `mouseCursor`.
   final CyberdeckStyle? style;
 
@@ -199,10 +199,8 @@ class CyberdeckPagination extends StatelessWidget {
   /// `minimumSize` (36 square by default), `foreground` and `textStyle`.
   /// The current page is marked as [CyberdeckThemeData.selection] says.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `mouseCursor`, `depth`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `padding`. Also uses `overlay`, `mouseCursor`, `depth`,
+  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -370,8 +368,7 @@ class CyberdeckStepProgress extends StatelessWidget {
   /// `minimumSize` (28 square by default), `iconSize` for the check,
   /// `textStyle` for the headings.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `foreground` and `padding`. Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -511,8 +508,8 @@ class CyberdeckPageDots extends StatelessWidget {
   /// `shape`, `borderRadius`, `corners` and `padding` don't apply: the dots are
   /// the look's diamonds and bar, spaced by their targets.
   ///
-  /// Reads only `fill`, `edge`, `side`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `mouseCursor` and `motion`.
+  /// Doesn't use `foreground` and `textStyle`. Also uses `mouseCursor` and
+  /// `motion`.
   final CyberdeckStyle? style;
 
   @override
@@ -680,9 +677,7 @@ class CyberdeckMenuBar extends StatelessWidget {
   /// `depth` and `shadows` don't apply: the bar lies flat along the window's
   /// top, as the app bar does.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Also uses `overlay`.
   final CyberdeckStyle? style;
 
   /// Overrides for the menus it opens, over [CyberdeckThemeData.menuStyle],
@@ -867,7 +862,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
   /// Maximum list height.
   final double maxHeight;
 
-  /// Whether the search box takes focus immediately.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What shows when nothing matches: null for the reader's word for it
@@ -878,9 +873,7 @@ class CyberdeckCommandPalette extends StatelessWidget {
   /// `fill`, `edge` or `side`, `shape`, `corners` and `padding`; a row's
   /// `overlay` by state, `foreground`, `textStyle` and `minimumSize`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Also uses `overlay`.
   final CyberdeckStyle? style;
 
   @override

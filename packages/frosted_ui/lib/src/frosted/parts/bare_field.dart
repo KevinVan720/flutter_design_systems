@@ -37,13 +37,13 @@ class FrostedBareField extends StatelessWidget {
     super.key,
   });
 
-  /// The field's text.
+  /// The text.
   final TextEditingController controller;
 
-  /// The field's focus.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// The placeholder.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The placeholder as a widget of the app's own, in place of [hintText].
@@ -68,10 +68,10 @@ class FrostedBareField extends StatelessWidget {
   /// Whether the text is hidden.
   final bool obscureText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus on its first frame.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard to raise.

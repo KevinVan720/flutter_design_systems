@@ -19,7 +19,7 @@ A wheel picker turns through a list of values, one step at a time.
 - `required ValueChanged<int>? onChanged`: Called with the index of the item the wheel comes to rest on; null: it can't be used (it looks the same, as Apple's does, but takes no touch or key and a screen reader hears it as not enabled).
 - `bool looping = false`: Whether the last item is followed by the first again.
 - `String? semanticLabel`: What a screen reader calls it.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Choose a day with a wheel
 

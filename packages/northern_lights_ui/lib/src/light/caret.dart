@@ -24,7 +24,7 @@ class AuroraCaret extends ChangeNotifier implements ValueListenable<Offset?> {
   /// The field's text and selection.
   final TextEditingController controller;
 
-  /// The field's focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   bool _asked = false;

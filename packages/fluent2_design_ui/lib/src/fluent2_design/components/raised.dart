@@ -110,9 +110,8 @@ class Fluent2BottomSheet extends StatelessWidget {
   /// ([Fluent2ThemeData.bottomSheetTheme]): the slots [Fluent2SheetCard]
   /// names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `textStyle`, `iconSize` and `tapTargetSize`.
+  /// Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// Its head; null draws only the handle.
@@ -359,10 +358,6 @@ class Fluent2ActionSheet<T> extends StatelessWidget {
   /// ([Fluent2ComponentThemes.actionSheet]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override
@@ -603,10 +598,6 @@ class Fluent2Popover extends StatelessWidget {
   /// ([Fluent2ComponentThemes.popover]): a plate, border, outline, padding and
   /// least size round the whole part, and the text colour of the text and icons it
   /// leaves unstyled ([Fluent2Styled]).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

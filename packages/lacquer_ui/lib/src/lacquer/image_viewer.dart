@@ -70,7 +70,7 @@ class LacquerThumbnail extends StatelessWidget {
   /// `borderRadius` or `corners` its outline and `fill` the ground behind the
   /// picture.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Uses only `fill`, `side`, `shape`, `borderRadius` and `corners`.
   final LacquerStyle? style;
 
   @override

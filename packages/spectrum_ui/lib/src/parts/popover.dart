@@ -63,7 +63,7 @@ class SpectrumPopover extends StatelessWidget {
   /// Builds what is on it; `close` closes it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Where it stands; across the button where there is no room.

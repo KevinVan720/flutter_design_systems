@@ -91,10 +91,7 @@ class StudioMenu extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.menu].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// The actions.
@@ -104,7 +101,7 @@ class StudioMenu extends StatelessWidget {
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the list lines up with the opener's end, not its start.
@@ -227,10 +224,7 @@ class StudioMenuBar extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.menuBar].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor` and `iconSize`. Also uses `motion`.
   final StudioStyle? style;
 
   @override
@@ -466,9 +460,8 @@ class StudioCommandPalette extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.commandPalette].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final StudioStyle? style;
 
   RawCommandPalette _body(ValueChanged<RawCommand>? run) => RawCommandPalette(

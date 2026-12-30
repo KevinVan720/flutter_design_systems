@@ -78,13 +78,13 @@ class PolariscopeNumberField extends StatelessWidget {
   /// The digits after the point it shows and keeps.
   final int? fractionDigits;
 
-  /// The text, when the caller holds it.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The words over it.
@@ -93,13 +93,13 @@ class PolariscopeNumberField extends StatelessWidget {
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// An error under it, drawn as a notch in its window.
   final String? errorText;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// How a screen reader says a figure.
@@ -249,7 +249,7 @@ class PolariscopeOtpField extends StatelessWidget {
   /// The code, when the caller holds it.
   final RawOtpController? controller;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called with the code as it changes.
@@ -261,22 +261,22 @@ class PolariscopeOtpField extends StatelessWidget {
   /// The words over it.
   final String? label;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether the characters are hidden.
   final bool obscureText;
 
-  /// Whether it takes a code.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.otpFieldStyle]: `backgroundColor`
@@ -469,25 +469,25 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
   /// Typed characters that end a tag.
   final List<String> separators;
 
-  /// The entry's text, when the caller holds it.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The entry's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The words over it.
   final String? label;
 
-  /// Shown while the entry is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether it takes tags.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its style over [PolariscopeThemeData.tagInputStyle]: `backgroundColor`
@@ -732,10 +732,10 @@ class PolariscopeFileUpload extends StatelessWidget {
   /// What it takes ('PDF or PNG, up to 10 MB').
   final String? message;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether a dragged file is over the box: its window takes the light a
@@ -901,13 +901,13 @@ class PolariscopeRating extends StatelessWidget {
   /// A star's size.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [PolariscopeThemeData.ratingStyle]: `backgroundColor` (the

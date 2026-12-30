@@ -60,10 +60,10 @@ class HyperRating extends StatelessWidget {
   /// null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [HyperThemeData.ratingStyle]: the feel and the

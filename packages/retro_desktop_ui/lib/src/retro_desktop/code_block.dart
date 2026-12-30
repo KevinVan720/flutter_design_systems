@@ -88,7 +88,7 @@ class RetroDesktopCodeBlock extends StatelessWidget {
   /// This part's style, over [RetroDesktopThemeData.codeBlockTheme]: `fill`,
   /// `edge` and the corners are the panel's, `textStyle` the code's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final RetroDesktopStyle? style;
 

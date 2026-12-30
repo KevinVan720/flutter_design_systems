@@ -36,8 +36,8 @@ class StudioPanel extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.panel].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `alignment`,
+  /// `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -208,10 +208,8 @@ class StudioDisplay extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.display].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `alignment`, `textStyle`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`. Also
+  /// uses `motion`.
   final StudioStyle? style;
 
   @override

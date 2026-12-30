@@ -30,7 +30,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
 - `String? note`: The explanation below the name.
 - `Widget? leading`: A picture of the choice between its mark and its name: a palette's swatches.
-- `bool enabled = true`: Whether this option can be selected.
+- `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a delivery method
 

@@ -14,17 +14,17 @@ A text field takes an answer of a few words on one line.
 
 `LedgerTextField(…)`
 
-- `TextEditingController? controller`: The text; the field's own when null.
-- `FocusNode? focusNode`: Its focus; the field's own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Visible name of the editable field.
-- `String? hintText`: Shown while it is empty, in the tertiary text colour.
+- `String? hintText`: Shown while it is empty.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `String? helperText`: Help under the rule.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What is wrong, under the rule in the danger red; null while it is fine.
 - `String? prefix`: Before the text, in the serif: a currency sign, a unit.
 - `Widget? trailing`: After the text: a small button (a clear, a reveal).
 - `bool isRequired = false`: Whether it must be filled: its label carries a mark, and a screen reader says so.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether the text is hidden (a password).
 - `bool autofocus = false`

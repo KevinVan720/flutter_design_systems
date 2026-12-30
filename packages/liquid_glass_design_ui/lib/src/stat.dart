@@ -122,7 +122,7 @@ class GlassStat extends StatelessWidget {
   /// Whether it can be used: at half its strength when not, and it takes no press.
   final bool enabled;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// {@macro design.focusNode}

@@ -69,7 +69,7 @@ class CivicTimeline extends StatelessWidget {
 
   /// Overrides for this timeline's look.
   ///
-  /// Reads only `fill`, `edge`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `edge`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final CivicStyle? style;
 

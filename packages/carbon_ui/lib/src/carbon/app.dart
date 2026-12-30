@@ -129,7 +129,7 @@ class CarbonApp extends StatefulWidget {
   /// The theme in dark mode; Carbon's own ([CarbonThemeData.dark]) when null.
   final CarbonThemeData? darkTheme;
 
-  /// Light or dark, whatever the device says; the device's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// {@macro flutter.widgets.widgetsApp.routes}
@@ -458,7 +458,7 @@ class CarbonHost extends StatelessWidget {
   /// The theme in dark mode; Carbon's own ([CarbonThemeData.dark]) when null.
   final CarbonThemeData? darkTheme;
 
-  /// Light or dark, whatever the platform says; by the platform when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

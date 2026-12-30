@@ -61,7 +61,7 @@ class LedgerTextArea extends StatefulWidget {
   /// The small capitals over the paper.
   final String? labelText;
 
-  /// Text in the tertiary text colour while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// How the text could go on, whole, from its first letter: while the caret is
@@ -74,10 +74,10 @@ class LedgerTextArea extends StatefulWidget {
   /// The note under the paper.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Its text; null: its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro ledger.focusNode}
@@ -95,7 +95,7 @@ class LedgerTextArea extends StatefulWidget {
   /// Whether the label carries the required mark.
   final bool isRequired;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be read and selected but not changed.
@@ -125,9 +125,7 @@ class LedgerTextArea extends StatefulWidget {
   /// `foreground` the text colour and `textStyle` the text's; a field is
   /// `focused`, `error` or `disabled` as it stands.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override

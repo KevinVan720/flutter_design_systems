@@ -14,16 +14,16 @@ A text field takes an answer of a few words on one line.
 
 `NeumorphicTextField(…)`
 
-- `TextEditingController? controller`: An optional externally owned text controller.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `String? initialValue`: The initial text when no controller is supplied.
 - `Widget? label`: The label drawn over the field, in place of `labelText`'s text; a screen reader reads `labelText`, or the label's text when it is a `Text`.
 - `String? labelText`: Visible name of the editable field.
 - `Widget? hint`: What the empty field shows, in place of `hintText`, in the hint's lettering.
-- `String? hintText`: Placeholder text shown when the input is empty.
+- `String? hintText`: Shown while it is empty.
 - `Widget? helper`: The help drawn under the field, in place of `helperText`'s text; a screen reader reads `helperText`, or the help's text when it is a `Text`.
-- `String? helperText`: Supporting text beneath the input.
+- `String? helperText`: The help text under it.
 - `Widget? error`: The failure drawn under the field, in place of `errorText`'s text; the field is in error while either is given, and a screen reader reads `errorText`, or the error's text when it is a `Text`.
-- `String? errorText`: An error message displayed beneath the input.
+- `String? errorText`: The error text under it.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
 - `ValueChanged<String>? onSubmitted`: Called when the user submits the current text.
 - `VoidCallback? onEditingComplete`: Called when the user finishes editing.
@@ -39,9 +39,9 @@ A text field takes an answer of a few words on one line.
 - `TextInputAction? textInputAction`: The action shown on the platform keyboard.
 - `Iterable<String>? autofillHints`: Autofill purposes supplied to the platform text input.
 - `List<TextInputFormatter>? inputFormatters`: Formatters applied to user edits in order.
-- `FocusNode? focusNode`: An optional externally owned focus node.
-- `bool autofocus = false`: Whether to request focus when first attached.
-- `bool enabled = true`: Whether the control accepts user interaction.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether text can be selected but not edited.
 - `bool obscureText = false`: Whether to obscure the entered text.
 - `int? maxLength`: The maximum number of input characters, when specified.

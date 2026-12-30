@@ -83,13 +83,12 @@ class FrostedAvatar extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// {@template frosted.focusNode}
-  /// The node that holds this part's keyboard focus; null keeps one of its
-  /// own. A node given is the caller's: it disposes of it.
+  /// The focus node; null creates one.
   /// {@endtemplate}
   final FocusNode? focusNode;
 
   /// {@template frosted.autofocus}
-  /// Whether this part takes keyboard focus when first shown.
+  /// Whether it takes the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 
@@ -117,9 +116,7 @@ class FrostedAvatar extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `iconColor`, `padding` and `iconSize`.
   final FrostedStyle? style;
 
   @override
@@ -321,10 +318,6 @@ class FrostedProfileHero extends StatelessWidget {
 
   /// This part's style, over the theme's `components.header`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -490,10 +483,6 @@ class FrostedAvatarGroup extends StatelessWidget {
 
   /// This part's style, over the theme's `components.avatarGroup`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

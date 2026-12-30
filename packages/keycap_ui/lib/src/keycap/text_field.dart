@@ -74,7 +74,7 @@ class KeycapFieldMessage extends StatelessWidget {
     this.error,
   });
 
-  /// Help with the field.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong with what was entered; an empty string marks the field
@@ -224,13 +224,13 @@ class KeycapTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
   /// The label as a widget, in place of [labelText]'s text.
@@ -242,7 +242,7 @@ class KeycapTextField extends StatefulWidget {
   /// What is wrong as a widget, in place of [errorText]'s.
   final Widget? error;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// How the text could go on, whole, from its first letter: while the caret is
@@ -255,13 +255,13 @@ class KeycapTextField extends StatefulWidget {
   /// The hint as a widget, in place of [hintText]'s text.
   final Widget? hint;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the field.
+  /// The error text under it.
   final String? errorText;
 
-  /// The field's name for a screen reader, when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// A glyph at the field's start (a search field's).
@@ -309,13 +309,13 @@ class KeycapTextField extends StatefulWidget {
   /// Rules for what may be entered.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text can be read and selected but not changed.
   final bool readOnly;
 
-  /// Whether the field takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The most lines the field grows to; null for no limit.
@@ -331,7 +331,7 @@ class KeycapTextField extends StatefulWidget {
   /// [RawStyle.maximumSize], its size, a well drawn under 40 keeping a
   /// target of 40 round it.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 

@@ -74,7 +74,7 @@ class CarbonBreadcrumb extends StatelessWidget {
   /// `overlay`, `shape`, `borderRadius`, `corners` and `shadows` don't
   /// apply: a trail is words on the page.
   ///
-  /// Reads only `foreground`, `edge`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `edge`, `padding` and `textStyle`.
   final CarbonStyle? style;
 
   @override
@@ -215,7 +215,7 @@ class CarbonPagination extends StatelessWidget {
   /// its own) and its pointer ([RawStyle.mouseCursor]); the carets' text colour
   /// ([RawStyle.iconColor]).
   ///
-  /// Reads only `foreground`, `iconColor`, `overlay`, `minimumSize`,
+  /// Uses only `foreground`, `iconColor`, `overlay`, `minimumSize`,
   /// `maximumSize`, `fixedSize`, `textStyle` and `mouseCursor`.
   final CarbonStyle? style;
 
@@ -521,7 +521,7 @@ class CarbonStepProgress extends StatelessWidget {
   /// ([RawStyle.iconSize]) and the names ([RawStyle.foregroundColor],
   /// [RawStyle.textStyle]).
   ///
-  /// Reads only `foreground`, `iconColor`, `iconSize` and `textStyle`.
+  /// Uses only `foreground`, `iconColor`, `iconSize` and `textStyle`.
   final CarbonStyle? style;
 
   // Carbon's step: 128 across, its name at most 88 (8 and 5.5 rem).
@@ -831,9 +831,8 @@ class CarbonPageDots extends StatelessWidget {
   /// `overlay`, `foreground`, `textStyle` and `padding` don't apply: a
   /// dot is a mark.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `mouseCursor`, `shadows` and
-  /// `motion`.
+  /// Doesn't use `iconColor`, `iconSize`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   @override
@@ -980,7 +979,7 @@ class CarbonMenuBar extends StatelessWidget {
   /// The menus, in order.
   final List<CarbonMenuBarMenu> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [CarbonThemeData.menuBarStyle]: the strip's fill
@@ -994,9 +993,8 @@ class CarbonMenuBar extends StatelessWidget {
   /// `corners` and `shadows` don't apply: the bar is a ruled strip of the
   /// page.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CarbonStyle? style;
 
   /// Overrides for the menus it opens, over [CarbonThemeData.menuStyle], as
@@ -1225,7 +1223,7 @@ class CarbonCommandPalette extends StatelessWidget {
   /// What it says when nothing matches; null: the app's "No results".
   final String? emptyText;
 
-  /// Whether the box takes the focus once built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [CarbonThemeData.commandPaletteStyle]: the sheet's
@@ -1239,11 +1237,6 @@ class CarbonCommandPalette extends StatelessWidget {
   /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
   /// [RawStyle.iconSize]), its height ([RawStyle.minimumSize]) and its
   /// pointer ([RawStyle.mouseCursor]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CarbonStyle? style;
 
   /// Overrides for the search box, over [CarbonThemeData.textFieldStyle]:

@@ -20,8 +20,8 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `Widget? icon`: The icon on the knob; null: an arrow.
 - `bool isDestructiveAction = false`: Whether the action deletes or ends something. It is red then.
 - `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`SpectrumButton`](button.md), [`SpectrumHoldToConfirm`](rows-and-forms.md).
 

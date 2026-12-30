@@ -60,8 +60,7 @@ class KeycapSideSheet extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -292,8 +291,7 @@ class KeycapActionSheet extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   @override

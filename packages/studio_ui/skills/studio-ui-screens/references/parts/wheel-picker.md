@@ -18,7 +18,7 @@ A wheel picker turns through a list of values, one step at a time.
 - `required T value`: Currently selected day.
 - `required ValueChanged<T>? onChanged`: Receives the day at the selected stop.
 - `required String Function(T) labelOf`: Each item's text.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `double width = 120`: Its width.
 
 ## Choose a day with a wheel

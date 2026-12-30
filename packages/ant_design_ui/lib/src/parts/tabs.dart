@@ -103,7 +103,7 @@ class AntTabs extends StatefulWidget {
   /// What stands at the row's end.
   final Widget? extra;
 
-  /// What a screen reader calls them.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Their look over [AntThemeData.tabsStyle]: the words and the icons;

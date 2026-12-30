@@ -21,7 +21,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `Color? color`: The app's colour in the task switcher; null is the light theme's accent.
 - `NeumorphicThemeData? theme`: The theme in light mode; null is Neumorphism's own, `NeumorphicThemeData.porcelain` (an app's own colours: `NeumorphicThemeData.from`).
 - `NeumorphicThemeData? darkTheme`: The theme in dark mode; null is Porcelain in dark mode.
-- `Brightness? brightness`: Pins the appearance; null follows the platform's light or dark.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `NeumorphicDensity? density`: How tight the controls stand, in light and dark mode; null keeps the theme's own (the platform's: compact with a pointer, standard on touch).
 - `RawShapeScheme? shapeScheme`: The corners and the depth, in light and dark mode; null keeps the theme's own.
 - `Locale? locale`: The language the app is in; null follows the device, as resolved against `supportedLocales`.

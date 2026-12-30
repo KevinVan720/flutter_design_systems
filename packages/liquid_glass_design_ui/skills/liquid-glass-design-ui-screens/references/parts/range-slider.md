@@ -23,7 +23,7 @@ A range slider sets a lowest and a highest value on one track.
 - `double? step`: How far the values a knob can rest on are apart; anywhere when null.
 - `List<GlassSliderTick>? ticks`: Marks under the line, as a slider's.
 - `Color? color`: The colour of the line between the knobs; the page's accent when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? startLabel`: What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.
 - `String? endLabel`: What a screen reader calls the lower and the upper knob; the words of `RawWidgetsLocalizations` when null.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value; as a share of the way in percent when null.

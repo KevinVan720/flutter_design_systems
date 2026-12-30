@@ -80,7 +80,7 @@ class Fluent2MessageBubble extends StatelessWidget {
 
   /// The bubble's style.
   ///
-  /// Reads only `fill`, `foreground`, `side` and `padding`.
+  /// Uses only `fill`, `foreground`, `side` and `padding`.
   final Fluent2Style? style;
 
   @override

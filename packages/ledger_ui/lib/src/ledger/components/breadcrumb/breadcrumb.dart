@@ -50,8 +50,7 @@ class LedgerBreadcrumb extends StatelessWidget {
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
   /// apply: a breadcrumb is text and slashes, with no surface.
   ///
-  /// Reads only `foreground`, `edge`, `padding`, `textStyle` and
-  /// `tapTargetSize`.
+  /// Uses only `foreground`, `edge`, `padding`, `textStyle` and `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

@@ -136,7 +136,7 @@ class MinimalComposer extends StatefulWidget {
   /// controls leave the semantics tree, the field announcing it disabled.
   final bool enabled;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its register: messages (a chat) or assistant.

@@ -21,7 +21,7 @@ A text field takes an answer of a few words on one line.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the keyboard's done key is pressed; the field then lets the focus go.
 - `VoidCallback? onEditingComplete`: Takes the keyboard's done key in place of `onSubmitted`, for a field that keeps the focus after Enter (an "add another" field): the focus stays where it is.
 - `TextEditingController? controller`: The text's controller, when the page keeps one.
-- `FocusNode? focusNode`: The field's focus, when the page keeps one.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? hintText`: What the empty well says (What are you saving for?).
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
 - `String? helperText`
@@ -30,7 +30,7 @@ A text field takes an answer of a few words on one line.
 - `Widget? trailing`: A control after the text.
 - `TextInputType? keyboardType`: Which keyboard it raises.
 - `TextInputAction? textInputAction`: The keyboard's done key.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `String? errorText`: What is wrong with the text: drawn under the well in the over text colour, in place of `helperText`, with the well's edge in the same text colour.
 - `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
 - `bool enabled = true`: Whether the field takes text; a disabled field stands at half strength and takes no focus.

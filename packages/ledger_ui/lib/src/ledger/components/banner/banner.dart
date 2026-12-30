@@ -81,10 +81,6 @@ class LedgerBanner extends StatelessWidget {
   /// title's colour and `textStyle` its title's; a [LedgerBannerTone.wrong] banner
   /// is in the `error` state. The tone's stroke and glyph keep their colours: they
   /// carry its meaning.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

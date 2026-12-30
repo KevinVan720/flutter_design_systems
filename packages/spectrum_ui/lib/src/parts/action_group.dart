@@ -52,7 +52,7 @@ class SpectrumToolSpot extends InheritedWidget {
   /// Whether what is on is in the accent.
   final bool emphasized;
 
-  /// Whether they can be used.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether they stand as one box.
@@ -152,13 +152,13 @@ class SpectrumActionButtonGroup extends StatelessWidget {
   /// Whether they share the whole width.
   final bool justified;
 
-  /// Whether they can be used.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Their colour on a picture or a coloured ground.
   final SpectrumStaticColor? staticColor;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -318,7 +318,7 @@ class SpectrumToggleButtonGroup<T> extends StatelessWidget {
   /// Their colour on a picture or a coloured ground.
   final SpectrumStaticColor? staticColor;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.toggleButtonStyle]: the faces, words and
@@ -452,7 +452,7 @@ class SpectrumButtonGroup extends StatelessWidget {
   /// Along the page, or always under each other.
   final Axis direction;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

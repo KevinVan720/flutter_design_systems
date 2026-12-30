@@ -18,15 +18,15 @@ A combobox is a field that suggests matching items from a list as people type.
 - `RawOptionSearch<T>? search`: Finds the options for what is typed, in place of filtering `options`: a search over the network or a database.
 - `Duration? debounceDuration`: How long typing rests before `search` runs; null runs it at every change.
 - `String? labelText`: Names the field.
-- `String? hintText`: Placeholder text.
+- `String? hintText`: Shown while it is empty.
 - `T? value`: The current choice.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `String Function(T)? displayStringForOption`: An option's text; `toString` by default.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be taken; one that cannot is shown out of use, and the keys pass over it.
 - `bool requireSelection = false`: Whether the field must hold one of `options` when focus leaves it.
 - `String? errorText`: Validation text; non-null marks the field invalid.
-- `String? helperText`: Supporting text under the field.
-- `bool enabled = true`: Whether the field takes input.
+- `String? helperText`: The help text under it.
+- `bool enabled = true`: Whether it can be used.
 
 ## Find a city
 

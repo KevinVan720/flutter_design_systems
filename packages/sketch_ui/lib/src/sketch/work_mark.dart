@@ -45,7 +45,7 @@ class SketchWorkMark extends StatelessWidget {
   /// This mark's style, over [SketchThemeData.workMarkStyle]: `foregroundColor` the ring at work and the disc,
   /// `sideColor` the ring that waits.
   ///
-  /// Reads only `foreground`, `edge` and `motion`.
+  /// Uses only `foreground`, `edge` and `motion`.
   final SketchStyle? style;
 
   @override

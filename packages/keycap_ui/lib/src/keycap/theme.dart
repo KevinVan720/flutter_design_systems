@@ -17,6 +17,11 @@ import 'fonts.dart';
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
 /// component theme on [KeycapThemeData], then from the look's own default.
 ///
+/// A component uses `fill`, `foreground`, `edge`, `side`, `overlay`, `shape`,
+/// `borderRadius`, `padding`, `corners`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `depth` and `shadows`. Where it uses others, its
+/// `style` says so.
+///
 /// ```dart
 /// final wide = KeycapStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
 /// ```

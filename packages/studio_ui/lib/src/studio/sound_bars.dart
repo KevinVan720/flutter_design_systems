@@ -70,7 +70,7 @@ class StudioSoundBars extends StatelessWidget {
   /// corners the glass, `foreground` what is heard and the playhead, `edge`
   /// what is still to come, `iconColor` the newest bar of a recording.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
+  /// Uses only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
   /// `corners`, `depth`, `shadows` and `iconColor`.
   final StudioStyle? style;
 

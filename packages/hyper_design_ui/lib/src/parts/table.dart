@@ -69,7 +69,7 @@ class HyperTable extends StatelessWidget {
   /// Whether every second row has a grey ground, for a wide table.
   final bool striped;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [HyperThemeData.tableStyle]: the cells' words and their padding.

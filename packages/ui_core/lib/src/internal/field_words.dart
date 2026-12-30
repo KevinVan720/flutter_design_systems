@@ -123,7 +123,7 @@ class RawFieldWordsEntry extends SingleChildRenderObjectWidget {
   /// Whether it shows an error.
   final bool invalid;
 
-  /// Whether it must be filled.
+  /// Whether it has to be filled in.
   final bool required;
 
   @override

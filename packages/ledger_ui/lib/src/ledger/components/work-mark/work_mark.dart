@@ -46,7 +46,7 @@ class LedgerWorkMark extends StatelessWidget {
   /// This mark's style, over [LedgerComponentThemes.workMark]: `foregroundColor` the
   /// mark in every state, `sideColor` the ring the arc runs in.
   ///
-  /// Reads only `foregroundColor`, `sideColor` and `motion`.
+  /// Uses only `foregroundColor`, `sideColor` and `motion`.
   final LedgerStyle? style;
 
   @override

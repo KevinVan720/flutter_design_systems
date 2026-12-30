@@ -92,8 +92,8 @@ class LacquerCodeBlock extends StatelessWidget {
   /// panel, `edge` and `side` its line, `borderRadius`, `corners` or `shape`
   /// its outline, `textStyle` and `foreground` the code.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners` and `textStyle`.
+  /// Doesn't use `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `iconSize`. Also uses `edge`.
   final LacquerStyle? style;
 
   @override

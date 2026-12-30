@@ -56,8 +56,7 @@ class TermSlider extends StatefulWidget {
   /// Overrides, over the theme's [TermComponentThemes.slider]: `fill` (the
   /// heavy part), `foreground` (the block) and `edge` (the rule).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `mouseCursor`.
+  /// Doesn't use `padding`, `alignment` and `textStyle`.
   final TermStyle? style;
 
   /// The value.
@@ -315,8 +314,7 @@ class TermRangeSlider extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.slider]: `fill` (the
   /// heavy part), `foreground` (the blocks) and `edge` (the rule).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `mouseCursor`.
+  /// Doesn't use `padding`, `alignment` and `textStyle`.
   final TermStyle? style;
 
   /// The range.
@@ -513,7 +511,7 @@ class TermMeter extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.meter]: `fill` (the
   /// blocks, over the tone's colour) and `edge` (the dots of the cells left).
   ///
-  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
   /// `alignment` and `textStyle`.
   final TermStyle? style;
 
@@ -1062,8 +1060,8 @@ class TermRating extends StatefulWidget {
   /// marks given), `foreground` (the marks left and the count) and `edge`
   /// (the brackets at rest).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `mouseCursor`.
+  /// Doesn't use `side`, `shape`, `borderRadius`, `corners`, `padding` and
+  /// `alignment`.
   final TermStyle? style;
 
   /// The marks given, 0 to [max].

@@ -33,9 +33,9 @@ A number field takes a number, typed or changed in steps.
 - `bool required = false`: Whether it has to be filled in.
 - `String? semanticLabel`: What a screen reader calls it, where no `labelText` shows a name.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader says for a number: "12 hours".
-- `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

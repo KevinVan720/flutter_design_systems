@@ -1017,7 +1017,7 @@ class SketchLineChart extends StatelessWidget {
   /// The series.
   final List<SketchChartSeries> series;
 
-  /// The chart's name, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Overrides, over [SketchThemeData.chartStyle]: the paper behind it
@@ -1031,8 +1031,8 @@ class SketchLineChart extends StatelessWidget {
   /// [SketchThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
   /// and `shadows` don't apply: a chart is drawn on the page.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `motion`.
+  /// Doesn't use `overlay`, `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   /// How x reads.
@@ -1182,9 +1182,8 @@ class SketchBarChart extends StatelessWidget {
   /// [SketchThemeData.popoverStyle]. `shape`, `borderRadius`, `corners`
   /// and `shadows` don't apply: a chart is drawn on the page.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `motion`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   /// The series; a point's x is its category's index.
@@ -1193,7 +1192,7 @@ class SketchBarChart extends StatelessWidget {
   /// The categories' names.
   final List<String> categories;
 
-  /// The chart's name, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// A value as text.
@@ -1292,7 +1291,7 @@ class SketchPieChart extends StatelessWidget {
   /// The slices.
   final List<SketchPieSlice> slices;
 
-  /// The chart's name, for a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// A value as text.
@@ -1326,8 +1325,8 @@ class SketchPieChart extends StatelessWidget {
   /// `shape`, `borderRadius`, `corners` and `shadows` don't apply: each
   /// slice is outlined in its own colour.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle` and `motion`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1835,8 +1834,8 @@ class SketchSparkline extends StatelessWidget {
   /// `foreground`, `textStyle` and `motion` don't apply: a sparkline is
   /// one pencil line in a row of text.
   ///
-  /// Reads only `fill`, `iconColor`, `side`, `minimumSize`, `maximumSize` and
-  /// `fixedSize`.
+  /// Doesn't use `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

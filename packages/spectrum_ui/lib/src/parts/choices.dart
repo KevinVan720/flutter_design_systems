@@ -245,13 +245,13 @@ class SpectrumCheckbox extends StatelessWidget {
   /// what is round it; its form's when null.
   final bool? emphasized;
 
-  /// What a screen reader says in place of the words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
@@ -355,13 +355,13 @@ class SpectrumRadio<T> extends StatelessWidget {
   /// what is round it; its form's when null.
   final bool? emphasized;
 
-  /// What a screen reader says in place of the words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.
@@ -471,16 +471,16 @@ class SpectrumRadioGroup<T> extends StatelessWidget {
   /// Whether one has to be chosen.
   final bool required;
 
-  /// The group's name over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it; [labelText] when null.
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
   /// Each choice's look over [SpectrumThemeData.radioStyle].
@@ -693,13 +693,13 @@ class SpectrumSwitch extends StatelessWidget {
   /// what is round it; its form's when null.
   final bool? emphasized;
 
-  /// What a screen reader says in place of the words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.

@@ -21,7 +21,7 @@ A multi-select is a field that holds several answers from a list.
 - `String? hintText`: Shown while nothing is chosen.
 - `String? helperText`: Help below it.
 - `String? errorText`: What is wrong, below it; the red jewel lights.
-- `FocusNode? focusNode`: Its focus.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `StreamlineStyle? menuStyle`: The list's style over `StreamlineThemeData.menuStyle`.
 
 ## Its pieces

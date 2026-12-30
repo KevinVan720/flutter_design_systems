@@ -74,7 +74,7 @@ class AuroraTabBar extends StatelessWidget {
   /// Whether they share the page's width.
   final bool expand;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Their look over [AuroraThemeData.tabStyle]: the light, the words, the

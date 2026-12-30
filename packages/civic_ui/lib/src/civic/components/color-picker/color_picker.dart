@@ -115,9 +115,7 @@ class CivicColorPicker extends StatefulWidget {
   /// `depth` and `shadows` don't apply: its wells are sunk into the page, with
   /// no raised surface.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize` and `tapTargetSize`.
+  /// Doesn't use `foreground`. Also uses `tapTargetSize`.
   final CivicStyle? style;
 
   @override

@@ -38,7 +38,7 @@ class CivicSpinner extends StatelessWidget {
 
   /// Overrides for this spinner's look.
   ///
-  /// Reads only `foreground`, `edge` and `textStyle`.
+  /// Uses only `foreground`, `edge` and `textStyle`.
   final CivicStyle? style;
 
   @override

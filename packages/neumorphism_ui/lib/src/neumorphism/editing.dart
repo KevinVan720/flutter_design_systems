@@ -144,9 +144,7 @@ class NeumorphicTextContextMenu extends StatelessWidget {
 
   /// Selection-menu styling before menuStyle.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final NeumorphicStyle? style;
 
   /// Where the selection is: the menu stands above it, or below when there is no space.

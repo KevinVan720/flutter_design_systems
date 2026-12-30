@@ -25,6 +25,10 @@ const double _hueFreeLightTone = 90;
 /// `WidgetStateProperty`, read from a part's `style:` first, then from its
 /// component theme on [StudioThemeData], then from the look's own default.
 ///
+/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
+/// `minimumSize`, `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`, `depth`, `mouseCursor`, `shadows`,
+/// `backgroundBuilder` and `foregroundBuilder`. Where it uses others, its `style` says so.
+///
 /// ```dart
 /// const wide = StudioStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
 /// ```

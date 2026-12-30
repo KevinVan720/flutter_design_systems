@@ -98,7 +98,7 @@ class SpectrumTabs extends StatelessWidget {
   /// In a row over the page, or in a column beside it.
   final Axis direction;
 
-  /// What a screen reader calls them.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Their look over [SpectrumThemeData.tabStyle]: the words and the icons;

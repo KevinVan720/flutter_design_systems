@@ -371,16 +371,16 @@ class MinimalInputRow extends StatefulWidget {
   /// value's colour and text style, and `iconColor` and `iconSize` the glyph.
   final MinimalStyle? style;
 
-  /// The text; null keeps its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// What is wrong with it; null when nothing is.
   final String? errorText;
 
-  /// Its focus; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Reports each edit.
@@ -397,7 +397,7 @@ class MinimalInputRow extends StatefulWidget {
   /// {@endtemplate}
   final TextInputAction? textInputAction;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@template minimal.readOnly}

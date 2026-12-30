@@ -57,7 +57,7 @@ class Fluent2Host extends StatelessWidget {
   /// The theme in dark mode; null is Fluent 2's own ([Fluent2ThemeData.lapis]).
   final Fluent2ThemeData? dark;
 
-  /// Pins the appearance; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour Fluent 2's parts follow (scroll physics,

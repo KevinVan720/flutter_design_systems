@@ -19,8 +19,8 @@ An icon button is a button with a symbol in place of words.
 - `bool? selected`: Whether a toggle is on: its face is printed. Null when it is no toggle.
 - `bool small = false`: The compact size.
 - `bool flat = false`: Whether it shows no key at rest, as a bar's quiet action.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`PolariscopeIcon`](plastic.md).
 

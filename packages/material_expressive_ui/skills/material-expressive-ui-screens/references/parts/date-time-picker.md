@@ -15,8 +15,8 @@ A date-time picker takes a day and a time as one answer.
 
 - `required DateTime? value`: The day and time, or null while none is set.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `String? label`: The field's name: Call starts.
 - `String? supportingText`: The line under the field.
 - `String? errorText`: What is wrong, under the field in the error colour: the outline and the label take the error colour.

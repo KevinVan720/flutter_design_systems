@@ -84,7 +84,7 @@ class ApplianceBoard<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This part's style, over [ApplianceThemeData.boardStyle]: `fill`, `foreground`, `edge`,

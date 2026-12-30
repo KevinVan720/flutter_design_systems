@@ -45,7 +45,7 @@ class LedgerDivider extends StatelessWidget {
 
   /// Its look, over `components.divider`.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// Uses only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 

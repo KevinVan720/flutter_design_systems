@@ -57,19 +57,19 @@ class NothingDateField extends StatelessWidget {
   /// null turns the field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it takes.
+  /// The first day that can be chosen.
   final DateTime? firstDate;
 
-  /// The last day it takes.
+  /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.
@@ -187,13 +187,13 @@ class NothingTimeField extends StatelessWidget {
   /// Whether the hours go to 24; as the device has it when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether it has to be filled in.

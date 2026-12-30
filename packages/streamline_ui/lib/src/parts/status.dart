@@ -417,7 +417,7 @@ class StreamlineSpinner extends StatefulWidget {
   /// Its width and height.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.spinnerStyle]: its own light

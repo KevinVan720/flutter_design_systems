@@ -85,9 +85,7 @@ class CyberdeckDialog extends StatelessWidget {
   /// widens the 480 the dialog stands at most), `foreground` and
   /// `textStyle` for the title, `iconSize`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -474,10 +472,6 @@ class CyberdeckSheet extends StatelessWidget {
   final List<Widget> footer;
 
   /// Overrides, over [CyberdeckThemeData.sheetStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -685,9 +679,7 @@ class CyberdeckToaster extends StatelessWidget {
   /// for the message, `iconSize`, `minimumSize` (its width widens the 440 a
   /// toast stands at most).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `iconSize`.
   final CyberdeckStyle? style;
 
   @override
@@ -1020,9 +1012,6 @@ class CyberdeckSideSheet extends StatelessWidget {
   ///
   /// `shape`, `borderRadius` and `corners` don't apply: a side sheet stands
   /// flush to the window's side, square.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1204,11 +1193,9 @@ class CyberdeckActionSheet extends StatelessWidget {
   /// Overrides for every button, over [CyberdeckThemeData.actionSheetStyle]
   /// and the buttons' own theme: any of a button's slots.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `iconSize`, `mouseCursor`,
+  /// `depth`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final CyberdeckStyle? style;
 
   @override
@@ -1306,8 +1293,7 @@ class CyberdeckPopover extends StatelessWidget {
   /// `corners`, `padding`, `minimumSize` (its width is the narrowest the
   /// panel stands, 120 by default).
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground` and `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1421,8 +1407,7 @@ class CyberdeckHoverCard extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.popoverStyle] and
   /// [CyberdeckThemeData.menuStyle], as [CyberdeckPopover.style].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground` and `textStyle`.
   final CyberdeckStyle? style;
 
   /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
@@ -1533,10 +1518,6 @@ class CyberdeckTooltip extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.tooltipStyle]: `fill`, `edge` or
   /// `side`, `shape`, `corners`, `padding`, `foreground`, `textStyle`,
   /// `minimumSize` (its width widens the 240 a tip stands at most).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final CyberdeckStyle? style;
 
   @override
@@ -1817,9 +1798,7 @@ class CyberdeckMenu extends StatelessWidget {
   /// the narrowest the panel stands, 180 by default); the rows' `overlay` by
   /// state, `padding`, `foreground`, `textStyle` and `iconSize`.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize` and `mouseCursor`.
+  /// Also uses `iconColor`, `overlay`, `iconSize` and `mouseCursor`.
   final CyberdeckStyle? style;
 
   @override
@@ -2181,9 +2160,7 @@ class CyberdeckContextMenu extends StatelessWidget {
   /// Overrides, over [CyberdeckThemeData.menuStyle], as [CyberdeckMenu.style];
   /// the panel stands 180 to 300 wide unless `minimumSize` widens it.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Also uses `overlay`.
   final CyberdeckStyle? style;
 
   @override

@@ -228,7 +228,7 @@ class HologramMenu extends StatelessWidget {
   /// Builds the anchor.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How it lines up with what opens it: with its start, its middle or its end.
@@ -361,22 +361,22 @@ class HologramSelect<T extends Object> extends StatelessWidget {
   /// Called with the value chosen; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// The label over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words shown while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// The error under it.
+  /// The error text under it.
   final String? errorText;
 
-  /// Whether a value is required.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The control's style over the theme's.
