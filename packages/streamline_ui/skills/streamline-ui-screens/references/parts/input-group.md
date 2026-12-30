@@ -19,14 +19,14 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `String? hintText`: Shown while the line is empty.
 - `String? helperText`: Help below it.
 - `String? errorText`: What is wrong, below it; the red jewel lights.
-- `String? semanticLabel`: What a screen reader calls it, when it has no `label`.
+- `String? semanticLabel`: The name for a screen reader, when it has no `label`.
 - `String? prefix`: Words on a nameplate before the line, such as a currency.
 - `String? suffix`: Words on a nameplate after the line, such as a unit.
 - `Widget? trailing`: A key at the window's end, such as a `StreamlineFieldButton`.
 - `ValueChanged<String>? onChanged`: Called with the text after each change.
-- `ValueChanged<String>? onSubmitted`: Called on Enter.
+- `ValueChanged<String>? onSubmitted`: Called with Enter.
 - `TextInputType keyboardType = TextInputType.text`: The keyboard a phone shows.
-- `List<TextInputFormatter>? inputFormatters`: What it lets through.
+- `List<TextInputFormatter>? inputFormatters`: Formatters that change or limit what is typed.
 - `bool enabled = true`: Whether it can be used.
 
 ## Weigh a parcel

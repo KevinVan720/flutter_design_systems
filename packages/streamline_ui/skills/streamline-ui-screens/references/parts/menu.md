@@ -16,21 +16,21 @@ A menu is a list of commands or choices that opens from a button.
 
 - `required List<StreamlineMenuEntry> entries`: The items: each a `StreamlineMenuEntry` with a label and `onPressed`, an optional icon, shortcut and `children` for a submenu. `checked` marks the one in force.
 - `required Widget Function(BuildContext, RawOverlayAnchor) builder`: Builds the anchor; its `RawOverlayAnchor` opens, closes and toggles the menu.
-- `RawPopoverAlign align = RawPopoverAlign.start`: The edge of what opens it that it lines up with: its start, or its end where it stands at the end of a row or a page.
+- `RawPopoverAlign align = RawPopoverAlign.start`: The edge of the button that the menu lines up with.
 - `String? semanticLabel`: Names the menu for a screen reader.
 
 ## Its pieces
 
 `StreamlineMenuEntry(…)`
 
-- `required String label`: Its words.
-- `Widget? labelWidget`: Its words as a widget, such as a `StreamlineSwap` that changes while the menu is open; a screen reader hears `label`.
-- `VoidCallback? onPressed`: Called when chosen; null turns it off.
-- `Widget? icon`: An icon before the words.
-- `bool? checked`: Whether it is the choice in force: a check at its end, and a screen reader says so.
-- `String? shortcut`: A keyboard shortcut shown after the words.
-- `bool isDestructiveAction = false`: Whether the action destroys something.
-- `List<StreamlineMenuEntry>? children`: A submenu's entries, for a `StreamlineMenuBar` or a `StreamlineContextMenu`; a `StreamlineMenu` opens none.
+- `required String label`: Its text.
+- `Widget? labelWidget`: A widget in place of `label`, as a `StreamlineSwap` that changes while the menu is open.
+- `VoidCallback? onPressed`: Called when chosen; null disables it.
+- `Widget? icon`: An icon before the text.
+- `bool? checked`: Whether it is the option in use, shown by a check mark and told by a screen reader.
+- `String? shortcut`: A keyboard shortcut after the text.
+- `bool isDestructiveAction = false`: Whether the action destroys something; the text is then in the error colour.
+- `List<StreamlineMenuEntry>? children`: The entries of a submenu, in a `StreamlineMenuBar` or a `StreamlineContextMenu`.
 
 `StreamlineMenuEntry.divider(…)`: A line between groups of entries. Without `label`, `labelWidget`, `onPressed`, `icon`, `checked`, `shortcut`, `isDestructiveAction`, `children`.
 

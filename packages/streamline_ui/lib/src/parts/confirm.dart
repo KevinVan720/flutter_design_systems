@@ -20,18 +20,13 @@ export 'package:ui_core/ui_core.dart'
 // that is held.
 const double _groove = 56, _rim = 7, _holdWidth = 176;
 
-/// Slide to confirm: a knurled chrome knob in a dark slot, for a step that
-/// should never happen by accident, like paying. The knob goes with the finger
-/// or the mouse along a notched track, and the lamp under the slot lights the
-/// way it has come. At the end, where a lit socket marks the place, it
-/// confirms; let go before, it runs back.
+/// Slide to confirm, for a step that shouldn't happen by accident, as a
+/// payment. The user drags a knob to the end, or uses the arrow keys and Enter.
+/// Let go earlier, the knob goes back.
 ///
-/// [onConfirm] may return a Future: the knob shows the work, then a check, or it
-/// runs back when it fails. Done stays done; to start again, give it a new key.
-///
-/// Without sliding: press the knob, then the place at the end of the slot. With
-/// the keyboard, the arrow keys and End move the knob and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// [onConfirm] may return a Future: the knob shows that it is working, then a
+/// check, or it goes back when the Future fails. When done it stays done; give
+/// it a new key to start again.
 ///
 /// ```dart
 /// StreamlineSlideToConfirm(
@@ -43,7 +38,7 @@ const double _groove = 56, _rim = 7, _holdWidth = 176;
 ///
 /// {@category Actions}
 class StreamlineSlideToConfirm extends StatelessWidget {
-  /// A slot that says [label] and calls [onConfirm] at its end.
+  /// A slider with [label] that calls [onConfirm] at its end.
   const StreamlineSlideToConfirm({
     super.key,
     required this.label,
@@ -58,26 +53,28 @@ class StreamlineSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the slot: what sliding does.
+  /// The text in the slot, which says what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs, it
-  /// can't be slid again.
+  /// Called at the end; null disables it. It can't be used again while the
+  /// returned Future runs.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The text while the Future of [onConfirm] runs; null says "Working" in the
+  /// user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The text when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// The icon on the knob; null: an arrow.
+  /// The icon on the knob; null shows an arrow.
   final Widget? icon;
 
-  /// Whether it deletes something: the slot lights in signal red.
+  /// Whether the action destroys something. The slot then lights up red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error of [onConfirm]; null reports it as Flutter's errors
+  /// are.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -86,9 +83,9 @@ class StreamlineSlideToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [StreamlineThemeData.confirmStyle]: `backgroundColor` (the
-  /// glass of its run), `foregroundColor` and `textStyle` (its words), and its
-  /// own light ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.confirmStyle]. Uses `backgroundColor`
+  /// for the lit slot, `foregroundColor`, `textStyle` and its effects
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -295,16 +292,13 @@ class StreamlineSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a catalin key pressed into its bezel and lit from behind
-/// while it is held, for a step that should never happen by accident, like
-/// deleting. The light goes through the key from its start; once all of it is
-/// lit it confirms. Let go before, it goes back and says to keep holding.
+/// Hold to confirm, for a step that shouldn't happen by accident, as deleting.
+/// The user holds the button, Enter or Space until a light has gone through it.
+/// With a screen reader it takes two steps instead.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held lights it as well. A screen reader gets two steps in its
-/// place.
+/// [onConfirm] may return a Future: the button shows that it is working, then a
+/// check, or that it failed. When done it stays done; give it a new key to
+/// start again.
 ///
 /// ```dart
 /// StreamlineHoldToConfirm(
@@ -316,7 +310,8 @@ class StreamlineSlideToConfirm extends StatelessWidget {
 ///
 /// {@category Actions}
 class StreamlineHoldToConfirm extends StatelessWidget {
-  /// A key that says [label] and calls [onConfirm] once it is lit through.
+  /// A button with [label] that calls [onConfirm] when it has been held long
+  /// enough.
   const StreamlineHoldToConfirm({
     super.key,
     required this.label,
@@ -332,30 +327,32 @@ class StreamlineHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The label, which says what holding does.
   final String label;
 
-  /// Called once it is lit through; null turns it off. While the Future it
-  /// returns runs, it can't be held again.
+  /// Called when it has been held for [duration]; null disables it. It can't be
+  /// used again while the returned Future runs.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long to hold it.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while the Future of [onConfirm] runs; null says "Working" in the
+  /// user's language.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; null says "Done" in the user's language.
   final String? doneLabel;
 
-  /// The icon before the words; null: none.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it deletes something: a dark key with a red legend, which lights in
-  /// signal red.
+  /// Whether the action destroys something. The button is then dark with a red
+  /// label and lights up red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error of [onConfirm]; null reports it as Flutter's errors
+  /// are.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -364,10 +361,9 @@ class StreamlineHoldToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [StreamlineThemeData.confirmStyle]: `backgroundColor` (the
-  /// glass that lights it), `foregroundColor` and `textStyle` (its words), and
-  /// its own light ([StreamlineFinishStyle.asStyle],
-  /// [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.confirmStyle]. Uses `backgroundColor`
+  /// for the light, `foregroundColor`, `textStyle` and its effects
+  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

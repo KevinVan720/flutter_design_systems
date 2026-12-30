@@ -18,7 +18,7 @@ An app bar names the current page and holds its main actions.
 - `Widget? leading`: A key before the title; null shows Back when the route can pop.
 - `List<Widget> actions = const []`: Keys at the end of the bar.
 - `bool automaticallyImplyLeading = true`: Whether a Back key shows when the route can pop.
-- `double titleSpacing = 20`: Room before the title when there is no leading key.
+- `double titleSpacing = 20`: The space before the title when no button is there.
 
 Used with it: [`StreamlineButton`](button.md).
 

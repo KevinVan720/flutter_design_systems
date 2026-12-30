@@ -4,11 +4,11 @@ import 'package:ui_core/ui_core.dart';
 import 'choices.dart';
 import 'menus.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
-/// exported.
+/// A calendar with named ranges to choose, as "Last 7 days". They are in a list
+/// beside the months, or in a row above them when there is too little space.
+/// Not exported.
 class StreamlineNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// The [ranges] of [calendar], which shows [months] months in [width].
   const StreamlineNamedRanges({
     super.key,
     required this.controller,
@@ -19,7 +19,7 @@ class StreamlineNamedRanges extends StatelessWidget {
     required this.calendar,
   });
 
-  /// What the calendar shows and has chosen.
+  /// The controller of the calendar.
   final RawCalendarController controller;
 
   /// The ranges.
@@ -28,16 +28,16 @@ class StreamlineNamedRanges extends StatelessWidget {
   /// How many months show.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// The least width of the months when the list is beside them.
   final double width;
 
-  /// Called with the range that is pressed.
+  /// Called with the range the user pressed.
   final ValueChanged<RawDateRange> onChanged;
 
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list with the space beside it.
   static const double room = 208;
 
   static const double _gap = 16;

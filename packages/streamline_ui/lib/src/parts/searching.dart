@@ -7,7 +7,7 @@ import 'common.dart';
 import 'menus.dart' show StreamlineMenuItem;
 import 'status.dart' show StreamlineSpinner;
 
-/// The ring of lamps and its word.
+/// What a list of options shows while its search runs: a spinner and a text.
 Widget streamlineSearching(BuildContext context) {
   final theme = StreamlineTheme.of(context);
   return Padding(
@@ -27,8 +27,8 @@ Widget streamlineSearching(BuildContext context) {
   );
 }
 
-/// What happened, and Try again as an option's row, lit while the keys are on
-/// it: the focus stays in the field.
+/// What a list of options shows when its search failed, with a row to try
+/// again. The focus stays in the field.
 Widget streamlineSearchFailed(BuildContext context, RawSearchError error) {
   final theme = StreamlineTheme.of(context);
   final words = RawWidgetsLocalizations.of(context);

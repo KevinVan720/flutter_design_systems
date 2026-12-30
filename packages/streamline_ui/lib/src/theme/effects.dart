@@ -4,26 +4,26 @@ import 'package:ui_core/ui_core.dart';
 
 import 'style.dart';
 
-/// How chrome is polished.
+/// How the chrome is polished.
 ///
 /// {@category Theme}
 enum StreamlineFinish {
-  /// A mirror with every change of tone eased: sky, a soft horizon, the dark
-  /// ground and one warm bounce. Streamline's own.
+  /// A mirror with soft changes from light to dark. The default.
   mirror,
 
-  /// Satin polish: a light top easing to mid grey, a quiet bounce.
+  /// A satin polish: light at the top, grey at the bottom, with a faint
+  /// reflection.
   satin,
 
-  /// Brushed metal: the simplest ramp, almost flat.
+  /// Brushed metal, almost flat.
   brushed,
 }
 
-/// A finish for one part, or one kind of part.
+/// A finish for one component, or for every component of a kind.
 ///
 /// {@category Theme}
 extension StreamlineFinishStyle on StreamlineFinish {
-  /// Carries a part's own finish in its style ([asStyle]).
+  /// The place of a finish in a style. [asStyle] fills it.
   static const RawStyleSlot<StreamlineFinish> slot =
       RawStyleSlot<StreamlineFinish>('streamline.finish', lerp: _lerp);
 
@@ -33,8 +33,8 @@ extension StreamlineFinishStyle on StreamlineFinish {
     double t,
   ) => t < 0.5 ? a : b;
 
-  /// This finish as a part's style: on the part, or on the theme for every
-  /// part of its kind. The rest of its light stays the theme's.
+  /// This finish as a `style`, for one component or, in the theme, for all of
+  /// its kind. The other effects stay the theme's.
   ///
   /// ```dart
   /// StreamlineButton.chrome(style: StreamlineFinish.brushed.asStyle(), onPressed: open, child: const Text('Open'))
@@ -44,16 +44,15 @@ extension StreamlineFinishStyle on StreamlineFinish {
   );
 }
 
-/// How strongly Streamline's materials answer the light and the pointer.
+/// How strongly the chrome, plastic and enamel shine and follow a mouse.
 ///
-/// Four presets run from [vivid] to [plain]; every knob can be set on its own.
-/// Text stays solid in every preset, and the contrast floor (4.5:1 for text,
-/// 3:1 for marks) holds at every pointer position.
+/// Four presets go from [vivid] to [plain], and each value can be set by
+/// itself. Text can be read in all of them.
 ///
 /// {@category Theme}
 @immutable
 class StreamlineEffects with Diagnosticable {
-  /// Every knob given explicitly; the defaults are [standard]'s.
+  /// Effects with every value given; the defaults are those of [standard].
   const StreamlineEffects({
     this.finish = StreamlineFinish.mirror,
     this.reflection = 0.5,
@@ -64,16 +63,16 @@ class StreamlineEffects with Diagnosticable {
        assert(glossReflection >= 0 && glossReflection <= 1),
        assert(lampGlow >= 0 && lampGlow <= 1);
 
-  /// A brighter reflection under the pointer.
+  /// A brighter reflection under the mouse.
   static const StreamlineEffects vivid = StreamlineEffects(
     reflection: 0.75,
     glossReflection: 0.25,
   );
 
-  /// Streamline's default.
+  /// The default.
   static const StreamlineEffects standard = StreamlineEffects();
 
-  /// Satin chrome, a fainter reflection, a softer lamp.
+  /// Satin chrome, with a fainter reflection and a softer lamp.
   static const StreamlineEffects quiet = StreamlineEffects(
     finish: StreamlineFinish.satin,
     reflection: 1 / 3,
@@ -81,8 +80,8 @@ class StreamlineEffects with Diagnosticable {
     lampGlow: 0.6,
   );
 
-  /// Brushed chrome, no reflection under the pointer, no ornament. Focus still
-  /// shows: the lamp lights the gap round the part.
+  /// Brushed chrome, without a reflection under the mouse and without ornament.
+  /// The focus light still shows.
   static const StreamlineEffects plain = StreamlineEffects(
     finish: StreamlineFinish.brushed,
     reflection: 0,
@@ -91,39 +90,34 @@ class StreamlineEffects with Diagnosticable {
     lampGlow: 0.3,
   );
 
-  /// How chrome is polished.
+  /// How the chrome is polished.
   final StreamlineFinish finish;
 
-  /// The lamp's reflection in chrome under a mouse pointer, 0 for none.
+  /// How strongly chrome reflects the lamp under a mouse, 0 to 1; 0 shows no
+  /// reflection.
   ///
-  /// One upright streak stands exactly under the pointer and follows it; it
-  /// fades in within 80 ms and out within 150 ms, and is never there at rest.
-  /// In dark mode it is half as strong, since cream on navy shows far more
-  /// than white on silver.
+  /// The reflection is an upright streak that follows the pointer and goes when
+  /// it leaves. In dark mode it is half as strong.
   final double reflection;
 
-  /// The same reflection in glossy catalin and enamel and in a window's glass,
-  /// 0 for none.
-  ///
-  /// On a key or a row it shows as much in dark mode as in light mode, and a
-  /// little more on a small key than on a large one; on flat enamel it is
-  /// round. A window's glass keeps it faint, behind what is written there.
+  /// How strongly glossy plastic, enamel and glass reflect the lamp under a
+  /// mouse, 0 to 1; 0 shows no reflection.
   final double glossReflection;
 
-  /// Speed lines, halftone, portholes and sparkles on large
-  /// surfaces (pages, hero cards, bars). Parts never carry ornament.
+  /// Whether large surfaces, as pages, cards and bars, have ornament: lines,
+  /// dots and sparkles.
   final bool ornament;
 
-  /// How far a lit lamp's light spills past a part (focus, lit legends),
-  /// 0 to 1. The lit gap round a focused part always shows.
+  /// How far the light of the focus and of a lit label reaches past its edge, 0
+  /// to 1. The focus shows at 0 too.
   final double lampGlow;
 
-  /// Carries a part's own effects in its style ([asStyle]).
+  /// The place of the effects in a style. [asStyle] fills it.
   static const RawStyleSlot<StreamlineEffects> slot =
       RawStyleSlot<StreamlineEffects>('streamline.effects', lerp: lerp);
 
-  /// These effects as a part's style: on the part, or on the theme for every
-  /// part of its kind, in place of the theme's own.
+  /// These effects as a `style`, for one component or, in the theme, for all of
+  /// its kind, in place of the theme's.
   ///
   /// ```dart
   /// StreamlineThemeData.light().copyWith(buttonStyle: StreamlineEffects.plain.asStyle())
@@ -132,7 +126,7 @@ class StreamlineEffects with Diagnosticable {
     slots: {slot: WidgetStatePropertyAll<StreamlineEffects>(this)},
   );
 
-  /// The effects [t] of the way from [a] to [b].
+  /// The effects at [t] between [a] and [b].
   static StreamlineEffects lerp(
     StreamlineEffects a,
     StreamlineEffects b,
@@ -146,7 +140,7 @@ class StreamlineEffects with Diagnosticable {
     lampGlow: a.lampGlow + (b.lampGlow - a.lampGlow) * t,
   );
 
-  /// A copy with the given knobs replaced.
+  /// A copy with the given values replaced.
   StreamlineEffects copyWith({
     StreamlineFinish? finish,
     double? reflection,

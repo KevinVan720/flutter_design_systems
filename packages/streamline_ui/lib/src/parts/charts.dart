@@ -21,23 +21,24 @@ export 'chart_marks.dart' show streamlineSeriesColor, streamlineSeriesInk;
 /// {@category Charts}
 typedef StreamlineChartSeries = RawChartSeries;
 
-/// One point of a series: an x and a y (null where a value is missing).
+/// One point of a series: an x value and a y value, which is null where it is
+/// missing.
 ///
 /// {@category Charts}
 typedef StreamlineChartPoint = RawChartPoint;
 
-/// What a chart's x values are: numbers, times or categories.
+/// What the x values of a chart are: numbers, times or categories.
 ///
 /// {@category Charts}
 typedef StreamlineChartXAxis = RawChartXAxis;
 
-/// A picked point: its series and its index.
+/// A picked point: the index of its series and its own.
 ///
 /// {@category Charts}
 typedef StreamlineChartPointRef = RawChartPointRef;
 
-/// How values are written: a prefix, a suffix, digits, in the reader's
-/// language.
+/// How values are written: a prefix, a suffix and the number of decimals, in
+/// the user's language.
 ///
 /// {@category Charts}
 typedef StreamlineChartValueFormat = RawChartValueFormat;
@@ -72,7 +73,7 @@ String _xWords(
 // beside it, which stands half a [line] below the foot.
 double _namesGap(double line) => math.max(8, line / 2 + 2);
 
-/// The chrome cap on a highlighted bar's end, inside its value.
+/// Draws the chrome cap at the end of a highlighted bar.
 void _cap(Canvas c, Metal m, Rect bar, bool hangs) {
   final h = math.min(6.0, bar.height);
   final at = Rect.fromLTWH(
@@ -102,7 +103,8 @@ void _cap(Canvas c, Metal m, Rect bar, bool hangs) {
     ..rrect(r.deflate(0.4), Ink(const Color(0x80101418)), stroke: 0.8);
 }
 
-/// Where bars stand: each category's slots, side by side by series.
+/// Where the bars stand: side by side for each category, in the order of the
+/// series.
 class _Bars {
   _Bars(this.d)
     : n = math.max(1, d.series.length),
@@ -128,8 +130,8 @@ class _Bars {
     return d.x.map(x) - group / 2 + place * (width + gap);
   }
 
-  /// The slot of [series] at [x]: the plot's whole height, or as much as the
-  /// scale uses from its zero.
+  /// The slot of [series] at [x], as high as the plot, or down to the zero
+  /// line.
   RRect slot(int series, double x) {
     final round = Radius.circular(math.min(6, width * 0.32));
     final foot = d.y.min < 0 ? round : Radius.zero;
@@ -147,7 +149,7 @@ class _Bars {
     );
   }
 
-  /// Every bar standing over the category at [index]; a zero stands none.
+  /// The bars of the category at [index]. A zero has none.
   Iterable<(int, Rect, double)> at(int index) sync* {
     for (final (i, s) in d.series.indexed) {
       if (index >= s.points.length) continue;
@@ -156,8 +158,8 @@ class _Bars {
     }
   }
 
-  /// The glass of [series] at [x] up to [y], not zero: at least 3 px, so the
-  /// least value still reads as more than none.
+  /// The bar of [series] at [x] up to [y], at least 3 high, so that the least
+  /// value can be told from none.
   Rect glass(int series, double x, double y) {
     final left = _left(series, x) + _inset;
     final right = left + width - 2 * _inset;
@@ -173,8 +175,8 @@ class _Bars {
   }
 }
 
-/// The card: its scale, its figures and its marks at rest. It is painted
-/// again only when they change, not as a pointer moves over the chart.
+/// The scale, the numbers and the values of a chart. It is painted again only
+/// when they change, not when a pointer moves over them.
 class _Card extends CustomPainter {
   _Card({
     required this.m,
@@ -422,9 +424,8 @@ class _Card extends CustomPainter {
       old.highlighted != highlighted;
 }
 
-/// What picking does: the lamps behind a category's bars come on; over
-/// traces the needle stands at the value, as on a radio dial, and the markers
-/// it crosses light up.
+/// What shows the picked point: the bars of its category light up, or a needle
+/// stands at it and its markers light up.
 class _Pick extends CustomPainter {
   _Pick(this.m, this.d, this.mark, this.highlighted);
 
@@ -502,9 +503,8 @@ class _Pick extends CustomPainter {
       old.highlighted != highlighted;
 }
 
-/// Stands a picked point's tag inside the window, on the side and at the
-/// height where it hides least: never the needle or the bars it reads, and
-/// as few of the values beside them as it can.
+/// Puts the tag of a picked point where it hides the fewest values, and never
+/// over the needle or the picked bars.
 class _TagLayout extends SingleChildLayoutDelegate {
   _TagLayout(this.d, this.mark, this.gap);
 
@@ -863,13 +863,10 @@ class _Cartesian extends StatelessWidget {
   }
 }
 
-/// Values over a continuous x, as pen traces on an instrument's printed card
-/// behind glass.
+/// A line chart. Each series has its own colour and marker.
 ///
-/// Each series has its own ink and its own marker. A pointer, a finger or the
-/// arrow keys move the needle along the card, as on a radio dial: lamps light
-/// behind the points it crosses, and a tag reads their values. A missing value
-/// breaks its trace.
+/// A mouse, a finger or the arrow keys pick a point: a needle stands at it, and
+/// a tag shows the values. A missing value leaves a gap in the line.
 ///
 /// ```dart
 /// StreamlineLineChart(
@@ -916,7 +913,7 @@ class StreamlineLineChart extends StatelessWidget {
   /// What the x values are.
   final StreamlineChartXAxis xAxis;
 
-  /// Names for whole x values (days, months).
+  /// The names of whole x values, as days or months.
   final List<String>? categories;
 
   /// Writes an x value.
@@ -925,26 +922,26 @@ class StreamlineLineChart extends StatelessWidget {
   /// Writes a y value.
   final String Function(double value)? formatY;
 
-  /// Whether the y scale reaches zero.
+  /// Whether the y scale starts at zero.
   final bool yIncludesZero;
 
-  /// The card's height.
+  /// The height of the chart.
   final double height;
 
-  /// A sentence on what the data shows, for a screen reader; one from the
-  /// data when null.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// Called with the picked point, or null.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<StreamlineChartPointRef?>? onActivePointChanged;
 
-  /// The words on an empty card; the reader's words for "No results" when
-  /// null.
+  /// The text in a chart without values; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Its style over [StreamlineThemeData.chartStyle]: `foregroundColor` and
-  /// `textStyle` (its words), and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.chartStyle]. Uses `foregroundColor`,
+  /// `textStyle` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -977,8 +974,7 @@ class StreamlineLineChart extends StatelessWidget {
   }
 }
 
-/// Values over a continuous x as [StreamlineLineChart] draws them, each trace
-/// over a printed halftone of its ink, down to zero.
+/// A line chart with the area under each line filled with dots, down to zero.
 ///
 /// ```dart
 /// StreamlineAreaChart(
@@ -1024,7 +1020,7 @@ class StreamlineAreaChart extends StatelessWidget {
   /// What the x values are.
   final StreamlineChartXAxis xAxis;
 
-  /// Names for whole x values (days, months).
+  /// The names of whole x values, as days or months.
   final List<String>? categories;
 
   /// Writes an x value.
@@ -1033,21 +1029,21 @@ class StreamlineAreaChart extends StatelessWidget {
   /// Writes a y value.
   final String Function(double value)? formatY;
 
-  /// The card's height.
+  /// The height of the chart.
   final double height;
 
-  /// A sentence on what the data shows, for a screen reader; one from the
-  /// data when null.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// Called with the picked point, or null.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<StreamlineChartPointRef?>? onActivePointChanged;
 
-  /// The words on an empty card; the reader's words for "No results" when
-  /// null.
+  /// The text in a chart without values; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Its style over [StreamlineThemeData.chartStyle]: as
+  /// Its style, over [StreamlineThemeData.chartStyle]. Uses the same as
   /// [StreamlineLineChart.style].
   final StreamlineStyle? style;
 
@@ -1081,14 +1077,12 @@ class StreamlineAreaChart extends StatelessWidget {
   }
 }
 
-/// Values by category, as bars of coloured glass in slots cut in an
-/// instrument's card.
+/// A bar chart, with bars of coloured glass. Each series has its own colour and
+/// pattern.
 ///
-/// Each series has its own glass and its own casting: plain, reeded across,
-/// reeded along. Picking a category lights the lamps behind its bars, and a
-/// tag reads their values; [highlightedIndex] marks one category (today's):
-/// its glass in the accent under a chrome cap, its name bold. A zero or a
-/// missing value leaves its slot empty.
+/// Picking a category lights its bars, and a tag shows the values.
+/// [highlightedIndex] marks one category, as today. A zero or a missing value
+/// leaves the slot empty.
 ///
 /// ```dart
 /// StreamlineBarChart(
@@ -1125,7 +1119,7 @@ class StreamlineBarChart extends StatelessWidget {
     this.style,
   });
 
-  /// The series; a point's x is its category's index.
+  /// The series. The x of a point is the index of its category.
   final List<StreamlineChartSeries> series;
 
   /// The categories, in order.
@@ -1134,28 +1128,28 @@ class StreamlineBarChart extends StatelessWidget {
   /// The name for a screen reader.
   final String semanticLabel;
 
-  /// The category marked with the accent, a chrome cap and a bold name, such
-  /// as today's; null for none.
+  /// The index of the category to mark, with the accent colour and a bold name,
+  /// as today; null marks none.
   final int? highlightedIndex;
 
   /// Writes a value.
   final String Function(double value)? formatY;
 
-  /// The card's height.
+  /// The height of the chart.
   final double height;
 
-  /// A sentence on what the data shows, for a screen reader; one from the
-  /// data when null.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// Called with the picked bar, or null.
+  /// Called with the picked bar, or with null when none is picked any more.
   final ValueChanged<StreamlineChartPointRef?>? onActivePointChanged;
 
-  /// The words on an empty card; the reader's words for "No results" when
-  /// null.
+  /// The text in a chart without values; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Its style over [StreamlineThemeData.chartStyle]: as
+  /// Its style, over [StreamlineThemeData.chartStyle]. Uses the same as
   /// [StreamlineLineChart.style].
   final StreamlineStyle? style;
 
@@ -1190,8 +1184,8 @@ class StreamlineBarChart extends StatelessWidget {
   }
 }
 
-/// Points by two measures, as the line chart's printed markers: the nearest
-/// to the pointer lights up and a tag reads it.
+/// A scatter chart: points by two values. The point nearest the pointer lights
+/// up, and a tag shows its values.
 ///
 /// ```dart
 /// StreamlineScatterChart(
@@ -1236,24 +1230,24 @@ class StreamlineScatterChart extends StatelessWidget {
   /// Writes a y value.
   final String Function(double value)? formatY;
 
-  /// Whether the y scale reaches zero.
+  /// Whether the y scale starts at zero.
   final bool yIncludesZero;
 
-  /// The card's height.
+  /// The height of the chart.
   final double height;
 
-  /// A sentence on what the data shows, for a screen reader; one from the
-  /// data when null.
+  /// A sentence on what the data shows, for a screen reader; null makes one
+  /// from the data.
   final String? semanticSummary;
 
-  /// Called with the picked point, or null.
+  /// Called with the picked point, or with null when none is picked any more.
   final ValueChanged<StreamlineChartPointRef?>? onActivePointChanged;
 
-  /// The words on an empty card; the reader's words for "No results" when
-  /// null.
+  /// The text in a chart without values; null says "No results" in the user's
+  /// language.
   final String? emptyLabel;
 
-  /// Its style over [StreamlineThemeData.chartStyle]: as
+  /// Its style, over [StreamlineThemeData.chartStyle]. Uses the same as
   /// [StreamlineLineChart.style].
   final StreamlineStyle? style;
 
@@ -1286,8 +1280,8 @@ class StreamlineScatterChart extends StatelessWidget {
   }
 }
 
-/// A trend in a line's room: a pen trace with no card and no scale, its last
-/// value marked.
+/// A small line chart without a surface or a scale, for a line of text or a
+/// tile. The last value is marked.
 ///
 /// ```dart
 /// const StreamlineSparkline(
@@ -1311,16 +1305,16 @@ class StreamlineSparkline extends StatelessWidget {
   /// The values, in order; null where one is missing.
   final List<double?> values;
 
-  /// What a screen reader says for it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
-  /// Its width.
+  /// The width.
   final double width;
 
-  /// Its height.
+  /// The height.
   final double height;
 
-  /// Its style over [StreamlineThemeData.chartStyle]: its own light
+  /// Its style, over [StreamlineThemeData.chartStyle]. Uses only its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 

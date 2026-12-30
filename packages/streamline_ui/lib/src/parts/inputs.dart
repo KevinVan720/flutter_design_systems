@@ -16,7 +16,7 @@ import '../theme/style.dart';
 import 'common.dart';
 import 'latch.dart';
 
-/// A control with its words beside it, all one target.
+/// A control with its label beside it, which can be pressed too.
 class _Labelled extends StatelessWidget {
   const _Labelled({
     required this.control,
@@ -64,11 +64,8 @@ class _Labelled extends StatelessWidget {
   }
 }
 
-/// A check box as a push-latch: a chrome cap with a jewel lamp, set in a
-/// dark gap. Checked, the cap is latched a step down in its gap and the
-/// jewel is lit; unchecked, it stands proud with the jewel dark. Mixed
-/// ([tristate] and a null [value]), it rests half way and its jewel is dark
-/// but for a lit dash.
+/// A checkbox. It goes down when checked, and a light on it goes on. When
+/// [value] is null, which [tristate] allows, it shows a dash.
 ///
 /// ```dart
 /// StreamlineCheckbox(
@@ -80,7 +77,7 @@ class _Labelled extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineCheckbox extends StatelessWidget {
-  /// A latch showing [value].
+  /// A checkbox with [value].
   const StreamlineCheckbox({
     super.key,
     required this.value,
@@ -94,22 +91,22 @@ class StreamlineCheckbox extends StatelessWidget {
     this.style,
   }) : assert(tristate || value != null);
 
-  /// Checked, unchecked, or mixed (null, with [tristate]).
+  /// Whether it is checked; null is neither, with [tristate].
   final bool? value;
 
-  /// Called with the next value when pressed; null turns it off.
+  /// Called with the next value when pressed; null disables it.
   final ValueChanged<bool?>? onChanged;
 
-  /// Whether a press goes on from checked to mixed.
+  /// Whether a press on a checked one makes it null before it is unchecked.
   final bool tristate;
 
-  /// Whether the choice is in error: an error mark stands after the label.
+  /// Whether it shows an error, with a mark after the label.
   final bool isError;
 
-  /// The words beside the latch, part of its target.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader hears; the label's words when null.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -124,9 +121,9 @@ class StreamlineCheckbox extends StatelessWidget {
     null => false,
   };
 
-  /// Its style over [StreamlineThemeData.checkboxStyle]: `backgroundColor` (the
-  /// glass of its jewel when on), `foregroundColor` and `textStyle` (its
-  /// words), `mouseCursor`, and its own light
+  /// Its style, over [StreamlineThemeData.checkboxStyle]. Uses
+  /// `backgroundColor` for the light when checked, `foregroundColor`,
+  /// `textStyle`, `mouseCursor` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -176,11 +173,10 @@ class StreamlineCheckbox extends StatelessWidget {
   }
 }
 
-/// A radio button as a round catalin key with a jewel. Chosen, the key is
-/// latched down and its jewel lit; choosing another pops it back up.
+/// A radio button. The chosen one stays down, with its light on.
 ///
-/// Inside a Flutter `RadioGroup` it takes the group's value and arrow keys;
-/// on its own it reads [groupValue] and calls [onChanged].
+/// In a Flutter `RadioGroup` it follows the group's value and arrow keys.
+/// Without one it reads [groupValue] and calls [onChanged].
 ///
 /// ```dart
 /// RadioGroup<Fare>(
@@ -195,7 +191,7 @@ class StreamlineCheckbox extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineRadio<T> extends StatefulWidget {
-  /// A radio key for [value].
+  /// A radio button for [value].
   const StreamlineRadio({
     super.key,
     required this.value,
@@ -209,23 +205,24 @@ class StreamlineRadio<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The value this key stands for.
+  /// The value it stands for.
   final T value;
 
-  /// The chosen value, outside a `RadioGroup`.
+  /// The chosen value, when it isn't in a `RadioGroup`.
   final T? groupValue;
 
-  /// Called with [value] when chosen, outside a `RadioGroup`; null turns it
-  /// off there.
+  /// Called with [value] when chosen, when it isn't in a `RadioGroup`; null
+  /// disables it there.
   final ValueChanged<T>? onChanged;
 
-  /// Whether it takes input; inside a group, true when null.
+  /// Whether it can be used. Null is true in a `RadioGroup`; outside one it
+  /// needs an [onChanged].
   final bool? enabled;
 
-  /// The words beside the key, part of its target.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader hears; the label's words when null.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -234,10 +231,10 @@ class StreamlineRadio<T> extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [StreamlineThemeData.radioStyle]: `backgroundColor` (the
-  /// glass of its jewel when on), `foregroundColor` and `textStyle` (its
-  /// words), `mouseCursor`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.radioStyle]. Uses `backgroundColor`
+  /// for the light when chosen, `foregroundColor`, `textStyle`, `mouseCursor`
+  /// and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -367,14 +364,12 @@ class _RadioState<T> extends State<StreamlineRadio<T>> {
   }
 }
 
-/// A switch as a rocker seen from above: one chrome paddle in a dark well.
-/// The half it is set to is pressed in, sunk and shaded; the other is raised
-/// into the light; on, the I is lit from behind.
+/// A switch, with I for on and O for off. The side it is set to is pressed in,
+/// and the I is lit when it is on.
 ///
-/// Its throw resists, snaps over centre with a haptic tick and settles with
-/// one small overshoot. Tap it, press Space, or drag the paddle sideways:
-/// past centre it snaps over, short of it it springs back. Right to left
-/// mirrors it, light and all. With Reduce Motion it just goes.
+/// Tap it, press Space or drag it sideways past its middle; it gives a short
+/// vibration as it turns. It is mirrored where text runs from right to left.
+/// With Reduce Motion it turns at once.
 ///
 /// ```dart
 /// StreamlineSwitch(
@@ -386,7 +381,7 @@ class _RadioState<T> extends State<StreamlineRadio<T>> {
 ///
 /// {@category Inputs}
 class StreamlineSwitch extends StatefulWidget {
-  /// A rocker showing [value].
+  /// A switch with [value].
   const StreamlineSwitch({
     super.key,
     required this.value,
@@ -398,16 +393,16 @@ class StreamlineSwitch extends StatefulWidget {
     this.style,
   });
 
-  /// On or off.
+  /// Whether it is on.
   final bool value;
 
-  /// Called with the new value; null turns it off.
+  /// Called with the new value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// The words beside the switch, part of its target.
+  /// The label beside it, which can be pressed too.
   final Widget? label;
 
-  /// What a screen reader hears; the label's words when null.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
   /// The focus node; null creates one.
@@ -416,10 +411,10 @@ class StreamlineSwitch extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its style over [StreamlineThemeData.switchStyle]: `backgroundColor` (the
-  /// light behind its I when on), `foregroundColor` and `textStyle` (its
-  /// words), `mouseCursor`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.switchStyle]. Uses `backgroundColor`
+  /// for the light of the I when on, `foregroundColor`, `textStyle`,
+  /// `mouseCursor` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override

@@ -14,16 +14,16 @@ import 'common.dart';
 
 /// How a series is drawn.
 enum ChartMark {
-  /// A pen trace with printed markers.
+  /// A line with a marker at each point.
   line,
 
-  /// A trace over a printed halftone.
+  /// A line over an area of dots.
   area,
 
-  /// Bars of glass in slots.
+  /// Bars.
   bar,
 
-  /// Printed markers alone.
+  /// Markers only.
   scatter,
 }
 
@@ -47,11 +47,11 @@ Color _standing(Color c, Color ground) {
   return h.toColor();
 }
 
-/// The colour of series [index] in [colors]: teal, then brass, then hues
-/// turned from the teal.
+/// The colour of series [index] in [colors]: teal, then a yellow, then other
+/// hues.
 ///
-/// The accent is not a series colour: it lights the picked point and a
-/// chart's highlighted bar.
+/// The accent is never one of them: it shows the picked point and the
+/// highlighted bar.
 ///
 /// {@category Charts}
 Color streamlineSeriesColor(StreamlineColors colors, int index) {
@@ -67,12 +67,11 @@ Color streamlineSeriesColor(StreamlineColors colors, int index) {
       .toColor();
 }
 
-/// Series [index] as a chart prints it on the surface at [context]: a
-/// card's enamel, else the page.
+/// The colour of series [index] in a chart at [context], made light or dark
+/// enough for the surface there.
 ///
-/// A mark elsewhere that stands for the same thing as a chart's series,
-/// such as a project's square in a list, takes this colour and reads as the
-/// chart's. The accent is never one of them.
+/// Use it for a mark elsewhere that stands for the same thing, as a project's
+/// square in a list.
 ///
 /// {@category Charts}
 Color streamlineSeriesInk(BuildContext context, int index) {
@@ -113,16 +112,16 @@ Color _series(Metal m, int i, Color ground) => _toned(
       : const [5.4, 3.1, 7.6, 4.1, 6.4])[i % 5],
 );
 
-/// Series [i] printed in ink: on the dial, or on [ground].
+/// The colour of series [i] on a chart's surface, or on [ground].
 Color seriesInk(Metal m, int i, {Color? ground}) =>
     _series(m, i, ground ?? m.colors.dial);
 
-/// Series [i] as the glass of a bar in its slot.
+/// The colour of the bars of series [i].
 Color seriesGlass(Metal m, int i) => _series(m, i, slotGround(m));
 
-/// The first series' glass at [steps] strengths, the faintest first: each
-/// as far from the one before it in lightness, so they stay apart without
-/// their colour.
+/// The colour of the first series in [steps] strengths, the faintest first.
+/// They differ evenly in lightness, so they can be told apart without their
+/// colour.
 List<Color> glassSteps(Metal m, int steps) {
   final ground = slotGround(m).computeLuminance();
   // Luminance to lightness as an eye judges it, and back.
@@ -145,19 +144,19 @@ List<Color> glassSteps(Metal m, int steps) {
   ];
 }
 
-/// A slot's floor: the card's own enamel in a little shade.
+/// The colour of an empty slot: the chart's surface, a little darker.
 Color slotGround(Metal m) => m.night
     ? Color.lerp(m.colors.dial, m.colors.slot, 0.45)!
     : darken(m.colors.dial, 0.05);
 
-/// The glass of the highlighted bar.
+/// The colour of the highlighted bar.
 Color hotGlass(Metal m) =>
     _standing(m.night ? m.colors.litAccent : m.accent, slotGround(m));
 
-/// The glass of a reading past its limit.
+/// The colour of a value past its limit.
 Color alarmGlass(Metal m) => _standing(m.colors.error, slotGround(m));
 
-/// The figures and names printed on a chart's card.
+/// The style of the numbers and names in a chart.
 TextStyle chartLabels(BuildContext context, Metal m) {
   final small = m.theme.textTheme.small;
   return small.copyWith(
@@ -178,8 +177,8 @@ TextPainter setWords(String words, TextStyle style, TextDirection direction) =>
 
 // ---- marks
 
-/// A printed marker: each series its own shape, so a trace is told by more
-/// than its colour.
+/// The outline of a marker. Each series has its own shape, so that it can be
+/// told without its colour.
 Path _marker(int series, Offset at, double r) {
   switch (series % 4) {
     case 0:
@@ -202,15 +201,14 @@ Path _marker(int series, Offset at, double r) {
   }
 }
 
-/// A marker on a trace, in a margin of the card that keeps it clear of the
-/// line.
+/// Draws a marker on a line, with a little space round it.
 void printMarker(Canvas c, Metal m, int series, Offset at, {double r = 3.6}) {
   c
     ..drawPath(_marker(series, at, r + 2), fill(m.colors.dial))
     ..drawPath(_marker(series, at, r), fill(seriesInk(m, series)));
 }
 
-/// The same marker with the lamp behind it on, in a chrome rim.
+/// Draws a marker of the picked point, lit and in a chrome ring.
 void litMarker(Canvas c, Metal m, int series, Offset at) {
   const r = 5.0;
   final ink = seriesInk(m, series);
@@ -236,8 +234,8 @@ void litMarker(Canvas c, Metal m, int series, Offset at) {
     );
 }
 
-/// The chart's window. Keyboard focus lights the lamp along its foot: the
-/// light stays off the marks, so their colours still read.
+/// Draws the box of a chart. The focus light stands along its bottom, clear of
+/// the values.
 void chartWindow(Canvas c, Metal m, RRect r, PV v, bool seated) {
   final face = m.window(
     c,
@@ -248,8 +246,8 @@ void chartWindow(Canvas c, Metal m, RRect r, PV v, bool seated) {
   _footLight(c, m, face, v.focus);
 }
 
-/// A chart's round dial in a bezel [w] wide, behind glass: lit along its
-/// foot as a [chartWindow] is.
+/// Draws the round box of a chart in a chrome edge [w] wide. Its focus light is
+/// as in [chartWindow].
 void chartDial(Canvas c, Metal m, Rect r, double w, PV v, bool seated) {
   // Little of the foot shows under the ring, so the bezel is lit too.
   final face = m.frame(c, stadium(r), w, seated, focus: v.focus);
@@ -293,7 +291,7 @@ void _footLight(Canvas c, Metal m, RRect face, double focus) {
   );
 }
 
-/// The pen's trace through [points].
+/// Draws a line through [points].
 void trace(Canvas c, List<Offset> points, Color ink, {double width = 2.2}) {
   final path = Path()..moveTo(points.first.dx, points.first.dy);
   for (final o in points.skip(1)) {
@@ -310,9 +308,9 @@ void trace(Canvas c, List<Offset> points, Color ink, {double width = 2.2}) {
   );
 }
 
-/// A printer's halftone inside [area]: rows of dots on a screen turned half
-/// a right angle, large where they stand [reach] from the [foot] and small
-/// at it. [phase] moves one ink's screen off another's.
+/// Fills [area] with rows of dots, large at [reach] from the [foot] and small
+/// near it. [phase] moves them, so that those of two series don't fall on each
+/// other.
 void halftone(
   Canvas c,
   Path area, {
@@ -343,8 +341,7 @@ void halftone(
   c.restore();
 }
 
-/// A slot cut in the card for a bar's glass: faint, so the bars are what is
-/// seen.
+/// Draws the faint slot of a bar.
 void glassSlot(Canvas c, Metal m, RRect r) {
   c
     ..rrect(
@@ -387,12 +384,10 @@ Color _heart(Color glass, double lit) =>
     ..color = const Color(0x52FFFFFF),
 );
 
-/// A bar of coloured glass in its slot, round in section: its middle catches
-/// the light. [lit] 1, the lamp behind it is on: the heart turns hot and the
-/// light spills over the slot.
+/// Draws a bar of coloured glass in its slot. [lit] is how brightly it shines.
 ///
-/// Each [series] has its own casting. The bar stands square on its zero line,
-/// under it when it [hangs].
+/// Each [series] has its own pattern. The bar ends square at the zero line, and
+/// [hangs] below it for a negative value.
 void glassBar(
   Canvas c,
   Metal m,
@@ -470,8 +465,7 @@ void _bead(Canvas c, Offset o, double r, Color glass) => c
   )
   ..disc(o, r, Ink(withA(darken(glass, 0.24), 0.9)));
 
-/// A slot cut along [ring], [width] wide, for glass: from [start] round by
-/// [sweep].
+/// Draws a slot along [ring], [width] wide, from [start] round by [sweep].
 void arcSlot(
   Canvas c,
   Metal m,
@@ -497,9 +491,8 @@ void arcSlot(
   cut(ground, width - 1.6, 0.7);
 }
 
-/// A [glassBar] bent along [ring], [width] wide, from [start] round by
-/// [sweep]: the same castings, and the same light behind it. [glow] is how
-/// much of it spills over the slot.
+/// Draws a [glassBar] along [ring], [width] wide, from [start] round by
+/// [sweep]. [glow] is how much light falls beside it.
 void glassArc(
   Canvas c,
   Metal m,
@@ -564,8 +557,8 @@ void glassArc(
   }
 }
 
-/// Cuts across [glass] along [ring], as many as its middle has room for; only
-/// those in the first [shown] of the [sweep] are drawn.
+/// Draws the lines across [glass] along [ring]. Only those in the first [shown]
+/// of the [sweep] are drawn.
 void arcReeds(
   Canvas c,
   Rect ring,
@@ -593,15 +586,15 @@ void arcReeds(
 
 // ---- words
 
-/// A series' mark in a legend or a readout.
+/// The mark of a series in a legend or a tag.
 class SeriesSample extends StatelessWidget {
-  /// The mark of series number [series].
+  /// The mark of series [series].
   const SeriesSample(this.mark, this.series, {super.key});
 
   /// How the series is drawn.
   final ChartMark mark;
 
-  /// Which series it is, from 0.
+  /// The index of the series.
   final int series;
 
   @override
@@ -628,7 +621,7 @@ class _SamplePainter extends CustomPainter {
   final ChartMark mark;
   final int series;
 
-  /// Its size before it grows.
+  /// The size at the normal text size.
   final Size size;
 
   @override
@@ -682,9 +675,9 @@ class _SamplePainter extends CustomPainter {
       old.m != m || old.mark != mark || old.series != series;
 }
 
-/// A picked value's words on a small enamel tag in a chrome rim.
+/// The tag with the values of a picked point.
 class ChartTag extends StatelessWidget {
-  /// A tag reading [rows] under [title].
+  /// A tag with [rows] under [title].
   const ChartTag({
     super.key,
     required this.title,
@@ -692,14 +685,14 @@ class ChartTag extends StatelessWidget {
     this.active,
   });
 
-  /// What was picked: a day, a category.
+  /// What was picked, as a day or a category.
   final String title;
 
-  /// Each value's mark, name and figure; with no name, the figure stands by
-  /// its mark.
+  /// The mark, name and value of each series. Without a name the value stands
+  /// beside its mark.
   final List<(Widget, String?, String)> rows;
 
-  /// The row of the value picked, set bolder than the others.
+  /// The index of the picked value's row, which is bolder.
   final int? active;
 
   @override
@@ -778,7 +771,7 @@ class _TagPainter extends CustomPainter {
   bool shouldRepaint(_TagPainter old) => old.m != m;
 }
 
-/// What each series is, under the card.
+/// The names of the series, under the chart.
 class ChartLegend extends StatelessWidget {
   /// The names of the series drawn as [mark].
   const ChartLegend(this.mark, this.labels, {super.key});
@@ -786,7 +779,7 @@ class ChartLegend extends StatelessWidget {
   /// How the series are drawn.
   final ChartMark mark;
 
-  /// Their names, in order.
+  /// The names, in order.
   final List<String> labels;
 
   @override

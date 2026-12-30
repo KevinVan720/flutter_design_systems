@@ -11,7 +11,7 @@ A command palette finds a command by its name and runs it.
 
 ## How it is made
 
-`showStreamlineCommandPalette(context, …)` gives `Future<void>`: Shows a `StreamlineCommandPalette` of `commands` over the page, near its top, and runs the command chosen once it has shut.
+`showStreamlineCommandPalette(context, …)` gives `Future<void>`: Shows a `StreamlineCommandPalette` with `commands` near the top of the page.
 
 - `BuildContext context`: A context under the app's navigator.
 - `required List<StreamlineCommand> commands`: The commands: each a `StreamlineCommand` with a label and `onPressed`, an optional group, keywords and shortcut.
@@ -21,12 +21,12 @@ A command palette finds a command by its name and runs it.
 
 `StreamlineCommand(…)`
 
-- `required String label`: Its name, which the search matches.
-- `VoidCallback? onPressed`: Runs it; it is off when null.
-- `Widget? icon`: An icon before its name.
-- `String? group`: The group it is listed under.
-- `List<String> keywords = const []`: More words the search matches.
-- `String? shortcut`: A keyboard shortcut shown after its name.
+- `required String label`: Its text, which the search finds.
+- `VoidCallback? onPressed`: Called when chosen; null disables it.
+- `Widget? icon`: An icon before the text.
+- `String? group`: The heading it is listed under.
+- `List<String> keywords = const []`: Other words the search finds it by.
+- `String? shortcut`: A keyboard shortcut after the text.
 
 Used with it: [`StreamlineButton`](button.md).
 

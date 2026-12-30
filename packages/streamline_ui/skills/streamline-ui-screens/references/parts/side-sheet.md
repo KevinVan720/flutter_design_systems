@@ -12,7 +12,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 
 ## How it is made
 
-`showStreamlineSideSheet<T>(…)` gives `Future<T?>`: Shows a `StreamlineSideSheet` built by `builder`, slid in from `edge` over a darkened page.
+`showStreamlineSideSheet<T>(…)` gives `Future<T?>`: Shows a `StreamlineSideSheet` with what `builder` builds, over a darkened page.
 
 - `required BuildContext context`: A context under the app's navigator.
 - `required WidgetBuilder builder`: Builds the sheet's content.

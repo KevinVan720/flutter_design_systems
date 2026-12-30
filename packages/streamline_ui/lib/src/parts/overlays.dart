@@ -17,8 +17,8 @@ import 'menus.dart';
 import 'rim_scroll.dart';
 import 'route_theme.dart';
 
-/// A small enamel plate in a chrome rim that floats over the page, sliding
-/// a few pixels toward its anchor as it opens.
+/// The surface of a tooltip, a popover or a card. It slides a little toward
+/// what it belongs to as it opens.
 class _Plate extends StatelessWidget {
   const _Plate({
     required this.child,
@@ -31,7 +31,7 @@ class _Plate extends StatelessWidget {
     this.look,
   });
 
-  /// The part's own style, whose corners and room go before the plate's.
+  /// The component's own style, whose corners and padding come first.
   final RawStyleOf? look;
 
   final Widget child;
@@ -81,8 +81,8 @@ class _Plate extends StatelessWidget {
   }
 }
 
-/// A plate in the style [layers] make: [build] gets them to read its corners
-/// and its room from.
+/// A surface in the style made from [layers], which [build] gets for its
+/// corners and padding.
 Widget _dressedPlate(
   BuildContext context,
   List<StreamlineStyle?> layers,
@@ -109,9 +109,8 @@ class _PlatePainter extends CustomPainter {
       old.m != m || old.radius != radius || old.rim != rim;
 }
 
-/// A short note about [child], on a small enamel tag in a chrome rim. It
-/// shows after the pointer rests on [child] for half a second, while
-/// [child] has keyboard focus, and on a long press.
+/// A short note about [child]. It shows after the pointer rests on [child] for
+/// half a second, while [child] has the keyboard focus, and on a long press.
 ///
 /// ```dart
 /// StreamlineTooltip(
@@ -126,7 +125,7 @@ class _PlatePainter extends CustomPainter {
 ///
 /// {@category Overlays}
 class StreamlineTooltip extends StatelessWidget {
-  /// A tooltip saying [message] (or showing [richMessage]) over [child].
+  /// A tooltip with [message] or [richMessage] for [child].
   const StreamlineTooltip({
     super.key,
     this.message,
@@ -135,19 +134,19 @@ class StreamlineTooltip extends StatelessWidget {
     this.style,
   }) : assert(message != null || richMessage != null);
 
-  /// The note, in plain words.
+  /// The note as plain text.
   final String? message;
 
-  /// The note as a widget, for styled words.
+  /// The note as a widget, for styled text.
   final Widget? richMessage;
 
   /// What the note is about.
   final Widget child;
 
-  /// Its style over [StreamlineThemeData.tooltipStyle]: `backgroundColor` (its
-  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.tooltipStyle]. Uses
+  /// `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius`,
+  /// `padding` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -206,10 +205,9 @@ const RawPopoverPlacement _placement = RawPopoverPlacement(
   preferredExtent: 240,
 );
 
-/// A small enamel plate in a chrome rim, opened from an anchor: details, a
-/// short form, a choice that needs room. Escape, a tap outside and the
-/// `close` that [content] is given shut it; focus moves into it as it opens
-/// and back as it shuts.
+/// A small surface that a button opens beside itself, for details, a short form
+/// or a choice that needs space. Escape, a press outside and `close` close it.
+/// The focus moves into it as it opens and back as it closes.
 ///
 /// ```dart
 /// StreamlinePopover(
@@ -224,7 +222,7 @@ const RawPopoverPlacement _placement = RawPopoverPlacement(
 ///
 /// {@category Overlays}
 class StreamlinePopover extends StatelessWidget {
-  /// A popover of [content], opened by what [builder] builds.
+  /// A popover with [content], opened by what [builder] builds.
   const StreamlinePopover({
     super.key,
     required this.builder,
@@ -235,26 +233,26 @@ class StreamlinePopover extends StatelessWidget {
     this.style,
   });
 
-  /// Builds the anchor; call the anchor's toggle to open and shut it.
+  /// Builds the button; call `anchor.toggle` to open and close the popover.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Builds what the plate holds; call close to shut it.
+  /// Builds the content; call `close` to close the popover.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its widest.
+  /// The largest width.
   final double width;
 
-  /// The edge of what opens it that it lines up with: its start, or its end
-  /// where it stands at the end of a page.
+  /// The edge of the button that the popover lines up with. Use the end for a
+  /// button at the end of a page.
   final RawPopoverAlign align;
 
-  /// Its style over [StreamlineThemeData.popoverStyle]: `backgroundColor` (its
-  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.popoverStyle]. Uses
+  /// `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius`,
+  /// `padding` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -306,9 +304,9 @@ class StreamlinePopover extends StatelessWidget {
   }
 }
 
-/// A preview of what [child] names (a person, a place, a booking), on a
-/// small enamel plate that shows while the pointer rests on [child]. It
-/// adds nothing a touch can't reach elsewhere: it is for a mouse.
+/// A preview of what [child] names, as a person or a place, shown while the
+/// pointer rests on it. A finger can't open it, so show nothing there that
+/// isn't somewhere else too.
 ///
 /// ```dart
 /// StreamlineHoverCard(
@@ -319,7 +317,7 @@ class StreamlinePopover extends StatelessWidget {
 ///
 /// {@category Overlays}
 class StreamlineHoverCard extends StatelessWidget {
-  /// A hover card built by [card], shown over [child].
+  /// A card built by [card] for [child].
   const StreamlineHoverCard({
     super.key,
     required this.card,
@@ -328,16 +326,16 @@ class StreamlineHoverCard extends StatelessWidget {
     this.style,
   });
 
-  /// Builds what the card shows.
+  /// Builds the content of the card.
   final WidgetBuilder card;
 
   /// What the card is about.
   final Widget child;
 
-  /// Its widest.
+  /// The largest width.
   final double width;
 
-  /// Its style over [StreamlineThemeData.popoverStyle]: as
+  /// Its style, over [StreamlineThemeData.popoverStyle]. Uses the same as
   /// [StreamlinePopover.style].
   final StreamlineStyle? style;
 
@@ -374,8 +372,8 @@ class StreamlineHoverCard extends StatelessWidget {
   }
 }
 
-/// The grip a sheet is dragged by: a short chrome bar seated in its enamel.
-/// Keyboard focus lights the lamp under it.
+/// The handle at the top of a sheet, to drag it. A light under it shows the
+/// keyboard focus.
 class _Grip extends StatelessWidget {
   const _Grip();
 
@@ -405,7 +403,7 @@ class _Grip extends StatelessWidget {
   );
 }
 
-/// A sheet's or panel's heading, with a close key at its end.
+/// The heading of a sheet, with a close button at its end.
 class _Heading extends StatelessWidget {
   const _Heading({required this.title, required this.onClose});
 
@@ -496,8 +494,8 @@ Widget _sheetBody(
   );
 }
 
-/// The enamel of a sheet: a chrome-framed panel whose frame runs on past
-/// the screen's [edges].
+/// Draws the surface of a sheet, whose chrome edge goes on past the [edges] of
+/// the screen.
 class _SheetPainter extends CustomPainter {
   _SheetPainter(this.m, this.radius, this.edges, {this.endsAtFoot = false});
 
@@ -505,8 +503,7 @@ class _SheetPainter extends CustomPainter {
   final double radius;
   final EdgeInsets edges;
 
-  /// Whether what runs on past the foot is cut there: over a bar the sheet
-  /// stands on, it would lie on the bar.
+  /// Whether nothing is drawn below the sheet, where it stands on a bar.
   final bool endsAtFoot;
 
   @override
@@ -534,14 +531,13 @@ class _SheetPainter extends CustomPainter {
   static const double _far = 1000;
 }
 
-/// A bottom sheet: an enamel panel risen from the foot of the screen, its
-/// chrome frame running on past the edge and a chrome grip seated at its
-/// top. In the middle of a wide window the frame is whole and there is no grip.
-/// Parts on it sit in seats. Show one with [showStreamlineBottomSheet].
+/// A bottom sheet, which comes up from the bottom of the screen and has a
+/// handle at its top. In a wide window it stands in the middle, without the
+/// handle. Show one with [showStreamlineBottomSheet].
 ///
 /// {@category Overlays}
 class StreamlineSheet extends StatelessWidget {
-  /// A sheet holding [child].
+  /// A sheet with [child].
   const StreamlineSheet({
     super.key,
     required this.child,
@@ -563,24 +559,23 @@ class StreamlineSheet extends StatelessWidget {
 
   final bool _own;
 
-  /// What the sheet holds.
+  /// The content of the sheet.
   final Widget child;
 
   /// Its heading.
   final Widget? title;
 
-  /// Keys at its foot, the leading action last.
+  /// Buttons at the bottom, the main one last.
   final List<Widget> footer;
 
-  /// Shows a close key in the heading that calls this.
+  /// Called by the close button beside the heading; null shows no close button.
   final VoidCallback? onClose;
 
-  /// The scroll controller a draggable sheet hands its content.
+  /// The scroll controller of the content, from a sheet that can be dragged.
   final ScrollController? scrollController;
 
-  /// Its style over [StreamlineThemeData.sheetStyle]: `backgroundColor` (its
-  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light
+  /// Its style, over [StreamlineThemeData.sheetStyle]. Uses `backgroundColor`,
+  /// `foregroundColor`, `textStyle`, `borderRadius` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -629,10 +624,10 @@ class StreamlineSheet extends StatelessWidget {
   }
 }
 
-/// Shows a [StreamlineSheet] built by [builder], rising from the foot over
-/// a darkened page; drag it down, tap outside or press Escape to close it. In a
-/// window [dialogFrom] wide it stands in the middle, as a dialog; null keeps it
-/// at the foot there too.
+/// Shows a [StreamlineSheet] with what [builder] builds, over a darkened page.
+/// Dragging it down, a press outside or Escape closes it. In a window at least
+/// [dialogFrom] wide it stands in the middle, as a dialog; with null it is
+/// always at the bottom.
 ///
 /// {@category Overlays}
 Future<T?> showStreamlineBottomSheet<T>({
@@ -677,12 +672,12 @@ Future<T?> showStreamlineBottomSheet<T>({
   );
 }
 
-/// A side sheet: the bottom sheet's panel, slid in from the end edge (or
-/// the start), its frame running on past the screen's edges.
+/// A side sheet, which slides in from the end of the screen, or from its start.
+/// Show one with [showStreamlineSideSheet].
 ///
 /// {@category Overlays}
 class StreamlineSideSheet extends StatelessWidget {
-  /// A side sheet holding [child].
+  /// A side sheet with [child].
   const StreamlineSideSheet({
     super.key,
     required this.child,
@@ -693,22 +688,22 @@ class StreamlineSideSheet extends StatelessWidget {
     this.style,
   });
 
-  /// What the sheet holds.
+  /// The content of the sheet.
   final Widget child;
 
   /// Its heading.
   final Widget? title;
 
-  /// Keys at its foot, the leading action last.
+  /// Buttons at the bottom, the main one last.
   final List<Widget> footer;
 
-  /// Shows a close key in the heading that calls this.
+  /// Called by the close button beside the heading; null shows no close button.
   final VoidCallback? onClose;
 
   /// The edge it slides in from.
   final RawSheetEdge edge;
 
-  /// Its style over [StreamlineThemeData.sheetStyle]: as
+  /// Its style, over [StreamlineThemeData.sheetStyle]. Uses the same as
   /// [StreamlineSheet.style].
   final StreamlineStyle? style;
 
@@ -762,8 +757,8 @@ class StreamlineSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows a [StreamlineSideSheet] built by [builder], slid in from [edge]
-/// over a darkened page.
+/// Shows a [StreamlineSideSheet] with what [builder] builds, over a darkened
+/// page. It slides in from [edge].
 ///
 /// {@category Overlays}
 Future<T?> showStreamlineSideSheet<T>({
@@ -803,7 +798,7 @@ Future<T?> showStreamlineSideSheet<T>({
 /// {@category Overlays}
 @immutable
 class StreamlineSheetAction {
-  /// A choice named [label] that runs [onPressed].
+  /// A choice with [label] that calls [onPressed].
   const StreamlineSheetAction(
     this.label, {
     required this.onPressed,
@@ -811,27 +806,25 @@ class StreamlineSheetAction {
     this.isDestructiveAction = false,
   });
 
-  /// Its name.
+  /// Its text.
   final String label;
 
-  /// What it does.
+  /// Called when it is chosen.
   final VoidCallback onPressed;
 
-  /// An icon before the name.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// Whether it destroys something: it becomes the stop key, last.
+  /// Whether it destroys something. It is then a red button below the others.
   final bool isDestructiveAction;
 }
 
-/// A sheet of choices about one thing, risen from the foot: flush enamel
-/// plates for the choices, a destructive choice as the stop key below
-/// them, and a key to cancel at the foot. Show one with
-/// [showStreamlineActionSheet].
+/// A sheet with choices about one thing, from the bottom of the screen, and a
+/// button to cancel. Show one with [showStreamlineActionSheet].
 ///
 /// {@category Overlays}
 class StreamlineActionSheet extends StatelessWidget {
-  /// A sheet of [actions].
+  /// A sheet with [actions].
   const StreamlineActionSheet({
     super.key,
     required this.actions,
@@ -842,25 +835,24 @@ class StreamlineActionSheet extends StatelessWidget {
     this.style,
   });
 
-  /// The choices.
+  /// The choices, in order; those that destroy something come last.
   final List<StreamlineSheetAction> actions;
 
-  /// Shuts the sheet without a choice.
+  /// Called by the button to cancel; close the sheet here.
   final VoidCallback onCancel;
 
   /// What the choices are about.
   final Widget? title;
 
-  /// More on it.
+  /// More about it, below the title.
   final Widget? message;
 
-  /// The cancel key's legend.
+  /// The text of the button to cancel; null says it in the user's language.
   final Widget? cancelLabel;
 
-  /// Its style over [StreamlineThemeData.actionSheetStyle]: `backgroundColor`
-  /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `borderRadius`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.actionSheetStyle]. Uses
+  /// `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -944,8 +936,8 @@ class StreamlineActionSheet extends StatelessWidget {
   }
 }
 
-/// A choice in an action sheet: a flush enamel plate that travels a little
-/// when pressed; the pointer and keyboard focus light the lamp behind it.
+/// A choice in an action sheet. A light behind it shows the pointer and the
+/// keyboard focus.
 class _SheetRow extends StatelessWidget {
   const _SheetRow({required this.action});
 
@@ -1000,9 +992,9 @@ class _SheetRow extends StatelessWidget {
   );
 }
 
-/// Shows a [StreamlineActionSheet] of [actions], risen from the foot, or in the
-/// middle of a window [dialogFrom] wide; runs the one chosen once the sheet has
-/// shut.
+/// Shows a [StreamlineActionSheet] with [actions] at the bottom of the screen,
+/// or in the middle of a window at least [dialogFrom] wide. The action the user
+/// chose is called when the sheet has closed.
 ///
 /// {@category Overlays}
 Future<void> showStreamlineActionSheet({
@@ -1053,12 +1045,12 @@ Future<void> showStreamlineActionSheet({
   chosen?.onPressed();
 }
 
-/// A command for a [StreamlineCommandPalette].
+/// A command in a [StreamlineCommandPalette].
 ///
 /// {@category Overlays}
 @immutable
 class StreamlineCommand {
-  /// A command named [label] that runs [onPressed].
+  /// A command with [label] that calls [onPressed].
   const StreamlineCommand({
     required this.label,
     this.onPressed,
@@ -1068,22 +1060,22 @@ class StreamlineCommand {
     this.shortcut,
   });
 
-  /// Its name, which the search matches.
+  /// Its text, which the search finds.
   final String label;
 
-  /// Runs it; it is off when null.
+  /// Called when chosen; null disables it.
   final VoidCallback? onPressed;
 
-  /// An icon before its name.
+  /// An icon before the text.
   final Widget? icon;
 
-  /// The group it is listed under.
+  /// The heading it is listed under.
   final String? group;
 
-  /// More words the search matches.
+  /// Other words the search finds it by.
   final List<String> keywords;
 
-  /// A keyboard shortcut shown after its name.
+  /// A keyboard shortcut after the text.
   final String? shortcut;
 
   RawCommand _raw() => RawCommand(
@@ -1097,14 +1089,13 @@ class StreamlineCommand {
   );
 }
 
-/// Every command at the keyboard: a search window on an enamel plate in a
-/// chrome frame, the matching commands below it as flush rows, the lamp
-/// behind the one Enter would run. Arrows move the lamp; Enter runs it.
-/// [showStreamlineCommandPalette] shows one over the page.
+/// A search field over a list of commands. The arrow keys move through them and
+/// Enter runs the one with the light behind it. Show one over the page with
+/// [showStreamlineCommandPalette].
 ///
 /// {@category Overlays}
 class StreamlineCommandPalette extends StatelessWidget {
-  /// A palette of [commands].
+  /// A palette with [commands].
   const StreamlineCommandPalette({
     super.key,
     required this.commands,
@@ -1116,16 +1107,16 @@ class StreamlineCommandPalette extends StatelessWidget {
   /// The commands, in order.
   final List<StreamlineCommand> commands;
 
-  /// The search window's hint.
+  /// Shown while the search field is empty; null says "Search" in the user's
+  /// language.
   final String? hintText;
 
-  /// Called with the command chosen.
+  /// Called with the command the user chose.
   final ValueChanged<StreamlineCommand>? onSelected;
 
-  /// Its style over [StreamlineThemeData.commandPaletteStyle]:
-  /// `backgroundColor` (its enamel), `foregroundColor` and `textStyle` (its
-  /// words), `borderRadius`, and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.commandPaletteStyle]. Uses
+  /// `backgroundColor`, `foregroundColor`, `textStyle`, `borderRadius` and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1214,8 +1205,8 @@ class StreamlineCommandPalette extends StatelessWidget {
   }
 }
 
-/// Shows a [StreamlineCommandPalette] of [commands] over the page, near its
-/// top, and runs the command chosen once it has shut.
+/// Shows a [StreamlineCommandPalette] with [commands] near the top of the page.
+/// The command the user chose runs when the palette has closed.
 ///
 /// {@category Overlays}
 Future<void> showStreamlineCommandPalette(
@@ -1265,13 +1256,13 @@ Future<void> showStreamlineCommandPalette(
   chosen?.onPressed?.call();
 }
 
-/// A step of a [StreamlineTour]: a card beside [target] (or in the middle
-/// of the page, with no target).
+/// A step of a [StreamlineTour]: a card beside [target], or in the middle of
+/// the page when that is null.
 ///
 /// {@category Overlays}
 @immutable
 class StreamlineTourStep {
-  /// A step titled [title].
+  /// A step with [title].
   const StreamlineTourStep({
     this.target,
     required this.title,
@@ -1281,28 +1272,28 @@ class StreamlineTourStep {
     this.targetInteractive = false,
   });
 
-  /// The part it shows; the card stands in the middle when null.
+  /// The key of the widget it is about; null puts the card in the middle of the
+  /// page.
   final GlobalKey? target;
 
-  /// The card's title.
+  /// The title of the card.
   final Widget title;
 
-  /// What the card says.
+  /// The text of the card.
   final Widget? body;
 
-  /// What a screen reader says of the step.
+  /// The name of the step for a screen reader.
   final String? semanticLabel;
 
-  /// Which side of the target the card takes.
+  /// The side of the target the card stands on.
   final RawPopoverSide side;
 
   /// Whether the target can be used during the step.
   final bool targetInteractive;
 }
 
-/// A guided tour over [child]: the page dimmed but for the part each step
-/// shows, a small enamel card beside it with the step's words and keys to
-/// go back, on, or skip the rest.
+/// A guided tour of [child]. Each step darkens the page except for one widget
+/// and shows a card beside it, with buttons to go back, go on or skip the rest.
 ///
 /// ```dart
 /// StreamlineTour(
@@ -1318,7 +1309,7 @@ class StreamlineTourStep {
 ///
 /// {@category Overlays}
 class StreamlineTour extends StatelessWidget {
-  /// A tour of [steps] over [child], at [step] (none when null).
+  /// A tour with [steps] over [child], at [step].
   const StreamlineTour({
     super.key,
     required this.steps,
@@ -1333,24 +1324,23 @@ class StreamlineTour extends StatelessWidget {
   /// The steps, in order.
   final List<StreamlineTourStep> steps;
 
-  /// The step shown; the tour is shut when null.
+  /// The index of the current step; null closes the tour.
   final int? step;
 
-  /// Called with the step to show, or null to shut the tour.
+  /// Called with the step to go to, or with null to close the tour.
   final ValueChanged<int?> onStepChanged;
 
-  /// The page the tour is over.
+  /// The page the tour is about.
   final Widget child;
 
-  /// Called when the last step is done.
+  /// Called when the user finishes the last step.
   final VoidCallback? onFinish;
 
-  /// Called when the rest is skipped.
+  /// Called when the user skips the rest.
   final VoidCallback? onSkip;
 
-  /// Its style over [StreamlineThemeData.tourStyle]: `backgroundColor` (its
-  /// enamel), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// `padding`, and its own light
+  /// Its style, over [StreamlineThemeData.tourStyle]. Uses `backgroundColor`,
+  /// `foregroundColor`, `textStyle`, `borderRadius`, `padding` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 

@@ -16,7 +16,7 @@ A file upload takes a file from someone’s device.
 - `String? message`: What it takes ('PDF or PNG, up to 10 MB').
 - `String? helperText`: Help under it.
 - `String? errorText`: An error under it.
-- `bool dragging = false`: Whether a dragged file is over the plate: the lamp in its corner, where an error's jewel stands, lights until the file leaves or is let go.
+- `bool dragging = false`: Whether a dragged file is over it, which lights a lamp in its corner.
 
 ## Attach a file
 

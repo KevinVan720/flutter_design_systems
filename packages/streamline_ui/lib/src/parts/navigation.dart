@@ -31,13 +31,12 @@ bool _reachesItsEdge(Widget key) => switch (key) {
   _ => false,
 };
 
-/// A page's top bar: an enamel band with chrome speed lines along its top
-/// and a chrome rod along its foot. Its title is set in capitals; its keys
-/// sit in seats.
+/// The bar at the top of a page, with the [title] in capitals and [actions] at
+/// the end. On a page that can go back, it has a back button.
 ///
 /// {@category Navigation}
 class StreamlineAppBar extends StatelessWidget {
-  /// A bar titled [title].
+  /// A bar with [title].
   const StreamlineAppBar({
     super.key,
     this.title,
@@ -51,21 +50,21 @@ class StreamlineAppBar extends StatelessWidget {
   /// The page's name.
   final Widget? title;
 
-  /// A key before the title; a back key when null and the page can go
+  /// A button before the title; null shows a back button on a page that can go
   /// back.
   final Widget? leading;
 
-  /// Keys after the title.
+  /// Buttons after the title.
   final List<Widget> actions;
 
-  /// Whether a back key stands in for a null [leading].
+  /// Whether it shows a back button when [leading] is null.
   final bool automaticallyImplyLeading;
 
-  /// Room before the title when there is no leading key.
+  /// The space before the title when no button is there.
   final double titleSpacing;
 
-  /// Its style over [StreamlineThemeData.appBarStyle]: `backgroundColor` (its
-  /// enamel), `foregroundColor` and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.appBarStyle]. Uses `backgroundColor`,
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -176,12 +175,13 @@ class _BarPainter extends CustomPainter {
   bool shouldRepaint(_BarPainter old) => old.m != m;
 }
 
-/// A place of a [StreamlineScaffold].
+/// One of an app's main pages, in a [StreamlineScaffold], a
+/// [StreamlineNavigationBar] or a [StreamlineNavigationRail].
 ///
 /// {@category Navigation}
 @immutable
 class StreamlineDestination {
-  /// A place named [label], marked by [icon].
+  /// A page called [label], with [icon].
   const StreamlineDestination({
     required this.icon,
     required this.label,
@@ -194,22 +194,20 @@ class StreamlineDestination {
   /// Its name.
   final String label;
 
-  /// What a screen reader calls it, where a count on its [icon] says more than
-  /// its name ('Today, 3 questions'); null: [label].
+  /// The name for a screen reader, when its [icon] says more than its name, as
+  /// "Today, 3 questions"; null uses [label].
   final String? semanticLabel;
 }
 
-/// An app's frame: its places in a bar along the foot on a phone, in a
-/// rail along the start edge on a tablet, and in a sidebar on a desktop,
-/// beside or over [body]. The current place's icon and name are lit from
-/// behind in the accent.
+/// An app's navigation round its pages: a bar at the bottom on a phone, a rail
+/// at the side on a tablet and a sidebar on a desktop.
 ///
-/// While a phone's keyboard is up the page ends at its top. The bar stays
-/// where it is, under the keyboard.
+/// While a phone's keyboard is open, the page ends above it. The bar stays
+/// where it is, behind the keyboard.
 ///
 /// {@category Navigation}
 class StreamlineScaffold extends StatelessWidget {
-  /// A frame of [destinations] round [body].
+  /// Navigation with [destinations] for the page in [body].
   const StreamlineScaffold({
     super.key,
     required this.destinations,
@@ -224,42 +222,43 @@ class StreamlineScaffold extends StatelessWidget {
     this.style,
   });
 
-  /// A bar under 600 wide, a rail under 1024, a sidebar past it.
+  /// A bar below a width of 600, a rail below 1024 and a sidebar from there on.
   static RawNavigationMode modeFor(double width) => width < 600
       ? RawNavigationMode.bar
       : width < 1024
       ? RawNavigationMode.rail
       : RawNavigationMode.sidebar;
 
-  /// The places, in order.
+  /// The destinations, in order.
   final List<StreamlineDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination the user pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The current place's page.
+  /// The page of the selected destination.
   final Widget body;
 
-  /// The app's name, at the head of the sidebar.
+  /// The app's name, at the top of the sidebar.
   final Widget? header;
 
-  /// The app's main action, over the places in the rail and the sidebar.
+  /// The app's main action, above the destinations in the rail and the sidebar.
   final Widget? action;
 
-  /// What stands at the foot of the sidebar, such as the account.
+  /// What stands at the bottom of the sidebar, as the account.
   final Widget? footer;
 
-  /// Whether the places show.
+  /// Whether the navigation shows.
   final bool showNavigation;
 
-  /// Picks the frame for a width.
+  /// Chooses a bar, a rail or a sidebar for a width.
   final RawNavigationModeForWidth modeForWidth;
 
-  /// Its style over [StreamlineThemeData.scaffoldStyle]: that of its
-  /// navigation, as [StreamlineNavigationRail.style]; the pages keep the app's.
+  /// The style of its navigation, over [StreamlineThemeData.scaffoldStyle] and
+  /// [StreamlineThemeData.navigationStyle]. Uses the same as
+  /// [StreamlineNavigationRail.style]. The pages don't change.
   final StreamlineStyle? style;
 
   @override
@@ -333,9 +332,8 @@ class StreamlineScaffold extends StatelessWidget {
   );
 }
 
-/// One place: a flush plate; the current one is held down, sunk in the
-/// enamel, its icon and name in the accent. In a bar or a rail, the plate
-/// is round the icon alone and the name stands under it.
+/// One destination. The selected one is pressed in, with its icon and name in
+/// the accent colour. In a bar or a rail the name stands under the icon.
 class _Place extends StatelessWidget {
   const _Place({
     required this.destination,
@@ -351,7 +349,7 @@ class _Place extends StatelessWidget {
 
   static const Size _plate = Size(62, 34);
 
-  /// A name under its icon; the current one's is the heaviest.
+  /// The style of a name under its icon.
   static TextStyle nameStyle(StreamlineThemeData theme) =>
       theme.textTheme.small.copyWith(fontSize: 12, fontWeight: FontWeight.w600);
 
@@ -471,12 +469,13 @@ class _Place extends StatelessWidget {
   }
 }
 
-/// The size, of 1, the names under a bar's or a rail's icons are set at: one
-/// for all of them, so that in large type the longest still stands whole.
+/// The scale of all names in a bar or a rail, below 1 when the longest wouldn't
+/// fit at a large text size.
 class _NameScale extends InheritedWidget {
   const _NameScale({required this.scale, required super.child});
 
-  /// As large as [names] go in [room], down to a size still read.
+  /// The scale at which [names] fit in [room], but not below a size that can
+  /// still be read.
   factory _NameScale.fit(
     BuildContext context, {
     required List<String> names,
@@ -501,13 +500,13 @@ class _NameScale extends InheritedWidget {
   bool updateShouldNotify(_NameScale old) => old.scale != scale;
 }
 
-/// A phone's bar: a chrome rod over an enamel band holding the places.
+/// The bar at the bottom of a phone.
 class _BottomBar extends StatelessWidget {
   const _BottomBar({required this.places, required this.names});
 
   final List<Widget> places;
 
-  /// What the places are called.
+  /// The names of the destinations.
   final List<String> names;
 
   @override
@@ -564,8 +563,7 @@ class _FootPainter extends CustomPainter {
   bool shouldRepaint(_FootPainter old) => old.m != m;
 }
 
-/// A rail or a sidebar: enamel with a riveted chrome strip along its end
-/// edge.
+/// A rail or a sidebar.
 class _Side extends StatelessWidget {
   const _Side({
     required this.wide,
@@ -579,7 +577,7 @@ class _Side extends StatelessWidget {
   final bool wide;
   final List<Widget> places;
 
-  /// What the places are called.
+  /// The names of the destinations.
   final List<String> names;
   final Widget? header;
   final Widget? action;
@@ -706,25 +704,23 @@ class _SidePainter extends CustomPainter {
   bool shouldRepaint(_SidePainter old) => old.m != m || old.rtl != rtl;
 }
 
-/// A step of a [StreamlineBreadcrumb]: a page on the way to the current
-/// one.
+/// One page in a [StreamlineBreadcrumb].
 ///
 /// {@category Navigation}
 @immutable
 class StreamlineCrumb {
-  /// A step named [label] that goes to its page with [onPressed].
+  /// A page called [label], which [onPressed] opens.
   const StreamlineCrumb({required this.label, this.onPressed});
 
   /// The page's name.
   final String label;
 
-  /// Goes to the page; the last crumb, the current page, has none.
+  /// Opens the page; null for the last one, the current page.
   final VoidCallback? onPressed;
 }
 
-/// The way to the current page: the pages above it as links, an engraved
-/// chevron between each, the current page last in plain ink. It wraps onto
-/// a second line when it runs out of room.
+/// The way to the current page: links to the pages above it, and its own name
+/// last. It wraps to a second line when it is too long.
 ///
 /// ```dart
 /// StreamlineBreadcrumb(
@@ -746,14 +742,14 @@ class StreamlineBreadcrumb extends StatelessWidget {
     this.style,
   });
 
-  /// The pages, from the top down to the current one.
+  /// The pages, from the top one to the current one.
   final List<StreamlineCrumb> crumbs;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.breadcrumbStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.breadcrumbStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -840,10 +836,9 @@ List<RawPageItem> _currentOnly(int page, int count) => [
   if (count > 0) RawPageItem.page(page),
 ];
 
-/// Pages of a list: a bank of piano keys numbered for the pages, the
-/// current page held down, with a chrome key either side to step back and
-/// on. When the row runs out of room it shows fewer pages, folding the rest
-/// behind an ellipsis.
+/// Numbered buttons for the pages of a list, with arrows for the previous and
+/// the next one. When there is too little space, it shows fewer, with an
+/// ellipsis for the rest.
 ///
 /// ```dart
 /// StreamlinePagination(
@@ -855,7 +850,7 @@ List<RawPageItem> _currentOnly(int page, int count) => [
 ///
 /// {@category Navigation}
 class StreamlinePagination extends StatelessWidget {
-  /// Pages of [count], [page] the current one (from 0).
+  /// Buttons for [count] pages, of which [page] is the current one.
   const StreamlinePagination({
     super.key,
     required this.page,
@@ -871,14 +866,14 @@ class StreamlinePagination extends StatelessWidget {
   /// How many pages there are.
   final int count;
 
-  /// Called with the page to go to; the keys are off when null.
+  /// Called with the page to go to; null disables the buttons.
   final ValueChanged<int>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.paginationStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.paginationStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
@@ -1077,10 +1072,8 @@ class _PageBankPainter extends CustomPainter {
       old.m != m || old.seated != seated;
 }
 
-/// The places of a [StreamlineNavigationBar] or a
-/// [StreamlineNavigationRail], as the scaffold's shell builds them: a tab
-/// for each, its name and its place in the row read out, the current one
-/// selected.
+/// The buttons of a [StreamlineNavigationBar] or a [StreamlineNavigationRail].
+/// A screen reader reads them as tabs, with their name and position.
 List<Widget> _placeButtons(
   BuildContext context,
   List<StreamlineDestination> destinations,
@@ -1115,9 +1108,8 @@ List<Widget> _placeButtons(
   ];
 }
 
-/// A phone's places along the foot of the screen, on their own: the
-/// scaffold's bar, for an app that lays its page out itself. The current
-/// place's key is held in.
+/// The navigation bar at the bottom of a phone, for an app that lays out its
+/// pages without a [StreamlineScaffold].
 ///
 /// ```dart
 /// StreamlineNavigationBar(
@@ -1132,7 +1124,8 @@ List<Widget> _placeButtons(
 ///
 /// {@category Navigation}
 class StreamlineNavigationBar extends StatelessWidget {
-  /// A bar of [destinations], [selectedIndex] the current one.
+  /// A bar with [destinations], of which the one at [selectedIndex] is
+  /// selected.
   const StreamlineNavigationBar({
     super.key,
     required this.destinations,
@@ -1141,20 +1134,20 @@ class StreamlineNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The destinations, in order.
   final List<StreamlineDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the index of the destination the user pressed; null disables
+  /// them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Its style over [StreamlineThemeData.navigationStyle]: `backgroundColor`
-  /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.navigationStyle]. Uses
+  /// `backgroundColor` for the surface and, for [WidgetState.selected], for the
+  /// icon and name of the selected one, `foregroundColor`, `textStyle` and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1191,13 +1184,14 @@ class StreamlineNavigationBar extends StatelessWidget {
   }
 }
 
-/// A tablet's or a desktop's places down the start edge, on their own: the
-/// scaffold's rail ([extended] false) or sidebar ([extended] true), for an
-/// app that lays its page out itself.
+/// The navigation at the side of a tablet or a desktop window, for an app that
+/// lays out its pages without a [StreamlineScaffold]: a rail, or with
+/// [extended] a sidebar.
 ///
 /// {@category Navigation}
 class StreamlineNavigationRail extends StatelessWidget {
-  /// A rail of [destinations], [selectedIndex] the current one.
+  /// A rail with [destinations], of which the one at [selectedIndex] is
+  /// selected.
   const StreamlineNavigationRail({
     super.key,
     required this.destinations,
@@ -1210,32 +1204,32 @@ class StreamlineNavigationRail extends StatelessWidget {
     this.style,
   });
 
-  /// The places, in order.
+  /// The destinations, in order.
   final List<StreamlineDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen; null turns them off.
+  /// Called with the index of the destination the user pressed; null disables
+  /// them.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// Whether it shows the places' names beside their icons, as a sidebar.
+  /// Whether it is a sidebar, with the names beside the icons.
   final bool extended;
 
-  /// Above the places, in a sidebar: the app's name.
+  /// What stands above the destinations in a sidebar, as the app's name.
   final Widget? header;
 
-  /// A key above the places, such as a [StreamlineFloatingActionButton].
+  /// A button above the destinations, as a [StreamlineFloatingActionButton].
   final Widget? action;
 
-  /// Below the places, in a sidebar.
+  /// What stands at the bottom of a sidebar.
   final Widget? footer;
 
-  /// Its style over [StreamlineThemeData.navigationStyle]: `backgroundColor`
-  /// (its enamel), `foregroundColor` and `textStyle` (its words),
-  /// `backgroundColor` for [WidgetState.selected] (the ink of the chosen one),
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.navigationStyle]. Uses
+  /// `backgroundColor` for the surface and, for [WidgetState.selected], for the
+  /// icon and name of the selected one, `foregroundColor`, `textStyle` and its
+  /// effects ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1279,9 +1273,8 @@ class StreamlineNavigationRail extends StatelessWidget {
   }
 }
 
-/// Where a task stands: a catalin stud for each step on a slot, the slot
-/// lit up to the current step, the studs of the steps done held in with a
-/// check on them, each step's name below its stud.
+/// The steps of a task along a line: those done have a check mark, and the line
+/// is lit up to the current one.
 ///
 /// ```dart
 /// StreamlineStepProgress(
@@ -1292,7 +1285,7 @@ class StreamlineNavigationRail extends StatelessWidget {
 ///
 /// {@category Navigation}
 class StreamlineStepProgress extends StatelessWidget {
-  /// The [steps] of a task, [current] the one under way.
+  /// The [steps] of a task, of which [current] is the current one.
   const StreamlineStepProgress({
     super.key,
     required this.steps,
@@ -1300,16 +1293,17 @@ class StreamlineStepProgress extends StatelessWidget {
     this.style,
   });
 
-  /// The steps' names, in order.
+  /// The names of the steps, in order.
   final List<String> steps;
 
-  /// The step under way; those before it are done ([steps]' length: all are).
+  /// The current step, from 0. Those before it are done; the length of [steps]
+  /// means that all are.
   final int current;
 
   static const double _stud = 30;
 
-  /// Its style over [StreamlineThemeData.stepProgressStyle]: `foregroundColor`
-  /// and `textStyle` (its words), and its own light
+  /// Its style, over [StreamlineThemeData.stepProgressStyle]. Uses
+  /// `foregroundColor`, `textStyle` and its effects
   /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 

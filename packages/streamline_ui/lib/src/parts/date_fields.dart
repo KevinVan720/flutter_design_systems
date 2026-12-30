@@ -23,7 +23,7 @@ import 'pickers.dart';
 /// minute.
 typedef StreamlineTimeOfDay = RawTimeOfDay;
 
-/// The glass a date or a time stands behind, with [glyph] at its end.
+/// The box of a date or time field, with [glyph] at its end.
 class _Dial extends StatelessWidget {
   const _Dial({
     required this.kind,
@@ -47,15 +47,15 @@ class _Dial extends StatelessWidget {
   final StreamlineIconData glyph;
   final Widget child;
 
-  /// Whether the plate the window opens is open: its [glyph] is on a key
-  /// that is held in meanwhile. Null where it opens nothing: the glyph is
-  /// printed on the dial.
+  /// Whether what the field opens is open, which keeps the button with [glyph]
+  /// down. Null for a field that opens nothing: it shows [glyph] without a
+  /// button.
   final bool? open;
 
-  /// The room over and under [child].
+  /// The space above and below [child].
   final double air;
 
-  /// The room before [child].
+  /// The space before [child].
   final double start;
 
   @override
@@ -110,7 +110,7 @@ class _Dial extends StatelessWidget {
   }
 }
 
-/// A field's window that opens a plate: the value, or a hint.
+/// The box of a field that opens a picker, with the value or a hint.
 class _Opener extends StatelessWidget {
   const _Opener({
     required this.kind,
@@ -180,9 +180,8 @@ double _widest(RawPopoverInfo info) {
       : info.maxSize.width;
 }
 
-/// The enamel plate a picker opens on, under its field, with its keys at its
-/// [foot]. Where neither side of the field holds it, it keeps to the room
-/// there: what is over the keys scrolls, and the keys stay in reach.
+/// The surface a picker opens on, under its field, with its buttons at the
+/// [foot]. Where there isn't enough height, what is above the buttons scrolls.
 Widget _plate(
   BuildContext context,
   RawPopoverInfo info,
@@ -237,7 +236,7 @@ const RawPopoverPlacement _under = RawPopoverPlacement(
   matchAnchorWidth: false,
 );
 
-/// The keys at a plate's foot: one keeps the choice, one drops it.
+/// The buttons of a picker, Cancel and OK.
 class _Keys extends StatelessWidget {
   const _Keys({required this.onCancel, required this.onCommit});
 
@@ -282,8 +281,7 @@ class _Keys extends StatelessWidget {
 ///
 /// {@category Inputs}
 class StreamlineDatePicker extends StatelessWidget {
-  /// A field holding [value], one of the days from [firstDate] to
-  /// [lastDate].
+  /// A field with [value], a day from [firstDate] to [lastDate].
   const StreamlineDatePicker({
     super.key,
     required this.value,
@@ -304,7 +302,8 @@ class StreamlineDatePicker extends StatelessWidget {
   /// The chosen day.
   final DateTime? value;
 
-  /// Called with the day chosen, or null when cleared; null turns it off.
+  /// Called with the chosen day, or with null when it is cleared; null disables
+  /// the field.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -313,10 +312,10 @@ class StreamlineDatePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The words above the window.
+  /// The label above it.
   final String? label;
 
-  /// Shown while nothing is chosen.
+  /// Shown while no day is chosen.
   final String? hintText;
 
   /// The help text under it.
@@ -325,22 +324,22 @@ class StreamlineDatePicker extends StatelessWidget {
   /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Whether the calendar offers a key to clear the day.
+  /// Whether the calendar has a button that clears the day.
   final bool clearable;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [StreamlineThemeData.datePickerStyle]: `backgroundColor`
-  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.datePickerStyle]. Uses
+  /// `backgroundColor` for the field, `foregroundColor`, `textStyle`,
+  /// `borderRadius` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -416,14 +415,13 @@ class StreamlineDatePicker extends StatelessWidget {
   }
 }
 
-/// A field that opens a calendar to choose a span of days: the first press
-/// takes the start, the second the end and closes it. Two months stand side
-/// by side where there is room.
+/// A field that opens a calendar to choose a range of days. The first press
+/// chooses the start, the second the end and closes it. Two months stand side
+/// by side where there is space.
 ///
 /// {@category Inputs}
 class StreamlineDateRangePicker extends StatelessWidget {
-  /// A field holding [value], a span of the days from [firstDate] to
-  /// [lastDate].
+  /// A field with [value], a range of days from [firstDate] to [lastDate].
   const StreamlineDateRangePicker({
     super.key,
     required this.value,
@@ -441,10 +439,10 @@ class StreamlineDateRangePicker extends StatelessWidget {
     this.style,
   });
 
-  /// The chosen span.
+  /// The chosen range.
   final StreamlineDateRange? value;
 
-  /// Called with the span chosen; null turns it off.
+  /// Called with the chosen range; null disables the field.
   final ValueChanged<StreamlineDateRange>? onChanged;
 
   /// The first day that can be chosen.
@@ -453,10 +451,10 @@ class StreamlineDateRangePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The words above the window.
+  /// The label above it.
   final String? label;
 
-  /// Shown while nothing is chosen.
+  /// Shown while no range is chosen.
   final String? hintText;
 
   /// The help text under it.
@@ -465,21 +463,21 @@ class StreamlineDateRangePicker extends StatelessWidget {
   /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// Ranges to choose by their names, such as "Last 7 days", beside the
-  /// calendar or in a row over it, the one with the days chosen marked. None
-  /// by default.
+  /// Ranges to choose by name, as "Last 7 days". They stand beside the calendar
+  /// or in a row above it, and the one with the chosen days is marked. The
+  /// default is none.
   final List<RawNamedDateRange> namedRanges;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [StreamlineThemeData.datePickerStyle]: as
+  /// Its style, over [StreamlineThemeData.datePickerStyle]. Uses the same as
   /// [StreamlineDatePicker.style].
   final StreamlineStyle? style;
 
@@ -566,8 +564,8 @@ class StreamlineDateRangePicker extends StatelessWidget {
   }
 }
 
-/// A time on drums: its hours, its minutes and, on a 12-hour clock, the half
-/// of the day, in the order the language writes them.
+/// The wheels for a time: hours, minutes and, in a 12-hour clock, AM or PM, in
+/// the order of the user's language.
 class _TimeDrums extends StatelessWidget {
   const _TimeDrums({
     required this.value,
@@ -662,12 +660,11 @@ Widget _commits(VoidCallback? commit, Widget child) => CallbackShortcuts(
   child: child,
 );
 
-/// A field that opens a clock's drums to choose a time. The choice is kept
-/// with the OK key or Enter, and dropped with Cancel or Escape.
+/// A field that opens wheels to choose a time. OK or Enter keeps the choice,
+/// Cancel or Escape drops it.
 ///
-/// The system's 12- or 24-hour clock decides its form, unless
-/// [alwaysUse24HourFormat] says. To type a time instead, use
-/// [StreamlineTimeField].
+/// It follows the platform's 12- or 24-hour clock unless
+/// [alwaysUse24HourFormat] is given. To type a time, use [StreamlineTimeField].
 ///
 /// ```dart
 /// StreamlineTimePicker(
@@ -679,7 +676,7 @@ Widget _commits(VoidCallback? commit, Widget child) => CallbackShortcuts(
 ///
 /// {@category Inputs}
 class StreamlineTimePicker extends StatelessWidget {
-  /// A field holding [value].
+  /// A field with [value].
   const StreamlineTimePicker({
     super.key,
     required this.value,
@@ -697,13 +694,13 @@ class StreamlineTimePicker extends StatelessWidget {
   /// The chosen time.
   final StreamlineTimeOfDay? value;
 
-  /// Called with the time chosen; null turns it off.
+  /// Called with the chosen time; null disables the field.
   final ValueChanged<StreamlineTimeOfDay>? onChanged;
 
-  /// The words above the window.
+  /// The label above it.
   final String? label;
 
-  /// Shown while nothing is chosen.
+  /// Shown while no time is chosen.
   final String? hintText;
 
   /// The help text under it.
@@ -712,16 +709,16 @@ class StreamlineTimePicker extends StatelessWidget {
   /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// The minutes between two rows of the minutes' drum; it divides 60.
+  /// The steps of the minutes, a number that divides 60.
   final int minuteStep;
 
-  /// Whether it keeps a 24-hour clock; the system's choice when null.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its style over [StreamlineThemeData.timeFieldStyle]: as
+  /// Its style, over [StreamlineThemeData.timeFieldStyle]. Uses the same as
   /// [StreamlineTimeField.style].
   final StreamlineStyle? style;
 
@@ -784,7 +781,7 @@ class StreamlineTimePicker extends StatelessWidget {
   }
 }
 
-/// A time picker's plate: the drums turn a draft.
+/// What a time picker opens. The wheels change a draft until OK.
 class _TimeDraft extends StatefulWidget {
   const _TimeDraft({
     required this.info,
@@ -834,13 +831,12 @@ class _TimeDraftState extends State<_TimeDraft> {
   );
 }
 
-/// A field that opens a calendar over a clock's drums to choose a moment.
-/// The choice is kept with the OK key, and dropped with Cancel or Escape.
+/// A field that opens a calendar over wheels to choose a day and a time. OK
+/// keeps the choice, Cancel or Escape drops it.
 ///
 /// {@category Inputs}
 class StreamlineDateTimePicker extends StatelessWidget {
-  /// A field holding [value], on one of the days from [firstDate] to
-  /// [lastDate].
+  /// A field with [value], on a day from [firstDate] to [lastDate].
   const StreamlineDateTimePicker({
     super.key,
     required this.value,
@@ -859,10 +855,10 @@ class StreamlineDateTimePicker extends StatelessWidget {
     this.style,
   }) : assert(minuteStep > 0 && 60 % minuteStep == 0);
 
-  /// The chosen moment.
+  /// The chosen day and time.
   final DateTime? value;
 
-  /// Called with the moment chosen; null turns it off.
+  /// Called with the chosen day and time; null disables the field.
   final ValueChanged<DateTime>? onChanged;
 
   /// The first day that can be chosen.
@@ -871,7 +867,7 @@ class StreamlineDateTimePicker extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The words above the window.
+  /// The label above it.
   final String? label;
 
   /// Shown while nothing is chosen.
@@ -883,16 +879,16 @@ class StreamlineDateTimePicker extends StatelessWidget {
   /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// The day marked as today; null takes the device's date.
+  /// The day marked as today; null uses the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen.
   final bool Function(DateTime day)? selectableDayPredicate;
 
-  /// The minutes between two rows of the minutes' drum; it divides 60.
+  /// The steps of the minutes, a number that divides 60.
   final int minuteStep;
 
-  /// Whether it keeps a 24-hour clock; the system's choice when null.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   /// The focus node; null creates one.
@@ -903,7 +899,7 @@ class StreamlineDateTimePicker extends StatelessWidget {
     minute: 0,
   );
 
-  /// Its style over [StreamlineThemeData.datePickerStyle]: as
+  /// Its style, over [StreamlineThemeData.datePickerStyle]. Uses the same as
   /// [StreamlineDatePicker.style].
   final StreamlineStyle? style;
 
@@ -1012,8 +1008,8 @@ class StreamlineDateTimePicker extends StatelessWidget {
   }
 }
 
-/// Whether a typed date or time is being typed in. Its parts then stand
-/// apart, room for the lit one; at rest they read as a picker's do, 10:00.
+/// Whether a date or time is being typed. The pieces then move apart, to make
+/// space for the lit one.
 class _Typing extends InheritedWidget {
   const _Typing({required this.on, required super.child});
 
@@ -1026,13 +1022,13 @@ class _Typing extends InheritedWidget {
   bool updateShouldNotify(_Typing old) => old.on != on;
 }
 
-/// How long the parts take to move apart or together.
+/// How long the pieces take to move.
 Duration _apart(BuildContext context) => rawReduceMotionOf(context)
     ? Duration.zero
     : const Duration(milliseconds: 120);
 
-/// A typed date's or time's parts: apart while it is typed in, together at
-/// rest, the first figure standing still where a picker's would.
+/// The pieces of a typed date or time. They stand apart while it is typed, and
+/// close together otherwise.
 class _Parts extends StatelessWidget {
   const _Parts({required this.typing, required this.child});
 
@@ -1049,8 +1045,8 @@ class _Parts extends StatelessWidget {
   );
 }
 
-/// One part of a typed date or time. The one that takes the typing is lit
-/// in the accent from behind.
+/// One piece of a typed date or time, as the hour. The one being typed has the
+/// accent colour behind it.
 class _Segment extends StatelessWidget {
   const _Segment(this.segment);
 
@@ -1109,8 +1105,7 @@ class _LitSegment extends CustomPainter {
 Widget _literal(BuildContext context, String literal) =>
     literal.trim().isEmpty ? _Space(literal) : _Literal(literal);
 
-/// The space between two parts: a word's at rest; none while they are typed
-/// in, when the room inside their edges is one already.
+/// The space between two pieces, which goes while they stand apart.
 class _Space extends StatelessWidget {
   const _Space(this.literal);
 
@@ -1127,8 +1122,7 @@ class _Space extends StatelessWidget {
   );
 }
 
-/// The marks between a typed date's or time's parts: in the ink of the
-/// figures at rest, softer while the parts are typed in.
+/// The sign between two pieces, as a colon, fainter while they are typed.
 class _Literal extends StatelessWidget {
   const _Literal(this.literal);
 
@@ -1174,13 +1168,15 @@ Widget _typed(
   ),
 );
 
-/// A time typed part by part: figures fill the part that is lit, the arrow
-/// keys step it. The system's 12- or 24-hour clock decides its form, unless
-/// [alwaysUse24HourFormat] says.
+/// A field to type a time into, piece by piece. Digits fill the lit piece, and
+/// the arrow keys change it.
+///
+/// It follows the platform's 12- or 24-hour clock unless
+/// [alwaysUse24HourFormat] is given.
 ///
 /// {@category Inputs}
 class StreamlineTimeField extends StatelessWidget {
-  /// A field holding [value].
+  /// A field with [value].
   const StreamlineTimeField({
     super.key,
     required this.value,
@@ -1197,11 +1193,11 @@ class StreamlineTimeField extends StatelessWidget {
   /// The time.
   final StreamlineTimeOfDay? value;
 
-  /// Called with each new time, or null when it is cleared; null turns it
-  /// off.
+  /// Called with each new time, or with null when it is cleared; null disables
+  /// the field.
   final ValueChanged<StreamlineTimeOfDay?>? onChanged;
 
-  /// The words above the window.
+  /// The label above it.
   final String? label;
 
   /// The help text under it.
@@ -1210,19 +1206,19 @@ class StreamlineTimeField extends StatelessWidget {
   /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes seconds.
+  /// Whether it has seconds.
   final bool showSeconds;
 
-  /// Whether it keeps a 24-hour clock; the system's choice when null.
+  /// Whether it uses a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.timeFieldStyle]: `backgroundColor`
-  /// (its dial), `foregroundColor` and `textStyle` (its words), `borderRadius`,
-  /// and its own light
-  /// ([StreamlineFinishStyle.asStyle], [StreamlineEffects.asStyle]).
+  /// Its style, over [StreamlineThemeData.timeFieldStyle]. Uses
+  /// `backgroundColor` for the field, `foregroundColor`, `textStyle`,
+  /// `borderRadius` and its effects ([StreamlineFinishStyle.asStyle],
+  /// [StreamlineEffects.asStyle]).
   final StreamlineStyle? style;
 
   @override
@@ -1264,12 +1260,12 @@ class StreamlineTimeField extends StatelessWidget {
   }
 }
 
-/// A date typed part by part, in the order and with the marks of the app's
-/// language: figures fill the part that is lit, the arrow keys step it.
+/// A field to type a date into, piece by piece, in the order of the user's
+/// language. Digits fill the lit piece, and the arrow keys change it.
 ///
 /// {@category Inputs}
 class StreamlineDateField extends StatelessWidget {
-  /// A field holding [value].
+  /// A field with [value].
   const StreamlineDateField({
     super.key,
     required this.value,
@@ -1286,8 +1282,8 @@ class StreamlineDateField extends StatelessWidget {
   /// The date.
   final DateTime? value;
 
-  /// Called with each new date, or null when it is cleared; null turns it
-  /// off.
+  /// Called with each new date, or with null when it is cleared; null disables
+  /// the field.
   final ValueChanged<DateTime?>? onChanged;
 
   /// The first day that can be chosen.
@@ -1296,7 +1292,7 @@ class StreamlineDateField extends StatelessWidget {
   /// The last day that can be chosen.
   final DateTime? lastDate;
 
-  /// The words above the window.
+  /// The label above it.
   final String? label;
 
   /// The help text under it.
@@ -1308,7 +1304,7 @@ class StreamlineDateField extends StatelessWidget {
   /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
-  /// Its style over [StreamlineThemeData.timeFieldStyle]: as
+  /// Its style, over [StreamlineThemeData.timeFieldStyle]. Uses the same as
   /// [StreamlineTimeField.style].
   final StreamlineStyle? style;
 
