@@ -137,6 +137,76 @@ void paintSoftShadow(
   })?.draw(canvas, box.outerRect.topLeft, color, shader);
 }
 
+/// Paints [shadow], one that a theme or a style gives, as [cast] throws it: like
+/// [paintSoftShadow], in its colour and as soft and as far off as it says.
+///
+/// [cast] is the box as large as the shadow's [BoxShadow.spreadRadius] makes it. How
+/// its corners grow with it is for the painter to say: [RawCornerBorder.outsetRRect]
+/// keeps square ones square, [RRect.inflate] rounds them. A [shape] is laid out on
+/// [cast]'s rectangle for [textDirection].
+///
+/// A shadow with a [BoxShadow.blurStyle] other than [BlurStyle.normal] is drawn by the
+/// engine, with a blur.
+///
+/// ```dart
+/// final box = RRect.fromRectAndRadius(
+///   Offset.zero & size,
+///   const Radius.circular(8),
+/// );
+/// const shadow = BoxShadow(
+///   color: Color(0x33000000),
+///   blurRadius: 8,
+///   spreadRadius: 1,
+///   offset: Offset(0, 2),
+/// );
+/// paintBoxShadow(
+///   canvas,
+///   RawCornerBorder.outsetRRect(box, shadow.spreadRadius),
+///   shadow,
+/// );
+/// ```
+///
+/// {@category Shapes & painting}
+void paintBoxShadow(
+  Canvas canvas,
+  RRect cast,
+  BoxShadow shadow, {
+  ShapeBorder? shape,
+  TextDirection? textDirection,
+}) {
+  if (shadow.color.a <= 0 || _isGone(cast.outerRect, 0)) return;
+  final paint = shadow.toPaint();
+  // Without a mask it has no softness, or a test turned shadows off.
+  if (shadow.blurStyle == BlurStyle.normal &&
+      shadow.blurRadius > 0 &&
+      paint.maskFilter != null) {
+    paintSoftShadow(
+      canvas,
+      cast,
+      color: shadow.color,
+      sigma: shadow.blurSigma,
+      offset: shadow.offset,
+      shape: shape,
+      textDirection: textDirection,
+    );
+  } else if (shape == null) {
+    canvas.drawRRect(cast.shift(shadow.offset), paint);
+  } else {
+    final box = cast.outerRect.shift(shadow.offset);
+    shape.preferPaintInterior
+        ? shape.paintInterior(canvas, box, paint, textDirection: textDirection)
+        : canvas.drawPath(
+            shape.getOuterPath(box, textDirection: textDirection),
+            paint,
+          );
+  }
+}
+
+/// Whether nothing is left of [box] grown by [spread]: a row that comes in from no
+/// height, whose shadow is smaller than itself. It casts none.
+bool _isGone(Rect box, double spread) =>
+    box.width < 0 || box.height < 0 || box.inflate(spread).isEmpty;
+
 void _paintShaped(
   Canvas canvas,
   ShapeBorder shape,
@@ -698,11 +768,6 @@ class RawShapeDecoration extends ShapeDecoration {
       _ShapePainter(this, onChanged);
 }
 
-/// Whether nothing is left of [box] grown by [spread]: a row that comes in from no
-/// height, whose shadow is smaller than itself. It casts none.
-bool _isGone(Rect box, double spread) =>
-    box.width < 0 || box.height < 0 || box.inflate(spread).isEmpty;
-
 class _ShapePainter extends BoxPainter {
   _ShapePainter(this.decoration, super.onChanged)
     : _shape = ShapeDecoration(
@@ -720,37 +785,13 @@ class _ShapePainter extends BoxPainter {
     final rect = offset & configuration.size!;
     for (final shadow in decoration.shadows ?? const <BoxShadow>[]) {
       if (_isGone(rect, shadow.spreadRadius)) continue;
-      final bounds = rect.inflate(shadow.spreadRadius);
-      final paint = shadow.toPaint();
-      // Without a mask it has no softness, or a test turned shadows off.
-      if (shadow.blurStyle == BlurStyle.normal &&
-          shadow.blurRadius > 0 &&
-          paint.maskFilter != null) {
-        paintSoftShadow(
-          canvas,
-          RRect.fromRectXY(bounds, 0, 0),
-          shape: decoration.shape,
-          textDirection: configuration.textDirection,
-          color: shadow.color,
-          sigma: shadow.blurSigma,
-          offset: shadow.offset,
-        );
-      } else if (decoration.shape.preferPaintInterior) {
-        decoration.shape.paintInterior(
-          canvas,
-          bounds.shift(shadow.offset),
-          paint,
-          textDirection: configuration.textDirection,
-        );
-      } else {
-        canvas.drawPath(
-          decoration.shape.getOuterPath(
-            bounds.shift(shadow.offset),
-            textDirection: configuration.textDirection,
-          ),
-          paint,
-        );
-      }
+      paintBoxShadow(
+        canvas,
+        RRect.fromRectXY(rect.inflate(shadow.spreadRadius), 0, 0),
+        shadow,
+        shape: decoration.shape,
+        textDirection: configuration.textDirection,
+      );
     }
     _shape.paint(canvas, offset, configuration);
   }
@@ -795,19 +836,7 @@ class _BoxPainter extends BoxPainter {
                 .resolve(configuration.textDirection)
                 .toRRect(bounds)
                 .scaleRadii();
-      final paint = shadow.toPaint();
-      // Without a mask it has no softness, or a test turned shadows off.
-      if (shadow.blurStyle == BlurStyle.normal && paint.maskFilter != null) {
-        paintSoftShadow(
-          canvas,
-          box,
-          color: shadow.color,
-          sigma: shadow.blurSigma,
-          offset: shadow.offset,
-        );
-      } else {
-        canvas.drawRRect(box.shift(shadow.offset), paint);
-      }
+      paintBoxShadow(canvas, box, shadow);
     }
     _box.paint(canvas, offset, configuration);
   }

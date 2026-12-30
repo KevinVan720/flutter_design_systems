@@ -946,6 +946,25 @@ void main() {
     });
   });
 
+  test('a shadow of a style is drawn as the engine draws it', () async {
+    final hidden = debugDisableShadows;
+    debugDisableShadows = false;
+    addTearDown(() => debugDisableShadows = hidden);
+    final cast = RRect.fromRectXY(const Rect.fromLTWH(30, 30, 60, 48), 12, 12);
+    for (final shadow in const [
+      BoxShadow(blurRadius: 9, offset: Offset(2, 3)),
+      BoxShadow(color: Color(0x80000000), offset: Offset(0, 4)),
+      BoxShadow(blurRadius: 6, blurStyle: BlurStyle.outer),
+    ]) {
+      final a = await _drawn(
+        (canvas) =>
+            canvas.drawRRect(cast.shift(shadow.offset), shadow.toPaint()),
+      );
+      final b = await _drawn((canvas) => paintBoxShadow(canvas, cast, shadow));
+      expect(_apart(a, b), lessThan(10), reason: '$shadow');
+    }
+  });
+
   group('a shape decoration', () {
     const shadows = [
       BoxShadow(blurRadius: 9, offset: Offset(2, 3), spreadRadius: 2),
