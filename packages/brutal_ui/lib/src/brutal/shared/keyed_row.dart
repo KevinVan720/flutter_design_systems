@@ -74,11 +74,11 @@ class BrutalKeyedRowPainter extends CustomPainter {
             textDirection: direction,
           ),
     );
-    return Path.combine(
-      PathOperation.difference,
-      inside(BrutalMetrics.focusGap),
-      inside(BrutalMetrics.focusGap + w),
-    );
+    // The band between the two outlines, filled by the even-odd rule.
+    return Path()
+      ..fillType = PathFillType.evenOdd
+      ..addPath(inside(BrutalMetrics.focusGap), Offset.zero)
+      ..addPath(inside(BrutalMetrics.focusGap + w), Offset.zero);
   }
 
   @override
