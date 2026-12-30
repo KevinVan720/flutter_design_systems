@@ -21,6 +21,8 @@
 - A `PixelIconButton` in a `PixelTextField` stands 2 art pixels from the field's edge. It was joined to its lines.
 - A screen reader hears what a `PixelDialog` is called as it opens: its `semanticLabel`, or its title.
 - `PixelIcons.sliders` shows sliders. It was drawn as a clock.
+- An `IntrinsicHeight` round a row of `PixelStat`s makes them equally high, and a `PixelText` with `fit` can stand in one.
+  It was an error in Flutter.
 
 ## 5.7.2
 

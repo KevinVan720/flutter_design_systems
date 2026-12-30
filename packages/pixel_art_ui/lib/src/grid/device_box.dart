@@ -425,38 +425,79 @@ class PixelText extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     if (!fit) return _text(context, style);
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final base = DefaultTextStyle.of(context).style.merge(style);
-        final face = PixelFace.ofFamily(base.fontFamily);
-        final size = base.fontSize;
-        if (size == null || !constraints.hasBoundedWidth) {
-          return _text(context, style);
-        }
-        final painter = TextPainter(
+    final around = DefaultTextStyle.of(context);
+    final base = around.style.merge(style);
+    final size = base.fontSize;
+    if (size == null) return _text(context, style);
+    final grid = PixelGrid.of(context);
+    final face = PixelFace.ofFamily(base.fontFamily);
+    final step = face == null ? size : face.em * grid.unit;
+    final whole = (size / step).round();
+
+    TextPainter painted(TextStyle style, {TextScaler? scaler, int? maxLines}) =>
+        TextPainter(
           text: data != null
-              ? TextSpan(text: data, style: base)
-              : TextSpan(style: base, children: [textSpan!]),
+              ? TextSpan(text: data, style: style)
+              : TextSpan(style: style, children: [textSpan!]),
           textDirection: textDirection ?? Directionality.of(context),
-          maxLines: 1,
-        )..layout();
-        final width = painter.width;
+          textScaler: scaler ?? TextScaler.noScaling,
+          maxLines: maxLines,
+          textWidthBasis: around.textWidthBasis,
+          textHeightBehavior:
+              around.textHeightBehavior ??
+              DefaultTextHeightBehavior.maybeOf(context),
+        );
+
+    double? widthOnOneLine;
+    // The size in a box [maxWidth] wide, and whether the text wraps there.
+    (double, bool) fitted(double maxWidth) {
+      if (widthOnOneLine == null) {
+        final painter = painted(base, maxLines: 1)..layout();
+        widthOnOneLine = painter.width;
         painter.dispose();
-        if (face == null) {
-          return _text(
-            context,
-            style,
-            wrap: width > constraints.maxWidth + 1e-6,
-          );
-        }
-        final step = face.em * PixelGrid.of(context).unit;
-        final whole = (size / step).round();
-        final k = _fitSteps(width, whole, constraints.maxWidth);
+      }
+      final width = widthOnOneLine!;
+      final k = _fitSteps(width, whole, maxWidth);
+      return (step * k, width * k / whole > maxWidth + 1e-6);
+    }
+
+    return _FitBuilder(
+      builder: (context, constraints) {
+        if (!constraints.hasBoundedWidth) return _text(context, style);
+        final (size, wrap) = fitted(constraints.maxWidth);
         return _text(
           context,
-          (style ?? const TextStyle()).copyWith(fontSize: step * k),
-          wrap: width * k / whole > constraints.maxWidth + 1e-6,
+          face == null
+              ? style
+              : (style ?? const TextStyle()).copyWith(fontSize: size),
+          wrap: wrap,
         );
+      },
+      sizeIn: (maxWidth) {
+        final (size, wrap) = maxWidth.isFinite
+            ? fitted(maxWidth)
+            : (base.fontSize!, false);
+        final shown = base.copyWith(fontSize: size);
+        final block = PixelDeviceBox.blockScale(shown, grid.devicePixelRatio);
+        final painter = painted(
+          shown,
+          scaler: _WholeScaler(grid.devicePixelRatio / block),
+          maxLines: maxLines ?? (wrap ? around.maxLines : 1),
+        );
+        double inside(double logical) => logical.isFinite
+            ? (logical / grid.unit + 1e-6).floor() * grid.devicePixels / block
+            : logical;
+        double outside(double extent) =>
+            (extent * block / grid.devicePixels - 1e-6).ceil() * grid.unit;
+        painter.layout(
+          maxWidth: softWrap ?? around.softWrap
+              ? inside(maxWidth)
+              : double.infinity,
+        );
+        final taken = Size(outside(painter.width), outside(painter.height));
+        final least = outside(painter.minIntrinsicWidth);
+        painter.dispose();
+        return (taken, least);
       },
     );
   }
@@ -501,6 +542,87 @@ class PixelText extends StatelessWidget {
     properties
       ..add(StringProperty('data', data, showName: false))
       ..add(IntProperty('maxLines', maxLines, defaultValue: null));
+  }
+}
+
+/// Builds a text that fits its width, as a [LayoutBuilder] does, and can tell
+/// how large it will be before that, so that it may stand in an
+/// [IntrinsicHeight].
+class _FitBuilder extends ConstrainedLayoutBuilder<BoxConstraints> {
+  const _FitBuilder({required super.builder, required this.sizeIn});
+
+  /// The text's size in a box as wide as this, which may be infinite, and the
+  /// width of its longest word at that size.
+  final (Size, double) Function(double maxWidth) sizeIn;
+
+  @override
+  _RenderFitBuilder createRenderObject(BuildContext context) =>
+      _RenderFitBuilder(sizeIn);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderFitBuilder renderObject,
+  ) {
+    super.updateRenderObject(context, renderObject);
+    renderObject.sizeIn = sizeIn;
+  }
+}
+
+class _RenderFitBuilder extends RenderBox
+    with
+        RenderObjectWithChildMixin<RenderBox>,
+        RenderObjectWithLayoutCallbackMixin,
+        RenderAbstractLayoutBuilderMixin<BoxConstraints, RenderBox> {
+  _RenderFitBuilder(this._sizeIn);
+
+  (Size, double) Function(double maxWidth) _sizeIn;
+  set sizeIn((Size, double) Function(double maxWidth) value) {
+    if (value == _sizeIn) return;
+    _sizeIn = value;
+    markNeedsLayout();
+  }
+
+  @override
+  double computeMinIntrinsicWidth(double height) => _sizeIn(0).$2;
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      _sizeIn(double.infinity).$1.width;
+
+  @override
+  double computeMinIntrinsicHeight(double width) => _sizeIn(width).$1.height;
+
+  @override
+  double computeMaxIntrinsicHeight(double width) => _sizeIn(width).$1.height;
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) =>
+      constraints.constrain(_sizeIn(constraints.maxWidth).$1);
+
+  @override
+  void performLayout() {
+    runLayoutCallback();
+    final child = this.child;
+    if (child == null) {
+      size = constraints.smallest;
+      return;
+    }
+    child.layout(constraints, parentUsesSize: true);
+    size = constraints.constrain(child.size);
+  }
+
+  @override
+  double? computeDistanceToActualBaseline(TextBaseline baseline) =>
+      child?.getDistanceToActualBaseline(baseline);
+
+  @override
+  bool hitTestChildren(BoxHitTestResult result, {required Offset position}) =>
+      child?.hitTest(result, position: position) ?? false;
+
+  @override
+  void paint(PaintingContext context, Offset offset) {
+    if (child case final child?) context.paintChild(child, offset);
   }
 }
 
