@@ -141,7 +141,7 @@ class _Well extends CustomPainter {
     final band = lerpDouble(2, 5, (d - 16) / 32)!.clamp(2.0, 5.0);
     final shift = away * (band * .6);
     final wall = neumorphicShape(
-      band,
+      ('ring', band),
       Rect.fromCircle(center: centre, radius: r + band),
       (outer) => Path()
         ..fillType = PathFillType.evenOdd
