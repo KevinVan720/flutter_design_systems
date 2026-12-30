@@ -5,8 +5,12 @@ import 'package:ui_core_test/hint.dart';
 void main() {
   testHint(
     app: (home) => RetroDesktopApp(home: home),
-    field: (hint, minLines, maxLines) => maxLines == null || minLines != null
+    field: (hint, minLines, maxLines) => maxLines == null
         ? null
-        : RetroDesktopTextField(hintText: hint, lines: maxLines),
+        : RetroDesktopTextField(
+            hintText: hint,
+            lines: minLines ?? maxLines,
+            maxLines: maxLines,
+          ),
   );
 }

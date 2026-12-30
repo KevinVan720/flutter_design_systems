@@ -410,6 +410,7 @@ class RetroDesktopTextField extends StatefulWidget {
     this.leading,
     this.trailing,
     this.lines = 1,
+    this.maxLines,
     this.suggestion,
     this.keyboardType,
     this.labelText,
@@ -430,7 +431,15 @@ class RetroDesktopTextField extends StatefulWidget {
     this.onSaved,
     this.autovalidateMode,
     this.style,
-  }) : assert(lines >= 1);
+  }) : assert(lines >= 1),
+       assert(
+         maxLines == null || maxLines >= lines,
+         'maxLines is no less than lines.',
+       ),
+       assert(
+         !obscureText || maxLines == null || maxLines == 1,
+         'Hidden text stands on one line.',
+       );
 
   /// {@macro retro_desktop.style}
   ///
@@ -472,6 +481,11 @@ class RetroDesktopTextField extends StatefulWidget {
 
   /// The number of visible text or placeholder lines.
   final int lines;
+
+  /// The most lines the box grows to: it is as high as its words from [lines] up to here, and scrolls from there on. A
+  /// message of one line that gets longer has `lines: 1, maxLines: 6`; its [leading] keeps to the first line and its
+  /// [trailing] to the last. Null: the box keeps its [lines].
+  final int? maxLines;
 
   /// How the text could go on, whole, from its first letter: while the caret is
   /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
@@ -578,6 +592,7 @@ class RetroDesktopTextField extends StatefulWidget {
         ),
       )
       ..add(IntProperty('lines', lines, defaultValue: 1))
+      ..add(IntProperty('maxLines', maxLines, defaultValue: null))
       ..add(StringProperty('suggestion', suggestion, defaultValue: null))
       ..add(
         DiagnosticsProperty<TextInputType>(
@@ -735,6 +750,9 @@ class _TextFieldState extends State<RetroDesktopTextField> {
     final onSubmitted = widget.onSubmitted;
     final leading = widget.leading;
     final lines = widget.lines;
+    final most = widget.maxLines ?? lines;
+    // From one line to more: what stands beside the words keeps to a line.
+    final grows = lines == 1 && most > 1;
     final keyboardType = widget.keyboardType;
     final label = widget.labelText ?? retroDesktopPlainText(widget.label);
     final labelWords = retroDesktopTextOr(widget.label, widget.labelText);
@@ -796,14 +814,14 @@ class _TextFieldState extends State<RetroDesktopTextField> {
         ? RetroDesktopSlotText(
             hintWords,
             style: dim,
-            maxLines: lines,
+            maxLines: most,
             overflow: TextOverflow.ellipsis,
           )
         : hint != null
         ? Text(
             hint,
             style: dim,
-            maxLines: lines,
+            maxLines: most,
             overflow: TextOverflow.ellipsis,
           )
         : null;
@@ -836,7 +854,7 @@ class _TextFieldState extends State<RetroDesktopTextField> {
       style: style,
       keyboardType: keyboardType,
       minLines: lines,
-      maxLines: lines,
+      maxLines: most,
       cursorColor: ink,
       cursorWidth: t.strokes.regular == 0 ? 1 : t.strokes.regular,
       cursorRadius: Radius.zero,
@@ -900,15 +918,21 @@ class _TextFieldState extends State<RetroDesktopTextField> {
         final edge = EdgeInsets.only(
           top: lines > 1 ? RetroDesktopSpacing.s8 + RetroDesktopSpacing.px : 0,
         );
-        Widget editorRow({bool showTrailing = true}) => Row(
-          crossAxisAlignment: lines > 1
-              ? CrossAxisAlignment.start
-              : CrossAxisAlignment.center,
-          children: [
+        // Beside a box that grows from one line, in the middle of a line.
+        Widget onLine(Widget child) => grows
+            ? ConstrainedBox(
+                constraints: BoxConstraints(minHeight: tall),
+                child: Center(widthFactor: 1, heightFactor: 1, child: child),
+              )
+            : Padding(padding: edge, child: child);
+        final beside = lines > 1 || grows
+            ? CrossAxisAlignment.start
+            : CrossAxisAlignment.center;
+        Widget editorRow({bool showTrailing = true}) {
+          final words = [
             if (leading != null) ...[
-              Padding(
-                padding: edge,
-                child: IconTheme.merge(
+              onLine(
+                IconTheme.merge(
                   data: IconThemeData(
                     size: slot((s) => s.iconSize) ?? 15,
                     color: ink,
@@ -919,12 +943,26 @@ class _TextFieldState extends State<RetroDesktopTextField> {
               const SizedBox(width: RetroDesktopSpacing.s8),
             ],
             Expanded(child: input),
+          ];
+          final after = [
             if (showTrailing && trailing != null) ...[
               const SizedBox(width: RetroDesktopSpacing.s8),
-              Padding(padding: edge, child: trailing),
+              onLine(trailing),
             ],
-          ],
-        );
+          ];
+          return grows && after.isNotEmpty
+              ? Row(
+                  crossAxisAlignment: CrossAxisAlignment.end,
+                  children: [
+                    Expanded(
+                      child: Row(crossAxisAlignment: beside, children: words),
+                    ),
+                    ...after,
+                  ],
+                )
+              : Row(crossAxisAlignment: beside, children: [...words, ...after]);
+        }
+
         final Widget face = retroDesktopSurface(
           states: states,
           component: t.textFieldTheme.over(

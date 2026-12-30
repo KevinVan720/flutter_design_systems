@@ -255,6 +255,7 @@ class _Writes extends StatelessWidget {
           controller: text,
           focusNode: focusNode,
           hintText: hint,
+          maxLines: 6,
         ),
       );
       return FieldAndButton(
