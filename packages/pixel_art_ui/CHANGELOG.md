@@ -7,6 +7,8 @@
   lines, such as "26.5 °C".
 - A date's window at larger pixels (`pixelSize: 3`) is as wide as a phone allows. Its month was cut, its weekdays ran
   into each other and the chosen day was wider than its tile.
+- In Chinese a calendar's weekdays are one sign each. With two they ran into each other.
+- A `PixelSegmentedButton` with too little room for its names in Chinese stacks them. It broke them in the middle.
 
 ## 5.7.1
 

@@ -369,7 +369,11 @@ class _CalendarView extends StatelessWidget {
         child: pixelLabel(
           // In a column a pixel short of its name, a name loses that
           // pixel, not the whole of itself.
-          Text(label, softWrap: false, overflow: TextOverflow.clip),
+          Text(
+            _columnName(context, weekday, label),
+            softWrap: false,
+            overflow: TextOverflow.clip,
+          ),
           style: theme.textTheme.caption,
           color: c.textMuted,
           alignment: AlignmentDirectional.center,
@@ -1516,4 +1520,13 @@ class _PixelDateTimePickerState extends State<PixelDateTimePicker> {
       ),
     );
   }
+}
+
+// A weekday over its column. Chinese says 周 before every day's own sign, two
+// signs that fill the column: the seven names ran into one line. The day's
+// sign alone says it, as calendars in Chinese print it.
+String _columnName(BuildContext context, int weekday, String name) {
+  final narrow = RawWidgetsLocalizations.of(context)
+      .formatNarrowWeekday(weekday);
+  return name.endsWith(narrow) ? narrow : name;
 }

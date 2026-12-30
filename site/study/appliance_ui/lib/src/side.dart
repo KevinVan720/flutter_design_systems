@@ -338,7 +338,11 @@ class _SearchKey extends StatelessWidget {
                     style: t.textTheme.label,
                   ),
                 ),
-                Text(keys, style: t.textTheme.secondary),
+                Text(
+                  keys,
+                  textDirection: TextDirection.ltr,
+                  style: t.textTheme.secondary,
+                ),
               ],
             ),
           ),

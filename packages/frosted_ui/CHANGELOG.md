@@ -24,6 +24,8 @@
 - The month in a date picker's card grows by a week without an error in a theme that has no motion, and under Reduce
   Motion.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A calendar's month and year stand in the order the language writes them, also with an app's own names for the months:
+  2026年11月 in Chinese. The year stood last.
 
 ## 5.11.0
 

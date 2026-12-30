@@ -1774,8 +1774,13 @@ abstract class _SegmentedFieldState<W extends StatefulWidget> extends State<W>
     var order = 0.0;
     Widget part(PatternPart p) {
       if (p.literal != null) {
+        // Without the mark of direction Arabic writes before a separator: the
+        // parts are laid in their order here, and in a browser some text
+        // styles lose the separator with the mark (Ant Design's dates stood
+        // without their slashes).
+        final text = p.literal!.replaceAll(_unseen, '');
         return ExcludeSemantics(
-          child: literalBuilder?.call(context, p.literal!) ?? Text(p.literal!),
+          child: literalBuilder?.call(context, text) ?? Text(text),
         );
       }
       return FocusTraversalOrder(

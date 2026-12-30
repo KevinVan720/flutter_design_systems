@@ -61,7 +61,7 @@ Widget? _head(
 ) {
   if (title == null && onClose == null && trailing == null) return null;
   return Padding(
-    padding: const EdgeInsets.fromLTRB(24, 0, 14, 10),
+    padding: const EdgeInsetsDirectional.fromSTEB(24, 0, 14, 10),
     child: Row(
       children: [
         Expanded(

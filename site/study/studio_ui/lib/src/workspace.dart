@@ -83,7 +83,11 @@ class _WorkspaceState extends State<_Workspace> with StudioHost<_Workspace> {
         ? StudioTooltip(
             message: w.searchOrAsk,
             child: StudioButton(
-              Text(keys, semanticsLabel: name),
+              Text(
+                keys,
+                textDirection: TextDirection.ltr,
+                semanticsLabel: name,
+              ),
               icon: sign,
               onPressed: openSearch,
             ),
