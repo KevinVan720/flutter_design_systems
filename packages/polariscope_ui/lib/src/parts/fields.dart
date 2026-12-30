@@ -508,6 +508,8 @@ class PolariscopeTagInput<T extends Object> extends StatelessWidget {
       child: IgnorePointer(
         ignoring: !enabled,
         child: RawTagInput<T>(
+          highlightFollowsPointer: true,
+          focusedByKeysOnly: true,
           values: values,
           onChanged: onChanged,
           options: options,

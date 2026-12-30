@@ -11,6 +11,10 @@ import '../theme/motion.dart';
 /// went down and following it through a drag.
 const double kPolariscopePress = 1.25;
 
+/// The share of the focus tint on the row of a list that Enter chooses before a
+/// key has moved there: the quiet form of the same mark.
+const double kPolariscopeMark = 0.45;
+
 /// A mouse resting on any plastic, key, plate or item, in units of a full
 /// press ([kPolariscopePress]): a light load at the pointer that follows it.
 const double kPolariscopeHover = 0.15;
@@ -250,10 +254,10 @@ class PolariscopeStress extends ChangeNotifier {
   /// Whether load [id] is held (its target is above zero).
   bool holds(Object id) => (_loads[id]?.target ?? 0) > 0;
 
-  /// Slides the focus tint in ([on]) or out, over [box] (null: the whole
-  /// part).
-  void setFocus(bool on, {Rect? box}) {
-    final target = on ? 1.0 : 0.0;
+  /// Slides the focus tint in ([on]) as far as [share], or out, over [box]
+  /// (null: the whole part).
+  void setFocus(bool on, {Rect? box, double share = 1}) {
+    final target = on ? share : 0.0;
     final boxChanged = on && box != _focusBox;
     if (on) _focusBox = box;
     if (target == _focusTarget && !boxChanged) return;
