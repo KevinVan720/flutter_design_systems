@@ -89,41 +89,62 @@ abstract final class Ahead {
     Future<void> quiet() =>
         lull.next(soon: true, waits: () => trial.value = null);
 
-    // All of them at once: they are made beside the page, where nobody waits for them.
-    clock.reset();
-    await _read(_asOne(_drawing(_eye)), dry: true);
-    for (final (program: _, :draw, :onPage) in all) {
-      if (clock.elapsedMilliseconds >= 5) {
-        await _pause(17);
-        clock.reset();
+    // Asks for the programs of [some], all at once: they are made beside the page, where nobody waits for them.
+    Future<void> ask(Iterable<WarmUpDrawing> some) async {
+      for (final (program: _, :draw, :onPage) in some) {
+        if (clock.elapsedMilliseconds >= 5) {
+          await _pause(17);
+          clock.reset();
+        }
+        // What is drawn on the page has others there, for which its frame waits.
+        if (onPage) continue;
+        await _read(
+          _asOne(_drawing(isSoft(draw) ? (c) => draw(c..scale(_odd)) : draw)),
+          dry: true,
+        );
       }
-      // What is drawn on the page has others there, for which its frame waits.
-      if (onPage) continue;
-      await _read(
-        _asOne(_drawing(isSoft(draw) ? (c) => draw(c..scale(_odd)) : draw)),
-        dry: true,
-      );
-    }
-    while (layer.left > 0) {
-      await _pause(50);
     }
 
-    for (final (:program, :draw, :onPage) in all) {
-      // The glass has more time to itself: it is the longest.
-      final glass = program != null;
-      if (!onPage) {
-        await quiet();
-        trial.value = null;
-        await _read(_asOne(_drawing(draw)));
-        await _pause(glass ? 100 : 17);
-      }
-      for (final inLayer in [false, if (onPage) true]) {
-        await quiet();
-        trial.value = (c) => _underThePage(c, draw, inLayer: inLayer);
-        await binding.endOfFrame;
-        await _pause(glass ? 150 : 4);
+    Future<void> made() async {
+      while (layer.left > 0) {
+        await _pause(20);
       }
     }
+
+    Future<void> use(Iterable<WarmUpDrawing> some) async {
+      for (final (:program, :draw, :onPage) in some) {
+        if (!onPage) {
+          await quiet();
+          trial.value = null;
+          await _read(_asOne(_drawing(draw)));
+          await _pause(17);
+        }
+        for (final inLayer in [false, if (onPage) true]) {
+          await quiet();
+          trial.value = (c) => _underThePage(c, draw, inLayer: inLayer);
+          await binding.endOfFrame;
+          await _pause(4);
+          // A glass keeps the graphics card for longer than a frame. The next one waits for it, so that a touch comes in between.
+          if (program == null) continue;
+          await _read(_drawing((_) {}));
+          await _pause(17);
+        }
+      }
+    }
+
+    // The glass at the head of the list, with which every touch draws, goes first and by itself: what is drawn with for the first time waits for all
+    // that is being made.
+    final head = all.indexWhere((one) => one.program == null),
+        glass = all.take(head),
+        others = all.skip(head);
+    clock.reset();
+    await _read(_asOne(_drawing(_eye)), dry: true);
+    await ask(glass);
+    await made();
+    await use(glass);
+    await ask(others);
+    await made();
+    await use(others);
     trial.value = null;
     lull.dispose();
     image.dispose();
