@@ -2,6 +2,7 @@ appliance_ui
 brutal_ui
 carbon_ui
 civic_ui
+cyberdeck_ui
 fluent2_design_ui
 frosted_ui
 gloss_ui
@@ -10,6 +11,7 @@ hyper_design_ui
 ledger_ui
 minimal_ui
 neumorphism_ui
+northern_lights_ui
 nothing_ui
 one_design_ui
 retro_desktop_ui

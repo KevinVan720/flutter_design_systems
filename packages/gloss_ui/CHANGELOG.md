@@ -33,7 +33,7 @@
   without a blur (`paintSoftShadow` of ui_core 3.22.0) and look the same.
 - Scrolling a page of brushed metal, linen or pinstripes (`GlossPageTexture`) is much less work for a phone's browser.
   The texture's lines, up to a few thousand, were drawn one by one in every frame.
-- An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It was an error in Flutter.
+- An `IntrinsicHeight` round a row of `GlossStat`s with a `history` makes them equally high. It threw an error.
 - An app stands still for less long on its first visit in a phone's browser: the gradients of its controls are drawn with
   shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the same.
 
