@@ -22,8 +22,9 @@
 - `drawn.dart` with `readDrawnHole`: the outline that a shadow, a glow or a focus ring goes round, read from the picture.
   A test that a ring follows its part's corners holds whether the light is a blurred shape, a line or the net of points
   that `paintSoftShadow` draws.
-- `DesignBlurCheck.mostOnWeb`: how many blurs may be on the screen that a browser draws in several passes, again in
-  every frame: the shadow of a pill, a key or any outline that is no large round box. Not counted unless it is given.
+- `DesignBlurCheck.mostOnWeb`: how many blurs may be on the screen in a browser. The shadow of a pill, a key or any
+  outline that is no large round box it draws in several passes, again in every frame. That of a large round box it
+  blurs once, but the first one holds the page while its programs are compiled. Not counted unless it is given.
   `paintSoftShadow`, `RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0 draw the same without. It then
   names, too, what makes its `Vertices` anew when it only moves, as a list's rows do in every frame of a scroll.
 - `testSelectBesideCombobox` presses the sign at the end of a combobox too: its list opens, as on a press on its words.

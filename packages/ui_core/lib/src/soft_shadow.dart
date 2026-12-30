@@ -546,8 +546,10 @@ void paintSoftBorder(
 /// A [BoxDecoration] whose [boxShadow] is drawn by [paintSoftShadow]: the same
 /// look, and no blur in every frame it is in.
 ///
-/// Worth it round what is small or fully round, a pill, a chip, a strip of light,
-/// and round what a page has many of. One card's shadow costs little either way.
+/// Worth it round everything in an app that is meant for a browser, too. What is small
+/// or fully round, a pill, a chip, a strip of light, the engine blurs in every frame
+/// there. A large card it blurs once, but the first such shadow of a visit holds the
+/// page until some seven programs are compiled for it.
 ///
 /// ```dart
 /// const DecoratedBox(
