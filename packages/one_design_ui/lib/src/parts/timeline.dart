@@ -21,10 +21,10 @@ enum OneTimelineStatus {
   /// It goes on now.
   current,
 
-  /// It is still to come: an empty ring.
+  /// It is still to come: a grey disc.
   upcoming,
 
-  /// It went wrong: a red line.
+  /// It went wrong: a red disc with a cross.
   error,
 }
 
