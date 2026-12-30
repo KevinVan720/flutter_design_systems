@@ -422,8 +422,8 @@ class RawSweepGradient extends SweepGradient {
 
 /// Loads the shader of [RawGradient] in a browser. Put it around the app.
 ///
-/// Until the shader is there, for three seconds at most, the app's first frame waits, so the page's own loading screen
-/// stays. The app of a design system on ui_core may have one already. Outside a browser it does nothing.
+/// Until the shader is there, for three seconds at most, the app is not built and its first frame waits, so the page's
+/// own loading screen stays. The app of a design system on ui_core may have one already. Outside a browser it does nothing.
 ///
 /// ```dart
 /// const RawGradientHost(child: Text('Today'))
@@ -442,14 +442,14 @@ class RawGradientHost extends StatefulWidget {
 }
 
 class _RawGradientHostState extends State<RawGradientHost> {
-  // Whether the app had to wait: then it keeps its place in the tree as it shows.
-  final bool _waits = !_GradientProgram.isSettled;
-  late bool _shows = !_waits;
+  // The app is built only then: what it starts as it is built, an animation or a
+  // [RawDrawAhead], would be over before anyone could see it.
+  bool _shows = _GradientProgram.isSettled;
 
   @override
   void initState() {
     super.initState();
-    if (_waits) unawaited(_wait());
+    if (!_shows) unawaited(_wait());
   }
 
   Future<void> _wait() async {
@@ -460,9 +460,8 @@ class _RawGradientHostState extends State<RawGradientHost> {
   }
 
   @override
-  Widget build(BuildContext context) => _waits
-      ? Visibility.maintain(visible: _shows, child: widget.child)
-      : widget.child;
+  Widget build(BuildContext context) =>
+      _shows ? widget.child : const SizedBox.shrink();
 }
 
 abstract final class _GradientProgram {

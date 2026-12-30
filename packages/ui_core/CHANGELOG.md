@@ -27,8 +27,8 @@
   the arguments of Flutter's gradients and look the same. A browser builds a program for every combination of a
   gradient's colours, the shape it fills and the clip it is under, as each is drawn for the first time, and an iPhone's
   browser stands still for up to a fifth of a second at each. These take one for a shape and a clip, a quick one. They
-  need a `RawGradientHost` round the app, which holds its first frame until they can be drawn; without it, and
-  everywhere but in a browser, they are Flutter's own.
+  need a `RawGradientHost` round the app, which builds it and lets its first frame out once they can be drawn; without
+  it, and everywhere but in a browser, they are Flutter's own.
 - `RawMarks` draws any number of dots, lines and ribbons of a changing width in one color at once, and `tileShader` draws
   a pattern once and repeats it. A browser draws a thousand dots one by one, again in every frame a page scrolls, and a
   long outline with many corners in script. `RawPattern` draws its lines and dots so.
