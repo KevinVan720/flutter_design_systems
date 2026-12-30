@@ -739,7 +739,10 @@ class HologramNavigationRail extends StatelessWidget {
 ///
 /// ```dart
 /// HologramScaffold(
-///   destinations: const [HologramDestination(icon: Icon(LucideIcons.house), label: 'Today'), ...],
+///   destinations: const [
+///     HologramDestination(icon: Icon(LucideIcons.house), label: 'Today'),
+///     HologramDestination(icon: Icon(LucideIcons.folder), label: 'Projects'),
+///   ],
 ///   selectedIndex: place,
 ///   onDestinationSelected: (i) => setState(() => place = i),
 ///   body: pages[place],

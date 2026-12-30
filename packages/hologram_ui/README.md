@@ -80,7 +80,7 @@ much of its plane a part shows at rest: at 0 only its outline is left, and a hov
 `outline` is how much of that outline stands between the corners: at 0 a bracket is left at each, as in a head-up display.
 
 ```dart
-HologramApp(effects: HologramEffects.fullProjection, home: ...)
+HologramApp(effects: HologramEffects.fullProjection, home: home)
 
 HologramThemeData.dark(effects: const HologramEffects(pitch: 6, fill: 0))
 ```

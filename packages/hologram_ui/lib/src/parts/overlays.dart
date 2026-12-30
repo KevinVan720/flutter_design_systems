@@ -21,7 +21,14 @@ import 'route_theme.dart';
 /// light does.
 ///
 /// ```dart
-/// HologramTooltip(message: 'Start a timer', child: HologramIconButton(...))
+/// HologramTooltip(
+///   message: 'Start a timer',
+///   child: HologramIconButton(
+///     icon: const Icon(LucideIcons.play),
+///     semanticLabel: 'Start a timer',
+///     onPressed: start,
+///   ),
+/// )
 /// ```
 ///
 /// {@category Overlays}
