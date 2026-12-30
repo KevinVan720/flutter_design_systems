@@ -1,6 +1,7 @@
 // The words of every field stand in its middle, and what stands beside them on the same line does too.
 import 'package:civic_ui/civic_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core_test/field_height.dart';
 import 'package:ui_core_test/field_line.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
@@ -39,4 +40,39 @@ void _test(CivicThemeData Function() theme) {
           CivicTextArea(controller: words, minLines: 1, maxLines: 6),
     },
   );
+  // Its search field is a row with a button, its password and dates have labels of their own, and its chosen values stand in a list under it.
+  testFieldHeight(
+    loadFonts: () => loadFontManifest(package: 'civic_ui'),
+    app: (child) => CivicApp(theme: theme(), home: child),
+    fields: {
+      'text field': () => CivicTextField(controller: _words('')),
+      'text field with a sign': () =>
+          CivicTextField(controller: _words('Hall'), suffix: _sign),
+      'message field': () =>
+          CivicTextField(controller: _words('Hall'), minLines: 1, maxLines: 6),
+      'number field': () => CivicNumberField(value: 2, onChanged: (_) {}),
+      'multi-select': () =>
+          CivicMultiSelect<String>(values: const [], onChanged: (_) {}),
+      'combobox': () =>
+          CivicCombobox<String>(options: const ['Hall'], onSelected: (_) {}),
+      'combobox with a value': () => CivicCombobox<String>(
+        options: const ['Hall'],
+        value: 'Hall',
+        onSelected: (_) {},
+      ),
+      'select': () => CivicSelect<int>(
+        items: [const CivicSelectItem(value: 0, label: 'Hall')],
+        value: 0,
+        onChanged: (_) {},
+      ),
+    },
+  );
 }
+
+TextEditingController _words(String text) {
+  final words = TextEditingController(text: text);
+  addTearDown(words.dispose);
+  return words;
+}
+
+const Widget _sign = SizedBox.square(dimension: 16);
