@@ -3,7 +3,6 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'menu.dart';
-import 'shared/keyed_row.dart';
 import 'surface.dart';
 import 'theme.dart';
 
@@ -111,14 +110,7 @@ class BrutalTextSelectionMenu extends StatelessWidget {
           shadow: theme.shadowColor,
         ),
       ),
-      child: BrutalRowsIn(
-        shape:
-            RawStyleOf([theme.menuStyle], const {}).outlineIn(theme) ??
-            theme.shape,
-        rule: theme.borderWidth,
-        within: true,
-        child: rows,
-      ),
+      child: rows,
     );
   }
 

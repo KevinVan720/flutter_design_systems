@@ -427,14 +427,12 @@ class BrutalListTile extends StatelessWidget {
         // the words and the focus keep inside it.
         child: Padding(
           padding: EdgeInsets.symmetric(horizontal: BrutalRowInset.of(context)),
-          child: CustomPaint(
-            foregroundPainter: brutalCellMark(
-              states,
-              focus: theme.focusColorOn(
-                layered.backgroundColor ?? (lit ? c.foreground : c.surface),
-              ),
-              ink: ink,
+          child: BrutalCellMark(
+            states,
+            focus: theme.focusColorOn(
+              layered.backgroundColor ?? (lit ? c.foreground : c.surface),
             ),
+            ink: ink,
             child: ConstrainedBox(
               constraints: layered.boxOf(
                 BoxConstraints(

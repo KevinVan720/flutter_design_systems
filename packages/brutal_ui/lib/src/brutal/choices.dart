@@ -1402,13 +1402,11 @@ class BrutalSegmentedButton<T> extends StatelessWidget {
               borderWidth: 0,
             ),
           ),
-          child: CustomPaint(
-            foregroundPainter: brutalCellMark(
-              states,
-              focus: theme.focusColorOn(lit ? c.foreground : c.surface),
-              ink: words,
-              pointer: false,
-            ),
+          child: BrutalCellMark(
+            states,
+            focus: theme.focusColorOn(lit ? c.foreground : c.surface),
+            ink: words,
+            pointer: false,
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
@@ -1732,10 +1730,8 @@ class BrutalStepper extends StatelessWidget {
               borderWidth: 0,
             ),
           ),
-          child: CustomPaint(
-            foregroundPainter: brutalPointed(states)
-                ? BrutalKeyedRowPainter(c.foreground)
-                : null,
+          child: BrutalKeyedRow(
+            color: brutalPointed(states) ? c.foreground : null,
             child: Center(
               child: brutalGlyph(
                 context,
@@ -1803,14 +1799,13 @@ class BrutalStepper extends StatelessWidget {
                       rule(),
                       SizedBox(
                         width: numberWidth,
-                        child: CustomPaint(
+                        child: BrutalCellMark(
                           // The keys' bar, or under a pointer the rule a cell
                           // of a ruled group takes, as the steppers beside it.
-                          foregroundPainter: brutalCellMark(
-                            off ? const {} : field.states,
-                            focus: c.foreground,
-                            ink: c.foreground,
-                          ),
+
+                          off ? const {} : field.states,
+                          focus: c.foreground,
+                          ink: c.foreground,
                           child: Center(
                             child: RawCapCenter(
                               capHeightFactor: theme.capHeightFactor,

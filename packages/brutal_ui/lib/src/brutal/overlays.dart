@@ -110,12 +110,10 @@ class BrutalDialogAction extends StatelessWidget {
               borderWidth: 0,
             ),
           ),
-          child: CustomPaint(
-            foregroundPainter: brutalCellMark(
-              states,
-              focus: pressed || isDefaultAction ? words : c.foreground,
-              ink: words,
-            ),
+          child: BrutalCellMark(
+            states,
+            focus: pressed || isDefaultAction ? words : c.foreground,
+            ink: words,
             child: Padding(
               padding:
                   layered.padding(Directionality.of(context)) ??
@@ -1024,12 +1022,10 @@ class _CloseCell extends StatelessWidget {
             foreground: lit ? c.paper : words,
             borderWidth: 0,
           ),
-          child: CustomPaint(
-            foregroundPainter: brutalCellMark(
-              states,
-              focus: lit ? c.paper : c.foreground,
-              ink: lit ? c.paper : words,
-            ),
+          child: BrutalCellMark(
+            states,
+            focus: lit ? c.paper : c.foreground,
+            ink: lit ? c.paper : words,
             child: Center(
               child: brutalGlyph(context, RawGlyph.close, size: 24),
             ),
@@ -1132,8 +1128,10 @@ class _Toast extends StatelessWidget {
                 borderWidth: 0,
               ),
             ),
-            child: CustomPaint(
-              foregroundPainter: brutalCellMark(states, focus: fg, ink: fg),
+            child: BrutalCellMark(
+              states,
+              focus: fg,
+              ink: fg,
               child: Center(child: child(fg)),
             ),
           );

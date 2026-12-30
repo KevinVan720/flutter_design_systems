@@ -35,19 +35,48 @@ double brutalTravel(Set<WidgetState> states) =>
     ? 0.5
     : 0;
 
-/// What marks a flat cell in [states]: the keyboard's bar inside its lower
-/// edge in [focus], or, under a pointer, a rule round it inside its edges in
-/// [ink], unless [pointer] is false. Nothing at rest.
-CustomPainter? brutalCellMark(
-  Set<WidgetState> states, {
-  required Color focus,
-  required Color ink,
-  bool pointer = true,
-}) => states.contains(WidgetState.focused)
-    ? BrutalInsetFocusPainter(focus)
-    : pointer && brutalPointed(states)
-    ? BrutalKeyedRowPainter(ink)
-    : null;
+/// A flat cell, [child], with what marks it in [states]: the keyboard's bar
+/// inside its lower edge in [focus], or, under a pointer, a rule round it
+/// inside its edges in [ink], unless [pointer] is false. Nothing at rest.
+///
+/// The rule takes the corners of the frame that the cell stands in
+/// ([BrutalRowsIn]).
+class BrutalCellMark extends StatelessWidget {
+  /// The mark of a cell in [states].
+  const BrutalCellMark(
+    this.states, {
+    super.key,
+    required this.focus,
+    required this.ink,
+    this.pointer = true,
+    required this.child,
+  });
+
+  /// The cell's states.
+  final Set<WidgetState> states;
+
+  /// The colour of the keyboard's bar.
+  final Color focus;
+
+  /// The colour of the rule under a pointer.
+  final Color ink;
+
+  /// Whether a pointer marks the cell.
+  final bool pointer;
+
+  /// The cell.
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) => CustomPaint(
+    foregroundPainter: states.contains(WidgetState.focused)
+        ? BrutalInsetFocusPainter(focus)
+        : pointer && brutalPointed(states)
+        ? BrutalKeyedRowPainter.within(context, ink)
+        : null,
+    child: child,
+  );
+}
 
 /// A flat box in its own rule (a field, a chip, a checkbox), moving to
 /// [decoration] as an [AnimatedBrutalSurface] does. Under a pointer its rule

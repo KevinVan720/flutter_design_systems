@@ -179,8 +179,10 @@ class _BrutalDisclosureState extends State<BrutalDisclosure> {
                       borderWidth: 0,
                     ),
                   ),
-            child: CustomPaint(
-              foregroundPainter: brutalCellMark(states, focus: ink, ink: ink),
+            child: BrutalCellMark(
+              states,
+              focus: ink,
+              ink: ink,
               child: ConstrainedBox(
                 constraints: layered.boxOf(
                   BoxConstraints(

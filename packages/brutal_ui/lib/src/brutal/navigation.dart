@@ -198,15 +198,13 @@ class _CellFace extends StatelessWidget {
           borderWidth: 0,
         ),
       ),
-      child: CustomPaint(
-        foregroundPainter: brutalCellMark(
-          states,
-          focus: theme.focusColorOn(
-            lit ? (layered.backgroundColor ?? c.foreground) : c.surface,
-          ),
-          ink: words,
-          pointer: pointer,
+      child: BrutalCellMark(
+        states,
+        focus: theme.focusColorOn(
+          lit ? (layered.backgroundColor ?? c.foreground) : c.surface,
         ),
+        ink: words,
+        pointer: pointer,
         child: builder(context, words, lit, layered),
       ),
     );
@@ -1622,15 +1620,13 @@ class _BrutalTabBarState extends State<BrutalTabBar>
             borderWidth: 0,
           ),
         ),
-        child: CustomPaint(
-          foregroundPainter: brutalCellMark(
-            states,
-            focus: theme.focusColorOn(
-              details.selection > 0 ? c.foreground : c.surface,
-            ),
-            ink: words,
-            pointer: false,
+        child: BrutalCellMark(
+          states,
+          focus: theme.focusColorOn(
+            details.selection > 0 ? c.foreground : c.surface,
           ),
+          ink: words,
+          pointer: false,
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [

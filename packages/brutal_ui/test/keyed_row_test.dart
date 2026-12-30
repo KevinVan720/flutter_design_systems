@@ -77,11 +77,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    await check(
-      tester,
-      20,
-      tester.getRect(find.byType(BrutalRowsIn)).inflate(rule),
-    );
+    await check(tester, 20, tester.getRect(find.byType(BrutalMenuPanel)));
   });
 
   testWidgets("of a select's list, its first item chosen", (tester) async {
@@ -105,7 +101,7 @@ void main() {
     await tester.sendKeyEvent(LogicalKeyboardKey.tab);
     await tester.sendKeyEvent(LogicalKeyboardKey.enter);
     await tester.pumpAndSettle();
-    await check(tester, 20, tester.getRect(find.byType(BrutalRowsIn)));
+    await check(tester, 20, tester.getRect(find.byType(BrutalRowsIn).last));
   });
 
   testWidgets("of a combobox's list, its first option chosen", (tester) async {
@@ -133,7 +129,7 @@ void main() {
     await check(
       tester,
       20,
-      tester.getRect(find.byType(BrutalRowsIn)).inflate(rule),
+      tester.getRect(find.byType(BrutalRowsIn).last).inflate(rule),
     );
   });
 
@@ -154,7 +150,7 @@ void main() {
       ),
     );
     await tester.pumpAndSettle();
-    final list = tester.getRect(find.byType(BrutalRowsIn)).inflate(rule);
+    final list = tester.getRect(find.byType(BrutalMenuPanel));
     final at = await _picture(tester);
     expect(
       at(list.topLeft + const Offset(middle, middle)),

@@ -14,6 +14,7 @@ import 'package:ui_core/ui_core.dart';
 
 import 'options.dart';
 import 'theme.dart';
+import 'shared/keyed_row.dart';
 import 'shared/outside.dart';
 
 /// A part's own hard shadow, on any part's style: its offset, colour and
@@ -355,7 +356,13 @@ class BrutalSurface extends StatelessWidget {
           single: theme.borderLine == BrutalBorderLine.single,
           direction: direction,
         ),
-        child: content,
+        // The rule that marks a cell takes the outline's corners too.
+        child: BrutalRowsIn(
+          shape: shape,
+          rule: width,
+          within: true,
+          child: content,
+        ),
       );
     }
     return CustomPaint(

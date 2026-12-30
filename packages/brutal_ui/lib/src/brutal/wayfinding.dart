@@ -195,12 +195,10 @@ class _StripCell extends StatelessWidget {
                   : c.foreground);
           return ConstrainedBox(
             constraints: BoxConstraints(minWidth: side, minHeight: side),
-            child: CustomPaint(
-              foregroundPainter: brutalCellMark(
-                states,
-                focus: lit ? c.paper : c.foreground,
-                ink: ink,
-              ),
+            child: BrutalCellMark(
+              states,
+              focus: lit ? c.paper : c.foreground,
+              ink: ink,
               child: ColoredBox(
                 color: lit
                     ? (layered.backgroundColor ?? c.foreground)
@@ -996,8 +994,10 @@ class BrutalMenuBar extends StatelessWidget {
             (lit
                 ? c.onColor(layered.backgroundColor ?? c.foreground)
                 : c.foreground);
-        return CustomPaint(
-          foregroundPainter: brutalCellMark(states, focus: ink, ink: ink),
+        return BrutalCellMark(
+          states,
+          focus: ink,
+          ink: ink,
           child: ColoredBox(
             color: lit
                 ? (layered.backgroundColor ?? c.foreground)
