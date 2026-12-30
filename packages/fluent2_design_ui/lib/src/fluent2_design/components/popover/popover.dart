@@ -323,7 +323,7 @@ class Fluent2Flyout extends StatelessWidget {
         : ConstrainedBox(
             constraints: BoxConstraints(minWidth: minWidth, maxWidth: maxWidth),
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 color: fill,
                 borderRadius: BorderRadius.circular(radius),
                 border: Border.all(color: edge),

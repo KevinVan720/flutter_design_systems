@@ -286,7 +286,7 @@ class Fluent2Stat extends StatelessWidget {
     final windows = fluent2OnWindows(t);
     Widget card(Fluent2Press press) => Container(
       padding: EdgeInsets.all(t.spacing.m),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: windows
             ? fluent2WinCardFill(t, press)
             : press.pick(

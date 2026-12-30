@@ -5,6 +5,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../components/acrylic.dart';
 import '../components/pressable/pressable.dart';
@@ -767,7 +768,7 @@ class Fluent2WinSurface extends StatelessWidget {
     final inner = Padding(padding: padding, child: child);
     final solid = fill;
     return DecoratedBox(
-      decoration: BoxDecoration(borderRadius: radius, boxShadow: shadows),
+      decoration: RawBoxDecoration(borderRadius: radius, boxShadow: shadows),
       position: DecorationPosition.background,
       child: DecoratedBox(
         position: DecorationPosition.foreground,

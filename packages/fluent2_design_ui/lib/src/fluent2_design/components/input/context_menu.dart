@@ -191,7 +191,7 @@ Widget _plate(Fluent2ThemeData t, Widget child) => fluent2OnWindows(t)
       )
     : Container(
         padding: const EdgeInsets.all(Fluent2ChromeMetrics.menuPadding),
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: t.colors.neutralBackground1,
           borderRadius: BorderRadius.circular(t.radiusMedium),
           border: Border.all(color: fluent2FloatingLine(t, t.shadows.shadow16)),

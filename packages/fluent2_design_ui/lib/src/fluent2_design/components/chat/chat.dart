@@ -133,7 +133,7 @@ class Fluent2MessageBubble extends StatelessWidget {
                         : double.infinity,
                   ),
                   child: DecoratedBox(
-                    decoration: BoxDecoration(
+                    decoration: RawBoxDecoration(
                       color: fill,
                       borderRadius: BorderRadius.circular(t.radiusMedium),
                       border: Border.fromBorderSide(edge),

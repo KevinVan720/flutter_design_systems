@@ -368,7 +368,7 @@ class Fluent2SheetCard extends StatelessWidget {
       // What an app puts here reads Fluent 2's typeface.
       style: fluent2MaterialBodyStyle(context.fluent2Theme),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: look.backgroundColor ?? t.colors.neutralBackground1,
           borderRadius: radius,
           border: rim != null || (t.isDark && at == _SheetPlace.dialog)

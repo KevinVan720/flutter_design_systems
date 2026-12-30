@@ -5,7 +5,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCornerBorder;
+import 'package:ui_core/ui_core.dart'
+    show RawBoxDecoration, RawCornerBorder, RawShapeDecoration;
 import 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
 
 import 'parts/corners.dart' show fluent2RadiusOutline;
@@ -309,7 +310,7 @@ class Fluent2Plate extends StatelessWidget {
     if (drawn == null) {
       if (clip) inner = ClipRRect(borderRadius: radius, child: inner);
       return DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: fill,
           borderRadius: radius,
           border: side.style == BorderStyle.none
@@ -330,7 +331,7 @@ class Fluent2Plate extends StatelessWidget {
       );
     }
     return DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         color: fill,
         shape: drawn.copyWith(side: side),
         shadows: shadows,

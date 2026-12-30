@@ -1908,7 +1908,7 @@ class Fluent2ColorPicker extends StatelessWidget {
           Container(
             width: size,
             height: size,
-            decoration: BoxDecoration(
+            decoration: RawBoxDecoration(
               shape: BoxShape.circle,
               color: fill,
               border: Border.all(color: const Color(0xFFFFFFFF), width: 2),

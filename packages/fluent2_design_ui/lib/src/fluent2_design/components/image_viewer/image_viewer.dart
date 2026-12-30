@@ -96,7 +96,7 @@ class Fluent2Thumbnail extends StatelessWidget {
             initialIndex: index,
           ),
       builder: (context, states, picture) => Container(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           shape: shape.copyWith(side: BorderSide.none),
           shadows: fluent2Shadows(look, null),
         ),

@@ -1,6 +1,7 @@
 // How Fluent 2's parts read an app's relief: a style's `shadows` as given,
 // else its `depth` as a multiple of the part's own elevation.
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../styled.dart';
 import '../theme.dart';
@@ -38,6 +39,6 @@ Widget fluent2Cast(
 ) => shadows == null || shadows.isEmpty
     ? child
     : DecoratedBox(
-        decoration: BoxDecoration(borderRadius: radius, boxShadow: shadows),
+        decoration: RawBoxDecoration(borderRadius: radius, boxShadow: shadows),
         child: child,
       );

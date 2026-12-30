@@ -992,7 +992,7 @@ class Fluent2ReorderableListView<T extends Object> extends StatelessWidget {
       labelOf: labelOf,
       shrinkWrap: shrinkWrap,
       proxyDecorator: (child, index, animation) => DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: c.neutralBackground1,
           borderRadius: BorderRadius.circular(t.radiusMedium),
           border: t.shadows.shadow16.isEmpty

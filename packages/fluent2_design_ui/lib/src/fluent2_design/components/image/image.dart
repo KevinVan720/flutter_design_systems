@@ -1,5 +1,6 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../../parts/relief.dart';
 import '../../icons.dart';
@@ -153,7 +154,7 @@ class Fluent2Image extends StatelessWidget {
         ? ClipRRect(borderRadius: radius, child: picture)
         : ClipRect(child: picture);
     picture = DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         borderRadius: radius,
         shape: circle ? BoxShape.circle : BoxShape.rectangle,
         boxShadow: fluent2Shadows(
