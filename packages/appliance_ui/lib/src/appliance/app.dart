@@ -64,12 +64,14 @@ class ApplianceHost extends StatelessWidget {
         );
     final density = this.density;
     final data = density == null ? built : built.copyWith(density: density);
-    return AnimatedApplianceTheme(
-      data: data,
-      child: Builder(
-        builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
-          value: _statusBarOver(ApplianceTheme.of(context).colors.housingTop),
-          child: ApplianceToaster(child: child),
+    return RawGradientHost(
+      child: AnimatedApplianceTheme(
+        data: data,
+        child: Builder(
+          builder: (context) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: _statusBarOver(ApplianceTheme.of(context).colors.housingTop),
+            child: ApplianceToaster(child: child),
+          ),
         ),
       ),
     );

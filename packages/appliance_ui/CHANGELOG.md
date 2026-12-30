@@ -36,6 +36,9 @@
 - An `AppliancePaletteSwatch` shows a palette's second colour as the plastic, as the theme of
   `ApplianceThemeData.fromPalette` has it. It showed the last one, which is another in a palette of three or four
   colours. A palette of one colour is shown on Appliance's own plastic.
+- An app stands still for less long on its first visit in a phone's browser: the gradients of its housing, keys and
+  lamps are drawn with shader programs that the browser builds quickly (`RawGradient` of ui_core 3.22.0). They look the
+  same.
 
 ## 5.9.2
 

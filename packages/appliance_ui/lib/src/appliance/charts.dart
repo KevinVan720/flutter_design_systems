@@ -764,7 +764,7 @@ class _SeriesPainter extends CustomPainter {
               ..drawRRect(
                 slotBox,
                 Paint()
-                  ..shader = LinearGradient(
+                  ..shader = RawLinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
                     colors: [
@@ -823,7 +823,7 @@ class _SeriesPainter extends CustomPainter {
         canvas.drawPath(
           fill,
           Paint()
-            ..shader = LinearGradient(
+            ..shader = RawLinearGradient(
               begin: Alignment.topCenter,
               end: Alignment.bottomCenter,
               colors: [

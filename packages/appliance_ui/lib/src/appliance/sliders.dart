@@ -598,7 +598,7 @@ class _KnobPainter extends CustomPainter {
         c,
         r,
         Paint()
-          ..shader = LinearGradient(
+          ..shader = RawLinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [colors.metalLight, colors.metalDark],
@@ -623,7 +623,7 @@ class _KnobPainter extends CustomPainter {
       c,
       cap,
       Paint()
-        ..shader = LinearGradient(
+        ..shader = RawLinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
           colors: [colors.keyTop, colors.keyBottom],
