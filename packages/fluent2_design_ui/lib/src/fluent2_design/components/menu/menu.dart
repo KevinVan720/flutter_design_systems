@@ -279,7 +279,10 @@ class _Fluent2MenuState<T> extends State<Fluent2Menu<T>> {
               side: fluent2Border(
                 t,
                 look,
-                t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,
+                fluent2FloatingLine(
+                  t,
+                  fluent2Shadows(look, t.shadows.shadow16),
+                ),
               ),
               radius: BorderRadius.circular(t.radiusMedium),
               shape: look.outline(t, RawCorner.small),

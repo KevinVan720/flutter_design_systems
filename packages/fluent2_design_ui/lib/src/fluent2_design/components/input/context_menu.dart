@@ -10,6 +10,7 @@ import '../../chrome_metrics.dart';
 import '../../localizations.dart';
 import '../../parts/field_text.dart';
 import '../../parts/menu_lead.dart';
+import '../../parts/relief.dart';
 import '../../parts/windows.dart';
 import '../../theme.dart';
 import '../menu/menu.dart';
@@ -193,11 +194,7 @@ Widget _plate(Fluent2ThemeData t, Widget child) => fluent2OnWindows(t)
         decoration: BoxDecoration(
           color: t.colors.neutralBackground1,
           borderRadius: BorderRadius.circular(t.radiusMedium),
-          border: Border.all(
-            color: t.isDark
-                ? t.colors.neutralStroke2
-                : t.colors.transparentStroke,
-          ),
+          border: Border.all(color: fluent2FloatingLine(t, t.shadows.shadow16)),
           boxShadow: t.shadows.shadow16,
         ),
         child: child,
