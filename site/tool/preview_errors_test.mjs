@@ -89,10 +89,16 @@ async function check(look, page) {
         pointerId: 7, pointerType: 'touch', isPrimary: true, button: type === 'pointerdown' ? 0 : -1, buttons: 1,
       }));
       touch('pointerdown');
-      setInterval(() => {
-        y = 3 - y;
-        touch('pointermove');
-      }, 200);
+      // Every twentieth frame: it waits for forty after the last touch.
+      let frames = 0;
+      const next = () => {
+        if (++frames % 20 === 0) {
+          y = 3 - y;
+          touch('pointermove');
+        }
+        requestAnimationFrame(next);
+      };
+      next();
     });
   });
   // A release build's errors carry no message; the first frame of the stack says where it was thrown.
