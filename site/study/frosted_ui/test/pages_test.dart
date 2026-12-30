@@ -43,5 +43,7 @@ void main() => checkPages(
     '"Proof the studio map, Open studio, Running timer")':
         'a row of the plan is a pane of its own within its card',
     'FrostedMultiSelect with a sign': 'a cross is read with its chip',
+    '40 ("Dictate")':
+        'the rounds in a message field are as large as its send button',
   },
 );
