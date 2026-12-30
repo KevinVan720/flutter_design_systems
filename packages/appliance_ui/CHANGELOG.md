@@ -24,6 +24,9 @@
   and under it. It filled the field from edge to edge.
 - The holes of a perforated housing (`ApplianceTextureKind.perforated`) cost no more than a plain one while a page scrolls
   in a browser, which drew each of them anew in every frame.
+- An `AppliancePaletteSwatch` shows a palette's second colour as the plastic, as the theme of
+  `ApplianceThemeData.fromPalette` has it. It showed the last one, which is another in a palette of three or four
+  colours. A palette of one colour is shown on Appliance's own plastic.
 
 ## 5.9.2
 

@@ -20,6 +20,14 @@ Future<void> _show(
   await tester.pumpAndSettle();
 }
 
+/// What draws the plastic.
+final _picture = find
+    .descendant(
+      of: find.byType(AppliancePaletteSwatch),
+      matching: find.byType(CustomPaint),
+    )
+    .first;
+
 void main() {
   final mint = paletteNamed('mint').named;
 
@@ -52,6 +60,65 @@ void main() {
         isA<ApplianceLamp>()
             .having((l) => l.lit, 'lit', isTrue)
             .having((l) => l.color, 'color', colours.first),
+      );
+    });
+  }
+
+  const four = [
+    Color(0xFF1F6FA8),
+    Color(0xFFE3EEF6),
+    Color(0xFFB04A2F),
+    Color(0xFF2B2F36),
+  ];
+  for (final count in [2, 3, 4]) {
+    testWidgets('the plastic is the second of $count colours', (tester) async {
+      await _show(
+        tester,
+        AppliancePaletteSwatch(
+          RawNamedPalette(
+            id: 'sea',
+            label: 'Sea',
+            swatches: four.sublist(0, count),
+            darkSwatches: four.sublist(0, count),
+          ),
+        ),
+      );
+      expect(
+        _picture,
+        paints
+          ..rrect()
+          ..rrect(color: four[1]),
+      );
+    });
+  }
+
+  for (final brightness in Brightness.values) {
+    testWidgets("a palette of one colour has Appliance's own plastic, "
+        "as in the palette's theme, ${brightness.name}", (tester) async {
+      const palette = RawNamedPalette(
+        id: 'blue',
+        label: 'Blue',
+        swatches: [Color(0xFF1F6FA8)],
+        darkSwatches: [Color(0xFF5AA7E0)],
+      );
+      await _show(
+        tester,
+        ApplianceTheme(
+          data: ApplianceThemeData.fromPalette(mint, brightness),
+          child: const AppliancePaletteSwatch(palette),
+        ),
+        brightness: brightness,
+      );
+      expect(
+        _picture,
+        paints
+          ..rrect()
+          ..rrect(
+            color: ApplianceThemeData.fromPalette(
+              palette,
+              brightness,
+            ).colors.housingTop,
+          ),
       );
     });
   }
