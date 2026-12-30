@@ -204,6 +204,9 @@ class _HyperSurfaceState extends State<HyperSurface>
   Duration _last = Duration.zero;
   HyperPointer? _pointer;
   HyperColors? _colors;
+
+  // Its piece stays the same where glass gets a layer of its own round it.
+  final GlobalKey _whole = GlobalKey(debugLabel: 'HyperSurface');
   late HyperFeel _feel;
 
   // The colour of the words by now, and the one they come from; null at rest.
@@ -487,7 +490,9 @@ class _HyperSurfaceState extends State<HyperSurface>
                 ?.context,
           )
         : null;
-    return _Piece(
+    final shares = RawBackdropScope.shares;
+    final piece = _Piece(
+      key: shares ? _whole : null,
       numbers: _n,
       face: widget.face,
       wash: widget.wash ?? colors.wash,
@@ -514,6 +519,9 @@ class _HyperSurfaceState extends State<HyperSurface>
               child: FadeTransition(opacity: fading, child: child),
             ),
     );
+    return shares && material == HyperMaterial.glass
+        ? RawBackdropSurface(child: piece)
+        : piece;
   }
 
   // What moves the piece over the picture without building it.
@@ -550,6 +558,7 @@ class _Bent {
 
 class _Piece extends SingleChildRenderObjectWidget {
   const _Piece({
+    super.key,
     required this.numbers,
     required this.face,
     required this.wash,
@@ -630,6 +639,7 @@ class RenderHyperSurface extends RenderProxyBox {
   final LayerHandle<ClipRRectLayer> _round = LayerHandle();
   final LayerHandle<ClipPathLayer> _smooth = LayerHandle();
   final LayerHandle<BackdropFilterLayer> _behind = LayerHandle();
+  final LayerHandle<RawBackdropBlurLayer> _shared = LayerHandle();
 
   // Whether the light was on it in the last frame.
   bool _lit = false;
@@ -695,6 +705,7 @@ class RenderHyperSurface extends RenderProxyBox {
     _round.layer = null;
     _smooth.layer = null;
     _behind.layer = null;
+    _shared.layer = null;
   }
 
   // The light changed: a piece out of its reach stays as it is.
@@ -963,26 +974,57 @@ class RenderHyperSurface extends RenderProxyBox {
     // A dark piece takes more from the middle tones than from the light ones,
     // and only then comes the tint.
     final deepens = _piece.isDark && !_piece.isScene;
+    final colors = _under(
+      deepens ? const Color(0x00000000) : tint,
+      _piece.glass!.vividness! *
+          (deepens
+              ? switch (lift) {
+                  HyperLift.modal => 2.05,
+                  HyperLift.high => 1.7,
+                  _ => 1.9,
+                }
+              : _piece.isScene
+              ? 1.3
+              : 1.15),
+      deepens ? (0.34, 0.66, 0) : (0.2126, 0.7152, 0.0722),
+    );
+    void deepen(Canvas canvas) {
+      if (!deepens) return;
+      final all = box.inflate(1);
+      canvas
+        ..drawRect(
+          all,
+          Paint()
+            ..blendMode = BlendMode.softLight
+            ..color = const Color(0xFF474747),
+        )
+        ..drawRect(all, Paint()..color = tint);
+    }
+
+    if (RawBackdropScope.shares) {
+      _round.layer = null;
+      _smooth.layer = null;
+      _behind.layer = null;
+      final layer = _shared.layer ??= RawBackdropBlurLayer();
+      layer
+        ..outline = outline.smooth < 0.01 ? outline.toRRect() : outline.toPath()
+        ..sigma = sigma
+        ..colors = colors
+        ..grouped = _piece.group != null
+        ..opacity = shown;
+      context.pushLayer(
+        layer,
+        (context, _) => deepen(context.canvas),
+        Offset.zero,
+      );
+      return;
+    }
+    _shared.layer = null;
     void behind(PaintingContext context, Offset _) {
       final layer = _behind.layer ??= BackdropFilterLayer();
       layer
         ..filter = ui.ImageFilter.compose(
-          outer: ColorFilter.matrix(
-            _under(
-              deepens ? const Color(0x00000000) : tint,
-              _piece.glass!.vividness! *
-                  (deepens
-                      ? switch (lift) {
-                          HyperLift.modal => 2.05,
-                          HyperLift.high => 1.7,
-                          _ => 1.9,
-                        }
-                      : _piece.isScene
-                      ? 1.3
-                      : 1.15),
-              deepens ? (0.34, 0.66, 0) : (0.2126, 0.7152, 0.0722),
-            ),
-          ),
+          outer: ColorFilter.matrix(colors),
           inner: ui.ImageFilter.blur(
             sigmaX: sigma,
             sigmaY: sigma,
@@ -991,19 +1033,9 @@ class RenderHyperSurface extends RenderProxyBox {
         )
         ..backdropKey = _piece.group;
       context.pushLayer(layer, (context, _) {
-        final canvas = context.canvas, all = box.inflate(1);
-        if (deepens) {
-          canvas
-            ..drawRect(
-              all,
-              Paint()
-                ..blendMode = BlendMode.softLight
-                ..color = const Color(0xFF474747),
-            )
-            ..drawRect(all, Paint()..color = tint);
-        }
-        canvas.drawRect(
-          all,
+        deepen(context.canvas);
+        context.canvas.drawRect(
+          box.inflate(1),
           Paint()
             ..blendMode = BlendMode.dstIn
             ..color = Color.fromRGBO(0, 0, 0, shown),

@@ -74,7 +74,9 @@ class HyperFootVeil extends StatelessWidget {
     return Stack(
       fit: StackFit.expand,
       children: [
-        child,
+        // Each in a layer of its own: a page that scrolls leaves the veil as it
+        // was painted.
+        RepaintBoundary(child: child),
         if (shown > 0)
           Positioned(
             left: 0,
@@ -83,13 +85,15 @@ class HyperFootVeil extends StatelessWidget {
             height: height,
             child: IgnorePointer(
               child: ExcludeSemantics(
-                child: isPlain
-                    ? HyperOffScene(
-                        isOff: true,
-                        backdrop: null,
-                        child: _Veil(layers: foot!.layers, shown: shown),
-                      )
-                    : _Veil(layers: foot!.layers, shown: shown),
+                child: RepaintBoundary(
+                  child: isPlain
+                      ? HyperOffScene(
+                          isOff: true,
+                          backdrop: null,
+                          child: _Veil(layers: foot!.layers, shown: shown),
+                        )
+                      : _Veil(layers: foot!.layers, shown: shown),
+                ),
               ),
             ),
           ),
@@ -108,7 +112,7 @@ class _Veil extends StatelessWidget {
   static const _stops = [0.0, 0.12, 0.26, 1.0];
   static const _cover = [0.0, 0.05, 0.2, 0.95];
 
-  Gradient _gradient(Color color) => LinearGradient(
+  LinearGradient _gradient(Color color) => LinearGradient(
     begin: Alignment.topCenter,
     end: Alignment.bottomCenter,
     colors: [
@@ -144,10 +148,6 @@ class _Veil extends StatelessWidget {
       );
     }
     // The picture itself, so that where the page has ended nothing changes.
-    return ShaderMask(
-      blendMode: BlendMode.dstIn,
-      shaderCallback: _gradient(const Color(0xFF000000)).createShader,
-      child: const HyperGroundSlice(),
-    );
+    return HyperGroundSlice(fades: _gradient(const Color(0xFF000000)));
   }
 }
