@@ -1810,7 +1810,7 @@ class PolariscopeHeatmap extends StatelessWidget {
                   _PlotPlate(
                     rect: d.grid.inflate(6),
                     load: d.activeBy == null ? picked?.center : null,
-                    radius: 10,
+                    radius: cornerOf(theme, 10),
                     focused: d.states.contains(WidgetState.focused),
                   ),
                   CustomPaint(

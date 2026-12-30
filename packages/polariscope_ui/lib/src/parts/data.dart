@@ -1529,7 +1529,7 @@ class PolariscopeChatBubble extends StatelessWidget {
       final c = theme.colors;
       final words = RawWidgetsLocalizations.of(context);
       final out = d.isOutgoing;
-      const r = 18.0;
+      final r = cornerOf(theme, 18);
       final ink = out ? c.onKey : c.ink;
       final who = sender;
       // Drawn as the other looks' receipts are, "15:41 · Read"; a screen reader

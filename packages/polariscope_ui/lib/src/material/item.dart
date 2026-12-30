@@ -3,7 +3,7 @@ import 'dart:math' as math;
 import 'package:flutter/widgets.dart';
 
 import '../theme/theme.dart';
-import 'dressed.dart' show roundEnd;
+import 'dressed.dart' show cornerOf, roundEnd;
 import 'moulding.dart';
 import 'relief.dart';
 import 'selection.dart';
@@ -26,7 +26,7 @@ class MouldedItem extends StatelessWidget {
     required this.states,
     required this.child,
     this.selected = false,
-    this.radius = 9,
+    this.radius,
     this.inset = 3,
     this.circle = false,
     this.ground,
@@ -47,9 +47,10 @@ class MouldedItem extends StatelessWidget {
   /// Whether the item is the chosen one: printed in the key ink.
   final bool selected;
 
-  /// The item box's corner radius when no part holds it: its plastic's, and
-  /// its print's, are this less [inset], or nested in the part it sits in.
-  final double radius;
+  /// The item box's corner radius when no part holds it, null: 9, in
+  /// proportion to the theme's own. Its plastic's, and its print's, are this
+  /// less [inset], or nested in the part it sits in.
+  final double? radius;
 
   /// How far inside the item's box its plastic keeps.
   final double inset;
@@ -68,9 +69,10 @@ class MouldedItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final off = states.contains(WidgetState.disabled);
+    final theme = PolariscopeTheme.of(context);
     final r = circle
-        ? roundEnd(PolariscopeTheme.of(context))
-        : (radius - inset).clamp(0.0, double.infinity);
+        ? roundEnd(theme)
+        : math.max(0.0, (radius ?? cornerOf(theme, 9)) - inset);
     // A chosen round item is small and all print: the pointer's field spans
     // it wherever the pointer rests, so its fringes end at the print's own
     // edge, never in a circle drawn inside it. One tree either way, so a
