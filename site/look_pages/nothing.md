@@ -1,5 +1,15 @@
 One accent colour marks the most important thing on a page. It suits an app with little text and large numbers, such as a clock, a recorder or the weather.
 
+## Build an app
+
+`NothingApp` takes the place of `MaterialApp`; for a router there is `NothingApp.router`. To keep your `MaterialApp`, put a `NothingHost` in its `builder:`.
+
+`NothingScaffold` is the frame of an app. It shows the main pages in a floating bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 1024. With `NothingScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+A page that scrolls is a `CustomScrollView` with a `NothingSliverAppBar` and a `NothingSliverPage`. Its content is at most 1200 wide; give both `maxWidth: 760` for a form or a page of settings.
+
+Give a page one `NothingButton.primary`. `NothingTextField` takes part in Flutter's `Form`.
+
 ## Use dots for numbers
 
 `textTheme.figure` draws numbers with dots: hours, days, counts. Don't set words in it, as dots are slow to read.
@@ -19,7 +29,7 @@ NothingThemeData.dark(
 )
 ```
 
-Without a `density` controls are lower on a desktop than on a phone. A `style` changes one component or, from the theme, all of its kind:
+Without a `density`, controls are lower on a desktop than on a phone. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
 // Every card.
@@ -38,19 +48,11 @@ NothingCard(
 )
 ```
 
-## Build an app
-
-`NothingScaffold` shows an app's main pages in a floating bar at the bottom of a phone, in a rail from 600 wide and in a sidebar from 1024. With `NothingScaffold.branches` each keeps its own pages.
-
-A page that scrolls is a `CustomScrollView` with a `NothingSliverAppBar` and a `NothingSliverPage`. Its content is at most 1200 wide; give both `maxWidth: 760` for a form or a page of settings.
-
-Give a page one `NothingButton.primary`. `NothingTextField` takes part in Flutter's `Form`.
-
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core, which the package exports.
 - Give every control without text a `semanticLabel`.
-- An outline shows the focus. Tab and the arrow keys reach every control.
+- An outline shows the focus.
 - Pages work up to a text size of 200 %: controls get taller.
 - The area that takes a tap is at least 40 by 36; `RawTapTargetScope` makes it larger.
 

@@ -1,5 +1,13 @@
 In dark mode the enamel is navy and the lamps are brass. It suits an app for something people love to handle, such as a radio, a coffee machine or a car.
 
+## Build an app
+
+`StreamlineApp` takes the place of `MaterialApp`; for a router there is `StreamlineApp.router`. To keep your `MaterialApp`, put a `StreamlineHost` in its `builder:`.
+
+`StreamlineScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a sidebar from 1024.
+
+There is no component for a whole page: put a `StreamlineAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form.
+
 ## Change the colours
 
 `accent` colours the main button and what is on; `enamel`, `page` and `ink` change the panels, the page and the text:
@@ -32,17 +40,12 @@ final colors = const StreamlineColors.light().copyWith(
 
 ```dart
 StreamlineApp(
-  theme: StreamlineThemeData.light(
-    effects: StreamlineEffects.quiet,
-  ),
-  darkTheme: StreamlineThemeData.dark(
-    effects: StreamlineEffects.quiet,
-  ),
+  effects: StreamlineEffects.quiet,
   home: const HomePage(),
 )
 ```
 
-`asStyle()` sets it for one component or, from the theme, for all of its kind:
+`StreamlineFinish.mirror`, `satin` and `brushed` change only the polish of the chrome. `asStyle()` makes a `style` of the effects or of a finish, for one component or, in the theme, for all of its kind:
 
 ```dart
 StreamlineButton.chrome(
@@ -56,7 +59,7 @@ StreamlineButton.chrome(
 
 `StreamlineDensity.compact` as the theme's `density` makes controls lower, `motion` sets how fast a button goes down and comes back, and `StreamlineTextTheme.from` takes your own typeface.
 
-On a card a button sits in a recess instead of a chrome ring. To draw it as on the page, put it in a `StreamlineMergeScope` with `StreamlineMerge.separate`.
+A button on the page has a ring of chrome. On a card it has none; to keep it there, put the button in a `StreamlineMergeScope` with `StreamlineMerge.separate`.
 
 ## Draw something of your own
 
@@ -97,20 +100,14 @@ StreamlinePaint(
 )
 ```
 
-On the web a browser stops for a moment at every new kind of gradient or shadow. Everything drawn this way uses one shader, which Streamline's components have already prepared. Text and other shapes go on the `Canvas` itself, in the same painter.
-
-## Build an app
-
-`StreamlineScaffold` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a sidebar from 1024.
-
-There is no component for a whole page: put a `StreamlineAppBar` over a scroll view, and keep its content at most 1200 wide, or 760 for a form.
+A browser pauses for a moment when it draws a new kind of gradient or shadow for the first time. What you draw with a `StreamlineCanvas` doesn't cause that. Text and other shapes go on the `Canvas` itself, in the same painter.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core: run `flutter pub add ui_core` and import `package:ui_core/ui_core.dart`.
 - Give every control without text a `semanticLabel`.
-- A warm light round the control shows the focus. Tab and the arrow keys reach every control.
-- A switch says I and O as well as changing its colour.
-- The area that takes a tap is at least 36 by 36. For the 48 of Android or the 44 of iOS put a `RawTapTargetScope` round the app.
+- A warm light around the control shows the focus.
+- A switch shows I and O as well as changing its colour.
+- The area that takes a tap is at least 36 by 36. For the 48 of Android or the 44 of iOS put a `RawTapTargetScope` around the app.
 
 In a widget test that draws text, load the fonts first: `setUpAll(streamlineLoadFonts)`.

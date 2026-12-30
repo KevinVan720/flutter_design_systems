@@ -1,8 +1,18 @@
 Yellow is for the main action and what is chosen, and dark mode comes first. It suits an app that runs or watches something, such as servers, a fleet or a game.
 
+## Build an app
+
+`CyberdeckApp` takes the place of `MaterialApp`; for a router there is `CyberdeckApp.router`. To keep your `MaterialApp`, put a `CyberdeckHost` in its `builder:`.
+
+`CyberdeckScaffold` is the frame of an app. It shows the main pages in a bar at the bottom of a phone, in a rail from 600 logical pixels wide and in a column at the side from 1024. With `CyberdeckScaffold.branches` each main page has a `Navigator` of its own, so the pages opened from it stay open.
+
+Each page is a `CyberdeckScreen`: a top bar, the content and a `footer` for its main action. It is at most 1040 wide; give panels side by side `maxWidth: 1200` and a form 760. Its body scrolls by itself.
+
+Put fields in a `RawForm`. Its `submit()` checks them and shows each error under its field.
+
 ## Change the colours
 
-`fill` is the yellow and `line` the cyan of outlines and the focus:
+`fill` is the yellow of the main button and of what is chosen, `line` the cyan of outlines and the focus:
 
 ```dart
 CyberdeckApp(
@@ -33,9 +43,9 @@ CyberdeckApp(
 | `selection` | What is chosen: a block of colour (`CyberdeckSelection.invert`), `underline` or `bracket`. |
 | `focusIndicator` | The focus: marks at the corners (`CyberdeckFocus.pips`), `outline`, `bracket` or `none`. |
 | `shapeScheme` | How large the cuts and how thick the lines are. |
-| `motion` | How things move. |
+| `motion` | The animations. `CyberdeckMotion.off` turns them off. |
 
-`typeface` on `CyberdeckThemeData.from` sets your own typeface. A `style` changes one component or, from the theme, all of its kind:
+`typeface` on `CyberdeckThemeData.from` sets your own typeface. A component's `style` changes only that component. In the theme, a style changes all components of its kind:
 
 ```dart
 CyberdeckButton(
@@ -45,21 +55,13 @@ CyberdeckButton(
 )
 ```
 
-To change more, copy a component into your app and import `package:cyberdeck_ui/cyberdeck_parts.dart`, which has what it is drawn with.
-
-## Build an app
-
-`CyberdeckScaffold` shows an app's main pages in a bar at the bottom of a phone, in a rail from 600 wide and in a column at the side from 1024. With `CyberdeckScaffold.branches` each keeps its own pages.
-
-Each page is a `CyberdeckScreen`: a top bar, the content and a `footer` for its main action. It is at most 1040 wide; give panels side by side `maxWidth: 1200` and a form 760. Its body scrolls by itself.
-
-Fields take part in a `RawForm`, whose `submit()` checks them and shows each error under its field.
+To change more, copy a component's source into your app. What it is drawn with is in `package:cyberdeck_ui/cyberdeck_parts.dart`.
 
 ## Languages and accessibility
 
-- For more languages set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. The components' own texts come in 30 of them, and dates and numbers follow.
+- The components have their texts in 30 languages, and dates and numbers follow. Set `supportedLocales: RawWidgetsLocalizations.supportedLocales`. Names that begin with `Raw` are from ui_core: run `flutter pub add ui_core` and import `package:ui_core/ui_core.dart`.
 - Give every control without text a `semanticLabel`.
-- Small marks at the corners show the focus, for the keyboard only. Tab and the arrow keys reach every control.
+- Small marks at the corners show the focus, for the keyboard only.
 - The area that takes a tap is at least 40 by 40; `RawTapTargetScope` makes it larger.
 
 In a widget test that draws text, load the fonts first: `setUpAll(cyberdeckLoadFonts)`.
