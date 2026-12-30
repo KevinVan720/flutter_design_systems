@@ -247,6 +247,24 @@ jobs:
       - name: dart format
         run: dart format --output=none --set-exit-if-changed packages tool
 
+  examples:
+    # The examples in the packages' doc comments, READMEs and guides compile as a reader would paste them, and the members
+    # their sentences name exist (tool/doc_examples.dart). All packages in one go, as one analysis reads them.
+    name: Examples in the docs
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: subosito/flutter-action@1a449444c387b1966244ae4d4f8c696479add0b2 # v2.23.0
+        with:
+          flutter-version: 3.47.0
+          channel: stable
+          cache: true
+      - name: Resolve the workspace
+        run: flutter pub get
+      - name: Compile them
+        run: dart tool/doc_examples.dart
+
   previews:
     # Every component example on the documentation site fits its preview frame (site/tool/preview_fit_test.mjs), at
     # rest and, for a part that opens, opened: an example taller than its frame is cut at the foot. Each page is
