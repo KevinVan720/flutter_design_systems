@@ -497,7 +497,7 @@ class _GlossCalendarState extends State<GlossCalendar> {
                               : 0,
                           focus: glossGlazeOf(c, states),
                         ),
-                        child: Center(
+                        builder: (context, ink) => Center(
                           child: Text(
                             day.label,
                             maxLines: 1,

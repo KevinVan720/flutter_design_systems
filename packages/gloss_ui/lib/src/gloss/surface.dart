@@ -1496,8 +1496,9 @@ class AnimatedGlossSurface extends StatefulWidget {
     super.key,
     required this.decoration,
     this.child,
+    this.builder,
     this.motion,
-  });
+  }) : assert(child == null || builder == null, 'child or builder, not both');
 
   /// Motion for this individual surface.
   final RawMotion? motion;
@@ -1507,6 +1508,11 @@ class AnimatedGlossSurface extends StatefulWidget {
 
   /// What stands on the surface.
   final Widget? child;
+
+  /// Builds what stands on the surface, in place of [child], with the
+  /// foreground of the moment: where the surface goes from light to dark it
+  /// changes on the way, when both colours can be read, not before.
+  final Widget Function(BuildContext context, Color foreground)? builder;
 
   @override
   State<AnimatedGlossSurface> createState() => _AnimatedGlossSurfaceState();
@@ -1529,6 +1535,14 @@ class _AnimatedGlossSurfaceState extends State<AnimatedGlossSurface>
     final colours = GlossSurfaceDecoration.lerp(_from, _to, t.clamp(0.0, 1.0));
     double d(double a, double b) => a + (b - a) * t;
     return colours.copyWith(
+      foreground: RawPalette.lerpForeground(
+        _from.foreground,
+        _to.foreground,
+        t,
+        onA: _from.middle,
+        onB: _to.middle,
+        page: GlossTheme.of(context).colors.page,
+      ),
       travel: d(_from.travel, _to.travel).clamp(0.0, 1.0),
       lift: d(_from.lift, _to.lift).clamp(-1.0, 1.0),
     );
@@ -1565,10 +1579,13 @@ class _AnimatedGlossSurfaceState extends State<AnimatedGlossSurface>
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
     animation: _controller,
-    builder: (context, child) => GlossSurface(
-      decoration: RawMotionPolicy.of(context).reduceMotion ? _to : _now,
-      child: child,
-    ),
+    builder: (context, child) {
+      final now = RawMotionPolicy.of(context).reduceMotion ? _to : _now;
+      return GlossSurface(
+        decoration: now,
+        child: widget.builder?.call(context, now.foreground) ?? child,
+      );
+    },
     child: widget.child,
   );
 }
