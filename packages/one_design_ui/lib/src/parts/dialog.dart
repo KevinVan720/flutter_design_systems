@@ -13,15 +13,11 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'route_theme.dart';
 
-/// A question or a small form over the page: a card just over the foot of a
-/// phone's screen, and beside what opened it in a wide window. Its buttons are
-/// words with a short line between two of them.
-///
-/// Open it with [showOneDialog].
+/// A dialog, for a question or a short form. Open it with [showOneDialog].
 ///
 /// {@category Overlays}
 class OneDialog extends StatelessWidget {
-  /// A dialog named [title].
+  /// A dialog with the title [title].
   const OneDialog({
     super.key,
     required this.title,
@@ -30,17 +26,17 @@ class OneDialog extends StatelessWidget {
     this.style,
   });
 
-  /// What it asks.
+  /// The title.
   final Widget title;
 
-  /// What it says about it, or the form.
+  /// The text or the form below the title.
   final Widget? content;
 
-  /// Its buttons, the main one last.
+  /// The buttons, the main one last.
   final List<Widget> actions;
 
-  /// Its look over [OneThemeData.dialogStyle]: the feel, the face, the
-  /// title's words, the corner, the padding and the largest size.
+  /// Its style, over [OneThemeData.dialogStyle]: the panel, the text of the
+  /// title, the corners, the space inside and the greatest size.
   final OneStyle? style;
 
   @override
@@ -124,14 +120,10 @@ class OneDialog extends StatelessWidget {
 // Whether a dialog stands beside what opened it, and not at the window's foot.
 bool _isWide(BuildContext context) => MediaQuery.sizeOf(context).width >= 600;
 
-/// Opens the [OneDialog] that [builder] builds over a dimmed page, and
-/// gives what it is closed with.
-///
-/// In a wide window it stands beside [from], a place in the window: when null,
-/// what was pressed just now, or the middle.
-///
-/// An [isAlert] dialog asks for an answer: a tap beside it does not close it
-/// unless [barrierDismissible] says so.
+/// Opens the dialog of [builder], and returns what it was closed with. On a
+/// wide window it opens beside [from]; null takes what was just pressed, or the
+/// middle of the window. With [isAlert] a press beside it doesn't close it,
+/// unless you set [barrierDismissible].
 ///
 /// ```dart
 /// final sure = await showOneDialog<bool>(
@@ -280,8 +272,8 @@ class _PlaceState extends State<_Place> {
 // All there before it stands, and gone before it is down again.
 double _shown(double t) => (t - 0.1) / 0.65;
 
-/// Puts a card under [from], over it where there is no room under it, and in
-/// the middle of the window without one. Not exported.
+/// Puts a card below [from], above it where there is no space below, or in the
+/// middle of the window if there is no [from].
 class OneBeside extends SingleChildLayoutDelegate {
   /// Beside [from], a place in the window.
   const OneBeside(this.from, {this.margin = const Offset(16, 16)});
@@ -289,7 +281,7 @@ class OneBeside extends SingleChildLayoutDelegate {
   /// What opened the card.
   final Rect? from;
 
-  /// Where the room the card has begins in the window.
+  /// The smallest distance of the card from the edges of the window.
   final Offset margin;
 
   @override

@@ -7,15 +7,11 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// Words that lead somewhere: alone in the accent, or in a line of text, bold
-/// and underlined in the text's own colour.
+/// A link, in a text or alone.
 ///
 /// ```dart
 /// OneLink(onPressed: openTerms, child: const Text('Terms'))
 /// ```
-///
-/// In a text it stands in a [WidgetSpan], on the line's baseline, and leaves
-/// the line as high as it is:
 ///
 /// ```dart
 /// Text.rich(
@@ -34,7 +30,7 @@ import 'common.dart';
 ///
 /// {@category Actions}
 class OneLink extends StatelessWidget {
-  /// A link that reads [child].
+  /// A link with the text [child].
   const OneLink({
     super.key,
     required this.onPressed,
@@ -46,7 +42,7 @@ class OneLink extends StatelessWidget {
     required this.child,
   });
 
-  /// Called on a press; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The focus node; null creates one.
@@ -55,17 +51,17 @@ class OneLink extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader reads instead of the text.
+  /// The name for a screen reader; null reads the text.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.linkStyle]: the feel, the words, the
-  /// padding and the cursor.
+  /// Its style, over [OneThemeData.linkStyle]: the text, the space around it
+  /// and the mouse cursor.
   final OneStyle? style;
 
-  /// The words.
+  /// The text.
   final Widget child;
 
   @override
@@ -147,7 +143,7 @@ class OneLink extends StatelessWidget {
   }
 }
 
-/// The face under a link's words: none, with a corner for what a press lays
-/// over it. Not exported.
+/// The surface below the text of a link, which shows only when it is pressed or
+/// focused.
 OneFace oneLinkFace(OnePart part) =>
     OneFace(fill: part.colors.card.withValues(alpha: 0), radius: 6);

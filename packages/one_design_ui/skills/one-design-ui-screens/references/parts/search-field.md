@@ -23,9 +23,9 @@ A search field narrows a list to what matches the words typed into it.
 - `ValueChanged<String>? onSubmitted`: Called when the search key on the keyboard is pressed.
 - `bool enabled = true`: Whether the field can be used.
 - `bool autofocus = false`: Whether it takes the focus when it appears.
-- `bool showCancel = false`: Whether a button that ends the search stands beside it while it is used.
-- `bool isFloating = false`: Whether it lies over a page, with a shadow under it.
-- `Widget? trailing`: What stands at its end while it is empty: a `OneFieldButton` to speak.
+- `bool showCancel = false`: Whether there is a button beside it that ends the search, while it is used.
+- `bool isFloating = false`: Whether it is above the bottom of a page, with a shadow.
+- `Widget? trailing`: What is at its end while it is empty, such as a `OneFieldButton` for speaking.
 
 ## Find a title
 

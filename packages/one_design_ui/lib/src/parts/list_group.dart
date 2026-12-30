@@ -10,11 +10,9 @@ import 'kit.dart';
 import 'list_tile.dart';
 import 'section_header.dart';
 
-/// Rows that belong together, on one card, with a name over it and a note
-/// under it.
-///
-/// A line stands between two rows, from where their words begin; [OneFeel.lines]
-/// takes it away.
+/// Rows that belong together, on one card, with a title above and a note below.
+/// [OneFeel.lines] decides whether there are lines between them. For a long
+/// list in a [CustomScrollView], use a [OneSliverListGroup].
 ///
 /// ```dart
 /// OneListGroup(
@@ -29,7 +27,7 @@ import 'section_header.dart';
 ///
 /// {@category Containers}
 class OneListGroup extends StatelessWidget {
-  /// A card with [children] on it.
+  /// A group of [children].
   const OneListGroup({
     super.key,
     required this.children,
@@ -39,21 +37,21 @@ class OneListGroup extends StatelessWidget {
     this.style,
   });
 
-  /// The rows, from the top.
+  /// The rows.
   final List<Widget> children;
 
-  /// The group's name, over the card.
+  /// The title above the rows.
   final Widget? header;
 
-  /// A note under the card.
+  /// The note below the rows.
   final Widget? footer;
 
-  /// Whether it brings its card; without one the rows stand on the page, as in
-  /// the list beside an open page.
+  /// Whether it has a card. Without one the rows are directly on the page, as
+  /// in the list beside an open page.
   final bool framed;
 
-  /// Its look over [OneThemeData.listGroupStyle]: the card, the corner and
-  /// the padding round the rows.
+  /// Its style, over [OneThemeData.listGroupStyle]: the card, the corners and
+  /// the space around the rows.
   final OneStyle? style;
 
   @override
@@ -121,8 +119,8 @@ OneRoundedCorners _corners(int index, int count) => count == 1
     ? OneRoundedCorners.bottom
     : OneRoundedCorners.none;
 
-/// A [OneListGroup] for a long list: a sliver that builds only the rows in
-/// view.
+/// A [OneListGroup] for a long list in a [CustomScrollView]. It builds only the
+/// rows that can be seen.
 ///
 /// ```dart
 /// CustomScrollView(
@@ -139,7 +137,7 @@ OneRoundedCorners _corners(int index, int count) => count == 1
 ///
 /// {@category Containers}
 class OneSliverListGroup extends StatelessWidget {
-  /// A card with [itemCount] rows on it.
+  /// A group of [itemCount] rows.
   const OneSliverListGroup({
     super.key,
     required this.itemCount,
@@ -152,17 +150,17 @@ class OneSliverListGroup extends StatelessWidget {
   /// How many rows there are.
   final int itemCount;
 
-  /// Builds one row.
+  /// Builds the row at an index.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Where the row with a key is now, so that it keeps its state when the rows
+  /// The index of the row with a key, so that it keeps its state when the rows
   /// change places: the key of what [itemBuilder] builds.
   final ChildIndexGetter? findChildIndexCallback;
 
   /// As [OneListGroup.framed].
   final bool framed;
 
-  /// Its look over [OneThemeData.listGroupStyle]: the card and the corner.
+  /// Its style, over [OneThemeData.listGroupStyle]: the card and the corners.
   final OneStyle? style;
 
   @override
@@ -210,15 +208,15 @@ class OneSliverListGroup extends StatelessWidget {
   }
 }
 
-/// The card rows stand on. Not exported.
+/// The card below the rows of a group.
 class OnePanel extends StatelessWidget {
-  /// [part]'s card under [children].
+  /// The card of [part] with [children].
   const OnePanel({super.key, required this.part, required this.children});
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final OnePart part;
 
-  /// The rows on it.
+  /// The rows.
   final List<Widget> children;
 
   @override
@@ -238,10 +236,9 @@ class OnePanel extends StatelessWidget {
   );
 }
 
-/// The line between two rows of a card, a little longer than their words. Not
-/// exported.
+/// The line between two rows of a group.
 class OnePanelRule extends StatelessWidget {
-  /// A line across the card, to 16 from its sides.
+  /// A line that ends 16 from the sides of the card.
   const OnePanelRule({super.key});
 
   @override

@@ -18,14 +18,11 @@ import 'theme/theme.dart';
 
 // Not exported.
 
-/// Draws each kind of piece that lets the page through once, too faint to be
-/// seen, after the first picture stands: on the web the first swipe doesn't
-/// wait for it then.
-///
-/// Until that is done nothing shows through the pieces of [child], so that the
-/// first picture doesn't wait for it either.
+/// Draws what the first swipe needs ahead of time, so that a web app doesn't
+/// stop at it. Until that is done nothing shows through the surfaces in
+/// [child].
 class OneFirstUse extends StatefulWidget {
-  /// Draws them over [child].
+  /// Does so above [child].
   const OneFirstUse({super.key, required this.child});
 
   /// The app.

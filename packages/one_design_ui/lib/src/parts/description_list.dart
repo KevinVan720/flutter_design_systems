@@ -7,24 +7,23 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'kit.dart';
 
-/// One line of an [OneDescriptionList]: what it is, and what it says.
+/// A name and what belongs to it, in a [OneDescriptionList].
 ///
 /// {@category Containers}
 @immutable
 class OneDescription {
-  /// [details] about [term].
+  /// The [details] of [term].
   const OneDescription({required this.term, required this.details});
 
-  /// What it is about.
+  /// The name, such as "Seat".
   final Widget term;
 
-  /// What there is to say.
+  /// What belongs to it, such as "14A".
   final Widget details;
 }
 
-/// Names and what belongs to them, a line each: a booking, a file, an order.
-///
-/// What is said goes under its name where the two have no room side by side.
+/// Names with what belongs to each, such as the details of a booking. A value is below its name where they don't fit
+/// beside each other.
 ///
 /// ```dart
 /// const OneDescriptionList(
@@ -45,13 +44,13 @@ class OneDescriptionList extends StatelessWidget {
     this.style,
   });
 
-  /// The lines, from the top.
+  /// The lines in their order.
   final List<OneDescription> items;
 
-  /// Whether what is said always goes under its name.
+  /// Whether the value is always below its name.
   final bool stacked;
 
-  /// Its look over [OneThemeData.descriptionListStyle]: the words that are said, and the padding of a line.
+  /// Its style, over [OneThemeData.descriptionListStyle]: the text of the values and the space around a line.
   final OneStyle? style;
 
   @override

@@ -8,20 +8,20 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A line between two rows; [OneDivider.dotted] is the finer one of a menu, of
-/// the list at the side and after a name.
+/// A thin line between two rows, or with [OneDivider.dotted] a dotted one, as
+/// in a menu.
 ///
 /// {@category Containers}
 class OneDivider extends StatelessWidget {
-  /// A line across its place, [indent] in from both ends.
+  /// A line, [indent] shorter at both ends.
   const OneDivider({super.key, this.indent = 0}) : _dotted = false;
 
-  /// A row of dots across its place, [indent] in from both ends.
+  /// A dotted line, [indent] from both ends.
   const OneDivider.dotted({super.key, this.indent = 0}) : _dotted = true;
 
   final bool _dotted;
 
-  /// How far it stands in from both ends.
+  /// How much shorter it is at both ends.
   final double indent;
 
   @override
@@ -73,7 +73,7 @@ class _DotsPainter extends CustomPainter {
   bool shouldRepaint(_DotsPainter old) => color != old.color;
 }
 
-/// [child] whose avatars are all [size] wide. Not exported.
+/// [child] with avatars that are all [size] wide.
 Widget oneAvatarsOf(double size, {required Widget child}) =>
     _AvatarSize(size: size, child: child);
 
@@ -89,14 +89,12 @@ class _AvatarSize extends InheritedWidget {
   bool updateShouldNotify(_AvatarSize old) => size != old.size;
 }
 
-/// A person, as a disc in their own colour with their initials, or their
-/// picture.
-///
-/// While they are [active] a green dot stands at its edge.
+/// The picture or the initials of a person. With [active] there is a green dot,
+/// for somebody who is online.
 ///
 /// {@category Display}
 class OneAvatar extends StatelessWidget {
-  /// [initials], or [image] over them.
+  /// An avatar with [image], or with [initials] without one.
   const OneAvatar({
     super.key,
     required this.initials,
@@ -110,14 +108,14 @@ class OneAvatar extends StatelessWidget {
   /// One or two letters.
   final String initials;
 
-  /// Their picture, over the letters once it is there.
+  /// The picture. The initials are shown until it has loaded.
   final ImageProvider? image;
 
-  /// How wide it is; in an [OneAvatarGroup] the group says so. With larger
-  /// words around it it grows too, up to half as wide again.
+  /// Its width, if a [OneAvatarGroup] doesn't set one. It grows with the text
+  /// size, up to half as wide again.
   final double size;
 
-  /// How wide an avatar of [size] is among the words at [context].
+  /// The width of an avatar of [size] with the text size at [context].
   static double sizeAt(BuildContext context, double size) =>
       size *
       (MediaQuery.textScalerOf(context)
@@ -125,13 +123,14 @@ class OneAvatar extends StatelessWidget {
               .scale(16) /
           16);
 
-  /// Whether they are at something now. Say what in words beside it.
+  /// Whether the person is active now, which shows a green dot. Say it in a
+  /// text beside it too.
   final bool active;
 
-  /// Their name for a screen reader, where it does not stand beside it.
+  /// The name for a screen reader, if it isn't written beside it.
   final String? semanticLabel;
 
-  /// Its look over [OneThemeData.avatarStyle]: the feel, the face and the
+  /// Its style, over [OneThemeData.avatarStyle]: the background and the
   /// letters.
   final OneStyle? style;
 
@@ -230,7 +229,7 @@ TextStyle _lettersOf(OnePart part, double size, Color ink) => part.text(
   ink,
 );
 
-/// The letters of [avatar] as it draws them [size] wide. Not exported.
+/// The text style of the letters in [avatar], when it is [size] wide.
 TextStyle oneAvatarLetters(
   BuildContext context,
   OneAvatar avatar,
@@ -241,8 +240,8 @@ TextStyle oneAvatarLetters(
   const Color(0xFF000000),
 );
 
-/// A small disc in a colour with a white icon on it, before the words of a row
-/// that opens a page of settings.
+/// A small coloured circle with a white icon, for the start of a row that opens
+/// a page of settings.
 ///
 /// ```dart
 /// OneListTile(
@@ -269,13 +268,13 @@ class OneTile extends StatelessWidget {
   /// The icon.
   final Widget icon;
 
-  /// The disc's colour; the accent when null.
+  /// The colour of the circle; null takes the accent colour.
   final Color? color;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// What a screen reader calls it, where no words stand beside it.
+  /// The name for a screen reader, if there is no text beside it.
   final String? semanticLabel;
 
   @override

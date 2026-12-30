@@ -11,6 +11,7 @@ ledger_ui
 minimal_ui
 neumorphism_ui
 nothing_ui
+one_design_ui
 retro_desktop_ui
 sketch_ui
 spectrum_ui

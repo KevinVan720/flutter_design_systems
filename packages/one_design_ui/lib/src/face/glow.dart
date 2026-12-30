@@ -11,12 +11,12 @@ import 'fading.dart';
 import 'ground.dart';
 import 'soft.dart';
 
-/// The soft colour behind a page that is about the one who holds it: their day,
-/// their health, a talk. Pages of settings and long lists stay plain.
+/// A soft colour behind a page that is about a person, such as their day or
+/// their health. Settings and long lists look better without one. The cards on
+/// such a page let some of it through.
 ///
-/// It is strongest at one [place], in the lower part of the page when nothing is
-/// said, and gone towards the top. Cards on such a page let some of it through
-/// and have a slight shadow.
+/// [OneFeel.glow] makes it weaker or stronger in the whole app; with 0 there is
+/// none, and with the system setting for more contrast neither.
 ///
 /// ```dart
 /// OneScreen(
@@ -28,26 +28,23 @@ import 'soft.dart';
 /// )
 /// ```
 ///
-/// [OneFeel.glow] makes it weaker or stronger in a whole app, and at 0 every page
-/// is plain. Someone who asks their system for more contrast gets plain pages.
-///
 /// {@category Surfaces}
 @immutable
 class OneGlow with Diagnosticable {
-  /// A soft colour made from the accent, or [color].
+  /// A soft colour made from the accent colour, or [color].
   const OneGlow({this.color, this.page, this.place = const Alignment(0, 0.54)});
 
-  /// The colour where it is strongest; made from the accent when null.
+  /// The colour where it is strongest; null makes it from the accent colour.
   final Color? color;
 
-  /// The colour of the page it lies on; the theme's when null.
+  /// The colour of the page behind it; null takes the theme's.
   final Color? page;
 
   /// Where on the page it is strongest.
   final Alignment place;
 
-  /// The colour that goes with [accent]: a neighbour of it, very pale in the
-  /// light look and very deep in the dark one.
+  /// The colour that goes with [accent]: very pale in light mode, and very deep
+  /// in dark mode.
   static Color colorFor(
     Color accent, {
     Brightness brightness = Brightness.light,
@@ -82,10 +79,10 @@ class OneGlow with Diagnosticable {
   }
 }
 
-/// A page's colours from its top to its foot. Not exported.
+/// The colours of a page from its top to its bottom.
 @immutable
 class OneGroundLook {
-  /// Plain [page].
+  /// The one colour [page].
   const OneGroundLook.plain(this.page)
     : color = page,
       place = Alignment.center,
@@ -93,7 +90,7 @@ class OneGroundLook {
 
   const OneGroundLook._(this.page, this.color, this.place, this.strength);
 
-  /// [glow] as the theme at [context] shows it; null where a page is plain.
+  /// [glow] with the theme at [context]; null for a page without one.
   static OneGroundLook? of(BuildContext context, OneGlow? glow) {
     if (glow == null) return null;
     final strength = oneFeelOf(context).glow!;
@@ -114,7 +111,7 @@ class OneGroundLook {
     );
   }
 
-  /// The colour the other one lies on, and that one.
+  /// The colour of the page, or of the glow on it.
   final Color page, color;
 
   /// Where it is strongest.
@@ -140,8 +137,7 @@ class OneGroundLook {
   Color _mix(double share) =>
       Color.lerp(page, color, (strength * share).clamp(0.0, 1.0))!;
 
-  /// Paints it in [box]; [fine] with a gradient, whose steps can't be seen but
-  /// which a first picture would have to wait for.
+  /// Draws it in [box], with a gradient if [fine].
   void paint(Canvas canvas, Rect box, {bool fine = true}) {
     if (strength == 0) {
       canvas.drawRect(box, Paint()..color = page);
@@ -197,15 +193,13 @@ class OneGroundLook {
   int get hashCode => Object.hash(page, color, place, strength);
 }
 
-/// The soft colour of a page behind [child], for a page an app lays out by
-/// itself; [OneScreen] has one of its own.
-///
-/// The parts on it are told what they stand on. Where the same colour lies
-/// behind the whole window already (`OneScaffold.glow`) it paints nothing.
+/// A [OneGlow] behind [child], for a page of your own; [OneScreen] has one
+/// already. It draws nothing where the same glow is behind the whole window
+/// (`OneScaffold.glow`).
 ///
 /// {@category Surfaces}
 class OneGlowGround extends StatelessWidget {
-  /// [glow] behind [child]; a plain page when null.
+  /// [glow] behind [child]; null for none.
   const OneGlowGround({super.key, required this.glow, required this.child});
 
   /// The soft colour.
@@ -260,12 +254,12 @@ class _GroundPainter extends CustomPainter {
       look != old.look || ready != old.ready;
 }
 
-/// Tells what fades into a page which colours the page has. Not exported.
+/// Tells what fades into a page which colours the page has.
 class OneGroundScope extends InheritedWidget {
-  /// [look] for the parts in [child].
+  /// [look] for [child].
   const OneGroundScope({super.key, required this.look, required super.child});
 
-  /// The page's colours; null where it is plain.
+  /// The colours of the page; null for a plain one.
   final OneGroundLook? look;
 
   /// The colours of the page at [context].

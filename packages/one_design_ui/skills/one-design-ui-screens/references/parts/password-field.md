@@ -19,7 +19,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `String? hintText`: The hint in an empty field.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error message under the field. The line under the field turns red.
-- `String? semanticLabel`: Its name for a screen reader, where no `labelText` shows one.
+- `String? semanticLabel`: The name for a screen reader, if there is no `labelText`.
 - `ValueChanged<String>? onChanged`: Called with the text as it changes.
 - `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key is pressed.
 - `TextInputAction? textInputAction`: The action key on a phone's keyboard.

@@ -24,14 +24,14 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `bool required = false`: Whether it has to be filled in.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
-- `OneStyle? menuStyle`: The menu's look over `OneThemeData.menuStyle`.
+- `OneStyle? menuStyle`: The style of the menu, over `OneThemeData.menuStyle`.
 
 ## Its pieces
 
 `OneSelectItem<T>(…)`
 
-- `required T value`: What it stands for.
-- `required String label`: Its words.
+- `required T value`: The value it stands for.
+- `required String label`: Its label.
 - `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size

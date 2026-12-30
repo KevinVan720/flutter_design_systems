@@ -12,16 +12,13 @@ import 'common.dart';
 import 'pagination.dart';
 import 'scroll_area.dart';
 
-/// Turns an [OneCarousel] from outside.
+/// Changes the slide of a [OneCarousel] from outside.
 ///
 /// {@category Containers}
 typedef OneCarouselController = RawCarouselController;
 
-/// Pictures or cards, one at a time, with a dot for each under them. The dot
-/// of the one that shows is longer and in the accent.
-///
-/// It turns by a swipe, by its two buttons, by its dots and by the arrow
-/// keys.
+/// Pictures or cards of which one is shown at a time, with buttons and dots
+/// below to change it. It can be swiped, and the arrow keys change it too.
 ///
 /// ```dart
 /// OneCarousel(
@@ -34,7 +31,7 @@ typedef OneCarouselController = RawCarouselController;
 ///
 /// {@category Containers}
 class OneCarousel extends StatelessWidget {
-  /// [itemCount] slides from [itemBuilder].
+  /// A carousel of [itemCount] slides, built by [itemBuilder].
   const OneCarousel({
     super.key,
     required this.itemCount,
@@ -54,41 +51,40 @@ class OneCarousel extends StatelessWidget {
   /// How many slides there are.
   final int itemCount;
 
-  /// A slide.
+  /// Builds a slide.
   final IndexedWidgetBuilder itemBuilder;
 
-  /// Turns it from outside.
+  /// Changes the slide from outside.
   final OneCarouselController? controller;
 
-  /// The slide it opens on.
+  /// The slide it starts with.
   final int initialPage;
 
-  /// How much of the width a slide takes; under 1 its neighbours show beside
-  /// it.
+  /// How much of the width a slide takes. Below 1 the next ones show beside it.
   final double viewportFraction;
 
-  /// Whether the last slide leads on to the first.
+  /// Whether the first slide comes after the last one.
   final bool loop;
 
-  /// How often it turns by itself; never when null. It waits while a pointer
-  /// or the keyboard is on it, and when the reader asked for less motion.
+  /// How often it changes by itself; null for never. It stops while the pointer
+  /// or the focus is on it, and with reduced motion.
   final Duration? autoplayInterval;
 
-  /// Called with the slide it turns to.
+  /// Called with the new slide.
   final ValueChanged<int>? onPageChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether its buttons and dots stand under it.
+  /// Whether it has buttons and dots below.
   final bool showControls;
 
-  /// How tall a slide is. When null it fills the height it is given, or takes
-  /// 220 where that has no end.
+  /// The height of a slide. Null fills the height there is, or takes 220 where
+  /// that has no limit.
   final double? height;
 
-  /// Its look over [OneThemeData.carouselStyle]: the corner of the slides
-  /// and the colour of the dots under them.
+  /// Its style, over [OneThemeData.carouselStyle]: the corners of the slides
+  /// and the colour of the dots.
   final OneStyle? style;
 
   @override

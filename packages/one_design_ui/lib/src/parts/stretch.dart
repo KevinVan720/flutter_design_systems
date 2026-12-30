@@ -5,25 +5,23 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The end of a list under a finger: what is on it gets a little taller, away
-/// from the end, and goes back when it is let go.
-///
-/// `OneScrollBehavior` puts one round every scroll view of a `OneApp`.
+/// Stretches what is in a list when it is pulled past its end.
+/// `OneScrollBehavior` puts one around each scroll view of a `OneApp`.
 ///
 /// {@category App}
 class OneStretch extends StatefulWidget {
-  /// Lets [child], a scroll view, give way along [axis].
+  /// Lets [child], a scroll view, stretch along [axis].
   const OneStretch({super.key, this.axis = Axis.vertical, required this.child});
 
-  /// Which way it scrolls.
+  /// Whether it scrolls down or sideways.
   final Axis axis;
 
   /// The scroll view.
   final Widget child;
 
-  /// How much taller the scroll view round [context] is now, as a share of its
-  /// height: more than 0 pulled down from its top, less than 0 pulled up from
-  /// its foot. Null outside one.
+  /// How much higher the scroll view around [context] is now, as a share of its
+  /// height: above 0 when it is pulled down at its top, below 0 when it is
+  /// pulled up at its bottom. Null outside of one.
   static ValueListenable<double>? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_StretchScope>()?.stretch;
 

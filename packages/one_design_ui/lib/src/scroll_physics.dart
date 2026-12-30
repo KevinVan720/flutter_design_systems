@@ -1,11 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// How a page scrolls: a thrown page runs as Android's lists do and stops at
-/// its ends, where [OneStretch] lets it give way.
+/// How a page scrolls: like a list on Android, and it stops at its ends, where
+/// [OneStretch] lets it stretch.
 ///
 /// {@category App}
 class OneScrollPhysics extends ClampingScrollPhysics {
-  /// The look's own way.
+  /// The way One UI does it.
   const OneScrollPhysics({super.parent});
 
   @override

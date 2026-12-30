@@ -8,8 +8,7 @@ import '../theme/theme.dart';
 import 'text_field.dart';
 import 'well.dart';
 
-/// A field for a password: dots, and a button that shows the letters. They are
-/// dots again when the field loses the focus.
+/// A field for a password, with a button that shows it.
 ///
 /// ```dart
 /// OnePasswordField(
@@ -41,7 +40,7 @@ class OnePasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -56,23 +55,23 @@ class OnePasswordField extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// Its name for a screen reader, where no [labelText] shows one.
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// Called with the text as it changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text on Enter.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// The key at the corner of the on-screen keyboard.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// What a password manager may fill in; take [AutofillHints.newPassword]
-  /// where an account is made.
+  /// What a password manager can fill in. Use [AutofillHints.newPassword] for a
+  /// new account.
   final Iterable<String> autofillHints;
 
   /// Whether it can be used.
@@ -84,11 +83,11 @@ class OnePasswordField extends StatefulWidget {
   /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether the letters are dots again when the field loses the focus.
+  /// Whether the password is hidden again when the field loses the focus.
   final bool hideOnBlur;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the feel, the
-  /// face, the words, the corner and the padding.
+  /// Its style, over [OneThemeData.textFieldStyle]: the background, the
+  /// outline, the text, the corners, the space inside and the smallest size.
   final OneStyle? style;
 
   @override

@@ -15,7 +15,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 - `required Widget title`: What happened, in a few words.
 - `Widget? message`: What to do next.
 - `Widget? icon`: The icon above the title. By default it follows the tone.
-- `OneTone tone = OneTone.neutral`: What it says has happened.
+- `OneTone tone = OneTone.neutral`: What kind of message it is.
 - `List<Widget> actions = const []`: Buttons under the message.
 - `bool compact = false`: Whether to use a smaller icon and title, for a small panel.
 

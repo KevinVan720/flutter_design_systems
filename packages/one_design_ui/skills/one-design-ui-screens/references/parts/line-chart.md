@@ -17,17 +17,17 @@ A line chart shows how a value rises and falls over time.
 - `required List<RawChartSeries> series`: The data. Each `OneChartSeries` has a label and its points.
 - `required String semanticLabel`: What the chart shows, for a screen reader.
 - `List<String>? categories`: The labels along the horizontal axis, one for each point.
-- `OneChartXAxis xAxis = OneChartXAxis.linear`: What the x values are where there are no `categories`.
-- `String Function(double)? formatX`: Writes an x value; null, the reader's numbers or dates.
-- `bool yIncludesZero = false`: Whether the scale of the values begins at 0.
+- `OneChartXAxis xAxis = OneChartXAxis.linear`: What is along the x axis if there are no `categories`.
+- `String Function(double)? formatX`: Writes an x value; null writes numbers or dates in the app's language.
+- `bool yIncludesZero = false`: Whether the scale starts at 0.
 - `double? height`: The height of the chart.
 - `OneChartValueFormat? valueFormat`: How values are written on the axis and next to the picked point.
-- `OneChartPointRef? highlighted`: The point that stands out while none is picked: the one of today, the one that is still running.
-- `String? semanticSummary`: What a screen reader hears of the data; null, a sentence made from it.
-- `OneChartInteraction interaction = OneChartInteraction.tapAndDrag`: Which touches and clicks pick a point.
-- `String? emptyLabel`: What stands in the plot while there are no values; null, the reader's words for "no results".
+- `OneChartPointRef? highlighted`: The point that has the accent colour while no other is chosen, such as today.
+- `String? semanticSummary`: The summary for a screen reader; null takes one made from the values.
+- `OneChartInteraction interaction = OneChartInteraction.tapAndDrag`: Which touches and clicks choose a point.
+- `String? emptyLabel`: What is shown while there are no values; null is "no results" in the app's language.
 - `ValueChanged<OneChartPointRef?>? onActivePointChanged`: Called with the picked point as the pointer or the arrow keys move.
-- `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
+- `VoidCallback? onShowTable`: Shows the values as a table.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

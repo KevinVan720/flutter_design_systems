@@ -19,13 +19,13 @@ A toolbar gathers the tools that work on one thing in a single strip.
 - `Axis direction = Axis.horizontal`: Whether the buttons are in a row or in a column.
 - `RawToolbarOverflowBuilder? overflowBuilder`: Builds a More button for the buttons that do not fit. Without it the row scrolls.
 - `bool framed = true`: Whether the toolbar has a background and an outline.
-- `bool isFloating = false`: Whether it floats over the page, as a phone's bar of places does, rather than stand on it.
+- `bool isFloating = false`: Whether it is above the page, as the navigation bar of a phone is, and not on it.
 
 ## Its pieces
 
 `OneToolbarDivider(…)`
 
-- `Axis direction = Axis.horizontal`: The way the bar runs.
+- `Axis direction = Axis.horizontal`: The direction of the toolbar.
 
 Used with it: [`OneButton`](button.md), [`OneIconButton`](icon-button.md).
 

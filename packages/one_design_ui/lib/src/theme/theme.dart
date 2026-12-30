@@ -23,19 +23,18 @@ import 'strong.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
-/// Where a phone's bar with an app's places stands.
+/// Where the navigation bar of a phone is.
 ///
 /// {@category Theme}
 enum OneBarPlace {
-  /// Over the page, clear of its sides and its foot.
+  /// Above the page, with space around it.
   floating,
 
-  /// At the page's foot, from side to side.
+  /// At the bottom of the page, from side to side.
   fixed,
 }
 
-/// One UI's theme: its colours, its type, its feel, and one look for each
-/// kind of part.
+/// The theme of One UI: its colours, its text styles, its [feel], its density, and a style for each kind of component.
 ///
 /// ```dart
 /// OneApp(
@@ -53,7 +52,7 @@ enum OneBarPlace {
 /// {@category Theme}
 @immutable
 class OneThemeData with Diagnosticable {
-  /// Every value given.
+  /// A theme with all values.
   OneThemeData({
     required this.colors,
     required this.textTheme,
@@ -134,7 +133,8 @@ class OneThemeData with Diagnosticable {
     this.boardStyle,
   }) : glyphs = glyphs ?? oneGlyphs;
 
-  /// The dark look: dark grey groups on a black page.
+  /// The dark theme. [feel] has the accent colour and the corners, [bar] says where the navigation bar of a phone is,
+  /// and [typeface] is a font of your own in place of Figtree.
   factory OneThemeData.dark({
     OneColors colors = OneColors.dark,
     OneFeel feel = OneFeel.standard,
@@ -293,7 +293,7 @@ class OneThemeData with Diagnosticable {
     boardStyle: boardStyle,
   );
 
-  /// The light look: white groups on a pale grey page.
+  /// The light theme, with the same values as [OneThemeData.dark].
   factory OneThemeData.light({
     OneColors colors = OneColors.light,
     OneFeel feel = OneFeel.standard,
@@ -455,244 +455,239 @@ class OneThemeData with Diagnosticable {
   /// The colours.
   final OneColors colors;
 
-  /// The type.
+  /// The text styles.
   final OneTextTheme textTheme;
 
-  /// The look's feel; a value left null is [OneFeel.standard]'s.
+  /// The accent colour, the corners and the other values of [OneFeel]; one that is null is that of [OneFeel.standard].
   final OneFeel feel;
 
-  /// How tight controls and rows stand.
+  /// The height of the components.
   final RawDensity density;
 
-  /// Whether a phone's bar floats over the page or stands at its foot.
+  /// Where the navigation bar of a phone is.
   final OneBarPlace bar;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons that ui_core's widgets show.
   final RawGlyphs glyphs;
 
-  /// Every [OneButton]'s look.
+  /// The default style of every [OneButton].
   final OneStyle? buttonStyle;
 
-  /// Every [OneIconButton]'s look.
+  /// The default style of every [OneIconButton].
   final OneStyle? iconButtonStyle;
 
-  /// Every [OneTextField]'s look.
+  /// The default style of every [OneTextField].
   final OneStyle? textFieldStyle;
 
-  /// Every [OneCheckbox]'s look.
+  /// The default style of every [OneCheckbox].
   final OneStyle? checkboxStyle;
 
-  /// Every [OneRadio]'s look.
+  /// The default style of every [OneRadio].
   final OneStyle? radioStyle;
 
-  /// Every [OneSwitch]'s look.
+  /// The default style of every [OneSwitch].
   final OneStyle? switchStyle;
 
-  /// Every [OneSlider]'s look.
+  /// The default style of every [OneSlider].
   final OneStyle? sliderStyle;
 
-  /// Every [OneSelect]'s field.
+  /// The default style of the field of every [OneSelect].
   final OneStyle? selectStyle;
 
-  /// Every menu's look: an [OneMenu]'s and an [OneSelect]'s.
+  /// The default style of every menu, of [OneMenu] and [OneSelect].
   final OneStyle? menuStyle;
 
-  /// Every [OneTabBar]'s look.
+  /// The default style of every [OneTabBar].
   final OneStyle? tabStyle;
 
-  /// Every [OneSegmentedButton]'s look.
+  /// The default style of every [OneSegmentedButton].
   final OneStyle? segmentedStyle;
 
-  /// Every [OneChip]'s look.
+  /// The default style of every [OneChip].
   final OneStyle? chipStyle;
 
-  /// Every [OneCard]'s look.
+  /// The default style of every [OneCard].
   final OneStyle? cardStyle;
 
-  /// Every [OneListTile]'s look.
+  /// The default style of every [OneListTile].
   final OneStyle? listTileStyle;
 
-  /// Every [OneDialog]'s look.
+  /// The default style of every [OneDialog].
   final OneStyle? dialogStyle;
 
-  /// Every toast's look.
+  /// The default style of every toast.
   final OneStyle? toastStyle;
 
-  /// Every [OneProgressBar]'s and [OneSpinner]'s look.
+  /// The default style of [OneProgressBar] and [OneSpinner].
   final OneStyle? progressStyle;
 
-  /// Every [OneScaffold]'s places.
+  /// The default style of the navigation of every [OneScaffold].
   final OneStyle? navigationStyle;
 
-  /// Every [OneAvatar]'s look.
+  /// The default style of every [OneAvatar].
   final OneStyle? avatarStyle;
 
-  /// How every [OneSwap] moves: its [RawStyle.motion].
+  /// The default style of every [OneSwap]. Uses only [RawStyle.motion].
   final OneStyle? swapStyle;
 
-  /// How the rows of every [OneAnimatedRows] move: its [RawStyle.motion].
+  /// The default style of every [OneAnimatedRows]. Uses only [RawStyle.motion].
   final OneStyle? animatedRowsStyle;
 
-  /// How the digits of every [OneCounter] move: its [RawStyle.motion].
+  /// The default style of every [OneCounter]. Uses only [RawStyle.motion].
   final OneStyle? counterStyle;
 
-  /// Every [OneArrivingText]'s look.
+  /// The default style of every [OneArrivingText].
   final OneStyle? arrivingTextStyle;
 
-  /// The look of every [OneFollowEnd]'s button.
+  /// The default style of the button of every [OneFollowEnd].
   final OneStyle? followEndStyle;
 
-  /// Every [OneWorkMark]'s look.
+  /// The default style of every [OneWorkMark].
   final OneStyle? workMarkStyle;
 
-  /// Every [OneCodeBlock]'s look.
+  /// The default style of every [OneCodeBlock].
   final OneStyle? codeBlockStyle;
 
-  /// Every [OneSoundBars]' look.
+  /// The default style of every [OneSoundBars].
   final OneStyle? soundBarsStyle;
 
-  /// Every [OneSlideToConfirm]'s and [OneHoldToConfirm]'s look.
+  /// The default style of [OneSlideToConfirm] and [OneHoldToConfirm].
   final OneStyle? confirmStyle;
 
-  /// The list of every [OneMentions], over [menuStyle], and its pieces'
-  /// accent.
+  /// The default style of every [OneMentions], over [menuStyle].
   final OneStyle? mentionsStyle;
 
-  /// The buttons of every image viewer ([showOneImageViewer]).
+  /// The default style of the buttons in the image viewer
+  /// ([showOneImageViewer]).
   final OneStyle? imageViewerStyle;
 
-  /// The cards of every [OneBoard].
+  /// The default style of the cards of every [OneBoard].
   final OneStyle? boardStyle;
 
-  /// Every [OneDisclosure]'s and [OneAccordion]'s look.
+  /// The default style of [OneDisclosure] and [OneAccordion].
   final OneStyle? disclosureStyle;
 
-  /// Every [OneListGroup]'s look.
+  /// The default style of every [OneListGroup].
   final OneStyle? listGroupStyle;
 
-  /// Every [OneSectionHeader]'s words.
+  /// The default style of every [OneSectionHeader].
   final OneStyle? sectionHeaderStyle;
 
-  /// Every [OneBadge]'s look.
+  /// The default style of every [OneBadge].
   final OneStyle? badgeStyle;
 
-  /// Every [OneTag]'s look.
+  /// The default style of every [OneTag].
   final OneStyle? tagStyle;
 
-  /// Every [OneMedia]'s frame.
+  /// The default style of every [OneMedia].
   final OneStyle? mediaStyle;
 
-  /// Every [OneDescriptionList]'s words.
+  /// The default style of every [OneDescriptionList].
   final OneStyle? descriptionListStyle;
 
-  /// Every [OneTimeline]'s look.
+  /// The default style of every [OneTimeline].
   final OneStyle? timelineStyle;
 
-  /// Every [OneTable]'s look.
+  /// The default style of every [OneTable].
   final OneStyle? tableStyle;
 
-  /// Every [OneDataTable]'s look.
+  /// The default style of every [OneDataTable].
   final OneStyle? dataTableStyle;
 
-  /// Every [OneTree]'s rows.
+  /// The default style of every [OneTree].
   final OneStyle? treeStyle;
 
-  /// Every [OneReorderableList]'s look.
+  /// The default style of every [OneReorderableList].
   final OneStyle? reorderableListStyle;
 
-  /// Every [OneSwipeActions]' look.
+  /// The default style of every [OneSwipeActions].
   final OneStyle? swipeActionsStyle;
 
-  /// Every [OneRefreshIndicator]'s look.
+  /// The default style of every [OneRefreshIndicator].
   final OneStyle? refreshIndicatorStyle;
 
-  /// Every [OneScrollArea]'s bar.
+  /// The default style of every [OneScrollArea].
   final OneStyle? scrollAreaStyle;
 
-  /// Every [OneSplitView]'s divider.
+  /// The default style of every [OneSplitView].
   final OneStyle? splitViewStyle;
 
-  /// Every [OneCarousel]'s look.
+  /// The default style of every [OneCarousel].
   final OneStyle? carouselStyle;
 
-  /// Every [OneChatBubble]'s look.
+  /// The default style of every [OneChatBubble].
   final OneStyle? chatBubbleStyle;
 
-  /// Every [OneStatusView]'s look.
+  /// The default style of every [OneStatusView].
   final OneStyle? statusViewStyle;
 
-  /// Every [OneSkeleton]'s look.
+  /// The default style of every [OneSkeleton].
   final OneStyle? skeletonStyle;
 
-  /// Every [OneMeter]'s look.
+  /// The default style of every [OneMeter].
   final OneStyle? meterStyle;
 
-  /// Every chart's look, and an [OneGauge]'s, an [OneHeatmap]'s and
-  /// an [OneSparkline]'s.
+  /// The default style of every chart, and of [OneGauge], [OneHeatmap] and [OneSparkline].
   final OneStyle? chartStyle;
 
-  /// Every [OneStat]'s look.
+  /// The default style of every [OneStat].
   final OneStyle? statStyle;
 
-  /// Every [OneFloatingActionButton]'s look.
+  /// The default style of every [OneFloatingActionButton].
   final OneStyle? floatingActionButtonStyle;
 
-  /// Every [OneLink]'s and [OneBreadcrumb]'s words.
+  /// The default style of [OneLink] and [OneBreadcrumb].
   final OneStyle? linkStyle;
 
-  /// Every [OneToggleGroup]'s look.
+  /// The default style of every [OneToggleGroup].
   final OneStyle? toggleGroupStyle;
 
-  /// Every [OneToolbar]'s bar.
+  /// The default style of every [OneToolbar].
   final OneStyle? toolbarStyle;
 
-  /// Every [OneAppBar]'s bar.
+  /// The default style of every [OneAppBar].
   final OneStyle? appBarStyle;
 
-  /// Every [OnePagination]'s look.
+  /// The default style of every [OnePagination].
   final OneStyle? paginationStyle;
 
-  /// Every [OnePageDots]' look.
+  /// The default style of every [OnePageDots].
   final OneStyle? pageDotsStyle;
 
-  /// Every [OneStepProgress]' look.
+  /// The default style of every [OneStepProgress].
   final OneStyle? stepProgressStyle;
 
-  /// Every [OneTooltip]'s look.
+  /// The default style of every [OneTooltip].
   final OneStyle? tooltipStyle;
 
-  /// Every [OnePopover]'s, [OneHoverCard]'s and [OneTour]'s
-  /// card.
+  /// The default style of [OnePopover], [OneHoverCard] and [OneTour].
   final OneStyle? popoverStyle;
 
-  /// Every sheet's look: an [OneSheet]'s, an [OneSideSheet]'s and an
-  /// [OneActionSheet]'s.
+  /// The default style of [OneSheet], [OneSideSheet] and [OneActionSheet].
   final OneStyle? sheetStyle;
 
-  /// Every [OneBanner]'s look.
+  /// The default style of every [OneBanner].
   final OneStyle? bannerStyle;
 
-  /// Every [OneCommandPalette]'s look.
+  /// The default style of every [OneCommandPalette].
   final OneStyle? commandPaletteStyle;
 
-  /// Every [OneCalendar]'s look, in the date pickers too.
+  /// The default style of every [OneCalendar].
   final OneStyle? calendarStyle;
 
-  /// Every [OneRulerPicker]'s, [OneDialPicker]'s and
-  /// [OneWheelPicker]'s look.
+  /// The default style of [OneRulerPicker], [OneDialPicker] and [OneWheelPicker].
   final OneStyle? pickerStyle;
 
-  /// Every [OneRating]'s look.
+  /// The default style of every [OneRating].
   final OneStyle? ratingStyle;
 
-  /// Every [OneFileUpload]'s look.
+  /// The default style of every [OneFileUpload].
   final OneStyle? fileUploadStyle;
 
-  /// Whether this is the dark look.
+  /// Whether it is a dark theme.
   bool get isDark => colors.isDark;
 
-  /// A copy with the values given changed. New [colors] with no [textTheme]
-  /// recolour the text and keep its sizes, weights and typeface.
+  /// A copy with the given values replaced. New [colors] without a [textTheme] change only the colours of the text.
   OneThemeData copyWith({
     OneColors? colors,
     OneTextTheme? textTheme,
@@ -856,8 +851,7 @@ class OneThemeData with Diagnosticable {
     fileUploadStyle: fileUploadStyle ?? this.fileUploadStyle,
   );
 
-  /// Between [a] and [b] by [t]: colours, type, the feel and the parts' styles blend; the
-  /// rest switches at the middle.
+  /// Between [a] and [b] at [t].
   static OneThemeData lerp(OneThemeData a, OneThemeData b, double t) {
     if (identical(a, b)) return a;
     final near = t < 0.5 ? a : b;
@@ -1047,23 +1041,21 @@ class OneThemeData with Diagnosticable {
   }
 }
 
-/// Gives a subtree One UI's theme.
+/// Sets the theme of One UI for [child].
 ///
 /// {@category Theme}
 class OneTheme extends StatelessWidget {
-  /// The look in [data] for [child].
+  /// The theme [data] for [child].
   const OneTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final OneThemeData data;
 
-  /// What wears it.
+  /// What has this theme.
   final Widget child;
 
-  /// The least targets of One UI's parts: 44 by 44 for a finger, 24
-  /// by 24 for a pointer. A part drawn smaller takes a tap over that much round
-  /// it. [OneTheme] declares them unless a `RawTapTargetScope` over it
-  /// declares the app's own:
+  /// The smallest size that can be pressed: 44 by 44 for a finger, 24 by 24 for a mouse. What is drawn smaller can be
+  /// pressed around it too. For another size, put a `RawTapTargetScope` above the [OneTheme]:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: OneApp(home: home))
@@ -1072,14 +1064,14 @@ class OneTheme extends StatelessWidget {
 
   static final OneThemeData _fallback = OneThemeData.light();
 
-  /// The theme above [context], or the light one when there is none.
+  /// The nearest theme, or the light one if there is none.
   static OneThemeData of(BuildContext context) => maybeOf(context) ?? _fallback;
 
-  /// The theme above [context], or null.
+  /// The nearest theme, or null.
   static OneThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_OneScope>()?.data;
 
-  /// [glyph] as the theme in [context] draws it.
+  /// The icon that the theme of [context] has for [glyph].
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 

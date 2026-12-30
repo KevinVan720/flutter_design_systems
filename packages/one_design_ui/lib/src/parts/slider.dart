@@ -11,11 +11,8 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// A slider: a wide grey bar filled with the accent as far as its value, and a
-/// ring at the end of the filling.
-///
-/// With few [divisions] it is a thin line with a dot at each step. From
-/// [warnFrom] on the bar is a warm red: more than is good.
+/// A slider for choosing a value. With a few [divisions] it has a dot for each
+/// step. From [warnFrom] on the bar is red, for more than is good.
 ///
 /// ```dart
 /// OneSlider(
@@ -30,7 +27,7 @@ import 'common.dart';
 ///
 /// {@category Inputs}
 class OneSlider extends StatelessWidget {
-  /// A slider at [value], from [min] to [max].
+  /// A slider with [value], between [min] and [max].
   const OneSlider({
     super.key,
     required this.value,
@@ -50,37 +47,37 @@ class OneSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max, 'min is below max');
 
-  /// Where it stands.
+  /// The value.
   final double value;
 
-  /// Called with each value a drag or a key asks for; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most.
+  /// The highest value.
   final double max;
 
-  /// How many steps it moves in; any value when null.
+  /// How many steps it has; null for none.
   final int? divisions;
 
   /// The value from which the bar is red; null for none.
   final double? warnFrom;
 
-  /// The value in words, over the knob while it moves.
+  /// The text above the knob while it moves, such as the value.
   final String? label;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// What a screen reader says for a value; its share of the whole when null.
+  /// What a screen reader reads for a value; null reads it in percent.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called with the value as a drag begins.
+  /// Called with the value when a drag starts.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called with the value as it ends.
+  /// Called with the value when a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -92,8 +89,9 @@ class OneSlider extends StatelessWidget {
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.sliderStyle]: the feel, the value's bar
-  /// ([OneStyle.backgroundColor]) and the knob ([OneStyle.iconColor]).
+  /// Its style, over [OneThemeData.sliderStyle]: the bar
+  /// ([OneStyle.backgroundColor]) and the middle of the knob
+  /// ([OneStyle.iconColor]).
   final OneStyle? style;
 
   @override
@@ -179,8 +177,7 @@ bool _isHeld(OnePart part) =>
     !part.isDisabled &&
     (part.isPressed || part.states.contains(WidgetState.dragged));
 
-/// A slider's knob: a ring in the accent, with a soft disc round it while it is
-/// held. Not exported.
+/// The knob of a slider.
 class OneRingKnob extends StatelessWidget {
   /// The knob of [part], [size] wide.
   const OneRingKnob({
@@ -193,10 +190,10 @@ class OneRingKnob extends StatelessWidget {
   /// The slider.
   final OnePart part;
 
-  /// How wide it is.
+  /// Its width.
   final double size;
 
-  /// Whether it has the disc.
+  /// Whether it has a soft circle around it while it is held.
   final bool halo;
 
   @override
@@ -269,10 +266,9 @@ class _Readout extends StatelessWidget {
   }
 }
 
-/// A grey bar filled as far as a value: a slider's and a progress bar's. Not
-/// exported.
+/// The bar of a slider or of a progress bar.
 class OneValueTrack extends StatelessWidget {
-  /// A bar with [fraction] of it full.
+  /// A bar that is filled up to [fraction].
   const OneValueTrack({
     super.key,
     required this.part,
@@ -285,29 +281,29 @@ class OneValueTrack extends StatelessWidget {
     this.roundEnd = false,
   });
 
-  /// The part it belongs to.
+  /// The component it belongs to.
   final OnePart part;
 
-  /// Where the value ends, 0 to 1.
+  /// Where the value ends, from 0 to 1.
   final double fraction;
 
-  /// Where it begins, 0 to 1.
+  /// Where the value starts, from 0 to 1.
   final double start;
 
-  /// How far the ends of the travel stand from the bar's ends; the filling
-  /// goes that much past them.
+  /// How far from the ends of the bar the value can start and end.
   final double inset;
 
-  /// How thick it is.
+  /// Its height.
   final double thickness;
 
-  /// How many steps the value has, each marked by a dot; null for none.
+  /// How many steps there are, each with a dot; null for none.
   final int? steps;
 
-  /// From where on the empty bar is red, 0 to 1; null for none.
+  /// The value from which the empty bar is red, from 0 to 1; null for none.
   final double? warnFrom;
 
-  /// Whether the value ends round; straight where a knob covers its end.
+  /// Whether the filled bar has a round end. It is straight where a knob covers
+  /// it.
   final bool roundEnd;
 
   @override

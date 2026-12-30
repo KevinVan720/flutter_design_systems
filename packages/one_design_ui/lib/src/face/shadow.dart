@@ -6,9 +6,8 @@ import 'face.dart';
 import 'outline.dart';
 import 'soft.dart';
 
-/// The shadow of a piece with [outline]: as deep as [lift] says, [strength]
-/// times as strong. A piece that is [edged] has no dark line at its foot. Not
-/// exported.
+/// Draws the shadow of a surface with [outline]: as [lift] says, and [strength]
+/// times as strong. One that is [edged] has no dark line at its bottom.
 void onePaintShadow(
   Canvas canvas,
   OneOutline outline,

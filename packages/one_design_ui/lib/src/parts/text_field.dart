@@ -17,12 +17,8 @@ import 'in_field.dart';
 import 'screen.dart' show OneScreen;
 import 'well.dart' show OneFieldButton, OneFieldEnd, oneFieldKeyTarget;
 
-/// A text field: its name, the text and a line under it, which gets darker while
-/// the field has the caret.
-///
-/// It stands on a card. With an [errorText] (or a [validator]'s) the line is
-/// red and the words under it say what to do. One that [isFloating] is a piece of
-/// its own at the foot of a page, for a message or a new entry.
+/// A text field. In a [Form] it can have a [validator]; elsewhere, give it an [errorText]. With [isFloating] it is
+/// above the bottom of a page, for a message or a new entry.
 ///
 /// ```dart
 /// OneTextField(
@@ -35,7 +31,7 @@ import 'well.dart' show OneFieldButton, OneFieldEnd, oneFieldKeyTarget;
 ///
 /// {@category Inputs}
 class OneTextField extends StatefulWidget {
-  /// A field for a line of text, or for more with [maxLines].
+  /// A field for one line, or for several with [maxLines].
   const OneTextField({
     super.key,
     this.controller,
@@ -76,7 +72,7 @@ class OneTextField extends StatefulWidget {
     this.required = false,
   });
 
-  /// The text; null creates a controller.
+  /// The text controller; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -91,100 +87,103 @@ class OneTextField extends StatefulWidget {
   /// The help text under it.
   final String? helperText;
 
-  /// The error text under it, shown instead of [helperText].
+  /// The error text under it, in place of [helperText].
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, if there is no [labelText].
   final String? semanticLabel;
 
-  /// An icon before the text.
+  /// What is before the text, such as an icon.
   final Widget? leading;
 
-  /// An icon or a small button after it.
+  /// What is after the text, such as an icon or a [OneFieldButton]. In a field with several lines it is beside the last
+  /// one.
   final Widget? trailing;
 
-  /// Words before the text that are not part of it, such as a currency.
+  /// Text before the value that isn't part of it, such as a currency.
   final String? prefixText;
 
-  /// Words after the text that are not part of it, such as a unit.
+  /// Text after the value that isn't part of it, such as a unit.
   final String? suffixText;
 
-  /// Called with the text at each change.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Called with the text when the reader is done with it.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as [onSubmitted], in place of moving the focus on.
+  /// Called before [onSubmitted]. With it, the focus doesn't move on.
   final VoidCallback? onEditingComplete;
 
-  /// The keyboard a phone shows.
+  /// The kind of keyboard.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// What the keyboard capitalises.
+  /// Which letters the keyboard makes capitals.
   final TextCapitalization textCapitalization;
 
-  /// Whether the text is hidden, as a password's.
+  /// Whether dots replace the characters, as in a password.
   final bool obscureText;
 
-  /// What the platform can fill in.
+  /// What the device can fill in.
   final Iterable<String>? autofillHints;
 
-  /// What may be typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it can be read and copied but not changed.
+  /// Whether the text can be read and copied, but not changed.
   final bool readOnly;
 
-  /// Whether it lies over the foot of a page, as in [OneScreen.foot], on a white
-  /// piece in place of over a line.
+  /// Whether it is above the bottom of a page, as in [OneScreen.foot], in a box and not with a line.
   final bool isFloating;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The most lines it shows; null grows with the text.
+  /// The greatest number of lines; null grows with the text.
   final int? maxLines;
 
-  /// The least lines it shows.
+  /// The smallest number of lines.
   final int? minLines;
 
-  /// Where the text stands: at the end for a figure at the end of a row.
+  /// How the text is aligned: at the end for a number at the end of a row.
   final TextAlign textAlign;
 
-  /// The most characters it takes.
+  /// The greatest number of characters.
   final int? maxLength;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// A suggestion for the whole text, from its first letter. What it adds is shown in grey after the caret; null for
+  /// none.
+  ///
+  /// Tab accepts all of it, Alt or, on Windows, Ctrl with an arrow key one word, and Escape hides it. A phone has a
+  /// button for it.
   final String? suggestion;
 
-  /// The menu over a selection.
+  /// Builds the menu of selected text.
   final EditableTextContextMenuBuilder? contextMenuBuilder;
 
   /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
-  /// Its look over [OneThemeData.textFieldStyle]: the feel, the box, the
-  /// text, the icons, the corner, the padding and the least size.
+  /// Its style, over [OneThemeData.textFieldStyle]: the background, the outline, the text, the icons, the corners, the
+  /// space inside and the smallest size.
+  ///
+  /// For a field without a frame, set [OneStyle.side] to [BorderSide.none] and give it a transparent
+  /// [OneStyle.backgroundColor].
   final OneStyle? style;
 
-  /// Says what is wrong with the text, or null, in a [Form].
+  /// Checks the text in a [Form], and returns what is wrong, or null.
   final FormFieldValidator<String>? validator;
 
   /// Called with the text when the [Form] is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// When [validator] runs by itself.
+  /// When [validator] is called without submitting the [Form].
   final AutovalidateMode? autovalidateMode;
 
   /// Whether it has to be filled in.
@@ -573,10 +572,9 @@ class _TakeButtonState extends State<_TakeButton> {
   }
 }
 
-/// The line under what takes something in: a text field, a select, a number.
-/// Not exported.
+/// The line below a field, such as a text field, a select or a number.
 class OneFieldLine extends StatefulWidget {
-  /// A line under [child], as [part]'s states say.
+  /// A line below [child], in the states of [part].
   const OneFieldLine({
     super.key,
     required this.part,
@@ -588,13 +586,13 @@ class OneFieldLine extends StatefulWidget {
   /// The field.
   final OnePart part;
 
-  /// Whether a box round it has the line already.
+  /// Whether a box around it has the line already.
   final bool isBoxed;
 
-  /// The colour a style gives the line; when null, by [part]'s style.
+  /// The colour of the line from a style; null takes that of [part].
   final Color? line;
 
-  /// What it holds.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -682,10 +680,9 @@ class _OneFieldLineState extends State<OneFieldLine> {
   }
 }
 
-/// Draws the text field in [child] on a pill in place of over a line: a search
-/// field's. Not exported.
+/// Tells the text field in [child] to be a round box, as a search field is.
 class OneFieldShape extends InheritedWidget {
-  /// A field [height] high.
+  /// A field that is [height] high.
   const OneFieldShape({
     super.key,
     required this.height,
@@ -693,13 +690,13 @@ class OneFieldShape extends InheritedWidget {
     required super.child,
   });
 
-  /// How high it is.
+  /// The height.
   final double height;
 
-  /// Whether it lies over a page.
+  /// Whether it is above a page.
   final bool floats;
 
-  /// Its face for [part].
+  /// Its surface for [part].
   OneFace face(OnePart part) {
     final c = part.colors;
     return part.rimmedField(
@@ -726,7 +723,7 @@ class OneFieldShape extends InheritedWidget {
     );
   }
 
-  /// The shape the field at [context] is given.
+  /// Those for the field at [context].
   static OneFieldShape? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<OneFieldShape>();
 
@@ -735,7 +732,7 @@ class OneFieldShape extends InheritedWidget {
       height != old.height || floats != old.floats;
 }
 
-/// A field's text with the words that show while it is empty. Not exported.
+/// The text of a field, and the hint while it is empty.
 Widget oneEntry(
   RawTextFieldDetails details,
   OnePart part,
