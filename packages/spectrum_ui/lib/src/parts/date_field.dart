@@ -438,22 +438,28 @@ class SpectrumDatePicker extends StatelessWidget {
                     },
             ),
             if (showTime)
-              SpectrumTimeField(
-                labelText: RawWidgetsLocalizations.of(context)
-                    .timePickerInputHelpText,
-                value: when == null
-                    ? null
-                    : SpectrumTimeOfDay.fromDateTime(when),
-                alwaysUse24HourFormat: long,
-                onChanged: change == null
-                    ? null
-                    : (next) {
-                        if (next != null) {
-                          change(
-                            at(when ?? currentDate ?? DateTime.now(), next),
-                          );
-                        }
-                      },
+              ConstrainedBox(
+                // As wide as the days over it, however wide the window.
+                constraints: BoxConstraints(
+                  maxWidth: SpectrumMonths.widthOf(context, months: months),
+                ),
+                child: SpectrumTimeField(
+                  labelText: RawWidgetsLocalizations.of(context)
+                      .timePickerInputHelpText,
+                  value: when == null
+                      ? null
+                      : SpectrumTimeOfDay.fromDateTime(when),
+                  alwaysUse24HourFormat: long,
+                  onChanged: change == null
+                      ? null
+                      : (next) {
+                          if (next != null) {
+                            change(
+                              at(when ?? currentDate ?? DateTime.now(), next),
+                            );
+                          }
+                        },
+                ),
               ),
           ],
         ),

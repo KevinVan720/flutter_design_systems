@@ -31,6 +31,30 @@ void main() {
     expect(find.text('2'), findsOne);
   });
 
+  testWidgets('a date with a time opens a panel as wide as its month', (
+    tester,
+  ) async {
+    tester.view.devicePixelRatio = 1;
+    tester.view.physicalSize = const Size(1280, 900);
+    addTearDown(tester.view.reset);
+    await show(
+      tester,
+      SpectrumDatePicker(
+        showTime: true,
+        labelText: 'Starts',
+        value: _day,
+        firstDate: _first,
+        lastDate: _last,
+        onChanged: (_) {},
+      ),
+    );
+    await tester.tap(find.byType(SpectrumIcon).last);
+    await tester.pumpAndSettle();
+    final open = tester.getRect(find.byType(SpectrumFloating));
+    final month = tester.getRect(find.byType(SpectrumCalendar));
+    expect(open.width, moreOrLessEquals(month.width + 32, epsilon: 1));
+  });
+
   for (final (platform, window) in [
     (TargetPlatform.macOS, const Size(1280, 900)),
     (TargetPlatform.android, const Size(411, 911)),
