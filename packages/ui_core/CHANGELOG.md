@@ -17,6 +17,9 @@
   any more (`RawTapTargets.inLine`), which had moved the figures of a time apart: 8 : 30.
 - The numbers of a `RawRulerPicker` are whole in a browser under a mask that fades the scale out. A "g" had lost its
   foot.
+- Right to left the words of a `RawTextField` begin at its edge, in line with its hint and its label, and the caret of an
+  empty field stands beside the hint. The words began the caret's width and a pixel further in, and that caret stood in
+  the hint's first letter. Centred words stand in the very middle there.
 
 ## 3.21.0
 

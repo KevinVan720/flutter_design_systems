@@ -377,6 +377,80 @@ class _RenderHintLayout extends RenderBox
   }
 }
 
+// [EditableText] keeps the caret's width and a pixel free at its right edge.
+// Left to right that is past the end of a full line. Right to left it is where
+// the words begin: they stood that far in from a hint and a label, and the caret
+// of an empty field stood in the hint's first letter. The editable is [room]
+// wider than the box then, so that its words begin at the box's edge, and the
+// caret before the first of them stands past it.
+class _CaretPastEdge extends SingleChildRenderObjectWidget {
+  const _CaretPastEdge({required this.room, required super.child});
+
+  final double room;
+
+  @override
+  _RenderCaretPastEdge createRenderObject(BuildContext context) =>
+      _RenderCaretPastEdge(room);
+
+  @override
+  void updateRenderObject(
+    BuildContext context,
+    _RenderCaretPastEdge renderObject,
+  ) => renderObject.room = room;
+}
+
+class _RenderCaretPastEdge extends RenderProxyBox {
+  _RenderCaretPastEdge(this._room);
+
+  double _room;
+  set room(double value) {
+    if (value == _room) return;
+    _room = value;
+    markNeedsLayout();
+  }
+
+  BoxConstraints _wider(BoxConstraints constraints) => constraints.copyWith(
+    minWidth: constraints.minWidth + _room,
+    maxWidth: constraints.maxWidth + _room,
+  );
+
+  Size _narrower(Size editable) =>
+      Size(math.max(0, editable.width - _room), editable.height);
+
+  @override
+  void performLayout() {
+    child!.layout(_wider(constraints), parentUsesSize: true);
+    size = constraints.constrain(_narrower(child!.size));
+  }
+
+  @override
+  Size computeDryLayout(BoxConstraints constraints) => constraints.constrain(
+    _narrower(child!.getDryLayout(_wider(constraints))),
+  );
+
+  @override
+  double? computeDryBaseline(
+    BoxConstraints constraints,
+    TextBaseline baseline,
+  ) => child!.getDryBaseline(_wider(constraints), baseline);
+
+  @override
+  double computeMinIntrinsicWidth(double height) =>
+      math.max(0, super.computeMinIntrinsicWidth(height) - _room);
+
+  @override
+  double computeMaxIntrinsicWidth(double height) =>
+      math.max(0, super.computeMaxIntrinsicWidth(height) - _room);
+
+  @override
+  double computeMinIntrinsicHeight(double width) =>
+      super.computeMinIntrinsicHeight(width + _room);
+
+  @override
+  double computeMaxIntrinsicHeight(double width) =>
+      super.computeMaxIntrinsicHeight(width + _room);
+}
+
 /// Lays out a [RawTextField]: its frame, placeholder, prefix and suffix,
 /// counter and error, around [RawTextFieldDetails.editableText].
 ///
@@ -2123,93 +2197,100 @@ class _RawTextFieldState extends State<RawTextField>
           cursorColor: baseCursorColor,
           selectionColor: selectionColor,
           child: withKeys(
-            EditableText(
-              key: editableTextKey,
-              readOnly: widget.readOnly || !_isEnabled,
-              showCursor: widget.showCursor,
-              showSelectionHandles: _showSelectionHandles,
-              controller: editedWith,
-              focusNode: focusNode,
-              undoController: widget.undoController,
-              keyboardType: widget.keyboardType,
-              textInputAction: widget.textInputAction,
-              textCapitalization: widget.textCapitalization,
-              style: style,
-              strutStyle: widget.strutStyle,
-              textAlign: widget.textAlign,
-              textDirection: widget.textDirection,
-              autofocus: widget.autofocus,
-              obscuringCharacter: widget.obscuringCharacter,
-              obscureText: widget.obscureText,
-              autocorrect: widget.autocorrect,
-              smartDashesType: widget.smartDashesType,
-              smartQuotesType: widget.smartQuotesType,
-              enableSuggestions: widget.enableSuggestions,
-              maxLines: widget.maxLines,
-              minLines: widget.minLines,
-              expands: widget.expands,
-              // Only show the selection highlight when the text field is
-              // focused.
-              selectionColor: focusNode.hasFocus ? selectionColor : null,
-              selectionControls: widget.selectionEnabled
-                  ? textSelectionControls
-                  : null,
-              onChanged: suggesting
-                  ? (value) {
-                      _sayWhenResting();
-                      widget.onChanged?.call(value);
-                    }
-                  : widget.onChanged,
-              onSelectionChanged: _handleSelectionChanged,
-              onEditingComplete: widget.onEditingComplete,
-              onSubmitted: widget.onSubmitted,
-              onAppPrivateCommand: widget.onAppPrivateCommand,
-              groupId: widget.groupId,
-              onSelectionHandleTapped: _handleSelectionHandleTapped,
-              onTapOutside: widget.onTapOutside,
-              onTapUpOutside: widget.onTapUpOutside,
-              inputFormatters: formatters,
-              rendererIgnoresPointer: true,
-              // The field shows the cursor.
-              mouseCursor: MouseCursor.defer,
-              cursorWidth: widget.cursorWidth,
-              cursorHeight: widget.cursorHeight,
-              cursorRadius: cursorRadius,
-              cursorColor: cursorColor,
-              selectionHeightStyle: widget.selectionHeightStyle,
-              selectionWidthStyle: widget.selectionWidthStyle,
-              cursorOpacityAnimates: cursorOpacityAnimates,
-              cursorOffset: cursorOffset,
-              paintCursorAboveText: paintCursorAboveText,
-              backgroundCursorColor: _backgroundCursorColor,
-              scrollPadding: widget.scrollPadding,
-              keyboardAppearance: keyboardAppearance,
-              enableInteractiveSelection: widget.enableInteractiveSelection,
-              selectAllOnFocus: widget.selectAllOnFocus,
-              dragStartBehavior: widget.dragStartBehavior,
-              scrollController: widget.scrollController,
-              scrollPhysics: widget.scrollPhysics,
-              autofillHints: widget.autofillHints,
-              autofillClient: this,
-              autocorrectionTextRectColor: autocorrectionTextRectColor,
-              clipBehavior: widget.clipBehavior,
-              restorationId: 'editable',
-              stylusHandwritingEnabled: widget.stylusHandwritingEnabled,
-              enableIMEPersonalizedLearning:
-                  widget.enableIMEPersonalizedLearning,
-              enableInlinePrediction: suggesting
-                  ? false
-                  : widget.enableInlinePrediction,
-              contentInsertionConfiguration:
-                  widget.contentInsertionConfiguration,
-              contextMenuBuilder: _contextMenuBuilder,
-              spellCheckConfiguration: spellCheckConfiguration,
-              magnifierConfiguration:
-                  widget.magnifierConfiguration ??
-                  (platform == defaultTargetPlatform
-                      ? RawTextField.defaultMagnifierConfiguration
-                      : _AdaptiveMagnifierConfiguration(platform)),
-              hintLocales: widget.hintLocales,
+            _CaretPastEdge(
+              room:
+                  (widget.textDirection ?? Directionality.of(context)) ==
+                      TextDirection.rtl
+                  ? widget.cursorWidth + 1
+                  : 0,
+              child: EditableText(
+                key: editableTextKey,
+                readOnly: widget.readOnly || !_isEnabled,
+                showCursor: widget.showCursor,
+                showSelectionHandles: _showSelectionHandles,
+                controller: editedWith,
+                focusNode: focusNode,
+                undoController: widget.undoController,
+                keyboardType: widget.keyboardType,
+                textInputAction: widget.textInputAction,
+                textCapitalization: widget.textCapitalization,
+                style: style,
+                strutStyle: widget.strutStyle,
+                textAlign: widget.textAlign,
+                textDirection: widget.textDirection,
+                autofocus: widget.autofocus,
+                obscuringCharacter: widget.obscuringCharacter,
+                obscureText: widget.obscureText,
+                autocorrect: widget.autocorrect,
+                smartDashesType: widget.smartDashesType,
+                smartQuotesType: widget.smartQuotesType,
+                enableSuggestions: widget.enableSuggestions,
+                maxLines: widget.maxLines,
+                minLines: widget.minLines,
+                expands: widget.expands,
+                // Only show the selection highlight when the text field is
+                // focused.
+                selectionColor: focusNode.hasFocus ? selectionColor : null,
+                selectionControls: widget.selectionEnabled
+                    ? textSelectionControls
+                    : null,
+                onChanged: suggesting
+                    ? (value) {
+                        _sayWhenResting();
+                        widget.onChanged?.call(value);
+                      }
+                    : widget.onChanged,
+                onSelectionChanged: _handleSelectionChanged,
+                onEditingComplete: widget.onEditingComplete,
+                onSubmitted: widget.onSubmitted,
+                onAppPrivateCommand: widget.onAppPrivateCommand,
+                groupId: widget.groupId,
+                onSelectionHandleTapped: _handleSelectionHandleTapped,
+                onTapOutside: widget.onTapOutside,
+                onTapUpOutside: widget.onTapUpOutside,
+                inputFormatters: formatters,
+                rendererIgnoresPointer: true,
+                // The field shows the cursor.
+                mouseCursor: MouseCursor.defer,
+                cursorWidth: widget.cursorWidth,
+                cursorHeight: widget.cursorHeight,
+                cursorRadius: cursorRadius,
+                cursorColor: cursorColor,
+                selectionHeightStyle: widget.selectionHeightStyle,
+                selectionWidthStyle: widget.selectionWidthStyle,
+                cursorOpacityAnimates: cursorOpacityAnimates,
+                cursorOffset: cursorOffset,
+                paintCursorAboveText: paintCursorAboveText,
+                backgroundCursorColor: _backgroundCursorColor,
+                scrollPadding: widget.scrollPadding,
+                keyboardAppearance: keyboardAppearance,
+                enableInteractiveSelection: widget.enableInteractiveSelection,
+                selectAllOnFocus: widget.selectAllOnFocus,
+                dragStartBehavior: widget.dragStartBehavior,
+                scrollController: widget.scrollController,
+                scrollPhysics: widget.scrollPhysics,
+                autofillHints: widget.autofillHints,
+                autofillClient: this,
+                autocorrectionTextRectColor: autocorrectionTextRectColor,
+                clipBehavior: widget.clipBehavior,
+                restorationId: 'editable',
+                stylusHandwritingEnabled: widget.stylusHandwritingEnabled,
+                enableIMEPersonalizedLearning:
+                    widget.enableIMEPersonalizedLearning,
+                enableInlinePrediction: suggesting
+                    ? false
+                    : widget.enableInlinePrediction,
+                contentInsertionConfiguration:
+                    widget.contentInsertionConfiguration,
+                contextMenuBuilder: _contextMenuBuilder,
+                spellCheckConfiguration: spellCheckConfiguration,
+                magnifierConfiguration:
+                    widget.magnifierConfiguration ??
+                    (platform == defaultTargetPlatform
+                        ? RawTextField.defaultMagnifierConfiguration
+                        : _AdaptiveMagnifierConfiguration(platform)),
+                hintLocales: widget.hintLocales,
+              ),
             ),
           ),
         ),

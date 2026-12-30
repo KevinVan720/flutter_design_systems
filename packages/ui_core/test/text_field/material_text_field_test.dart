@@ -8591,7 +8591,8 @@ void main() {
       editable.getLocalRectForCaret(const TextPosition(offset: 10)).topLeft,
     );
 
-    expect(topLeft.dx, equals(701));
+    // 3 px further right than Flutter's: the words begin at the field's edge.
+    expect(topLeft.dx, equals(704));
 
     await tester.pumpWidget(
       const TestApp(
@@ -14929,6 +14930,9 @@ void main() {
       wordSpacing: 0.0,
     );
     const caretWidth = 2.0;
+    // Unlike Flutter's, the editable is this much wider than its field right to
+    // left, so that the words begin at the field's edge.
+    const caretRoom = caretWidth + kCaretGap;
     final TextEditingController controller = _textEditingController();
     await tester.pumpWidget(
       boilerplate(
@@ -14959,7 +14963,8 @@ void main() {
         .topRight
         .dx;
     double inputWidth = editable.size.width;
-    expect(inputWidth, narrowWidth);
+    expect(inputWidth, narrowWidth + caretRoom);
+    expect(tester.getSize(find.byType(RawTextField)).width, narrowWidth);
     expect(cursorRight, inputWidth - kCaretGap);
 
     const text = '12345';
@@ -14992,7 +14997,8 @@ void main() {
         .topRight
         .dx;
     inputWidth = editable.size.width;
-    expect(inputWidth, wideWidth);
+    expect(inputWidth, wideWidth + caretRoom);
+    expect(tester.getSize(find.byType(RawTextField)).width, wideWidth);
     expect(cursorRight, inputWidth - kCaretGap - text.length * 10 - caretWidth);
   });
 
