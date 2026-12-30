@@ -50,66 +50,73 @@ class HologramBreadcrumb extends StatelessWidget {
     return Semantics(
       container: true,
       explicitChildNodes: true,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 6,
-        runSpacing: 4,
-        children: [
-          for (final (i, crumb) in crumbs.indexed)
-            // The chevron stays with the step it leads to.
-            Row(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                if (i > 0) ...[
-                  ExcludeSemantics(
-                    child: IconTheme.merge(
-                      data: IconThemeData(
-                        color: look.iconColor ?? c.inkFaint,
-                        size: hologramGlyphSize(context, 16),
-                      ),
-                      child: HologramTheme.glyph(context, RawGlyph.chevronEnd),
-                    ),
-                  ),
-                  const SizedBox(width: 6),
-                ],
-                Flexible(
-                  child: i < crumbs.length - 1 && crumb.onPressed != null
-                      ? HologramLink(
-                          Text(
-                            crumb.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          onPressed: crumb.onPressed,
-                          // A way back reads as a link, in the light; only
-                          // the style's own words override it.
-                          style: switch (look.textStyle) {
-                            final own? => RawStyle(
-                              textStyle: WidgetStatePropertyAll(own),
-                            ),
-                            null => null,
-                          },
-                        )
-                      : Semantics(
-                          selected: i == crumbs.length - 1,
-                          child: Text(
-                            crumb.label,
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                            // Where the reader is: strong, in the words' ink.
-                            style: i == crumbs.length - 1
-                                ? theme.textTheme.bodyStrong
-                                      .merge(look.textStyle)
-                                      .copyWith(
-                                        color: look.foregroundColor ?? c.ink,
-                                      )
-                                : words.copyWith(color: c.inkMuted),
-                          ),
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          spacing: 6,
+          runSpacing: 4,
+          children: [
+            for (final (i, crumb) in crumbs.indexed)
+              // The chevron stays with the step it leads to.
+              Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  if (i > 0) ...[
+                    ExcludeSemantics(
+                      child: IconTheme.merge(
+                        data: IconThemeData(
+                          color: look.iconColor ?? c.inkFaint,
+                          size: hologramGlyphSize(context, 16),
                         ),
-                ),
-              ],
-            ),
-        ],
+                        child: HologramTheme.glyph(
+                          context,
+                          RawGlyph.chevronEnd,
+                        ),
+                      ),
+                    ),
+                    const SizedBox(width: 6),
+                  ],
+                  Flexible(
+                    child: i < crumbs.length - 1 && crumb.onPressed != null
+                        ? HologramLink(
+                            Text(
+                              crumb.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                            ),
+                            onPressed: crumb.onPressed,
+                            // A way back reads as a link, in the light; only
+                            // the style's own words override it.
+                            style: switch (look.textStyle) {
+                              final own? => RawStyle(
+                                textStyle: WidgetStatePropertyAll(own),
+                              ),
+                              null => null,
+                            },
+                          )
+                        : Semantics(
+                            selected: i == crumbs.length - 1,
+                            child: Text(
+                              crumb.label,
+                              maxLines: 1,
+                              overflow: TextOverflow.ellipsis,
+                              // Where the reader is: strong, in the words' ink.
+                              style: i == crumbs.length - 1
+                                  ? theme.textTheme.bodyStrong
+                                        .merge(look.textStyle)
+                                        .copyWith(
+                                          color: look.foregroundColor ?? c.ink,
+                                        )
+                                  : words.copyWith(color: c.inkMuted),
+                            ),
+                          ),
+                  ),
+                ],
+              ),
+          ],
+        ),
       ),
     );
   }
