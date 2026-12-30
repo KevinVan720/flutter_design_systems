@@ -10,6 +10,8 @@
   arrow key is on it.
 - The arrow of a `LacquerSelect` turns up while its list is open, as a `LacquerCombobox`'s does. With less motion both are
   there at once.
+- The part of a `LacquerSplitButton` under the pointer lights up to the button's own outline. With a round `shape` it was a
+  square that stood out past the end.
 - A `LacquerTag`'s pointed ends are cut, and a `LacquerBadge` is round, at most as deep as the theme's corner scale's
   `fullMaxRadius`. They kept their own cut, whatever the scale.
 - With smaller medium corners than the look's own a `LacquerWorkMark` is cut less, as a card is, and the tight corners of
