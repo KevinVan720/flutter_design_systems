@@ -751,7 +751,7 @@ class _StreamlineKit extends StudioKit {
       semanticLabel: label,
       excludeSemantics: true,
       builder: (context, states, _) =>
-          RawTapTargetPadding(child: _Lit(states, child: child)),
+          RawTapTargetPadding(child: _Lit(states, radius: 99, child: child)),
     ),
   );
 
