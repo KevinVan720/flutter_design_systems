@@ -186,9 +186,6 @@ class _SegmentsPainter extends CustomPainter {
     final to = value == null
         ? from + run
         : (value!.clamp(0, 1) * segments).round();
-    final glow = Paint()
-      ..color = lit.withValues(alpha: 0.45)
-      ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2);
     for (var i = 0; i < segments; i++) {
       final at = rtl ? segments - 1 - i : i;
       final r = RRect.fromRectAndRadius(
@@ -196,7 +193,14 @@ class _SegmentsPainter extends CustomPainter {
         const Radius.circular(1.5),
       );
       final on = i >= from && i < to;
-      if (on) canvas.drawRRect(r, glow);
+      if (on) {
+        paintSoftShadow(
+          canvas,
+          r,
+          color: lit.withValues(alpha: 0.45),
+          sigma: 2,
+        );
+      }
       canvas.drawRRect(r, Paint()..color = on ? lit : off);
     }
   }

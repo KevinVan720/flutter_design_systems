@@ -189,7 +189,7 @@ Decoration studioShadowed({
         shadows: shadows,
       )
     : radii == null
-    ? BoxDecoration(color: color, borderRadius: own, boxShadow: shadows)
+    ? RawBoxDecoration(color: color, borderRadius: own, boxShadow: shadows)
     : ShapeDecoration(
         color: color,
         shape: StudioCornerShape(radii),

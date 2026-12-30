@@ -1002,7 +1002,7 @@ class StudioReorderableList<T extends Object> extends StatelessWidget {
           proxyDecorator: (child, index, animation) => AnimatedBuilder(
             animation: animation,
             builder: (context, _) => DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 borderRadius: BorderRadius.circular(
                   StudioTheme.of(context).radiusDisplay -
                       StudioMetrics.recessInset,

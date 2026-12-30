@@ -2063,7 +2063,7 @@ class _StudioColorPickerState extends State<StudioColorPicker> {
     child: SizedBox.square(
       dimension: 22,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           shape: BoxShape.circle,
           color: fill,
           border: Border.all(color: c.cap, width: 4),
@@ -2544,14 +2544,13 @@ class _RangeSlotPainter extends CustomPainter {
             bottomRight: hairIn(radii.bottomRight),
           );
     final strength = enabled ? 1.0 : 0.3;
-    canvas
-      ..drawRRect(
-        rr,
-        Paint()
-          ..color = lit.withValues(alpha: 0.5 * strength)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-      )
-      ..drawRRect(rr, Paint()..color = lit.withValues(alpha: strength));
+    paintSoftShadow(
+      canvas,
+      rr,
+      color: lit.withValues(alpha: 0.5 * strength),
+      sigma: 3,
+    );
+    canvas.drawRRect(rr, Paint()..color = lit.withValues(alpha: strength));
   }
 
   @override
@@ -3389,7 +3388,7 @@ class _Bar extends StatelessWidget {
           alignment: AlignmentDirectional.centerStart,
           widthFactor: progress.clamp(0, 1),
           child: DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: RawBoxDecoration(
               color: c.indicator,
               borderRadius: BorderRadius.circular(2),
               boxShadow: [

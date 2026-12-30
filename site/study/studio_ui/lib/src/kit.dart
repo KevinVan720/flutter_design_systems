@@ -1652,7 +1652,7 @@ class _Cue extends StatelessWidget {
           bottom: 16,
           width: 4,
           child: DecoratedBox(
-            decoration: BoxDecoration(
+            decoration: RawBoxDecoration(
               color: t.colors.indicator,
               borderRadius: BorderRadius.circular(2),
               boxShadow: [

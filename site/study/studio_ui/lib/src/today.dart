@@ -331,7 +331,7 @@ class _LiftedTrack extends StatelessWidget {
           child: FadeTransition(
             opacity: lift,
             child: DecoratedBox(
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 borderRadius: BorderRadius.circular(t.radiusKey),
                 boxShadow: [
                   BoxShadow(

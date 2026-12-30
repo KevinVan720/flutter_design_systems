@@ -607,14 +607,13 @@ class _FaderPainter extends CustomPainter {
               bottomRight: hairIn(radii.bottomRight),
             );
       final strength = enabled ? 1.0 : 0.3;
-      canvas
-        ..drawRRect(
-          rr,
-          Paint()
-            ..color = lit.withValues(alpha: 0.5 * strength)
-            ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
-        )
-        ..drawRRect(rr, Paint()..color = lit.withValues(alpha: strength));
+      paintSoftShadow(
+        canvas,
+        rr,
+        color: lit.withValues(alpha: 0.5 * strength),
+        sigma: 3,
+      );
+      canvas.drawRRect(rr, Paint()..color = lit.withValues(alpha: strength));
     }
     final capRect = Rect.fromCenter(
       center: Offset(x, mid),
