@@ -271,12 +271,13 @@ jobs:
     # checked at its tightest width (the shortest frame, then the narrowest); all four widths are checked by hand
     # before the site is deployed. On the same build, no page and no preview in it logs an error
     # (site/tool/preview_errors_test.mjs), and nothing in a page's header or rows of tools wraps or is cut, from a
-    # small phone's width to a large screen's (site/tool/page_layout_test.mjs). Scrolling Stint has the engine draw next
-    # to no pictures on the processor (site/tool/scroll_pictures_test.mjs). Previews come from a slow server too, and one
-    # whose files fail offers to try again (site/tool/slow_server_test.mjs). The site is built on the packages in
-    # this commit while any of them has a version pub.dev doesn't (a release on its way), and otherwise on the released
-    # ones, as it is deployed. Each part builds the site: five check every fifth look each, and one what is no look's
-    # own.
+    # small phone's width to a large screen's (site/tool/page_layout_test.mjs). Stint, scrolled and typed in on a phone,
+    # takes a browser few passes and few pixels a frame, and next to no pictures drawn on the processor
+    # (site/tool/drawing_cost_test.mjs): each look as it comes, and once a week in every preset. Previews come from a
+    # slow server too, and one whose files fail offers to try again (site/tool/slow_server_test.mjs). The site is built
+    # on the packages in this commit while any of them has a version pub.dev doesn't (a release on its way), and
+    # otherwise on the released ones, as it is deployed. Each part builds the site: five check every fifth look each,
+    # and one what is no look's own.
     name: Docs ${{ matrix.name }}
     needs: changes
     if: needs.changes.outputs.site == 'true'
@@ -345,9 +346,9 @@ jobs:
       - name: What Adjust changes reaches the running app
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part == 'pages' }}
         run: node site/tool/adjust_page_test.mjs
-      - name: Stint scrolls without pictures drawn on the processor
+      - name: Stint takes a phone's browser little to draw
         if: ${{ !cancelled() && steps.serve.outcome == 'success' && matrix.part != 'pages' }}
-        run: node site/tool/scroll_pictures_test.mjs --looks "$LOOKS"
+        run: node site/tool/drawing_cost_test.mjs --looks "$LOOKS" ${{ github.event_name == 'schedule' && '--presets' || '' }}
 
   stint:
     # Stint, the team planner the site builds in every look (site/study): strict analysis, every edition's tests and the
