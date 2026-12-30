@@ -1,4 +1,4 @@
-/// A hairline between two runs of content.
+/// A line between two things.
 library;
 
 import 'dart:math' as math;
@@ -13,19 +13,14 @@ import '../helpers/slots.dart';
 import '../helpers/styled.dart';
 import '../theme.dart';
 
-/// A hairline that separates — two groups of fields, a toolbar's halves, a
-/// menu's sections: one `t.hairline` in the border colour, across
-/// the available width (or down the available height with
-/// [MinimalDivider.vertical]), with [indent] and [endIndent] at its ends.
-/// With a [label] it breaks in the middle for the text ("or"), quiet and
-/// small. Minimal's rows draw their own rules; reach for this between
-/// things that are not rows.
+/// A line between two things, with an optional [label] in it, such as "or".
+/// Between rows it isn't needed: they have lines of their own.
 ///
 /// ```dart
 /// MinimalDivider(label: Text('or'))
 /// ```
 class MinimalDivider extends StatelessWidget {
-  /// A hairline.
+  /// A line from side to side.
   const MinimalDivider({
     super.key,
     this.label,
@@ -35,7 +30,7 @@ class MinimalDivider extends StatelessWidget {
     this.style,
   }) : vertical = false;
 
-  /// A rule down the available height, for a row of controls.
+  /// A line from top to bottom, for a row of controls. The row needs a height.
   const MinimalDivider.vertical({
     super.key,
     this.indent = 0,
@@ -45,28 +40,27 @@ class MinimalDivider extends StatelessWidget {
   }) : vertical = true,
        label = null;
 
-  /// Words the rule breaks for, in the middle.
+  /// The text in the middle of the line.
   final Widget? label;
 
-  /// Space before it.
+  /// The space before the line, or above a vertical one.
   final double indent;
 
-  /// Space after it.
+  /// The space after the line, or below a vertical one.
   final double endIndent;
 
-  /// The extent it takes across its line, the rule in the middle; null
-  /// takes the style's size across, else 16.
+  /// Its height with the space around the line, or its width when it is
+  /// vertical; null uses the style's size, or 16.
   final double? space;
 
-  /// The rule's style, over `components.divider`: `side` is the rule (its
-  /// colour and thickness; the border colour at the theme's hairline unless
-  /// given), `edge` its colour alone, `minimumSize`, `maximumSize` and
-  /// `fixedSize` its extent across its line, `padding` space added to
-  /// [indent] and [endIndent], and `foreground` and `textStyle` a label's
-  /// colour and text style.
+  /// Its style, over [MinimalComponentThemes.divider]. `side` is the line;
+  /// `foregroundColor` and `textStyle` are the label's.
+  ///
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final MinimalStyle? style;
 
-  /// Whether it runs top to bottom.
+  /// Whether it runs from top to bottom.
   final bool vertical;
 
   @override

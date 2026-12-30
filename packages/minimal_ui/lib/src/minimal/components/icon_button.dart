@@ -12,49 +12,31 @@ import '../theme.dart';
 import 'button.dart';
 import 'pressable.dart';
 
-/// A [MinimalIconButton]'s register: `outline` the bar's bordered square,
-/// `ghost` the bare glyph a row or a sheet header carries, `secondary` a
-/// quiet filled square, and `primary` the accent square the one primary act
-/// wears, as a primary [MinimalButton] does — the bar's `+`.
+/// How a [MinimalIconButton] looks.
 enum MinimalIconButtonVariant {
-  /// The bar's bordered square.
+  /// With a border, as in a top bar.
   outline,
 
-  /// The bare glyph.
+  /// Only the icon.
   ghost,
 
-  /// A square button with a neutral fill.
+  /// With a grey background.
   secondary,
 
-  /// The accent square of the one primary act, as a primary button's surface.
+  /// In the accent colour, for the one main action.
   primary,
 }
 
-/// Minimal's square icon control: a 32 px square (28 or 40 by [size])
-/// holding an 18 px Lucide glyph — the top bar's actions, a row's overflow,
-/// a sheet's close. The hit area pads out to the minimum tap target.
+/// A square button with an icon. Give it a [semanticLabel].
 ///
-/// The default [variant] is ghost, or outline in a [MinimalAppBar].
-/// Supply a [semanticLabel] so screen readers announce the button's action.
-///
-/// [selected] makes it an on/off control (a favourite star, a pin): on is
-/// said in colour, as every Minimal choice is (the glyph goes from the muted
-/// colour to the full one in every register, and a square's hairline turns to
-/// the text colour), and a screen reader hears a button, selected when on, as
-/// Flutter's `IconButton(isSelected:)` says it; null is a plain action, its
-/// glyph in the text colour.
-///
-/// [style] dresses one, `components.iconButton` every one: fill,
-/// foreground, edge or side, overlay, shape (else `shapes.small`),
-/// minimumSize (the square's side) and iconSize, resolved with
-/// [WidgetState.selected] when on. `density` moves the square's side;
-/// `t.borderWidth` is the outline's border.
+/// With [selected] it switches something on and off, as `IconButton.isSelected`
+/// does.
 ///
 /// ```dart
 /// MinimalAppBar(title: 'Today', actions: [MinimalIconButton(Icon(LucideIcons.search), semanticLabel: 'Search', onPressed: search)])
 /// ```
 class MinimalIconButton extends StatelessWidget {
-  /// A button showing [icon], called [semanticLabel].
+  /// A button with [icon].
   const MinimalIconButton(
     this.icon, {
     super.key,
@@ -68,30 +50,28 @@ class MinimalIconButton extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// Its glyph.
+  /// The icon.
   final Widget icon;
 
-  /// What the control does, in words: announced, never printed.
+  /// What the button does, as its name for a screen reader.
   final String? semanticLabel;
 
-  /// Its press; null disables it.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// The register; null derives it: `outline` in a top bar's actions,
-  /// `ghost` anywhere else.
+  /// How it looks. When null it is `outline` among a top bar's actions and
+  /// `ghost` elsewhere.
   final MinimalIconButtonVariant? variant;
 
-  /// Its square, as a [MinimalButton]'s height: 28 ([MinimalButtonSize.small],
-  /// for a dense row or a pill), 32 (the default) or 40.
+  /// Its width and height.
   final MinimalButtonSize size;
 
-  /// Whether an on/off control is on; null for a plain action.
+  /// Whether a button that switches something is on; null when it isn't one.
   final bool? selected;
 
-  /// This control's style, over `components.iconButton`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [MinimalComponentThemes.iconButton].
+  ///
+  /// Doesn't use `padding` and `textStyle`.
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}

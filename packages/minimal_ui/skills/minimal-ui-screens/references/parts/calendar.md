@@ -16,10 +16,10 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `required DateTime lastDate`: Last day available.
 - `DateTime? value`: Day marked on the grid.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
-- `DateTime? currentDate`: The day marked as today (a bar under its figure); the device's unstated.
-- `int months = 1`: How many months it shows: side by side where they fit, a 32 px gutter between them, stacked in a narrow column.
-- `int? firstWeekday`: The weekday a week starts on (`DateTime.monday` … `DateTime.sunday`); null takes the locale's (`MinimalLocalizations.firstDayOfWeek`: Sunday in English).
-- `bool Function(DateTime)? selectable`: Which days can be chosen, beside the bounds; null for all.
+- `DateTime? currentDate`: The day marked as today; null uses the device's date.
+- `int months = 1`: How many months it shows, side by side where there is room.
+- `int? firstWeekday`: The first day of a week, from `DateTime.monday` to `DateTime.sunday`; null uses the language's.
+- `bool Function(DateTime)? selectable`: Which days between `firstDate` and `lastDate` can be chosen; null for all.
 
 ## Choose a day on the calendar
 

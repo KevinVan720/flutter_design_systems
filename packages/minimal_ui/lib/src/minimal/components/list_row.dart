@@ -20,46 +20,17 @@ import '../theme.dart';
 import 'card.dart';
 import 'pressable.dart';
 
-/// The workhorse row: an 18 px glyph (or a [leading] tile or avatar), the
-/// 14/500 title with an optional caption under it, then a [trailing]
-/// accessory, a mono [meta] figure and an optional chevron — 44 px tall
-/// ([dense]: 36), padded by the screen gutter so it runs edge to edge.
+/// A row in a list: an icon and a title, and at the end a value, a control or
+/// an arrow. Put rows in a [MinimalListSection], which draws the lines between
+/// them.
 ///
-/// Rows never draw their own rules: a [MinimalListSection] divides them, full
-/// bleed on the page or inset in a card. `selected: true` tints the row
-/// with [MinimalThemeData.selection] (the open record, the current match) and
-/// announces it; `selected: false` announces an unselected option of a set
-/// (null, the default, is a row that is not one of a set). [muted]
-/// quiets the title to the secondary colour (a done habit, an archived
-/// record); [destructive] colours it in the destructive colour ("Delete habit"). With
-/// [onTap] the whole row is one control with the pressed overlay, Enter/Space
-/// and a 2 px focus ring drawn INSIDE its edge — a full-bleed row has no
-/// outside to draw on, and a card or a reveal clips it; `enabled: false`
-/// dims it and swallows taps.
-///
-/// A control in the [leading] or [trailing] slot (a [MinimalStatusIcon] with
-/// `onPressed:`, a [MinimalSwitch]) keeps its whole tap target: the row's
-/// content line spans the row's full height and its gutters, so the
-/// control's margin is never cut off by the row's padding.
-///
-/// The glyph or [leading] stands centred in a slot of one width, so the
-/// title keeps its keyline whatever leads it: an 18 px glyph's slot unless
-/// [leadingWidth] widens it. A list whose rows lead with different kinds (a
-/// glyph, a tile, an avatar) gives every row the widest one's width.
-///
-/// [below] is a second line as widgets rather than words — a mono id and
-/// label tags under an issue's title — in the caption register. [metaWidth]
-/// stands [meta] in a fixed, end-aligned column so an accessory before it
-/// ([MinimalWeekDots], a sparkline) lines up down the list whatever the figure
-/// (`4d`, `12d`). At large text (from [MinimalChromeMetrics.rowStackScale])
-/// the [trailing] part and [meta] drop under the title, as iOS stacks a
-/// row's detail at its accessibility sizes.
+/// At large text sizes, what stands at the end moves below the title.
 ///
 /// ```dart
 /// MinimalListTile(icon: Icon(LucideIcons.circleDashed), title: Text('Drink water'), meta: Text('10d'), onTap: open)
 /// ```
 class MinimalListTile extends StatelessWidget {
-  /// A list row titled [title].
+  /// A row titled [title].
   const MinimalListTile({
     super.key,
     required this.title,
@@ -89,95 +60,72 @@ class MinimalListTile extends StatelessWidget {
          'a row leads with a glyph or a leading widget, not both',
        );
 
-  /// What the row is.
+  /// The title.
   final Widget title;
 
-  /// One caption line under the title.
+  /// A second line.
   final Widget? subtitle;
 
-  /// A line of widgets under the title (and under [subtitle], when both are
-  /// given): a mono id beside label tags. Text in it takes the caption
-  /// register and one line.
+  /// Widgets below the title and [subtitle], such as an id and tags.
   final Widget? below;
 
-  /// The row's 18 px glyph, in the quiet text colour unless [iconColor] says
-  /// otherwise.
+  /// An icon at the start. Not together with [leading].
   final Widget? icon;
 
-  /// Its glyph's colour, a shortcut for the style's `iconColor`; null takes
-  /// the style's, else the quiet text colour.
+  /// The icon's colour; null uses the style's `iconColor`, or grey.
   final Color? iconColor;
 
-  /// A leading widget in place of [icon]: a [MinimalIconTile], a
-  /// [MinimalAvatar], a status glyph.
+  /// Something at the start in place of [icon], such as a [MinimalIconTile] or
+  /// a [MinimalAvatar].
   final Widget? leading;
 
-  /// The width of the slot [icon] or [leading] stands centred in; a wider
-  /// one keeps its own width. Null takes an 18 px glyph's, so a 16 px
-  /// status or priority glyph puts its title where an 18 px glyph's
-  /// stands. Rows that lead with a glyph, a [MinimalIconTile] (28) or a
-  /// [MinimalAvatar] in one list take the widest one's, so their titles
-  /// share one keyline.
+  /// The least width of [icon] or [leading]. Give all rows of a list the same
+  /// when they start with different things, so that their titles line up.
   final double? leadingWidth;
 
-  /// An accessory before [meta]: a tag, a toggle, a small chart, the
-  /// row's menu key (a [MinimalMenu.button], ghost here).
+  /// Something before [meta], such as a tag, a switch or a menu button.
   final Widget? trailing;
 
-  /// The trailing figure, printed in mono in the quiet text colour: `12d`, `09:30`,
-  /// `€1,284`. One with no room beside the title's longest word stands under
-  /// it, whole.
+  /// A value at the end in grey Geist Mono, such as `12d` or `09:30`.
   final Widget? meta;
 
-  /// A fixed width for [meta]'s column, end-aligned (a longer figure scales
-  /// down to fit it), so what stands before it lines up from row to row;
-  /// null prints the figure at its own width.
+  /// The width of [meta], so that what stands before it lines up from row to
+  /// row; null uses its own.
   final double? metaWidth;
 
-  /// What a screen reader says for [meta] when the figure alone is terse:
-  /// `12-day streak` for `12d`.
+  /// What a screen reader reads for [meta], such as `12-day streak` for `12d`.
   final String? metaLabel;
 
-  /// Opens the row, as Flutter's `ListTile.onTap`; null leaves it still.
+  /// Called when pressed; null for a row that can't be pressed.
   final VoidCallback? onTap;
 
-  /// Show a chevron affordance (the row pushes a page).
+  /// Whether it has an arrow at the end, for a row that opens a page.
   final bool chevron;
 
-  /// Destructive row: the title and glyph in the destructive colour.
+  /// Whether it does something destructive: the title and the icon are red.
   final bool destructive;
 
-  /// Whether this row is the highlighted one of a set: true tints it and
-  /// announces selected, false announces an unselected option, null is a
-  /// row that is not one of a set.
+  /// Whether it is the selected row; null when rows can't be selected.
   final bool? selected;
 
-  /// The title in the secondary colour: a record that is done or archived.
+  /// Whether the title is grey, for something that is done or archived.
   final bool muted;
 
-  /// The 36 px register for a dense list; a row that presses keeps the tap
-  /// minimum tap target (40 at a finger) whatever the density.
+  /// Whether it is lower than usual, for a long list. A row that can be pressed
+  /// is never lower than a tap target.
   final bool dense;
 
-  /// False dims the row and swallows taps (a record the user cannot open
-  /// right now); announced as disabled.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The row's side padding, a shortcut for the style's `padding`. Null
-  /// takes the style's, then the group's, or on its own the card's row inset
-  /// ([MinimalCard.rowInsetOf]) in a card and the screen gutter on the page.
+  /// The side padding; null uses the style's, or that of the list or the card
+  /// it is in.
   final EdgeInsetsGeometry? padding;
 
-  /// The row's style, over `components.listTile`, for its states
-  /// (`selected`, `disabled`): `fill` is the row's surface (the selection
-  /// overlay when selected), `foreground` the title's colour (a destructive or
-  /// muted row keeps its own), `iconColor` and `iconSize` its glyph,
-  /// `textStyle` merges over the title's type, `padding` gives the sides and
-  /// the text's space above and below, `minimumSize`, `maximumSize` and
-  /// `fixedSize` hold its height, `tapTargetSize` raises a pressable row's
-  /// minimum tap target, and `shape`, `borderRadius`, `corners`, `side` (or `edge`),
-  /// `depth` and `shadows` draw its surface (square, unruled and flat unless
-  /// given).
+  /// Its style, over [MinimalComponentThemes.listTile]. `foregroundColor` and
+  /// `textStyle` are the title's.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
   /// {@macro minimal.focusNode}
@@ -447,7 +395,7 @@ class MinimalListTile extends StatelessWidget {
     );
   }
 
-  /// Space between the row's glyph, text and accessories.
+  /// The gap between the icon, the texts and what stands at the end.
   static const double _gap = MinimalChromeMetrics.rowIconGap;
 
   @override
@@ -494,37 +442,18 @@ class MinimalListTile extends StatelessWidget {
   }
 }
 
-/// A vertical group of [MinimalListTile]s divided by hairlines — Minimal's
-/// list: no card around it, rules between the rows.
+/// A list of [MinimalListTile]s with lines between them, from edge to edge of
+/// the page, or in a card with [inset].
 ///
-/// On the page (a full-bleed `MinimalScaffold(padding: EdgeInsets.zero)`) the
-/// rows run edge to edge at the screen gutter, a rule between each two; in a
-/// column narrower than the window (a laptop's measure) the rules stop on
-/// the rows' keylines instead of running into the page's gutter. The last
-/// row is left bare: what follows the list (the space before the next
-/// section, a card's edge) closes it, and a hairline divides only where
-/// space can't. `inset: true` stands the group in its own [MinimalCard]
-/// instead: rows at the card's [MinimalCard.inset], the card's edge closing
-/// it. A group placed in a [MinimalCard] by hand reads the card and takes
-/// the same register, its rows padded only by what the card's own padding
-/// leaves of the inset. The rules are drawn from the rows' laid-out
-/// heights, so a [MinimalReveal] child that has folded away draws none, and
-/// the last row still showing is the one left bare. `gutter: false` removes the gutter: the rows take no side padding of their own, so a
-/// group standing in a padded page lines up with everything beside it.
-///
-/// Rule ownership: a [MinimalListTile] draws no rule of its own — put list
-/// rows in a MinimalListSection and it draws them. Form and choice rows
-/// ([MinimalFormRow], [MinimalInputRow], [MinimalSelect], [MinimalChoiceRow],
-/// a compact [MinimalDatePicker], [MinimalProperty], [MinimalActivity]) rule
-/// themselves and belong in a [MinimalFormSection], a [MinimalSelectionGroup]
-/// or a property list, never in a row group, which would draw a second
-/// hairline.
+/// It is for list rows only. Form rows, such as [MinimalFormRow],
+/// [MinimalSelect] and [MinimalChoiceRow], draw their own line; put them in a
+/// [MinimalFormSection] or a [MinimalSelectionGroup].
 ///
 /// ```dart
 /// MinimalListSection(children: [for (final h in habits) MinimalListTile(title: Text(h.name), meta: Text('${h.streak}d'))])
 /// ```
 class MinimalListSection extends StatelessWidget {
-  /// A group of rows.
+  /// A list with the rows [children].
   const MinimalListSection({
     super.key,
     required this.children,
@@ -534,25 +463,25 @@ class MinimalListSection extends StatelessWidget {
     this.style,
   });
 
-  /// Its rows.
+  /// The rows.
   final List<Widget> children;
 
-  /// The card's style when [inset], over `components.listSection` (and
-  /// then `components.card`): fill, edge or side, shape (else
-  /// `shapes.medium`). Full bleed, the group has no frame to dress.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `depth`, `shadows` and `tapTargetSize`.
+  /// The style of its card, over [MinimalComponentThemes.listSection] and
+  /// [MinimalComponentThemes.card]. Only used with [inset].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `depth` and `shadows`.
   final MinimalStyle? style;
 
-  /// How the rows are divided: hairlines (indented or edge to edge), or a
-  /// gap and no line; null takes the theme's [MinimalThemeData.dividers].
+  /// What stands between the rows, lines or a gap; [MinimalThemeData.dividers]
+  /// when null.
   final MinimalDividers? dividers;
 
-  /// Pad the rows to the group's register (the screen gutter, or the
-  /// card's inset); false leaves them at the edge of what holds them.
+  /// Whether the rows get the side padding of the page or the card. Set it to
+  /// false on a page that has its own.
   final bool gutter;
 
-  /// Stand the group in its own card rather than full bleed on the page.
+  /// Whether it stands in a card.
   final bool inset;
 
   @override
@@ -622,11 +551,7 @@ class MinimalListSection extends StatelessWidget {
   }
 }
 
-/// A stretched column that draws a hairline over the bottom edge of every
-/// child with height — so a collapsed [MinimalReveal] (zero tall) draws
-/// nothing — but the last child with height, which it leaves bare: what
-/// follows the group (space, a card's own edge) closes it. "Last" is
-/// decided when the rules are painted, from the children's laid-out sizes.
+/// A column with a line below every child that has a height, except the last.
 class _RuledColumn extends Flex {
   const _RuledColumn({
     required this.rule,
@@ -642,7 +567,7 @@ class _RuledColumn extends Flex {
 
   final BorderSide rule;
 
-  /// The rules' indent from the rows' sides.
+  /// How far the lines start from the sides.
   final EdgeInsets indent;
   final double inset;
   final double window;
@@ -744,7 +669,7 @@ class _RenderRuledColumn extends RenderFlex {
   }
 }
 
-/// The side padding a [MinimalListSection] hands its rows.
+/// The side padding that a [MinimalListSection] gives its rows.
 class _MinimalRowScope extends InheritedWidget {
   const _MinimalRowScope({required this.padding, required super.child});
 

@@ -18,44 +18,17 @@ import '../shapes.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// Two to four mutually exclusive views of the same content — Week · Month
-/// · Year, List · Board — as a bordered 32 px control (28 with
-/// `small: true`): a hairline track on the background, and the chosen segment's
-/// hairline in the text colour, its text at medium weight, sliding to the chosen
-/// segment. Use chips for filters and a picker row
-/// for a longer set of choices.
+/// Two to four views of the same content, of which one shows, such as Week,
+/// Month and Year.
 ///
-/// Segments share the width equally: the whole width by default (from the
-/// compact width up, a control's measure at most, [MinimalLayout.controlMax],
-/// on its start, in a `MinimalFormField` too: a desktop column's 800 px set
-/// three short words far apart), or the widest label's with `expand: false`
-/// for a control that sits beside other things. Give each segment one short
-/// word: at a phone's width four share about 80 px each. The control is ONE
-/// focus stop: focused, its thumb wears the 2 px focus ring and the arrow
-/// keys move the choice, Home and End jump to the ends — focus and choice never part, so a following Enter or Space
-/// changes nothing. A screen reader meets the control as a radio group (named
-/// by [semanticLabel] or the form field round it) and each segment as a radio
-/// of it, checked when chosen, as ui_core's `RawSegmentedButton` says a
-/// single choice. A null [onChanged] dims the whole control,
-/// track and thumb, and the choice keeps only the thumb's hairline, in the
-/// muted text colour, its text regular like the rest: a disabled control never
-/// reads stronger than an enabled one. The hit area pads out
-/// to the minimum tap target.
-///
-/// [style] dresses one control, `components.segmentedButton` every one.
-/// Per segment, resolved with [WidgetState.selected] on the chosen one:
-/// fill (the thumb), foreground, overlay, textStyle, iconSize, padding and, where
-/// it is another than the strip's, side (the thumb's line: `BorderSide.none`
-/// leaves a filled thumb without one).
-/// The strip: edge or side, shape (else `shapes.small`; the thumb takes
-/// the same outline 2 px inside it, concentric) and minimumSize (its
-/// height). `density` moves the height.
+/// It is one Tab stop; the arrow keys, Home and End move the choice. For
+/// filters use chips, for more options a `MinimalSelect`.
 ///
 /// ```dart
 /// MinimalSegmentedButton<String>(segments: const [MinimalButtonSegment('week', Text('Week')), MinimalButtonSegment('month', Text('Month'))], value: view, onChanged: setView)
 /// ```
 class MinimalSegmentedButton<T> extends StatefulWidget {
-  /// A track of [segments], one chosen.
+  /// A control with [segments], the one of [value] selected.
   const MinimalSegmentedButton({
     super.key,
     required this.segments,
@@ -67,32 +40,31 @@ class MinimalSegmentedButton<T> extends StatefulWidget {
     this.style,
   });
 
-  /// The views, two to four, in order.
+  /// The segments, two to four.
   final List<MinimalButtonSegment<T>> segments;
 
-  /// The chosen segment's value: one of [segments]'.
+  /// The value of the selected segment. It has to be one of theirs.
   final T value;
 
-  /// Called with the value of the segment chosen; null disables the control.
+  /// Called with the value of the segment pressed; null disables it.
   final ValueChanged<T>? onChanged;
 
-  /// What the choice is about, announced before the segments.
-  ///
-  /// Leave it null inside a [MinimalFormField]: the field's label names the
-  /// control, and a second name would be read twice.
+  /// The name for a screen reader. Leave it null in a [MinimalFormField], whose
+  /// label is read.
   final String? semanticLabel;
 
-  /// The 28 px register, for a toolbar or a dense header.
+  /// Whether it is 28 high instead of 32, for a toolbar.
   final bool small;
 
-  /// Fill the available width (the default), or hug the labels.
+  /// Whether it fills the width, up to [MinimalLayout.controlMax] on a window
+  /// wider than a phone; otherwise it is as wide as its labels.
   final bool expand;
 
-  /// This control's style, over `components.segmentedButton`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
-  /// It also reads `overlay`.
+  /// Its style, over [MinimalComponentThemes.segmentedButton].
+  /// `backgroundColor` for [WidgetState.selected] is the thumb, and a `side`
+  /// for it is the thumb's border.
+  ///
+  /// Doesn't use `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -115,24 +87,23 @@ class MinimalSegmentedButton<T> extends StatefulWidget {
   }
 }
 
-/// One segment of a [MinimalSegmentedButton]: the [value] it stands for, its
-/// [label] and, optionally, a 16 px [icon] before the text.
+/// A segment of a [MinimalSegmentedButton].
 ///
 /// ```dart
 /// MinimalButtonSegment('board', Text('Board'), icon: Icon(LucideIcons.kanban))
 /// ```
 @immutable
 class MinimalButtonSegment<T> {
-  /// A segment saying [label] for [value].
+  /// A segment of [value], labelled [label].
   const MinimalButtonSegment(this.value, this.label, {this.icon});
 
-  /// What choosing this segment reports.
+  /// Its value.
   final T value;
 
-  /// The segment's words.
+  /// The label: one short word.
   final Widget label;
 
-  /// A glyph before the text.
+  /// An icon before the label.
   final Widget? icon;
 }
 

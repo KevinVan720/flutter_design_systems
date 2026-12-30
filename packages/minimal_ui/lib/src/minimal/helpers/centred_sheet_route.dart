@@ -1,11 +1,8 @@
 import 'package:ui_core/ui_core.dart';
 
-/// The route a sheet page rides centred in a wide window
-/// (`MinimalBottomSheet.centredRoute`): ui_core's dialog route, which the
-/// page's bar still reads as a sheet (`MinimalRouteChrome.sheet`), so the
-/// card keeps its compact header and close. It adds nothing but its name.
+/// The route of a sheet that opens in the middle of a wide window.
 class MinimalCentredSheetRoute<T> extends RawModalDialogRoute<T> {
-  /// The centred sheet's route, its page [builder]'s.
+  /// A route for [builder]'s sheet.
   MinimalCentredSheetRoute({
     required super.builder,
     super.barrierColor,

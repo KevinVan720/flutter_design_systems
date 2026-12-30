@@ -15,21 +15,21 @@ A combobox is a field that suggests matching items from a list as people type.
 `MinimalCombobox<T>(…)`
 
 - `Iterable<T> options = const []`: The three city suggestions.
-- `RawOptionSearch<T>? search`: Finds the options for the text typed, in place of filtering `options`: a future for a search that takes time, which may fail.
-- `Duration? debounceDuration`: How long typing rests before `search` runs; null runs it at every letter.
-- `String Function(T) displayStringForOption = _text`: An option's words: what the filter matches and the field shows.
-- `T? value`: The option taken: checked in the list, and the field's text while it is not being edited.
+- `RawOptionSearch<T>? search`: Finds the options for the text, in place of `options`.
+- `Duration? debounceDuration`: How long to wait after the last letter before calling `search`; null doesn't wait.
+- `String Function(T) displayStringForOption = _text`: The text of an option, in the list and in the field.
+- `T? value`: The selected option.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
-- `bool requireSelection = false`: Whether the field only ever holds an option's text.
+- `bool requireSelection = false`: Whether it can only hold an option: other text goes back to `value`'s when the field loses the focus.
 - `String? labelText`: Names the field.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
-- `String? errorText`: The message under the box.
-- `Widget? icon`: A glyph at the box's start (a search glass).
+- `String? errorText`: The error text under it.
+- `Widget? icon`: An icon at the start.
 - `bool enabled = true`: Whether it can be used.
 - `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `MinimalStyle? listStyle`: The list's panel style, over `components.menu`.
+- `MinimalStyle? listStyle`: The style of its list, over `MinimalComponentThemes.menu`.
 - `bool autofocus = false`
 
 ## Find a city

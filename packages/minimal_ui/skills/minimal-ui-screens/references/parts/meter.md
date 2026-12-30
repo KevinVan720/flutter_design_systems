@@ -17,10 +17,10 @@ A meter shows how much of a limited amount is in use.
 - `required double value`: Current number of occupants.
 - `double max = 1`: The maximum value.
 - `String? valueLabel`: Supplies the text used to describe the amount.
-- `double? warningAt`: The fraction (0..1) from which the fill warns.
-- `double? destructiveAt`: The fraction (0..1) from which the fill is danger.
+- `double? warningAt`: The share, from 0 to 1, from which the bar has the warning colour; null for never.
+- `double? destructiveAt`: The share, from 0 to 1, from which the bar is red; null for never.
 
-`MinimalMeter.parts(…)`: A meter of several `parts`, one after the other in the bar, and under it a row for each with its name and its value. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `warningAt`, `destructiveAt`.
+`MinimalMeter.parts(…)`: A meter with several `parts` in one bar, and a row for each of them below. Also takes `List<RawMeterPart> parts`, `double? total`, `String? freeLabel`, `String Function(double)? formatValue`, `bool legend = true`, `ValueChanged<int?>? onActivePartChanged`. Without `value`, `max`, `warningAt`, `destructiveAt`.
 
 Used with it: [`MinimalButton`](button.md).
 

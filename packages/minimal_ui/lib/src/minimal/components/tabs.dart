@@ -16,37 +16,18 @@ import '../helpers/styled.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 
-/// In-page section tabs — Overview · Activity · Notes on a detail page: a
-/// 44 px strip over the page's hairline, 13 px medium labels (the current
-/// one in the text colour, the rest quiet) with an optional mono count beside each,
-/// and a 2 px colour underline under the current tab. A strip wider than the
-/// screen scrolls sideways; a label longer than the strip ends in an
-/// ellipsis, its whole words in what a screen reader hears.
+/// Tabs for the views of a page, such as Overview and Notes. When they don't
+/// fit, they scroll sideways.
 ///
-/// The strip is ONE focus stop, on the current tab: focused, it wears the
-/// 2 px focus ring and the arrow keys move the choice to the neighbour
-/// (round from the last to the first, Home and End to the ends), scrolling
-/// it into view — focus and choice never part, so a following Enter or
-/// Space changes nothing. A screen reader meets a tab bar of tabs, each
-/// selected or not and its place ("Tab 2 of 3"), its count with its name.
-/// The behaviour is ui_core's ([RawTabBar]); Minimal paints it, and
-/// keeps its own scroll, its faded ends and the space its ring takes past
-/// the strip's ends. [padding] insets the
-/// labels (pass `MinimalInsets.gutter` on a full-bleed page: the first
-/// label's glyphs sit exactly on the gutter) while the hairline runs edge
-/// to edge. A null [onChanged] disables the strip.
-///
-/// With a [controller] (ui_core's `RawTabController`, as Flutter's `TabBar`
-/// takes a `TabController`) the strip and a `RawTabBarView` of the tabs'
-/// panels share one choice: a tap, an arrow or a swipe of the panels moves
-/// both, and a screen reader hears each tab control its panel. Without one,
-/// [selectedIndex] and [onChanged] hold the choice.
+/// Keep the selected one yourself in [selectedIndex], or share it with a
+/// `RawTabBarView` in a [controller]. It is one Tab stop; the arrow keys, Home
+/// and End change the tab.
 ///
 /// ```dart
 /// MinimalTabBar(tabs: [Text('Overview'), Text('Activity'), Text('Notes')], counts: [null, 12, 3], selectedIndex: tab, onChanged: go)
 /// ```
 class MinimalTabBar extends StatefulWidget {
-  /// A strip of [tabs].
+  /// A bar with [tabs].
   const MinimalTabBar({
     super.key,
     required this.tabs,
@@ -62,47 +43,40 @@ class MinimalTabBar extends StatefulWidget {
          'a tab bar takes a controller or a selectedIndex',
        );
 
-  /// The tabs' names.
+  /// The labels of the tabs.
   final List<Widget> tabs;
 
-  /// The current tab, when no [controller] holds it.
+  /// The index of the selected tab, when there is no [controller].
   final int? selectedIndex;
 
-  /// Called with the tab chosen. Without a [controller], null disables the
-  /// strip.
+  /// Called with the index of the tab that is chosen. Without a [controller],
+  /// null disables the tabs.
   final ValueChanged<int>? onChanged;
 
-  /// The choice the strip shares with a `RawTabBarView` of the panels; the
-  /// caller's, who disposes it.
+  /// Keeps the selected tab, shared with a `RawTabBarView`. Dispose it
+  /// yourself.
   ///
   /// ```dart
   /// MinimalTabBar(tabs: const [Text('Overview'), Text('Activity')], controller: tabs)
   /// ```
   final RawTabController? controller;
 
-  /// One glyph per tab (null for a tab without one), before its name.
+  /// An icon before the label of each tab; null for a tab without one.
   final List<Widget?>? icons;
 
-  /// One count per tab (null for a tab without one), printed in mono after
-  /// its label.
+  /// A number after the label of each tab; null for a tab without one.
   final List<int?>? counts;
 
-  /// The strip's inset for its labels, a shortcut for the style's
-  /// `padding`; the hairline under them ignores it. Null takes the style's,
-  /// else none.
+  /// The space around the tabs, but not around the line below them; null uses
+  /// the style's, or none.
   final EdgeInsetsGeometry? padding;
 
-  /// The strip's style, over `components.tabBar`. Across the strip, `fill`
-  /// is its background (none unless given), `side` (or `edge`) the hairline
-  /// under it, `depth` and `shadows` lift it, `padding` insets its labels,
-  /// and `minimumSize`, `maximumSize` and `fixedSize` hold its 44 px
-  /// height. `shape`, `borderRadius` and `corners` outline each tab's
-  /// pressed overlay and focus ring, and `tapTargetSize` raises each tab's
-  /// target. For each tab's state (`selected`, `disabled`), `foreground`
-  /// colours its label and, on the current tab, the underline, `iconColor` and
-  /// `iconSize` set its glyph and `textStyle` merges over its label. A `side`
-  /// for `selected`, where it is another than the strip's, is the underline's
-  /// own colour and width: `BorderSide.none` leaves the label alone.
+  /// Its style, over [MinimalComponentThemes.tabBar]. `side` is the line below
+  /// it; a `side` for [WidgetState.selected] is the line below the selected
+  /// tab, which `BorderSide.none` removes. The shape is the one of each tab's
+  /// highlight.
+  ///
+  /// Doesn't use `overlayColor`. Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -139,7 +113,7 @@ class MinimalTabBar extends StatefulWidget {
 
 const double _underline = 2;
 
-/// How far a tab's pressed overlay and focus ring stand past its text.
+/// How far a tab's highlight and focus ring reach past its text.
 const double _halo = MinimalSpacing.s8;
 
 class _MinimalTabBarState extends State<MinimalTabBar>
@@ -523,11 +497,10 @@ class _MinimalTabBarState extends State<MinimalTabBar>
   }
 }
 
-/// How far past the strip's ends a tab's halo and its ring reach.
+/// How far they reach past the ends of the bar.
 const double _reach = _halo + MinimalChromeMetrics.focusRing;
 
-/// The strip's scroll clip: its own width, give or take a tab's halo and
-/// the focus ring round it, and generous space above and below for the ring.
+/// Cuts the bar at its ends, with room for the focus ring.
 class _StripClip extends CustomClipper<Rect> {
   const _StripClip();
 
@@ -543,8 +516,7 @@ class _StripClip extends CustomClipper<Rect> {
   bool shouldReclip(_StripClip oldClipper) => false;
 }
 
-/// A tab's pressed overlay: over the tap target the tab stands in, [_halo] past
-/// it at either side, as tall as the tab.
+/// The highlight of a pressed tab, as wide as its tap target.
 class _TargetWash extends LeafRenderObjectWidget {
   const _TargetWash({required this.color, required this.shape});
 

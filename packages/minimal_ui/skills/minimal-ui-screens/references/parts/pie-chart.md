@@ -14,25 +14,25 @@ A pie or donut chart shows how a whole is divided.
 `MinimalPieChart(…)`
 
 - `required List<MinimalChartSlice> slices`: Names each category and its share of the total.
-- `String? centerLabel`: The text under the figure in the hole ("Hours", "Total").
-- `String? centerValue`: The figure in the hole; null prints the total.
+- `String? centerLabel`: The label under the number in the middle, such as "Hours".
+- `String? centerValue`: The number in the middle; null shows the total.
 - `double? size`: Sets the diameter of the chart.
 - `double thickness = 22`: Sets the ring thickness.
-- `bool legend = true`: Whether it lists the parts beside the ring.
+- `bool legend = true`: Whether it lists the slices beside the ring.
 - `bool loading = false`
-- `String? emptyLabel`: What a chart with no values says.
+- `String? emptyLabel`: Shown when there are no values; "No data" when null.
 - `String? semanticLabel`: Names the budget and plan.
-- `String Function(double)? format`: Prints a value in the legend and to a screen reader.
-- `bool showTableToggle = false`: Whether a "Show data table" disclosure under the chart opens its values as a table for anyone.
-- `String? labelHeader`: The table's first column heading (what the rows are: "Month"); none when null.
+- `String Function(double)? format`: The text of a value; null writes it short, such as `1.2k`.
+- `bool showTableToggle = false`: Whether a button under the chart shows its values as a table.
+- `String? labelHeader`: The heading of the table's first column, such as "Month"; null for none.
 
 ## Its pieces
 
 `MinimalChartSlice(label, value, …)`
 
-- `String label`: What it is, in the legend.
-- `double value`: How much it is.
-- `Color? color`: Its colour; null takes the next of the chart's.
+- `String label`: Its label in the legend.
+- `double value`: Its value.
+- `Color? color`: Its colour; null uses the next of `minimalChartPalette`.
 
 Used with it: [`MinimalButton`](button.md).
 

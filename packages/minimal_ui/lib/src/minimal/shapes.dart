@@ -1,5 +1,4 @@
-/// Minimal's corner scale: one radius, and the shape each role of part draws
-/// from it, as Flutter's own `OutlinedBorder`s.
+/// Minimal's corners: the shape that each kind of component draws.
 library;
 
 import 'dart:math' as math;
@@ -8,32 +7,18 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/painting.dart';
 import 'package:ui_core/ui_core.dart';
 
-/// The corner scale every framed part reads, on `MinimalThemeData.shapes`:
-/// the theme's [RawShapeScheme] (`MinimalThemeData.shapeScheme`) as the
-/// outline each role of part draws.
+/// The corners each kind of component has, from `MinimalThemeData.shapeScheme`.
 ///
-/// | step | scheme step | default | band | parts |
-/// |---|---|---|---|---|
-/// | [mark] | extraSmall | 4 | 0–8 | a checkbox's box, a tag, a status label, a key cap, a segment's plate |
-/// | [small] | small | 8 | 0–12 | buttons, fields, selects, the segmented track, steppers, picker cells, a button group |
-/// | [medium] | medium | 10 | 0–14 | cards, list sections, menus, the snack bar, banners, the command palette |
-/// | [large] | large | 14 | 0–20 | dialogs and bottom sheets |
-/// | [pill] | full | a capsule | | chips, count badges, and as tracks a switch, a slider, progress and page dots |
+/// | step | radius | used by |
+/// |---|---|---|
+/// | [mark] | 4 | checkboxes, tags, keys of a shortcut |
+/// | [small] | 8 | buttons, fields, selects |
+/// | [medium] | 10 | cards, menus, banners |
+/// | [large] | 14 | dialogs, bottom sheets |
+/// | [pill] | round ends | chips, count badges |
 ///
-/// The extra large step (18, 0–24) is drawn only where a part's style names it
-/// in its own corners. A scheme whose small step is 0 squares every role, the
-/// capsules too. The scale's [RawCornerScale.fullMaxRadius] is the most a
-/// capsule's corner reaches, in the theme's own roles and where a style names
-/// [RawCorner.full]; tracks and page dots keep their round ends. A part inside
-/// another takes its frame's shape [inset] by the gap between them, so the two
-/// stay concentric. What is round by meaning stays round whatever the scale: a
-/// radio, a slider's thumb, an avatar, a status dot and a step's marker. A
-/// checkbox's box, 16 wide, takes its step to 5: rounder, it reads as a radio.
-/// One part's own corners are its style's `corners` (or its whole outline, its
-/// `shape`).
-///
-/// `MinimalShapes(radius: r)` is the one-knob way to a scheme, every step
-/// from one radius as Minimal draws them ([scheme]):
+/// With a radius of 0 all of them are square. Radios, avatars and status dots
+/// stay round. A component's style can set its own `corners` or `shape`.
 ///
 /// ```dart
 /// final softer = MinimalThemeData.standard().copyWith(
@@ -42,25 +27,24 @@ import 'package:ui_core/ui_core.dart';
 /// ```
 @immutable
 class MinimalShapes with Diagnosticable {
-  /// The scale from [radius]; 8 is the look's own.
+  /// Every step from one [radius]; Minimal's own is 8.
   const MinimalShapes({this.radius = 8}) : assert(radius >= 0), _corners = null;
 
-  /// The scale [scheme] draws: what `MinimalThemeData.shapes` reads.
+  /// The steps of [scheme].
   MinimalShapes.of(RawShapeScheme scheme)
     : radius = scheme.corners.small,
       _corners = scheme.corners;
 
-  /// The look's own scale: 4, 8, 10 and 14 px corners.
+  /// Minimal's own corners.
   static const MinimalShapes look = MinimalShapes();
 
-  /// The small step's radius, which the others derive from in
-  /// `MinimalShapes(radius:)`.
+  /// The radius of the small step.
   final double radius;
 
   final RawCornerScale? _corners;
 
-  /// The steps: a scheme's as given, else each from [radius] (the mark 4 px
-  /// squarer, medium 2 px rounder, large 6, extra large 10; all square at 0).
+  /// The radius of each step. From a [radius] they are 4 less for the smallest,
+  /// then 2, 6 and 10 more; 0 makes all of them square.
   RawCornerScale get corners =>
       _corners ??
       (radius == 0
@@ -79,40 +63,37 @@ class MinimalShapes with Diagnosticable {
               extraLarge: radius + 10,
             ));
 
-  /// The scheme these steps make, for `MinimalThemeData.shapeScheme`; the
-  /// theme holds it to its bands.
+  /// These corners for `MinimalThemeData.shapeScheme`.
   RawShapeScheme get scheme => RawShapeScheme(corners: corners);
 
   static OutlinedBorder _at(double r) => RoundedRectangleBorder(
     borderRadius: BorderRadius.all(Radius.circular(math.max(0, r))),
   );
 
-  /// A checkbox's box (to 5), a tag, a key cap, a segment's plate.
+  /// Checkboxes, tags and the keys of a shortcut.
   OutlinedBorder get mark => _at(corners.extraSmall);
 
-  /// Buttons, fields, selects, the segmented track, chips and steppers.
+  /// Buttons, fields, selects and steppers.
   OutlinedBorder get small => _at(corners.small);
 
-  /// Cards, list sections, menus, the snack bar and the command palette.
+  /// Cards, list sections, menus, toasts and the command palette.
   OutlinedBorder get medium => _at(corners.medium);
 
   /// Dialogs and bottom sheets.
   OutlinedBorder get large => _at(corners.large);
 
-  /// Whether the capsules square: the small step is 0.
+  /// Whether every corner is square: the small step is 0.
   bool get square => corners.small == 0;
 
-  /// What a capsule role draws on this scale, a chip and a count badge: a
-  /// capsule, its corners at most the scale's [RawCornerScale.fullMaxRadius]
-  /// where it gives one, square when the small step is 0.
+  /// Chips and count badges: round ends, no rounder than
+  /// [RawCornerScale.fullMaxRadius].
   OutlinedBorder get pill => switch (corners.fullMaxRadius) {
     _ when square => _at(0),
     null => const StadiumBorder(),
     final most => _at(most),
   };
 
-  /// The outline [step] draws as a role's own: [pill] at full, square at
-  /// none.
+  /// The shape of [step].
   OutlinedBorder at(RawCorner step) => switch (step) {
     RawCorner.none => _at(0),
     RawCorner.extraSmall => mark,
@@ -123,10 +104,8 @@ class MinimalShapes with Diagnosticable {
     RawCorner.full => pill,
   };
 
-  /// The corner radius [shape] draws, for a part that paints a
-  /// `BorderRadius` rather than a shape: a rounded rectangle's (and a
-  /// bevel's, a squircle's, a part's own corners') top-start corner, a
-  /// capsule's or a circle's [fullRadius], 0 for any other shape.
+  /// The corner radius of [shape], at its top start; [fullRadius] for round
+  /// ends, 0 for a shape it doesn't know.
   static double radiusOf(ShapeBorder? shape) => switch (shape) {
     RoundedRectangleBorder(:final borderRadius) ||
     BeveledRectangleBorder(:final borderRadius) ||
@@ -139,16 +118,11 @@ class MinimalShapes with Diagnosticable {
     _ => 0,
   };
 
-  /// A radius that rounds any part's ends fully: what [radiusOf] says for a
-  /// capsule or a circle.
+  /// A radius large enough for round ends.
   static const double fullRadius = 999;
 
-  /// [shape] drawn [inset] px inside another, for a plate that sits within a
-  /// frame (a segment in its track, a thumb in its slot): its corners
-  /// shrink by [inset], never below 0, so the two stay concentric. A
-  /// capsule, a circle or a shape this does not know comes back as given; a
-  /// part's own corners ([RawCornerBorder]) shrink each corner, a capsule end
-  /// staying round.
+  /// [shape] with its corners [inset] px smaller, for something inside a frame.
+  /// A shape it doesn't know, or one with round ends, stays the same.
   static OutlinedBorder inset(OutlinedBorder shape, double inset) {
     BorderRadiusGeometry less(BorderRadiusGeometry r) {
       final c = r.resolve(TextDirection.ltr);
@@ -180,11 +154,11 @@ class MinimalShapes with Diagnosticable {
     };
   }
 
-  /// This at another [radius] (a scale from one radius).
+  /// A copy with another [radius].
   MinimalShapes copyWith({double? radius}) =>
       MinimalShapes(radius: radius ?? this.radius);
 
-  /// Between [a] and [b]: every step eases.
+  /// Between [a] and [b] at [t].
   static MinimalShapes lerp(MinimalShapes a, MinimalShapes b, double t) {
     if (identical(a, b)) return a;
     if (a._corners == null && b._corners == null) {

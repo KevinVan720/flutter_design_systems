@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showMinimalSnackBar(context, message, …)` gives `void`: Transient bottom notification — a confirmation the page does not have to hold, with one optional inline action (the undo pattern).
+`showMinimalSnackBar(context, message, …)` gives `void`: Shows a short message at the bottom of the screen, which goes away by itself.
 
 - `BuildContext context`
 - `String message`: The confirmation shown after a save.

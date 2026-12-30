@@ -13,47 +13,45 @@ import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// The visual treatment of a [MinimalButton].
+/// What a [MinimalButton] is for.
 enum MinimalButtonVariant {
-  /// The primary fill: the one thing to act on.
+  /// The accent colour, for the one main action.
   primary,
 
-  /// The bordered neutral: everything beside it.
+  /// A border, for the other actions.
   secondary,
 
-  /// Bare colour: the quiet action.
+  /// Only a label, for the least important action.
   ghost,
 
-  /// The destructive fill: an action that deletes or cannot be undone.
+  /// Red, for an action that destroys something.
   destructive,
 }
 
-/// A [MinimalButton]'s height: 28, 32 (the default) or 40.
+/// The height of a [MinimalButton] or a [MinimalIconButton], at
+/// [MinimalDensity.standard].
 enum MinimalButtonSize {
   /// 28 px.
   small,
 
-  /// 32 px, the default.
+  /// 32 px.
   medium,
 
   /// 40 px.
   large,
 }
 
-/// An action button with an optional icon or leading widget.
+/// A button with a label and an optional [icon].
 ///
-/// Choose [variant] for the action's role and [size] for its height. Touch
-/// targets are at least the minimum tap target in force (40 px at a finger, 24 at a
-/// pointer). [style] overrides the variant's component theme.
-///
-/// Set [busy] while work is in progress. The button shows a spinner and
-/// ignores further presses. Give it a [child] that says the operation.
+/// Use one primary button for the main action on a screen, and another
+/// [variant] for the rest. While [busy], it shows a spinner and can't be
+/// pressed.
 ///
 /// ```dart
 /// MinimalButton(onPressed: create, child: const Text('Create habit'))
 /// ```
 class MinimalButton extends StatelessWidget {
-  /// A button showing [child], led by [icon].
+  /// A button with the label [child].
   const MinimalButton({
     super.key,
     required this.child,
@@ -68,37 +66,31 @@ class MinimalButton extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// What it says: a [Text] is drawn as a Minimal label (capitals on the
-  /// surface's middle, two lines at most); any other widget (a row of an avatar
-  /// and a name, a figure) takes the label's style and colour through
-  /// [DefaultTextStyle] and [IconTheme]. Give one that says nothing a
-  /// [Semantics] label.
+  /// The label, usually a [Text]. If it has no text, give it a [Semantics]
+  /// label.
   final Widget child;
 
-  /// Its press; null disables it.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Its register: primary, secondary, ghost or danger.
+  /// What the button is for.
   final MinimalButtonVariant variant;
 
-  /// Its size: sm, md or lg.
+  /// Its height.
   final MinimalButtonSize size;
 
-  /// What leads the label: an [Icon] is drawn at the theme's stroke in the
-  /// label's colour; any other widget (a key cap, a count) as given.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Fill the available width (a sheet's sole action, a sticky footer).
+  /// Whether it fills the width, up to [MinimalLayout.controlMax] on a window
+  /// wider than a phone.
   final bool expand;
 
-  /// Whether its action is under way: a spinner leads the label, and the
-  /// button takes no presses without dimming.
+  /// Whether its action is running: it shows a spinner and can't be pressed.
   final bool busy;
 
-  /// This button's style, over its variant's component theme.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style, over the theme's for its [variant], such as
+  /// [MinimalComponentThemes.primaryButton].
   final MinimalStyle? style;
 
   /// {@template minimal.focusNode}
@@ -251,7 +243,7 @@ class MinimalButton extends StatelessWidget {
   }
 }
 
-/// A busy button's icon-sized spinner. It stays still under reduced motion.
+/// The spinner of a busy button.
 class _BusyMark extends StatefulWidget {
   const _BusyMark({required this.size, required this.ink});
 
@@ -307,7 +299,7 @@ class _BusyPainter extends CustomPainter {
 
   final Color ink;
 
-  /// The ring's stroke, a glyph's.
+  /// How thick the spinner is.
   static const double _stroke = 1.5;
 
   @override

@@ -20,17 +20,17 @@ A description list sets labels and their values in pairs.
 
 `MinimalProperty(…)`
 
-- `required Widget icon`: Its glyph.
-- `required String label`: What it is.
-- `String? value`: Its value; null for none yet.
-- `String? detail`: A quiet tail after the value, set off by a middle dot: `best 21d`.
-- `bool mono = false`: Print `value` in mono (a time, an id, a date).
-- `MinimalTone? tone`: A status dot before the value, in the tone's colour.
-- `Widget? child`: The value as a widget, in place of `value`.
-- `String? placeholder`: What an empty property prints.
-- `String? semanticValue`: The value as a screen reader says it, in place of `value` or of what a `child` announces.
-- `VoidCallback? onPressed`: Edit the property; null for a row that only reads.
-- `List<MinimalMenuItem>? items`: The property's choices, opened as a menu from the value, on its leading edge; the current one carries `selected: true`.
+- `required Widget icon`: The icon.
+- `required String label`: The label.
+- `String? value`: The value; null shows `placeholder`.
+- `String? detail`: A note after `value`, such as `best 21d`.
+- `bool mono = false`: Whether `value` is in Geist Mono, for a number, an id or a time.
+- `MinimalTone? tone`: The colour of a dot before `value`; null for none.
+- `Widget? child`: A widget in place of `value`.
+- `String? placeholder`: Shown when there is no value; `MinimalLocalizations.empty` when null.
+- `String? semanticValue`: What a screen reader reads in place of `value` or `child`.
+- `VoidCallback? onPressed`: Called when pressed.
+- `List<MinimalMenuItem>? items`: The values to choose from, in a menu.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

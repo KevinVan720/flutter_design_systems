@@ -16,10 +16,10 @@ A tour leads people through a screen, one part at a time.
 - `required List<MinimalTourStep> steps`: The steps, `MinimalTourStep`s in order: each a `target` (a GlobalKey on the part it points at; none for a card of its own), a `title`, a `description` and a `side`.
 - `required int? step`: The step showing, or null while the tour is off.
 - `required ValueChanged<int?> onStepChanged`: Called with the next step, or null when the tour ends.
-- `VoidCallback? onFinish`: Called when Done on the last step ends the tour.
-- `VoidCallback? onSkip`: Called when Skip or Escape ends the tour.
+- `VoidCallback? onFinish`: Called when the reader is done with the last step.
+- `VoidCallback? onSkip`: Called when the reader leaves the tour early, with its button or Escape.
 - `double width = 320`: The card's greatest width.
-- `required Widget child`: The screen the tour is of.
+- `required Widget child`: The screen.
 
 ## Its pieces
 
@@ -27,12 +27,12 @@ A tour leads people through a screen, one part at a time.
 
 `MinimalTourStep(…)`
 
-- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget the step points at.
-- `required String title`: What the step is about, in a few words; a screen reader hears it with the step's place ("Search, Step 1 of 3").
-- `Widget? description`: What to know about it.
-- `Widget? media`: A picture over the words.
-- `RawPopoverSide side = RawPopoverSide.below`: The side of the target the card takes where there is room; it takes the other where there is not.
-- `bool targetInteractive = false`: Whether the target takes presses through the dim, to be tried while the step shows.
+- `GlobalKey<State<StatefulWidget>>? target`: The key of the widget it points at; null for a card in the middle of the screen.
+- `required String title`: The title.
+- `Widget? description`: More text under the title.
+- `Widget? media`: A picture above the text.
+- `RawPopoverSide side = RawPopoverSide.below`: The side of the widget where the card stands, when there is room.
+- `bool targetInteractive = false`: Whether the widget can be pressed during the step, to try it.
 
 Used with it: [`MinimalButton`](button.md).
 

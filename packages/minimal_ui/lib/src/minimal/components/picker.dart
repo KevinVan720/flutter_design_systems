@@ -1,5 +1,4 @@
-/// The picker row, its options and the single-choice list it opens as a
-/// menu or a sheet.
+/// A select: a form row that shows the value and opens the options.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -22,16 +21,14 @@ import 'pressable.dart';
 import 'selection.dart';
 import 'sheet.dart';
 
-/// One choice a picker offers: a stable [value], the [label] it prints, an
-/// optional explanation and glyph. A disabled option shows but cannot be
-/// chosen.
+/// An option of a [MinimalSelect].
 ///
 /// ```dart
 /// MinimalSelectOption('evening', 'Evening', icon: Icon(LucideIcons.moon))
 /// ```
 @immutable
 class MinimalSelectOption<T> {
-  /// An option saying [label].
+  /// An option of [value], labelled [label].
   const MinimalSelectOption(
     this.value,
     this.label, {
@@ -41,55 +38,43 @@ class MinimalSelectOption<T> {
     this.icon,
   });
 
-  /// What choosing this option reports.
+  /// Its value.
   final T value;
 
-  /// What it says: the text drawn, heard and found by a letter key.
+  /// Its label, also read by a screen reader and found by typing.
   final String label;
 
-  /// A widget drawn in [label]'s place (as Flutter's
-  /// `DropdownMenuEntry.labelWidget`), in the menu, the sheet and the row;
-  /// [label] stays what a screen reader hears.
+  /// Custom content in place of [label], as `DropdownMenuEntry.labelWidget`.
   final Widget? labelWidget;
 
-  /// A line under the label, in the sheet's list (a menu prints labels
-  /// only).
+  /// A second line. Only [MinimalSelectPresentation.sheet] shows it.
   final Widget? subtitle;
 
   /// Whether it can be chosen.
   final bool enabled;
 
-  /// A glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 }
 
-/// Where a [MinimalSelect] opens its choices: the anchored [MinimalMenu] for
-/// a short set, a sheet holding a [MinimalSelectionGroup] for a longer one or
-/// one whose options need their subtitles.
+/// Where a [MinimalSelect] shows its options.
 enum MinimalSelectPresentation {
-  /// The anchored menu, for a short set.
+  /// In a menu, for a few options.
   menu,
 
-  /// A sheet of rows, for a longer set or one with subtitles.
+  /// In a sheet, for many options or ones with a [MinimalSelectOption.subtitle].
   sheet,
 }
 
-/// A form row that shows the current choice and opens the rest: the label
-/// in the quiet text colour at the start, the chosen value (its glyph, its label)
-/// in the text colour at the end over an up-down chevron — or a forward chevron
-/// when it opens a sheet. A 44 px hairline row, like every Minimal form
-/// row: rows that follow one another stand hairline to hairline, with no gap
-/// between them, as a settings list's do; with no [onChanged] or no options it is disabled: it dims, and its
-/// value takes the quiet text colour, so it never reads stronger than an enabled
-/// row's.
-/// It rules itself: stand it in a `MinimalFormSection`, never in a
-/// `MinimalListSection`.
+/// A form row that shows the selected value and opens a list to choose another.
+///
+/// Put it in a `MinimalFormSection`, not in a `MinimalListSection`, which would draw a second line.
 ///
 /// ```dart
 /// MinimalSelect(labelText: 'Repeats', value: repeat, options: repeats, onChanged: setRepeat)
 /// ```
 class MinimalSelect<T> extends StatefulWidget {
-  /// A form row choosing one of [options].
+  /// A row labelled [labelText] for choosing one of [options].
   const MinimalSelect({
     super.key,
     required this.labelText,
@@ -108,35 +93,31 @@ class MinimalSelect<T> extends StatefulWidget {
     this.invalid = false,
   });
 
-  /// What it chooses: the row's words, the sheet's title and the menu's
-  /// name for a screen reader.
+  /// The label, also the title of the sheet.
   final String labelText;
 
-  /// The row's label as a widget, drawn in [labelText]'s place in the
-  /// label's type and colour; [labelText] stays what a screen reader hears.
+  /// Custom label content; a screen reader still reads [labelText].
   final Widget? label;
 
-  /// The chosen option's [MinimalSelectOption.value]; null prints
-  /// [hintText].
+  /// The selected value; null shows [hintText].
   final T? value;
 
-  /// The choices, in order.
+  /// The options.
   final List<MinimalSelectOption<T>> options;
 
-  /// Called with the chosen option's value; null disables the row.
+  /// Called with the value that is selected; null disables it, and so does an empty [options].
   final ValueChanged<T>? onChanged;
 
-  /// Where the choices open: a menu or a sheet.
+  /// Whether the options open in a menu or in a sheet.
   final MinimalSelectPresentation presentation;
 
-  /// What the row prints while nothing is chosen.
+  /// Shown while nothing is selected; [MinimalLocalizations.choose] when null.
   final String? hintText;
 
-  /// The hint as a widget, drawn in [hintText]'s place while nothing is
-  /// chosen; [hintText] (else "Choose") stays what a screen reader hears.
+  /// Custom hint content; a screen reader still reads [hintText].
   final Widget? hint;
 
-  /// A glyph before the label, the property-row register.
+  /// An icon before the label.
   final Widget? icon;
 
   /// {@macro minimal.focusNode}
@@ -145,26 +126,16 @@ class MinimalSelect<T> extends StatefulWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The row's style, over `components.select`, for its state
-  /// (`disabled`): `fill` is its surface (none unless given), `shape`,
-  /// `borderRadius` and `corners` outline the surface and its pressed overlay,
-  /// `side` (or `edge`) is the rule at its foot, `depth` and `shadows`
-  /// lift it, `padding` is its space above and below, `minimumSize`,
-  /// `maximumSize` and `fixedSize` hold its height, `foreground` colours the
-  /// chosen value (the label keeps the quiet text colour), `textStyle` merges over
-  /// both, `iconColor` and `iconSize` set the glyphs, and `tapTargetSize`
-  /// raises its press target.
+  /// Its style, over [MinimalComponentThemes.select]. `foregroundColor` is the value's colour, `side` the line below
+  /// the row.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// What is wrong, under the row in the destructive colour, as a
-  /// [MinimalFormField] prints it; the row's rule and focus ring turn
-  /// destructive and it is heard as invalid. Inside a [MinimalFormField],
-  /// leave it null and give the field the error.
+  /// The error text under it. In a [MinimalFormField], give it to the field instead.
   final String? errorText;
 
-  /// Whether the choice is wrong with no message of its own (shadcn/ui's
-  /// `aria-invalid` on the trigger): the rule and the focus ring in the
-  /// destructive colour, heard as invalid.
+  /// Whether the row is red without an error text, for an app that shows the error elsewhere.
   final bool invalid;
 
   @override

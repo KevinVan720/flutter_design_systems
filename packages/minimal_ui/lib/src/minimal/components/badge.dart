@@ -1,4 +1,4 @@
-/// A count, or a dot, on the corner of a glyph or a surface.
+/// A number or a dot on the corner of something.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -11,24 +11,14 @@ import '../helpers/styled.dart';
 import '../theme.dart';
 import 'tag.dart';
 
-/// A count on the corner of what it counts — unread messages on the inbox
-/// glyph, a new comment on an avatar: a 16 px capsule (`shapes.pill`) in the
-/// [tone]'s fill with the count in mono, past [max] as "99+"; a neutral
-/// count is a neutral tag's, the muted fill in a hairline with the count
-/// in the text colour. With no [count] it is a 8 px dot: something new, no number
-/// (a neutral one in the faint text colour). It wears a ring of
-/// the background colour, concentric outside its own edge, so it stays clear
-/// of whatever it sits on. Without a [child] it stands alone (a nav row's
-/// count).
-///
-/// [style] dresses one badge, `components.badge` every one: fill,
-/// foreground, edge or side (the ring), shape, textStyle and minimumSize.
+/// A number on the corner of an icon or an avatar, such as unread messages.
+/// Without a [count] it is a dot.
 ///
 /// ```dart
 /// MinimalBadge(count: 3, child: MinimalIcon(LucideIcons.bell))
 /// ```
 class MinimalBadge extends StatelessWidget {
-  /// A count or a dot.
+  /// A badge with [count], on the corner of [child].
   const MinimalBadge({
     super.key,
     this.count,
@@ -39,27 +29,27 @@ class MinimalBadge extends StatelessWidget {
     this.style,
   });
 
-  /// The number; null draws a dot.
+  /// The number; null shows a dot.
   final int? count;
 
-  /// What carries the badge on its top-end corner; null stands it alone.
+  /// What it stands on; null shows only the badge.
   final Widget? child;
 
-  /// Above this the badge reads "[max]+".
+  /// The largest number; above it the badge says "99+".
   final int max;
 
-  /// The fill: danger for something to deal with, neutral for a plain
-  /// count, a status tone for a status (success for someone online). The
-  /// accent belongs to the act to take, so a mark that is none stays off it.
+  /// What it means, which gives it its colour.
   final MinimalTone tone;
 
-  /// What a screen reader hears ("3 unread"); null says the count.
+  /// What a screen reader reads, such as "3 unread". When null, it reads the
+  /// number, and nothing for a dot.
   final String? semanticLabel;
 
-  /// This badge's style, over `components.badge`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Its style, over [MinimalComponentThemes.badge]. `side` is the ring around
+  /// it.
+  ///
+  /// Doesn't use `iconSize`, `depth`, `shadows`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
   static const double _height = 16;
@@ -205,11 +195,8 @@ class MinimalBadge extends StatelessWidget {
   }
 }
 
-/// Where a badge stands on its host's top-end corner. A count's first
-/// round end is centred on the corner itself, so it covers no more than
-/// that corner of the glyph it counts, at 16 px as at 24, and a longer
-/// count ("99+", or any count in large text) grows outward, away from the
-/// glyph, rather than across it; a dot overhangs the corner by 1 px.
+/// Places a badge on the corner of its child, so that a long number grows away
+/// from it.
 class _Corner extends SingleChildLayoutDelegate {
   const _Corner({required this.dot, required this.rtl});
 

@@ -12,27 +12,13 @@ import '../theme.dart';
 import 'card.dart';
 import 'img.dart';
 
-/// A person's circle — 24 in a dense row or a stack, 28 by default, 32
-/// beside a heading. With no imagery it draws deterministic initials in
-/// colour on a quiet neutral fill whose shade steps by the name, so a person
-/// is never a blank silhouette, the same person is always the same shade,
-/// and an avatar never borrows the accent or a status colour: identity is not
-/// meaning.
-///
-/// [photo] shows their photograph; the initials stand while it loads and
-/// if it fails, so an avatar is never a wrong picture. Announced as an image
-/// of [name].
-///
-/// A disc whatever `shapes` says: an avatar is round by meaning. [style]
-/// dresses one, `components.avatar` every one: fill, foreground (the
-/// initials), edge or side, shape (a shaped plate for the initials and the
-/// picture alike) and textStyle.
+/// A person as a round picture, or as their initials when there is none.
 ///
 /// ```dart
 /// MinimalAvatar('Hanna Berg', size: 24)
 /// ```
 class MinimalAvatar extends StatelessWidget {
-  /// [name]'s avatar, [size] across.
+  /// The avatar of [name].
   const MinimalAvatar(
     this.name, {
     super.key,
@@ -42,26 +28,29 @@ class MinimalAvatar extends StatelessWidget {
     this.style,
   });
 
-  /// Whose it is: its initials and its spoken label.
+  /// The person's name: gives the initials, and is the name for a screen
+  /// reader.
   final String name;
 
-  /// Its diameter at the default text scale. Up to 40 (a row's register)
-  /// it grows with the reader's text; a larger disc keeps it.
+  /// Its width and height. Up to 40 it grows with the reader's text size.
   final double size;
 
-  /// A placeholder picture in place of the initials.
+  /// A drawn picture in place of the initials. A [photo] is shown instead of
+  /// it.
   final MinimalPlaceholderImage? image;
 
-  /// Their photograph, over the initials once it loads.
+  /// A photo. Until it is loaded, or when it can't be, the initials show.
   final ImageProvider? photo;
 
-  /// This avatar's style, over `components.avatar`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Its style, over [MinimalComponentThemes.avatar]. `foregroundColor` is for
+  /// the initials.
+  ///
+  /// Doesn't use `padding`, `iconSize`, `depth`, `shadows`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// The initials [name] prints: the first letter of its first two words,
-  /// in [locale]'s capitals ([upperCaseFor]).
+  /// The initials of [name]: the first letters of its first two words, in the
+  /// capitals of [locale].
   static String initialsOf(String name, {Locale? locale}) => name
       .trim()
       .split(RegExp(r'\s+'))
@@ -69,12 +58,8 @@ class MinimalAvatar extends StatelessWidget {
       .map((w) => w.isEmpty ? '' : upperCaseFor(w[0], locale))
       .join();
 
-  /// The fill and the text colour [name]'s initials wear under [t]. A name picks
-  /// one of [_steps] shades of the preset's own neutral (its muted fill's
-  /// tint, at stepped lightness), so a stack shows distinct avatars without a
-  /// colour that would read as meaning; the text colour is the foreground, which
-  /// clears AA on every shade. String.hashCode is not stable across runs,
-  /// so the hash is its own arithmetic.
+  /// The colours of the initials of [name]: always the same grey for the same
+  /// name.
   static ({Color fill, Color ink}) colorsOf(String name, MinimalThemeData t) {
     var hash = 0;
     for (final code in name.codeUnits) {
@@ -105,11 +90,10 @@ class MinimalAvatar extends StatelessWidget {
     );
   }
 
-  /// How many shades an avatar can wear.
+  /// How many greys there are.
   static const int _steps = 6;
 
-  /// The initials' size: a share of the disc, never under the smallest
-  /// legible cap (a 24 px avatar in a dense row).
+  /// The font size of the initials in an avatar of [size].
   static double initialsSizeOf(double size) =>
       math.max(size * 0.38, _initialsFloor);
   static const double _initialsFloor = 10;
@@ -160,14 +144,13 @@ class MinimalAvatar extends StatelessWidget {
     );
   }
 
-  /// The largest disc that grows with the reader's text: a row's.
+  /// The largest avatar that grows with the reader's text size.
   static const double _rowMax = 40;
 
   static double _sideOf(BuildContext context, double size) =>
       size > _rowMax ? size : MediaQuery.textScalerOf(context).scale(size);
 
-  /// The plate: a disc by role, but a layer's `shape` or `borderRadius` as
-  /// given, and its `corners` held over the full step; null, the disc.
+  /// The shape from the style; null for the usual circle.
   static OutlinedBorder? _plate(MinimalThemeData t, RawStyleOf so) =>
       so.shape ??
       so.radiusOutline(t) ??
@@ -240,20 +223,14 @@ class MinimalAvatar extends StatelessWidget {
   }
 }
 
-/// An overlapping row of avatars with a `+N` overflow disc — the members of
-/// a project, the people on a thread. Each circle stands in a ring of the
-/// background the stack stands on — the page, or the card around it — and that
-/// ring alone cuts neighbours apart: in a stack an avatar's own faint border
-/// takes the background's colour too, so no grey line runs between two avatars.
-/// The first avatar stands at the start edge and each next one toward the
-/// end, so right to left the stack reads from the right, as its names do.
-/// Announced as one image listing the names.
+/// Avatars that overlap, such as the members of a project. Those past [max] are
+/// a number, such as "+3".
 ///
 /// ```dart
 /// MinimalAvatarGroup(['Hanna Berg', 'Oskar Lind', 'Ines Duarte'], max: 3)
 /// ```
 class MinimalAvatarGroup extends StatelessWidget {
-  /// The avatars of [names], overlapping.
+  /// The avatars of [names].
   const MinimalAvatarGroup(
     this.names, {
     super.key,
@@ -262,32 +239,28 @@ class MinimalAvatarGroup extends StatelessWidget {
     this.style,
   });
 
-  /// Whose they are, in order.
+  /// The names of the people.
   final List<String> names;
 
-  /// Each circle's outer size, its ring included; null takes the style's
-  /// size, else 24.
+  /// The width and height of an avatar with its ring; null uses the style's
+  /// size, or 24.
   final double? size;
 
-  /// The stack's style, over `components.avatarGroup`: `side` the ring round
-  /// each avatar (its colour, the background's unless given, and its width), or
-  /// `edge` its colour alone; `fill` the overflow disc, `foreground` and
-  /// `textStyle` its figure; `shape`, `borderRadius` and `corners` the
-  /// ring's and the disc's outline (each avatar's own is `components.avatar`'s);
-  /// and `minimumSize`, `maximumSize` and `fixedSize` a circle's size. The
-  /// ring is `side`, not space: `padding`, `iconColor`, `iconSize`,
-  /// `shadows` and `depth` do not apply.
+  /// Its style, over [MinimalComponentThemes.avatarGroup]. `side` is the ring
+  /// around each avatar; `backgroundColor`, `foregroundColor` and `textStyle`
+  /// are for the number.
+  ///
+  /// Doesn't use `padding`, `iconSize`, `depth`, `shadows`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// How many avatars show before the rest fold into `+N`.
+  /// How many avatars are shown.
   final int max;
 
-  /// How much of each circle the next one covers at most: enough to read
-  /// as a stack, and less where two initials would be bitten (build).
+  /// How much of an avatar the next one covers at most.
   static const double _overlapRatio = 0.2;
 
-  /// The ring of background round each avatar; the avatar's own border, in the background
-  /// too, widens the cut between neighbours by a hairline.
+  /// The width of the ring around each avatar.
   static const double _ring = 1.5;
 
   @override

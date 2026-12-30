@@ -4,7 +4,7 @@
 
 Opens a dialog and waits for its answer.
 
-`showMinimalDialog<T>(context, …)` gives `Future<T?>`: Raise the dialog `builder` returns over the whole app and wait for its answer: what the route is popped with, null when the scrim or Escape dismisses it.
+`showMinimalDialog<T>(context, …)` gives `Future<T?>`: Opens the dialog that `builder` returns and waits for its answer; null when it was closed without one.
 
 - `BuildContext context`
 - `required WidgetBuilder builder`
@@ -18,26 +18,26 @@ The field a message is written in, growing line by line.
 
 `MinimalComposer(…)`
 
-- `TextEditingController? controller`: The draft; null keeps one of its own.
-- `String? hintText`: Unstated, "Message" (messages) or "Leave a comment…" (assistant).
-- `ValueChanged<String>? onSend`: Sends the trimmed draft; the field then clears itself.
-- `bool sendOnEnter = true`: Whether Enter on a computer's keyboard sends, as in a messenger, and Shift+Enter starts a line.
-- `VoidCallback? onAttach`: Opens a file picker: the attach control; null hides it.
-- `VoidCallback? onVoice`: Starts a voice message: the microphone in an empty draft; null hides it.
-- `VoidCallback? onDictate`: Starts dictation into the draft (assistant); null hides it.
-- `VoidCallback? onStop`: Stops a streaming reply: the send seat while `busy`.
-- `VoidCallback? onModel`: Opens the model or visibility choice behind the `model` pill; null hides the pill.
-- `VoidCallback? onRemoveAttachment`: Removes the `attachment` chip.
-- `String? attachment`: A file riding with the draft, shown as a chip above the text.
-- `String? model`: The assistant toolbar's pill label (a model, a visibility); the pill shows when this and `onModel` are both set.
-- `bool busy = false`: A reply is streaming: send becomes stop.
-- `bool enabled = true`: False dims the whole box once and takes no text, taps or focus; its controls leave the semantics tree, the field announcing it disabled.
+- `TextEditingController? controller`: The text controller; null creates one.
+- `String? hintText`: Shown while it is empty; `MinimalLocalizations.composerHint` when null.
+- `ValueChanged<String>? onSend`: Called with the text when it is sent; null disables the send button.
+- `bool sendOnEnter = true`: Whether Enter on a computer's keyboard sends the message, and Shift+Enter starts a new line.
+- `VoidCallback? onAttach`: Called by a button to add a file; null leaves the button out.
+- `VoidCallback? onVoice`: Called by a microphone button, which stands in place of the send button while there is no text; null leaves it out.
+- `VoidCallback? onDictate`: Called by a button for dictation; null leaves the button out.
+- `VoidCallback? onStop`: Called by the stop button while `busy`; null disables it.
+- `VoidCallback? onModel`: Called by the button labelled `model`; null leaves the button out.
+- `VoidCallback? onRemoveAttachment`: Called by the button that removes the `attachment`; null disables it.
+- `String? attachment`: The name of a file that goes with the message, shown above the text.
+- `String? model`: The label of a button below the text, such as the name of a model.
+- `bool busy = false`: Whether an answer is being written: the send button is then a stop button.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `MinimalComposerVariant variant = MinimalComposerVariant.messages`: Its register: messages (a chat) or assistant.
-- `Widget? action`: A flow-owned action in the send seat (usually a `MinimalComposerAction`); it owns its own enabled state.
-- `ValueChanged<String>? onChanged`: Reports each edit of the draft.
+- `MinimalComposerVariant variant = MinimalComposerVariant.messages`: Whether it is for a chat or for an assistant.
+- `Widget? action`: Your own button in place of the send button, usually a `MinimalComposerAction`.
+- `ValueChanged<String>? onChanged`: Called as the text changes.
 - `FocusNode? focusNode`
-- `String? suggestion`: How the draft could go on, whole (as `MinimalTextField.suggestion`).
+- `String? suggestion`: The whole text as it could go on, as `MinimalTextField.suggestion`.
 
 ## `MinimalHoldToConfirm`
 
@@ -45,14 +45,14 @@ A button that fills while it is held, for what can't be undone.
 
 `MinimalHoldToConfirm(…)`
 
-- `required String label`: The words on the button: what holding does.
-- `required RawConfirmCallback? onConfirm`: Called once it is full; null turns it off.
-- `Duration duration = const Duration(milliseconds: 1100)`: How long it is held.
-- `String? workingLabel`: The words while `onConfirm`'s Future runs; null: "Working".
-- `String? doneLabel`: The words once it is done; null: "Done".
-- `Widget? icon`: The glyph before the words; null: none.
-- `bool isDestructiveAction = false`: Whether it deletes something: its words, and what fills it, are in the destructive colour.
-- `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
+- `required String label`: The label, which says what holding does.
+- `required RawConfirmCallback? onConfirm`: Called when the button is full; null disables it.
+- `Duration duration = const Duration(milliseconds: 1100)`: How long it has to be held.
+- `String? workingLabel`: The label while `onConfirm` is running; "Working" when null.
+- `String? doneLabel`: The label when it is done; "Done" when null.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether it deletes something: it is red.
+- `RawConfirmErrorCallback? onError`: Called with the error when `onConfirm` fails; null reports it to Flutter.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

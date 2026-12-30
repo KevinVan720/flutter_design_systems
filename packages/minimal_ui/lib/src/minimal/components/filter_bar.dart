@@ -16,26 +16,19 @@ import '../helpers/slots.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// A filter's side padding (shared through [MinimalChromeMetrics]).
+/// The padding of a filter.
 abstract final class _FilterMetrics {
   static const double pad = MinimalChromeMetrics.filterPad;
 }
 
-/// One count filter: a quiet word with its mono count beside it (`Open 2`).
-/// The selected filter takes an colour hairline and the text colour at medium weight,
-/// as a chosen chip does; the rest print in the secondary colour on nothing at
-/// all.
-///
-/// A set of them lives in a [MinimalFilterBar], one selected at a time, the
-/// page holding the index. A screen reader meets the bar as a radio group and
-/// each filter as a radio of it, checked when selected, as ui_core's
-/// `RawSegmentedButton` says a single choice.
+/// A filter for a list, such as "Open 2". Put several in a [MinimalFilterBar];
+/// one of them is selected, and your app keeps which.
 ///
 /// ```dart
 /// MinimalFilter(const Text('Open'), count: 2, selected: view == 1, onPressed: () => setView(1))
 /// ```
 class MinimalFilter extends StatelessWidget {
-  /// A filter saying [label].
+  /// A filter labelled [label].
   const MinimalFilter(
     this.label, {
     super.key,
@@ -49,28 +42,26 @@ class MinimalFilter extends StatelessWidget {
     this.style,
   });
 
-  /// What it filters by.
+  /// The label.
   final Widget label;
 
-  /// How many records the filter keeps, printed in mono after the label;
-  /// null prints none.
+  /// A number after the label, such as how many rows it leaves; null for none.
   final int? count;
 
-  /// A glyph before the label, for filters by kind.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// A drawn mark before the label in place of [icon] — a filter by status
-  /// leads with the state's own glyph:
-  /// `leading: MinimalStatusIcon(MinimalTaskStatus.done, size: 14)`.
+  /// Something of your own before the label in place of [icon], such as a
+  /// `MinimalStatusIcon`.
   final Widget? leading;
 
-  /// Whether it is on.
+  /// Whether it is selected.
   final bool selected;
 
-  /// Null disables the filter (a view with nothing to show yet).
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The filter's height: a small control's.
+  /// The height of a filter.
   static const double height = MinimalChromeMetrics.controlSm;
 
   /// {@macro minimal.focusNode}
@@ -79,14 +70,9 @@ class MinimalFilter extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The filter's style, over `components.filter`, for its state
-  /// (`selected`, `hovered`, `pressed`, `focused`, `disabled`): `fill` its
-  /// surface (the hover tint unless given), `side` (or `edge`) its border (the
-  /// colour's hairline while selected, unless given), `shape`, `borderRadius`
-  /// and `corners` its outline, `shadows` and `depth` a lift, `padding`
-  /// its space, `minimumSize`, `maximumSize` and `fixedSize` its size,
-  /// `foreground` and `textStyle` the label's colour and text style, `iconColor`
-  /// and `iconSize` the glyph, and `tapTargetSize` the press target.
+  /// Its style, over [MinimalComponentThemes.filter].
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
   @override
@@ -238,17 +224,14 @@ class MinimalFilter extends StatelessWidget {
   }
 }
 
-/// A strip of [MinimalFilter]s over a list: full bleed, a hairline under it,
-/// the filters left to right with a [trailing] control (a display menu, a
-/// sort) held at the end, at the filters' height (a `small` icon button). When the filters outrun the width — more of them,
-/// or a larger text scale — they scroll sideways rather than wrap, so the
-/// list below never moves.
+/// A row of [MinimalFilter]s above a list. It scrolls sideways when they don't
+/// fit.
 ///
 /// ```dart
 /// MinimalFilterBar(children: [for (final (i, f) in filters.indexed) MinimalFilter(Text(f.label), count: f.count, selected: i == view, onPressed: () => setView(i))])
 /// ```
 class MinimalFilterBar extends StatelessWidget {
-  /// A row of filters.
+  /// A row of [children].
   const MinimalFilterBar({
     super.key,
     required this.children,
@@ -261,29 +244,23 @@ class MinimalFilterBar extends StatelessWidget {
   /// The filters, usually [MinimalFilter]s.
   final List<Widget> children;
 
-  /// A control held at the strip's end, outside the scroll.
+  /// Something at the end that doesn't scroll, such as a button to sort.
   final Widget? trailing;
 
-  /// Draw the hairline under the strip; off when a table header or another
-  /// rule already follows.
+  /// Whether it has a line below.
   final bool divider;
 
-  /// The strip's inset, start and end in reading order: the trailing
-  /// control keeps [EdgeInsetsDirectional.end] on its far side. Null takes
-  /// the style's `padding`, else [defaultPadding].
+  /// The padding; null uses the style's, or [defaultPadding].
   final EdgeInsetsDirectional? padding;
 
-  /// The strip's style, over `components.filterBar`: `fill` its band (none
-  /// unless given), `side` (or `edge`) the rule under it (with [divider]),
-  /// `shadows` and `depth` a lift, `padding` its inset, and
-  /// `minimumSize`, `maximumSize` and `fixedSize` its size. A full-bleed
-  /// band with no words or glyph of its own: `shape`, `borderRadius`,
-  /// `corners`, `foreground`, `textStyle`, `iconColor` and `iconSize` do
-  /// not apply (each filter reads its own style).
+  /// Its style, over [MinimalComponentThemes.filterBar]. `side` is the line of
+  /// [divider].
+  ///
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `padding`,
+  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final MinimalStyle? style;
 
-  /// The strip's inset: the gutter, so the first filter's frame stands on
-  /// the page's keyline with the rows under it.
+  /// The padding when none is given.
   static const EdgeInsetsDirectional defaultPadding =
       EdgeInsetsDirectional.symmetric(
         horizontal: MinimalChromeMetrics.gutter,

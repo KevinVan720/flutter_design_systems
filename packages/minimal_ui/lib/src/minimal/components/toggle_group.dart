@@ -1,5 +1,4 @@
-/// A row of toggles: one choice of several, or any number (bold, italic,
-/// underline), painted on ui_core's toggle group.
+/// A row of buttons that switch things on and off.
 library;
 
 import 'dart:math' as math;
@@ -20,15 +19,15 @@ import '../helpers/tap_band.dart';
 import '../helpers/slots.dart';
 import '../theme.dart';
 
-/// One toggle of a [MinimalToggleGroup]: the [value] it stands for, its
-/// [label], a 16 px [icon], or both. An icon alone needs a [semanticLabel].
+/// A button of a [MinimalToggleGroup]. With only an [icon] it needs a
+/// [semanticLabel].
 ///
 /// ```dart
 /// MinimalToggleItem('bold', icon: Icon(LucideIcons.bold), semanticLabel: 'Bold')
 /// ```
 @immutable
 class MinimalToggleItem<T> {
-  /// A toggle for [value].
+  /// A button for [value], with a label, an icon or both.
   const MinimalToggleItem(
     this.value, {
     this.label,
@@ -37,46 +36,32 @@ class MinimalToggleItem<T> {
     this.enabled = true,
   }) : assert(label != null || icon != null, 'a toggle shows words or a glyph');
 
-  /// What turning this toggle on reports.
+  /// Its value.
   final T value;
 
-  /// The toggle's words.
+  /// The label.
   final Widget? label;
 
-  /// A glyph before the text, or alone.
+  /// An icon, before the label or alone.
   final Widget? icon;
 
-  /// What a screen reader calls it; the [label] unstated.
+  /// The name for a screen reader; null uses the text of [label].
   final String? semanticLabel;
 
   /// Whether it can be used.
   final bool enabled;
 }
 
-/// A strip of toggles, as a toolbar holds them: text formats (any number on,
-/// `multiple: true`), or one view of several (one on). An outlined 32 px
-/// strip (28 with `small: true`) of cells edge to edge, a hairline between
-/// them; an on cell's glyph and words take the full text colour (the text at medium
-/// weight), an off one the muted text colour. `outlined: false` leaves the strip out: loose ghost
-/// toggles for a toolbar that draws its own frame.
+/// Joined buttons that switch things on and off, such as bold and italic. One
+/// can be on at a time, or any number with [multiSelectionEnabled].
 ///
-/// One tab stop for the group, at its chosen item (or its first); the arrows
-/// move along it, Home and End go to its ends, Space and Enter press. One
-/// choice announces a radio group; several, a set of toggle buttons. The
-/// behaviour is ui_core's ([RawSegmentedButton]); Minimal paints it. A
-/// segmented control that slides a thumb is [MinimalSegmentedButton].
-///
-/// [style] dresses one group. Per toggle, resolved with
-/// [WidgetState.selected] on an on one: fill, foreground, textStyle,
-/// iconSize and padding. The strip: edge or side, shape (else
-/// `shapes.small`; each cell takes its share of the outline) and
-/// minimumSize (its height).
+/// It is one Tab stop; the arrow keys move along it and Space presses.
 ///
 /// ```dart
 /// MinimalToggleGroup<String>(items: const [MinimalToggleItem('b', icon: Icon(LucideIcons.bold), semanticLabel: 'Bold'), MinimalToggleItem('i', icon: Icon(LucideIcons.italic), semanticLabel: 'Italic')], selected: formats, multiSelectionEnabled: true, onSelectionChanged: setFormats)
 /// ```
 class MinimalToggleGroup<T> extends StatelessWidget {
-  /// A group of [items], [selected] on.
+  /// A group of [items], those in [selected] on.
   const MinimalToggleGroup({
     super.key,
     required this.items,
@@ -90,37 +75,36 @@ class MinimalToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// The toggles, in order.
+  /// The buttons.
   final List<MinimalToggleItem<T>> items;
 
   /// The values that are on.
   final Set<T> selected;
 
-  /// A press's new set; null disables the group.
+  /// Called with the values that are on after a press; null disables it.
   final ValueChanged<Set<T>>? onSelectionChanged;
 
-  /// Whether any number may be on.
+  /// Whether more than one can be on.
   final bool multiSelectionEnabled;
 
-  /// Whether a one-choice group may be left with none on.
+  /// Whether the last one can be switched off.
   final bool emptySelectionAllowed;
 
-  /// What the group is about, announced before its toggles.
-  ///
-  /// Leave it null inside a [MinimalFormField]: the field's label names the
-  /// control, and a second name would be read twice.
+  /// The name for a screen reader. Leave it null in a [MinimalFormField], whose
+  /// label is read.
   final String? semanticLabel;
 
-  /// The 28 px register, for a dense toolbar.
+  /// Whether it is 28 high instead of 32.
   final bool small;
 
-  /// Draw the strip around the toggles (the default), or leave them loose.
+  /// Whether it has a frame.
   final bool outlined;
 
-  /// This group's style.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Its style. The theme has none for it. `backgroundColor`, `foregroundColor`
+  /// and `textStyle` are for each button, by its state; the border is the
+  /// frame's.
+  ///
+  /// Doesn't use `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override

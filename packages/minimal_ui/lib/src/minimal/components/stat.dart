@@ -1,5 +1,4 @@
-/// A dashboard's figures: [MinimalStat] and the row that holds them, as
-/// separate tiles or one joined strip.
+/// A number with a label, and several of them in a row.
 library;
 
 import 'dart:math' as math;
@@ -20,33 +19,17 @@ import 'tag.dart';
 
 export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatValuePart;
 
-/// A dashboard figure: the uppercase label, the value in mono with tabular
-/// figures, an optional delta and a line of detail, and an optional
-/// sparkline.
+/// A number with a label, such as "Kept 23/28", with an optional change and a
+/// small line of earlier values.
 ///
-/// On its own, or in a [MinimalStatRow], it is a hairline tile on the card
-/// colour, its delta after an arrow that points along time: up or down
-/// toward the end edge, so right to left it leans left, as the sparkline
-/// runs. In a [MinimalStatRow.joined] it is one cell of a single hairline
-/// strip on the background, divided from its neighbours by hairlines, its value
-/// a step smaller and its delta signed (`+12%`) so three or four fit. The
-/// value always prints whole at its size, never scaled down: a row too
-/// narrow for its figures stacks them.
-///
-/// [delta] is the change's magnitude and [deltaUp] its direction; a sign
-/// already on [delta] is dropped. [deltaGood] owns the colour and defaults
-/// to [deltaUp] (higher is better): set it when the two part ways, as for
-/// latency or an error rate. [tone] colours the value itself for a figure that
-/// is the alarm (`Late 4` in [MinimalTone.warning]).
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// Put several side by side in a [MinimalStatRow]. In a grid of your own, a
+/// [RawStatGroup] around them gives their values the same size.
 ///
 /// ```dart
 /// MinimalStat(label: 'Kept', value: '23/28', delta: '4', deltaUp: true)
 /// ```
 class MinimalStat extends StatelessWidget {
-  /// A figure and what it counts.
+  /// The [value], labelled [label].
   const MinimalStat({
     super.key,
     required this.label,
@@ -70,77 +53,70 @@ class MinimalStat extends StatelessWidget {
     this.style,
   });
 
-  /// What the figure counts; printed upper-cased in the label style.
+  /// The label, shown in capitals.
   final String label;
 
-  /// The figure, already formatted (`€1,284`, `12d`, `23/28`).
+  /// The value as text, such as `23/28`.
   final String value;
 
-  /// The change's magnitude, already formatted (`12%`, `3`). A leading sign
-  /// (`+12%`, `−3`) is dropped: [deltaUp] says which way.
+  /// How much it changed, as text such as `12%`. A plus or minus in it is
+  /// dropped; [deltaUp] gives the direction.
   final String? delta;
 
-  /// Which way the number moved: the tile's arrow, the joined cell's sign.
+  /// Whether it went up.
   final bool deltaUp;
 
-  /// Whether that move is good news (the success colour, else the
-  /// destructive one); null takes [deltaUp].
+  /// Whether the change is good, which makes it green, or else red. When null,
+  /// up is good.
   final bool? deltaGood;
 
-  /// The quiet rest of the line: the delta's baseline (`vs last week`) or,
-  /// with no delta, a fact about the figure (`best 21d`).
+  /// A note after the change, such as `vs last week`.
   final String? detail;
 
-  /// A glyph at the label's end, on a tile.
+  /// An icon beside the label. A [MinimalStatRow.joined] doesn't show it.
   final Widget? icon;
 
-  /// Colours the value in a tone; null keeps the foreground.
+  /// What the value means, which gives it its colour; null is the text colour.
   final MinimalTone? tone;
 
-  /// A series drawn as a sparkline under the figure, in the delta's colour.
+  /// Earlier values, drawn as a small line below.
   final List<double>? spark;
 
-  /// The figure in parts, so a unit prints smaller and quieter on the
-  /// figure's baseline (`15h 45m` as `15`, `h`, ` 45`, `m`); null prints
-  /// [value] as one run. A screen reader hears [value].
+  /// The value in parts, so that its units are smaller. A screen reader reads
+  /// [value].
   final List<RawStatValuePart>? valueParts;
 
-  /// A line under the figure, read last (`Updated 5 min ago`).
+  /// A last line, such as `Updated 5 min ago`.
   final String? footnote;
 
-  /// [spark] in one phrase (`rising for 6 weeks`), heard in place of the
-  /// sparkline, which a screen reader skips.
+  /// What a screen reader reads for the line of [spark], such as `rising for 6
+  /// weeks`.
   final String? historySummary;
 
-  /// Prints a tile's value at the giant step, for the one figure a screen
-  /// leads with.
+  /// Whether the value is larger, for the most important one of a page. Not in
+  /// a [MinimalStatRow.joined].
   final bool large;
 
-  /// The cell's share of a [MinimalStatRow.joined] row's width (the cell
-  /// with a sparkline usually takes 1.3).
+  /// Its share of the width in a [MinimalStatRow.joined].
   final double weight;
 
-  /// Whether this cell is a joined row's current filter: a 2 px foot in
-  /// colour under a label in colour, announced as selected.
+  /// Whether it is the selected one, such as the current filter. In a
+  /// [MinimalStatRow.joined] it then has a line below it.
   final bool selected;
 
-  /// Makes the figure a control (opens its breakdown, filters a list to
-  /// it); null leaves it a figure.
+  /// Called when pressed; null for one that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// The width of a selected cell's foot.
+  /// The width of the line below a selected one.
   static const double footWidth = 2;
 
-  /// The value's style: a tile's (mono 600 at 22/28, a step under giant so
-  /// two tiles share a row), or with [joined] a joined cell's (20/26, so
-  /// three or four fit a strip).
+  /// The text style of the value, smaller when [joined].
   static TextStyle valueStyleOf(MinimalThemeData t, {bool joined = false}) =>
       joined
       ? _resized(t.giant, 20, 26, -0.5)
       : _resized(t.giant, 22, 28, -0.4);
 
-  /// [style] at [size]: its word gap, set for its own size, scales with it,
-  /// so `15h 45m` keeps its space at a tile's size.
+  /// [style] in another size, with its word spacing to match.
   static TextStyle _resized(
     TextStyle style,
     double size,
@@ -157,22 +133,17 @@ class MinimalStat extends StatelessWidget {
     );
   }
 
-  /// [delta] with any leading sign (`+`, `-`, `−`, `±`) and the space after
-  /// it dropped: the magnitude a stat prints.
+  /// [delta] without its plus or minus.
   static String magnitude(String delta) =>
       delta.replaceFirst(RegExp(r'^[+\-−±]\s*'), '');
 
-  /// A tile's space: 2 less at the head, where the label's line carries space
-  /// over its capitals, so the text stands an even 14 from the border by eye.
+  /// The padding of a tile.
   static const EdgeInsets _tilePadding = EdgeInsets.fromLTRB(14, 12, 14, 14);
 
-  /// A joined strip's cell: the tile's space a step tighter (12), the head 2
-  /// less for the same reason.
+  /// The padding in a joined row.
   static const EdgeInsets _cellPadding = EdgeInsets.fromLTRB(12, 10, 12, 12);
 
-  /// The width this figure needs to print its value whole on one line: the
-  /// value at its style and the text scale, and the padding (and a tile's
-  /// border) on either side.
+  /// The width the value needs on one line.
   double _need(BuildContext context, {required bool joined}) {
     final t = context.minimalTheme;
     final so = RawStyleOf([this.style, t.components.stat], const {});
@@ -206,18 +177,14 @@ class MinimalStat extends StatelessWidget {
   /// {@macro minimal.autofocus}
   final bool autofocus;
 
-  /// The figure's style, over `components.stat` (`selected` for a joined
-  /// row's current filter): on a tile, `fill` its surface (the surface unless
-  /// given), `side` (or `edge`) its border, `shape`, `borderRadius` and
-  /// `corners` its outline (and the pressed overlay's), `shadows` and `depth` a
-  /// lift, `minimumSize`, `maximumSize` and `fixedSize` its size, and
-  /// `iconColor` and `iconSize` the label's glyph; on a tile or a joined
-  /// cell, `padding` its space, `foreground` and `textStyle` the value's
-  /// colour and text style (measured as drawn, so a row breaks for it), and
-  /// `tapTargetSize` the press target.
+  /// Its style, over [MinimalComponentThemes.stat]. `foregroundColor` and
+  /// `textStyle` are the value's. In a [MinimalStatRow.joined] only these,
+  /// `padding`, `overlayColor` and `tapTargetSize` count.
+  ///
+  /// Also uses `iconColor`.
   final MinimalStyle? style;
 
-  /// The value's type in [so]: a layer's text style over [own], coloured.
+  /// The text style of the value.
   TextStyle _valued(MinimalThemeData t, TextStyle own, RawStyleOf so) {
     final layered = so.textStyle;
     final inked = _inked(t, layered == null ? own : own.merge(layered));
@@ -277,7 +244,7 @@ class MinimalStat extends StatelessWidget {
     );
   }
 
-  /// The sentiment's ink for words and glyphs, and its fill for marks.
+  /// The colours of a change: for its text, and for the line of [spark].
   static (Color, Color) _deltaInks(MinimalThemeData t, RawStatDetails d) =>
       switch (d.sentiment) {
         RawStatSentiment.positive => (t.successText, t.success),
@@ -285,8 +252,7 @@ class MinimalStat extends StatelessWidget {
         RawStatSentiment.neutral => (t.mutedForeground, t.primary),
       };
 
-  /// The figure: its parts in one line, a unit smaller and quieter on the
-  /// figure's baseline; the stat's baseline is the figure's.
+  /// The value, with its units smaller.
   static Widget _figure(
     MinimalThemeData t,
     TextStyle style,
@@ -504,7 +470,7 @@ class MinimalStat extends StatelessWidget {
     return body;
   }
 
-  /// [style] in [tone]'s foreground, or as it is with no tone.
+  /// [style] in the colour of [tone].
   TextStyle _inked(MinimalThemeData t, TextStyle style) => switch (tone) {
     null => style,
     MinimalTone.neutral => style.c(t.foreground),
@@ -555,26 +521,18 @@ class MinimalStat extends StatelessWidget {
   }
 }
 
-/// Figures side by side, matched in height even when their contents differ
-/// (one carries a delta or a sparkline, its neighbour does not): separate
-/// tiles 8 px apart, or with [MinimalStatRow.joined] one bordered strip.
-///
-/// A figure is never scaled down to fit. When one would not print whole in
-/// its share (a phone, large text), the row breaks: four figures go two to
-/// a row, any other count one under another, tiles 8 px apart and a strip's
-/// cells divided by hairlines.
+/// Several stats side by side, as tiles of the same height. When a value
+/// doesn't fit, they stand two in a row or below each other.
 ///
 /// ```dart
 /// MinimalStatRow(children: [streak, kept])
 /// ```
 class MinimalStatRow extends StatelessWidget {
-  /// A row of separate tiles.
+  /// Tiles with a gap between them.
   const MinimalStatRow({super.key, required this.children}) : joined = false;
 
-  /// A back office's headline numbers as ONE instrument: two to four
-  /// [MinimalStat] cells in a single hairline strip on the background,
-  /// divided by hairlines. Each cell's [MinimalStat.weight] sets its share of
-  /// the width.
+  /// Two to four stats in one frame, with lines between them.
+  /// [MinimalStat.weight] sets their widths.
   ///
   /// ```dart
   /// MinimalStatRow.joined(children: [revenue, orders, late])
@@ -582,13 +540,13 @@ class MinimalStatRow extends StatelessWidget {
   const MinimalStatRow.joined({super.key, required this.children})
     : joined = true;
 
-  /// The figures, start to end.
+  /// The stats.
   final List<Widget> children;
 
-  /// Whether the figures are cells of one strip rather than separate tiles.
+  /// Whether they share one frame.
   final bool joined;
 
-  /// The space between tiles, across a row and down a stack.
+  /// The gap between two tiles.
   static const double _tileGap = MinimalSpacing.s8;
 
   @override
@@ -610,8 +568,7 @@ class MinimalStatRow extends StatelessWidget {
   static double _weightOf(Widget child) =>
       child is MinimalStat ? child.weight : 1;
 
-  /// [children] in rows: all in one when each figure prints whole in its
-  /// share of [width], else two to a row for four, else one to a row.
+  /// [children] in rows, so that every value fits.
   List<List<Widget>> _rows(BuildContext context, double width) {
     final n = children.length;
     List<List<Widget>> split(int across) => [
@@ -644,9 +601,8 @@ class MinimalStatRow extends StatelessWidget {
     return split(1);
   }
 
-  /// One row of figures, matched in height, [gap] between them. A strip's
-  /// cells ([strip]) share it by weight and learn which of its bottom
-  /// corners they stand in ([last]: the strip's last row).
+  /// One row of stats. [strip] is for a shared frame, [last] for its lowest
+  /// row.
   Widget _row(
     List<Widget> row,
     Widget gap, {
@@ -733,8 +689,7 @@ class MinimalStatRow extends StatelessWidget {
   }
 }
 
-/// Marks a figure under a [MinimalStatRow.joined] as one of its cells, and
-/// says which of the strip's round bottom corners the cell stands in.
+/// Tells a stat that it is in a shared frame, and in which corner.
 class _JoinedScope extends InheritedWidget {
   const _JoinedScope({
     required this.bottomStart,
@@ -742,10 +697,10 @@ class _JoinedScope extends InheritedWidget {
     required super.child,
   });
 
-  /// Whether the cell stands in the strip's bottom corner at the start.
+  /// Whether it is in the bottom corner at the start.
   final bool bottomStart;
 
-  /// Whether the cell stands in the strip's bottom corner at the end.
+  /// Whether it is in the bottom corner at the end.
   final bool bottomEnd;
 
   static _JoinedScope? of(BuildContext context) =>
@@ -756,10 +711,7 @@ class _JoinedScope extends InheritedWidget {
       oldWidget.bottomStart != bottomStart || oldWidget.bottomEnd != bottomEnd;
 }
 
-/// A selected cell's foot: one straight bar, [width] of colour along its
-/// bottom edge. In a corner of the strip it stops the corner's radius short
-/// of that side, where the corner starts to round, so it neither bends up
-/// the curve nor runs flat across it; right to left as left to right.
+/// Paints the line below a selected stat.
 class _FootPainter extends CustomPainter {
   const _FootPainter({
     required this.color,
@@ -773,7 +725,7 @@ class _FootPainter extends CustomPainter {
   final Color color;
   final double width;
 
-  /// The strip's corner radius inside its border.
+  /// The corner radius of the frame.
   final double corner;
   final bool bottomStart;
   final bool bottomEnd;

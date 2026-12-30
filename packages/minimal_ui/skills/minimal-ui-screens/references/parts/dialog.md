@@ -21,7 +21,7 @@ A dialog puts one message or decision in front of the screen, which waits until 
 - `bool destructive = false`: Applies the destructive treatment to the confirming action.
 - `VoidCallback? onConfirm`: Runs when the reader confirms.
 - `VoidCallback? onCancel`: Runs when the reader cancels.
-- `List<RawDialogAction>? actions`: The answers, in place of the confirm and the cancel, for a question with more than two (Cancel, Discard, Save changes): the dismissive one first, the main one last.
+- `List<RawDialogAction>? actions`: The answers, in place of the confirm and cancel buttons: the one that cancels first, the main one last.
 - `bool? autofocus`: Requests focus for an inline dialog. The raised dialog focuses the safe action.
 - `bool? elevated`: Controls the shadow below the dialog.
 

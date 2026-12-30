@@ -13,32 +13,11 @@ import '../knobs.dart';
 import '../theme.dart';
 import 'pressable.dart';
 
-/// The container for grouped content: the surface inside a 1 px hairline on
-/// the theme's card radius, and never a shadow — Minimal separates what
-/// sits on the page with rules, not elevation.
+/// A card for content that belongs together. With [onPressed] the whole card
+/// can be pressed; with [selected] it is one choice of several.
 ///
-/// [treatment] sets it off the page, the theme's
-/// [MinimalThemeData.cardTreatment] unless given: [MinimalCardTreatment.flat]
-/// is the quiet panel, the same hairline around the [MinimalThemeData.muted]
-/// fill, for a strip of figures or an aside that should read as a well
-/// rather than a sheet of paper; `raised` lifts it on the small shadow,
-/// `tinted` and `inset` fill it. `selected: true`
-/// draws the hairline in the text colour, [MinimalThemeData.foreground], on the same
-/// surface, no tint (the picked plan, the current workspace). With [onPressed]
-/// the whole card is one
-/// control with the system's pressed overlay and focus ring.
-///
-/// Rows, row groups and gutter sections inside a card read it
-/// ([MinimalCard.rowInsetOf]) and stand their text at [inset] from the card's
-/// edge whatever the card's own padding: in a padless card they pad
-/// themselves, in a padded one they take no side padding of their own.
-/// Never a wrapper around a page's main list; a short settings-style group
-/// of rows stands in a card through `MinimalListSection(inset: true)`.
-///
-/// [style] dresses one card, `components.card` every one, resolved with
-/// [WidgetState.selected] when chosen: fill, edge or side, overlay, shape
-/// (else `shapes.medium`) and padding (under [padding]). `t.borderWidth`
-/// is its border.
+/// Rows in a card line up with its padding by themselves. For a group of rows
+/// use `MinimalListSection(inset: true)`.
 ///
 /// ```dart
 /// MinimalCard(child: summary)
@@ -58,46 +37,40 @@ class MinimalCard extends StatelessWidget {
     this.autofocus = false,
   });
 
-  /// A card's own padding, and the side inset of the rows standing in it:
-  /// the sheet card's measure, so a card and a sheet read as one family.
+  /// The padding of a card, and of the rows in it.
   static const double inset = MinimalChromeMetrics.sheetPad;
 
-  /// Its content.
+  /// What it holds.
   final Widget child;
 
-  /// The space inside the border; null takes the style's, else [inset] all
-  /// round.
+  /// The padding inside its border; when null, the style's, or [inset].
   final EdgeInsetsGeometry? padding;
 
-  /// This card's style, over `components.card`.
-  /// It reads `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `depth`, `shadows` and `tapTargetSize`.
+  /// Its style, over [MinimalComponentThemes.card].
+  ///
+  /// Doesn't use `foregroundColor`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final MinimalStyle? style;
 
-  /// Makes the whole card one control. Null is a static card.
+  /// Called when pressed; null for a card that can't be pressed.
   final VoidCallback? onPressed;
 
-  /// How this card sets itself off the page; null takes the theme's
-  /// [MinimalThemeData.cardTreatment].
+  /// How it stands out from the page; [MinimalThemeData.cardTreatment] when
+  /// null.
   final MinimalCardTreatment? treatment;
 
-  /// Whether this card is the chosen option of a set: true draws its
-  /// hairline in the text colour and announces selected, false announces
-  /// an unselected option, null (the default) is a card that is not one of
-  /// a set.
+  /// Whether it is the chosen one of several, with a border in the text colour;
+  /// null when it isn't one of several.
   final bool? selected;
 
-  /// What a screen reader announces for a tappable card whose content says
-  /// nothing in words.
+  /// What a screen reader reads for a card that can be pressed and has no text.
   final String? semanticLabel;
 
-  /// Whether [context] stands inside a [MinimalCard].
+  /// Whether [context] is inside a card.
   static bool contains(BuildContext context) => _scope(context) != null;
 
-  /// The side padding a row standing in the card around [context] takes so
-  /// its text sits at [inset] from the card's edge: [inset] in a padless
-  /// card, nothing in a card already padded by [inset]. Null outside a
-  /// card.
+  /// The side padding for a row in the card around [context], so that its text
+  /// stands [inset] from the edge. Null outside a card.
   static EdgeInsets? rowInsetOf(BuildContext context) {
     final padding = _scope(context)?.padding;
     if (padding == null) return null;
@@ -107,9 +80,7 @@ class MinimalCard extends StatelessWidget {
     );
   }
 
-  /// The fill of the card around [context] — what a ring or a cut-out
-  /// standing in the card paints to read as the card's own background. Null
-  /// outside a card.
+  /// The background of the card around [context]; null outside a card.
   static Color? backgroundOf(BuildContext context) => _scope(context)?.fill;
 
   static _MinimalCardScope? _scope(BuildContext context) =>
@@ -244,8 +215,7 @@ class MinimalCard extends StatelessWidget {
   }
 }
 
-/// Marks the subtree of a [MinimalCard] for [MinimalCard.contains], with the
-/// card's padding and fill.
+/// The padding and the background of a card, for what is inside it.
 class _MinimalCardScope extends InheritedWidget {
   const _MinimalCardScope({
     required this.padding,

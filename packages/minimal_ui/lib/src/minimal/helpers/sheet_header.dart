@@ -11,15 +11,9 @@ import 'controls.dart';
 import 'styled.dart';
 import 'trailing_glyph.dart';
 
-/// The sheet card's header band — the context the sheet acts in as a small
-/// filled pill, what the sheet is, the header's actions and its close at
-/// the far end. After a pill the title is a quiet crumb (`Habits  New
-/// habit`); alone it names the sheet as a dialog names itself, in
-/// [MinimalThemeData.h3] (`Filters`). One widget, so the static
-/// [MinimalBottomSheet], the modal sheet and a sheet page's derived
-/// [MinimalAppBar] print the same band.
+/// The header of a sheet: its title, its buttons and its close button.
 class MinimalSheetHeader extends StatelessWidget {
-  /// A sheet's header band.
+  /// A header titled [title].
   const MinimalSheetHeader({
     super.key,
     this.title,
@@ -28,17 +22,16 @@ class MinimalSheetHeader extends StatelessWidget {
     this.close,
   });
 
-  /// What the sheet is: the quiet crumb after a [scope] pill, else the
-  /// band's name in [MinimalThemeData.h3].
+  /// The title.
   final Widget? title;
 
-  /// What the sheet acts in (a project, a team), printed as the pill.
+  /// A text before the title, such as the name of a project.
   final Widget? scope;
 
-  /// Buttons at its end, before the close.
+  /// Buttons at the end, before [close].
   final List<Widget> actions;
 
-  /// The dismiss control, or null for a header that cannot close.
+  /// The close button; null for none.
   final Widget? close;
 
   @override
@@ -127,6 +120,6 @@ class MinimalSheetHeader extends StatelessWidget {
     );
   }
 
-  /// The most of the band the scope pill may take before it ellipsizes.
+  /// The most of the width that [scope] can take.
   static const double _scopeShare = 0.5;
 }

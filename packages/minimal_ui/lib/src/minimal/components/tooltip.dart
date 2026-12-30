@@ -1,4 +1,4 @@
-/// A short line that names a control: a tooltip.
+/// A short text that explains a control.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,33 +9,17 @@ import '../component_themes.dart';
 import '../helpers/styled.dart';
 import '../theme.dart';
 
-/// A short line that names what is under the pointer — an icon button's
-/// action, a truncated value, a shortcut: the inverse surface on the
-/// `shapes.small` step with the text in the caption, a few pixels under
-/// [child] (over it near the screen's foot). It shows after a moment's
-/// hover with a mouse, on a long press by touch, and at once while the
-/// keyboard focuses the child; it fades in and out (a short fade under
-/// Reduce Motion). A tooltip is information, so it is the one surface a
-/// hovering pointer raises.
+/// A short text that shows while the mouse rests on [child], such as the name
+/// of an icon button. It also shows on a long press and with the keyboard's
+/// focus.
 ///
-/// The behaviour is Flutter's [RawTooltip], as WCAG 1.4.13 asks: the pointer
-/// may move onto the tip, Escape hides it without moving the focus, and it
-/// stays until the pointer or the focus leaves; one shows at a time.
-/// ui_core's [RawTooltipFocusTrigger] shows it on the keyboard's focus, and
-/// [RawTooltipPlacement] places it. Minimal paints the tip.
-///
-/// A screen reader hears [message] as the child's tooltip. Never put the
-/// only way to do something in a tooltip.
-///
-/// [style] dresses one tooltip, `components.tooltip` every one: fill,
-/// foreground, edge or side, shape, padding and textStyle.
+/// Don't put anything in it that can't be found elsewhere.
 ///
 /// ```dart
 /// MinimalTooltip(message: 'Archive', child: MinimalIconButton(Icon(LucideIcons.archive), semanticLabel: 'Archive', onPressed: archive))
 /// ```
 class MinimalTooltip extends StatelessWidget {
-  /// [message], shown by [child] after a moment under the pointer or a long
-  /// press.
+  /// Shows [message] for [child].
   const MinimalTooltip({
     super.key,
     required this.message,
@@ -44,26 +28,24 @@ class MinimalTooltip extends StatelessWidget {
     this.waitDuration = const Duration(milliseconds: 500),
   });
 
-  /// What it says.
+  /// The text. With an empty one there is no tooltip.
   final String message;
 
   /// What it explains.
   final Widget child;
 
-  /// This tooltip's style, over `components.tooltip`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Its style, over [MinimalComponentThemes.tooltip].
+  ///
+  /// Doesn't use `iconSize`, `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// How long a pointer rests before it shows.
+  /// How long the mouse rests on [child] before it shows.
   final Duration waitDuration;
 
-  /// The gap between the child's edge and the tooltip's.
+  /// The gap between [child] and the tooltip.
   static const double gap = 6;
 
-  /// Under [child], centred on it, [gap] from it; over it where there are
-  /// fewer than 48 px below (two lines of a tip) and more above.
+  /// Where it stands: below [child], or above it when there is no room.
   static const RawPopoverPlacement placement = RawPopoverPlacement(
     side: RawPopoverSide.below,
     align: RawPopoverAlign.center,

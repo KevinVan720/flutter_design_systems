@@ -1,5 +1,4 @@
-/// A range on one track, between two thumbs that cannot cross, painted on
-/// ui_core's range slider.
+/// A slider with two thumbs, for a range.
 library;
 
 import 'dart:math' as math;
@@ -23,28 +22,14 @@ export 'package:ui_core/ui_core.dart' show RawRangeValues;
 const double _thumb = 16;
 const double _track = 4;
 
-/// A range between two ends: a price band, a time window, an age range. A
-/// [MinimalSlider]'s track and thumbs, twice: the 4 px track in the
-/// hairline colour, the accent between the two 16 px ringed thumbs, under a
-/// label line that prints both ends in mono.
-///
-/// A drag or a tap on the track moves the nearer thumb; the thumbs never
-/// cross (and keep [minGap] apart). Each thumb is its own focus stop and
-/// slider for a screen reader (Minimum and Maximum, after [label]); the
-/// arrows step it, Page Up and Down take bigger steps, Home and End go to
-/// the ends. [divisions] snaps the values and ticks the track. The
-/// behaviour is ui_core's ([RawRangeSlider]); Minimal paints it.
-///
-/// [style] dresses one slider over `components.slider`, as a slider's does:
-/// fill (between the thumbs, and their rings), edge (the rest of the
-/// track), foreground (the thumbs' surfaces), overlay (a held thumb's halo)
-/// and shape (the track's outline; a capsule unset).
+/// A slider with two thumbs for a range, such as a price or a time window. The
+/// thumbs can't cross.
 ///
 /// ```dart
 /// MinimalRangeSlider(label: const Text('Price'), values: const RawRangeValues(20, 80), min: 0, max: 200, format: (v) => '\$${v.round()}', onChanged: setPrice)
 /// ```
 class MinimalRangeSlider extends StatelessWidget {
-  /// A range slider at [values].
+  /// A slider from [min] to [max], at [values].
   const MinimalRangeSlider({
     super.key,
     required this.label,
@@ -63,45 +48,43 @@ class MinimalRangeSlider extends StatelessWidget {
        assert(divisions == null || divisions > 0, 'divisions is at least 1'),
        assert(minGap >= 0, 'minGap is never negative');
 
-  /// What the range sets: printed over the track unless [showLabel] is
-  /// false, and the thumbs' names for a screen reader.
+  /// The label above it, also the name for a screen reader.
   final Widget label;
 
-  /// The range: ui_core's [RawRangeValues], its two ends.
+  /// The start and the end of the range.
   final RawRangeValues values;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The greatest value.
+  /// The highest value.
   final double max;
 
-  /// A drag's, a key's or a screen reader's new range; null disables it.
+  /// Called with the new range; null disables it.
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// Called when a drag ends, with the range it left.
+  /// Called with the range when a drag ends.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// How many steps the range snaps to; null: none.
+  /// The number of steps between [min] and [max]; null for any value.
   final int? divisions;
 
-  /// The least distance between the ends.
+  /// The smallest distance between the two ends.
   final double minGap;
 
-  /// A value's figure (`$20`, `70%`); unstated, the value rounded to the
-  /// span's grain: whole numbers over a span of 10 or more, one decimal
-  /// over a span of 1 or more (`0.2–0.6` on the unit range), else two.
+  /// The text of a value, such as `$20`. When null, a number with as many
+  /// decimals as the range needs.
   final String Function(double value)? format;
 
-  /// The word after a figure (`km`), in Geist beside the mono figure.
+  /// The unit after the values, such as `km`.
   final String? unit;
 
-  /// Whether the label line prints over the track.
+  /// Whether the label and the values are shown above it.
   final bool showLabel;
 
-  /// This slider's style, over `components.slider`.
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Its style, over [MinimalComponentThemes.slider], as [MinimalSlider.style].
+  ///
+  /// Doesn't use `padding`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
   final MinimalStyle? style;
 
   String _figure(BuildContext context, double v) {
@@ -323,12 +306,8 @@ class MinimalRangeSlider extends StatelessWidget {
   }
 }
 
-/// [slider], ui_core's, whose thumbs' targets stand inside its box,
-/// widened past its column on both sides so a thumb's centre travels from
-/// half a thumb inside one edge to half a thumb inside the other, as a
-/// [MinimalSlider]'s does: the tracks and the thumbs of every slider in a
-/// column then line up. What stands past the column paints but takes no
-/// hits (the column's box ends where it ends).
+/// [slider], a little wider than the column, so that its thumbs reach both ends
+/// of the track.
 Widget _bleed(RawRangeSlider slider, double knob) {
   final target = slider.thumbSize;
   final reach = target.width / 2 - knob / 2;
@@ -349,8 +328,8 @@ Widget _bleed(RawRangeSlider slider, double knob) {
   );
 }
 
-/// The rail, the fill between the thumbs and the division ticks, in one
-/// pass; the rail reaches [overhang] past both ends.
+/// Paints the track, the range and the steps. The track reaches [overhang] past
+/// both ends.
 class _RangeTrackPainter extends CustomPainter {
   const _RangeTrackPainter({
     required this.start,

@@ -17,15 +17,15 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `required List<String> rowLabels`: The rows' names, at their start.
 - `required List<String> columnLabels`: The columns' names, under the grid.
 - `required String semanticLabel`: What a screen reader calls the grid.
-- `double? min`: A general heatmap's least value; null, the least value given.
-- `double? max`: A general heatmap's greatest value; null, the greatest value given.
+- `double? min`: The value of the lightest cell; null uses the lowest value.
+- `double? max`: The value of the darkest cell; null uses the highest value.
 - `RawChartValueFormat? valueFormat`: Writes each value with its unit.
-- `RawChartFormat? formatValue`: Writes a general heatmap's value in place of `valueFormat`.
+- `RawChartFormat? formatValue`: The text of a value, in place of `valueFormat`.
 - `RawHeatmapCell? highlight`: The app's own cell (now), marked as the picked one is.
 - `bool legend = true`: Whether the scale's key stands under the grid.
-- `String? semanticSummary`: What a screen reader hears of a general heatmap's data; null, a sentence built from it.
-- `String? emptyLabel`: The words a general heatmap with no values shows; null, "No data".
-- `ValueChanged<RawHeatmapCell?>? onActiveCellChanged`: Called when the picked cell changes; null when none is picked.
+- `String? semanticSummary`: What a screen reader reads about the data; null builds a sentence from it.
+- `String? emptyLabel`: Shown when there are no values; "No data" when null.
+- `ValueChanged<RawHeatmapCell?>? onActiveCellChanged`: Called with the cell that is picked, or with null when none is.
 - `VoidCallback? onShowTable`: Adds "Show data table" for a screen reader.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.

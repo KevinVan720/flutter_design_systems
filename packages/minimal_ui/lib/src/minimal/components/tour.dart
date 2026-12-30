@@ -1,6 +1,4 @@
-/// A tour, [MinimalTour]: one step at a time, a quiet card beside a part of
-/// the screen, the rest dimmed, saying what the part does. On ui_core's
-/// [RawTour].
+/// A tour of a screen.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,16 +11,15 @@ import 'button.dart';
 
 export 'package:ui_core/ui_core.dart' show RawPopoverSide;
 
-/// One step of a [MinimalTour]: the part it points at and the words on its
-/// card.
+/// A step of a [MinimalTour]: the widget it points at, and what it says.
 ///
 /// ```dart
 /// MinimalTourStep(target: searchKey, title: 'Search', description: const Text('Find any note by its words.'))
 /// ```
 @immutable
 class MinimalTourStep {
-  /// A step pointing at [target]'s widget; with no [target], a card in the
-  /// middle of the screen (a welcome, a last word).
+  /// A step titled [title], beside [target] or, without one, in the middle of
+  /// the screen.
   const MinimalTourStep({
     this.target,
     required this.title,
@@ -32,39 +29,31 @@ class MinimalTourStep {
     this.targetInteractive = false,
   });
 
-  /// The key of the widget the step points at.
+  /// The key of the widget it points at; null for a card in the middle of the
+  /// screen.
   final GlobalKey? target;
 
-  /// What the step is about, in a few words; a screen reader hears it with
-  /// the step's place ("Search, Step 1 of 3").
+  /// The title.
   final String title;
 
-  /// What to know about it.
+  /// More text under the title.
   final Widget? description;
 
-  /// A picture over the words.
+  /// A picture above the text.
   final Widget? media;
 
-  /// The side of the target the card takes where there is room; it takes
-  /// the other where there is not.
+  /// The side of the widget where the card stands, when there is room.
   final RawPopoverSide side;
 
-  /// Whether the target takes presses through the dim, to be tried while
-  /// the step shows.
+  /// Whether the widget can be pressed during the step, to try it.
   final bool targetInteractive;
 }
 
-/// A tour of a screen: the screen dims round one part at a time and a
-/// card beside it, a hairline round it and a soft shadow under, says what
-/// it does, with buttons to go on (the primary), back (the secondary) and
-/// to skip the tour (a ghost).
+/// Shows a new user around a screen, one step at a time: a card stands beside a
+/// widget, and the rest is dimmed.
 ///
-/// [step] says which step shows (null: no tour); the card's buttons and
-/// Escape move it through [onStepChanged], which gets null as the tour ends,
-/// after [onFinish] (Done on the last step) or [onSkip] (Skip or Escape).
-/// Focus goes to the card's Next and stays in the card until the tour ends,
-/// then returns to where it was; each step is announced by its title and
-/// place. The part a step points at is scrolled into view and followed.
+/// Your app keeps the [step]; the buttons of the card and Escape call
+/// [onStepChanged].
 ///
 /// ```dart
 /// MinimalTour(steps: [MinimalTourStep(target: searchKey, title: 'Search', description: const Text('Find any note.'))], step: step, onStepChanged: (s) => setState(() => step = s), child: screen)
@@ -82,25 +71,26 @@ class MinimalTour extends StatelessWidget {
     required this.child,
   });
 
-  /// The steps, in order.
+  /// The steps.
   final List<MinimalTourStep> steps;
 
-  /// The step showing; null when no tour shows.
+  /// The index of the step that shows; null for no tour.
   final int? step;
 
-  /// Called with the step to show next, or null as the tour ends.
+  /// Called with the index of the step to show next, and with null at the end
+  /// of the tour.
   final ValueChanged<int?> onStepChanged;
 
-  /// Called when Done on the last step ends the tour.
+  /// Called when the reader is done with the last step.
   final VoidCallback? onFinish;
 
-  /// Called when Skip or Escape ends the tour.
+  /// Called when the reader leaves the tour early, with its button or Escape.
   final VoidCallback? onSkip;
 
-  /// The card's widest; it narrows on a narrow screen.
+  /// The most the width of the card can be.
   final double width;
 
-  /// The screen the tour is of.
+  /// The screen.
   final Widget child;
 
   @override

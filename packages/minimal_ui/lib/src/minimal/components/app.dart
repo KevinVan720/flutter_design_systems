@@ -9,29 +9,17 @@ import 'host.dart';
 import 'pages.dart';
 import 'routes.dart' show minimalPageTransitions;
 
-/// A Minimal app, as `CupertinoApp` is Cupertino's: a [WidgetsApp] with
-/// Minimal mounted over its navigator, so an app depends on Minimal alone.
+/// An app with Minimal, as `CupertinoApp` is one with Cupertino. It sets up the
+/// theme, the pages, which open with [minimalPageTransitions], and the toasts.
 ///
-/// It mounts a [MinimalHost] (the theme in light and dark mode, the background,
-/// the toasts, the status bar's colour) above the app's navigator or router,
-/// and through it Minimal's scroll behaviour, its body style for text that
-/// sets none, and the text the platform's own parts say (a text field's
-/// copy and paste menu) wherever the app gives none. A page the navigator
-/// pushes for [routes], [onGenerateRoute] or [Navigator.push] changes with
-/// Minimal's push ([minimalPageTransitions]), and a [Hero] flies between
-/// pages. ui_core's words for Minimal's parts come in the language in force
-/// ([RawWidgetsLocalizations], 30 languages).
-///
-/// [MinimalApp.router] takes a [Router]'s config (a go_router) for the
-/// navigator. An app on `MaterialApp`, `CupertinoApp` or `WidgetsApp`
-/// mounts Minimal in its `builder:` with a [MinimalHost] instead.
+/// An app that keeps its `MaterialApp`, `CupertinoApp` or `WidgetsApp` puts a
+/// [MinimalHost] in its `builder:` instead.
 ///
 /// ```dart
 /// const MinimalApp(title: 'Shelf', home: ShelfPage())
 /// ```
 class MinimalApp extends StatefulWidget {
-  /// An app whose pages a [Navigator] holds: [home], [routes] and the
-  /// route factories.
+  /// An app with a [Navigator], for [home], [routes] and [onGenerateRoute].
   const MinimalApp({
     super.key,
     this.navigatorKey,
@@ -70,8 +58,8 @@ class MinimalApp extends StatefulWidget {
        backButtonDispatcher = null,
        routerConfig = null;
 
-  /// An app whose pages a [Router] holds: [routerConfig] (a go_router), or
-  /// [routerDelegate] with its parser and provider.
+  /// An app with a [Router], such as go_router. Give it a [routerConfig] or a
+  /// [routerDelegate].
   ///
   /// ```dart
   /// MinimalApp.router(title: 'Shelf', routerConfig: router)
@@ -118,124 +106,118 @@ class MinimalApp extends StatefulWidget {
        onUnknownRoute = null,
        navigatorObservers = null;
 
-  /// The key of the app's navigator, to push from outside the tree.
+  /// The key of the navigator, to open a page from anywhere.
   final GlobalKey<NavigatorState>? navigatorKey;
 
-  /// The app's first page, at `/`.
+  /// The first page.
   final Widget? home;
 
-  /// The app's named pages, each pushed with Minimal's page change.
+  /// The pages by their names.
   final Map<String, WidgetBuilder>? routes;
 
-  /// The first route the navigator shows.
+  /// The name of the route it starts with.
   final String? initialRoute;
 
-  /// Builds a route [routes] does not name.
+  /// Builds a route that isn't in [routes].
   final RouteFactory? onGenerateRoute;
 
   /// Builds the first routes from [initialRoute].
   final InitialRouteListFactory? onGenerateInitialRoutes;
 
-  /// Builds the route for a name nothing else built.
+  /// Builds a route for a name that nothing else knows.
   final RouteFactory? onUnknownRoute;
 
-  /// Observers of the app's navigator.
+  /// Observers of the navigator.
   final List<NavigatorObserver>? navigatorObservers;
 
-  /// Where the router reads the route from (the browser's address).
+  /// Gives the router the address, such as the browser's.
   final RouteInformationProvider? routeInformationProvider;
 
-  /// Turns route information into the app's state.
+  /// Turns an address into your app's state.
   final RouteInformationParser<Object>? routeInformationParser;
 
-  /// Builds the app's navigator from its state.
+  /// Builds the pages from your app's state.
   final RouterDelegate<Object>? routerDelegate;
 
-  /// Hands the system back button to the router.
+  /// Passes the system's back button to the router.
   final BackButtonDispatcher? backButtonDispatcher;
 
-  /// The router's four parts in one (a go_router's).
+  /// The whole router in one, as go_router gives it.
   final RouterConfig<Object>? routerConfig;
 
-  /// What stands between Minimal and the app's navigator or router (a
-  /// bloc's provider, a banner): it is built under the theme, so it reads
-  /// Minimal.
+  /// Wraps all pages, below the theme: for a provider or a banner.
   final TransitionBuilder? builder;
 
-  /// The app's one-line name for the task switcher; [onGenerateTitle] gives
-  /// it in the reader's language.
+  /// The app's name in the list of open apps.
   final String? title;
 
-  /// The title in the language in force, built under the localizations.
+  /// The app's name in the reader's language.
   final GenerateAppTitle? onGenerateTitle;
 
-  /// What happens when a navigator under the app says whether it can pop,
-  /// as `WidgetsApp.onNavigationNotification`.
+  /// Called when it changes whether a navigator can go back, as
+  /// `WidgetsApp.onNavigationNotification`.
   final NotificationListenerCallback<NavigationNotification>?
   onNavigationNotification;
 
-  /// The app's colour in the task switcher; null is the light theme's accent.
+  /// The app's colour in the list of open apps; the light theme's accent colour
+  /// when null.
   final Color? color;
 
-  /// The theme in light mode; null is Minimal's own, [MinimalThemeData.standard]
-  /// (an app's own colours: [MinimalThemeData.from]).
+  /// The theme in light mode; [MinimalThemeData.standard] when null.
+  /// [MinimalThemeData.from] makes one from your own colours.
   final MinimalThemeData? light;
 
-  /// The theme in dark mode; null is Minimal's own, [MinimalThemeData.standard].
+  /// The theme in dark mode; [MinimalThemeData.standard] when null.
   final MinimalThemeData? dark;
 
   /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// The density of both appearances, at every window width; null keeps
-  /// each theme's own (standard on a phone, compact on a desktop).
+  /// The density in both modes; null keeps each theme's own.
   final MinimalDensity? density;
 
-  /// What the app changes in both appearances' themes: its own corners, its
-  /// type ([MinimalHost.customize]).
+  /// Changes both themes: your own corners or typefaces, as
+  /// [MinimalHost.customize].
   final MinimalThemeData Function(MinimalThemeData theme)? customize;
 
-  /// The language the app is in; null follows the device, as resolved
-  /// against [supportedLocales].
+  /// The language; null follows the device.
   final Locale? locale;
 
-  /// The app's own words and the languages it adds. ui_core's words for
-  /// Minimal's parts and Flutter's widgets words, in ui_core's languages
-  /// (`RawWidgetsLocalizations.delegates`), come after them. An app that puts
-  /// Material or Cupertino widgets under the look adds their delegates here.
+  /// Your app's own texts. Those of Minimal's components and Flutter's widgets
+  /// are already there; for Material or Cupertino widgets, add their delegates.
   final Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates;
 
-  /// Picks the language from the device's list, as
+  /// Chooses the language from the device's list, as
   /// `WidgetsApp.localeListResolutionCallback`.
   final LocaleListResolutionCallback? localeListResolutionCallback;
 
-  /// Picks the language from the device's first, as
+  /// Chooses the language from the device's first one, as
   /// `WidgetsApp.localeResolutionCallback`.
   final LocaleResolutionCallback? localeResolutionCallback;
 
-  /// The languages the app is in, the first the fallback.
+  /// The languages of the app. The first is used when none fits.
   final Iterable<Locale> supportedLocales;
 
-  /// Shows Flutter's performance overlay.
+  /// Whether to show Flutter's performance overlay.
   final bool showPerformanceOverlay;
 
-  /// Shows what a screen reader reads, over the app.
+  /// Whether to show what a screen reader reads.
   final bool showSemanticsDebugger;
 
-  /// Shows the DEBUG banner in a debug build.
+  /// Whether a debug build shows the DEBUG banner.
   final bool debugShowCheckedModeBanner;
 
-  /// The app's key presses over the defaults, as `WidgetsApp.shortcuts`.
+  /// The keyboard shortcuts, in place of `WidgetsApp.defaultShortcuts`; null
+  /// keeps those.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
-  /// The app's actions over the defaults, as `WidgetsApp.actions`.
+  /// The actions, in place of `WidgetsApp.defaultActions`; null keeps those.
   final Map<Type, Action<Intent>>? actions;
 
-  /// The id of the app's restoration scope; null restores nothing.
+  /// The id for restoring the app's state; null restores nothing.
   final String? restorationScopeId;
 
-  /// How the app's scroll views scroll and show their bars; null is
-  /// Minimal's ([MinimalScrollBehavior]).
+  /// How scroll views behave; [MinimalScrollBehavior] when null.
   final ScrollBehavior? scrollBehavior;
 
   @override

@@ -1,4 +1,4 @@
-/// Work in flight and space left: a spinner, skeletons and a meter.
+/// Something that loads, a placeholder and a meter.
 library;
 
 import 'dart:math' as math;
@@ -21,16 +21,14 @@ import 'tag.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMeterPart;
 
-/// A circular progress indicator in the current [tone].
-///
-/// With [value], the arc shows the fraction complete. Without a value, a
-/// quarter arc turns once a second unless reduced motion is enabled.
+/// A ring that turns while something loads. With a [value] it shows how much is
+/// done.
 ///
 /// ```dart
 /// MinimalCircularProgressIndicator(semanticLabel: 'Syncing')
 /// ```
 class MinimalCircularProgressIndicator extends StatefulWidget {
-  /// A spinning ring.
+  /// A ring for something that loads.
   const MinimalCircularProgressIndicator({
     super.key,
     this.value,
@@ -42,27 +40,27 @@ class MinimalCircularProgressIndicator extends StatefulWidget {
   }) : assert(size == null || size > 0, 'a ring has a size'),
        assert(strokeWidth > 0, 'a ring has a stroke');
 
-  /// The fraction done, 0..1; null while the total is unknown.
+  /// How much is done, from 0 to 1; null when that isn't known.
   final double? value;
 
-  /// What a screen reader hears; null says the localized "Loading".
+  /// The name for a screen reader; [MinimalLocalizations.loading] when null.
   final String? semanticLabel;
 
-  /// Its diameter; null takes the style's, else 16.
+  /// Its width and height; null uses the style's size, or 16.
   final double? size;
 
-  /// Its ring's width.
+  /// How thick the ring is.
   final double strokeWidth;
 
-  /// Its colour: one of the tones. `primary`, the default, is the full text colour (a
-  /// wait never wears the accent); a status tone its own colour.
+  /// Its colour. [MinimalTone.primary] is the text colour here, not the accent
+  /// colour.
   final MinimalTone tone;
 
-  /// The ring's style, over `components.spinner`: `fill` is the track (the
-  /// hairline's grey, in dark mode the stronger one, unless given),
-  /// `foreground` the arc (the tone's unless given), and `minimumSize`,
-  /// `maximumSize` and `fixedSize` the diameter (the shorter side of what
-  /// they hold).
+  /// Its style, over [MinimalComponentThemes.spinner]. `backgroundColor` is the
+  /// whole ring, `foregroundColor` the arc that turns.
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor`, `minimumSize`,
+  /// `maximumSize` and `fixedSize`.
   final MinimalStyle? style;
 
   @override
@@ -176,7 +174,7 @@ class _RingPainter extends CustomPainter {
   /// Where the arc starts, in turns from the top.
   final double start;
 
-  /// How much of the ring it covers, in turns.
+  /// How long the arc is, in turns.
   final double sweep;
 
   @override
@@ -206,20 +204,17 @@ class _RingPainter extends CustomPainter {
       old.sweep != sweep;
 }
 
-/// A placeholder in the shape of what is loading — a line of text, an
-/// avatar, a card — so the page keeps its layout while it waits: the
-/// hairline's grey (in dark mode the stronger hairline's), pulsing gently
-/// (still under reduced motion). [MinimalSkeleton]
-/// is a block on the `shapes.mark` step; [MinimalSkeleton.text] a run of
-/// lines, the last one shorter; [MinimalSkeleton.circle] an avatar's circle.
-/// Skeletons are silent to a screen reader: announce the wait once, around
-/// them (a `MinimalLoadingState`, or a Semantics label on their column).
+/// A grey shape in place of something that loads: a block, lines of text or a
+/// circle.
+///
+/// A screen reader skips it, so say once that something is loading, as a
+/// `MinimalLoadingState` does.
 ///
 /// ```dart
 /// MinimalSkeleton.text(lines: 3)
 /// ```
 class MinimalSkeleton extends StatefulWidget {
-  /// A block [width] by [height].
+  /// A block of [width] and [height].
   const MinimalSkeleton({
     super.key,
     this.width,
@@ -229,14 +224,14 @@ class MinimalSkeleton extends StatefulWidget {
   }) : lines = 1,
        circle = false;
 
-  /// [lines] lines of text, a body's line apart, the last at 60%.
+  /// Lines of text, the last one shorter.
   const MinimalSkeleton.text({super.key, this.lines = 3, this.style})
     : width = null,
       height = 10,
       shape = null,
       circle = false;
 
-  /// A circle [size] across: an avatar loading.
+  /// A circle as wide as [size], for an avatar.
   const MinimalSkeleton.circle({super.key, double size = 32, this.style})
     : width = size,
       height = size,
@@ -244,14 +239,13 @@ class MinimalSkeleton extends StatefulWidget {
       lines = 1,
       circle = true;
 
-  /// Null fills the width it is given (160 in a [Row], which gives none).
+  /// Its width; null uses the style's size, or the whole width.
   final double? width;
 
-  /// Its height; null takes the style's, else 12. A run of text's lines
-  /// are 10 tall.
+  /// Its height; null uses the style's size, or 12.
   final double? height;
 
-  /// The block's outline; null takes `shapes.mark`.
+  /// Its shape; null uses the style's, or small corners.
   final OutlinedBorder? shape;
 
   /// How many lines of text it stands for.
@@ -260,12 +254,10 @@ class MinimalSkeleton extends StatefulWidget {
   /// Whether it is a circle.
   final bool circle;
 
-  /// The block's style, over `components.skeleton`: `fill` is the grey
-  /// (the hairline's unless given), `shape`, `borderRadius` and `corners`
-  /// its outline (a [shape] given, or a circle's, wins), `side` (or
-  /// `edge`) a border round it, `shadows` and `depth` a lift, and
-  /// `minimumSize`, `maximumSize` and `fixedSize` a block's size where
-  /// [width] and [height] leave it.
+  /// Its style, over [MinimalComponentThemes.skeleton].
+  ///
+  /// Doesn't use `foregroundColor`, `padding`, `textStyle`, `iconSize`,
+  /// `overlayColor` and `tapTargetSize`.
   final MinimalStyle? style;
 
   @override
@@ -385,21 +377,18 @@ class _MinimalSkeletonState extends State<MinimalSkeleton>
   }
 }
 
-/// How full something is against its limit — storage used, seats taken, a
-/// budget spent: [label] and the reading ([valueLabel], else the
-/// percentage in mono) over a 6 px bar (`shapes.pill`). The fill is the
-/// colour while all is well, turns the warning colour from [warningAt] and the
-/// danger colour from [destructiveAt], so the bar says when to act. Unlike a
-/// progress bar it is not work in flight: it does not move on its own.
+/// How much of something is used, such as storage: a label, the value and a
+/// bar. The bar gets the warning colour from [warningAt] and is red from
+/// [destructiveAt].
+///
+/// For several parts in one bar use [MinimalMeter.parts]; for work that is
+/// running, a `MinimalLinearProgressIndicator`.
 ///
 /// ```dart
 /// MinimalMeter(label: Text('Storage'), value: 7.2, max: 10, valueLabel: '7.2 of 10 GB', warningAt: 0.8)
 /// ```
-///
-/// What it measures in several parts, each in a colour of its own, is a
-/// [MinimalMeter.parts].
 class MinimalMeter extends StatelessWidget {
-  /// A meter showing [value] of [max].
+  /// A meter that shows [value] of [max].
   const MinimalMeter({
     super.key,
     required this.label,
@@ -425,10 +414,8 @@ class MinimalMeter extends StatelessWidget {
        legend = false,
        onActivePartChanged = null;
 
-  /// A meter of several [parts], one after the other in the bar, and under it a
-  /// row for each with its name and its value.
-  ///
-  /// The pointer, a tap or the arrow keys pick a part; the others fade.
+  /// A meter with several [parts] in one bar, and a row for each of them below.
+  /// A part can be picked with the mouse, a tap or the arrow keys.
   ///
   /// ```dart
   /// MinimalMeter.parts(const [RawMeterPart('Photos', 84.2), RawMeterPart('Videos', 61)], label: const Text('Storage'), total: 256, freeLabel: 'Free', formatValue: (value) => '$value GB')
@@ -449,54 +436,54 @@ class MinimalMeter extends StatelessWidget {
        warningAt = null,
        destructiveAt = null;
 
-  /// The parts, in order ([MinimalMeter.parts]); null: it measures one thing.
+  /// The parts; null for a meter with one [value].
   final List<RawMeterPart>? parts;
 
-  /// The whole the [parts] are of; null, or less than they are together: their
-  /// sum.
+  /// How much the [parts] are a share of. When null, or less than their sum, it
+  /// is their sum.
   final double? total;
 
-  /// What is left of [total], in words ("Free"), which makes it a part to pick
-  /// as the others; null: only the empty track.
+  /// The label of what is left of [total], such as "Free"; null doesn't list
+  /// it.
   final String? freeLabel;
 
-  /// A part's value in words ("84.2 GB"); null: the reader's number alone.
+  /// Makes the text for the value of one of [parts], such as "84.2 GB"; null
+  /// shows only the number.
   final String Function(double value)? formatValue;
 
-  /// Whether each part has a row under the bar with its name and its value.
+  /// Whether each of [parts] has a row under the bar, with its name and value.
   final bool legend;
 
-  /// Hears the part picked, by its place in [parts], or [parts]' length for what
-  /// is free; null: none.
+  /// Called with the index of the part that is picked, with the length of
+  /// [parts] for what is free, and with null for none.
   final ValueChanged<int?>? onActivePartChanged;
 
-  /// What it measures.
+  /// The label, which says what it measures.
   final Widget label;
 
-  /// How much.
+  /// How much is used.
   final double value;
 
-  /// The most it holds.
+  /// The most that can be used.
   final double max;
 
-  /// The reading as words ("7.2 of 10 GB"); null prints the percentage, or of
-  /// [parts] nothing.
+  /// The value as text, such as "7.2 of 10 GB". When null, the percentage; with
+  /// [parts], nothing.
   final String? valueLabel;
 
-  /// The fraction (0..1) from which the fill warns.
+  /// The share, from 0 to 1, from which the bar has the warning colour; null
+  /// for never.
   final double? warningAt;
 
-  /// The fraction (0..1) from which the fill is danger.
+  /// The share, from 0 to 1, from which the bar is red; null for never.
   final double? destructiveAt;
 
-  /// The meter's style, over `components.meter`: `fill` is the track (the
-  /// hairline's grey unless given), `foreground` the fill while all is well
-  /// (the warning and danger colours still say when to act), `shape`,
-  /// `borderRadius` and `corners` the bar's outline, `side` (or `edge`)
-  /// a border round it, `minimumSize`, `maximumSize` and `fixedSize` its
-  /// height (and width, where finite), and `textStyle` merges over the
-  /// label's and the reading's type. [parts] have colours of their own and
-  /// take no `foreground`.
+  /// Its style, over [MinimalComponentThemes.meter]. `backgroundColor` is the
+  /// empty bar, `foregroundColor` the used part; [parts] have colours of their
+  /// own.
+  ///
+  /// Doesn't use `padding`, `iconSize`, `depth`, `shadows`, `overlayColor` and
+  /// `tapTargetSize`.
   final MinimalStyle? style;
 
   static const double _height = 6;

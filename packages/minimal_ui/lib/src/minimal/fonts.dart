@@ -1,31 +1,25 @@
-/// Where Minimal's typefaces come from: the `minimal_ui` package bundles Geist
-/// and Geist Mono, and [minimalLoadFonts] loads them before the first frame.
+/// Minimal's typefaces, Geist and Geist Mono, and loading them in tests.
 library;
 
 import 'package:ui_core/ui_core.dart' show rawLoadFonts;
 
 import 'helpers/fonts.dart';
 
-/// The typefaces Minimal bundles, by family, each file's name under
-/// `assets/fonts/`.
+/// The bundled font files, by family.
 const Map<String, List<String>> _faces = {
   'Geist': ['Geist-400', 'Geist-500', 'Geist-600'],
   'GeistMono': ['GeistMono-400', 'GeistMono-500', 'GeistMono-600'],
 };
 
-/// Loads the typefaces Minimal bundles and Lucide, the glyphs every part draws
-/// ([LucideIcons], on its 300 cut and its own typeface) into a widget test.
+/// Loads Minimal's typefaces and icons in a widget test, which otherwise draws
+/// its test font.
 ///
-/// An app needs no call: Flutter registers a package's fonts as it starts, and
-/// on the web before the first frame. `flutter_test` doesn't, and draws text in
-/// its test font until a test loads them, as a golden does:
+/// An app doesn't need it: Flutter loads a package's fonts by itself. A file
+/// that can't be loaded is reported, and the others still load.
 ///
 /// ```dart
 /// setUpAll(minimalLoadFonts);
 /// ```
-///
-/// A font file that can't be loaded is reported by name, and the rest still
-/// load: an app that waits for this before `runApp` always starts.
 Future<void> minimalLoadFonts() => rawLoadFonts({
   for (final MapEntry(key: family, value: files) in _faces.entries)
     minimalFontFamily(family): [

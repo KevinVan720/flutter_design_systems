@@ -1,5 +1,4 @@
-/// What a Minimal press draws over its control: the overlay under a press,
-/// the focus ring, the dimming while it is disabled.
+/// The highlight, the focus ring and the fade of a control.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -12,16 +11,10 @@ import 'pointer_tint.dart';
 import 'styled.dart';
 import '../theme.dart';
 
-/// [child] wearing a Minimal press's feedback for its state: dimmed while it
-/// is not [enabled], tinted while the pointer is over it (its [states] say
-/// hovered), overlaid in its press colour while [pressed], ringed while
-/// [focused] (unless the row it stands in paints the keyboard's place). Over
-/// its own box, or with [outset] over that box grown by the outset.
-///
-/// `MinimalPressable` draws it; so does a radio standing on Flutter's
-/// `RawRadio`, so both look and move alike.
+/// Draws what a `MinimalPressable` draws over its child: the highlight, the
+/// focus ring, and the fade when it is disabled.
 class MinimalPressFeedback extends StatelessWidget {
-  /// The feedback for a press in [states].
+  /// Draws [states] over [child].
   const MinimalPressFeedback({
     super.key,
     required this.states,
@@ -39,19 +32,19 @@ class MinimalPressFeedback extends StatelessWidget {
     this.invalid = false,
   });
 
-  /// The press's states, for the style's shape and overlay.
+  /// The states, for [style].
   final Set<WidgetState> states;
 
-  /// False dims it.
+  /// Whether it is enabled; false fades it.
   final bool enabled;
 
-  /// True overlays it.
+  /// Whether it is pressed.
   final bool pressed;
 
-  /// True rings it.
+  /// Whether it shows the focus ring.
   final bool focused;
 
-  /// The surface.
+  /// The control.
   final Widget child;
 
   /// See `MinimalPressable.radius`.
@@ -60,11 +53,7 @@ class MinimalPressFeedback extends StatelessWidget {
   /// See `MinimalPressable.shape`.
   final OutlinedBorder? shape;
 
-  /// See `MinimalPressable.style`.
-  /// It reads `shape`, `borderRadius` and `corners`.
-  /// `side` doesn't apply: the feedback draws no border of its own (its ring is
-  /// the theme's focus ring); the part it wraps draws the border.
-  /// It also reads `overlay`.
+  /// See `MinimalPressable.style`; here without `tapTargetSize`.
   final MinimalStyle? style;
 
   /// See `MinimalPressable.focusInside`.
@@ -79,7 +68,7 @@ class MinimalPressFeedback extends StatelessWidget {
   /// See `MinimalPressable.outset`.
   final EdgeInsetsGeometry? outset;
 
-  /// See `MinimalPressable.invalid`: the ring in the destructive colour.
+  /// See `MinimalPressable.invalid`.
   final bool invalid;
 
   @override
@@ -151,9 +140,7 @@ class MinimalPressFeedback extends StatelessWidget {
     );
   }
 
-  /// [child] wearing [feedback] (the overlay and the ring): over its own box,
-  /// or with [outset] over that box grown by the outset, the child laid out
-  /// as it would be without it.
+  /// [feedback] over [child], or over a box larger by [outset].
   Widget _reach(BuildContext context, Decoration feedback) {
     final outset = this.outset?.resolve(Directionality.of(context));
     if (outset == null || outset == EdgeInsets.zero) {

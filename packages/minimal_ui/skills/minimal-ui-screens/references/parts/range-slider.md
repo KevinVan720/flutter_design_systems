@@ -15,15 +15,15 @@ A range slider sets a lowest and a highest value on one track.
 
 - `required Widget label`: Names the price range.
 - `required RawRangeValues values`: Lower and upper prices on the track.
-- `double min = 0`: The least value.
+- `double min = 0`: The lowest value.
 - `double max = 1`: Largest allowed price.
 - `ValueChanged<RawRangeValues>? onChanged`: Receives the updated bounds.
-- `ValueChanged<RawRangeValues>? onChangeEnd`: Called when a drag ends, with the range it left.
-- `int? divisions`: How many steps the range snaps to; null: none.
-- `double minGap = 0`: The least distance between the ends.
+- `ValueChanged<RawRangeValues>? onChangeEnd`: Called with the range when a drag ends.
+- `int? divisions`: The number of steps between `min` and `max`; null for any value.
+- `double minGap = 0`: The smallest distance between the two ends.
 - `String Function(double)? format`: Formats the selected price in dollars.
-- `String? unit`: The word after a figure (`km`), in Geist beside the mono figure.
-- `bool showLabel = true`: Whether the label line prints over the track.
+- `String? unit`: The unit after the values, such as `km`.
+- `bool showLabel = true`: Whether the label and the values are shown above it.
 
 ## Choose a price range
 

@@ -15,17 +15,17 @@ A button group joins a few buttons that act on the same thing.
 `MinimalButtonGroup(…)`
 
 - `required List<MinimalButtonGroupItem> items`: Zoom commands in reading order.
-- `bool expand = false`: Fill the available width, every action an equal share: a phone's column, up to the control measure (`MinimalLayout.controlMax`) from a tablet up.
+- `bool expand = false`: Whether it fills the width with buttons of equal width, up to `MinimalLayout.controlMax` on a window wider than a phone.
 
 ## Its pieces
 
 `MinimalButtonGroupItem(…)`
 
-- `Widget? label`: What the cell says.
-- `Widget? icon`: Its glyph.
-- `VoidCallback? onPressed`: Null disables this action alone.
-- `String? semanticLabel`: What a screen reader hears for a glyph-only action.
-- `bool iconTrails = false`: Whether the glyph follows the text rather than leading them: a Next's chevron trails its word, a Previous's leads it.
+- `Widget? label`: The label.
+- `Widget? icon`: The icon.
+- `VoidCallback? onPressed`: Called when pressed; null disables this button.
+- `String? semanticLabel`: The name for a screen reader, for a button with only an icon.
+- `bool iconTrails = false`: Whether the icon comes after the label, as in "Next".
 
 ## Adjust zoom
 
