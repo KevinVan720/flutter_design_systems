@@ -2,6 +2,8 @@
 
 ### Added
 
+- `PixelStatGroup` round `PixelStat`s that stand side by side shows their numbers in one size. Each took the largest that
+  fits its own tile, so the longer number was half as high as the others.
 - The skill `pixel-art-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
