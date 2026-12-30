@@ -11,17 +11,15 @@ import 'package:flutter/widgets.dart';
 
 /// Gradients for a painter that a browser draws much sooner than [ui.Gradient]. They look the same.
 ///
-/// The first time a browser draws a gradient, it compiles a shader for that combination of colors, shape and clip, and
-/// the page stands still meanwhile: up to 0.2 s for each on a phone. These share one shader for each shape and clip, and
-/// it compiles much faster. In a decoration, use [RawLinearGradient], [RawRadialGradient] and [RawSweepGradient].
+/// Flutter's needs a shader for each combination of colors, shape and clip, and a phone's browser stands still for up
+/// to 0.2 s while it compiles one. These share one for each shape and clip, which compiles faster. In a decoration, use
+/// [RawLinearGradient], [RawRadialGradient] and [RawSweepGradient].
 ///
-/// Put a [RawGradientHost] around the app. Without one, and everywhere except in a browser, these are Flutter's own
-/// gradients. So is a gradient with more than twelve colors, with [TileMode.decal], with a focal point outside its
-/// circle, or without a length.
+/// Put a [RawGradientHost] around the app. Without one, and outside a browser, these are Flutter's own gradients. So is
+/// one with more than twelve colors, [TileMode.decal], a focal point outside its circle, or no length.
 ///
-/// **Don't change a gradient on every frame.** A browser keeps each different gradient, about 300 bytes, until the page
-/// is closed. Move or rotate the canvas instead, or round the animation to a few hundred steps. Scrolling needs nothing:
-/// positions are rounded to a quarter of a pixel.
+/// **Don't change a gradient on every frame**: a browser keeps each different one, about 300 bytes, until the page is
+/// closed. Move or rotate the canvas, or round the animation to a few hundred steps. Scrolling needs nothing.
 ///
 /// ```dart
 /// final box = Offset.zero & size;
