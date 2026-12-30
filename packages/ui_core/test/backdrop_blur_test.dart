@@ -87,6 +87,39 @@ void _size(WidgetTester tester) {
   addTearDown(tester.view.reset);
 }
 
+List<Widget> _barAndButton(double x) => [
+  _light(),
+  Positioned(
+    left: x,
+    top: 210,
+    width: 60,
+    height: 60,
+    child: const ColoredBox(color: Color(0xFFFFE040)),
+  ),
+  Positioned(
+    left: 20,
+    top: 200,
+    height: 64,
+    child: BackdropGroup(
+      child: Row(
+        spacing: 12,
+        children: [
+          SizedBox(
+            width: 240,
+            height: 64,
+            child: _glass(grouped: true, shape: const StadiumBorder()),
+          ),
+          SizedBox(
+            width: 52,
+            height: 52,
+            child: _glass(grouped: true, shape: const CircleBorder()),
+          ),
+        ],
+      ),
+    ),
+  ),
+];
+
 Future<void> _frames(WidgetTester tester, int count) async {
   for (var i = 0; i < count; i++) {
     // Something changes elsewhere, a caret say.
@@ -518,6 +551,20 @@ void main() {
             ),
         ],
       );
+    });
+
+    testWidgets('a bar and the button beside it', (tester) async {
+      // A bright square goes from the one under the other.
+      for (final x in [150.0, 262.0]) {
+        await _looksTheSame(tester, () => _barAndButton(x));
+        expect(RawBackdropScope.debugFrame.blurs, 0);
+      }
+      await tester.pumpWidget(const SizedBox());
+      for (final x in [150.0, 262.0]) {
+        await tester.pumpWidget(_app(_barAndButton(x)));
+        final cost = RawBackdropScope.debugFrame;
+        expect((cost.blurs, cost.alone), (1, 0), reason: 'one for both');
+      }
     });
 
     testWidgets('a bar over cards of one group', (tester) async {
