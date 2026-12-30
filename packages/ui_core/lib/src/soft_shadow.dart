@@ -185,13 +185,12 @@ Paint _fill(Color color, Shader? shader) => Paint()
   ..color = color
   ..shader = shader;
 
-// The points' own colours, or [shader]'s, as strong as those are.
-void _draw(Canvas canvas, Vertices points, Shader? shader) =>
-    canvas.drawVertices(
-      points,
-      shader == null ? BlendMode.dst : BlendMode.srcIn,
-      Paint()..shader = shader,
-    );
+// [color], or [shader]'s colours as strong as it is, as far as the [points] are
+// opaque. A faint colour's own strength at each point would be one of a few steps,
+// which show on a dark ground: a point holds no more than 256. The points have the
+// colour as well: one engine takes it from them, another from the paint.
+void _draw(Canvas canvas, Vertices points, Color color, Shader? shader) =>
+    canvas.drawVertices(points, BlendMode.srcIn, _fill(color, shader));
 
 // [shape] on [rect], its outline [by] further out.
 (ShapeBorder, Rect) _grown(ShapeBorder shape, Rect rect, double by) => by == 0
@@ -595,12 +594,12 @@ void _paintNet(
   final shade = Uint8List(columns * rows);
   for (var i = 0; i < shade.length; i++) {
     final share = inside ? 1 - cover[i] : cover[i];
-    shade[i] = (color.a * share * 255).round();
+    shade[i] = (share * 255).round();
   }
+  final rgb = color.toARGB32() & 0xFFFFFF;
   final net = <int>[];
   final places = <double>[];
   final colors = <int>[];
-  final rgb = color.withValues(alpha: 0).toARGB32() & 0xFFFFFF;
   // The points the net needs, each once.
   final known = Int32List(columns * rows)..fillRange(0, columns * rows, -1);
   int point(int row, int column) {
@@ -654,7 +653,7 @@ void _paintNet(
     colors: Int32List.fromList(colors),
     indices: Uint16List.fromList(net),
   );
-  _draw(canvas, points, shader);
+  _draw(canvas, points, color, shader);
   points.dispose();
 }
 
@@ -690,7 +689,7 @@ void _paintRings(
   final edge = _edge(box, soft, step);
   final places = Float32List(edge.length * rings.length * 2);
   final colors = Int32List(edge.length * rings.length);
-  final rgb = color.withValues(alpha: 0).toARGB32() & 0xFFFFFF;
+  final rgb = color.toARGB32() & 0xFFFFFF;
   final net = <int>[];
   var i = 0;
   for (final (ring, out) in rings.indexed) {
@@ -699,7 +698,7 @@ void _paintRings(
       places[2 * i] = point.dx;
       places[2 * i + 1] = point.dy;
       final share = ring == 0 ? 0.0 : soft.atPoint(point);
-      colors[i] = ((color.a * share * 255).round() << 24) | rgb;
+      colors[i] = ((share * 255).round() << 24) | rgb;
       if (ring > 0) {
         final a = i - edge.length;
         final next = column + 1 == edge.length ? 1 - edge.length : 1;
@@ -715,7 +714,7 @@ void _paintRings(
     colors: colors,
     indices: Uint16List.fromList(net),
   );
-  _draw(canvas, points, shader);
+  _draw(canvas, points, color, shader);
   points.dispose();
 }
 

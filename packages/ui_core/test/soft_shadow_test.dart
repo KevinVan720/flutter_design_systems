@@ -482,6 +482,25 @@ void main() {
     });
   }
 
+  test('a faint one is as smooth as a strong one', () async {
+    final box = _box(80, 70, const Radius.circular(12));
+    // On a middle grey a white of a tenth is some 14 steps in all.
+    final faint = await _drawn((canvas) {
+      canvas.drawColor(const Color(0xFF7F7F7F), BlendMode.src);
+      paintSoftShadow(canvas, box, color: const Color(0x1CFFFFFF), sigma: 8);
+    });
+    final right = _blurred(box, 8);
+    expect(
+      _apart(
+        faint,
+        Float32List.fromList([
+          for (final share in right) 128 * (1 - share / 255 * 0x1C / 255),
+        ]),
+      ),
+      lessThan(1),
+    );
+  });
+
   test('a shader colours it, as strong as the colour is opaque', () async {
     final box = _box(70, 50, const Radius.circular(12));
     const clear = Color(0x00000000);
