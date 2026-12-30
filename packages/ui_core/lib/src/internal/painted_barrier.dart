@@ -2,8 +2,7 @@ import 'package:flutter/widgets.dart';
 
 import '../barrier.dart';
 
-/// [barrier], a route's own uncoloured one (it takes the taps and says the
-/// label), over [paint]'s painting, which is only seen.
+/// Draws what [paint] builds behind [barrier], which takes the taps.
 Widget paintedBarrier(
   RawBarrierBuilder paint,
   Animation<double> animation,

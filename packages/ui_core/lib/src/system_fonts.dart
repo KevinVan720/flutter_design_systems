@@ -1,18 +1,16 @@
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-/// Makes an inherited widget's dependents build again when the system's fonts
-/// change: what Flutter's [RelayoutWhenSystemFontsChangeMixin] does for a
-/// render object, for a theme.
+/// Rebuilds the widgets that use a theme when the system's fonts change. Mix it
+/// into the [InheritedWidget] of a design system's theme.
 ///
-/// A part that measures its words as it builds (a [TextPainter] that sizes a
-/// tab to its label) takes their width in the font it has then. On the web,
-/// the font for a script the app doesn't bundle (Arabic, Japanese) arrives
-/// after the first frame; a [Text] lays out again by itself, and the part
-/// keeps the old width until something rebuilds it. Mix this into the
-/// design system's theme scope and every part that reads the theme measures
-/// again as the font arrives, and everything under the theme lays out and
-/// paints again: once for each change of the fonts, and nothing in between.
+/// On the web, a font for a language such as Arabic or Japanese can arrive
+/// after the first frame. A widget that measures text with a [TextPainter]
+/// while it builds would keep the old size without this.
+///
+/// A render object that keeps its own [TextPainter] needs
+/// [RelayoutWhenSystemFontsChangeMixin] as well. It doesn't work with an
+/// [InheritedNotifier] or an [InheritedModel].
 ///
 /// ```dart
 /// class BrandTheme extends InheritedTheme
@@ -32,13 +30,6 @@ import 'package:flutter/widgets.dart';
 ///   bool updateShouldNotify(BrandTheme oldWidget) => label != oldWidget.label;
 /// }
 /// ```
-///
-/// What keeps a [TextPainter] it has laid out (a render object, a cache of
-/// glyphs) still clears it itself: a render object of your own mixes in
-/// [RelayoutWhenSystemFontsChangeMixin].
-///
-/// Not for an [InheritedNotifier] or an [InheritedModel], which bring elements
-/// of their own.
 ///
 /// {@category Styles & themes}
 mixin RawRebuildWhenSystemFontsChangeMixin on InheritedWidget {
@@ -73,7 +64,7 @@ class _SystemFontsElement extends InheritedElement {
     return super.build();
   }
 
-  /// Whether a theme above, which builds first, has marked this one's child.
+  /// Whether a theme above this one already lays out the child again.
   bool get _isUnderAnother {
     var found = false;
     visitAncestorElements((element) {

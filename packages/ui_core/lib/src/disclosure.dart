@@ -1,8 +1,4 @@
-/// A disclosure, headless: a header that opens and shuts a region under it,
-/// on a spring the design system gives; and an accordion, a group of
-/// disclosures whose policies (one open or several, the open one shutting or
-/// not) are parameters. The design system paints the header, the region and
-/// how they stand.
+/// A header that opens and closes the content below it, and a group of these.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -13,40 +9,35 @@ import 'internal/browser_menu.dart';
 import 'internal/fading_in.dart';
 import 'localizations.dart';
 import 'motion.dart';
-import 'pressable.dart' show RawButton;
 import 'pressable_heading.dart';
 import 'roving_focus.dart' show RawRovingFocusGroup;
 import 'roving_focus_intent.dart';
 
-/// What a [RawDisclosure]'s builders paint from.
+/// What a [RawDisclosure]'s builders get to draw the header and the content.
 ///
 /// {@category Controls}
 @immutable
 class RawDisclosureDetails {
-  /// The disclosure's state; the disclosure makes it.
+  /// Made by the disclosure.
   const RawDisclosureDetails({
     required this.isExpanded,
     required this.animation,
     required this.toggle,
   });
 
-  /// Whether it is open. It turns as a press asks, before the region has
-  /// moved: a chevron's turn and the header's text follow it.
+  /// Whether it is open. It changes at once, before the content has moved.
   final bool isExpanded;
 
-  /// The region's presence on [RawDisclosure.motion]: 0 shut, 1 open. An
-  /// underdamped spring passes 1 and comes back (and below 0 as it shuts):
-  /// clamp it for a `heightFactor` or an `Opacity`. With less motion it is 0 or
-  /// 1 at once, and what is in the region fades in within 100 ms.
+  /// How far the content is open, from 0 to 1. A spring can go past both, so
+  /// limit it for a `heightFactor` or an `Opacity`.
   final Animation<double> animation;
 
-  /// Opens it when shut, shuts it when open: the header's press. Null while
-  /// [RawDisclosure.enabled] is false, which a [RawButton]-like header shows
-  /// as disabled.
+  /// Opens or closes it, as the `onPressed` of the header. Null when the
+  /// disclosure is disabled.
   final VoidCallback? toggle;
 }
 
-/// Paints a [RawDisclosure]'s header or region from its [details].
+/// Builds the header or the content of a [RawDisclosure].
 ///
 /// {@category Controls}
 typedef RawDisclosureBuilder = Widget Function(
@@ -54,8 +45,8 @@ typedef RawDisclosureBuilder = Widget Function(
   RawDisclosureDetails details,
 );
 
-/// Lays out a [RawDisclosure]'s [header] and [body]; [body] is null while
-/// it is shut and settled.
+/// Lays out the [header] and the content [body], which is null while it is
+/// closed.
 ///
 /// {@category Controls}
 typedef RawDisclosureLayoutBuilder = Widget Function(
@@ -64,53 +55,15 @@ typedef RawDisclosureLayoutBuilder = Widget Function(
   Widget? body,
 );
 
-/// A header that opens and shuts a region under it, as Flutter's
-/// `ExpansionTile` and the web's `<details>` do.
+/// A header that opens and closes the content below it, as Material's
+/// `ExpansionTile` does.
 ///
-/// ## Anatomy
+/// [headerBuilder] builds the header, a `RawButton` that calls
+/// [RawDisclosureDetails.toggle]. [bodyBuilder] builds the content, and lets it
+/// grow or fade with [RawDisclosureDetails.animation].
 ///
-/// - The header ([headerBuilder]): one control the design system paints, a
-///   `RawButton` whose `onPressed` is [RawDisclosureDetails.toggle]. The
-///   disclosure merges it into one node with its state.
-/// - The region ([bodyBuilder]): what opens, built while open or moving,
-///   gone once shut (kept offstage with [maintainState]). [bodyBuilder]
-///   reveals it as it likes from [RawDisclosureDetails.animation] (a
-///   `ClipRect` round an `Align` whose `heightFactor` is the presence, a
-///   fade, a slide), or shows it at once with [RawMotion.none].
-/// - The layout ([layoutBuilder]): where the two stand; a column, header
-///   over region, by default.
-///
-/// ## States
-///
-/// Open or shut: uncontrolled from [initiallyExpanded], controlled by
-/// [expanded] (a press then only tells [onExpansionChanged]), driven by
-/// Flutter's [ExpansibleController] ([controller]), or a member of the
-/// nearest [RawAccordion] by its [value]. Disabled ([enabled] false): the
-/// header gets no toggle. Moving: the region's presence runs on [motion]
-/// from wherever it is. Under the reader's Reduce Motion, or an app's
-/// `RawMotionScope` that asks for it, the presence is at its end at once, so
-/// that the region has its height and a turning arrow its place, and what is
-/// in the region fades in within 100 ms; shut, it is gone at once
-/// ([followsReduceMotion] false: it moves there too).
-///
-/// ## Keyboard
-///
-/// The header is one tab stop: Enter and Space press it, as any
-/// `RawButton`. In a [RawAccordion] the arrows, Home and End move between
-/// the headers too. The region's controls follow it in the tab order while it
-/// is open, and leave it as it shuts. Shut while the focus is in the
-/// region (a pointer pressed the header, an accordion opened another), the
-/// focus goes to the header, not to the page.
-///
-/// ## Screen reader
-///
-/// The header is heard as a button, expanded or collapsed, its tap named
-/// Expand or Collapse ([RawWidgetsLocalizations.collapsedIconTapHint]); a
-/// heading too with [heading], at [headingLevel] when one is given: one node,
-/// or on the web a heading with the button inside it ([RawPressableHeading]).
-/// Open, the button controls the region (its `controlsNodes`), a region named
-/// [regionLabel] (`SemanticsRole.region`) when one is given. Shutting, the
-/// region is gone to a screen reader at once, while its picture still folds.
+/// It keeps itself whether it is open, unless you give [expanded] or a
+/// [controller]. In a [RawAccordion], give it a [value].
 ///
 /// ```dart
 /// RawDisclosure(
@@ -130,8 +83,7 @@ typedef RawDisclosureLayoutBuilder = Widget Function(
 /// {@category Recipes}
 /// {@category Controls}
 class RawDisclosure extends StatefulWidget {
-  /// A disclosure whose header [headerBuilder] paints over the region
-  /// [bodyBuilder] paints.
+  /// A header from [headerBuilder] that opens the content from [bodyBuilder].
   const RawDisclosure({
     super.key,
     required this.headerBuilder,
@@ -158,74 +110,60 @@ class RawDisclosure extends StatefulWidget {
          'a heading level is 1 to 6',
        );
 
-  /// Paints the header: one control that calls
-  /// [RawDisclosureDetails.toggle]. A screen reader's node for it is the
-  /// header's whole box: a control narrower than its row (a link-like
-  /// title at the start) stands in an `Align` that [layoutBuilder] places,
-  /// not one inside the header, so the node outlines no more than a tap
-  /// reaches.
+  /// Builds the header: a button that calls [RawDisclosureDetails.toggle].
+  ///
+  /// When the button should be narrower than its row, align it in
+  /// [layoutBuilder] and not here, so that a screen reader finds it where it
+  /// can be pressed.
   final RawDisclosureBuilder headerBuilder;
 
-  /// Paints the region, revealing it as it likes from
-  /// [RawDisclosureDetails.animation].
+  /// Builds the content. Let it appear with [RawDisclosureDetails.animation].
   final RawDisclosureBuilder bodyBuilder;
 
-  /// Lays out the header and the region (null while shut); null: a column,
-  /// stretched, header first.
+  /// Lays out the header and the content; null puts the content below the
+  /// header.
   final RawDisclosureLayoutBuilder? layoutBuilder;
 
-  /// Whether it is open, the caller's; null: its own, from
-  /// [initiallyExpanded].
+  /// Whether it is open; null lets it keep this itself, from
+  /// [initiallyExpanded] on. Not used in a [RawAccordion].
   final bool? expanded;
 
-  /// Whether it starts open while [expanded] and [controller] are null and
-  /// no [RawAccordion] holds it.
+  /// Whether it is open at the start, when nothing else decides it.
   final bool initiallyExpanded;
 
-  /// Told the next state as a person opens or shuts it.
+  /// Called with the new state when the user opens or closes it.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Opens and shuts it from outside, as Flutter's `ExpansionTile` takes
-  /// one; the caller's, never disposed here. Null: [expanded] or its own.
+  /// The controller to open and close it with, which you dispose. Give this or
+  /// [expanded], not both.
   final ExpansibleController? controller;
 
-  /// Which of its [RawAccordion]'s sections it is; null: it stands alone,
-  /// even inside an accordion.
+  /// Its value in a [RawAccordion]; null when it doesn't belong to one.
   final Object? value;
 
-  /// Whether a person may open and shut it. Defaults to true.
+  /// Whether the user can open and close it.
   final bool enabled;
 
-  /// Whether a screen reader hears the header as a heading too, as an
-  /// accordion's sections are. Defaults to false. Its level is
-  /// [headingLevel].
+  /// Whether a screen reader also reads the header as a heading.
   final bool heading;
 
-  /// The header's level as a heading, 1 to 6, as the page's outline places
-  /// it (an accordion under a page's second-level heading: 3); on the web,
-  /// the `<h3>` WAI-ARIA's accordion puts round each header's button. Read
-  /// only with [heading]; null: a heading with no level.
+  /// The level of the heading, from 1 to 6; null gives none. Only used with
+  /// [heading].
   final int? headingLevel;
 
-  /// What a screen reader calls the region, usually the header's text;
-  /// null: the region has no role of its own, and is read after the header.
+  /// The name of the content for a screen reader, usually the text of the
+  /// header; null gives none.
   final String? regionLabel;
 
-  /// Whether a shut region stays built, offstage, keeping its state (a
-  /// field's text, a list's scroll). Defaults to false: it is built again
-  /// as it opens.
+  /// Whether the content stays built while it is closed, so that it keeps its
+  /// state, such as the text in a field.
   final bool maintainState;
 
-  /// How the region moves: a spring by default (critically damped, k 700),
-  /// [RawMotion.none] to open and shut at once. Under Reduce Motion the region
-  /// opens and shuts at once too, and fades in unless this is
-  /// [RawMotion.none]; [followsReduceMotion] false keeps this there.
+  /// How the content opens and closes; [RawMotion.none] does it at once.
   final RawMotion motion;
 
-  /// Whether it opens at once and fades in under the reader's Reduce Motion.
-  /// Defaults to true. False keeps [motion] there, for a design system whose
-  /// original moves there too, as Apple's does. With motion off
-  /// ([RawMotionMode.off]) it opens at once either way.
+  /// Whether it opens at once and fades in when the user has Reduce Motion on.
+  /// When false, it uses [motion] then too.
   final bool followsReduceMotion;
 
   @override
@@ -530,34 +468,14 @@ class _RawDisclosureState extends State<RawDisclosure>
   }
 }
 
-/// A group of [RawDisclosure]s, each joining it by its `value`: which are
-/// open, and the policies that keep them so.
+/// A group of [RawDisclosure]s, each with a value, that knows which of them are
+/// open.
 ///
-/// Several open at once ([multiple], the default, as Flutter's
-/// `ExpansionPanelList`), or one ([multiple] false, as
-/// `ExpansionPanelList.radio`), the open one shutting on its header's
-/// press unless [collapsible] is false. Uncontrolled from
-/// [initiallyExpanded], or controlled by [expanded], a press then only
-/// telling [onExpansionChanged].
+/// It draws nothing: [child] holds the disclosures, in your own layout. Set
+/// [multiple] to false to have only one open at a time.
 ///
-/// It paints nothing and lays out nothing: [child] holds the disclosures
-/// wherever the design system puts them (a column with rules between, a
-/// card, a "Show all" over them that sets [expanded]). Each disclosure keeps
-/// its own semantics.
-///
-/// ## Keyboard
-///
-/// Each header is a tab stop: Tab goes from one header to the next through
-/// any open region, as in Material and WAI-ARIA's accordion pattern. While a
-/// header has the focus, Down and Up move it to the next and the previous
-/// header (Right and Left along a horizontal [orientation], mirrored right to
-/// left), Home and End to the first and the last, round the ends when
-/// [loop]; a header that takes no focus (turned off) is passed over. Every
-/// [RawDisclosure] whose nearest accordion this is joins the arrows, a
-/// section by its `value` or one that keeps its own state. Keys
-/// inside an open region are its controls' own. Each move is a
-/// [RawRovingFocusIntent], which an [Actions] round the accordion overrides;
-/// [shortcuts] changes the key bindings, `const {}` turns them off.
+/// It keeps which are open itself, unless you give [expanded]. The arrow keys,
+/// Home and End move between the headers.
 ///
 /// ```dart
 /// RawAccordion<String>(
@@ -586,7 +504,7 @@ class _RawDisclosureState extends State<RawDisclosure>
 ///
 /// {@category Controls}
 class RawAccordion<T> extends StatefulWidget {
-  /// A group of the disclosures in [child].
+  /// A group for the disclosures in [child].
   const RawAccordion({
     super.key,
     required this.child,
@@ -604,44 +522,37 @@ class RawAccordion<T> extends StatefulWidget {
          'one open at most when not multiple',
        );
 
-  /// The disclosures, wherever the design system lays them out.
+  /// The disclosures, in your own layout.
   final Widget child;
 
-  /// The open sections' values, the caller's; null: its own, from
-  /// [initiallyExpanded].
+  /// The values of the open ones; null lets the accordion keep them, from
+  /// [initiallyExpanded] on.
   final Set<T>? expanded;
 
-  /// The sections open at first while [expanded] is null.
+  /// The values of those that are open at the start, when [expanded] is null.
   final Set<T> initiallyExpanded;
 
-  /// Told the open sections' values as a person opens or shuts one.
+  /// Called with the values of the open ones when the user opens or closes one.
   final ValueChanged<Set<T>>? onExpansionChanged;
 
-  /// Whether several may be open at once. Defaults to true; false: opening
-  /// one shuts the one open.
+  /// Whether several can be open. When false, opening one closes the other.
   final bool multiple;
 
-  /// Whether the open section shuts on its header's press while only one
-  /// may be open ([multiple] false). Defaults to true; false keeps one open
-  /// once one is. With [multiple] any shuts.
+  /// Whether the user can close the open one when only one can be open. When
+  /// false, one always stays open. Only used when [multiple] is false.
   final bool collapsible;
 
-  /// Which way the headers stand, and so which arrows move between them:
-  /// Down and Up for [Axis.vertical] (the default), Right and Left for
-  /// [Axis.horizontal].
+  /// The direction in which the headers follow each other, for the arrow keys.
   final Axis orientation;
 
-  /// Whether a move past the last header goes round to the first, and back.
-  /// Defaults to true.
+  /// Whether an arrow key goes from the last header to the first, and back.
   final bool loop;
 
-  /// Whether Home and End go to the first and the last header. Defaults to
-  /// true.
+  /// Whether Home and End go to the first and the last header.
   final bool homeAndEnd;
 
-  /// Each key and what it does while a header has the focus; null:
-  /// [RawRovingFocusGroup.defaultShortcuts] for [orientation] and
-  /// [homeAndEnd]; `const {}`: no keys but Tab, Enter and Space.
+  /// The keys that move between the headers. Null uses
+  /// [RawRovingFocusGroup.defaultShortcuts]; an empty map turns them off.
   final Map<ShortcutActivator, Intent>? shortcuts;
 
   @override

@@ -1,6 +1,4 @@
-/// A ruler and a dial picker, headless: a value picked on a scrolling scale
-/// of ticks or round an arc, its keys and screen reader a slider's
-/// ([RawValueHandle]).
+/// Two pickers for a number: a scale that scrolls, and a dial.
 library;
 
 import 'dart:async';
@@ -13,7 +11,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import 'chart_scale.dart' show RawLinearScale, RawScaleTick;
-import 'form_field.dart' show RawInputDecorator;
 import 'gauge.dart' show RawGauge;
 import 'haptics.dart';
 import 'internal/drags.dart';
@@ -21,12 +18,12 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'value_handle.dart';
 
-/// A tick of a [RawRulerPicker], as its tick builder draws it.
+/// What [RawRulerPicker.tickBuilder] gets to draw a tick.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawRulerTickDetails {
-  /// A tick's details; the ruler makes them.
+  /// Made by the ruler.
   const RawRulerTickDetails({
     required this.value,
     required this.isMajor,
@@ -35,30 +32,30 @@ class RawRulerTickDetails {
     required this.isSelected,
   });
 
-  /// The value the tick stands for.
+  /// The value of the tick.
   final double value;
 
-  /// Whether it is a major tick, every [RawRulerPicker.majorEvery] steps from
-  /// [RawRulerPicker.min]: a longer line, labelled.
+  /// Whether it is a large tick, usually with a label. There is one every
+  /// [RawRulerPicker.majorEvery] steps.
   final bool isMajor;
 
-  /// The value written ([RawRulerPicker.format]).
+  /// The value as text.
   final String label;
 
-  /// How far it stands from the picked value, in logical pixels along the
-  /// scale (0 under the indicator): a builder fades the far ticks by it.
+  /// The distance from the middle in pixels, negative for smaller values. Use
+  /// it to fade the ticks far from the middle.
   final double distance;
 
-  /// Whether it is the picked value.
+  /// Whether it is the selected value.
   final bool isSelected;
 }
 
-/// A [RawRulerPicker] as its builder draws the frame round the scale.
+/// What [RawRulerPicker.builder] gets to draw what is round the scale.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawRulerDetails {
-  /// A ruler's details; the ruler makes them.
+  /// Made by the ruler.
   const RawRulerDetails({
     required this.value,
     required this.min,
@@ -68,28 +65,27 @@ class RawRulerDetails {
     required this.states,
   });
 
-  /// The picked value.
+  /// The selected value.
   final double value;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The picked value written ([RawRulerPicker.format]).
+  /// The value as text.
   final String label;
 
-  /// Which way the scale runs.
+  /// The direction of the scale.
   final Axis axis;
 
-  /// Its states: focused while the keyboard is on it (shown after a key),
-  /// hovered, dragged while a pointer moves the scale, disabled without
-  /// [RawRulerPicker.onChanged], error inside a field in error.
+  /// The ruler's states: focused (by the keyboard), hovered, dragged, disabled,
+  /// and error while a `RawInputDecorator` round it has an error.
   final Set<WidgetState> states;
 }
 
-/// Draws a tick of a [RawRulerPicker].
+/// Builds a tick of a [RawRulerPicker].
 ///
 /// {@category Forms & fields}
 typedef RawRulerTickBuilder = Widget Function(
@@ -97,8 +93,8 @@ typedef RawRulerTickBuilder = Widget Function(
   RawRulerTickDetails tick,
 );
 
-/// Draws the frame round a [RawRulerPicker]'s scale: the indicator over its
-/// middle, the value, the edges' fade.
+/// Builds what is round the [scale], such as a mark over its middle and the
+/// value.
 ///
 /// {@category Forms & fields}
 typedef RawRulerBuilder = Widget Function(
@@ -142,40 +138,12 @@ double _stepTowards(
         );
 }
 
-/// A value picked on a scale of ticks that scrolls under a fixed indicator:
-/// an age, a weight, a portion, a tempo, a temperature.
+/// A scale that the user scrolls to select a number, such as a weight. The
+/// value in the middle is selected.
 ///
-/// ## Anatomy
-///
-/// The scale runs along [axis] with a tick every [step], [spacing] apart,
-/// a major tick (labelled) every [majorEvery] steps; [tickBuilder] draws
-/// each tick in view. The picked value stands in the middle; [builder]
-/// draws the frame round the scale: the indicator, the value written large,
-/// a fade at the ends.
-///
-/// ## Behaviour
-///
-/// - A drag moves the scale with the pointer; letting go flings it on and
-///   it settles on a step. A mouse wheel or a trackpad moves it too.
-///   Each step crossed plays [RawHaptics.selectionChanged] when
-///   [enableFeedback].
-/// - Along a horizontal scale the values grow towards the reading end (to
-///   the left right to left); along a vertical one, upwards.
-/// - The keyboard works it as a slider ([RawValueHandle]): the arrows a step (Right
-///   and Up raise it; Left in right to left), Page Up and Page Down a major
-///   step, Home and End the ends. A key's change glides the scale there;
-///   under Reduce Motion it moves without overshoot.
-/// - Inside a field in error ([RawInputDecorator.isErrorOf]) it carries
-///   [WidgetState.error] and reads as invalid.
-///
-/// ## Screen reader
-///
-/// A slider: [semanticLabel], the value as [format] writes it, and the
-/// values increase and decrease reach.
-///
-/// No Material part matches; it follows a slider's behaviour (Material's
-/// `Slider`, WAI-ARIA's slider) on the scrolling scale of iOS's and Wear
-/// OS's ruler pickers.
+/// [tickBuilder] draws the ticks, and [builder] what is round them, such as the
+/// mark in the middle. The keyboard works as on a slider. Give it a limited
+/// width and height.
 ///
 /// ```dart
 /// RawRulerPicker(
@@ -194,7 +162,7 @@ double _stepTowards(
 ///
 /// {@category Forms & fields}
 class RawRulerPicker extends StatefulWidget {
-  /// A ruler picking [value] between [min] and [max].
+  /// A ruler at [value], between [min] and [max].
   const RawRulerPicker({
     super.key,
     required this.value,
@@ -220,63 +188,62 @@ class RawRulerPicker extends StatefulWidget {
        assert(majorEvery > 0),
        assert(spacing > 0);
 
-  /// The picked value, between [min] and [max].
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value: a step crossed while the scale moves, a
-  /// key, a screen reader's increase or decrease.
+  /// Called with the new value, also while the scale moves.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<double>? onChanged;
 
-  /// Draws each tick in view.
+  /// Builds a tick.
   final RawRulerTickBuilder tickBuilder;
 
-  /// Draws the frame round the scale; null: the scale alone.
+  /// Builds what is round the scale; null for nothing.
   final RawRulerBuilder? builder;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The values it settles on: every [step] from [min].
+  /// The distance between two values that can be selected, counted from [min].
   final double step;
 
-  /// How many steps from one major tick to the next.
+  /// The number of steps from one large tick to the next.
   final int majorEvery;
 
-  /// The room between two ticks, in logical pixels.
+  /// The space between two ticks.
   final double spacing;
 
-  /// Which way the scale runs.
+  /// The direction of the scale. A vertical one has the larger values at the
+  /// top.
   final Axis axis;
 
-  /// Writes a value for the ticks, the frame and a screen reader; null: the
-  /// reader's numbers. The unit is the app's ("72 kg").
+  /// Writes a value as text for the ticks and a screen reader, such as "72 kg";
+  /// null writes only the number.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it ("Weight").
+  /// The name for a screen reader, such as "Weight".
   final String? semanticLabel;
 
-  /// Called as a drag or a key starts changing the value.
+  /// Called with the value before a change, when a drag, the mouse wheel or a
+  /// key starts one.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called once the value has settled after a drag, a fling, the wheel or
-  /// a key.
+  /// Called with the new value when the scale has stopped.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Whether each step crossed while the scale moves plays a haptic. True
-  /// by default.
+  /// Whether it vibrates at each step ([RawHaptics.selectionChanged]).
   final bool enableFeedback;
 
-  /// How the scale glides to a key's value and settles after a fling; null:
-  /// a critically damped spring (ζ 1, k 500).
+  /// How the scale moves to a value. Null is `RawMotion.spring(dampingRatio: 1,
+  /// stiffness: 500)`.
   final RawMotion? motion;
 
-  /// The node through which it takes the keyboard focus.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
@@ -701,13 +668,15 @@ class _FootLine extends CustomPainter {
   bool shouldRepaint(_FootLine oldDelegate) => false;
 }
 
-/// A [RawDialPicker] as its builder draws it. Angles are in radians as a
-/// [Canvas] takes them: 0 at three o'clock, growing clockwise.
+/// What a [RawDialPicker]'s builder gets to draw it.
+///
+/// Angles are in radians, as on a [Canvas]: 0 is at the right, and they grow
+/// clockwise.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawDialDetails {
-  /// A dial's details; the dial makes them.
+  /// Made by the dial.
   const RawDialDetails({
     required this.value,
     required this.min,
@@ -719,42 +688,42 @@ class RawDialDetails {
     required this.states,
   });
 
-  /// The picked value.
+  /// The selected value.
   final double value;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// Where the arc starts: [min].
+  /// The angle where the arc starts, at [min].
   final double startAngle;
 
-  /// How far the arc runs to [max]: positive clockwise, negative the other
-  /// way (mirrored right to left).
+  /// How far the arc goes to [max]. Negative when it goes anticlockwise, as in
+  /// right-to-left text.
   final double sweepAngle;
 
-  /// The scale's ticks, each at its angle ([RawScaleTick.position]) and
-  /// labelled.
+  /// The ticks of the scale, each with its angle ([RawScaleTick.position]) and
+  /// its label.
   final List<RawScaleTick> ticks;
 
-  /// The value written ([RawDialPicker.format]).
+  /// The value as text.
   final String label;
 
-  /// Its states, as a [RawRulerDetails]': focused, hovered, dragged,
-  /// disabled, error.
+  /// The dial's states: focused (by the keyboard), hovered, dragged, disabled,
+  /// and error while a `RawInputDecorator` round it has an error.
   final Set<WidgetState> states;
 
-  /// The angle of [v] on the arc, held between the ends.
+  /// The angle of [v], which is limited to the scale.
   double angleOf(double v) =>
       startAngle + sweepAngle * ((v.clamp(min, max) - min) / (max - min));
 
-  /// The angle of the value: where the knob's mark points.
+  /// The angle of the value, for a mark on the dial.
   double get valueAngle => angleOf(value);
 }
 
-/// Draws a [RawDialPicker].
+/// Builds a [RawDialPicker].
 ///
 /// {@category Forms & fields}
 typedef RawDialBuilder = Widget Function(
@@ -762,17 +731,11 @@ typedef RawDialBuilder = Widget Function(
   RawDialDetails details,
 );
 
-/// A value picked round an arc: a thermostat, a volume knob, a timer. The
-/// same picking as a [RawRulerPicker] on a dial: a pointer turns it round
-/// its centre, settling on a [step]; the keyboard and the screen reader
-/// work it as a slider.
+/// A dial that the user turns to select a number, such as for a temperature or
+/// a volume.
 ///
-/// [builder] draws the dial from the [RawDialDetails] (angles as a
-/// [RawGauge]'s). A press or drag anywhere on it points the value at the
-/// pointer's angle; past either end of the arc it holds the nearer end.
-/// Each step crossed plays [RawHaptics.selectionChanged] when
-/// [enableFeedback]. With [matchTextDirection] (the default) the arc runs
-/// from the reading start, the other way right to left.
+/// [builder] draws it. A press or a drag sets the value under the pointer, and
+/// the keyboard works as on a slider. To only show a value, use a [RawGauge].
 ///
 /// ```dart
 /// RawDialPicker(
@@ -791,7 +754,7 @@ typedef RawDialBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawDialPicker extends StatefulWidget {
-  /// A dial picking [value] between [min] and [max].
+  /// A dial at [value], between [min] and [max].
   const RawDialPicker({
     super.key,
     required this.value,
@@ -815,62 +778,63 @@ class RawDialPicker extends StatefulWidget {
   }) : assert(min < max, 'min is below max'),
        assert(step > 0);
 
-  /// The picked value, between [min] and [max].
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with each new value.
+  /// Called with the new value.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<double>? onChanged;
 
-  /// Draws the dial.
+  /// Builds the dial.
   final RawDialBuilder builder;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The values it settles on: every [step] from [min].
+  /// The distance between two values that can be selected, counted from [min].
   final double step;
 
-  /// A page key's change; null: a tenth of the range, at least a [step].
+  /// How much Page Up and Page Down change the value; null is a tenth of the
+  /// range, but at least a [step].
   final double? pageStep;
 
-  /// Where the arc starts, in radians from three o'clock, clockwise, as
-  /// drawn left to right. Defaults to the lower left (135°).
+  /// The angle where the arc starts, in radians clockwise from the right; at
+  /// the lower left by default.
   final double startAngle;
 
-  /// How far the arc runs, clockwise as drawn left to right. Defaults to
-  /// three quarters of a turn.
+  /// How far the arc goes, in radians clockwise; three quarters of a circle by
+  /// default.
   final double sweepAngle;
 
-  /// Whether the arc runs from the reading start, mirrored right to left.
+  /// Whether the arc is mirrored in right-to-left text.
   final bool matchTextDirection;
 
   /// About how many ticks the scale has.
   final int tickCount;
 
-  /// Writes a value for the ticks, the label and a screen reader; null: the
-  /// reader's numbers.
+  /// Writes a value as text for the ticks, the label and a screen reader; null
+  /// writes only the number.
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called as a drag or a key starts changing the value.
+  /// Called with the value before a change, when a press, a drag or a key
+  /// starts one.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called as a drag ends, or after a key changed the value.
+  /// Called with the new value when the change ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Whether each step crossed while dragged plays a haptic. True by
-  /// default.
+  /// Whether it vibrates at each step ([RawHaptics.selectionChanged]).
   final bool enableFeedback;
 
-  /// The node through which it takes the keyboard focus.
+  /// The focus node, which you dispose; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.

@@ -1,78 +1,25 @@
-/// A one-line label or text entry drawn with its capitals on the middle of
-/// its own box.
+/// Centres a one-line label or text field by its capital letters
+/// ([RawCapCenter]).
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 
-import 'control_box.dart' show RawControlBox;
 import 'internal/cut_line.dart';
 import 'internal/label_line.dart';
 import 'typeface.dart';
-import 'whole_letters.dart' show RawWholeLetters;
 
-/// Draws a one-line label or text entry so that the middle of its capitals
-/// is the middle of its own box, as [Baseline] puts a baseline where it is
-/// told.
+/// Centres a one-line label by its capital letters, so that it looks centred in
+/// a button or beside an icon.
 ///
-/// A text's box is its line: the font's ascent above the baseline and its
-/// descent below, and the engine puts the baseline on a whole pixel. So a label
-/// centred by its box sits a pixel or two off the middle, by a different amount
-/// in each typeface and size, and a visible box that centres its label looks as
-/// if it did not. This widget keeps its [child]'s size and moves only what it
-/// paints: up or down, so that the capitals' middle, where the engine will draw
-/// it (its whole-pixel baseline paid in advance), is the box's middle. Whatever
-/// centres this box then centres the capitals: a [Row]'s cross axis, [Center],
-/// [Align], a button's visible box, a tab, a title bar, a list row. Within half
-/// a device pixel, at any pixel ratio, text scale, fractional offset or scale,
-/// where the engine draws the font's outlines as they are (Core Text: iOS and
-/// macOS). An engine that hints them (FreeType: Linux, and the web's CanvasKit)
-/// also snaps the capitals' top to the pixel grid, up to a device pixel from
-/// the font's cap height, which moves their middle up to half of that further.
+/// Flutter centres the whole line, and many fonts then look a pixel or two too
+/// high or too low. This moves only what is painted, so don't clip the label
+/// tightly.
 ///
-/// Wrap the label alone, never an icon: in a centred [Row], an icon's box and
-/// this box share a middle, and the icon is drawn on it. A design system wraps
-/// the label of each control once, in its own widgets; page code never writes
-/// it.
-///
-/// It reads the text entry under [child] when it holds one (a `TextField`'s
-/// editable line), else the first paragraph that is not an icon's glyph, with
-/// its font size through its own text scaler. A label that wraps to more than
-/// one line, or a child without a paragraph, is drawn where it is laid out: the
-/// middle of two lines' capitals is no one line's. A label told more height
-/// than its line (a [SizedBox] of the visible box's height round the label: a
-/// [Text] draws its line at its box's top) is one line all the same, and its
-/// capitals go to the middle of the box it is given. A text entry is one line
-/// where its box hugs its line, as a `RawTextEntryBox`'s does; told a taller
-/// box, it stays where it is laid out, taps and all. A text entry that may take
-/// several lines is moved as its first line alone would be, however many it
-/// has, so nothing jumps as the second one comes.
-///
-/// A label cut short keeps whole letters, as in a [RawWholeLetters].
-///
-/// Around a text entry, wrap its `TextField` (its decoration
-/// collapsed), inside the design system's own box: the line is placed by the
-/// field's style, whether text is typed or its hint shows, and the caret, the
-/// selection, the hint and taps move with it. A row that holds a field and a
-/// button then holds their capitals on one line, whatever their sizes.
-///
-/// Where the box hugs its label's line, the move is at most a few pixels; a
-/// label told a taller box moves by up to half the room it leaves. What it
-/// paints may reach that far past the box; hit testing and semantics follow
-/// what is painted. So a label that is a node of its own (not merged into its
-/// control's, as a button's is) reports a rect that reaches past the box by the
-/// move: let the box hug the line ([RawControlBox] centres it) rather than tell
-/// the label its visible box's height. And a clip drawn exactly round a text
-/// entry's 48 px reach trims its node by the move (a tap target test reads
-/// 47.7): a design system leaves the clip room for the move (or clips nothing
-/// round the entry).
-///
-/// The label's capitals are found by its own family: the cap height a
-/// [RawTypefaceScope] above gives its typeface, else [knownCapHeights]' entry
-/// for the family, else [capHeightFactor], else the platform font's. So a label
-/// an app sets in a typeface of its own centres by that typeface's capitals,
-/// wherever a design system wraps it.
+/// Put it round a [Text] or a `TextField` with a collapsed decoration, not
+/// round an icon. A label of more than one line isn't moved. A
+/// [RawTypefaceScope] tells it the height of the capital letters.
 ///
 /// ```dart
 /// RawCapCenter(capHeightFactor: 0.711, child: Text('Save'))
@@ -81,74 +28,25 @@ import 'whole_letters.dart' show RawWholeLetters;
 /// {@category Recipes}
 /// {@category Styles & themes}
 class RawCapCenter extends SingleChildRenderObjectWidget {
-  /// Draws [child], a one-line label or text entry, with its capitals on its
-  /// box's middle.
+  /// Centres [child] by its capital letters.
   const RawCapCenter({
     super.key,
     this.capHeightFactor,
     required Widget super.child,
   });
 
-  /// The height of the label's capitals as a fraction of its font size, for a
-  /// label whose family neither a [RawTypefaceScope] nor [knownCapHeights]
-  /// lists (a design system's bundled font it has not put in its scope); null:
-  /// the platform font's (on Linux, Noto Sans'). A factor is the typeface's cap
-  /// height (its OS/2 table's `sCapHeight`) over its units per em (its head
-  /// table's `unitsPerEm`), read once from the font file ([capHeightFactorOf]
-  /// reads it from a font asset's bytes).
+  /// The height of the capital letters as a share of the font size, such as
+  /// 0.7, for a font that is neither in a [RawTypefaceScope] nor in
+  /// [knownCapHeights]; null uses the font of the platform.
   ///
-  /// Measured from the font files (regular weight; one factor holds for every
-  /// weight and width of these families). A label in the platform's own
-  /// font (no `fontFamily`) takes its platform's:
-  ///
-  /// | Platform | System font | Factor |
-  /// | --- | --- | --- |
-  /// | iOS, iPadOS, macOS | SF Pro | 0.705 |
-  /// | watchOS | SF Compact | 0.667 |
-  /// | Android, Fuchsia | Roboto | 0.711 |
-  /// | Windows | Segoe UI | 0.700 |
-  /// | Linux: Ubuntu | Ubuntu Sans (Ubuntu before 23.10: Ubuntu) | 0.693 |
-  /// | Linux: GNOME 48 on | Adwaita Sans | 0.728 |
-  /// | Linux: GNOME before 48 | Cantarell | 0.694 \* |
-  /// | Linux: KDE Plasma, many others | Noto Sans | 0.714 |
-  /// | Linux: no other font | DejaVu Sans | 0.729 \* |
-  ///
-  /// \* The file has no `sCapHeight` (an OS/2 table before version 2): the
-  /// factor is its capital H's height.
-  ///
-  /// Google Fonts families:
-  ///
-  /// | Family | Factor | Family | Factor | Family | Factor |
-  /// | --- | --- | --- | --- | --- | --- |
-  /// | Inter | 0.728 | Lato | 0.717 | Merriweather | 0.743 |
-  /// | Roboto | 0.711 | Montserrat | 0.700 | Playfair Display | 0.708 |
-  /// | Open Sans | 0.714 | Poppins | 0.698 | Lora | 0.700 |
-  /// | Noto Sans | 0.714 | Raleway | 0.710 | Noto Serif | 0.714 |
-  /// | Source Sans 3 | 0.660 | Nunito | 0.705 | Source Serif 4 | 0.670 |
-  /// | IBM Plex Sans | 0.698 | Work Sans | 0.660 | Instrument Serif | 0.720 |
-  /// | DM Sans | 0.700 | Manrope | 0.720 | Roboto Mono | 0.711 |
-  /// | Plus Jakarta Sans | 0.745 | Geist | 0.710 | JetBrains Mono | 0.730 |
-  /// | Space Grotesk | 0.700 | Public Sans | 0.723 | IBM Plex Mono | 0.698 |
-  /// | Figtree | 0.700 | Outfit | 0.676 | Rubik | 0.700 |
-  /// | Sora | 0.730 | Jost | 0.700 | Barlow | 0.700 |
-  /// | Atkinson Hyperlegible Next | 0.668 | Bricolage Grotesque | 0.660 | Jersey 15 (pixel) | 0.556 |
-  ///
-  /// A few files' `sCapHeight` is not their capitals' height: Caveat's says
-  /// 0.610 and its H stands 0.720, Bangers' 0.721 against 0.740, Nunito's
-  /// 0.705 against 0.711. Give the capitals' height where they differ: the
-  /// label is drawn by its glyphs, not by the table. [knownCapHeights] holds
-  /// these fonts' capitals.
+  /// [capHeightFactorOf] reads it from a font file.
   final double? capHeightFactor;
 
-  /// The cap height factors of the fonts in the tables above
-  /// ([capHeightFactor]), by family: the platforms' own fonts and the Google
-  /// Fonts families, each its capitals' height. A label in one of these
-  /// families centres by it unless a [RawTypefaceScope] gives its typeface
-  /// another.
+  /// The capital heights of some common fonts, by family, as shares of the font
+  /// size.
   ///
-  /// Deprecated: a design system declares its fonts' cap heights with a
-  /// [RawTypeface] in its [RawTypefaceScope]. ui_core still centres these
-  /// families by them.
+  /// Deprecated: list the fonts of a design system in a [RawTypefaceScope]
+  /// instead.
   @Deprecated(
     "Declare a face's cap height with a RawTypeface in a RawTypefaceScope. "
     'This was deprecated in ui_core 3.1.0.',
@@ -209,15 +107,10 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
     'Bangers': 0.740,
   };
 
-  /// The cap height factor a font file declares ([capHeightFactor]): its OS/2
-  /// table's `sCapHeight` over its head table's `unitsPerEm`, from the bytes
-  /// of a TrueType or OpenType file (a collection's first font), as
-  /// `rootBundle.load('assets/fonts/Mine-Regular.ttf')` gives them.
+  /// Reads the height of the capital letters from a TrueType or OpenType font
+  /// file, as a share of the font size; null if the file doesn't have it.
   ///
-  /// Null where the bytes are not such a file (a WOFF, say), or the file
-  /// declares no cap height (an OS/2 table before version 2, as Cantarell's
-  /// and DejaVu Sans'): give those fonts their capital H's height. A test
-  /// can hold a design system's constant to its bundled font with it:
+  /// Use it in a test to check the number you give to [capHeightFactor]:
   ///
   /// ```dart
   /// final font = await rootBundle.load('assets/fonts/Mine-Regular.ttf');
@@ -275,41 +168,18 @@ class RawCapCenter extends SingleChildRenderObjectWidget {
   }
 }
 
-/// The render object of [RawCapCenter]: keeps its child's size and
-/// paints it moved up or down so that its one-line label's capitals sit on
-/// the box's middle.
-///
-/// Public, as [RenderBaseline] is [Baseline]'s, so that a check reading the
-/// drawn pixels (`DesignLabelCheck` in `package:ui_core_test`) can find
-/// the cap center a label is drawn in and
-/// read the factor it centres by ([effectiveCapHeightFactor]). A design
-/// system writes [RawCapCenter], never this.
-///
-/// Its baseline is the label's as drawn, the child's moved with it, so a
-/// [Row] aligned by [CrossAxisAlignment.baseline] lines up the drawn label
-/// with its neighbours.
-///
-/// The move is worked out where it is used (paint, hit testing, transforms),
-/// after any layout of the label below it: a label whose text changes inside
-/// a box of fixed size lays out again without this one. The label's baseline
-/// is measured once for each layout of its line and kept between those uses;
-/// this box lays out again when the system's fonts change, as the label
-/// does.
+/// The render object of [RawCapCenter]. Use the widget; this is public only for
+/// the checks in `package:ui_core_test`.
 ///
 /// {@category Styles & themes}
 class RenderCapCenter extends RenderProxyBox
     with RelayoutWhenSystemFontsChangeMixin {
-  /// Draws its child's label with its capitals on its middle, found by the
-  /// label's family ([RawCapCenter]): in [typefaces], then
-  /// [RawCapCenter.knownCapHeights], then [capHeightFactor], then the platform
-  /// font's.
+  /// Centres the label of its child by its capital letters.
   RenderCapCenter({this._capHeightFactor, this._typefaces = const []});
 
   double? _capHeightFactor;
 
-  /// The factor for a label whose family neither [typefaces] nor
-  /// [RawCapCenter.knownCapHeights] lists ([RawCapCenter.capHeightFactor]);
-  /// null: the platform font's.
+  /// See [RawCapCenter.capHeightFactor].
   double? get capHeightFactor => _capHeightFactor;
   set capHeightFactor(double? value) {
     if (value == _capHeightFactor) return;
@@ -319,7 +189,7 @@ class RenderCapCenter extends RenderProxyBox
 
   List<RawTypeface> _typefaces;
 
-  /// The typefaces in use ([RawTypefaceScope.typefaces]).
+  /// The fonts of the nearest [RawTypefaceScope].
   List<RawTypeface> get typefaces => _typefaces;
   set typefaces(List<RawTypeface> value) {
     if (listEquals(value, _typefaces)) return;
@@ -333,9 +203,8 @@ class RenderCapCenter extends RenderProxyBox
     markNeedsSemanticsUpdate();
   }
 
-  /// The factor the label is centred by: its family's ([typefaces], then
-  /// [RawCapCenter.knownCapHeights]), else [capHeightFactor], else the
-  /// platform font's.
+  /// The height of the capital letters that is used for the label, as a share
+  /// of the font size.
   double get effectiveCapHeightFactor {
     final child = this.child;
     final line = child == null ? null : labelLine(child);
@@ -590,13 +459,10 @@ class RenderCapCenter extends RenderProxyBox
   }
 }
 
-/// What a design system wraps each label slot in: a [Text] or [RichText]
-/// child has its capitals centred on its box ([RawCapCenter], by the label's
-/// own family); any other child (an icon beside text in a [Row], a picture)
-/// is drawn as given.
+/// Centres a [Text] or [RichText] by its capital letters, as [RawCapCenter]
+/// does, and leaves any other widget as it is.
 ///
-/// So a part whose label an app may give as text or as a widget
-/// (`labelWidget`) centres the text and leaves the widget alone.
+/// Use it for a label that an app can give as text or as a widget.
 ///
 /// ```dart
 /// const RawLabel(child: Text('Save'))
@@ -604,14 +470,13 @@ class RenderCapCenter extends RenderProxyBox
 ///
 /// {@category Styles & themes}
 class RawLabel extends StatelessWidget {
-  /// Wraps [child], a label slot's content.
+  /// Centres [child] if it is text.
   const RawLabel({super.key, required this.child, this.capHeightFactor});
 
-  /// The label: text is cap-centred, anything else drawn as given.
+  /// The label.
   final Widget child;
 
-  /// [RawCapCenter.capHeightFactor] for text in a family no scope or table
-  /// lists; null: the platform font's.
+  /// The height of the capital letters, as in [RawCapCenter.capHeightFactor].
   final double? capHeightFactor;
 
   @override

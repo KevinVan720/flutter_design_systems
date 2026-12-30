@@ -1,5 +1,5 @@
-/// A board, headless: columns of the app's own cards ([RawBoard]) that a
-/// pointer, a finger or the keyboard moves within a column and to another one.
+/// A board with columns of cards that can be moved with the mouse, a finger or
+/// the keyboard ([RawBoard]).
 library;
 
 import 'dart:math' as math;
@@ -19,12 +19,12 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'pressable.dart';
 
-/// A column of a [RawBoard]: its name and its cards, from the top.
+/// A column of a [RawBoard], with its cards.
 ///
 /// {@category Data display}
 @immutable
 class RawBoardColumn<T extends Object> {
-  /// A column [id], headed [label], holding [items].
+  /// A column with [items] and the heading [label].
   const RawBoardColumn({
     required this.id,
     required this.label,
@@ -34,39 +34,39 @@ class RawBoardColumn<T extends Object> {
     this.top,
   });
 
-  /// The column's own key: [RawBoardPlace.column].
+  /// Tells the columns apart; different for each.
   final Object id;
 
-  /// Its heading, and what a screen reader calls it.
+  /// The heading, and the column's name for a screen reader.
   final String label;
 
-  /// Its cards, the first at the top.
+  /// The cards, from top to bottom.
   final List<T> items;
 
-  /// What the design system paints in place of [label] ("In progress, 3 of
-  /// 5"); null: [label].
+  /// Shown in place of [label]; null shows [label].
   final Widget? labelWidget;
 
-  /// What stands at the end of its heading: a button that adds a card.
+  /// Shown at the end of the heading, such as a button that adds a card; null
+  /// for none.
   final Widget? trailing;
 
-  /// What stands above its first card and scrolls with them: a field for a new
-  /// card. As it appears the column scrolls to it.
+  /// Shown above the first card, such as a field for a new card; null for none.
+  /// It scrolls with the cards, and the column scrolls to it when it appears.
   final Widget? top;
 }
 
-/// A place on a [RawBoard]: the [index]th card of [column], from 0.
+/// A place on a [RawBoard]: a column, and a place in it.
 ///
 /// {@category Data display}
 @immutable
 class RawBoardPlace {
-  /// The place [index] in the column whose [RawBoardColumn.id] is [column].
+  /// The place [index] in the column whose id is [column].
   const RawBoardPlace(this.column, this.index);
 
-  /// The column's id ([RawBoardColumn.id]).
+  /// The column's [RawBoardColumn.id].
   final Object column;
 
-  /// Its cards above this place.
+  /// The place in the column, from 0.
   final int index;
 
   @override
@@ -80,13 +80,13 @@ class RawBoardPlace {
   String toString() => 'RawBoardPlace($column, $index)';
 }
 
-/// A card's move, for the app to make: take [item] out at [from], then put it
-/// in at [to].
+/// The move of a card in a [RawBoard]: remove [item] at [from], then insert it
+/// at [to].
 ///
 /// {@category Data display}
 @immutable
 class RawBoardMove<T extends Object> {
-  /// [item]'s move from [from] to [to].
+  /// The move of [item] from [from] to [to].
   const RawBoardMove({
     required this.item,
     required this.from,
@@ -96,11 +96,11 @@ class RawBoardMove<T extends Object> {
   /// The card.
   final T item;
 
-  /// Where it is.
+  /// Where the card is now.
   final RawBoardPlace from;
 
-  /// Where it goes, counted without the card: what `List.insert` takes after
-  /// `List.removeAt`.
+  /// Where the card goes, counted without the card itself: the index for
+  /// `List.insert` after `List.removeAt`.
   final RawBoardPlace to;
 
   @override
@@ -117,40 +117,39 @@ class RawBoardMove<T extends Object> {
   String toString() => 'RawBoardMove($item, $from → $to)';
 }
 
-/// A card of a [RawBoard], as [RawBoard.itemBuilder] paints it.
+/// What [RawBoard.itemBuilder] gets to draw a card.
 ///
 /// {@category Data display}
 @immutable
 class RawBoardItemDetails {
-  /// A card's state.
+  /// Made by the [RawBoard].
   const RawBoardItemDetails({
     required this.place,
     required this.states,
     required this.lift,
   });
 
-  /// Where it stands; for a card a pointer holds, where it would go.
+  /// Where the card is, or where it would go while it is dragged.
   final RawBoardPlace place;
 
-  /// Its states: [WidgetState.focused] (for a focus ring), [WidgetState.hovered]
-  /// and [WidgetState.pressed], and [WidgetState.dragged] while it is picked
-  /// up, by a pointer or with the keyboard.
+  /// The card's states: hovered, focused (by the keyboard), pressed, and
+  /// dragged while it is picked up with a pointer or a key.
   final Set<WidgetState> states;
 
-  /// How far it is off the board, from 0 to 1 as it is picked up and back as it
-  /// is put down: for its shadow and size.
+  /// From 0 to 1 as the card is picked up, and back to 0 as it is put down,
+  /// such as for its shadow.
   final Animation<double> lift;
 
-  /// Whether it is picked up.
+  /// Whether the card is picked up.
   bool get isDragged => states.contains(WidgetState.dragged);
 }
 
-/// A column of a [RawBoard], as [RawBoard.columnBuilder] paints it.
+/// What [RawBoard.columnBuilder] gets to draw a column.
 ///
 /// {@category Data display}
 @immutable
 class RawBoardColumnDetails<T extends Object> {
-  /// A column's state.
+  /// Made by the [RawBoard].
   const RawBoardColumnDetails({
     required this.column,
     required this.index,
@@ -161,18 +160,18 @@ class RawBoardColumnDetails<T extends Object> {
   /// The column.
   final RawBoardColumn<T> column;
 
-  /// Its place on the board, from 0.
+  /// The column's place on the board, from 0.
   final int index;
 
-  /// How many cards it holds, with one that is held over it and without one
-  /// that is held over another.
+  /// The number of cards. A card that is dragged counts in the column it is
+  /// over.
   final int count;
 
-  /// Whether a card is held over it.
+  /// Whether a card is dragged over the column.
   final bool isTarget;
 }
 
-/// Paints a card's surface and what is in it.
+/// Builds a card.
 ///
 /// {@category Data display}
 typedef RawBoardItemBuilder<T extends Object> = Widget Function(
@@ -181,8 +180,8 @@ typedef RawBoardItemBuilder<T extends Object> = Widget Function(
   RawBoardItemDetails details,
 );
 
-/// Paints a column round its [cards], which scroll: a heading, and the cards in
-/// an [Expanded] below it.
+/// Builds a column: its heading, and below it the scrolling [cards] in an
+/// [Expanded].
 ///
 /// {@category Data display}
 typedef RawBoardColumnBuilder<T extends Object> = Widget Function(
@@ -200,28 +199,16 @@ const double _boardEdge = 46, _boardSpeed = 720;
 // How long the place is still looked for once nothing moves.
 const Duration _settles = Duration(milliseconds: 500);
 
-/// Columns of cards, which move within a column and from one to another.
+/// A board with columns of cards, which people can move in a column or to
+/// another one.
 ///
-/// The app holds the lists: [onMove] says where a card was put, and the board
-/// shows what the [columns] then say; a move the app does not make goes back.
-/// [canMove] refuses a place before the card gets there. The design system
-/// paints the cards ([itemBuilder]), the columns ([columnBuilder]) and the
-/// place a held card would go to ([slotBuilder]).
+/// [onMove] says where a card was put; change your lists and rebuild, or the
+/// card goes back. With the keyboard, Space picks up a card and puts it down,
+/// the arrow keys move it, and Escape puts it back.
 ///
-/// A mouse drags a card at once, a finger after a short rest. Near the edge of
-/// a column or the board, that scrolls on. The board has one tab stop: the arrow
-/// keys go from card to card, Space picks one up, the arrow keys then move it,
-/// Space puts it down and Escape puts it back. Enter opens a card
-/// ([onActivate]), or does what Space does. A screen reader hears each step,
-/// and has an action for each column a card can go to.
-///
-/// The columns share the board's width, or scroll sideways where it is less
-/// than [columnWidth] each; on a phone a column takes most of the width and the
-/// board stops at columns. Only the cards near the view are built, so the board
-/// needs a height: put it in an [Expanded] or a [SizedBox].
-///
-/// With a [PageStorageKey] a board that comes back, as the page of a tab does,
-/// stands where it was left, and so does each of its columns.
+/// If the columns don't fit, the board scrolls sideways. It needs a height, so
+/// put it in an [Expanded] or a [SizedBox]. Give it a [PageStorageKey] to keep
+/// its scroll position.
 ///
 /// ```dart
 /// RawBoard<String>(
@@ -244,7 +231,7 @@ const Duration _settles = Duration(milliseconds: 500);
 /// {@category Recipes}
 /// {@category Data display}
 class RawBoard<T extends Object> extends StatefulWidget {
-  /// A board of [columns].
+  /// A board with [columns].
   const RawBoard({
     super.key,
     required this.columns,
@@ -270,40 +257,38 @@ class RawBoard<T extends Object> extends StatefulWidget {
     ),
   }) : assert(columnWidth > 0);
 
-  /// The columns, from the start of the reading direction.
+  /// The columns, in reading order.
   final List<RawBoardColumn<T>> columns;
 
-  /// A card's name, for a screen reader's messages.
+  /// Returns the name of a card, for a screen reader.
   final String Function(T item) labelOf;
 
-  /// Paints a card.
+  /// Builds a card.
   final RawBoardItemBuilder<T> itemBuilder;
 
-  /// Paints a column.
+  /// Builds a column.
   final RawBoardColumnBuilder<T> columnBuilder;
 
-  /// Paints the place a held card would go to, in the card's size; null: it
-  /// stays empty.
+  /// Builds what is shown where a dragged card would go, as large as the card;
+  /// null leaves the space empty.
   final WidgetBuilder? slotBuilder;
 
-  /// Called with the move a person made; null: the cards stay where they are.
+  /// Called when a card is put in a new place; null disables moving.
   final ValueChanged<RawBoardMove<T>>? onMove;
 
-  /// Whether a card may go to a place; null: anywhere. No place opens where it
-  /// is false.
+  /// Whether a card can go to a place; null allows every place.
   final bool Function(RawBoardMove<T> move)? canMove;
 
-  /// A card's key, unique on the board; null: the card itself. The card's own
-  /// state, its focus and a drag follow it.
+  /// Returns what tells cards apart, such as an id, different for each on the
+  /// board; null uses the card itself.
   final Object Function(T item)? keyOf;
 
-  /// Called when a card is pressed, or Enter pressed on it; null: a press does
-  /// nothing.
+  /// Called with a card when it is clicked or tapped, or on Enter; null does
+  /// nothing, and Enter then picks up the card.
   final ValueChanged<T>? onActivate;
 
-  /// A column's width where the columns don't all fit; where they do they share
-  /// the board's width, each up to one and a half times this. On a phone, at
-  /// most 85 % of the board's.
+  /// The width of a column if the columns don't fit, at most 85 % of the board.
+  /// If they fit, they fill the board, each up to 1.5 times this width.
   final double columnWidth;
 
   /// The space between two columns.
@@ -315,21 +300,21 @@ class RawBoard<T extends Object> extends StatefulWidget {
   /// The space round the columns, which scrolls with them.
   final EdgeInsets padding;
 
-  /// The space round a column's cards, which scrolls with them.
+  /// The space round the cards of a column, which scrolls with them.
   final EdgeInsets itemsPadding;
 
-  /// Scrolls the board sideways. Yours to dispose.
+  /// Scrolls the board sideways. You create it and dispose it; null creates
+  /// one.
   final ScrollController? controller;
 
-  /// The name for a screen reader.
+  /// The name for a screen reader; null for none.
   final String? semanticLabel;
 
-  /// The steps, across and down, in which the cards move: the one a pointer
-  /// holds, counted from the board's corner, and those that make room for it. For
-  /// a design system that stands on a grid. Null: they move smoothly.
+  /// The steps in which cards move, for a design on a grid; null moves them
+  /// smoothly.
   final Size? moveStep;
 
-  /// How the cards make room, and how a card let go of goes to its place.
+  /// How the cards move to their place.
   final RawMotion motion;
 
   @override

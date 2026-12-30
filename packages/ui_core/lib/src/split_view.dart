@@ -1,7 +1,4 @@
-/// A resizable split, headless: two panes and a divider between them that a
-/// drag, the arrows (a [RawValueHandle]) and a screen reader's slider
-/// move, and Enter collapses the first pane and brings it back. Nest one
-/// in another for three or more panes.
+/// Two areas with a divider that the user can move.
 library;
 
 import 'dart:math' as math;
@@ -17,8 +14,8 @@ import 'internal/key_owner.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
 
-/// Builds a split view's divider for its [states] (focused while the
-/// keyboard is on it, hovered, pressed while dragged).
+/// Builds the divider for its [states]: focused, hovered, or pressed while it
+/// is dragged.
 ///
 /// {@category Layout}
 typedef RawDividerBuilder = Widget Function(
@@ -27,8 +24,11 @@ typedef RawDividerBuilder = Widget Function(
   Axis axis,
 );
 
-/// [first] and [second] side by side (or stacked, [axis] vertical), split
-/// at [fraction] of the room (the first pane's share).
+/// Two areas side by side, or one above the other, with a divider that the user
+/// drags to resize them.
+///
+/// The arrow keys move the divider, and Enter closes [first] down to [minFirst]
+/// and opens it again. For three areas, put one split view in another.
 ///
 /// ```dart
 /// RawSplitView(
@@ -41,7 +41,7 @@ typedef RawDividerBuilder = Widget Function(
 ///
 /// {@category Layout}
 class RawSplitView extends StatefulWidget {
-  /// A split of [first] and [second].
+  /// The areas [first] and [second], with a divider between.
   const RawSplitView({
     super.key,
     required this.first,
@@ -65,48 +65,49 @@ class RawSplitView extends StatefulWidget {
        assert(dividerThickness >= 0 && hitExtent >= 0),
        assert(step > 0);
 
-  /// The first pane (the start side, or the top).
+  /// The area at the start or at the top.
   final Widget first;
 
-  /// The second pane.
+  /// The other area.
   final Widget second;
 
-  /// Paints the divider (its [dividerThickness] across the run).
+  /// Builds the divider, which is [dividerThickness] thick.
   final RawDividerBuilder dividerBuilder;
 
-  /// Side by side ([Axis.horizontal]) or stacked.
+  /// Whether the areas are side by side ([Axis.horizontal]) or one above the
+  /// other.
   final Axis axis;
 
-  /// The first pane's share, when the app holds it; null: the view holds
-  /// it, from [initialFraction].
+  /// The share of [first], from 0 to 1. Null lets the split view keep it, from
+  /// [initialFraction] on.
   final double? fraction;
 
-  /// Where a view that holds its own share starts.
+  /// The share of [first] at the start, when [fraction] is null.
   final double initialFraction;
 
-  /// A drag's, a key's or a screen reader's new share.
+  /// Called with the new share of [first] when the user moves the divider.
   final ValueChanged<double>? onChanged;
 
-  /// The first pane's least size.
+  /// The smallest size of [first].
   final double minFirst;
 
-  /// The second pane's least size.
+  /// The smallest size of [second].
   final double minSecond;
 
-  /// The divider's thickness in the layout.
+  /// The thickness of the divider.
   final double dividerThickness;
 
-  /// The divider's pointer target across the run (over both panes' edges).
+  /// The thickness of the area where the divider can be grabbed.
   final double hitExtent;
 
-  /// An arrow's change in share.
+  /// How much an arrow key changes the share.
   final double step;
 
-  /// What a screen reader calls the divider; null:
+  /// The divider's name for a screen reader; null uses
   /// [RawWidgetsLocalizations.splitViewHandleLabel].
   final String? semanticLabel;
 
-  /// The divider's focus.
+  /// The divider's focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;

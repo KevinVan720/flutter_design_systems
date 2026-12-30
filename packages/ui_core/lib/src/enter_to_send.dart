@@ -2,15 +2,11 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
-/// Sends what is written in the text field in [child] when Enter is pressed.
+/// Sends the text of the field in [child] when the user presses Enter on a
+/// keyboard; Shift+Enter starts a new line.
 ///
-/// On a computer's keyboard Enter calls [onSend] and Shift+Enter starts a line,
-/// as in a messenger. With [sendOnEnter] false Enter starts a line, for long
-/// texts. Cmd or Ctrl+Enter sends either way. A phone's own keyboard always
-/// starts a line with Enter.
-///
-/// A list of names open at the text field (`RawMentions`) takes Enter first, and
-/// so does an input method while it composes a word.
+/// The on-screen keyboard of a phone always starts a new line. With
+/// [sendOnEnter] false, only Ctrl+Enter or Cmd+Enter sends.
 ///
 /// ```dart
 /// RawEnterToSend(
@@ -20,7 +16,7 @@ import 'package:flutter/widgets.dart';
 /// )
 /// ```
 class RawEnterToSend extends StatelessWidget {
-  /// Sends with [onSend] from the keyboard.
+  /// Calls [onSend] when Enter is pressed in [child].
   const RawEnterToSend({
     super.key,
     required this.controller,
@@ -29,17 +25,16 @@ class RawEnterToSend extends StatelessWidget {
     required this.child,
   });
 
-  /// The text.
+  /// The controller of the text field.
   final TextEditingController controller;
 
-  /// Sends the text. It is called for an empty text too: it decides whether
-  /// there is something to send.
+  /// Called to send the text, also when it is empty.
   final VoidCallback onSend;
 
-  /// Whether Enter alone sends; false: it starts a line.
+  /// Whether Enter sends. When false it starts a new line.
   final bool sendOnEnter;
 
-  /// Holds the text field.
+  /// The text field.
   final Widget child;
 
   KeyEventResult _onKeyEvent(BuildContext context, KeyEvent event) {

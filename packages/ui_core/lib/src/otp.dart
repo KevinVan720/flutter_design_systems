@@ -1,12 +1,4 @@
-/// A one-time code (OTP, PIN) field, headless.
-///
-/// It is ONE text input drawn as boxes, not one input per box: the platform
-/// sees an ordinary field, so a paste fills every box, SMS autofill works
-/// ([AutofillHints.oneTimeCode]), Backspace steps back, and nothing hands
-/// focus from box to box. Typing fills the first empty box; anything the
-/// code does not allow is dropped; a paste longer than the code is cut. A
-/// long press or a secondary click offers Paste, in the menu
-/// [RawOtpField.contextMenuBuilder] draws.
+/// A field for a one-time code, drawn as boxes.
 library;
 
 import 'package:flutter/semantics.dart' show SemanticsValidationResult;
@@ -18,10 +10,7 @@ import 'form_field.dart' show RawInputDecorator;
 import 'internal/decimal.dart' show digitValue;
 import 'localizations.dart';
 
-/// Holds a code: its text, its length, whether it is whole.
-///
-/// The caller makes it (a State's field, say), keeps it across rebuilds
-/// and disposes it; a widget it is given to only listens to it.
+/// Holds the code of a [RawOtpField]. You create it and dispose it.
 ///
 /// ```dart
 /// RawOtpController(length: 6)
@@ -29,10 +18,9 @@ import 'localizations.dart';
 ///
 /// {@category Forms & fields}
 class RawOtpController extends ChangeNotifier {
-  /// A code of [length] characters, starting at [initialValue] (filtered by
-  /// [allowed]). Given [text], the code lives in that input instead (a form's
-  /// own controller): its text is the code, filtered the same way, and it is
-  /// the caller's to dispose.
+  /// A code of [length] characters that starts with [initialValue]. With [text]
+  /// the code is in that controller, which you dispose, and [initialValue]
+  /// isn't used.
   RawOtpController({
     required this.length,
     String initialValue = '',
@@ -60,37 +48,37 @@ class RawOtpController extends ChangeNotifier {
 
   final bool _ownsText;
 
-  /// How many characters the code has.
+  /// The number of characters.
   final int length;
 
-  /// One character the code takes (a digit, by default). Where it takes 0 to
-  /// 9, digits of another script (Arabic's ٠ to ٩) are taken as those.
+  /// Which characters it takes; digits by default. Digits of other scripts
+  /// become 0 to 9.
   final RegExp allowed;
 
-  /// The input under the boxes; [RawOtpField] attaches it.
+  /// The text controller behind the boxes.
   late final TextEditingController text;
 
   String _last = '';
 
-  /// The code so far, its digits 0 to 9 however they were typed.
+  /// The code so far.
   String get value => text.text;
 
-  /// Whether every box is filled.
+  /// Whether the code is complete.
   bool get isComplete => text.text.length == length;
 
-  /// The box the next character goes in: the first empty one, or the last
-  /// when the code is whole.
+  /// The box for the next character, from 0; the last box when the code is
+  /// complete.
   int get activeIndex =>
       text.text.length >= length ? length - 1 : text.text.length;
 
-  /// The character in box [index], or '' while it is empty.
+  /// The character in box [index]; empty when there is none.
   String charAt(int index) => index < text.text.length ? text.text[index] : '';
 
-  /// Empties every box.
+  /// Clears the code.
   void clear() => text.clear();
 
-  /// Fills the boxes from [raw] (a paste), dropping what the code does not
-  /// allow and what does not fit.
+  /// Sets the code to [raw], without the characters that aren't allowed or
+  /// don't fit.
   void fill(String raw) {
     final clean = _clean(raw);
     text.value = TextEditingValue(
@@ -99,8 +87,7 @@ class RawOtpController extends ChangeNotifier {
     );
   }
 
-  /// Fills the boxes from the clipboard: for a design system's own Paste
-  /// control.
+  /// Sets the code from the clipboard, for a Paste button of yours.
   Future<void> paste() async {
     final data = await Clipboard.getData(Clipboard.kTextPlain);
     final raw = data?.text;
@@ -149,12 +136,12 @@ class RawOtpController extends ChangeNotifier {
   }
 }
 
-/// One box, as [RawOtpField.slotBuilder] gets it.
+/// What [RawOtpField.slotBuilder] gets to draw a box.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawOtpSlot {
-  /// A box; the field makes these.
+  /// Made by the field.
   const RawOtpSlot({
     required this.index,
     required this.character,
@@ -166,21 +153,21 @@ class RawOtpSlot {
     this.hovered = false,
   });
 
-  /// Its place, from 0.
+  /// The place of the box, from 0.
   final int index;
 
-  /// Its character, or '' while empty (show a dot instead when [obscured]). In
-  /// a code of digits it is in the reader's ([RawWidgetsLocalizations]).
+  /// The character to show, a digit in the user's script; empty when there is
+  /// none. When [obscured], show a dot instead.
   final String character;
 
-  /// Whether the next character goes here (draw the caret, ring it while
-  /// [focused]).
+  /// Whether the next character goes here. Draw a caret or a ring when it is
+  /// also [focused].
   final bool active;
 
-  /// Whether the field has focus.
+  /// Whether the field has the focus.
   final bool focused;
 
-  /// Whether it can be used.
+  /// Whether the field can be used.
   final bool enabled;
 
   /// Whether the code is wrong.
@@ -189,15 +176,15 @@ class RawOtpSlot {
   /// Whether the characters are hidden.
   final bool obscured;
 
-  /// Whether a mouse pointer is over the field (over any of its boxes),
-  /// as [WidgetState.hovered]; whether or not it is [enabled].
+  /// Whether the pointer is over any of the boxes, also when the field is
+  /// disabled.
   final bool hovered;
 
-  /// Whether it holds a character.
+  /// Whether it has a character.
   bool get filled => character.isNotEmpty;
 }
 
-/// Paints one box.
+/// Builds a box.
 ///
 /// {@category Forms & fields}
 typedef RawOtpSlotBuilder = Widget Function(
@@ -205,7 +192,7 @@ typedef RawOtpSlotBuilder = Widget Function(
   RawOtpSlot slot,
 );
 
-/// Lays out the boxes (a row; a design system may put a dash in the middle).
+/// Lays out the boxes, such as with a dash in the middle.
 ///
 /// {@category Forms & fields}
 typedef RawOtpLayoutBuilder = Widget Function(
@@ -213,12 +200,8 @@ typedef RawOtpLayoutBuilder = Widget Function(
   List<Widget> slots,
 );
 
-/// Draws the field's edit menu: Flutter's toolbar arguments, so a design
-/// system can hand them on (Material's
-/// `AdaptiveTextSelectionToolbar.buttonItems`, Cupertino's
-/// `CupertinoAdaptiveTextSelectionToolbar.buttonItems`) or draw its own.
-/// [items] is the Paste item (its label from its [ContextMenuButtonType], in
-/// the app's language); pressing it pastes and closes the menu.
+/// Builds the menu of a long press or a right click, at [anchors]. [items] has
+/// one item, Paste.
 ///
 /// {@category Forms & fields}
 typedef RawOtpContextMenuBuilder = Widget Function(
@@ -227,7 +210,10 @@ typedef RawOtpContextMenuBuilder = Widget Function(
   List<ContextMenuButtonItem> items,
 );
 
-/// A one-time code drawn as boxes over one input.
+/// A field for a one-time code, with a box for each character.
+///
+/// It is a single text field, so pasting a code or taking it from a text
+/// message fills all the boxes.
 ///
 /// ```dart
 /// RawOtpField(
@@ -238,7 +224,7 @@ typedef RawOtpContextMenuBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawOtpField extends StatefulWidget {
-  /// A code field of [length] boxes.
+  /// A code field with [length] boxes.
   const RawOtpField({
     super.key,
     required this.slotBuilder,
@@ -264,32 +250,31 @@ class RawOtpField extends StatefulWidget {
     this.mouseCursor,
   });
 
-  /// The cursor over the boxes; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a text cursor, as over a text field.
+  /// The mouse cursor; a [WidgetStateMouseCursor] can differ by state. Null
+  /// uses the text cursor.
   final MouseCursor? mouseCursor;
 
-  /// Paints one box.
+  /// Builds a box.
   final RawOtpSlotBuilder slotBuilder;
 
-  /// How many boxes; ignored when [controller] is given (its length wins).
+  /// The number of boxes. Not used with a [controller], which sets it.
   final int length;
 
-  /// Holds the code, when the caller does. The caller disposes it; null:
-  /// the field makes its own and disposes it.
+  /// The code, which you dispose; null creates one.
   final RawOtpController? controller;
 
-  /// The input's focus.
+  /// The focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Lays out the boxes; null puts them in a row.
+  /// Lays out the boxes; null uses a row.
   final RawOtpLayoutBuilder? layoutBuilder;
 
-  /// Called with the code as it changes.
+  /// Called with the code when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called once each time the code becomes whole.
+  /// Called with the code each time it becomes complete.
   final ValueChanged<String>? onCompleted;
 
   /// {@macro design.autofocus}
@@ -298,49 +283,44 @@ class RawOtpField extends StatefulWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the code is wrong: its boxes carry it ([RawOtpSlot.isError]) and
-  /// its node says it is invalid. A field round it in error
-  /// ([RawInputDecorator.isErrorOf]) makes it wrong too.
+  /// Whether the code is wrong. It is also shown as wrong when a
+  /// `RawInputDecorator` round it has an error.
   final bool isError;
 
-  /// Whether the characters are hidden (a PIN).
+  /// Whether the characters are hidden, as in a PIN.
   final bool obscureText;
 
-  /// The keyboard the platform shows.
+  /// The type of keyboard.
   final TextInputType keyboardType;
 
-  /// The boxes' order: left to right, as codes are read, even in right to
-  /// left text.
+  /// The order of the boxes: left to right by default, also in a right-to-left
+  /// app.
   final TextDirection textDirection;
 
-  /// What a screen reader calls it; null:
-  /// [RawWidgetsLocalizations.oneTimeCodeLabel], in the app's language. The
-  /// length is not added to it: the node carries it as its maximum length,
-  /// which the platform reads out in the user's language. An empty string
-  /// gives the input no name of its own, for a caller whose own semantics (a
-  /// form field's) name it.
+  /// The name for a screen reader; null uses
+  /// [RawWidgetsLocalizations.oneTimeCodeLabel]. Give an empty string when a
+  /// label round the field names it.
   final String? semanticLabel;
 
-  /// The keyboard's action key; null: the platform's for one line (done).
+  /// The keyboard's action button; null uses Done.
   final TextInputAction? textInputAction;
 
-  /// Called when the action key is pressed; null: the input lets go of the
-  /// focus, as any one-line input does.
+  /// Called when the user presses the action button; null moves the focus as
+  /// the button says, such as out of the field for Done.
   final VoidCallback? onEditingComplete;
 
-  /// Draws the menu a long press or a secondary click opens, offering Paste
-  /// while the clipboard holds text; null offers none.
+  /// Builds the menu of a long press or a right click, which offers Paste when
+  /// there is text to paste. Null shows none.
   final RawOtpContextMenuBuilder? contextMenuBuilder;
 
-  /// Called with the code when the action key is pressed.
+  /// Called with the code when the user presses the action button.
   final ValueChanged<String>? onSubmitted;
 
-  /// The caller's formatters (upper-casing letters, say), run before the
-  /// code's own filter and length, which have the last word: nothing the
-  /// code does not allow gets through.
+  /// Change what is typed, such as to capitals, before the characters that
+  /// aren't allowed are removed.
   final List<TextInputFormatter> inputFormatters;
 
-  /// What autofill may offer; a one-time code by default.
+  /// What the platform may fill in; a one-time code by default.
   final Iterable<String> autofillHints;
 
   @override
@@ -550,8 +530,7 @@ class _RawOtpFieldState extends State<RawOtpField> {
     }
   }
 
-  /// Opens the [RawOtpField.contextMenuBuilder] menu at [position] (global)
-  /// with Paste, when the clipboard holds text.
+  /// Opens the menu at [position] on the screen, when there is text to paste.
   Future<void> _openMenu(Offset position) async {
     final builder = widget.contextMenuBuilder;
     if (builder == null || !widget.enabled) return;

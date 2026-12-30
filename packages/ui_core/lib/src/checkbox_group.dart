@@ -1,21 +1,17 @@
-/// A set of checkboxes that answer one question, headless: which of its
-/// options are checked, a parent checkbox that checks them all, and the
-/// error of the field round it. The design system draws each checkbox and
-/// the fieldset (its legend, help and error) round them.
+/// A group of checkboxes, with one that checks them all.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
 import 'form_field.dart' show RawInputDecorator;
-import 'pressable.dart' show RawButton;
 
-/// One checkbox of a [RawCheckboxGroup].
+/// One checkbox of a [RawCheckboxGroup], for you to draw.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawCheckboxGroupItem<T> {
-  /// The checkbox for [value]; [RawCheckboxGroup] makes these.
+  /// Made by [RawCheckboxGroup].
   const RawCheckboxGroupItem({
     required this.value,
     required this.checked,
@@ -23,28 +19,25 @@ class RawCheckboxGroupItem<T> {
     required this.onChanged,
   });
 
-  /// The option it checks.
+  /// The option it stands for.
   final T value;
 
   /// Whether it is checked.
   final bool checked;
 
-  /// Whether it takes a press: the group takes changes
-  /// ([RawCheckboxGroup.onChanged]) and the option is enabled
-  /// ([RawCheckboxGroup.isEnabled]).
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Checks it (true) or unchecks it (false or null), as a checkbox's
-  /// `onChanged` takes; null while it is turned off.
+  /// The checkbox's `onChanged`; null while it is disabled.
   final ValueChanged<bool?>? onChanged;
 }
 
-/// What a [RawCheckboxGroup]'s builder draws from.
+/// What a [RawCheckboxGroup]'s builder gets to draw the checkboxes.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawCheckboxGroupDetails<T> {
-  /// The group's state; [RawCheckboxGroup] makes it.
+  /// Made by [RawCheckboxGroup].
   const RawCheckboxGroupDetails({
     required this.items,
     required this.value,
@@ -54,35 +47,30 @@ class RawCheckboxGroupDetails<T> {
     required this.isError,
   });
 
-  /// A checkbox per option, in the options' order.
+  /// A checkbox for each option, in order.
   final List<RawCheckboxGroupItem<T>> items;
 
-  /// The options checked, in the options' order.
+  /// The checked options, in order.
   final Set<T> value;
 
-  /// A parent checkbox's state: true while every option is checked, false
-  /// while none is, null (mixed) between. Draw a parent ("Select all") from
-  /// it as a checkbox's `value` with `tristate`.
+  /// The value of a "Select all" checkbox with `tristate`: true when all
+  /// options are checked, false when none is, and null in between.
   final bool? allChecked;
 
-  /// A parent checkbox's press: checks every enabled option, or unchecks
-  /// them once all of them are checked. Options turned off keep their state.
-  /// Null while no option takes a press.
+  /// The `onChanged` of a "Select all" checkbox. It checks all options, or
+  /// unchecks them when all are checked, but doesn't change disabled ones. Null
+  /// when no option can be used.
   final ValueChanged<bool?>? onAllChanged;
 
-  /// Whether any option takes a press.
+  /// Whether any option can be used.
   final bool enabled;
 
-  /// Whether the field round the group is in error
-  /// ([RawInputDecorator.isErrorOf]): a fieldset whose error marks every box
-  /// (its RawInputDecorator's `errorMarksInside` true) draws each
-  /// checkbox in error from it, and passes it as `RawButton.isError`. A
-  /// fieldset that keeps its error to itself (`errorMarksInside: false`)
-  /// leaves it false.
+  /// Whether to show the checkboxes as wrong, because a [RawInputDecorator]
+  /// round the group has an error ([RawInputDecorator.isErrorOf]).
   final bool isError;
 }
 
-/// Builds a [RawCheckboxGroup]'s checkboxes from its [group].
+/// Builds the checkboxes of a [RawCheckboxGroup].
 ///
 /// {@category Forms & fields}
 typedef RawCheckboxGroupBuilder<T> = Widget Function(
@@ -90,45 +78,15 @@ typedef RawCheckboxGroupBuilder<T> = Widget Function(
   RawCheckboxGroupDetails<T> group,
 );
 
-/// A set of checkboxes over [options], any number checked: a fieldset's
-/// "Select all that apply", as Carbon's `CheckboxGroup`, Fluent 2's and
-/// the web's `<fieldset>` of checkboxes.
+/// A group of checkboxes, one for each of [options].
 ///
-/// It keeps which options are checked (uncontrolled from [initialValue], or
-/// controlled by [value], a press then only telling [onChanged]) and hands
-/// [builder] a checkbox per option, each with its state and its
-/// `onChanged`. It draws nothing and lays out nothing: the builder draws
-/// each checkbox (a [RawButton] with `checked`, or the design system's own
-/// checkbox) where it likes.
-///
-/// ## A parent checkbox
-///
+/// It keeps the checked options itself, unless you give a [value]. Draw the
+/// checkboxes in [builder], also a "Select all" if you want one, with
 /// [RawCheckboxGroupDetails.allChecked] and
-/// [RawCheckboxGroupDetails.onAllChanged] drive a parent ("Select all"): it is
-/// checked while every option is, unchecked while none is, and mixed
-/// between, as Material's, Carbon's and Fluent 2's guidance draws a parent of
-/// nested checkboxes. A press on a mixed or unchecked parent checks every
-/// enabled option; on a checked one, unchecks them.
+/// [RawCheckboxGroupDetails.onAllChanged].
 ///
-/// ## The fieldset
-///
-/// One label, help and error for the set: put the group in the design
-/// system's field, a [RawInputDecorator] with a `labelText` (the legend),
-/// `helperText` and `errorText`. Its child holds several controls, so its
-/// node names them as a group, says the help and the error as its hint and
-/// that it is invalid, and each checkbox keeps its own node, name and state
-/// (WAI-ARIA's group of checkboxes). Where the source draws the error on the
-/// group alone (each box says for itself whether it is wrong), give the
-/// RawInputDecorator `errorMarksInside: false`; where it draws every box in
-/// error, leave it true and draw each from [RawCheckboxGroupDetails.isError].
-/// Without a field, [semanticLabel] names the group.
-///
-/// ## Keyboard and screen reader
-///
-/// Each checkbox is a tab stop, Space toggles it, as WAI-ARIA's checkbox
-/// pattern and Material's checkboxes; the arrows do not move between them
-/// (that is a radio group's). A screen reader hears each one checked, not
-/// checked or mixed (a [RawButton]'s `checked` and `mixed`).
+/// For a label, a help text or an error, put the group in a
+/// [RawInputDecorator].
 ///
 /// ```dart
 /// RawCheckboxGroup<String>(
@@ -154,7 +112,7 @@ typedef RawCheckboxGroupBuilder<T> = Widget Function(
 /// {@category Recipes}
 /// {@category Forms & fields}
 class RawCheckboxGroup<T> extends StatefulWidget {
-  /// A group of checkboxes over [options].
+  /// A checkbox for each of [options].
   const RawCheckboxGroup({
     super.key,
     required this.options,
@@ -169,25 +127,25 @@ class RawCheckboxGroup<T> extends StatefulWidget {
   /// The options, in order.
   final List<T> options;
 
-  /// Draws the checkboxes.
+  /// Builds the checkboxes.
   final RawCheckboxGroupBuilder<T> builder;
 
-  /// The options checked, the caller's; null: its own, from [initialValue].
+  /// The checked options. Null lets the group keep them, from [initialValue]
+  /// on.
   final Set<T>? value;
 
-  /// The options checked at first while [value] is null.
+  /// The options checked at the start, when [value] is null.
   final Set<T> initialValue;
 
-  /// Told the options checked as a person checks or unchecks one, or all.
-  ///
-  /// Null turns every checkbox off.
+  /// Called with the checked options when the user changes them; null disables
+  /// the group.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// Whether an option takes a press; null: all do.
+  /// Whether an option can be used; null allows all.
   final bool Function(T value)? isEnabled;
 
-  /// What a screen reader calls the group, for a group with no field round
-  /// it; null: no node of its own (a field round it names it).
+  /// The group's name for a screen reader, when no [RawInputDecorator] round it
+  /// gives one.
   final String? semanticLabel;
 
   @override

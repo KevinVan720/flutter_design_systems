@@ -1,6 +1,5 @@
-/// What an open surface of ui_core's holds in its route: a system back
-/// (Android's button or gesture) closes the surface, innermost first, and the
-/// page stays. Inside ui_core; not exported.
+/// Lets the back button or back gesture close an open surface and not the page.
+/// Inside ui_core; not exported.
 library;
 
 import 'dart:async';
@@ -10,20 +9,15 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/widgets.dart';
 
-/// A surface's hold on its route's back while it is open: the route refuses
-/// to pop, and the back runs [onBack], which closes the surface, instead.
+/// Keeps a route from being popped while a surface in it is open: going back
+/// calls [onBack] instead.
 ///
-/// Every surface held on a route hears a back; only the one held last (a
-/// submenu after its menu, a field's list after the popover round it)
-/// closes, so each back closes one, and the back after the last pops the
+/// If more than one is open, only the last one closes. Android's back gesture
+/// starts with a press beside the surface, which already closes it;
+/// [pressedBeside] makes sure that the same gesture doesn't also close the
 /// page.
-///
-/// Android's swipe back starts with a press at the side of the screen, which
-/// closes a surface beside it at once: the back that follows would be the
-/// page's. A surface that says so ([pressedBeside]) stays held until that
-/// press is over, and the back that belongs to it does nothing more.
 class RawBackHold extends PopEntry<Object?> {
-  /// A hold that runs [onBack] on a back while it is held.
+  /// Calls [onBack] when the user goes back.
   RawBackHold(this.onBack);
 
   /// Closes the surface.
@@ -44,10 +38,10 @@ class RawBackHold extends PopEntry<Object?> {
   // The route that let go of this in the event now going out.
   ModalRoute<Object?>? _left;
 
-  /// Whether a route holds this for an open surface.
+  /// Whether it is held for an open surface.
   bool get isHeld => _route != null && !_lingers;
 
-  /// Held by [route] (none releases it); held already, it moves there.
+  /// Starts to hold [route]; null releases it.
   void hold(ModalRoute<Object?>? route) {
     if (route == null) return release();
     if (identical(route, _route) && !_lingers) return;
@@ -56,8 +50,7 @@ class RawBackHold extends PopEntry<Object?> {
     _take(route);
   }
 
-  /// No longer held: a back is the page's again, but for the one that the
-  /// press beside the surface may turn into.
+  /// Lets the route be popped again.
   void release() {
     final route = _route;
     if (route == null || _lingers) return;
@@ -70,7 +63,7 @@ class RawBackHold extends PopEntry<Object?> {
     }
   }
 
-  /// Notes a press beside the surface, before or as it closes for it.
+  /// Call this for a press beside the surface.
   void pressedBeside(PointerDownEvent event) {
     // Elsewhere no back follows a press, and none follows a mouse's.
     if (defaultTargetPlatform != TargetPlatform.android ||

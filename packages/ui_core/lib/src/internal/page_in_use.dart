@@ -1,15 +1,12 @@
-/// Whether something has opened over the pages round a page, for what goes as
-/// that happens. Inside ui_core; not exported.
+/// Finds out whether something is open over a page. Inside ui_core; not
+/// exported.
 library;
 
 import 'package:flutter/widgets.dart';
 
-/// Whether a route stands over a page that the `Navigator` round [context] is
-/// in, or over one further out: a dialog on the app's own navigator, over the
-/// page of a tab with a navigator to itself. The page [context] is on stays the
-/// current one of its navigator then, and `ModalRoute` tells it nothing.
-///
-/// Nothing is listened to: ask after a frame.
+/// Whether a route of an outer [Navigator] covers the page of [context], such
+/// as a dialog of the app over a page in a tab. Call it after a frame; it
+/// doesn't rebuild [context].
 bool isCoveredOutside(BuildContext context) {
   var inner = Navigator.maybeOf(context);
   while (inner != null) {

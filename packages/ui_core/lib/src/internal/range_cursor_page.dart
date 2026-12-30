@@ -1,9 +1,9 @@
-/// The page's side of range_cursor.dart: the rule itself, on the web.
+/// Adds the style of range_cursor.dart to a web page.
 library;
 
 import 'dart:js_interop';
 
-/// The rule: the engine's range inputs take the cursor of what is under them.
+/// The style.
 const rangeCursorRule = 'flt-semantics input[type="range"]{cursor:inherit}';
 
 @JS('document')
@@ -35,9 +35,7 @@ extension type _Element._(JSObject _) implements JSObject {
   external void appendChild(_Element child);
 }
 
-/// Adds the rule to the page, once for the page's life: as a style sheet the
-/// page adopts, which a content security policy with no inline styles still
-/// lets in, or as a style element where a browser has none to adopt.
+/// Adds the style to the page, only once.
 void addRangeCursorRule() {
   final document = _document;
   if (document.rangeCursor?.toDart ?? false) return;

@@ -1,15 +1,4 @@
-/// A menubar, headless: top menus in a row, each a [RawPopover]
-/// of items and submenus, on a [RawMenuAnchorGroup].
-///
-/// The bar is one tab stop: Left and Right move along it (mirrored right to
-/// left), Down, Up, Enter and Space open a menu at its first item. In a
-/// menu, Up and Down move (and wrap), Home and End go to the ends, a typed
-/// letter goes to the next item its label starts with (letters typed in a
-/// run spell the start), Right opens a submenu (Left closes it) or else
-/// moves to the next menu, Left the previous one, and Escape closes it,
-/// focus back on the bar. While a menu is open, a pointer over another top
-/// item opens that one. Moving away clears the highlight and leaves the
-/// menu open for the keyboard. A click outside, Escape or a choice closes it.
+/// A menu bar: menus in a row, as in a desktop app.
 library;
 
 import 'dart:async';
@@ -24,14 +13,14 @@ import 'internal/menu_items.dart';
 import 'localizations.dart';
 import 'pressable.dart';
 
-/// An item of a menubar: a command, a submenu ([children]), or a divider.
+/// An item of a menu: a command, a submenu with [children], or a line between
+/// items.
 ///
 /// {@category Overlays & routes}
 @immutable
 class RawMenuEntry {
-  /// An item [label]led, that [onPressed] runs, or a submenu of
-  /// [children]. A command with no [onPressed] is disabled, as a Flutter
-  /// menu item is.
+  /// A command that calls [onPressed], or a submenu with [children]. A command
+  /// without [onPressed] is disabled.
   const RawMenuEntry({
     required this.label,
     this.onPressed,
@@ -44,7 +33,7 @@ class RawMenuEntry {
     this.leading,
   }) : divider = false;
 
-  /// A line between groups of items.
+  /// A line between items.
   const RawMenuEntry.divider()
     : label = '',
       onPressed = null,
@@ -57,68 +46,63 @@ class RawMenuEntry {
       leading = null,
       divider = true;
 
-  /// The item's name: what the item builder paints when [labelWidget] is
-  /// null, and what type-ahead matches.
+  /// The item's text, also its name for a screen reader and for typed letters.
   final String label;
 
-  /// What the item builder paints in place of [label]; null: [label].
-  /// [label] stays its name and what type-ahead matches.
+  /// Shown in place of [label]; null shows [label].
   final Widget? labelWidget;
 
-  /// What the item builder paints before the label (an icon); null: none.
+  /// Shown before the label, such as an icon; null for none.
   final Widget? leading;
 
-  /// Runs it, after its menus closed.
+  /// Called when it is selected, after the menu has started to close.
   final VoidCallback? onPressed;
 
-  /// Its submenu's items; null: it is a command.
+  /// The items of its submenu; null for a command.
   final List<RawMenuEntry>? children;
 
-  /// Its key, for the item builder to show ("Ctrl+S"). `rawShortcutLabel`
-  /// spells a [SingleActivator] as the platform's own menus do ("⌘ S" on
-  /// macOS).
+  /// Its keyboard shortcut as text, such as "Ctrl+S". `rawShortcutLabel` writes
+  /// a [SingleActivator] the platform's way ("⌘ S" on macOS). It only shows the
+  /// shortcut and doesn't set it up.
   final String? shortcut;
 
-  /// Its check, for an item that toggles; null: none.
+  /// Whether it has a check mark, for an item that is switched on and off; null
+  /// for an item that isn't.
   final bool? checked;
 
-  /// Whether it can be pressed: a command with [onPressed], or a submenu
-  /// with [children].
+  /// Whether it can be selected: it has [onPressed] or [children].
   bool get enabled {
     return onPressed != null || (children?.isNotEmpty ?? false);
   }
 
-  /// Anything the item builder needs to paint it (an icon).
+  /// Anything else your builder needs to draw it.
   final Object? data;
 
-  /// Whether it destroys something (Delete, Remove): the design system
-  /// paints it in its destructive tone, as Cupertino's context menu and
-  /// dialog actions paint theirs. Nothing else changes: it is pressed,
-  /// reached and read as any other item.
+  /// Whether it deletes or removes something, for a warning colour. It changes
+  /// nothing else.
   final bool isDestructiveAction;
 
-  /// Whether it is a divider.
+  /// Whether it is a line between items.
   final bool divider;
 
   /// Whether it opens a submenu.
   bool get isSubmenu => children != null;
 }
 
-/// Where a [RawMenuBar]'s builder paints: the bar, a menu or a submenu.
+/// Where an item stands: in the bar or in a menu.
 ///
 /// {@category Overlays & routes}
 enum RawMenuLevel {
-  /// A top item, on the bar.
+  /// In the bar.
   bar,
 
-  /// An item in a menu.
+  /// In a menu.
   menu,
 }
 
-/// Paints an item for its [states] ([WidgetState.focused] while the
-/// keyboard is on it, [WidgetState.selected] for the active menu title,
-/// hovered, pressed, disabled). In a menu whose highlight follows the
-/// pointer, one item at most is focused or hovered: the current one.
+/// Builds an item for its [states]: [WidgetState.focused] while the keyboard is
+/// on it, [WidgetState.hovered] while the pointer is, and
+/// [WidgetState.selected] for an item in the bar whose menu is open.
 ///
 /// {@category Overlays & routes}
 typedef RawMenuItemBuilder = Widget Function(
@@ -128,9 +112,8 @@ typedef RawMenuItemBuilder = Widget Function(
   Set<WidgetState> states,
 );
 
-/// Paints a menu's panel round its `items` (scroll them when
-/// [RawPopoverInfo.maxSize] is short): a menubar's menus, a context
-/// menu's.
+/// Builds the surface of a menu round its `items`. Let them scroll when they
+/// don't fit in [RawPopoverInfo.maxSize].
 ///
 /// {@category Overlays & routes}
 typedef RawMenuBarOverlayBuilder = Widget Function(
@@ -139,7 +122,10 @@ typedef RawMenuBarOverlayBuilder = Widget Function(
   List<Widget> items,
 );
 
-/// A row of menus.
+/// A menu bar, as in a desktop app.
+///
+/// Tab reaches it once, and the arrow keys move between the menus and their
+/// items. While a menu is open, the pointer opens the one it moves to.
 ///
 /// ```dart
 /// RawMenuBar(
@@ -157,7 +143,7 @@ typedef RawMenuBarOverlayBuilder = Widget Function(
 ///
 /// {@category Overlays & routes}
 class RawMenuBar extends StatefulWidget {
-  /// A menubar of [menus] (each with [RawMenuEntry.children]).
+  /// A menu bar with [menus], each with [RawMenuEntry.children].
   const RawMenuBar({
     super.key,
     required this.menus,
@@ -170,39 +156,33 @@ class RawMenuBar extends StatefulWidget {
     this.mouseCursor,
   });
 
-  /// The cursor over a top item and a menu's items; a
-  /// [WidgetStateMouseCursor] resolves per state. Null: a click cursor over
-  /// what presses, the one under it over what does not.
+  /// The mouse cursor over the items; a [WidgetStateMouseCursor] can differ by
+  /// state. Null uses the click cursor over items that can be selected.
   final MouseCursor? mouseCursor;
 
-  /// The top menus.
+  /// The menus.
   final List<RawMenuEntry> menus;
 
-  /// Paints a top item or a menu item.
+  /// Builds an item of the bar or of a menu.
   final RawMenuItemBuilder itemBuilder;
 
-  /// Paints a menu's panel around its `items` (scroll them when
-  /// [RawPopoverInfo.maxSize] is short).
+  /// Builds the surface of a menu round its `items`. Let them scroll when they
+  /// don't fit in [RawPopoverInfo.maxSize].
   final RawMenuBarOverlayBuilder surfaceBuilder;
 
-  /// Paints a divider; null: a 1 px gap.
+  /// Builds the line between items; null leaves a gap of 1 pixel.
   final WidgetBuilder? dividerBuilder;
 
-  /// Paints the bar around its top items; null: a row.
+  /// Builds the bar round its items; null uses a plain row.
   final Widget Function(BuildContext context, List<Widget> items)? barBuilder;
 
-  /// What a screen reader calls the bar; null:
+  /// The bar's name for a screen reader; null uses
   /// [RawWidgetsLocalizations.menuBarLabel].
   final String? semanticLabel;
 
-  /// Whether a pointer over a menu item moves keyboard focus there; true by
-  /// default, as on every desktop.
-  ///
-  /// Then one item is highlighted, the current one: [WidgetState.hovered]
-  /// when the pointer moved last, [WidgetState.focused] when the keyboard
-  /// did, and no other item is hovered or focused; the pointer leaving the
-  /// menu highlights none. False: each item's states are its own (the
-  /// pointer's hover and keyboard focus can highlight two).
+  /// Whether the item under the pointer takes the keyboard focus, so that only
+  /// one is highlighted: [WidgetState.hovered] after the pointer moved,
+  /// [WidgetState.focused] after a key.
   final bool highlightFollowsPointer;
 
   @override

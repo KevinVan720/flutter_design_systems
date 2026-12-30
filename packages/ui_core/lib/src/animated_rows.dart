@@ -1,5 +1,4 @@
-/// Rows that come, go and move over: a list whose rows follow the items it is
-/// given, drawn by the design system.
+/// A column whose rows move when its items change.
 library;
 
 import 'dart:math' as math;
@@ -11,7 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'backdrop_blur.dart';
 import 'motion.dart';
 
-/// Builds the row of [item] in a [RawAnimatedRows].
+/// Builds the row of [item].
 ///
 /// {@category Data display}
 typedef RawAnimatedRowBuilder<T> = Widget Function(
@@ -19,7 +18,7 @@ typedef RawAnimatedRowBuilder<T> = Widget Function(
   T item,
 );
 
-/// Draws a row, [child], on its way in or out of a [RawAnimatedRows].
+/// Builds the way a row [child] comes in or leaves.
 ///
 /// {@category Data display}
 typedef RawAnimatedRowTransitionBuilder = Widget Function(
@@ -28,58 +27,34 @@ typedef RawAnimatedRowTransitionBuilder = Widget Function(
   Widget child,
 );
 
-/// A row of a [RawAnimatedRows] on its way, as a transition draws it.
+/// What [RawAnimatedRows.transitionBuilder] gets to draw a row that comes in or
+/// leaves.
 ///
 /// {@category Data display}
 @immutable
 class RawAnimatedRowDetails {
-  /// A row's details; the rows make them.
+  /// Made by the [RawAnimatedRows].
   const RawAnimatedRowDetails({
     required this.presence,
     required this.isLeaving,
   });
 
-  /// How far the row is there: from 0 to 1 as it comes, back to 0 as it
-  /// leaves, turned round where it is when its item comes back. On a spring
-  /// it may pass 1 for a moment.
+  /// From 0 to 1 as the row comes in, and back to 0 as it leaves. A spring can
+  /// go past 1 for a moment.
   final Animation<double> presence;
 
-  /// Whether the row is on its way out.
+  /// Whether the row leaves.
   final bool isLeaving;
 }
 
-/// A column of [items]' rows that moves when the items change: a new item's
-/// row opens its room and comes, a missing one's leaves and closes it, and
-/// rows in a new order move over to their places.
+/// A column with a row for each of [items], which animates when the items
+/// change: new rows come in, others leave, and rows in a new order move to
+/// their place.
 ///
-/// Give it the new list, nothing else: items are told apart by [keyOf], and
-/// what came, went and moved is worked out from the list before. The rows
-/// there at first stand still, unless [animateFirst].
+/// Just give it the new list. [transitionBuilder] draws how a row comes in and
+/// leaves; with Reduce Motion rows only fade in.
 ///
-/// ## Moving
-///
-/// A row's room grows and shrinks with its presence on [motion]
-/// ([extentCurve] says how the two go together), and the rows below follow.
-/// [transitionBuilder] draws the row on its way. A row in a new place moves
-/// there on [moveMotion]. Changed half way, everything goes on from where it
-/// is: an item that comes back while its row leaves turns the row round, its
-/// state kept.
-///
-/// Under Reduce Motion every row stands in its new place at once, a row that
-/// left is gone, a new one fades in for a moment, and [transitionBuilder]
-/// isn't asked.
-///
-/// ## Focus and screen reader
-///
-/// A row on its way out takes no taps and no focus and isn't read. If it held
-/// the focus, the next row's first control takes it, else the one before's.
-/// Rows are read in the new order from the moment it changes.
-///
-/// ## How many
-///
-/// Every row is built and laid out: for a list of some hundred rows. A list
-/// of thousands is a `ListView`'s. Flutter's nearest is `AnimatedList`, which
-/// is told of each row that comes and goes, and moves none.
+/// It builds every row, so use a `ListView` for more than a few hundred.
 ///
 /// ```dart
 /// RawAnimatedRows<String>(
@@ -92,7 +67,7 @@ class RawAnimatedRowDetails {
 ///
 /// {@category Data display}
 class RawAnimatedRows<T> extends StatefulWidget {
-  /// Rows of [items], first at the top.
+  /// A column with a row for each of [items].
   const RawAnimatedRows({
     super.key,
     required this.items,
@@ -111,39 +86,38 @@ class RawAnimatedRows<T> extends StatefulWidget {
   /// The items, in order.
   final List<T> items;
 
-  /// Builds an item's row. It is asked with the item's last value while its
-  /// row leaves.
+  /// Builds the row of an item, also while the row leaves.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// Draws a row on its way in or out. A row at rest stands as built.
+  /// Builds a row on its way in or out.
   final RawAnimatedRowTransitionBuilder transitionBuilder;
 
-  /// What tells an item from the others, the same from list to list; null:
-  /// the item itself. No two items may share one.
+  /// Returns what tells items apart, such as an id, different for each; null
+  /// uses the item itself.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The space between two rows.
   final double spacing;
 
-  /// How a row comes and leaves.
+  /// How a row comes in and leaves.
   final RawMotion motion;
 
-  /// How a row moves to a new place, on a spring
-  /// ([RawMotionPolicy.springOf]); null: as [motion].
+  /// How a row moves to a new place; null uses [motion]. A timed motion runs as
+  /// a spring.
   final RawMotion? moveMotion;
 
-  /// The share of its room a row takes at a presence: an [Interval] opens the
-  /// room before the row comes.
+  /// How the height of a row grows as it comes in. With an [Interval] the space
+  /// opens before the row shows.
   final Curve extentCurve;
 
-  /// The steps rows open and move in, for a design system on a grid of
-  /// lines: a moving row's room and place are whole steps. 0 moves smoothly.
+  /// The steps in which the rows move, for a design on a grid; 0 moves them
+  /// smoothly.
   final double step;
 
-  /// Whether the first items come as new ones do.
+  /// Whether the first rows come in with an animation too.
   final bool animateFirst;
 
-  /// Whether a row on its way is cut at the edge of the room it has.
+  /// Whether a row is cut at the edge of its space while it comes in or leaves.
   final Clip clipBehavior;
 
   @override
@@ -489,7 +463,7 @@ class _RowsBox extends MultiChildRenderObjectWidget {
   final Listenable opened;
   final Listenable shifted;
 
-  /// The spring a row moves over on; null: it stands in its place at once.
+  /// The spring with which a row moves to a new place; null moves it at once.
   final SpringDescription? spring;
   final double spacing;
   final Curve extentCurve;

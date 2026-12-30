@@ -1,5 +1,4 @@
-/// A list that stays at its newest row until its reader looks elsewhere, with
-/// a way back.
+/// A list that stays at its end while new rows arrive.
 library;
 
 import 'dart:async';
@@ -14,31 +13,30 @@ import 'package:flutter/widgets.dart';
 
 import 'motion.dart';
 
-/// What a [RawFollowEnd]'s builder draws from.
+/// What a [RawFollowEnd]'s builder gets to draw the button that goes to the
+/// end.
 ///
 /// {@category Scrolling}
 @immutable
 class RawFollowEndDetails {
-  /// A followed list's details; the part makes them.
+  /// Made by the [RawFollowEnd].
   const RawFollowEndDetails({
     required this.isFollowing,
     required this.alignment,
     required this.toEnd,
   });
 
-  /// Whether the list stays at its end as rows come in. Once it is false the
-  /// way back shows.
+  /// Whether the list stays at its end. Show the button while this is false.
   final bool isFollowing;
 
-  /// Where the way back stands over the list: [RawFollowEnd.alignment], in the
-  /// reader's direction.
+  /// Where to put the button over the list ([RawFollowEnd.alignment]).
   final Alignment alignment;
 
-  /// Goes back to the end and follows again.
+  /// Goes to the end and stays there, for the button.
   final VoidCallback toEnd;
 }
 
-/// Draws a [RawFollowEnd]: [child], the list, with the way back over it.
+/// Builds the list [child] with the button over it.
 ///
 /// {@category Scrolling}
 typedef RawFollowEndBuilder = Widget Function(
@@ -47,38 +45,15 @@ typedef RawFollowEndBuilder = Widget Function(
   Widget child,
 );
 
-/// Keeps a list at its end while content comes in there (a chat, a log, a
-/// live feed), and leaves it alone once its reader looks elsewhere.
+/// Keeps a list at its end while new rows arrive, as in a chat or a log, until
+/// the user scrolls away from it.
 ///
-/// [child] is any vertical scroll view on [controller], its newest row last
-/// (not a `reverse`d one). It starts at its end.
+/// [child] is a vertical list, such as a `ListView`, with the newest row last
+/// and not `reverse`. [builder] draws a button over it that goes back to the
+/// end.
 ///
-/// ## Following
-///
-/// While it follows, what is added is brought into view on [motion], and
-/// faster than that once the end is about a line ahead: the newest line stays
-/// in view however much comes at once. The
-/// reader lets go of the end with the wheel, a finger, a key, the scroll bar,
-/// or by dragging over the text with a mouse; what comes in then moves
-/// nothing on the screen. A finger that rests on the list holds it still.
-/// Back at the end, or by [RawFollowEndDetails.toEnd], it follows again.
-/// [onFollowingChanged] tells each change, to count the rows that came since.
-///
-/// Under Reduce Motion the list stands at its new end at once.
-///
-/// ## Keeping a row in view
-///
-/// A long answer is read from its start. With [keepInView], the key of the
-/// question it answers, the list follows until that row is at the top of the
-/// view, inside the list's padding, and stands still from there: it no longer
-/// follows, and the way back shows. [RawFollowEndDetails.toEnd] goes on to the
-/// end and stays there. The next question's key follows anew, wherever the
-/// reader is.
-///
-/// ## Screen reader
-///
-/// It says nothing of its own. A screen reader moves through the list with
-/// its own cursor, which scrolls it, and so lets go of the end.
+/// With [keepInView] it stops when that row is at the top, so that a long
+/// answer in a chat can be read from its start.
 ///
 /// ```dart
 /// RawFollowEnd(
@@ -96,7 +71,7 @@ typedef RawFollowEndBuilder = Widget Function(
 ///
 /// {@category Scrolling}
 class RawFollowEnd extends StatefulWidget {
-  /// Follows the end of [child], scrolled by [controller].
+  /// Keeps [child] at its end.
   const RawFollowEnd({
     super.key,
     required this.controller,
@@ -108,31 +83,30 @@ class RawFollowEnd extends StatefulWidget {
     this.onFollowingChanged,
   });
 
-  /// The controller [child] scrolls on.
+  /// The scroll controller, which you dispose. Give it to [child] too.
   final ScrollController controller;
 
-  /// Draws the list and the way back.
+  /// Builds the list with the button over it.
   final RawFollowEndBuilder builder;
 
-  /// The key of the row that following doesn't push out of the view: the last
-  /// question of a chat, not a log's or a feed's row. The list lets go of its
-  /// end for it once part of a row below is hidden; the list's own padding under
-  /// its last row is none. Null: the list always follows its end.
+  /// The key of a row that new ones must not push out of view, such as the last
+  /// question in a chat. When you change it, the list goes to its end again.
+  /// Null always stays at the end.
   final GlobalKey? keepInView;
 
-  /// Where the way back stands over the list, for [builder] to put it there
-  /// ([RawFollowEndDetails.alignment]). At [AlignmentDirectional.bottomEnd] it
-  /// leaves the middle free, for rows with buttons of their own.
+  /// Where to put the button over the list. Your builder uses it as
+  /// [RawFollowEndDetails.alignment].
   final AlignmentGeometry alignment;
 
-  /// How new content is brought into view, on a spring
-  /// ([RawMotionPolicy.springOf]); [RawMotion.none] goes there at once.
+  /// How the list moves to new rows; [RawMotion.none] goes there at once. A
+  /// timed motion runs as a spring.
   final RawMotion motion;
 
-  /// Told when the list lets go of its end, and when it follows again.
+  /// Called with false when the list no longer stays at its end, and with true
+  /// when it does again.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// The scroll view.
+  /// The list.
   final Widget child;
 
   @override

@@ -1,9 +1,4 @@
-/// Pull to refresh, headless: an overscroll past the top of its child arms a
-/// refresh; letting go past [RawRefreshIndicator.triggerDistance] runs it.
-/// [RawRefreshIndicator.indicatorBuilder] paints the indicator from its state.
-/// A screen reader gets a "Refresh" action on the list and hears when it starts
-/// and ends; the keyboard and anything else can call
-/// [RawRefreshIndicatorState.refresh].
+/// Refreshes a list when it is pulled down ([RawRefreshIndicator]).
 library;
 
 import 'dart:async';
@@ -18,49 +13,53 @@ import 'localizations.dart';
 import 'motion.dart';
 import 'web_semantics_actions.dart';
 
-/// Where a pull stands.
+/// The state of a [RawRefreshIndicator].
 ///
 /// {@category Controls}
 enum RawRefreshIndicatorMode {
-  /// Nothing pulled.
+  /// Nothing happens.
   inactive,
 
-  /// Pulled, not yet far enough.
+  /// The list is pulled, but not far enough yet.
   drag,
 
-  /// Pulled far enough: letting go refreshes.
+  /// The list is pulled far enough: it refreshes when it is released.
   armed,
 
-  /// Refreshing.
+  /// It is refreshing.
   refresh,
 
-  /// Done, the indicator on its way out.
+  /// It has finished, and the indicator goes away.
   done,
 }
 
-/// What [RawRefreshIndicator.indicatorBuilder] paints the indicator from.
+/// What [RawRefreshIndicator.indicatorBuilder] gets to draw the indicator.
 ///
 /// {@category Controls}
 @immutable
 class RawRefreshIndicatorDetails {
-  /// The state; the refresher makes it.
+  /// Made by the [RawRefreshIndicator].
   const RawRefreshIndicatorDetails({
     required this.mode,
     required this.progress,
     required this.extent,
   });
 
-  /// Where the pull stands.
+  /// The state.
   final RawRefreshIndicatorMode mode;
 
-  /// The pull as a share of the trigger distance (1 = armed; it can pass 1).
+  /// How far the list is pulled: at 1 it refreshes when released. It can be
+  /// more than 1.
   final double progress;
 
-  /// How far down the indicator reaches, in pixels.
+  /// The height of the indicator.
   final double extent;
 }
 
-/// [child], a scroll view, refreshed by [onRefresh] on a pull.
+/// Refreshes a list when it is pulled down at its top.
+///
+/// A screen reader can refresh it too. For a button or a shortcut, call
+/// [RawRefreshIndicatorState.refresh] with a [GlobalKey].
 ///
 /// ```dart
 /// RawRefreshIndicator(
@@ -72,7 +71,7 @@ class RawRefreshIndicatorDetails {
 ///
 /// {@category Controls}
 class RawRefreshIndicator extends StatefulWidget {
-  /// A refresher around [child].
+  /// Refreshes [child] when it is pulled down.
   const RawRefreshIndicator({
     super.key,
     required this.onRefresh,
@@ -85,34 +84,34 @@ class RawRefreshIndicator extends StatefulWidget {
     this.doneMessage,
   }) : assert(triggerDistance > 0 && restExtent >= 0);
 
-  /// Refreshes; the indicator stays until it completes.
+  /// Loads the new data. The indicator shows until the future completes.
   final Future<void> Function() onRefresh;
 
-  /// Paints the indicator, at the top, [RawRefreshIndicatorDetails.extent] tall.
+  /// Builds the indicator at the top.
   final Widget Function(
     BuildContext context,
     RawRefreshIndicatorDetails details,
   )
   indicatorBuilder;
 
-  /// The scroll view whose overscroll past the top arms a refresh.
+  /// The list, or another vertical scroll view.
   final Widget child;
 
-  /// How far a pull goes before it arms.
+  /// How far to pull until it refreshes.
   final double triggerDistance;
 
-  /// How tall the indicator stays while it refreshes.
+  /// The height of the indicator while it refreshes.
   final double restExtent;
 
-  /// The screen reader's action (on the web, a button before the list); null:
+  /// The label of the screen reader's action; null uses
   /// [RawWidgetsLocalizations.refreshLabel].
   final String? refreshLabel;
 
-  /// What a screen reader hears when a refresh starts; null:
+  /// Said by a screen reader when a refresh starts; null uses
   /// [RawWidgetsLocalizations.refreshingMessage].
   final String? refreshingMessage;
 
-  /// What a screen reader hears when it ends; null:
+  /// Said by a screen reader when a refresh ends; null uses
   /// [RawWidgetsLocalizations.refreshedMessage].
   final String? doneMessage;
 
@@ -150,8 +149,8 @@ class RawRefreshIndicator extends StatefulWidget {
   }
 }
 
-/// The refresher's state: [refresh] runs one (a keyboard shortcut, a
-/// menu's "Refresh").
+/// The state of a [RawRefreshIndicator], with [refresh] to start one from your
+/// code.
 ///
 /// {@category Controls}
 class RawRefreshIndicatorState extends State<RawRefreshIndicator>
@@ -180,7 +179,8 @@ class RawRefreshIndicatorState extends State<RawRefreshIndicator>
     }
   }
 
-  /// Runs a refresh, showing the indicator until it completes.
+  /// Refreshes, and shows the indicator until it is done. Does nothing if a
+  /// refresh is running.
   Future<void> refresh() async {
     if (_mode == RawRefreshIndicatorMode.refresh) return;
     setState(() => _mode = RawRefreshIndicatorMode.refresh);

@@ -1,8 +1,4 @@
-/// A command palette, headless: a search field over grouped commands,
-/// ranked as the query is typed. Focus stays in the field: Up and Down move
-/// the highlight (and wrap), Enter runs it, Escape closes the palette and
-/// focus goes back where it was. [showRawCommandPalette] opens it modal;
-/// [RawCommandShortcut] opens it on Ctrl+K or Cmd+K.
+/// A command palette: a search field over a list of commands.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -30,7 +26,7 @@ import 'steady_align.dart';
 /// {@category Overlays & routes}
 @immutable
 class RawCommand {
-  /// A command [label]led, in [group], that [onPressed] runs.
+  /// A command with [label] that calls [onPressed].
   const RawCommand({
     required this.label,
     this.onPressed,
@@ -43,39 +39,40 @@ class RawCommand {
     this.leading,
   });
 
-  /// Its name: what the palette shows when [labelWidget] is null, and what
-  /// it searches.
+  /// Its text, which the palette searches.
   final String label;
 
-  /// What the design system paints in place of [label]; null: [label].
-  /// [label] stays its name and what the palette searches.
+  /// Shown in place of [label]; null shows [label]. The palette still searches
+  /// [label].
   final Widget? labelWidget;
 
-  /// What the design system paints before the label (an icon); null: none.
+  /// Shown before the label, such as an icon; null for none.
   final Widget? leading;
 
-  /// Runs it, after the palette closed.
+  /// Called when it is selected. With [showRawCommandPalette], after the
+  /// palette was closed.
   final VoidCallback? onPressed;
 
-  /// The heading it is listed under; null: the first, unheaded group.
+  /// The heading it is listed under; null for none.
   final String? group;
 
-  /// Other search terms that find it.
+  /// More words that find it.
   final List<String> keywords;
 
-  /// Its keyboard shortcut, as text for the design system to show ("⌘S").
+  /// Its keyboard shortcut as text, such as "⌘S". It only shows the shortcut
+  /// and doesn't set it up.
   final String? shortcut;
 
-  /// Whether it can run.
+  /// Whether it can be selected.
   final bool enabled;
 
-  /// Anything the design system needs to paint it (an icon).
+  /// Anything else your builder needs to draw it.
   final Object? data;
 }
 
-/// How well [query] finds [text]: null not at all, higher better. A prefix
-/// beats a word's start, which beats a substring, which beats the letters
-/// in order.
+/// How well [query] matches [text]; higher is better, null is no match. The
+/// start of the text counts most, then the start of a word, then any place,
+/// then the letters in order with others between.
 ///
 /// {@category Overlays & routes}
 int? rawMatchScore(String text, String query) {
@@ -104,7 +101,7 @@ int? rawMatchScore(String text, String query) {
 bool _isWordChar(int c) =>
     (c >= 0x30 && c <= 0x39) || (c >= 0x61 && c <= 0x7a) || c > 0x7f;
 
-/// A palette's list, as [RawCommandPalette.layoutBuilder] lays it out.
+/// Lays out a palette's search field and its results.
 ///
 /// {@category Overlays & routes}
 typedef RawPaletteLayoutBuilder = Widget Function(
@@ -113,8 +110,11 @@ typedef RawPaletteLayoutBuilder = Widget Function(
   Widget results,
 );
 
-/// The palette's body: the field over the results. Put it in a route with
-/// [showRawCommandPalette], or anywhere (a sidebar's search).
+/// A search field over a list of commands. Open it with
+/// [showRawCommandPalette], or put it anywhere on a page.
+///
+/// The focus stays in the field: Up and Down move the highlight and Enter runs
+/// the command.
 ///
 /// ```dart
 /// RawCommandPalette(
@@ -133,7 +133,7 @@ typedef RawPaletteLayoutBuilder = Widget Function(
 ///
 /// {@category Overlays & routes}
 class RawCommandPalette extends StatefulWidget {
-  /// A palette of [commands].
+  /// A palette with [commands].
   const RawCommandPalette({
     super.key,
     required this.commands,
@@ -154,19 +154,19 @@ class RawCommandPalette extends StatefulWidget {
     this.focusedByKeysOnly = false,
   }) : assert(maxHeight > 0);
 
-  /// The commands, in the order they list with no query.
+  /// The commands, in the order they have without a search.
   final List<RawCommand> commands;
 
-  /// Paints the search field ([RawComboboxField.submit], its input's
-  /// `onEditingComplete`, runs the highlighted command).
+  /// Builds the search field. Give it [RawComboboxField.submit] as its
+  /// `onEditingComplete`, which runs the highlighted command.
   final RawComboboxFieldBuilder fieldBuilder;
 
-  /// The cursor over a command; a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over what presses, the one under it over what does not.
+  /// The mouse cursor over a command; a [WidgetStateMouseCursor] can differ by
+  /// state. Null uses the click cursor over commands that can be selected.
   final MouseCursor? mouseCursor;
 
-  /// Paints a command; [WidgetState.focused] marks the highlighted one, or
-  /// [WidgetState.hovered] with [focusedByKeysOnly].
+  /// Builds a command. The highlighted one is [WidgetState.focused]; see
+  /// [focusedByKeysOnly].
   final Widget Function(
     BuildContext context,
     RawCommand command,
@@ -174,50 +174,49 @@ class RawCommandPalette extends StatefulWidget {
   )
   itemBuilder;
 
-  /// Takes a chosen command; null runs its own [RawCommand.onPressed].
-  /// [showRawCommandPalette] closes the route here.
+  /// Called with the selected command, in place of its [RawCommand.onPressed].
+  /// With [showRawCommandPalette], pass on its `run` here.
   final ValueChanged<RawCommand>? onSelected;
 
-  /// Paints a group's heading.
+  /// Builds the heading of a group; null uses a plain `Text`.
   final Widget Function(BuildContext context, String group)? groupBuilder;
 
-  /// Paints "No results"; null: nothing.
+  /// Builds the message for no results; null shows nothing.
   final WidgetBuilder? emptyBuilder;
 
-  /// Lays out the field over the results; null: a column.
+  /// Lays out the field and the results; null puts the results below the field.
   final RawPaletteLayoutBuilder? layoutBuilder;
 
-  /// Ranks a command's label and keywords against the query.
+  /// How well a command's label or keyword matches the search; null for no
+  /// match. [rawMatchScore] by default.
   final int? Function(String text, String query) score;
 
-  /// The results' greatest height before they scroll.
+  /// The greatest height of the results; more scroll.
   final double maxHeight;
 
-  /// What a screen reader calls the results; null:
+  /// The name of the results for a screen reader; null uses
   /// [RawWidgetsLocalizations.commandPaletteLabel].
   final String? semanticLabel;
 
-  /// What a screen reader hears when the results change; null:
+  /// What a screen reader hears when the number of results changes; null uses
   /// [RawWidgetsLocalizations.commandPaletteResultsMessage].
   final String Function(int count)? resultsMessage;
 
-  /// The field's text. The caller's, who disposes it; null: the palette
-  /// makes its own and disposes it.
+  /// The search field's controller, which you dispose; null creates one.
   final TextEditingController? controller;
 
-  /// The field's focus.
+  /// The search field's focus node.
   ///
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether the field takes focus once it is built: true for a palette opened over the page, false for one that
-  /// stands inline on a page and waits to be reached.
+  /// Whether the field takes the focus when the palette appears. Set it to
+  /// false for a palette that is always on the page.
   final bool autofocus;
 
-  /// Whether a command is [WidgetState.focused] only where an arrow key moved
-  /// the highlight, as [RawCombobox.focusedByKeysOnly]. It is
-  /// [WidgetState.hovered] where the palette opened with it, typing found it or
-  /// the pointer brought it, and no other command is either of them.
+  /// Whether the highlighted command is [WidgetState.focused] only after an
+  /// arrow key was pressed, and [WidgetState.hovered] otherwise, as
+  /// [RawCombobox.focusedByKeysOnly].
   final bool focusedByKeysOnly;
 
   @override
@@ -647,15 +646,12 @@ class _RawCommandPaletteState extends State<RawCommandPalette> {
   }
 }
 
-/// Opens [palette] in a modal route over a barrier; [surfaceBuilder]
-/// paints the panel around it. A command runs after the route has closed
-/// and focus is back where it was. The panel stands above the on-screen
-/// keyboard, its list giving up the height. [alignment] places it as it
-/// opens; its field then stays where it is while the list gets shorter
-/// ([RawSteadyAlign]).
+/// Opens a command palette over the page. Build it in [palette] with the given
+/// `run` as its [RawCommandPalette.onSelected], and its surface in
+/// [surfaceBuilder].
 ///
-/// The barrier is [barrierColor], or [barrierBuilder]'s painting (a design
-/// system's own screen, as its other modals wear) when given.
+/// The selected command runs after the palette was closed. [barrierBuilder]
+/// draws the barrier in place of [barrierColor].
 ///
 /// {@category Overlays & routes}
 Future<void> showRawCommandPalette({
@@ -728,8 +724,8 @@ class _PaletteRoute<T> extends RawDialogRoute<T> {
   }
 }
 
-/// Opens a palette from anywhere under it on [activators] (Ctrl+K and
-/// Cmd+K).
+/// Opens a command palette with a keyboard shortcut: Ctrl+K and Cmd+K by
+/// default.
 ///
 /// ```dart
 /// RawCommandShortcut(onOpen: () {}, child: const SizedBox())
@@ -737,8 +733,8 @@ class _PaletteRoute<T> extends RawDialogRoute<T> {
 ///
 /// {@category Overlays & routes}
 class RawCommandShortcut extends StatefulWidget {
-  /// Runs [onOpen] when one of [activators] is pressed while focus is in
-  /// [child], or nothing on its page has it yet.
+  /// Calls [onOpen] when one of [activators] is pressed while the focus is in
+  /// [child] or nowhere.
   const RawCommandShortcut({
     super.key,
     required this.onOpen,
@@ -749,14 +745,13 @@ class RawCommandShortcut extends StatefulWidget {
     ],
   });
 
-  /// Opens the palette.
+  /// Called to open the palette.
   final VoidCallback onOpen;
 
-  /// The app, or the part of it where [activators] open the palette.
+  /// The app, or the area where the shortcut works.
   final Widget child;
 
-  /// The key combinations that open the palette; Ctrl+K and Cmd+K by
-  /// default.
+  /// The shortcuts.
   final List<ShortcutActivator> activators;
 
   @override

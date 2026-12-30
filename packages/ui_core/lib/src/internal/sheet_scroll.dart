@@ -1,39 +1,37 @@
-/// A bottom sheet's scroll hand-over: the scroll view inside a sheet gives
-/// the sheet a drag first. Inside ui_core; not exported.
+/// Moves a bottom sheet when its content is scrolled. Inside ui_core; not
+/// exported.
 library;
 
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
 
-/// What a sheet does with the drags its content's scroll view hands it.
+/// A sheet that moves with the drags of the scroll view in it.
 abstract interface class SheetDragTarget {
-  /// Whether the sheet takes a drag up: it is below its largest size, or
-  /// partly slid away.
+  /// Whether the sheet can move up.
   bool get canGrow;
 
-  /// Whether the sheet stands open at its largest size.
+  /// Whether the sheet has its largest size.
   bool get atLargest;
 
-  /// A drag starts moving the sheet.
+  /// Called when a drag starts to move the sheet.
   void dragStart();
 
-  /// Moves the sheet by [dy] logical pixels, down positive; returns what it
-  /// did not take, for the content to scroll. Past its largest size it
-  /// gives a little and resists when [stretch], else it stops there.
+  /// Moves the sheet by [dy], where positive is down, and returns what is left
+  /// to scroll the content. With [stretch] the sheet can be pulled a little
+  /// past its largest size.
   double dragUpdate(double dy, {bool stretch = true});
 
-  /// The drag let go at [velocity] logical pixels a second, down positive.
+  /// Called when the drag ends, with the speed; positive is down.
   void dragEnd(double velocity);
 
-  /// The scroll view went mid-drag: the drag ends where it is.
+  /// Called when the scroll view is removed during a drag.
   void dragAbandon();
 }
 
-/// The controller a sheet hands its content's scroll view
-/// ([SheetScrollPosition]).
+/// The controller for the scroll view in a sheet.
 class SheetScrollController extends ScrollController {
-  /// A controller whose positions hand drags to [target].
+  /// A controller that moves [target].
   SheetScrollController(this.target, {super.debugLabel});
 
   /// The sheet.
@@ -52,12 +50,10 @@ class SheetScrollController extends ScrollController {
   );
 }
 
-/// A scroll position that lets a sheet take a drag first: up, the sheet
-/// grows to its largest size before the content scrolls; down with the
-/// content at its top, the sheet shrinks or slides away. Let go, the sheet
-/// settles with the drag's speed, or the content flings on its own.
+/// A scroll position that first moves the sheet: up to its largest size before
+/// the content scrolls, and down when the content is at its top.
 class SheetScrollPosition extends ScrollPositionWithSingleContext {
-  /// A position that hands drags to [target].
+  /// A position that moves [target].
   SheetScrollPosition({
     required this.target,
     required super.physics,

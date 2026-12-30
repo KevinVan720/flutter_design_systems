@@ -1,5 +1,4 @@
-/// A range slider, headless: two [RawValueHandle]s on one track that
-/// cannot cross. A drag or a press on the track moves the nearer thumb.
+/// A slider for a range, with two thumbs on one track.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -9,7 +8,7 @@ import 'internal/slider_track.dart';
 import 'localizations.dart';
 import 'value_handle.dart';
 
-/// A range's two ends.
+/// The two ends of a range.
 ///
 /// {@category Forms & fields}
 @immutable
@@ -18,10 +17,10 @@ class RawRangeValues {
   const RawRangeValues(this.start, this.end)
     : assert(start <= end, 'start $start is at most end $end');
 
-  /// Its lower end.
+  /// The smaller value.
   final double start;
 
-  /// Its upper end.
+  /// The larger value.
   final double end;
 
   @override
@@ -35,31 +34,31 @@ class RawRangeValues {
   String toString() => 'RawRangeValues($start, $end)';
 }
 
-/// The track's state, for the track builder to paint its rail and the
-/// filled part.
+/// What [RawRangeSlider.trackBuilder] gets to draw the track.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawRangeSliderTrackDetails {
-  /// The track's state; the slider makes it.
+  /// Made by the slider.
   const RawRangeSliderTrackDetails({
     required this.start,
     required this.end,
     required this.enabled,
   });
 
-  /// Where the lower thumb sits, 0 to 1 from the track's start edge (the
-  /// left, or the right in right to left).
+  /// Where the thumb of the smaller value is on the track, from 0 to 1.
   final double start;
 
-  /// Where the upper thumb sits.
+  /// Where the thumb of the larger value is on the track, from 0 to 1.
   final double end;
 
   /// Whether it can be used.
   final bool enabled;
 }
 
-/// A slider of [values] between [min] and [max].
+/// A slider for a range of [values] between [min] and [max], with two thumbs that can't pass each other.
+///
+/// A press or a drag on the track moves the nearer thumb. Give the slider a limited width.
 ///
 /// ```dart
 /// RawRangeSlider(
@@ -100,23 +99,23 @@ class RawRangeSlider extends StatefulWidget {
        assert(step == null || step > 0),
        assert(pageStep == null || pageStep > 0);
 
-  /// The current range, which the thumbs show.
+  /// The range.
   final RawRangeValues values;
 
-  /// A drag's, a key's or a screen reader's new range.
+  /// Called with the new range.
   ///
   /// {@macro design.nullDisables}
   final ValueChanged<RawRangeValues>? onChanged;
 
-  /// The cursor over the track and the thumbs (disabled, dragged); a [WidgetStateMouseCursor] resolves per state.
-  /// Null: a click cursor over the track, grabbing while a thumb is dragged, a grab cursor over a thumb, the basic one while it is off.
+  /// The mouse cursor over the track and the thumbs; a [WidgetStateMouseCursor] can differ by state. Null uses a
+  /// grabbing hand over a thumb and the click cursor over the track.
   final MouseCursor? mouseCursor;
 
-  /// Paints the track (full width, centred under the thumbs).
+  /// Builds the track, behind the thumbs. It starts and ends half a thumb inside the ends of the slider.
   final Widget Function(BuildContext context, RawRangeSliderTrackDetails track)
   trackBuilder;
 
-  /// Paints thumb `index` (0 the lower, 1 the upper).
+  /// Builds a thumb. `index` is 0 for the smaller value and 1 for the larger.
   final Widget Function(
     BuildContext context,
     int index,
@@ -124,43 +123,42 @@ class RawRangeSlider extends StatefulWidget {
   )
   thumbBuilder;
 
-  /// The least value.
+  /// The smallest value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// How many steps the range snaps to; null: none.
+  /// The number of steps between [min] and [max]; null allows every value.
   final int? divisions;
 
-  /// The least distance between the ends.
+  /// The smallest distance between the two values.
   final double minGap;
 
-  /// An arrow's change.
+  /// How much an arrow key changes a value; null is one of the [divisions], or a hundredth of the range.
   final double? step;
 
-  /// A page key's change.
+  /// How much Page Up and Page Down change a value; null is a tenth of the range, but at least a [step].
   final double? pageStep;
 
-  /// Called when a drag starts.
+  /// Called with the range when a drag starts, not for a press or a key.
   final ValueChanged<RawRangeValues>? onChangeStart;
 
-  /// Called when a drag ends.
+  /// Called with the new range when a drag ends, not for a press or a key.
   final ValueChanged<RawRangeValues>? onChangeEnd;
 
-  /// What a screen reader hears for a value, as
-  /// `RangeSlider.semanticFormatterCallback`.
+  /// How a screen reader says a value; null says the percentage of the range.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// What a screen reader calls the lower thumb; null:
+  /// The name of the thumb for the smaller value, for a screen reader; null uses
   /// [RawWidgetsLocalizations.rangeSliderStartLabel].
   final String? startLabel;
 
-  /// What a screen reader calls the upper thumb; null:
+  /// The name of the thumb for the larger value, for a screen reader; null uses
   /// [RawWidgetsLocalizations.rangeSliderEndLabel].
   final String? endLabel;
 
-  /// Each thumb's target (its visible box is centred in it).
+  /// The size of a thumb's tap target. What [thumbBuilder] builds is centred in it.
   final Size thumbSize;
 
   @override

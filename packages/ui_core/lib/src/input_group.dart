@@ -1,12 +1,5 @@
-/// An input group and a password reveal, headless.
-///
-/// [RawInputGroup] makes one control of a field and its add-ons (an
-/// icon, a unit, a button): one frame whose states say whether anything in
-/// it has focus, a pointer over it, and whether it is disabled or wrong; a
-/// tap on the frame or a plain add-on puts the caret in the field.
-///
-/// [RawPasswordReveal] holds whether a password shows, and the toggle's
-/// label and state, keeping the field's focus and caret as it flips.
+/// [RawInputGroup], a frame round a text field with icons and buttons, and
+/// [RawPasswordReveal], for a password that can be shown.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -16,9 +9,8 @@ import 'form_field.dart' show RawInputDecorator;
 import 'internal/text_field_scope.dart';
 import 'localizations.dart';
 
-/// Builds the group's frame around [child] (the field and its add-ons) for
-/// [states]: [WidgetState.focused] while anything inside has focus,
-/// [WidgetState.hovered], [WidgetState.disabled] and [WidgetState.error].
+/// Builds the frame round [child] for its [states]: focused when anything in it
+/// has the focus, hovered, disabled, and error.
 ///
 /// {@category Forms & fields}
 typedef RawInputGroupBuilder = Widget Function(
@@ -27,7 +19,8 @@ typedef RawInputGroupBuilder = Widget Function(
   Widget child,
 );
 
-/// A field and its add-ons as one control.
+/// One frame round a text field and what stands beside it, such as an icon or a
+/// button. A press on the frame focuses the field.
 ///
 /// ```dart
 /// RawInputGroup(
@@ -39,7 +32,7 @@ typedef RawInputGroupBuilder = Widget Function(
 ///
 /// {@category Forms & fields}
 class RawInputGroup extends StatefulWidget {
-  /// A group around [child], whose field takes [focusNode].
+  /// A frame round [child], which holds the text field with [focusNode].
   const RawInputGroup({
     super.key,
     required this.focusNode,
@@ -50,26 +43,24 @@ class RawInputGroup extends StatefulWidget {
     this.mouseCursor = SystemMouseCursors.text,
   });
 
-  /// The field's focus: a tap on the frame or a plain add-on requests it.
-  /// The caller's, who disposes it; the group only listens to and requests
-  /// it.
+  /// The focus node of the text field, which you dispose.
   final FocusNode focusNode;
 
-  /// Draws the frame.
+  /// Builds the frame.
   final RawInputGroupBuilder builder;
 
-  /// The field and its add-ons, laid out by the caller.
+  /// The text field and what stands beside it, in your own layout.
   final Widget child;
 
-  /// Whether it takes input; a disabled group ignores taps and keeps no
-  /// focus.
+  /// Whether it can be used. When false, nothing in it can be focused, but you
+  /// still have to disable the text field and the buttons.
   final bool enabled;
 
-  /// Whether what it holds is wrong ([WidgetState.error]). A field round it
-  /// in error ([RawInputDecorator.isErrorOf]) makes it wrong too.
+  /// Whether it shows an error. A [RawInputDecorator] round it with an error
+  /// turns this on too.
   final bool isError;
 
-  /// The mouse cursor shown while a pointer is over the frame.
+  /// The mouse cursor over the frame.
   final MouseCursor mouseCursor;
 
   @override
@@ -158,10 +149,7 @@ class _RawInputGroupState extends State<RawInputGroup> {
   }
 }
 
-/// Whether a password shows: true while it is hidden.
-///
-/// The caller makes it (a State's field, say), keeps it across rebuilds
-/// and disposes it; a widget it is given to only listens to it.
+/// Holds whether a password is hidden. You create it and dispose it.
 ///
 /// ```dart
 /// RawPasswordController(obscured: false)
@@ -169,44 +157,42 @@ class _RawInputGroupState extends State<RawInputGroup> {
 ///
 /// {@category Forms & fields}
 class RawPasswordController extends ValueNotifier<bool> {
-  /// Starts hidden unless [obscured] is false.
+  /// A controller for a password that is hidden at first, unless [obscured] is
+  /// false.
   RawPasswordController({bool obscured = true}) : super(obscured);
 
-  /// Whether it is hidden.
+  /// Whether the password is hidden.
   bool get obscured => value;
 
-  /// Shows it when hidden, hides it when shown.
+  /// Shows the password, or hides it.
   void toggle() => value = !value;
 }
 
-/// What a [RawPasswordReveal]'s builder paints from.
+/// What a [RawPasswordReveal]'s builder gets to draw the field and its button.
 ///
 /// {@category Forms & fields}
 @immutable
 class RawPasswordDetails {
-  /// The details of a reveal.
+  /// Made by the [RawPasswordReveal].
   const RawPasswordDetails({
     required this.obscured,
     required this.toggle,
     required this.toggleLabel,
   });
 
-  /// Whether the password is hidden: give it to the field's `obscureText`.
+  /// Whether the password is hidden, for the `obscureText` of the field.
   final bool obscured;
 
-  /// Flips it: the toggle's press.
+  /// Shows or hides the password, for the `onPressed` of the button.
   final VoidCallback toggle;
 
-  /// What the toggle says to a screen reader ("Show password" while hidden,
-  /// "Hide password" while shown). Give the toggle
-  /// `semanticSelected: !obscured`: a toggle button, read as a button that is
-  /// selected while the password shows.
+  /// The name of the button for a screen reader, "Show password" or "Hide
+  /// password". Also give the button `semanticSelected: !obscured`.
   final String toggleLabel;
 }
 
-/// Holds whether a password shows and gives the field and its toggle what
-/// they need. The field keeps its focus and caret as it flips; with
-/// [hideOnBlur] a shown password hides again when focus leaves the field.
+/// Lets the user show and hide a password with a button. Your [builder] builds
+/// the text field and the button.
 ///
 /// ```dart
 /// RawPasswordReveal(
@@ -216,7 +202,7 @@ class RawPasswordDetails {
 ///
 /// {@category Forms & fields}
 class RawPasswordReveal extends StatefulWidget {
-  /// A reveal for one password field.
+  /// A password field with a button that shows the password.
   const RawPasswordReveal({
     super.key,
     required this.builder,
@@ -227,27 +213,27 @@ class RawPasswordReveal extends StatefulWidget {
     this.hideLabel,
   });
 
-  /// Paints the field and its toggle.
+  /// Builds the text field with its button.
   final Widget Function(BuildContext context, RawPasswordDetails password)
   builder;
 
-  /// Holds whether it shows, when the caller watches it. The caller
-  /// disposes it; null: the reveal makes its own and disposes it.
+  /// The controller, which you dispose; null creates one.
   final RawPasswordController? controller;
 
-  /// The field's focus, for [hideOnBlur] and to keep focus on the field as
-  /// the toggle flips it. The caller's, who disposes it; the reveal only
-  /// listens to it.
+  /// The focus node of the text field, which you dispose. Needed for
+  /// [hideOnBlur], and to keep the focus in the field when the button is
+  /// pressed.
   final FocusNode? focusNode;
 
-  /// Whether a shown password hides when focus leaves the field.
+  /// Whether the password is hidden again when the field loses the focus. Needs
+  /// a [focusNode].
   final bool hideOnBlur;
 
-  /// The toggle's label while hidden; null:
+  /// The name of the button while the password is hidden; null uses
   /// [RawWidgetsLocalizations.showPasswordLabel].
   final String? showLabel;
 
-  /// The toggle's label while shown; null:
+  /// The name of the button while the password shows; null uses
   /// [RawWidgetsLocalizations.hidePasswordLabel].
   final String? hideLabel;
 

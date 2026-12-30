@@ -1,15 +1,11 @@
 import 'package:flutter/widgets.dart';
 
-/// Keeps [child] in the room above the on-screen keyboard: a dialog laid out
-/// in it rises as the keyboard comes up, frame by frame with it, and comes
-/// back down as it goes. Without a keyboard it adds nothing.
+/// Keeps [child] above the on-screen keyboard, and moves it as the keyboard
+/// opens and closes.
 ///
-/// What is inside is told there is no keyboard left to make way for, so a
-/// part of its own that makes way for one (a `Scaffold`, an app's padding)
-/// does not do so twice.
-///
-/// It goes round the `SafeArea` and the `Center` a design system's dialog
-/// stands in:
+/// Put it round the `SafeArea` and the `Center` of a dialog. What is inside no
+/// longer sees the keyboard, so a `Scaffold` in it doesn't make space for it a
+/// second time.
 ///
 /// ```dart
 /// RawAboveKeyboard(
@@ -19,10 +15,10 @@ import 'package:flutter/widgets.dart';
 ///
 /// {@category Overlays & routes}
 class RawAboveKeyboard extends StatelessWidget {
-  /// Keeps [child] above the keyboard.
+  /// Keeps [child] above the on-screen keyboard.
   const RawAboveKeyboard({super.key, required this.child});
 
-  /// What makes way for the keyboard.
+  /// The content.
   final Widget child;
 
   @override

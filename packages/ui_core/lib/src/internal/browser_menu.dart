@@ -1,36 +1,33 @@
-/// The browser's own context menu, off while a pointer is over a context
-/// menu's region or pressed in it, focus is in it, or its menu is open:
-/// counted across every region at once, and left alone when the app had
-/// turned it off itself. On the web only; elsewhere there is none. Inside
-/// ui_core; not exported.
+/// Turns off the browser's own context menu while one of ui_core's is used.
+/// Inside ui_core; not exported.
 library;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/services.dart';
 
-/// One region's hold on the browser's menu.
+/// Keeps the browser's menu off for one context menu.
 class RawBrowserMenuHold {
   bool _held = false;
 
-  /// Holds the browser's menu off while [on]; lets it go when not.
+  /// Turns the browser's menu off, or lets it on again.
   void hold(bool on) {
     if (on == _held) return;
     _held = on;
     on ? RawBrowserMenu._take() : RawBrowserMenu._give();
   }
 
-  /// Lets it go, for good.
+  /// Lets the browser's menu on again.
   void dispose() => hold(false);
 }
 
-/// The count of holds across regions, and the switches it throws, which a
-/// test swaps.
+/// Turns the browser's menu off while at least one [RawBrowserMenuHold] needs
+/// it.
 abstract final class RawBrowserMenu {
-  /// Whether the app runs in a browser; a test sets it.
+  /// Whether the app runs in a browser. A test can set it.
   @visibleForTesting
   static bool onWeb = kIsWeb;
 
-  /// Whether the app runs in a browser: [onWeb], as a test left it.
+  /// Whether the app runs in a browser.
   static bool get inBrowser => onWeb;
 
   /// Turns the browser's menu off.
@@ -38,11 +35,11 @@ abstract final class RawBrowserMenu {
   static Future<void> Function() disable =
       BrowserContextMenu.disableContextMenu;
 
-  /// Turns the browser's menu back on.
+  /// Turns the browser's menu on.
   @visibleForTesting
   static Future<void> Function() enable = BrowserContextMenu.enableContextMenu;
 
-  /// Whether the browser's menu is on now.
+  /// Whether the browser's menu is on.
   @visibleForTesting
   static bool Function() enabled = _enabled;
 
@@ -53,7 +50,7 @@ abstract final class RawBrowserMenu {
   // Whether the menu is off because of the holds (not the app).
   static bool _ours = false;
 
-  /// How many regions hold it now.
+  /// How many holds there are.
   @visibleForTesting
   static int get holds => _holds;
 

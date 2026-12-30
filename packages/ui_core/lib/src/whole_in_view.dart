@@ -3,15 +3,12 @@ import 'package:flutter/widgets.dart';
 
 import 'backdrop_blur.dart';
 
-/// Keeps all of [child] in view where a page scrolls to a part of it.
+/// Scrolls all of [child] into view when the text field in it is scrolled into
+/// view.
 ///
-/// A page scrolls to the caret as a text grows, and to no more than that. What
-/// stands under the words of a message field, its send button first of all,
-/// then stays below the window's foot. Put this round the whole field, its
-/// frame included.
-///
-/// Where [child] is higher than the page shows, the page goes by the part it
-/// was asked for.
+/// While you type, Flutter scrolls only as far as the cursor, and the send
+/// button of a message field can stay out of view. Put this round the whole
+/// field.
 ///
 /// ```dart
 /// RawWholeInView(
@@ -33,8 +30,7 @@ class RawWholeInView extends SingleChildRenderObjectWidget {
     required Widget super.child,
   });
 
-  /// The room kept between [child] and the edge of what scrolls, over it and
-  /// under it.
+  /// The space above and below [child] when it is scrolled into view.
   final double margin;
 
   @override
