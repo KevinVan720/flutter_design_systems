@@ -12,7 +12,24 @@ import 'common.dart';
 /// {@category Data}
 typedef AntTrend = RawStatTrend;
 
+/// Statistics beside each other whose figures are drawn in one size: as small as
+/// the one that needs it most.
+///
+/// ```dart
+/// AntStatisticGroup(
+///   child: Row(
+///     children: [Expanded(child: hours), Expanded(child: visits)],
+///   ),
+/// )
+/// ```
+///
+/// {@category Data}
+typedef AntStatisticGroup = RawStatGroup;
+
 /// One large figure under its name, and how it moved.
+///
+/// Statistics beside each other go in an [AntStatisticGroup]: their figures are
+/// drawn in one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// const AntStatistic(
@@ -110,9 +127,8 @@ class AntStatistic extends StatelessWidget {
               Text(s.label, style: quiet),
               const SizedBox(height: 4),
               // A figure too long for its place steps down whole.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
+              RawStatValue(
+                fit: true,
                 child: AntWords(
                   style: figure,
                   icon: part.iconInk(figure.color!),

@@ -1283,8 +1283,25 @@ class PolariscopeMedia extends StatelessWidget {
 /// How a [PolariscopeStat]'s figure moved.
 typedef PolariscopeStatTrend = RawStatTrend;
 
+/// Stats beside each other whose figures are drawn in one size: as small as
+/// the one that needs it most.
+///
+/// ```dart
+/// PolariscopeStatGroup(
+///   child: Row(
+///     children: [Expanded(child: hours), Expanded(child: visits)],
+///   ),
+/// )
+/// ```
+///
+/// {@category Display}
+typedef PolariscopeStatGroup = RawStatGroup;
+
 /// One figure that matters: its name, the figure, how it moved and what
 /// against, and a line of its history.
+///
+/// Stats beside each other go in a [PolariscopeStatGroup]: their figures are
+/// drawn in one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// PolariscopeStat(
@@ -1377,19 +1394,24 @@ class PolariscopeStat extends StatelessWidget {
             theme.textTheme.small.copyWith(color: c.inkSoft),
           ),
           const SizedBox(height: 4),
-          Text.rich(
-            TextSpan(
-              children: [
-                for (final p in s.valueParts)
-                  TextSpan(
-                    text: p.text,
-                    style: p.isUnit
-                        ? theme.textTheme.heading.copyWith(color: c.inkSoft)
-                        : null,
-                  ),
-              ],
+          // A figure too long for its place steps down whole.
+          RawStatValue(
+            fit: true,
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  for (final p in s.valueParts)
+                    TextSpan(
+                      text: p.text,
+                      style: p.isUnit
+                          ? theme.textTheme.heading.copyWith(color: c.inkSoft)
+                          : null,
+                    ),
+                ],
+              ),
+              style: theme.textTheme.display.copyWith(color: c.ink),
+              maxLines: 1,
             ),
-            style: theme.textTheme.display.copyWith(color: c.ink),
           ),
           if (moved != null || s.comparison != null) ...[
             const SizedBox(height: 4),

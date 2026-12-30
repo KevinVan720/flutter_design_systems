@@ -13,7 +13,8 @@ import '../charts/plots.dart' show FrostedSparkline;
 import '../marks/marks.dart' show FrostedTag;
 import '../structure/structure.dart' show FrostedCard;
 
-export 'package:ui_core/ui_core.dart' show RawStatTrend, RawStatValuePart;
+export 'package:ui_core/ui_core.dart'
+    show RawStatGroup, RawStatTrend, RawStatValuePart;
 
 /// One figure on a [FrostedCard], the frosted glass tile: its [label] over
 /// it as the tile's eyebrow, the [value] in the display style at 40 in
@@ -35,6 +36,9 @@ export 'package:ui_core/ui_core.dart' show RawStatTrend, RawStatValuePart;
 ///
 /// For a figure among others in a spending tile's lines or a card's cells,
 /// [FrostedFigure] in a [FrostedStats].
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// FrostedStat(label: 'Revenue', value: '\$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')

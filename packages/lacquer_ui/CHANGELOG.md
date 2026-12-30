@@ -1,4 +1,9 @@
-## 5.10.2
+## 5.11.0
+
+### Added
+
+- `RawStatGroup` round `LacquerStat`s that stand beside each other draws their figures in one size. Each shrank to its
+  own tile, so the longer figure was the smaller one.
 
 ### Fixed
 

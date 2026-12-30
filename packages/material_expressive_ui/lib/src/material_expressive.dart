@@ -35,6 +35,7 @@ export 'package:ui_core/ui_core.dart'
         RawShapeScheme;
 export 'package:ui_core/ui_core.dart' show RawPlatformScope;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
+export 'package:ui_core/ui_core.dart' show RawStatGroup;
 export 'package:ui_core/ui_core.dart' show RawTapTargetScope, RawTapTargets;
 export 'package:ui_core/ui_core.dart' show RawTextField;
 export 'package:ui_core/ui_core.dart'

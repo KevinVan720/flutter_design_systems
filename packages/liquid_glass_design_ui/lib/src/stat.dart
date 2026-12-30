@@ -47,6 +47,9 @@ String _whole(String change) =>
 /// too wide for the card shrinks to fit. A screen reader hears it as
 /// one: "Steps today, 8,412, up 12 %, more than last week". With [onPressed] it is a [GlassCard] that opens something.
 ///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in one size, where each alone shrinks to its
+/// own tile.
+///
 /// ```dart
 /// GlassStat(
 ///   label: 'Steps today',

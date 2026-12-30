@@ -2,7 +2,7 @@ name: ant_design_ui
 description: >-
   An independent Flutter version of the open-source Ant Design: its parts for the computer and for the phone, light,
   dark and compact. Not affiliated with or endorsed by Ant Group.
-version: 1.2.1
+version: 1.3.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/ant/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/ant/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/ant_design_ui

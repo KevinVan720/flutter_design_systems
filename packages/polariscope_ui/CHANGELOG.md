@@ -1,4 +1,9 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `PolariscopeStatGroup` round `PolariscopeStat`s that stand beside each other draws their figures in one size. Each
+  shrank to its own tile, so the longer figure was the smaller one.
 
 ### Fixed
 
@@ -9,6 +14,8 @@
 - A `PolariscopeTimeField` and a `PolariscopeDateField` are as high as a `PolariscopeTextField`. They were 2 px higher.
 - An arrow key goes on from the value in the list of a `PolariscopeSelect` that a click opened, as it does in one opened from the
   keyboard. The first press landed on the value itself, as if it had done nothing.
+- A figure too long for its place in a `PolariscopeStat` steps down whole, as in the other design systems. It broke into
+  two lines.
 
 ## 5.8.0
 

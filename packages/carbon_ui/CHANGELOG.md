@@ -1,3 +1,10 @@
+## 5.10.0
+
+### Added
+
+- `RawStatGroup` round `CarbonStat`s that stand beside each other draws their figures in one size. Each shrank to its
+  own tile, so the longer figure was the smaller one.
+
 ## 5.9.1
 
 ### Fixed

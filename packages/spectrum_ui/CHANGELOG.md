@@ -1,4 +1,9 @@
-## 1.1.2
+## 1.2.0
+
+### Added
+
+- `SpectrumStatGroup` round `SpectrumStat`s that stand beside each other draws their figures in one size. Each shrank
+  to its own tile, so the longer figure was the smaller one.
 
 ### Changed
 

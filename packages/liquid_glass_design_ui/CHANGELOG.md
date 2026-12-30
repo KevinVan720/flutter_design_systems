@@ -1,3 +1,10 @@
+## 1.1.0
+
+### Added
+
+- `RawStatGroup` round `GlassStat`s that stand beside each other draws their figures in one size. Each shrank to its
+  own tile, so the longer figure was the smaller one.
+
 ## 1.0.1
 
 - **Words on clear glass can be read with Reduce Transparency and Increase Contrast**, which make it dark on a light page too: on the button of a

@@ -433,6 +433,9 @@ enum ExpressiveStatSize {
 /// stat a page. Announced as one node: the label, the value, the supporting
 /// line.
 ///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
+///
 /// ```dart
 /// ExpressiveStat(label: Text('Pages this week'), value: 42, supporting: Text('+6 from last week'), trend: ExpressiveTrend.up)
 /// ```

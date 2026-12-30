@@ -1,4 +1,9 @@
-## 1.0.3
+## 1.1.0
+
+### Added
+
+- `AuroraStatGroup` round `AuroraStat`s that stand beside each other draws their figures in one size. Each shrank to
+  its own tile, so the longer figure was the smaller one.
 
 ### Fixed
 

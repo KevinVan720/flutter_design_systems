@@ -1,4 +1,9 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `HologramStatGroup` round `HologramStat`s that stand beside each other draws their figures in one size. Each shrank
+  to its own tile, so the longer figure was the smaller one.
 
 ### Fixed
 
@@ -6,6 +11,8 @@
   the width of a tap target round it, which moved them away. It is as high to press as before.
 - The figures of a time stand together: 8:30, not 8 : 30. The colon was further from an hour of one figure than from the
   minutes. A press beside them goes to the nearest.
+- A figure too long for its place in a `HologramStat` steps down whole, as in the other design systems. It broke into two
+  lines.
 
 ## 5.8.0
 

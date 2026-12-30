@@ -17,7 +17,7 @@ import 'effects.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawStatTrend;
+export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatTrend;
 
 /// A section's head: its name in the hand, underlined once in pencil, with
 /// an optional [trailing] key at its end. A screen reader hears a heading.
@@ -1016,6 +1016,9 @@ class _InsideFrame extends CustomClipper<Path> {
 /// [valueParts] splits the figure into its numbers and units ("15" "h"
 /// "45" "m"): the units are drawn smaller in the muted ink on the figure's
 /// baseline, and the figure is still heard as [value] says it.
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// const SketchStat(value: Text('14'), label: Text('Books this year'))

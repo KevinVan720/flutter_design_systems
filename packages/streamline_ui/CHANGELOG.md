@@ -1,4 +1,9 @@
-## 5.8.1
+## 5.9.0
+
+### Added
+
+- `StreamlineStatGroup` round `StreamlineStat`s that stand beside each other draws their figures in one size. Each
+  shrank to its own tile, so the longer figure was the smaller one.
 
 ### Fixed
 

@@ -12,7 +12,8 @@ import 'block.dart';
 import 'surface.dart';
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawStatTrend, RawStatValuePart;
+export 'package:ui_core/ui_core.dart'
+    show RawStatGroup, RawStatTrend, RawStatValuePart;
 
 /// One figure and what it counts, on a block: the [label] in caption type
 /// over the [value] in headline type with figures of one width (units in
@@ -30,6 +31,9 @@ export 'package:ui_core/ui_core.dart' show RawStatTrend, RawStatValuePart;
 ///
 /// Stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
 /// line up on their figures, whatever their labels wrap to.
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// BrutalStat(label: 'Revenue', value: r'$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')

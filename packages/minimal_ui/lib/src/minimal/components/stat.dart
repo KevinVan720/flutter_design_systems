@@ -18,7 +18,7 @@ import 'charts.dart';
 import 'pressable.dart';
 import 'tag.dart';
 
-export 'package:ui_core/ui_core.dart' show RawStatValuePart;
+export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatValuePart;
 
 /// A dashboard figure: the uppercase label, the value in mono with tabular
 /// figures, an optional delta and a line of detail, and an optional
@@ -38,6 +38,9 @@ export 'package:ui_core/ui_core.dart' show RawStatValuePart;
 /// to [deltaUp] (higher is better): set it when the two part ways, as for
 /// latency or an error rate. [tone] colours the value itself for a figure that
 /// is the alarm (`Late 4` in [MinimalTone.warning]).
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// MinimalStat(label: 'Kept', value: '23/28', delta: '4', deltaUp: true)

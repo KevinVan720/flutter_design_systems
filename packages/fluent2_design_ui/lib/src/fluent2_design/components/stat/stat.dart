@@ -66,6 +66,9 @@ class Fluent2StatDelta {
 /// [framed] is false; with [onPressed] the card opens what it counts. Read as
 /// one: label, value, delta, caption.
 ///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
+///
 /// ```dart
 /// Fluent2Stat(label: Text('Files shared'), value: Text('1,284'), delta: Fluent2StatDelta('+12% vs last week'), caption: Text('Across 6 channels'))
 /// ```

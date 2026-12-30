@@ -129,9 +129,26 @@ class _Cap extends CustomPainter {
 /// How a [StreamlineStat]'s figure moved.
 typedef StreamlineStatTrend = RawStatTrend;
 
+/// Stats beside each other whose figures are drawn in one size: as small as
+/// the one that needs it most.
+///
+/// ```dart
+/// StreamlineStatGroup(
+///   child: Row(
+///     children: [Expanded(child: hours), Expanded(child: visits)],
+///   ),
+/// )
+/// ```
+///
+/// {@category Display}
+typedef StreamlineStatGroup = RawStatGroup;
+
 /// One figure that matters: its name printed above, the figure lit behind
 /// an instrument's glass, how it moved and against what, and a pen trace
 /// of its history.
+///
+/// Stats beside each other go in a [StreamlineStatGroup]: their figures are
+/// drawn in one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// StreamlineStat(
@@ -237,9 +254,8 @@ class StreamlineStat extends StatelessWidget {
                 theme.textTheme.display,
                 double.infinity,
               ),
-              child: FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
+              child: RawStatValue(
+                fit: true,
                 child: Text.rich(
                   TextSpan(
                     children: [

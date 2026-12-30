@@ -17,7 +17,7 @@ import 'show.dart';
 import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart'
-    show RawChatRunPosition, RawChatStatus, RawStatValuePart;
+    show RawChatRunPosition, RawChatStatus, RawStatGroup, RawStatValuePart;
 
 /// A dashboard figure on a bevelled plate: the label in the caption grey, the
 /// figure in the pixel face at a stat's size, the change after its mark and
@@ -33,6 +33,9 @@ export 'package:ui_core/ui_core.dart'
 /// A screen reader hears one node: the label, then the figure, its change in
 /// words, the comparison, the sparkline's phrase and the footnote ("Revenue,
 /// \$12,400, up 12%, vs last month, Updated 5 min ago").
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// RetroDesktopStat(label: 'Revenue', value: r'$12,400', delta: '12%', detail: 'vs last month')

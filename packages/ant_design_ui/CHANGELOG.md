@@ -1,4 +1,9 @@
-## 1.2.1
+## 1.3.0
+
+### Added
+
+- `AntStatisticGroup` round `AntStatistic`s that stand beside each other draws their figures in one size. Each shrank
+  to its own tile, so the longer figure was the smaller one.
 
 ### Fixed
 

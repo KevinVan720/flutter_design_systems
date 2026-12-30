@@ -1,4 +1,9 @@
-## 5.9.3
+## 5.10.0
+
+### Added
+
+- `RawStatGroup` round `Fluent2Stat`s that stand beside each other draws their figures in one size. Each shrank to its
+  own tile, so the longer figure was the smaller one.
 
 ### Changed
 

@@ -15,7 +15,7 @@ import 'charts.dart';
 import 'pane.dart';
 
 export 'package:ui_core/ui_core.dart'
-    show RawChatRunPosition, RawChatStatus, RawStatValuePart;
+    show RawChatRunPosition, RawChatStatus, RawStatGroup, RawStatValuePart;
 
 /// A dashboard figure in a box-drawn pane: its name cut into the pane's top
 /// line, the figure on a double-size line as a VT100 draws one, the change
@@ -31,6 +31,9 @@ export 'package:ui_core/ui_core.dart'
 /// A screen reader hears one node: the label, then the figure, its change in
 /// words, the comparison, the sparkline's phrase and the footnote ("Revenue,
 /// \$12,400, up 12%, vs last month, Updated 5 min ago").
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// TermStat(label: 'Revenue', value: r'$12,400', delta: '12%', detail: 'vs last month')

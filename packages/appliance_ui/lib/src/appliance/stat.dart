@@ -13,7 +13,8 @@ import 'material.dart';
 import 'shared/window.dart';
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawStatTrend, RawStatValuePart;
+export 'package:ui_core/ui_core.dart'
+    show RawStatGroup, RawStatTrend, RawStatValuePart;
 
 /// One figure and what it counts, on a faceplate: the [label] printed over
 /// it as a caps legend, the [value] in the panel's readout window (the
@@ -30,6 +31,9 @@ export 'package:ui_core/ui_core.dart' show RawStatTrend, RawStatValuePart;
 ///
 /// Stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
 /// line up on their figures, whatever their labels wrap to.
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// ApplianceStat(label: 'Revenue', value: r'$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')

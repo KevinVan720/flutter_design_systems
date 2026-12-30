@@ -11,7 +11,8 @@ import 'display.dart' show ClayTag, ClayTagTone;
 import 'lists.dart' show ClayCard;
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawStatTrend, RawStatValuePart;
+export 'package:ui_core/ui_core.dart'
+    show RawStatGroup, RawStatTrend, RawStatValuePart;
 
 /// One figure on a raised clay card: its [label] over it, the [value] large
 /// in tabular figures, and, with a [change] and its [trend], a tag of the
@@ -28,6 +29,9 @@ export 'package:ui_core/ui_core.dart' show RawStatTrend, RawStatValuePart;
 /// A figure too long for its card shrinks to fit (its baseline with it):
 /// stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
 /// line up. Units smaller than the figure go in [valueParts].
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// ClayStat(label: 'Revenue', value: '\$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')

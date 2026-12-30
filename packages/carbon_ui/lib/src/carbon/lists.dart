@@ -19,7 +19,7 @@ import 'layer.dart';
 import 'parts/words.dart';
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawStatTrend;
+export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatTrend;
 
 /// A section's head: a 1 px rule in the text colour over its name in the section
 /// type, with an optional [trailing] key at its end. A screen reader hears a heading.
@@ -961,6 +961,9 @@ class CarbonCard extends StatelessWidget {
 /// cards in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
 /// line up on their figures. Units smaller than the figure go in a
 /// [Text.rich] of [value].
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// const CarbonStat(value: Text(r'$12,400'), label: Text('Revenue'), change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')

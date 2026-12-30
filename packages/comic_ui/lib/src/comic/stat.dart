@@ -14,7 +14,8 @@ import 'layout.dart' show comicWidestWord;
 import 'parts/lettering.dart' show comicDisplayFor;
 import 'theme.dart';
 
-export 'package:ui_core/ui_core.dart' show RawStatTrend, RawStatValuePart;
+export 'package:ui_core/ui_core.dart'
+    show RawStatGroup, RawStatTrend, RawStatValuePart;
 
 // A free caption's frame round its words: its padding, its rule and the step
 // its shape stands in, both sides.
@@ -35,6 +36,9 @@ const double _captionChrome = 48;
 /// A figure too long for its panel shrinks to fit (its baseline with it):
 /// stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
 /// line up. Units smaller than the figure go in [valueParts].
+///
+/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
+/// one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// ComicStat(label: 'Revenue', value: '\$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')

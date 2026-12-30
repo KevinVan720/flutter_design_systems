@@ -1,4 +1,9 @@
-## 5.8.2
+## 5.9.0
+
+### Added
+
+- `RawStatGroup` round `GlossStat`s that stand beside each other draws their figures in one size. Each shrank to its
+  own tile, so the longer figure was the smaller one.
 
 ### Fixed
 

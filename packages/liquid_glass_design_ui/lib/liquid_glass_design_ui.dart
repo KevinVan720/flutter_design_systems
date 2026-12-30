@@ -32,6 +32,7 @@ export 'package:ui_core/ui_core.dart'
         RawPageWindow,
         RawPasswordController,
         RawRangeValues,
+        RawStatGroup,
         RawStatTrend,
         RawSwipeActionsController,
         RawTapTargetPadding,

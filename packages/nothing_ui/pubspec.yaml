@@ -2,7 +2,7 @@ name: nothing_ui
 description: >-
   Flutter controls in black, white and grey: pills and discs, figures made of dots, page names in a slab serif
   that shrink into the bar, for phones and desktops.
-version: 1.0.3
+version: 1.1.0
 homepage: https://wenkaifan0720.github.io/flutter_design_systems/nothing/
 documentation: https://wenkaifan0720.github.io/flutter_design_systems/docs/looks/nothing/
 repository: https://github.com/wenkaifan0720/flutter_design_systems/tree/main/packages/nothing_ui

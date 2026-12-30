@@ -36,6 +36,20 @@ typedef HologramChartPoint = RawChartPointRef;
 /// {@category Data display}
 typedef HologramStatTrend = RawStatTrend;
 
+/// Stats beside each other whose figures are drawn in one size: as small as
+/// the one that needs it most.
+///
+/// ```dart
+/// HologramStatGroup(
+///   child: Row(
+///     children: [Expanded(child: hours), Expanded(child: visits)],
+///   ),
+/// )
+/// ```
+///
+/// {@category Data display}
+typedef HologramStatGroup = RawStatGroup;
+
 /// One series of a chart: its name and its values, one for each label (a
 /// null value is a gap).
 ///
@@ -2384,6 +2398,9 @@ extension on Widget {
 /// change in the tone of good or bad news, what it is compared with, and a
 /// sparkline of its [history].
 ///
+/// Stats beside each other go in a [HologramStatGroup]: their figures are drawn
+/// in one size, where each alone shrinks to its own tile.
+///
 /// ```dart
 /// const HologramStat(label: 'Focus time', value: '31 h 20 m', change: '8%', trend: HologramStatTrend.up, comparison: 'vs last week')
 /// ```
@@ -2490,8 +2507,10 @@ class HologramStat extends StatelessWidget {
                   Text(d.label, style: t.secondary),
                   const SizedBox(height: 4),
                   RawStatValue(
+                    fit: true,
                     child: Text(
                       d.value,
+                      maxLines: 1,
                       style: t.figure
                           .merge(look.textStyle)
                           .copyWith(color: look.foregroundColor ?? c.ink),

@@ -1,4 +1,9 @@
-## 5.10.1
+## 5.11.0
+
+### Added
+
+- `RawStatGroup` round `RetroDesktopStat`s that stand beside each other draws their figures in one size. Each shrank to
+  its own tile, so the longer figure was the smaller one.
 
 ### Fixed
 

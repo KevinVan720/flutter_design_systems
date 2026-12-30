@@ -9,7 +9,7 @@ import '../../parts/content.dart';
 import '../../theme.dart';
 import '../card/card.dart';
 
-export 'package:ui_core/ui_core.dart' show RawStatTrend;
+export 'package:ui_core/ui_core.dart' show RawStatGroup, RawStatTrend;
 
 /// One figure a page leads with ("1,240 permits issued this year"): its
 /// [label] over it, the [value] large in tabular figures, a line of
@@ -37,6 +37,9 @@ export 'package:ui_core/ui_core.dart' show RawStatTrend;
 ///
 /// Reads [CivicStyle]'s foreground (the value) and textStyle (the value):
 /// its `style:`, then [CivicThemeData.keyFigureStyle].
+///
+/// Key figures beside each other go in a [RawStatGroup]: their figures are
+/// drawn in one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// CivicKeyFigure(

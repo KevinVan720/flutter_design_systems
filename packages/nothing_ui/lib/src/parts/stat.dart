@@ -13,7 +13,24 @@ import 'sparkline.dart';
 /// {@category Charts}
 typedef NothingStatTrend = RawStatTrend;
 
+/// Stats beside each other whose figures are drawn in one size: as small as
+/// the one that needs it most.
+///
+/// ```dart
+/// NothingStatGroup(
+///   child: Row(
+///     children: [Expanded(child: hours), Expanded(child: visits)],
+///   ),
+/// )
+/// ```
+///
+/// {@category Charts}
+typedef NothingStatGroup = RawStatGroup;
+
 /// One figure with its name, how it moved, and its last values as a line.
+///
+/// Stats beside each other go in a [NothingStatGroup]: their figures are drawn
+/// in one size, where each alone shrinks to its own tile.
 ///
 /// ```dart
 /// NothingStat(
@@ -111,9 +128,8 @@ class NothingStat extends StatelessWidget {
               Text(s.label, style: quiet),
               const SizedBox(height: 3),
               // A figure too long for its place steps down whole.
-              FittedBox(
-                fit: BoxFit.scaleDown,
-                alignment: AlignmentDirectional.centerStart,
+              RawStatValue(
+                fit: true,
                 child: Text.rich(
                   TextSpan(
                     children: [
