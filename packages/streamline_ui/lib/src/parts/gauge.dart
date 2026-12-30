@@ -118,7 +118,7 @@ class StreamlineGauge extends StatelessWidget {
           children: [
             Positioned.fill(
               child: RepaintBoundary(
-                child: InkPaint(painter: _Dial(m, d, seated)),
+                child: StreamlinePaint(painter: _Dial(m, d, seated)),
               ),
             ),
             Positioned.fill(
@@ -128,8 +128,9 @@ class StreamlineGauge extends StatelessWidget {
                     ? Duration.zero
                     : const Duration(milliseconds: 600),
                 curve: Curves.easeOut,
-                builder: (context, fraction, _) =>
-                    InkPaint(painter: _Fill(m, d, fraction, seated: seated)),
+                builder: (context, fraction, _) => StreamlinePaint(
+                  painter: _Fill(m, d, fraction, seated: seated),
+                ),
               ),
             ),
             Positioned.fill(

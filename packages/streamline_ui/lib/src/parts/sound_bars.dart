@@ -87,16 +87,17 @@ class StreamlineSoundBars extends StatelessWidget {
     final layered = RawStyleOf([style, theme.soundBarsStyle], const {});
     final m = Metal.of(context);
     final level = this.level;
-    Widget paint(BuildContext context, RawSoundBarsDetails details) => InkPaint(
-      size: Size.infinite,
-      painter: _GrillePainter(
-        details,
-        m,
-        heard: layered.backgroundColor,
-        ahead: layered.sideColor ?? Color.lerp(c.slot, c.cream, .5)!,
-        direction: Directionality.of(context),
-      ),
-    );
+    Widget paint(BuildContext context, RawSoundBarsDetails details) =>
+        StreamlinePaint(
+          size: Size.infinite,
+          painter: _GrillePainter(
+            details,
+            m,
+            heard: layered.backgroundColor,
+            ahead: layered.sideColor ?? Color.lerp(c.slot, c.cream, .5)!,
+            direction: Directionality.of(context),
+          ),
+        );
     return level != null
         ? RawSoundBars.recording(
             level: level,

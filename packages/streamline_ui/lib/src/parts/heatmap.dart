@@ -171,7 +171,7 @@ class StreamlineHeatmap extends StatelessWidget {
                       ),
                       Positioned.fill(
                         child: RepaintBoundary(
-                          child: InkPaint(
+                          child: StreamlinePaint(
                             painter: _Panes(
                               m,
                               d,
@@ -185,7 +185,7 @@ class StreamlineHeatmap extends StatelessWidget {
                       if (a != null && value != null)
                         Positioned.fill(
                           child: RepaintBoundary(
-                            child: InkPaint(
+                            child: StreamlinePaint(
                               painter: _LitPane(m, d, a, _stepOf(d, value)),
                             ),
                           ),
@@ -564,7 +564,7 @@ class _PaneSample extends StatelessWidget {
   final int step;
 
   @override
-  Widget build(BuildContext context) => InkPaint(
+  Widget build(BuildContext context) => StreamlinePaint(
     // It grows with the figures beside it.
     size:
         const Size(16, 14) * (MediaQuery.textScalerOf(context).scale(14) / 14),

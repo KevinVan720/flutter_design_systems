@@ -117,7 +117,7 @@ class StreamlineChatBubble extends StatelessWidget {
       final m = Metal.of(context);
       final type = m.theme.textTheme;
       final out = d.isOutgoing;
-      final plaque = InkPaint(
+      final plaque = StreamlinePaint(
         painter: _Plaque(
           m,
           yours: out,
@@ -348,7 +348,7 @@ class _StatusLamp extends StatelessWidget {
     return TweenAnimationBuilder<double>(
       tween: Tween(end: status == StreamlineChatStatus.sending ? 0 : 1),
       duration: still ? Duration.zero : const Duration(milliseconds: 220),
-      builder: (context, lit, _) => InkPaint(
+      builder: (context, lit, _) => StreamlinePaint(
         size: Size.square(size),
         painter: _Lamp(m, toneColors(m.colors, tone).glass, lit),
       ),

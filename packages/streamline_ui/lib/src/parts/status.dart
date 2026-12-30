@@ -132,8 +132,11 @@ class StreamlineBadge extends StatelessWidget {
       label: semanticLabel ?? words,
       excludeSemantics: true,
       child: words == null
-          ? InkPaint(size: const Size.square(12), painter: _Lamp(m, tc.glass))
-          : InkPaint(
+          ? StreamlinePaint(
+              size: const Size.square(12),
+              painter: _Lamp(m, tc.glass),
+            )
+          : StreamlinePaint(
               painter: _Disc(m, tc.glass),
               child: ConstrainedBox(
                 constraints: const BoxConstraints(minWidth: 22, minHeight: 22),
@@ -291,7 +294,7 @@ class StreamlineStatusView extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           children: [
             if (shown != null) ...[
-              InkPaint(
+              StreamlinePaint(
                 painter: _Porthole(m, compact),
                 child: SizedBox.square(
                   dimension: porthole,
@@ -383,13 +386,7 @@ class _Porthole extends CustomPainter {
       face.width * 0.6,
       face.height * 0.26,
     );
-    c.drawOval(
-      sky,
-      vgrad(sky, [
-        m.night ? const Color(0x14FFFFFF) : const Color(0x52FFFFFF),
-        const Color(0x00FFFFFF),
-      ]).paint,
-    );
+    c.sheen(sky, m.night ? const Color(0x14FFFFFF) : const Color(0x52FFFFFF));
   }
 
   @override
@@ -469,7 +466,8 @@ class _SpinnerState extends State<StreamlineSpinner>
           dimension: widget.size,
           child: AnimatedBuilder(
             animation: _chase,
-            builder: (context, _) => InkPaint(painter: _Ring(m, _chase.value)),
+            builder: (context, _) =>
+                StreamlinePaint(painter: _Ring(m, _chase.value)),
           ),
         ),
       );
@@ -589,7 +587,7 @@ class StreamlineRefreshIndicator extends StatelessWidget {
             maxHeight: double.infinity,
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: InkPaint(
+              child: StreamlinePaint(
                 painter: _PullDisc(m),
                 child: SizedBox.square(
                   dimension: 44,
@@ -691,7 +689,7 @@ class StreamlineTag extends StatelessWidget {
     final t = toneColors(c, tone);
     final delete = onDeleted;
     final mark = icon;
-    final face = InkPaint(
+    final face = StreamlinePaint(
       painter: _Lozenge(m),
       child: ConstrainedBox(
         constraints: const BoxConstraints(minHeight: 28),
@@ -714,7 +712,7 @@ class StreamlineTag extends StatelessWidget {
               ] else if (tone != StreamlineTone.neutral) ...[
                 SizedBox.square(
                   dimension: 11,
-                  child: InkPaint(painter: _Lamp(m, t.glass)),
+                  child: StreamlinePaint(painter: _Lamp(m, t.glass)),
                 ),
                 const SizedBox(width: 7),
               ],
@@ -901,7 +899,7 @@ class StreamlineBanner extends StatelessWidget {
     return Semantics(
       container: true,
       liveRegion: tone == StreamlineTone.danger,
-      child: InkPaint(
+      child: StreamlinePaint(
         painter: _Band(m, theme.shapes.card),
         child: Padding(
           padding: EdgeInsetsDirectional.fromSTEB(
@@ -915,7 +913,7 @@ class StreamlineBanner extends StatelessWidget {
             children: [
               SizedBox.square(
                 dimension: 28,
-                child: InkPaint(
+                child: StreamlinePaint(
                   painter: _Lamp(m, t.glass),
                   child: Center(
                     child: ExcludeSemantics(
@@ -1139,7 +1137,7 @@ class StreamlineMeter extends StatelessWidget {
       return SizedBox(
         height: 16,
         width: double.infinity,
-        child: InkPaint(
+        child: StreamlinePaint(
           painter: _Gauge(
             m,
             streamlineSeated(context, StreamlineMeter),
@@ -1223,7 +1221,7 @@ class _PartsMeter extends StatelessWidget {
                     ),
                     mode: RawMotionScope.of(context),
                   ),
-                  builder: (context, picked, _) => InkPaint(
+                  builder: (context, picked, _) => StreamlinePaint(
                     painter: _Panes(m, seated, details, picked, rtl),
                   ),
                 ),
@@ -1272,7 +1270,7 @@ class _PartsMeter extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               child: Row(
                 children: [
-                  InkPaint(
+                  StreamlinePaint(
                     size: Size.square(math.min(20, scaler.scale(13))),
                     painter: _Pane(
                       m,
@@ -1517,7 +1515,7 @@ class StreamlineSkeleton extends StatelessWidget {
       child: SizedBox(
         width: width ?? double.infinity,
         height: height,
-        child: InkPaint(painter: _Blank(Metal.of(context), circle)),
+        child: StreamlinePaint(painter: _Blank(Metal.of(context), circle)),
       ),
     ),
   );

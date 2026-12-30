@@ -614,7 +614,7 @@ class SeriesSample extends StatelessWidget {
     };
     // It grows with the words beside it.
     final grown = MediaQuery.textScalerOf(context).scale(14) / 14;
-    return InkPaint(
+    return StreamlinePaint(
       size: size * grown,
       painter: _SamplePainter(Metal.of(context), mark, series, size),
     );
@@ -712,7 +712,7 @@ class ChartTag extends StatelessWidget {
           constraints: BoxConstraints(
             maxWidth: MediaQuery.textScalerOf(context).scale(16) * 16,
           ),
-          child: InkPaint(
+          child: StreamlinePaint(
             painter: _TagPainter(m),
             child: Padding(
               padding: const EdgeInsets.fromLTRB(13, 8, 13, 9),

@@ -160,7 +160,7 @@ class _RimScrollState extends State<RimScroll> {
     if (widget.clip) {
       child = ClipRRect(clipper: _FaceClipper(face), child: child);
     }
-    child = InkPaint(
+    child = StreamlinePaint(
       foregroundPainter: _ShadePainter(_past, face, m.night),
       child: child,
     );

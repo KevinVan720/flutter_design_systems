@@ -64,7 +64,7 @@ class StreamlineKbd extends StatelessWidget {
     return Semantics(
       label: semanticLabel ?? label,
       excludeSemantics: true,
-      child: InkPaint(
+      child: StreamlinePaint(
         painter: _Cap(m),
         child: ConstrainedBox(
           constraints: const BoxConstraints(minWidth: 28, minHeight: 28),
@@ -317,7 +317,7 @@ class StreamlineStat extends StatelessWidget {
               child: SizedBox(
                 height: 28,
                 width: double.infinity,
-                child: InkPaint(painter: _Trace(s.history, c.inkSoft)),
+                child: StreamlinePaint(painter: _Trace(s.history, c.inkSoft)),
               ),
             ),
           ],
@@ -449,7 +449,7 @@ class StreamlineAvatar extends StatelessWidget {
     if (picture != null) {
       d = size;
       final rim = math.max(2.0, size * 0.065);
-      face = InkPaint(
+      face = StreamlinePaint(
         painter: _Rim(m, rim),
         foregroundPainter: _Glass(m, rim),
         child: Padding(
@@ -463,7 +463,7 @@ class StreamlineAvatar extends StatelessWidget {
       final text = MediaQuery.textScalerOf(context).scale(size) / size;
       d = size * math.min(text, 1.6);
       final letters = initials ?? '';
-      face = InkPaint(
+      face = StreamlinePaint(
         painter: _BadgePainter(m),
         child: Center(
           child: Text(
@@ -559,13 +559,7 @@ class _Glass extends CustomPainter {
       face.width * 0.6,
       face.height * 0.28,
     );
-    c.drawOval(
-      sky,
-      vgrad(sky, [
-        m.night ? const Color(0x1AFFFFFF) : const Color(0x47FFFFFF),
-        const Color(0x00FFFFFF),
-      ]).paint,
-    );
+    c.sheen(sky, m.night ? const Color(0x1AFFFFFF) : const Color(0x47FFFFFF));
   }
 
   @override
@@ -1032,7 +1026,7 @@ class StreamlineRating extends StatelessWidget {
             tween: Tween(end: focused ? 1 : 0),
             duration: const Duration(milliseconds: 120),
             builder: (context, f, child) =>
-                InkPaint(painter: _RatingPool(m, f), child: child),
+                StreamlinePaint(painter: _RatingPool(m, f), child: child),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 4),
               child: row,
@@ -1048,7 +1042,7 @@ class StreamlineRating extends StatelessWidget {
             child: TweenAnimationBuilder<double>(
               tween: Tween(end: target),
               duration: const Duration(milliseconds: 120),
-              builder: (context, lit, _) => InkPaint(
+              builder: (context, lit, _) => StreamlinePaint(
                 size: Size.square(size),
                 painter: _RatingLamp(
                   m,
@@ -1314,7 +1308,7 @@ class _Window extends StatelessWidget {
       tween: Tween(end: focused ? 1 : 0),
       duration: const Duration(milliseconds: 120),
       builder: (context, f, child) =>
-          InkPaint(painter: _WindowFrame(m, seated, r, f), child: child),
+          StreamlinePaint(painter: _WindowFrame(m, seated, r, f), child: child),
       child: Padding(
         padding: EdgeInsets.all(inset),
         child: ClipRRect(

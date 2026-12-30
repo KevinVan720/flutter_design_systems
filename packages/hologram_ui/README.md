@@ -119,8 +119,9 @@ RawTapTargetScope(
 
 ## On the web
 
-The light is one fragment shader. `HologramApp` compiles it before the first frame, so a first press never waits for
-it. Safari runs the WebAssembly build (Skwasm) only when the app's `web/flutter_bootstrap.js` allows WebKit; the
+The light is one fragment shader. `HologramApp` holds the first frame until it is loaded. The plain shapes that only a
+touch needs are drawn once soon after the first page stands, too faint to be seen, so a first press doesn't wait for
+them. Safari runs the WebAssembly build (Skwasm) only when the app's `web/flutter_bootstrap.js` allows WebKit; the
 example's does:
 
 ```js

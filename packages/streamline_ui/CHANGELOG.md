@@ -6,11 +6,16 @@
   shrank to its own tile, so the longer figure was the smaller one.
 - The skill `streamline-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
+- `StreamlinePaint` and `StreamlineCanvas` paint a widget of your own in Streamline's style: boxes, circles and lines in
+  a colour or a gradient, shadows and shades. On the web they use the shader that the package's own widgets use, so a
+  dial or a lamp of yours doesn't hold up the first page.
+- `StreamlineMedia.clipBehavior`: `Clip.none` for a picture that is round by itself.
 
 ### Changed
 
 - On the web the parts take about a third of the graphics chip's time they took: a line, a shade and what another layer
   hides are drawn round their edge alone. They look as before.
+- On the web the light on the glass of a `StreamlineAvatar` and a `StreamlineStatusView` needs no shader of its own.
 
 ### Fixed
 

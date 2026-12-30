@@ -80,8 +80,9 @@ PolariscopeThemeData.light().copyWith(
 )
 ```
 
-On the web the first frame waits, up to three seconds, until the program is compiled and drawn once, so a first touch
-never stalls on a compile.
+On the web the first frame waits, up to three seconds, until the program is loaded, and draws it once by itself, so the
+browser builds it before the page shows. What the parts draw only on a touch is drawn once soon after, too faint to be
+seen, so a first touch doesn't wait either.
 
 `PolariscopeEffects` sets how much colour the plastic shows: `vivid`, `standard` (the default), `quiet` and `plain`,
 or your own `orders`, `press`, `silhouette` and `bands`. `PolariscopeBands` tunes the bands at rest: their `strength`,

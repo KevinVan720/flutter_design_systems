@@ -181,7 +181,7 @@ class _Entry extends StatelessWidget {
     final line =
         MediaQuery.textScalerOf(context).scale(title.fontSize!) *
         (title.height ?? 1.2);
-    final lamp = InkPaint(
+    final lamp = StreamlinePaint(
       painter: _Rail(
         m,
         rail: rail,

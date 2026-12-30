@@ -1061,7 +1061,7 @@ class _Segment extends StatelessWidget {
     final m = Metal.of(context);
     final c = m.colors;
     final lit = segment.states.contains(WidgetState.focused);
-    return InkPaint(
+    return StreamlinePaint(
       painter: lit ? _LitSegment(m) : null,
       child: AnimatedPadding(
         duration: _apart(context),

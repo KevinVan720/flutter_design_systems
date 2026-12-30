@@ -133,8 +133,9 @@ class StreamlineBoard<T extends Object> extends StatelessWidget {
       semanticLabel: semanticLabel,
       motion: const RawMotion.spring(dampingRatio: 0.86, stiffness: 520),
       itemsPadding: const EdgeInsets.fromLTRB(_inset, 2, _inset, _inset + 3),
-      slotBuilder: (context) =>
-          InkPaint(painter: _RecessPainter(m, _floorOf(m, ground), corner)),
+      slotBuilder: (context) => StreamlinePaint(
+        painter: _RecessPainter(m, _floorOf(m, ground), corner),
+      ),
       columnBuilder: (context, column, cards) => MetalPart(
         states: const {},
         reactive: false,

@@ -149,7 +149,7 @@ class _Bank extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final seated = streamlineSeated(context, kind);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _BankPainter(m, seated),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(6, 5, 6, 5),
