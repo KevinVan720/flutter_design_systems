@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawEnterToSend;
+import 'package:ui_core/ui_core.dart' show RawEnterToSend, RawWholeInView;
 
 import '../../icons.dart';
 import '../../localizations.dart';
@@ -290,7 +290,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
             onPressed: canSend ? _send : null,
           );
     if (assistant) {
-      return _WholeInSight(
+      return RawWholeInView(
         child: Fluent2FieldFrame(
           appearance: Fluent2InputAppearance.outline,
           focused: _focus.hasFocus,
@@ -351,7 +351,7 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
         child: child,
       ),
     );
-    return _WholeInSight(
+    return RawWholeInView(
       child: Fluent2FieldFrame(
         appearance: Fluent2InputAppearance.outline,
         focused: _focus.hasFocus,
@@ -386,47 +386,6 @@ class _Fluent2ComposerState extends State<Fluent2Composer> {
           ],
         ),
       ),
-    );
-  }
-}
-
-/// Where a page scrolls to keep the caret in sight, it keeps all of [child]
-/// there: the send button stands under the words, and scrolling to the caret
-/// alone left it under the window's foot. A page lower than the composer still
-/// goes by the caret.
-class _WholeInSight extends SingleChildRenderObjectWidget {
-  const _WholeInSight({required Widget super.child});
-
-  @override
-  RenderObject createRenderObject(BuildContext context) =>
-      _RenderWholeInSight();
-}
-
-class _RenderWholeInSight extends RenderProxyBox {
-  @override
-  void showOnScreen({
-    RenderObject? descendant,
-    Rect? rect,
-    Duration duration = Duration.zero,
-    Curve curve = Curves.ease,
-  }) {
-    final asked = descendant ?? this;
-    final part = MatrixUtils.transformRect(
-      asked.getTransformTo(this),
-      rect ?? asked.paintBounds,
-    );
-    // With a little of the page under it.
-    final whole = part.expandToInclude(
-      Rect.fromLTRB(0, 0, size.width, size.height + 8),
-    );
-    final page = RenderAbstractViewport.maybeOf(this);
-    final fits =
-        page is RenderBox && whole.height <= (page! as RenderBox).size.height;
-    super.showOnScreen(
-      descendant: this,
-      rect: fits ? whole : part,
-      duration: duration,
-      curve: curve,
     );
   }
 }
