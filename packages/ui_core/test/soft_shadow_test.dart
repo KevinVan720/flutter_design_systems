@@ -201,7 +201,8 @@ void main() {
           ),
         ),
     ];
-    expect(_apart(all.first, all.last), 0);
+    // Beside each other on the page, they round a pixel here and there differently.
+    expect(_apart(all.first, all.last), lessThanOrEqualTo(1));
   });
 
   for (final MapEntry(key: name, value: box) in _boxes.entries) {
@@ -399,7 +400,7 @@ void main() {
     }
     expect(
       {for (final call in canvas.invocations) call.invocation.memberName},
-      {#drawVertices},
+      {#save, #translate, #drawVertices, #restore},
     );
   });
 
@@ -646,7 +647,10 @@ void main() {
             Offset.zero,
             const ImageConfiguration(size: Size(60, 40)),
           );
-      expect(canvas.invocations.single.invocation.memberName, #drawVertices);
+      expect(
+        [for (final call in canvas.invocations) call.invocation.memberName],
+        [#save, #translate, #drawVertices, #restore],
+      );
     });
 
     test('stays one on its way to another', () {
@@ -657,6 +661,162 @@ void main() {
       expect(soft.copyWith(color: _black).color, _black);
       expect(soft.copyWith(color: _black).boxShadow, soft.boxShadow);
       expect(soft.scale(0.5).boxShadow!.first.blurRadius, 3.5);
+    });
+  });
+
+  group('a shape decoration', () {
+    const shadows = [
+      BoxShadow(blurRadius: 9, offset: Offset(2, 3), spreadRadius: 2),
+      BoxShadow(color: Color(0x80000000), offset: Offset(0, 4)),
+    ];
+    for (final MapEntry(key: name, value: shape) in _shapes.entries) {
+      test("looks as Flutter's, $name", () async {
+        Future<Float32List> of(Decoration decoration) => _drawn((canvas) {
+          final painter = decoration.createBoxPainter(() {});
+          painter.paint(
+            canvas,
+            const Offset(30, 30),
+            const ImageConfiguration(
+              size: Size(60, 48),
+              textDirection: TextDirection.ltr,
+            ),
+          );
+          painter.dispose();
+        });
+        final hidden = debugDisableShadows;
+        debugDisableShadows = false;
+        final a = await of(
+          ShapeDecoration(
+            color: const Color(0xFF808080),
+            shape: shape,
+            shadows: shadows,
+          ),
+        );
+        final b = await of(
+          RawShapeDecoration(
+            color: const Color(0xFF808080),
+            shape: shape,
+            shadows: shadows,
+          ),
+        );
+        debugDisableShadows = hidden;
+        expect(_apart(a, b), lessThan(12));
+      });
+    }
+
+    test('stays one on its way to another', () {
+      const soft = RawShapeDecoration(
+        color: _black,
+        shape: CircleBorder(),
+        shadows: shadows,
+      );
+      const plain = ShapeDecoration(color: _black, shape: StadiumBorder());
+      expect(Decoration.lerp(plain, soft, 0.5), isA<RawShapeDecoration>());
+      expect(Decoration.lerp(soft, plain, 0.5), isA<ShapeDecoration>());
+      expect(
+        Decoration.lerp(const BoxDecoration(), soft, 0.5),
+        isA<RawShapeDecoration>(),
+      );
+      expect(Decoration.lerp(null, soft, 0.5), isA<RawShapeDecoration>());
+      expect(Decoration.lerp(soft, soft, 0.5), soft);
+    });
+  });
+
+  group('a net that is worked out', () {
+    List<Object?> nets(void Function(Canvas canvas) paint) {
+      final canvas = TestRecordingCanvas();
+      paint(canvas);
+      return [
+        for (final call in canvas.invocations)
+          if (call.invocation.memberName == #drawVertices)
+            call.invocation.positionalArguments.first,
+      ];
+    }
+
+    final box = _box(50, 30, const Radius.circular(8));
+
+    test('is drawn again wherever the page has scrolled to', () {
+      for (final paint in <void Function(Canvas canvas, RRect box)>[
+        (canvas, box) => paintSoftShadow(canvas, box, color: _black, sigma: 3),
+        (canvas, box) => paintSoftShadow(
+          canvas,
+          box,
+          color: _black,
+          sigma: 3,
+          outside: true,
+        ),
+        (canvas, box) => paintInnerShadow(canvas, box, color: _black, sigma: 3),
+        (canvas, box) =>
+            paintSoftBorder(canvas, box, color: _black, width: 2, sigma: 3),
+        for (final shape in _shapes.values)
+          (canvas, box) => paintSoftShadow(
+            canvas,
+            box,
+            shape: shape,
+            textDirection: TextDirection.ltr,
+            color: _black,
+            sigma: 3,
+          ),
+      ]) {
+        final all = nets((canvas) {
+          paint(canvas, box);
+          for (var y = 0.0; y < 300; y += 7.3) {
+            paint(canvas, box.shift(Offset(0.1, -y)));
+          }
+        });
+        expect(all, hasLength(43));
+        expect(all.toSet(), hasLength(1));
+      }
+    });
+
+    test('is another one for another size, softness or colour', () {
+      final all = nets((canvas) {
+        void draw(RRect box, double sigma, Color color) =>
+            paintSoftShadow(canvas, box, color: color, sigma: sigma);
+        for (var i = 0; i < 2; i++) {
+          draw(box, 3, _black);
+          draw(box, 4, _black);
+          draw(box, 3, const Color(0xFF4060FF));
+          draw(box.inflate(1), 3, _black);
+        }
+      });
+      expect(all.toSet(), hasLength(4));
+      expect(all.sublist(0, 4), all.sublist(4));
+    });
+
+    test('is let go when many others came since, and made anew', () async {
+      void draw(Canvas canvas, double wider) => paintSoftShadow(
+        canvas,
+        _box(50 + wider, 30, const Radius.circular(8)),
+        color: _black,
+        sigma: 3,
+      );
+      final before = await _drawn((canvas) => draw(canvas, 0));
+      final first = nets((canvas) => draw(canvas, 0)).single;
+      nets((canvas) {
+        for (var i = 1; i <= 600; i++) {
+          draw(canvas, i / 8);
+        }
+      });
+      expect(nets((canvas) => draw(canvas, 0)).single, isNot(same(first)));
+      expect(_apart(before, await _drawn((canvas) => draw(canvas, 0))), 0);
+    });
+
+    test("has a shader's colours where the shader lies", () async {
+      final shader = ui.Gradient.linear(
+        const Offset(20, 0),
+        const Offset(100, 0),
+        [_black, const Color(0x00000000)],
+      );
+      Future<Float32List> at(Offset by) => _drawn((canvas) {
+        final here = box.shift(-box.outerRect.topLeft + by);
+        paintSoftShadow(canvas, here, color: _black, sigma: 3, shader: shader);
+      });
+      final left = await at(const Offset(20, 45));
+      final right = await at(const Offset(60, 45));
+      double most(Float32List all) => all.reduce(math.max);
+      expect(most(left), greaterThan(200));
+      expect(most(right), inInclusiveRange(80, 130));
     });
   });
 
