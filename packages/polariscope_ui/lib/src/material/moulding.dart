@@ -64,6 +64,7 @@ class Moulding extends StatefulWidget {
     required this.mould,
     this.pressed,
     this.focused = false,
+    this.marked = false,
     this.typing = false,
     this.focusBox,
     this.enabled = true,
@@ -126,6 +127,11 @@ class Moulding extends StatefulWidget {
   /// focus is shown (it came from a key, not a touch or a click), or while
   /// a part that takes typing has it ([typing]).
   final bool focused;
+
+  /// Whether the part is the row of a list that Enter chooses though no key
+  /// has moved there: the focus tint stands over it at [kPolariscopeMark].
+  /// Under a mouse the load it lays is the mark.
+  final bool marked;
 
   /// Whether the part takes typed text (a field): its focus shows however it
   /// came, a click or a touch too, as its caret does.
@@ -291,9 +297,17 @@ class _MouldingState extends State<Moulding>
             .clamp(0.0, 1.0);
   }
 
-  late final RawFocusShown _shown = RawFocusShown(
-    (_) => _stress.setFocus(_showsFocus, box: widget.focusBox),
-  );
+  late final RawFocusShown _shown = RawFocusShown((_) => _tint());
+
+  // The focus tint: whole while focus shows, a share of it on a marked row.
+  void _tint() {
+    final quiet = widget.marked && widget.enabled && !_over;
+    _stress.setFocus(
+      _showsFocus || quiet,
+      box: widget.focusBox,
+      share: _showsFocus ? 1 : kPolariscopeMark,
+    );
+  }
 
   bool get _showsFocus => widget.typing ? widget.focused : _shown.value;
   final Object _id = Object();
@@ -346,6 +360,7 @@ class _MouldingState extends State<Moulding>
     super.initState();
     _stress.beforePaint = _place;
     _shown.onFocusChange(widget.focused);
+    if (widget.marked) _tint();
     if (widget.followsPointer) {
       GestureBinding.instance.pointerRouter.addGlobalRoute(_onCarried);
     }
@@ -392,10 +407,16 @@ class _MouldingState extends State<Moulding>
     super.didUpdateWidget(old);
     if (widget.focused != old.focused) {
       _shown.onFocusChange(widget.focused);
-    } else if (widget.focusBox != old.focusBox || widget.typing != old.typing) {
-      _stress.setFocus(_showsFocus, box: widget.focusBox);
     }
-    if (widget.hovered != old.hovered || widget.hoverAt != old.hoverAt) {
+    if (widget.focusBox != old.focusBox ||
+        widget.typing != old.typing ||
+        widget.marked != old.marked ||
+        widget.enabled != old.enabled) {
+      _tint();
+    }
+    if (widget.hovered != old.hovered ||
+        widget.hoverAt != old.hoverAt ||
+        widget.hoverLoads != old.hoverLoads) {
       _rest();
     }
     if (widget.pressed != old.pressed) {
@@ -556,7 +577,9 @@ class _MouldingState extends State<Moulding>
   // plastic; where the control hears the mouse and the plastic does not, at
   // [Moulding.hoverAt] or the centre; else none.
   void _rest() {
-    if (!mounted || _pressing) return;
+    if (!mounted) return;
+    if (widget.marked) _tint();
+    if (_pressing) return;
     final at = _over
         ? _mouseAt
         : (widget.hovered ? (widget.hoverAt ?? _centre) : null);

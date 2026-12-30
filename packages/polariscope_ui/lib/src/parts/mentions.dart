@@ -67,7 +67,8 @@ class PolariscopeMentions extends StatelessWidget {
         colorOf?.call(mention) ?? theme.colors.info;
     return RawMentions(
       triggers: triggers,
-      highlightFollowsPointer: false,
+      highlightFollowsPointer: true,
+      focusedByKeysOnly: true,
       pieceStyle: (mention) => TextStyle(
         color: colour(mention),
         fontVariations: const [FontVariation.weight(560)],
