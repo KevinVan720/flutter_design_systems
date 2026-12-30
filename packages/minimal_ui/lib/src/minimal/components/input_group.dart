@@ -276,6 +276,14 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
     final suffix = widget.suffixText;
     final lead = widget.leading;
     final end = widget.trailing;
+    final tall =
+        (rest.minimumSize?.height ??
+            minimalGrownHeight(
+              context,
+              t.density.height(MinimalChromeMetrics.control),
+            )) -
+        // Its rim, and as much clear inside it.
+        4 * t.borderWidth;
     // The field takes the room its add-ons leave; in a narrow column (or
     // at large text) the add-ons' words give way before the field drops
     // under a touch target's width, so the group never overflows.
@@ -299,7 +307,18 @@ class _MinimalInputGroupState extends State<MinimalInputGroup>
     cells.add(Center(child: MinimalFieldTarget(child: field)));
     if (end != null) {
       hold(const SizedBox.square(dimension: MinimalSpacing.s4));
-      hold(Center(child: end));
+      hold(
+        // A button is as high as the group inside its rim, whatever its size
+        // elsewhere.
+        Center(
+          child: ConstrainedBox(
+            constraints: BoxConstraints.loose(
+              Size(end is MinimalIconButton ? tall : double.infinity, tall),
+            ),
+            child: end,
+          ),
+        ),
+      );
       hold(const SizedBox.square(dimension: MinimalSpacing.s2));
     } else {
       hold(SizedBox.square(dimension: endRoom));
