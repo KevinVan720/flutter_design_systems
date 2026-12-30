@@ -251,6 +251,55 @@ void main() {
     });
   }
 
+  testWidgets('the frame shows the focus of the area alone, not of what is in '
+      'it', (tester) async {
+    FocusManager.instance.highlightStrategy =
+        FocusHighlightStrategy.alwaysTraditional;
+    addTearDown(
+      () => FocusManager.instance.highlightStrategy =
+          FocusHighlightStrategy.automatic,
+    );
+    final c = ScrollController(), own = FocusNode();
+    addTearDown(c.dispose);
+    addTearDown(own.dispose);
+    var framed = false;
+    Widget page(FocusNode? node) => harness(
+      SizedBox(
+        height: 200,
+        child: RawScrollArea(
+          controller: c,
+          focusNode: node,
+          thumbBuilder: (context, thumb) => const SizedBox(),
+          frameBuilder: (context, states, area) {
+            framed = states.contains(WidgetState.focused);
+            return area;
+          },
+          child: ListView(
+            controller: c,
+            children: [
+              RawButton(
+                onPressed: () {},
+                semanticLabel: 'Card',
+                builder: (context, states, _) => const SizedBox(height: 400),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+    // With a node of its own, and with one an app gives it later.
+    for (final node in [null, own]) {
+      FocusManager.instance.primaryFocus?.unfocus();
+      await tester.pumpWidget(page(node));
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(framed, isTrue);
+      await tester.sendKeyEvent(LogicalKeyboardKey.tab);
+      await tester.pump();
+      expect(framed, isFalse, reason: 'the card has the focus');
+    }
+  });
+
   testWidgets('right to left: the bar is on the left; a hover shows it', (
     tester,
   ) async {

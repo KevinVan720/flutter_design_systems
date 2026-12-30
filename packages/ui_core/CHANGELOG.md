@@ -49,6 +49,8 @@
   keyboard went round a part of the page for ever.
 - A row of a `RawReorderableList` that reaches past the list at its sides is whole for a screen reader too. In a page that
   scrolls the frame round it ended at the list's edges.
+- A `RawScrollArea` shows the focus only while it has it itself. Its frame stayed while a control in it had the focus, so
+  two parts showed it at once.
 
 ## 3.20.0
 
