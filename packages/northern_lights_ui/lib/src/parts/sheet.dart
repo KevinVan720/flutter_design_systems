@@ -163,18 +163,12 @@ Widget _body(
   child: DefaultTextStyle(style: part.theme.textTheme.body, child: child),
 );
 
-/// A sheet at the window's foot: a grip, a title, what the app puts on it and
-/// the buttons under that. [showAuroraBottomSheet] shows one.
-///
-/// Over a phone's navigation bar it is a panel of its own, with the bar's
-/// margins and all its corners round. So it is in the middle of a wide window,
-/// where it has no grip.
-///
-/// Its grip is lit while it is held.
+/// A sheet at the bottom of the window, with a title and buttons. On a wide
+/// window it is in the middle. Open it with [showAuroraBottomSheet].
 ///
 /// {@category Overlays}
 class AuroraSheet extends StatelessWidget {
-  /// A sheet that holds [child].
+  /// A sheet with [child].
   const AuroraSheet({
     super.key,
     this.title,
@@ -185,24 +179,24 @@ class AuroraSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button beside the title when given.
+  /// Called by the close button; null shows none.
   final VoidCallback? onClose;
 
-  /// Scrolls [child], so that a drag moves the sheet once the content is at
-  /// its top.
+  /// The scroll controller of [child], so that a drag moves the sheet when the
+  /// content is at its top.
   final ScrollController? scrollController;
 
-  /// Its look over [AuroraThemeData.sheetStyle]: the light of its grip, the
-  /// face, the title's words, the corner and the padding.
+  /// Its style, over [AuroraThemeData.sheetStyle]: the light of the handle, the
+  /// background, the text of the title, the corners and the space inside.
   final AuroraStyle? style;
 
-  /// What it holds.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -277,12 +271,11 @@ class AuroraSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on an [AuroraSheet] that rises from the
-/// window's foot. A drag moves it between [snapSizes], and down to close it. In
-/// a window [dialogFrom] wide it stands in the middle, as a dialog; null keeps
-/// it at the foot there too.
+/// Opens an [AuroraSheet] that [builder] builds, and returns what it was closed
+/// with. It can be dragged between [snapSizes], and down to close it.
 ///
-/// Its future ends with what `Navigator.pop` is given, or null.
+/// On a window at least [dialogFrom] wide it is in the middle; null keeps it at
+/// the bottom.
 ///
 /// ```dart
 /// showAuroraBottomSheet<void>(
@@ -340,12 +333,12 @@ Future<T?> showAuroraBottomSheet<T>({
   );
 }
 
-/// A sheet as tall as the window at one of its sides, for details beside a
-/// page or an app's places on a phone. [showAuroraSideSheet] shows one.
+/// A sheet at the side of the window, for details or for the navigation of an
+/// app on a phone. Open it with [showAuroraSideSheet].
 ///
 /// {@category Overlays}
 class AuroraSideSheet extends StatelessWidget {
-  /// A sheet at [edge] that holds [child].
+  /// A sheet at [edge] with [child].
   const AuroraSideSheet({
     super.key,
     this.title,
@@ -356,23 +349,23 @@ class AuroraSideSheet extends StatelessWidget {
     required this.child,
   });
 
-  /// Its heading.
+  /// The title.
   final Widget? title;
 
-  /// The buttons at its foot, the main one last.
+  /// The buttons at the bottom, the main one last.
   final List<Widget> actions;
 
-  /// Closes it: a button beside the title when given.
+  /// Called by the close button; null shows none.
   final VoidCallback? onClose;
 
-  /// The side it stands at.
+  /// The side it is at.
   final RawSheetEdge edge;
 
-  /// Its look over [AuroraThemeData.sheetStyle]: the face, the title's words,
-  /// the corner and the padding.
+  /// Its style, over [AuroraThemeData.sheetStyle]: the background, the text of
+  /// the title, the corners and the space inside.
   final AuroraStyle? style;
 
-  /// What it holds.
+  /// What is on it.
   final Widget child;
 
   @override
@@ -423,8 +416,9 @@ class AuroraSideSheet extends StatelessWidget {
   }
 }
 
-/// Shows what [builder] builds on an [AuroraSideSheet] that comes in at
-/// [edge], [width] wide or the window less 56. A drag back out closes it.
+/// Opens an [AuroraSideSheet] that [builder] builds, and returns what it was
+/// closed with. It is [width] wide, or 56 less than the window. It can be
+/// dragged back out to close it.
 ///
 /// ```dart
 /// showAuroraSideSheet<void>(
