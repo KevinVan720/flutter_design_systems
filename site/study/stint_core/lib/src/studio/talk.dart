@@ -6,6 +6,7 @@ import 'package:ui_core/ui_core.dart';
 
 import '../../stint_core.dart';
 import '../ends_in_action.dart';
+import 'at_foot.dart';
 import 'cards.dart';
 import 'edges.dart';
 import 'faces.dart';
@@ -108,13 +109,11 @@ class _TalkViewState extends State<TalkView> {
           child: LayoutBuilder(
             builder: (context, box) => SingleChildScrollView(
               controller: scroll,
-              child: ConstrainedBox(
-                constraints: BoxConstraints(minHeight: box.maxHeight),
+              child: StandsAtFoot(
+                room: box.maxHeight,
                 child: Padding(
                   padding: EdgeInsets.only(left: room.left, right: room.right),
                   child: TalkColumn(
-                    // A short talk stands at the foot, over the field.
-                    alignment: Alignment.bottomCenter,
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.stretch,
                       children: [
@@ -235,20 +234,14 @@ class TalkRoom extends StatelessWidget {
 /// The one column of a talk: its messages and its field, as wide as the page leaves
 /// them ([TalkRoom]).
 class TalkColumn extends StatelessWidget {
-  const TalkColumn({
-    super.key,
-    required this.child,
-    this.alignment = Alignment.topCenter,
-  });
+  const TalkColumn({super.key, required this.child});
 
   final Widget child;
 
-  final Alignment alignment;
-
   @override
   Widget build(BuildContext context) => Align(
-    alignment: alignment,
-    heightFactor: alignment == Alignment.topCenter ? 1 : null,
+    alignment: Alignment.topCenter,
+    heightFactor: 1,
     child: ConstrainedBox(
       constraints: const BoxConstraints(minWidth: double.infinity),
       child: child,

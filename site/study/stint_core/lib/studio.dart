@@ -6,6 +6,7 @@ export 'src/closes_with_escape.dart';
 export 'src/kept_place.dart';
 export 'src/page_turn.dart' show OpenedPage;
 export 'src/studio/anchored.dart';
+export 'src/studio/at_foot.dart';
 export 'src/studio/cards.dart';
 export 'src/studio/chats.dart';
 export 'src/studio/edges.dart' show PageEdges;

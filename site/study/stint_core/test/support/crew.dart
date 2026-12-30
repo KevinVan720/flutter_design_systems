@@ -6,6 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
 import 'package:stint_core/studio.dart';
+import 'package:ui_core/ui_core.dart' show RawFollowEnd, RawMotion;
 
 import 'screen.dart';
 
@@ -181,6 +182,32 @@ void checkCrew({
       }
     });
   }
+
+  testWidgets('what one writes pushes a short talk up, and nothing jumps', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=chat&id=tally', width: 834, height: 2400);
+    final talk = tester.widget<TalkView>(find.byType(TalkView)).talk;
+    final said = find.byKey(ObjectKey(talk.messages.last));
+    double top() => tester.getTopLeft(said).dy;
+    final before = top();
+    expect(before, greaterThan(600));
+    await tester.enterText(find.byType(EditableText).last, 'On the map now.');
+    await settle(tester);
+    final written = top();
+    tester.semantics.tap(control(starting(w.send)).last);
+    await tester.pump();
+    final list = tester.widget<RawFollowEnd>(find.byType(RawFollowEnd));
+    final slides = list.motion != RawMotion.none;
+    if (slides) expect(top(), greaterThan(written - 8));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 16));
+    final onItsWay = top();
+    await settle(tester);
+    expect(top(), lessThan(written - 30));
+    if (slides) expect(onItsWay, inExclusiveRange(top(), written));
+    await letWork(tester);
+  });
 
   for (final language in ['ar', 'zh', 'es']) {
     testWidgets('nothing is said in English in $language', (tester) async {
