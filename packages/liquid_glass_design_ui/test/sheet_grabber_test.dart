@@ -98,7 +98,8 @@ void main() {
   }
 
   double top(WidgetTester t) => t.getRect(body).top;
-  const room = 956 - 2 * 8 - 62.0;
+  // A share of what is under the full height, drawn as much smaller as the sheet stands in from the screen's sides.
+  const room = (956 - 62) * (440 - 16) / 440;
   // At the full height of the room it comes out to the sides and up to the safe area, as Apple's at its large height.
   double topAt(double share) => share >= 1 ? 62 : 956 - 8 - share * room;
 

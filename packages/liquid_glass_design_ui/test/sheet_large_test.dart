@@ -241,7 +241,8 @@ void main() {
     (t) async {
       await show(t, const [.5, 1]);
       for (final up in [true, false]) {
-        final from = top(t), to = up ? 62.0 : 956 - 8 - .5 * (956 - 62 - 16);
+        final from = top(t),
+            to = up ? 62.0 : 956 - 8 - .5 * (956 - 62) * 424 / 440;
         await grab(t);
         await t.pump();
         for (var i = 0; i < 24; i++) {
@@ -527,6 +528,8 @@ void main() {
 
   // Apple's (iPhone 16e, iOS 27.2): Filters, a Form, on a sheet of medium and large over a page with its bar.
   group('large over a page with no status bar, and under a grouped list', () {
+    const medium =
+        844 - 8 - .56 * (844 - GlassNavigationBar.bareTop) * 374 / 390;
     Widget bare({
       bool grouped = false,
       bool dark = false,
@@ -544,7 +547,7 @@ void main() {
             child: GlassSheet(
               open: true,
               onOpenChanged: (_) {},
-              heights: const [.532, 1],
+              heights: const [.56, 1],
               grouped: grouped,
               content: (context) => const SizedBox.expand(),
               child: const SizedBox.expand(),
@@ -592,11 +595,11 @@ void main() {
       'with no status bar the full height reaches where a navigation bar\'s buttons start, over the page\'s bar',
       (t) async {
         await showBare(t);
-        // Medium as it was: 0.532 of the room from the top of the screen, less 8 above and below.
+        // A share of what is under the full height, drawn as much smaller as the sheet stands in from the sides.
         expect(
           sheet(t),
           rectMoreOrLessEquals(
-            const Rect.fromLTRB(8, 844 - 8 - .532 * (844 - 16), 382, 836),
+            const Rect.fromLTRB(8, medium, 382, 836),
             epsilon: .01,
           ),
         );
@@ -618,11 +621,7 @@ void main() {
         await grab(t);
         await t.pump();
         await t.pump(frame);
-        expect(
-          top(t),
-          lessThan(844 - 8 - .532 * (844 - 16) - .5),
-          reason: 'it has set off',
-        );
+        expect(top(t), lessThan(medium - .5), reason: 'it has set off');
         expect(
           ground(t),
           1,
@@ -778,7 +777,7 @@ void main() {
                   child: Overlay.wrap(
                     child: GlassSheet(
                       open: true,
-                      heights: const [.532, 1],
+                      heights: const [.56, 1],
                       grouped: true,
                       content: (context) => ListView(
                         children: const [

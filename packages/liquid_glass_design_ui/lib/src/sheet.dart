@@ -1070,8 +1070,9 @@ class GlassSheet extends StatefulWidget {
   /// What a screen reader calls it.
   final String? semanticLabel;
 
-  /// The heights it can rest at: up to 1 each is a share of the room there is, and from 40 it is that many points above the safe area at the
-  /// foot of the screen, which lies under them, as with SwiftUI's `.height`. It opens at [height], or at the lowest. A finger lets it go to the nearest, and a list on it takes it up to the highest before it scrolls.
+  /// The heights it can rest at: up to 1 each is a share of the room above the safe area at the foot of the screen, as SwiftUI's
+  /// `.fraction`, and from 40 it is that many points above it, as its `.height`; the safe area lies under them. An iPhone's `.medium` is
+  /// about .56. It opens at [height], or at the lowest. A finger lets it go to the nearest, and a list on it takes it up to the highest before it scrolls.
   ///
   /// At the full room, 1, it is opaque and as wide as the screen, and reaches up to where a [GlassNavigationBar]'s buttons start, over the
   /// page's bar: under the status bar, as Apple's large sheet does, or [GlassNavigationBar.bareTop] down in a window that has none. One that all
@@ -3086,23 +3087,25 @@ class _RenderPlace extends RenderShiftedBox {
     );
   }
 
-  // Resting at one of [heights]: as high as where it is between them, below the lowest it goes down as it is. In points it has the strip under
-  // the safe area besides. The full height reaches up to
-  // [_reach] once it has come out to the sides (the safe area's top, over the page's bar).
+  // Resting at one of [heights]: as high as where it is between them, below the lowest it goes down as it is. The full height reaches
+  // up to [_reach] once it has come out to the sides (the safe area's top, over the page's bar). A share is one of the room between that and
+  // the safe area at the foot, which lies under it besides, as under one in points (Apple's .fraction(0.3) on an iPhone Air: 243 of 810).
   void _layoutAt(List<double> heights) {
     final all = size,
         room = math.max(all.height - 2 * _margin - _top, 0.0),
         w = math.max(all.width - 2 * _margin, 0.0),
         under = _foot > _margin ? _foot : 0.0,
-        small = _motion.drawnAt(0);
+        small = _motion.drawnAt(0),
+        whole = all.height - _reach,
+        within = math.max(whole - under, 0.0);
     double tall(double height) => height == 1
-        ? math.max(size.height - 2 * _margin - _reach, 0.0)
-        : height < 1
-        ? height * room
+        ? math.max(whole - 2 * _margin, 0.0)
         // The strip under the safe area is as much of it as what lies above that.
-        : math.min((height + under) * small, room);
-    final most = _rests(heights, tall, room);
-    final whole = size.height - _reach;
+        : math.min(
+            ((height < 1 ? height * within : height) + under) * small,
+            room,
+          );
+    final most = _rests(heights, tall, within);
     if (!_motion.full) {
       final nears = _motion.nears(most / small, whole);
       _motion.fill(nears, still: _still, sides: true);

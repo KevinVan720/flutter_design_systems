@@ -39,7 +39,7 @@ void main() {
             child: GlassSheet(
               open: true,
               onOpenChanged: (_) {},
-              heights: const [.532, 1],
+              heights: const [.56, 1],
               grouped: grouped,
               content: (context) => ListView(
                 controller: scroll,
