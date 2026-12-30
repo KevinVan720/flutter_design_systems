@@ -6,7 +6,7 @@ A rating gives a mark on a short scale, such as one to five stars.
 
 **Use instead:**
 
-- [`LacquerRadio`](radio-group.md) for answers that have names.
+- [`LacquerRadioGroup`](radio-group.md) for answers that have names.
 - [`LacquerSlider`](slider.md) for a value anywhere between two ends.
 
 ## How it is made

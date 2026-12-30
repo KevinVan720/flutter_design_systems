@@ -6,7 +6,7 @@ A checkbox group is one question with several answers, any number of which can b
 
 **Use instead:**
 
-- [`GlossRadio`](radio-group.md) when only one answer can be chosen.
+- [`GlossRadioGroup`](radio-group.md) when only one answer can be chosen.
 - [`GlossTagInput`](multi-select.md) for a list too long to show.
 - [`GlossCheckbox`](checkbox.md) for a single yes or no.
 

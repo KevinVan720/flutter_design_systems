@@ -7,7 +7,7 @@ A switch turns one setting on or off, at once.
 **Use instead:**
 
 - [`LacquerCheckbox`](checkbox.md) for a choice in a form that is sent later.
-- [`LacquerRadio`](radio-group.md) for a setting with more than two answers.
+- [`LacquerRadioGroup`](radio-group.md) for a setting with more than two answers.
 
 ## How it is made
 

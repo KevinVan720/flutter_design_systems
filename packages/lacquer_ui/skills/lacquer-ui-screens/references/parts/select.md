@@ -6,7 +6,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 **Use instead:**
 
-- [`LacquerRadio`](radio-group.md) for a few answers that can all be in view.
+- [`LacquerRadioGroup`](radio-group.md) for a few answers that can all be in view.
 - [`LacquerCombobox`](combobox.md) for a list long enough to search.
 - [`LacquerTagInput`](multi-select.md) for several answers.
 

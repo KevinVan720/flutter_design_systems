@@ -7,7 +7,7 @@ A switch turns one setting on or off, at once.
 **Use instead:**
 
 - [`StudioCheckbox`](checkbox.md) for a choice in a form that is sent later.
-- [`StudioRadio`](radio-group.md) for a setting with more than two answers.
+- [`StudioRadioGroup`](radio-group.md) for a setting with more than two answers.
 
 ## How it is made
 

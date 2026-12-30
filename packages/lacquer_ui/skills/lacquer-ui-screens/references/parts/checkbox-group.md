@@ -6,7 +6,7 @@ A checkbox group is one question with several answers, any number of which can b
 
 **Use instead:**
 
-- [`LacquerRadio`](radio-group.md) when only one answer can be chosen.
+- [`LacquerRadioGroup`](radio-group.md) when only one answer can be chosen.
 - [`LacquerTagInput`](multi-select.md) for a list too long to show.
 - [`LacquerCheckbox`](checkbox.md) for a single yes or no.
 

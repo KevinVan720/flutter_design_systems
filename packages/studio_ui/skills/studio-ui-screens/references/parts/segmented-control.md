@@ -7,7 +7,7 @@ A segmented control is a row of short options, one of which is always on.
 **Use instead:**
 
 - [`StudioTabBar`](tabs.md) for sections with content of their own.
-- [`StudioRadio`](radio-group.md) for an answer in a form.
+- [`StudioRadioGroup`](radio-group.md) for an answer in a form.
 - [`StudioToggleBank`](toggle-group.md) for options that can be on together.
 
 ## How it is made

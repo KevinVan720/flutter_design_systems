@@ -6,7 +6,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 **Use instead:**
 
-- [`StudioRadio`](radio-group.md) for a few answers that can all be in view.
+- [`StudioRadioGroup`](radio-group.md) for a few answers that can all be in view.
 - [`StudioCombobox`](combobox.md) for a list long enough to search.
 - [`StudioTagInput`](multi-select.md) for several answers.
 

@@ -197,7 +197,7 @@ class RecipesPage extends StatelessWidget {
 | One of 2 to 5 short values that change what is shown (week, month, year) | `GlossSegmentedButton` | `GlossTabBar`: each tab is a section of its own |
 | Two or more sections of one page | `GlossTabBar` | `GlossSegmentedButton` |
 | The app's 2 to 5 main places | `GlossAppShell` | `GlossTabBar`, or a `GlossNavigationBar` and a `GlossSidebar` joined by hand |
-| One of a few options in a form, each worth reading | `GlossRadio` | `GlossSelect`: it hides them |
+| One of a few options in a form, each worth reading | `GlossRadioGroup` | `GlossSelect`: it hides them |
 | One of about 5 to 15 fixed options in a form | `GlossSelect` | `GlossMenu`: it runs commands and keeps no value |
 | One of many options, or one that is looked up | `GlossCombobox` | `GlossSelect`: too long to scan |
 | Several options of a list | `GlossCheckboxGroup`, or `GlossTagInput` when there are many | a column of `GlossSwitch` |
