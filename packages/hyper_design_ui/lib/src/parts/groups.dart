@@ -47,6 +47,7 @@ Widget _piece(
   required bool iconOnly,
   required Color ink,
   double hoverBy = 1,
+  bool washes = true,
 }) {
   final alone = iconOnly && icon != null;
   final words = Text(label, textAlign: TextAlign.center);
@@ -58,6 +59,7 @@ Widget _piece(
         face,
         rim: false,
         hoverBy: hoverBy,
+        washes: washes,
         child: ConstrainedBox(
           constraints: BoxConstraints(
             minHeight: part.height(39) - 6,
@@ -338,7 +340,10 @@ class HyperToggleGroup<T> extends StatelessWidget {
           icon: option.icon,
           iconOnly: iconsOnly,
           ink: part.ink(on ? part.accent : part.colors.ink),
-          hoverBy: on ? 1 : hyperRowHover,
+          hoverBy: hyperRowHover,
+          // The accent on this grey is just strong enough to read: only a press
+          // changes it.
+          washes: !on || part.isPressed,
         );
       },
     );

@@ -80,7 +80,9 @@ class HyperSurface extends StatefulWidget {
   final Color? wash;
 
   /// How strongly a pointer darkens it, 1 being as usual: less for a row, which
-  /// is as wide as its card, and for what stands beside a chosen piece.
+  /// is as wide as its card, and for what stands beside a chosen piece. On the
+  /// black page of the dark look it is as usual all the same: less is not seen
+  /// there.
   final double hoverBy;
 
   /// How strongly a press darkens it, 1 being as usual.
@@ -235,6 +237,14 @@ class _HyperSurfaceState extends State<HyperSurface>
       face.fill.a == 1 &&
       face.fill.computeLuminance() > colors.page.computeLuminance();
 
+  // Half a wash lights a card up, but on black it is still black.
+  double _hoverBy(HyperColors colors) =>
+      colors.isDark &&
+          !colors.isScene &&
+          HyperGround.of(context) == HyperGroundKind.page
+      ? math.max(widget.hoverBy, 1)
+      : widget.hoverBy;
+
   void _aim() {
     final mode = RawMotionScope.of(context);
     final policy = RawMotionPolicy(mode: mode);
@@ -262,7 +272,7 @@ class _HyperSurfaceState extends State<HyperSurface>
         ? (colors.isDark ? 0.12 : 0.08)
         : states.contains(WidgetState.hovered)
         ? (colors.isDark ? 0.06 : 0.05) *
-              math.min(widget.hoverBy, _isPaler(colors, face) ? 0.5 : 1)
+              math.min(_hoverBy(colors), _isPaler(colors, face) ? 0.5 : 1)
         : 0.0;
     final wash = math.min(washTo * _feel.press!, 1.0);
     if (first || mode == RawMotionMode.off) {
