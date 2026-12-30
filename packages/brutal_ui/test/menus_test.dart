@@ -201,6 +201,45 @@ void main() {
     });
   }
 
+  testWidgets('a menu the app opens itself after a click: no row is lit until '
+      'the pointer or a key goes to one', (tester) async {
+    late VoidCallback toggleMenu;
+    await tester.pumpWidget(
+      _app(
+        Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            BrutalButton(
+              onPressed: () => toggleMenu(),
+              child: const Text('Hand over'),
+            ),
+            BrutalMenu(
+              items: _items,
+              builder: (context, toggle, open) {
+                toggleMenu = toggle;
+                return const SizedBox(width: 40, height: 8);
+              },
+            ),
+          ],
+        ),
+      ),
+    );
+    final mouse = await _mouse(tester);
+    final button = tester.getCenter(find.text('Hand over'));
+    await mouse.moveTo(button);
+    await tester.pump();
+    await mouse.down(button);
+    await tester.pump();
+    await mouse.up();
+    await tester.pumpAndSettle();
+    expect(find.text('Duplicate'), findsOneWidget);
+    expect(_lit(tester), isEmpty);
+    await _onto(tester, mouse, 'Duplicate');
+    expect(_lit(tester), ['Duplicate']);
+    await _key(tester, LogicalKeyboardKey.arrowDown);
+    expect(_lit(tester), ['Archive']);
+  }, variant: _desktop);
+
   testWidgets("a select's list: the pointer's move takes the keyboard to its "
       'row, so one row is where you are', (tester) async {
     tester.view.physicalSize = const Size(1440, 900);

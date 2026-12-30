@@ -263,15 +263,16 @@ class BrutalMenuRow extends StatelessWidget {
         !disabled &&
         (states.contains(WidgetState.selected) ||
             states.contains(WidgetState.pressed));
-    // On a menu's panel the pointer moves the keyboard: one row is lit, the
-    // keyboard's, whether or not the platform shows focus after a touch.
+    // On a menu's panel the pointer takes the keyboard along: one row is lit,
+    // the one either of them went to last, and none in a menu opened with a
+    // press until one of them goes to a row.
     final onPanel = _OnPanel.on(context);
     final here =
         !disabled &&
         (states.contains(WidgetState.focused) ||
-            (onPanel
-                ? Focus.maybeOf(context)?.hasPrimaryFocus ?? false
-                : states.contains(WidgetState.hovered)));
+            states.contains(WidgetState.hovered) &&
+                (!onPanel ||
+                    (Focus.maybeOf(context)?.hasPrimaryFocus ?? false)));
     final bar = isDestructiveAction ? c.danger : c.foreground;
     final words =
         layered.foregroundColor ??

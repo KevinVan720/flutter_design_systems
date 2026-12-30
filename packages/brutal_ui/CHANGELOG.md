@@ -15,6 +15,8 @@
 - The buttons and chips of the example's preset Pop sticker name the full corner step instead of a `StadiumBorder`: with
   a `fullMaxRadius` in `BrutalThemeData.cornerScale` they are no rounder than that.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- A `BrutalMenu` that your app opens after a press marks no row until the pointer or a key goes to one. It framed the
+  first.
 
 ## 5.8.0
 
