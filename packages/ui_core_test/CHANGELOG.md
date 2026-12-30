@@ -48,6 +48,8 @@
 
 - `DesignLabelCheck` and `DesignFaceInsetCheck` pass over a `CustomPaint` that draws nothing that shows, such as the one
   round the scale of a `RawRulerPicker` in ui_core 3.22.0: its box is no surface for the text in it.
+- The checks pass over what a render object lays out and doesn't paint, as its `paintsChild` says: a button that a
+  `RawToolbarOverflow` has no room for, say. They read it as if it were on the screen.
 
 ## 2.12.0
 
