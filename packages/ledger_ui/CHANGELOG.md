@@ -18,6 +18,9 @@
 - The line round an open list runs past its chosen row and the row under the pointer, in a `LedgerSelect`, a
   `LedgerCombobox`, a `LedgerMultiSelect`, a `LedgerMentions` and a `LedgerSplitButton`. Beside that row it was gone.
 - The rows of a `LedgerCommandPalette` draw a command's `leading` and its `labelWidget`. They were left out.
+- A `LedgerComposer` shows that its text has the focus: its line is as dark and as heavy as a `LedgerTextField`'s, in its
+  own corners. Only the caret said it. A line of your own `style` stays.
+- The button before the text of a `LedgerComposer` stands level with those after it. It was 3 px lower.
 
 ## 5.8.0
 
