@@ -18,7 +18,7 @@ A scroll area keeps long content in a part of the page that scrolls by itself.
 - `required Widget child`: The scroll view.
 - `Axis axis = Axis.vertical`: Which way it scrolls.
 - `bool alwaysShown = true`: Whether the bar shows while nothing scrolls.
-- `bool focusable = true`: Whether the area is a tab stop.
+- `bool focusable = true`: Whether it can get the keyboard's focus.
 - `String? semanticLabel`: Its name, for a screen reader.
 
 ## Browse the stops

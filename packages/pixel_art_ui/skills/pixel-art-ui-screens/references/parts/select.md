@@ -21,17 +21,17 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `String? hintText`: The words in the well when nothing is chosen.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
-- `bool required = false`: Whether a choice is required: a star after the label, and said.
+- `bool required = false`: Whether it must be filled in.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `WidgetStatesController? statesController`: Its states, to read or to set.
-- `PixelStyle? menuStyle`: Overrides, over `PixelThemeData.menuStyle`, for the menu's window (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; `sideColor` its frame) and each row in its states (`foregroundColor` the words, `overlayColor` the lit row's face).
+- `WidgetStatesController? statesController`: The states it shows; null creates a controller.
+- `PixelStyle? menuStyle`: The style of its menu, over `PixelThemeData.menuStyle`.
 
 ## Its pieces
 
 `PixelSelectItem<T>(…)`
 
-- `required T value`: The value chosen.
-- `required String label`: Its words.
+- `required T value`: The value.
+- `required String label`: The label.
 - `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).

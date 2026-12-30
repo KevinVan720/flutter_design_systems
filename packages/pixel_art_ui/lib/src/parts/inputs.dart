@@ -20,9 +20,8 @@ import 'text_field.dart';
 // its height: fourteen art pixels square.
 const int _glyphKey = 14;
 
-/// A glyph key's face in [states]: the glyph alone, a dither of the well's
-/// band under it when hovered (denser when held), the corner brackets round
-/// it when focused.
+/// A small button in a field: only an icon, with a background when hovered or
+/// pressed.
 class _GlyphKeyFace extends StatelessWidget {
   const _GlyphKeyFace({
     required this.icon,
@@ -69,11 +68,10 @@ class _GlyphKeyFace extends StatelessWidget {
   }
 }
 
-/// A glyph key inside a field's well: a search's clear key, a password's
-/// eye, an app's own. The glyph alone, a dither under it when hovered or
-/// held, the corner brackets round it when focused; a line of words high,
-/// so the well keeps its height. Put it in [PixelTextField.trailing] (or
-/// `leading`).
+/// A small button at the start or the end of a field, such as one that clears
+/// it.
+///
+/// Give it to [PixelTextField.leading] or [PixelTextField.trailing].
 ///
 /// ```dart
 /// PixelTextField(labelText: 'Link', trailing: PixelFieldButton(icon: const PixelIcon(PixelIcons.link), semanticLabel: 'Copy', onPressed: copy))
@@ -81,7 +79,7 @@ class _GlyphKeyFace extends StatelessWidget {
 ///
 /// {@category Forms}
 class PixelFieldButton extends StatelessWidget {
-  /// A key showing [icon].
+  /// A button with [icon].
   const PixelFieldButton({
     super.key,
     required this.icon,
@@ -92,25 +90,25 @@ class PixelFieldButton extends StatelessWidget {
     this.style,
   });
 
-  /// Its glyph: usually a [PixelIcon].
+  /// The icon, such as a [PixelIcon].
   final Widget icon;
 
-  /// Called on a tap, Enter or Space; null turns it off.
+  /// Called when pressed; null disables it.
   final VoidCallback? onPressed;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Whether it is a toggle and on: its glyph inked; null, not a toggle.
+  /// Whether it is on, for a button that switches something on and off; null
+  /// for any other.
   final bool? selected;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, for each state: the glyph (`iconColor`, `foregroundColor`),
-  /// the dither under it (`overlayColor`) and the cursor (`mouseCursor`).
+  /// Its style.
   ///
-  /// Reads only `foregroundColor`, `iconColor`, `overlayColor` and
+  /// Uses only `foregroundColor`, `iconColor`, `overlayColor` and
   /// `mouseCursor`.
   final PixelStyle? style;
 
@@ -138,8 +136,7 @@ class PixelFieldButton extends StatelessWidget {
   }
 }
 
-/// A search field: a text field with the magnifier at its start and, while
-/// it holds words, a clear key at its end. Enter searches.
+/// A search field, with a button that clears it once it has text.
 ///
 /// ```dart
 /// PixelSearchField(hintText: 'Title or author', onChanged: (q) => setState(() => query = q))
@@ -162,26 +159,25 @@ class PixelSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Its name for a screen reader when there is no [labelText]; the
-  /// localized "Search" when both are null.
+  /// The name for a screen reader; "Search" when this and [labelText] are null.
   final String? semanticLabel;
 
-  /// Called as the words change (and with an empty string when cleared).
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader searches.
+  /// Called with the text when Enter is pressed.
   final ValueChanged<String>? onSubmitted;
 
   /// Whether it can be used.
@@ -190,9 +186,8 @@ class PixelSearchField extends StatefulWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.textFieldStyle], as
-  /// [PixelTextField.style] reads them; the magnifier and the clear key take
-  /// its `iconColor`.
+  /// Its style, as in [PixelTextField.style]. The `iconColor` is also that of
+  /// its icon and its clear button.
   final PixelStyle? style;
 
   @override
@@ -261,8 +256,7 @@ class _PixelSearchFieldState extends State<PixelSearchField> {
   }
 }
 
-/// A password field: the words hidden as dots, an eye at its end that
-/// shows them (and hides them again).
+/// A text field for a password, with a button to show it.
 ///
 /// ```dart
 /// PixelPasswordField(labelText: 'Password', controller: password)
@@ -289,7 +283,7 @@ class PixelPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -307,29 +301,31 @@ class PixelPasswordField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Called as the words change.
+  /// Called with the text when it changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the reader submits.
+  /// Called with the text when the user presses Enter, or the button for done
+  /// on an on-screen keyboard.
   final ValueChanged<String>? onSubmitted;
 
-  /// Checks the words in a `RawForm`, as [PixelTextField.validator].
+  /// Checks the text in a `RawForm`: it returns the error text, or null when
+  /// all is well.
   final FormFieldValidator<String>? validator;
 
-  /// Called with the words when the form is saved.
+  /// Called with the text when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// Whether it has to be filled in.
+  /// Whether it must be filled in. The label then has a mark.
   final bool required;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// What autofill may offer.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// Overrides, over [PixelThemeData.textFieldStyle], as
-  /// [PixelTextField.style] reads them; the eye takes its `iconColor`.
+  /// Its style, as in [PixelTextField.style]. The `iconColor` is also that of
+  /// its button.
   final PixelStyle? style;
 
   @override
@@ -365,9 +361,8 @@ class PixelPasswordField extends StatelessWidget {
   );
 }
 
-/// A one-time code: a row of small wells, a figure each. The well the next
-/// figure goes in carries the corner brackets and the caret; a hidden code
-/// shows a block for each figure. Pasting a whole code fills every well.
+/// A field for a one-time code, with a box for each digit. Pasting fills them
+/// all.
 ///
 /// ```dart
 /// PixelOtpField(labelText: 'Code from the app', onCompleted: verify)
@@ -375,7 +370,7 @@ class PixelPasswordField extends StatelessWidget {
 ///
 /// {@category Forms}
 class PixelOtpField extends StatelessWidget {
-  /// A code of [length] figures.
+  /// A field for a code of [length] digits.
   const PixelOtpField({
     super.key,
     this.length = 6,
@@ -393,31 +388,32 @@ class PixelOtpField extends StatelessWidget {
     this.style,
   });
 
-  /// How many figures.
+  /// How many digits the code has.
   final int length;
 
-  /// Holds the figures; the field keeps its own when null.
+  /// The controller; null creates one.
   final RawOtpController? controller;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Called as the figures change.
+  /// Called with the digits typed so far.
   final ValueChanged<String>? onChanged;
 
-  /// Called once every well holds a figure.
+  /// Called with the code when it is complete.
   final ValueChanged<String>? onCompleted;
 
-  /// The words over the wells.
+  /// The label.
   final String? labelText;
 
-  /// Help under the wells.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the code, under the wells.
+  /// The error text, shown instead of [helperText]; null when there is no
+  /// error.
   final String? errorText;
 
-  /// Whether the figures show as blocks.
+  /// Whether the digits are hidden.
   final bool obscureText;
 
   /// Whether it can be used.
@@ -426,18 +422,15 @@ class PixelOtpField extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it when there is no [labelText]; null reads
-  /// the localized "One-time code".
+  /// The name for a screen reader, when there is no [labelText]; "One-time
+  /// code" in the app's language when null.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.otpFieldStyle] (then
-  /// [PixelThemeData.textFieldStyle]), for each well's state (the one the
-  /// next figure goes in focused): its face (`backgroundColor`), outline
-  /// (`sideColor`), figure (`foregroundColor`, `textStyle`) and size
-  /// (`minimumSize`, 14 by 20 art pixels of its own).
+  /// Its style, over [PixelThemeData.otpFieldStyle], then
+  /// [PixelThemeData.textFieldStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `minimumSize` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `minimumSize`, `textStyle` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -559,9 +552,10 @@ class _OtpWell extends StatelessWidget {
   }
 }
 
-/// A number with steps: the figure typed in a well, a minus and a plus key
-/// at its end. Up and Down step it, Page Up and Page Down by ten steps,
-/// Home and End go to [min] and [max]; holding a key repeats.
+/// A text field for a number, with buttons for less and more.
+///
+/// The up and down arrow keys change it by [step], Page Up and Page Down by
+/// [pageStep].
 ///
 /// ```dart
 /// PixelNumberField(labelText: 'Copies', value: copies, min: 1, max: 9, onChanged: (v) => setState(() => copies = v))
@@ -569,7 +563,7 @@ class _OtpWell extends StatelessWidget {
 ///
 /// {@category Forms}
 class PixelNumberField extends StatelessWidget {
-  /// A number field showing [value].
+  /// A number field with [value].
   const PixelNumberField({
     super.key,
     required this.value,
@@ -591,29 +585,29 @@ class PixelNumberField extends StatelessWidget {
     this.style,
   });
 
-  /// The number shown; null, empty.
+  /// The number; null for none.
   final double? value;
 
-  /// Called with the number as it is taken, or null when cleared; null
-  /// turns the field off.
+  /// Called with the new number, or with null when the field is cleared; null
+  /// disables it.
   final ValueChanged<double?>? onChanged;
 
-  /// The least value; null, none.
+  /// The lowest number; no limit when null.
   final double? min;
 
-  /// The greatest value; null, none.
+  /// The highest number; no limit when null.
   final double? max;
 
-  /// What a step moves by.
+  /// How much a button or an arrow key changes the number.
   final double step;
 
-  /// What Page Up and Page Down move by; null, ten steps.
+  /// How much Page Up and Page Down change it; ten times [step] when null.
   final double? pageStep;
 
-  /// The decimals a typed number keeps; null, as many as [step] has.
+  /// How many decimals a typed number keeps; as many as [step] has when null.
   final int? fractionDigits;
 
-  /// The text; null creates a controller.
+  /// The controller of the text; null creates one.
   final TextEditingController? controller;
 
   /// The focus node; null creates one.
@@ -622,7 +616,7 @@ class PixelNumberField extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
   /// Shown while it is empty.
@@ -634,15 +628,16 @@ class PixelNumberField extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// The name for a screen reader, where there is no [labelText].
+  /// The name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// How a screen reader says a value ("3 copies"); null, the figure.
+  /// Writes the number for a screen reader, such as "3 copies"; null reads only
+  /// the number.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Overrides, over [PixelThemeData.numberFieldStyle], for the minus and
-  /// plus keys in each state, as [PixelFieldButton.style] reads them. The
-  /// well is a text field's, under [PixelThemeData.textFieldStyle].
+  /// The style of its two buttons, over [PixelThemeData.numberFieldStyle], as
+  /// in [PixelFieldButton.style]. The field itself has
+  /// [PixelThemeData.textFieldStyle].
   final PixelStyle? style;
 
   @override
@@ -719,11 +714,8 @@ class PixelNumberField extends StatelessWidget {
   }
 }
 
-/// A combobox: a well to type in, with a down arrow, that suggests the
-/// [options] matching what is typed in a menu window under it. Arrows move
-/// through the suggestions, Enter takes one, Escape closes them. With
-/// [requireSelection] the words go back to the chosen option when the
-/// field is left on words that match none.
+/// A text field with a list of matching options, which opens while typing.
+/// Enter takes the highlighted option.
 ///
 /// ```dart
 /// PixelCombobox<String>(labelText: 'Author', options: authors, onSelected: (a) => setState(() => author = a))
@@ -731,7 +723,7 @@ class PixelNumberField extends StatelessWidget {
 ///
 /// {@category Forms}
 class PixelCombobox<T extends Object> extends StatefulWidget {
-  /// A combobox suggesting [options].
+  /// A combobox with [options].
   const PixelCombobox({
     super.key,
     required this.options,
@@ -751,16 +743,16 @@ class PixelCombobox<T extends Object> extends StatefulWidget {
 
   static String _words(Object option) => option.toString();
 
-  /// What it suggests.
+  /// The options it suggests.
   final Iterable<T> options;
 
-  /// Called with the option taken.
+  /// Called with the option that is selected.
   final ValueChanged<T>? onSelected;
 
-  /// The chosen option; its words fill the well.
+  /// The selected option.
   final T? value;
 
-  /// An option's words.
+  /// The text of an option.
   final String Function(T option) displayStringForOption;
 
   /// The label above it.
@@ -775,7 +767,8 @@ class PixelCombobox<T extends Object> extends StatefulWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether only an option may stand in the well.
+  /// Whether only an option can stay in the field. When it loses the focus, any
+  /// other text goes back to the selected option.
   final bool requireSelection;
 
   /// Whether it can be used.
@@ -784,13 +777,11 @@ class PixelCombobox<T extends Object> extends StatefulWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Overrides, over [PixelThemeData.textFieldStyle], for the well, as
-  /// [PixelTextField.style] reads them; the arrow takes its `iconColor`.
+  /// The style of the field, as in [PixelTextField.style]. The `iconColor` is
+  /// also that of the arrow.
   final PixelStyle? style;
 
-  /// Overrides, over [PixelThemeData.menuStyle], for the suggestions'
-  /// window and rows, as [PixelMenuWindow.style] and [PixelMenuRow.style]
-  /// read them.
+  /// The style of the list of options, over [PixelThemeData.menuStyle].
   final PixelStyle? menuStyle;
 
   @override
@@ -870,13 +861,10 @@ class _PixelComboboxState<T extends Object> extends State<PixelCombobox<T>> {
   }
 }
 
-/// A file box: a dotted box with the upload glyph and [buttonLabel], itself
-/// the key that opens the app's own file chooser ([onPressed]: the picking
-/// is the app's, through `file_selector` or the like). A pointer over it
-/// dithers it; the keyboard's focus puts the corner brackets round it. The
-/// chosen [files] sit under it by name, each in a small well with a key
-/// that takes it away. An app that takes drops sets [dragging] while a file
-/// is over the box, and it dithers as under a pointer.
+/// A place to press and choose files, with a list of [files] below.
+///
+/// It doesn't open a file chooser and doesn't take a drop by itself. Open the
+/// chooser in [onPressed]; for a drop, use a package and set [dragging].
 ///
 /// ```dart
 /// PixelFileUpload(buttonLabel: const Text('Choose a cover'), files: names, onPressed: chooseFiles, onRemoved: removeFile)
@@ -884,7 +872,7 @@ class _PixelComboboxState<T extends Object> extends State<PixelCombobox<T>> {
 ///
 /// {@category Forms}
 class PixelFileUpload extends StatelessWidget {
-  /// A file box holding [files].
+  /// A place for files, with [files] below it.
   const PixelFileUpload({
     super.key,
     required this.onPressed,
@@ -899,23 +887,22 @@ class PixelFileUpload extends StatelessWidget {
     this.style,
   });
 
-  /// Opens the app's file chooser; null turns the box off.
+  /// Called when pressed, to open a file chooser; null disables it.
   final VoidCallback? onPressed;
 
-  /// The box's words ("Choose a file", "Drop files here or choose
-  /// them"): what the app's chooser does.
+  /// The label of the button.
   final Widget buttonLabel;
 
-  /// The files chosen, by name.
+  /// The names of the chosen files.
   final List<String> files;
 
-  /// Called with the index of a file to take away; null shows no keys.
+  /// Called with the index of the file to remove; null leaves the buttons out.
   final ValueChanged<int>? onRemoved;
 
-  /// The label above it.
+  /// The label.
   final String? labelText;
 
-  /// What to attach, and how big, over the box; null for none.
+  /// A text above the box, such as what to attach and how large it can be.
   final Widget? message;
 
   /// The help text under it.
@@ -924,20 +911,13 @@ class PixelFileUpload extends StatelessWidget {
   /// The error text under it.
   final String? errorText;
 
-  /// Whether a dragged file is over the box: it dithers, as under a
-  /// pointer, until the file leaves or is let go. A box that is off stays
-  /// as it is.
+  /// Whether a dragged file is over it.
   final bool dragging;
 
-  /// Overrides, over [PixelThemeData.fileUploadStyle], for the box in each
-  /// state: its face (`backgroundColor`), its dotted line (`sideColor`; an
-  /// error keeps the danger colour), its words and glyph
-  /// (`foregroundColor`), its room (`padding`, 8 art pixels a side of its
-  /// own), its least size (`minimumSize`, 44 art pixels high of its own)
-  /// and the cursor (`mouseCursor`).
+  /// Its style, over [PixelThemeData.fileUploadStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `padding`, `minimumSize` and `mouseCursor`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `padding`,
+  /// `minimumSize`, `mouseCursor` and `slots`.
   final PixelStyle? style;
 
   @override

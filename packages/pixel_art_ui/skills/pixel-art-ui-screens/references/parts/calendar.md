@@ -20,7 +20,7 @@ An inline calendar keeps a month on the page, where people choose a day.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; every day between the bounds when null.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 
-`PixelCalendar.range(…)`: A calendar choosing a span: a first press its start, a second its end. Also takes `required ValueChanged<PixelDateRange>? onRangeChanged`, `PixelDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
+`PixelCalendar.range(…)`: A calendar to choose a range: first its start, then its end. Also takes `required ValueChanged<PixelDateRange>? onRangeChanged`, `PixelDateRange? selectedRange`, `int months = 1`, `List<RawNamedDateRange> namedRanges = const []`. Without `onDateChanged`, `selectedDate`.
 
 ## Its pieces
 

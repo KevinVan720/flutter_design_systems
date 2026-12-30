@@ -8,7 +8,8 @@ import 'package:flutter/widgets.dart';
 import 'grid.dart';
 import 'shape.dart';
 
-/// The 4 x 4 ordered-dither (Bayer) thresholds, 0 to 15.
+/// The order in which dots are added to a pattern of 4 by 4 as it gets denser,
+/// from 0 to 15.
 ///
 /// {@category Grid}
 const List<List<int>> pixelBayer4 = [
@@ -22,9 +23,9 @@ const List<List<int>> pixelBayer4 = [
 // still draws an old tile keeps its own reference.
 final Map<(int, int), ui.Image> _tiles = {};
 
-/// Disposes the dither tiles Pixel keeps between frames. Tests that track
-/// leaks call it after each test (`tearDown(debugPixelDisposeTiles)`); an
-/// app never needs it.
+/// Deletes the images of dot patterns that Pixel keeps. A test that looks for
+/// leaks calls it after each test, with `tearDown(debugPixelDisposeTiles)`; an
+/// app doesn't need it.
 @visibleForTesting
 void debugPixelDisposeTiles() {
   for (final image in _tiles.values) {
@@ -56,8 +57,8 @@ ui.Image _tile(int level, Color ink) {
   return _tiles[key] = image;
 }
 
-/// A one-colour bitmap: rows of `#` (ink) and anything else (clear), one
-/// character an art pixel.
+/// A picture in one colour, given as rows of text: `#` is a pixel, anything
+/// else is empty.
 ///
 /// ```dart
 /// final arrow = PixelBitmap(const ['#..', '##.', '###', '##.', '#..']);
@@ -66,19 +67,19 @@ ui.Image _tile(int level, Color ink) {
 /// {@category Grid}
 @immutable
 class PixelBitmap {
-  /// The bitmap drawn by [rows].
+  /// A picture drawn by [rows].
   PixelBitmap(List<String> rows)
     : width = rows.isEmpty ? 0 : rows.first.length,
       height = rows.length,
       runs = _runs(rows);
 
-  /// Its width in art pixels.
+  /// The width in art pixels.
   final int width;
 
-  /// Its height in art pixels.
+  /// The height in art pixels.
   final int height;
 
-  /// Its ink as rectangles (x, y, width, height).
+  /// The pixels as rectangles: x, y, width and height.
   final List<(int, int, int, int)> runs;
 
   static List<(int, int, int, int)> _runs(List<String> rows) {
@@ -102,16 +103,16 @@ class PixelBitmap {
   }
 }
 
-/// Draws in whole art pixels from an origin on the art grid: rectangles,
-/// shapes, runs, ordered dither and bitmaps, every one without anti-aliasing.
+/// Draws rectangles, shapes, dot patterns and pictures in art pixels, with
+/// sharp edges.
 ///
-/// [width] and [height] are the box's size in art pixels. Coordinates run
-/// from the top left; [startRect] measures from the start edge, so a right
-/// to left box mirrors it.
+/// An art pixel is one square of [grid]. Positions are from the top left;
+/// [startRect] counts from the start side instead.
 ///
 /// {@category Grid}
 class PixelCanvas {
-  /// A canvas over [canvas] from [origin], [width] by [height] art pixels.
+  /// Draws on [canvas] from [origin], in an area [width] by [height] art pixels
+  /// large.
   PixelCanvas(
     this.canvas,
     this.origin,
@@ -123,32 +124,32 @@ class PixelCanvas {
     this.gridY = 0,
   });
 
-  /// The canvas painted on.
+  /// The canvas it draws on.
   final Canvas canvas;
 
-  /// The top left of art pixel (0, 0), on the art grid.
+  /// The position of art pixel (0, 0). It must be on the grid.
   final Offset origin;
 
-  /// The art grid.
+  /// The grid.
   final PixelGrid grid;
 
-  /// The box's width in art pixels.
+  /// The width in art pixels.
   final int width;
 
-  /// The box's height in art pixels.
+  /// The height in art pixels.
   final int height;
 
-  /// The box's text direction: right to left mirrors start and end.
+  /// The text direction, which says where the start side is.
   final TextDirection textDirection;
 
-  /// The origin's column on the view's art grid, which keeps dither patterns
-  /// in phase from box to box.
+  /// The column of [origin] on the grid of the whole window, so that dot
+  /// patterns beside each other fit together.
   final int gridX;
 
-  /// The origin's row on the view's art grid.
+  /// The row of [origin] on the grid of the whole window.
   final int gridY;
 
-  /// Whether start is the right.
+  /// Whether the start side is on the right.
   bool get rtl => textDirection == TextDirection.rtl;
 
   final Paint _paint = Paint()..isAntiAlias = false;
@@ -167,11 +168,11 @@ class PixelCanvas {
     canvas.drawRect(_rect(x, y, w, h), _paint);
   }
 
-  /// [rect], with [x] measured from the start edge.
+  /// As [rect], with [x] counted from the start side.
   void startRect(int x, int y, int w, int h, Color color) =>
       rect(rtl ? width - x - w : x, y, w, h, color);
 
-  /// Fills [runs] with [color], moved by [dx], [dy].
+  /// Fills [runs] with [color], moved by [dx] and [dy].
   void runs(PixelRuns runs, Color color, {int dx = 0, int dy = 0}) {
     if (color.a == 0) return;
     for (final (x, y, w, h) in runs.rects()) {
@@ -179,12 +180,12 @@ class PixelCanvas {
     }
   }
 
-  /// Fills [shape] with [color], moved by [dx], [dy].
+  /// Fills [shape] with [color], moved by [dx] and [dy].
   void shape(PixelShape shape, Color color, {int dx = 0, int dy = 0}) =>
       runs(shape.fill(), color, dx: dx, dy: dy);
 
-  /// Ordered dither: [ink] on [level] of every 16 art pixels of the rect, in
-  /// the Bayer order, in phase with the view's grid.
+  /// Fills a rectangle with a pattern of dots in [ink]. [level] says how many
+  /// of 16 pixels are filled.
   void dither(int x, int y, int w, int h, Color ink, int level) {
     if (level <= 0 || w <= 0 || h <= 0 || ink.a == 0) return;
     if (level >= 16) return rect(x, y, w, h, ink);
@@ -211,7 +212,7 @@ class PixelCanvas {
     _paint.shader = null;
   }
 
-  /// [dither] inside [shape], moved by [dx], [dy].
+  /// As [dither], inside [shape], moved by [dx] and [dy].
   void ditherShape(
     PixelShape shape,
     Color ink,
@@ -230,8 +231,8 @@ class PixelCanvas {
     });
   }
 
-  /// Draws [bitmap] at [x], [y] in [color], each bit [scale] art pixels,
-  /// mirrored when [mirror].
+  /// Draws [bitmap] at [x], [y] in [color]. Each of its pixels is [scale] art
+  /// pixels wide; [mirror] swaps left and right.
   void bitmap(
     PixelBitmap bitmap,
     int x,
@@ -247,15 +248,14 @@ class PixelCanvas {
   }
 }
 
-/// Paints on a [PixelCanvas].
+/// Draws on a [PixelCanvas].
 typedef PixelPainterCallback = void Function(PixelCanvas canvas);
 
-/// Paints in art pixels behind its child ([painter]) and over it
-/// ([foregroundPainter]), from an origin moved onto the art grid.
+/// Draws in art pixels behind its child ([painter]) or over it
+/// ([foregroundPainter]).
 ///
-/// With [size] it is that many art pixels; else it takes its child's size
-/// made up to whole art pixels, at least [minSize]. [repaint] repaints it
-/// when it changes.
+/// It is [size] art pixels large; when [size] is null, it is as large as its
+/// child, rounded up to whole art pixels.
 ///
 /// ```dart
 /// PixelPaint(
@@ -266,7 +266,7 @@ typedef PixelPainterCallback = void Function(PixelCanvas canvas);
 ///
 /// {@category Grid}
 class PixelPaint extends SingleChildRenderObjectWidget {
-  /// Paints [painter] and [foregroundPainter] round [child].
+  /// Draws [painter] behind [child] and [foregroundPainter] over it.
   const PixelPaint({
     super.key,
     this.painter,
@@ -277,19 +277,19 @@ class PixelPaint extends SingleChildRenderObjectWidget {
     super.child,
   });
 
-  /// Paints behind the child.
+  /// Draws behind the child.
   final PixelPainterCallback? painter;
 
-  /// Paints over the child.
+  /// Draws over the child.
   final PixelPainterCallback? foregroundPainter;
 
-  /// Its size in art pixels (width, height); null to take the child's.
+  /// The width and height in art pixels; null takes the size of the child.
   final (int, int)? size;
 
-  /// The least size in art pixels when it takes its child's.
+  /// The smallest width and height in art pixels, when [size] is null.
   final (int, int)? minSize;
 
-  /// Repaints when it notifies.
+  /// Draws again when this notifies, such as an animation.
   final Listenable? repaint;
 
   @override
@@ -316,11 +316,11 @@ class PixelPaint extends SingleChildRenderObjectWidget {
   }
 }
 
-/// [PixelPaint]'s render object.
+/// The render object of a [PixelPaint].
 ///
 /// {@category Grid}
 class RenderPixelPaint extends RenderProxyBox {
-  /// Paints [painter] and [_foregroundPainter] on [grid].
+  /// Draws [painter] on [grid].
   RenderPixelPaint({
     required PixelGrid grid,
     required TextDirection textDirection,
@@ -336,7 +336,7 @@ class RenderPixelPaint extends RenderProxyBox {
        _minSize = minSize, // ignore: prefer_initializing_formals
        _repaint = repaint; // ignore: prefer_initializing_formals
 
-  /// The art grid.
+  /// The grid.
   PixelGrid get grid => _grid;
   PixelGrid _grid;
   set grid(PixelGrid value) {
@@ -345,7 +345,7 @@ class RenderPixelPaint extends RenderProxyBox {
     markNeedsLayout();
   }
 
-  /// The text direction the painters draw in.
+  /// The text direction, which says where the start side is.
   TextDirection get textDirection => _textDirection;
   TextDirection _textDirection;
   set textDirection(TextDirection value) {
@@ -354,7 +354,7 @@ class RenderPixelPaint extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// Paints behind the child.
+  /// Draws behind the child.
   PixelPainterCallback? get painter => _painter;
   PixelPainterCallback? _painter;
   set painter(PixelPainterCallback? value) {
@@ -362,7 +362,7 @@ class RenderPixelPaint extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// Paints over the child.
+  /// Draws over the child.
   PixelPainterCallback? get foregroundPainter => _foregroundPainter;
   PixelPainterCallback? _foregroundPainter;
   set foregroundPainter(PixelPainterCallback? value) {
@@ -370,7 +370,7 @@ class RenderPixelPaint extends RenderProxyBox {
     markNeedsPaint();
   }
 
-  /// The size in art pixels, or null to take the child's.
+  /// The width and height in art pixels; null takes the size of the child.
   (int, int)? get artSize => _artSize;
   (int, int)? _artSize;
   set artSize((int, int)? value) {
@@ -379,7 +379,7 @@ class RenderPixelPaint extends RenderProxyBox {
     markNeedsLayout();
   }
 
-  /// The least size in art pixels.
+  /// The smallest width and height in art pixels, when [artSize] is null.
   (int, int)? get minSize => _minSize;
   (int, int)? _minSize;
   set minSize((int, int)? value) {
@@ -388,7 +388,7 @@ class RenderPixelPaint extends RenderProxyBox {
     markNeedsLayout();
   }
 
-  /// Repaints when it notifies.
+  /// Draws again when this notifies, such as an animation.
   Listenable? get repaint => _repaint;
   Listenable? _repaint;
   set repaint(Listenable? value) {

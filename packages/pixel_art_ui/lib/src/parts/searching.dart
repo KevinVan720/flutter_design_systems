@@ -9,7 +9,7 @@ import 'common.dart';
 import 'progress.dart' show PixelSpinner;
 import 'select.dart' show PixelMenuRow;
 
-/// The ring of blocks and its word.
+/// What a list of options shows while it searches: a spinner and a text.
 Widget pixelSearching(BuildContext context) {
   final theme = PixelTheme.of(context);
   final grid = PixelGrid.of(context);
@@ -34,8 +34,8 @@ Widget pixelSearching(BuildContext context) {
   );
 }
 
-/// What happened, and Try again as an option's row, lit while the keys are on
-/// it: the focus stays in the field.
+/// What a list of options shows when its search failed, with a row to try
+/// again. The focus stays in the field.
 Widget pixelSearchFailed(
   BuildContext context,
   RawSearchError error, {

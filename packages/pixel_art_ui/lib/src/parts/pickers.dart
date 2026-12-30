@@ -37,11 +37,10 @@ int _lineArt(BuildContext context, TextStyle style, int room, int least) {
   return art;
 }
 
-/// A wheel: columns of words in a well that turn under a lit band, the
-/// chosen row between two cursor bars, as a menu's lit row. The rows stay
-/// flat and on the grid as they turn (no curve, no blur), clipped at the
-/// well's rim. A drag or a fling turns a column; Up and Down
-/// step the one the keys are on, bracketed.
+/// Columns of values that turn when they are dragged, such as hours and
+/// minutes.
+///
+/// The up and down arrow keys turn them too.
 ///
 /// ```dart
 /// PixelWheelPicker(columns: [PixelWheelColumn(itemCount: 24, itemLabel: (i) => '$i', semanticLabel: 'Hour')], selection: const [9], onChanged: (s) => setState(() => at = s))
@@ -49,7 +48,7 @@ int _lineArt(BuildContext context, TextStyle style, int room, int least) {
 ///
 /// {@category Forms}
 class PixelWheelPicker extends StatelessWidget {
-  /// A wheel at [selection].
+  /// A picker with [columns] at [selection].
   const PixelWheelPicker({
     super.key,
     required this.columns,
@@ -60,28 +59,25 @@ class PixelWheelPicker extends StatelessWidget {
     this.style,
   });
 
-  /// Its columns, for the current [selection].
+  /// The columns.
   final List<PixelWheelColumn> columns;
 
-  /// The chosen row of each column.
+  /// The index of the chosen value in each column.
   final List<int> selection;
 
-  /// Called with the new rows; null turns it off.
+  /// Called with the new indexes; null disables it.
   final ValueChanged<List<int>>? onChanged;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// How many rows show.
+  /// How many values of a column show at once.
   final int visibleItemCount;
 
-  /// Overrides, over [PixelThemeData.wheelPickerStyle]: the well
-  /// (`backgroundColor`, `sideColor`), the chosen row's words
-  /// (`foregroundColor`, `textStyle`), the band (`overlayColor`) and a
-  /// row's least height (`minimumSize`, whole art pixels).
+  /// Its style, over [PixelThemeData.wheelPickerStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `overlayColor`, `textStyle` and `minimumSize`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `overlayColor`, `textStyle`, `minimumSize` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -183,12 +179,8 @@ class PixelWheelPicker extends StatelessWidget {
   }
 }
 
-/// A colour picker in blocks: a field of the hue's shades (across its
-/// saturation, up its brightness) set as a mosaic of art-pixel tiles, a hue
-/// strip under it (and an alpha strip over a checker with [showAlpha]), each
-/// framed; the colour's swatch and its hex code. The thumbs are pixel rings,
-/// bracketed when the keys hold them. Each part is a slider to the keys and a
-/// screen reader.
+/// A colour picker: an area for saturation and brightness, a slider for the hue
+/// and one for the opacity, and the colour with its hex code.
 ///
 /// ```dart
 /// PixelColorPicker(value: ink, onChanged: (c) => setState(() => ink = c))
@@ -208,18 +200,15 @@ class PixelColorPicker extends StatefulWidget {
   /// The colour.
   final Color value;
 
-  /// Called with the new colour.
+  /// Called with the new colour, also while dragging.
   final ValueChanged<Color> onChanged;
 
-  /// Whether it offers the colour's alpha.
+  /// Whether the opacity can be chosen too.
   final bool showAlpha;
 
-  /// Overrides, over [PixelThemeData.colorPickerStyle]: the frames
-  /// (`sideColor`), the hex code (`foregroundColor`, `textStyle`) and the
-  /// mosaic's tile (`minimumSize`'s width, whole art pixels; 6 of its own).
+  /// Its style, over [PixelThemeData.colorPickerStyle].
   ///
-  /// Reads only `foregroundColor`, `sideColor`, `textStyle` and
-  /// `minimumSize`.
+  /// Uses only `foregroundColor`, `sideColor`, `textStyle` and `minimumSize`.
   final PixelStyle? style;
 
   @override
@@ -418,12 +407,9 @@ class _PixelColorPickerState extends State<PixelColorPicker> {
   }
 }
 
-/// A ruler: a value picked on a scale of ticks that scrolls under a fixed
-/// pointer, the value written over it. The ticks are one art pixel wide, a
-/// major one every [majorEvery] steps taller and labelled; the pointer is a
-/// notch in the fill colour over the middle; the scale is clipped at the
-/// well's rim. A drag or a fling moves it; the keys work it as a
-/// slider, bracketed.
+/// A ruler to drag, for choosing a number such as a weight.
+///
+/// The arrow keys move it by [step].
 ///
 /// ```dart
 /// PixelRulerPicker(value: kg, min: 30, max: 200, semanticLabel: 'Weight', onChanged: (v) => setState(() => kg = v))
@@ -447,43 +433,42 @@ class PixelRulerPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The picked value.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with the value as it moves; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// The least value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The step between ticks.
+  /// How much one step changes the value.
   final double step;
 
-  /// How many steps between labelled ticks.
+  /// How many steps are between two long marks. The long marks have numbers,
+  /// unless these would be too close.
   final int majorEvery;
 
-  /// How a value is written; null: the locale's decimal.
+  /// Writes a value, such as "62.5 kg", also for a screen reader; the number
+  /// when null.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag starts.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Overrides, over [PixelThemeData.rulerPickerStyle]: the well
-  /// (`backgroundColor`, `sideColor`), the ticks (`iconColor`), the
-  /// pointer (`overlayColor`) and the value (`foregroundColor`,
-  /// `textStyle`).
+  /// Its style, over [PixelThemeData.rulerPickerStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `iconColor`,
-  /// `sideColor`, `overlayColor` and `textStyle`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `iconColor`, `sideColor`,
+  /// `overlayColor`, `textStyle` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -643,11 +628,9 @@ class PixelRulerPicker extends StatelessWidget {
   }
 }
 
-/// A dial: a value picked round an arc, as a thermostat or a volume knob. A
-/// round key in the middle with a notch pointing at the value and the value
-/// written in it, a track of pixels round it lit in the fill colour up to the
-/// value. A press or a drag points it; the keys work it as a
-/// slider, bracketed.
+/// A dial to turn, for choosing a number such as a temperature.
+///
+/// The arrow keys move it by [step].
 ///
 /// ```dart
 /// PixelDialPicker(value: heat, min: 10, max: 30, step: 0.5, semanticLabel: 'Temperature', onChanged: (v) => setState(() => heat = v))
@@ -671,43 +654,41 @@ class PixelDialPicker extends StatelessWidget {
     this.style,
   });
 
-  /// The picked value.
+  /// The value, between [min] and [max].
   final double value;
 
-  /// Called with the value as it moves; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
   /// The least value.
   final double min;
 
-  /// The greatest value.
+  /// The largest value.
   final double max;
 
-  /// The step it settles on.
+  /// How much one step changes the value.
   final double step;
 
-  /// How many labelled ticks the arc carries.
+  /// How many marks are around the dial, with both ends.
   final int tickCount;
 
-  /// How a value is written; null: the locale's decimal.
+  /// Writes a value, such as "21.5°", also for a screen reader; the number when
+  /// null.
   final String Function(double value, RawWidgetsLocalizations words)? format;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Called when a drag starts.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Overrides, over [PixelThemeData.dialPickerStyle]: the knob
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the lit track
-  /// (`overlayColor`), the value (`foregroundColor`, `textStyle`) and
-  /// its size (`minimumSize`, whole art pixels; 64 of its own).
+  /// Its style, over [PixelThemeData.dialPickerStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `overlayColor`,
-  /// `textStyle`, `minimumSize` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`,
+  /// `overlayColor`, `textStyle`, `minimumSize` and `slots`.
   final PixelStyle? style;
 
   @override

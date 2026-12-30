@@ -7,15 +7,11 @@ import '../theme/style.dart';
 import '../theme/theme.dart';
 import 'stepped.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of text.
-/// When [value] changes, the new piece unrolls over the old one row by row, as
-/// the look's menus do; the width follows. Changed back half way, it goes back
-/// the way it came. Under Reduce Motion the size changes at once and the pieces
-/// fade for a moment.
+/// Shows something small, such as a word or an icon, and animates the change to
+/// another.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that held
-/// the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// A screen reader isn't told about the change; when it must be, put a
+/// `Semantics(liveRegion: true)` around it.
 ///
 /// ```dart
 /// PixelSwap<bool>(
@@ -24,7 +20,7 @@ import 'stepped.dart';
 /// )
 /// ```
 class PixelSwap<T> extends StatelessWidget {
-  /// Shows [builder]'s piece for [value].
+  /// Shows what [builder] builds for [value].
   const PixelSwap({
     super.key,
     required this.value,
@@ -33,19 +29,20 @@ class PixelSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// The value. When it changes, the new content takes the place of the old
+  /// one.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the content for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: the old one stays where
-  /// it stands.
+  /// Where the content stands while the size changes; null keeps the old one
+  /// where it is.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [PixelThemeData.swapStyle].
+  /// Its style, over [PixelThemeData.swapStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final PixelStyle? style;
 
   @override

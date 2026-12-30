@@ -19,17 +19,17 @@ A number field takes a number, typed or changed in steps.
 - `double? min`: The least it may be.
 - `double? max`: The most it may be.
 - `double step = 1`: What the minus and plus keys move it by.
-- `double? pageStep`: What Page Up and Page Down move by; null, ten steps.
-- `int? fractionDigits`: The decimals a typed number keeps; null, as many as `step` has.
-- `TextEditingController? controller`: The text; null creates a controller.
+- `double? pageStep`: How much Page Up and Page Down change it; ten times `step` when null.
+- `int? fractionDigits`: How many decimals a typed number keeps; as many as `step` has when null.
+- `TextEditingController? controller`: The controller of the text; null creates one.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
-- `String? labelText`: The label above it.
+- `String? labelText`: The label.
 - `String? hintText`: Shown while it is empty.
 - `String? helperText`: The help text under it.
 - `String? errorText`: The error text under it.
 - `String? semanticLabel`: Its name, for a screen reader, when there is no labelText.
-- `String Function(double)? semanticFormatterCallback`: How a screen reader says a value ("3 copies"); null, the figure.
+- `String Function(double)? semanticFormatterCallback`: Writes the number for a screen reader, such as "3 copies"; null reads only the number.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

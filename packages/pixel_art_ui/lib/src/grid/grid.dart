@@ -3,16 +3,11 @@ import 'dart:math' as math;
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
 
-/// The art grid: the look's pixel (an art pixel) as a whole number of device
-/// pixels.
+/// The grid that Pixel draws on. One square of it is an art pixel: 2 logical
+/// pixels wide by default, rounded to whole device pixels.
 ///
-/// An art pixel is [artPixel] logical pixels asked for, made a whole number of
-/// device pixels at [devicePixelRatio]: [devicePixels] is
-/// `max(1, round(artPixel * devicePixelRatio))`. [unit] is that art pixel in
-/// the layout's units, so at a device pixel ratio of 2.625 Pixel's 2-pixel art
-/// pixel is 5 device pixels, a unit of 1.905 logical pixels. Every Pixel part
-/// measures itself in whole units and draws from an origin moved onto the
-/// grid, so each art pixel covers the same device pixels at any density.
+/// Use [unit], [art] and [ceilExtent] to size components of your own in whole
+/// art pixels.
 ///
 /// ```dart
 /// final grid = PixelGrid.of(context);
@@ -22,7 +17,7 @@ import 'package:flutter/widgets.dart';
 /// {@category Grid}
 @immutable
 class PixelGrid with Diagnosticable {
-  /// The grid of [artPixel] logical pixels at [devicePixelRatio].
+  /// A grid whose art pixels are [artPixel] logical pixels wide.
   const PixelGrid({
     this.artPixel = PixelGrid.defaultArtPixel,
     required this.devicePixelRatio,
@@ -31,55 +26,57 @@ class PixelGrid with Diagnosticable {
   // The grid inside a [PixelDeviceBox], whose layout units are device pixels.
   const PixelGrid._scaled(this.artPixel, this.devicePixelRatio, this._scale);
 
-  /// Pixel's art pixel: 2 logical pixels.
+  /// The usual size of an art pixel: 2 logical pixels.
   static const double defaultArtPixel = 2;
 
-  /// The art pixel asked for, in logical pixels.
+  /// The size of an art pixel in logical pixels, before it is rounded to whole
+  /// device pixels.
   final double artPixel;
 
-  /// The view's device pixels per logical pixel.
+  /// The device pixels in a logical pixel.
   final double devicePixelRatio;
 
   // Layout units per logical pixel: 1, or the device pixel ratio inside a
   // device box.
   final double _scale;
 
-  /// One art pixel in whole device pixels.
+  /// The device pixels in an art pixel.
   int get devicePixels => math.max(1, (artPixel * devicePixelRatio).round());
 
-  /// One art pixel in layout units (logical pixels, outside a
-  /// [PixelDeviceBox]).
+  /// The size of an art pixel in logical pixels, or in device pixels inside a
+  /// [PixelDeviceBox].
   double get unit => devicePixels / devicePixelRatio * _scale;
 
-  /// Layout units per device pixel.
+  /// The size of a device pixel, in the same unit as [unit].
   double get devicePixel => _scale / devicePixelRatio;
 
-  /// [n] art pixels in layout units.
+  /// The size of [n] art pixels.
   double art(num n) => n * unit;
 
-  /// The whole art pixels [extent] holds.
+  /// How many whole art pixels fit into [extent].
   int floor(double extent) => (extent / unit + 1e-6).floor();
 
-  /// [extent] in art pixels, to the nearest.
+  /// [extent] in art pixels, rounded to the nearest.
   int round(double extent) => (extent / unit).round();
 
-  /// The whole art pixels that cover [extent].
+  /// How many art pixels it takes to cover [extent].
   int ceil(double extent) => (extent / unit - 1e-6).ceil();
 
-  /// [extent] cut down to whole art pixels.
+  /// [extent] rounded down to whole art pixels.
   double floorExtent(double extent) =>
       extent.isFinite ? floor(extent) * unit : extent;
 
-  /// [extent] made up to whole art pixels.
+  /// [extent] rounded up to whole art pixels.
   double ceilExtent(double extent) =>
       extent.isFinite ? ceil(extent) * unit : extent;
 
-  /// The grid inside a box laid out in device pixels.
+  /// The grid for content that is laid out in device pixels, as in a
+  /// [PixelDeviceBox].
   PixelGrid get inDevicePixels =>
       PixelGrid._scaled(artPixel, devicePixelRatio, devicePixelRatio);
 
-  /// The move, in layout units, that takes a box at [global] (logical, from
-  /// the view's top left) onto the art grid.
+  /// How far to move a box at [global], its position in the window, to place it
+  /// on the grid.
   Offset snap(Offset global) {
     final x = global.dx * devicePixelRatio, y = global.dy * devicePixelRatio;
     final ap = devicePixels;
@@ -87,8 +84,8 @@ class PixelGrid with Diagnosticable {
     return Offset((sx - x) * devicePixel, (sy - y) * devicePixel);
   }
 
-  /// The art grid in [context]: the nearest [PixelGridScope]'s, else Pixel's
-  /// art pixel at the view's device pixel ratio.
+  /// The grid for [context]: that of the nearest [PixelGridScope], or one of
+  /// [defaultArtPixel].
   static PixelGrid of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<PixelGridScope>()?.grid ??
       PixelGrid(devicePixelRatio: MediaQuery.devicePixelRatioOf(context));
@@ -113,14 +110,15 @@ class PixelGrid with Diagnosticable {
   }
 }
 
-/// Gives a subtree its [PixelGrid]. `PixelTheme` puts one over the app.
+/// Gives the widgets below it a [PixelGrid]. The theme has one for the whole
+/// app.
 ///
 /// {@category Grid}
 class PixelGridScope extends InheritedWidget {
   /// Gives [child] the [grid].
   const PixelGridScope({super.key, required this.grid, required super.child});
 
-  /// The grid below.
+  /// The grid.
   final PixelGrid grid;
 
   @override

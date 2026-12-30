@@ -9,15 +9,12 @@ import '../theme/theme.dart';
 import 'button.dart';
 import 'stepped.dart';
 
-/// Keeps a list at its end while rows come in there (a chat, a log, a live
-/// feed), and leaves it alone once its reader looks elsewhere; a key over its
-/// foot then goes back to the newest row, with the count of those that came
-/// since. The reader lets go with the wheel, a finger, a key, the scroll bar or
-/// by dragging over the text with a mouse. Under Reduce Motion the list stands
-/// at its new end at once.
+/// Keeps a list at its end while new rows arrive, as in a chat or a log. When
+/// the user scrolls away it stays there, and a button leads back to the newest
+/// row, with the number of new ones. With Reduce Motion it moves at once.
 ///
-/// In a chat, [keepInView] lets a long answer be read from its start: the list
-/// stands still once the question is at the top.
+/// In a chat, [keepInView] lets the user read a long answer from its beginning:
+/// the list stops when the question is at the top.
 ///
 /// ```dart
 /// PixelFollowEnd(
@@ -27,7 +24,7 @@ import 'stepped.dart';
 /// )
 /// ```
 class PixelFollowEnd extends StatelessWidget {
-  /// Follows the end of [child], scrolled by [controller].
+  /// Keeps [child] at its end.
   const PixelFollowEnd({
     super.key,
     required this.controller,
@@ -41,41 +38,38 @@ class PixelFollowEnd extends StatelessWidget {
     this.style,
   });
 
-  /// The controller [child] scrolls on.
+  /// The controller of the scroll view in [child].
   final ScrollController controller;
 
-  /// Any vertical scroll view on [controller], its newest row last.
+  /// A vertical scroll view with [controller].
   final Widget child;
 
-  /// The key of the row that following doesn't push out of the view, the last
-  /// question of a chat; the next question's key follows anew. Null: the list
-  /// always follows its end, as a log or a feed does.
+  /// The key of a row that must stay visible while rows are added, such as the
+  /// last question in a chat. When null, the list always goes to its end.
   final GlobalKey? keepInView;
 
-  /// Where the button stands over the list; its distance to the edges stays the
-  /// same. At [AlignmentDirectional.bottomEnd] it leaves the middle free, for
-  /// rows with buttons of their own.
+  /// Where the button stands.
   final AlignmentGeometry alignment;
 
-  /// How many rows came since the reader let go of the end
-  /// ([onFollowingChanged]); 0 shows no count.
+  /// How many rows are new since the user scrolled away, shown on the button; 0
+  /// shows none. Count them from [onFollowingChanged].
   final int newCount;
 
-  /// Told when the list lets go of its end, and when it follows again.
+  /// Called with whether the list stays at its end, when that changes.
   final ValueChanged<bool>? onFollowingChanged;
 
-  /// What a screen reader calls the button; null:
-  /// `RawWidgetsLocalizations.followEndLabel`, in the reader's language.
+  /// The name of the button for a screen reader;
+  /// `RawWidgetsLocalizations.followEndLabel` when null.
   final String? semanticLabel;
 
-  /// The words on the button for a count of new rows; null:
-  /// `RawWidgetsLocalizations.newCountLabel`.
+  /// Makes the label of the button from [newCount];
+  /// `RawWidgetsLocalizations.newCountLabel` when null.
   final String Function(int count)? newLabel;
 
-  /// This part's style, over [PixelThemeData.followEndStyle].
+  /// Its style, over [PixelThemeData.followEndStyle].
   ///
-  /// Reads only `motion` and `padding`: the button's distance to the edges, for
-  /// a page whose column stands further in than this part's own.
+  /// Uses only `motion`, and `padding` for the distance of the button from the
+  /// edges.
   final PixelStyle? style;
 
   @override

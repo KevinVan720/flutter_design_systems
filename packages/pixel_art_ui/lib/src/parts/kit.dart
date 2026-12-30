@@ -9,16 +9,15 @@ import '../theme/materials.dart';
 import '../theme/theme.dart';
 import 'common.dart';
 
-/// The pointer over a part that presses: a hand, an arrow when it is off.
+/// The mouse cursor for something that can be pressed: a hand, or an arrow when
+/// it is disabled.
 MouseCursor pixelClickCursor(Set<WidgetState> states) =>
     states.contains(WidgetState.disabled)
     ? SystemMouseCursors.basic
     : SystemMouseCursors.click;
 
-/// A box whose corners step in by [corner] on the sides that are [left] and
-/// [right] ends: a key that is one of a row joined edge to edge keeps its
-/// stepped corners only where the row ends, so the row is one symmetric
-/// shape.
+/// The shape of one button in a row of joined ones. It has the steps of
+/// [corner] only at the side that is the [left] or the [right] end of the row.
 PixelShape pixelSegmentShape(
   int width,
   int height,
@@ -37,11 +36,12 @@ PixelShape pixelSegmentShape(
   return PixelShape(w, h, a, b);
 }
 
-/// Pixel's materials on shapes of a part's own.
+/// Draws buttons with a shape of your own.
 extension PixelKit on PixelCanvas {
-  /// A raised key whose face is [face] (the canvas's height less the band),
-  /// as [PixelMaterials.key] draws a box: on its band, lit from the top
-  /// start, sunk when pressed, half sunk when latched.
+  /// Draws a raised button as [PixelMaterials.key] does, with [face] as the
+  /// shape of its surface.
+  ///
+  /// Make [face] as high as the canvas without the front of the button.
   void keyShape(
     PixelShape face,
     PixelRamp ramp, {
@@ -88,7 +88,8 @@ extension PixelKit on PixelCanvas {
     runs(face.outline(), line, dx: x, dy: y + sink);
   }
 
-  /// A rule down the box: every [step]th art pixel of [h] from [y] at [x].
+  /// Draws a dotted line down from [x], [y], [h] art pixels long. Every
+  /// [step]th pixel is filled.
   void dotsDown(int x, int y, int h, Color color, {int step = 2}) {
     for (var i = 0; i < h; i += step) {
       rect(x, y + i, 1, 1, color);
@@ -96,21 +97,20 @@ extension PixelKit on PixelCanvas {
   }
 }
 
-/// How far a key's face has sunk in [state], in art pixels.
+/// How far the surface of a button is pressed down in [state], in art pixels.
 int pixelSink(PixelKeyState state, int band) => switch (state) {
   PixelKeyState.pressed => band,
   PixelKeyState.latched => band ~/ 2,
   _ => 0,
 };
 
-/// The glyph [icon] in [color].
+/// The [icon] in [color].
 Widget pixelTinted(Widget icon, Color color) => IconTheme.merge(
   data: IconThemeData(color: color),
   child: icon,
 );
 
-/// What is wrong, under a part: the error glyph and [message] in the danger
-/// colour.
+/// An error under a component: an icon and [message], in the colour of errors.
 Widget pixelErrorLine(BuildContext context, String message) {
   final theme = PixelTheme.of(context);
   final c = theme.colors;
@@ -131,7 +131,7 @@ Widget pixelErrorLine(BuildContext context, String message) {
   );
 }
 
-/// How wide [text] is in [style] on one line, in logical pixels.
+/// The width of [text] in [style] on one line, in logical pixels.
 double pixelWordsWidth(BuildContext context, String text, TextStyle style) {
   final painter = TextPainter(
     text: TextSpan(text: text, style: style),
@@ -143,10 +143,9 @@ double pixelWordsWidth(BuildContext context, String text, TextStyle style) {
   return width;
 }
 
-/// [children] side by side, each [flexes]' share of the width in whole
-/// art pixels; what is left over goes to the last.
+/// A row whose [children] share the width by [flexes], in whole art pixels.
 class PixelFlexRow extends StatelessWidget {
-  /// A row of [children] sharing the width by [flexes].
+  /// A row of [children].
   const PixelFlexRow({
     super.key,
     required this.flexes,
@@ -154,13 +153,13 @@ class PixelFlexRow extends StatelessWidget {
     this.crossAxisAlignment = CrossAxisAlignment.center,
   }) : assert(flexes.length == children.length);
 
-  /// Each child's share.
+  /// The share of each child.
   final List<int> flexes;
 
-  /// The cells.
+  /// The widgets in the row.
   final List<Widget> children;
 
-  /// How the cells sit across the row.
+  /// How the children are aligned from top to bottom.
   final CrossAxisAlignment crossAxisAlignment;
 
   @override

@@ -6,9 +6,8 @@ import '../grid/canvas.dart';
 
 part 'icons.g.dart';
 
-/// A pixel icon: rows of `#` (ink) and `.` (clear), one character an art
-/// pixel. A [directional] icon (a back arrow) mirrors in a right-to-left
-/// layout.
+/// An icon drawn in pixels, given as rows of text: `#` is a pixel and `.` is
+/// empty.
 ///
 /// ```dart
 /// const PixelIconData('dot', ['.##.', '####', '####', '.##.'])
@@ -17,27 +16,28 @@ part 'icons.g.dart';
 /// {@category Icons}
 @immutable
 class PixelIconData {
-  /// The icon [name] drawn by [rows].
+  /// An icon called [name], drawn by [rows].
   const PixelIconData(this.name, this.rows, {this.directional = false});
 
-  /// Its name.
+  /// The name.
   final String name;
 
-  /// Its rows, top to bottom.
+  /// The rows, from top to bottom.
   final List<String> rows;
 
-  /// Whether it points along the reading direction.
+  /// Whether it points along the reading direction, and is mirrored from right
+  /// to left.
   final bool directional;
 
-  /// Its width in art pixels.
+  /// The width in art pixels.
   int get width => rows.isEmpty ? 0 : rows.first.length;
 
-  /// Its height in art pixels.
+  /// The height in art pixels.
   int get height => rows.length;
 
   static final Expando<PixelBitmap> _bitmaps = Expando();
 
-  /// Its ink as a bitmap.
+  /// The icon as a picture for a [PixelCanvas].
   PixelBitmap get bitmap => _bitmaps[this] ??= PixelBitmap(rows);
 
   @override
@@ -54,8 +54,10 @@ class PixelIconData {
   String toString() => 'PixelIconData($name)';
 }
 
-/// Draws a [PixelIconData] on the art grid in [color] (else the ambient
-/// `IconTheme` colour), each bit [scale] art pixels.
+/// An icon in the colour of the [IconTheme].
+///
+/// Its size is that of its drawing times [scale]; the size of the [IconTheme]
+/// isn't used.
 ///
 /// ```dart
 /// const PixelIcon(PixelIcons.bell, semanticLabel: 'Reminders')
@@ -63,7 +65,7 @@ class PixelIconData {
 ///
 /// {@category Icons}
 class PixelIcon extends StatelessWidget {
-  /// Draws [icon].
+  /// The icon [icon].
   const PixelIcon(
     this.icon, {
     super.key,
@@ -75,13 +77,13 @@ class PixelIcon extends StatelessWidget {
   /// The icon.
   final PixelIconData icon;
 
-  /// Its colour; the ambient `IconTheme`'s when null.
+  /// The colour; that of the [IconTheme] when null.
   final Color? color;
 
-  /// Art pixels a bit.
+  /// How many art pixels wide each pixel of the drawing is.
   final int scale;
 
-  /// What a screen reader says; none when null.
+  /// The name for a screen reader; null hides the icon from it.
   final String? semanticLabel;
 
   @override
@@ -113,7 +115,7 @@ class PixelIcon extends StatelessWidget {
   }
 }
 
-/// ui_core's glyphs in Pixel's icons, for the parts ui_core draws.
+/// Pixel's icons for the widgets of ui_core.
 const Map<RawGlyph, PixelIconData> pixelGlyphIcons = {
   RawGlyph.back: PixelIcons.back,
   RawGlyph.forward: PixelIcons.forward,
@@ -147,7 +149,7 @@ const Map<RawGlyph, PixelIconData> pixelGlyphIcons = {
   RawGlyph.error: PixelIcons.error,
 };
 
-/// [pixelGlyphIcons] as ui_core glyphs: each a [PixelIcon].
+/// [pixelGlyphIcons] as widgets, which is how ui_core takes them.
 final RawGlyphs pixelGlyphs = RawGlyphs({
   for (final MapEntry(:key, :value) in pixelGlyphIcons.entries)
     // The set mirrors a glyph that points along the reading direction, so the

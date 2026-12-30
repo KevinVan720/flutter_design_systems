@@ -15,12 +15,12 @@ A range slider sets a lowest and a highest value on one track.
 
 - `required PixelRangeValues values`: The range.
 - `required ValueChanged<PixelRangeValues>? onChanged`: Called as it changes; null turns it off.
-- `double min = 0`: The least value.
+- `double min = 0`: The lowest value.
 - `double max = 1`: The most.
 - `int? divisions`: How many steps the track has; smooth when null.
 - `double minGap = 0`: The least distance between the thumbs.
-- `ValueChanged<PixelRangeValues>? onChangeStart`: Called when a drag starts.
-- `ValueChanged<PixelRangeValues>? onChangeEnd`: Called when a drag ends.
+- `ValueChanged<PixelRangeValues>? onChangeStart`: Called with the range when the user starts to change it.
+- `ValueChanged<PixelRangeValues>? onChangeEnd`: Called with the range when the user is done.
 - `String? startLabel`: The lower thumb's name, for a screen reader.
 - `String? endLabel`: The upper thumb's.
 - `String Function(double)? semanticFormatterCallback`: A value as text, for a screen reader.

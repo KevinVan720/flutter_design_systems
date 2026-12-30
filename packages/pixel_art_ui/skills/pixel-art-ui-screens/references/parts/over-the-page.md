@@ -4,7 +4,7 @@
 
 Opens a dialog and waits for its answer.
 
-`showPixelDialog<T>(…)` gives `Future<T?>`: Shows `builder`'s dialog over a dithered scrim (never a tinted veil), unrolling from a bar to its full height in four frames (at once under Reduce Motion).
+`showPixelDialog<T>(…)` gives `Future<T?>`: Shows the dialog that `builder` builds.
 
 - `required BuildContext context`
 - `required WidgetBuilder builder`

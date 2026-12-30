@@ -21,18 +21,11 @@ import 'work_mark.dart';
 export 'package:ui_core/ui_core.dart'
     show RawConfirmCallback, RawConfirmErrorCallback;
 
-/// Slide to confirm: a key in a well, for a step that should never happen by
-/// accident, like paying. The key goes with the finger or the mouse, a pixel at
-/// a time, and the well fills behind it. At the end, where a second key with a
-/// check marks the place, it confirms; let go before, it runs back.
+/// A slider that confirms an action when it is moved to the end, such as a
+/// payment.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then the well is one
-/// block with a check, or the key runs back when it fails. Done stays done; to
-/// start again, give it a new key.
-///
-/// Without sliding: press the key, then the place at the end of the well. With
-/// the keyboard, the arrow keys and End move the key and Enter confirms at the
-/// end. In a right-to-left page it runs to the left.
+/// [onConfirm] can return a `Future`: the slider then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// PixelSlideToConfirm(
@@ -44,7 +37,7 @@ export 'package:ui_core/ui_core.dart'
 ///
 /// {@category Buttons}
 class PixelSlideToConfirm extends StatelessWidget {
-  /// A well that says [label] and calls [onConfirm] at its end.
+  /// A slider with [label].
   const PixelSlideToConfirm({
     super.key,
     required this.label,
@@ -59,26 +52,27 @@ class PixelSlideToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words in the well: what sliding does.
+  /// The label, which says what sliding does.
   final String label;
 
-  /// Called at the end; null turns it off. While the Future it returns runs, it
-  /// can't be slid again.
+  /// Called at the end; null disables it. It can't be used again while the
+  /// `Future` runs.
   final RawConfirmCallback? onConfirm;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The glyph on the key; null: an arrow.
+  /// The icon on the handle; an arrow when null.
   final Widget? icon;
 
-  /// Whether it deletes something: the well fills in the danger colour.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -87,13 +81,10 @@ class PixelSlideToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.confirmStyle], for each state: what fills
-  /// the well (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the words
-  /// (`foregroundColor`, `textStyle`), the well's outline (`sideColor`) and the
-  /// key's front band (`depth`).
+  /// Its style, over [PixelThemeData.confirmStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `textStyle`, `depth` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`,
+  /// `depth` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -334,16 +325,11 @@ class PixelSlideToConfirm extends StatelessWidget {
   }
 }
 
-/// Hold to confirm: a key that stays down and fills while it is held, for a step
-/// that should never happen by accident, like deleting. The colour goes through
-/// it from its start behind a front of loose pixels; once it is full it confirms.
-/// Let go before, it goes back and says to keep holding.
+/// A button that confirms an action when it is held down for a moment, such as
+/// deleting.
 ///
-/// [onConfirm] may return a Future: the key shows the work, then a check, or
-/// says that it failed. Done stays done; to start again, give it a new key.
-///
-/// Enter or Space held fills it as well. A screen reader gets two steps in its
-/// place.
+/// [onConfirm] can return a `Future`: the button then shows that it works, and
+/// that it is done or has failed. To use it again, give it a new key.
 ///
 /// ```dart
 /// PixelHoldToConfirm(
@@ -355,7 +341,7 @@ class PixelSlideToConfirm extends StatelessWidget {
 ///
 /// {@category Buttons}
 class PixelHoldToConfirm extends StatelessWidget {
-  /// A key that says [label] and calls [onConfirm] once it is full.
+  /// A button [label] that calls [onConfirm] once it is held long enough.
   const PixelHoldToConfirm({
     super.key,
     required this.label,
@@ -371,30 +357,30 @@ class PixelHoldToConfirm extends StatelessWidget {
     this.style,
   });
 
-  /// The words on the key: what holding does.
+  /// The label, which says what holding does.
   final String label;
 
-  /// Called once it is full; null turns it off. While the Future it returns
-  /// runs, it can't be held again.
+  /// Called when the button is full; null disables it. When it returns a
+  /// [Future], the button shows the work, then a check mark, or that it failed.
   final RawConfirmCallback? onConfirm;
 
-  /// How long it is held.
+  /// How long it has to be held.
   final Duration duration;
 
-  /// The words while [onConfirm]'s Future runs; null: "Working".
+  /// The label while [onConfirm] runs; "Working" in the app's language when
+  /// null.
   final String? workingLabel;
 
-  /// The words once it is done; null: "Done".
+  /// The label when it is done; "Done" in the app's language when null.
   final String? doneLabel;
 
-  /// The glyph before the words; null: none.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Whether it deletes something: its words are in the danger colour, and it
-  /// fills with that colour.
+  /// Whether the action is destructive, such as deleting. It is then red.
   final bool isDestructiveAction;
 
-  /// Hears what [onConfirm] failed with; null: Flutter's error report does.
+  /// Called with the error when [onConfirm] fails; null reports it to Flutter.
   final RawConfirmErrorCallback? onError;
 
   /// The focus node; null creates one.
@@ -403,13 +389,10 @@ class PixelHoldToConfirm extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [PixelThemeData.confirmStyle], for each state: what fills
-  /// the key (`backgroundColor`, or a whole `PixelStyleSlots.ramp`), the words
-  /// (`foregroundColor`, `textStyle`), the key's outline (`sideColor`) and its
-  /// front band (`depth`).
+  /// Its style, over [PixelThemeData.confirmStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `textStyle`, `depth` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `textStyle`,
+  /// `depth` and `slots`.
   final PixelStyle? style;
 
   @override

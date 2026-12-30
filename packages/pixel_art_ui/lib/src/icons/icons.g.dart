@@ -4,7 +4,7 @@
 // "our own" are drawn for pixel_art_ui. A new icon is sampled the same way.
 part of 'icons.dart';
 
-/// Pixel's icons: 12 x 12 art-pixel bitmaps, one bit an art pixel.
+/// Pixel's icons, each 12 by 12 art pixels.
 ///
 /// ```dart
 /// const PixelIcon(PixelIcons.search)
@@ -12,7 +12,7 @@ part of 'icons.dart';
 ///
 /// {@category Icons}
 abstract final class PixelIcons {
-  /// Pixelarticons' `arrow-left`.
+  /// The icon `arrow-left` of Pixelarticons.
   static const PixelIconData back = PixelIconData('back', [
     '............',
     '............',
@@ -28,7 +28,7 @@ abstract final class PixelIcons {
     '............',
   ], directional: true);
 
-  /// Pixelarticons' `arrow-right`.
+  /// The icon `arrow-right` of Pixelarticons.
   static const PixelIconData forward = PixelIconData('forward', [
     '............',
     '............',
@@ -44,7 +44,7 @@ abstract final class PixelIcons {
     '............',
   ], directional: true);
 
-  /// Pixelarticons' `close`.
+  /// The icon `close` of Pixelarticons.
   static const PixelIconData close = PixelIconData('close', [
     '............',
     '............',
@@ -60,7 +60,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `menu`.
+  /// The icon `menu` of Pixelarticons.
   static const PixelIconData menu = PixelIconData('menu', [
     '............',
     '............',
@@ -76,7 +76,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `more-horizontal`.
+  /// The icon `more-horizontal` of Pixelarticons.
   static const PixelIconData more = PixelIconData('more', [
     '............',
     '............',
@@ -92,7 +92,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `more-vertical`.
+  /// The icon `more-vertical` of Pixelarticons.
   static const PixelIconData moreV = PixelIconData('moreV', [
     '.....#......',
     '....#.#.....',
@@ -108,7 +108,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `chevron-down`.
+  /// The icon `chevron-down` of Pixelarticons.
   static const PixelIconData expand = PixelIconData('expand', [
     '............',
     '............',
@@ -124,7 +124,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `chevron-up`.
+  /// The icon `chevron-up` of Pixelarticons.
   static const PixelIconData collapse = PixelIconData('collapse', [
     '............',
     '............',
@@ -140,7 +140,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `chevron-left`.
+  /// The icon `chevron-left` of Pixelarticons.
   static const PixelIconData chevronStart = PixelIconData('chevronStart', [
     '............',
     '............',
@@ -156,7 +156,7 @@ abstract final class PixelIcons {
     '............',
   ], directional: true);
 
-  /// Pixelarticons' `chevron-right`.
+  /// The icon `chevron-right` of Pixelarticons.
   static const PixelIconData chevronEnd = PixelIconData('chevronEnd', [
     '............',
     '............',
@@ -172,7 +172,7 @@ abstract final class PixelIcons {
     '............',
   ], directional: true);
 
-  /// Pixelarticons' `check`.
+  /// The icon `check` of Pixelarticons.
   static const PixelIconData check = PixelIconData('check', [
     '............',
     '............',
@@ -188,7 +188,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `minus`.
+  /// The icon `minus` of Pixelarticons.
   static const PixelIconData indeterminate = PixelIconData('indeterminate', [
     '............',
     '............',
@@ -204,7 +204,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `search`.
+  /// The icon `search` of Pixelarticons.
   static const PixelIconData search = PixelIconData('search', [
     '............',
     '...####.....',
@@ -220,7 +220,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `calendar`.
+  /// The icon `calendar` of Pixelarticons.
   static const PixelIconData calendar = PixelIconData('calendar', [
     '............',
     '...#...#....',
@@ -236,7 +236,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `clock`.
+  /// The icon `clock` of Pixelarticons.
   static const PixelIconData clock = PixelIconData('clock', [
     '............',
     '...######...',
@@ -252,7 +252,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `eye`.
+  /// The icon `eye` of Pixelarticons.
   static const PixelIconData reveal = PixelIconData('reveal', [
     '............',
     '............',
@@ -268,7 +268,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `eye-off`.
+  /// The icon `eye-off` of Pixelarticons.
   static const PixelIconData conceal = PixelIconData('conceal', [
     '............',
     '.#..........',
@@ -284,7 +284,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `arrow-up`.
+  /// The icon `arrow-up` of Pixelarticons.
   static const PixelIconData sortAscending = PixelIconData('sortAscending', [
     '............',
     '............',
@@ -300,7 +300,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `arrow-down`.
+  /// The icon `arrow-down` of Pixelarticons.
   static const PixelIconData sortDescending = PixelIconData('sortDescending', [
     '............',
     '............',
@@ -316,7 +316,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `sort-vertical`.
+  /// The icon `sort-vertical` of Pixelarticons.
   static const PixelIconData sortable = PixelIconData('sortable', [
     '............',
     '............',
@@ -332,7 +332,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Our own.
+  /// Six dots, for the handle of something that can be dragged.
   static const PixelIconData dragHandle = PixelIconData('dragHandle', [
     '............',
     '....##.##...',
@@ -348,7 +348,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `plus`.
+  /// The icon `plus` of Pixelarticons.
   static const PixelIconData add = PixelIconData('add', [
     '............',
     '............',
@@ -364,7 +364,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `minus`.
+  /// The icon `minus` of Pixelarticons.
   static const PixelIconData remove = PixelIconData('remove', [
     '............',
     '............',
@@ -380,7 +380,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `upload`.
+  /// The icon `upload` of Pixelarticons.
   static const PixelIconData upload = PixelIconData('upload', [
     '............',
     '.....#......',
@@ -396,7 +396,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `download`.
+  /// The icon `download` of Pixelarticons.
   static const PixelIconData download = PixelIconData('download', [
     '............',
     '.....#......',
@@ -412,7 +412,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `loader`.
+  /// The icon `loader` of Pixelarticons.
   static const PixelIconData busy = PixelIconData('busy', [
     '............',
     '.....#......',
@@ -428,7 +428,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `info-box`.
+  /// The icon `info-box` of Pixelarticons.
   static const PixelIconData info = PixelIconData('info', [
     '............',
     '..########..',
@@ -444,7 +444,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `checkbox-on`.
+  /// The icon `checkbox-on` of Pixelarticons.
   static const PixelIconData success = PixelIconData('success', [
     '............',
     '..########..',
@@ -460,7 +460,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `warning-diamond`.
+  /// The icon `warning-diamond` of Pixelarticons.
   static const PixelIconData warning = PixelIconData('warning', [
     '............',
     '.....##.....',
@@ -476,7 +476,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `square-alert`.
+  /// The icon `square-alert` of Pixelarticons.
   static const PixelIconData error = PixelIconData('error', [
     '............',
     '..########..',
@@ -492,7 +492,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `home`.
+  /// The icon `home` of Pixelarticons.
   static const PixelIconData home = PixelIconData('home', [
     '............',
     '.....##.....',
@@ -508,7 +508,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Our own.
+  /// A list with checkboxes, for tasks.
   static const PixelIconData tasks = PixelIconData('tasks', [
     '............',
     '.###........',
@@ -524,7 +524,7 @@ abstract final class PixelIcons {
     '.###........',
   ], directional: true);
 
-  /// Pixelarticons' `bulletlist`.
+  /// The icon `bulletlist` of Pixelarticons.
   static const PixelIconData list = PixelIconData('list', [
     '............',
     '............',
@@ -540,7 +540,7 @@ abstract final class PixelIcons {
     '............',
   ], directional: true);
 
-  /// Pixelarticons' `clock`.
+  /// A clock, the same as [clock]. For sliders, use [settings].
   static const PixelIconData sliders = PixelIconData('sliders', [
     '............',
     '...######...',
@@ -556,7 +556,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `sliders-horizontal`.
+  /// The icon `sliders-horizontal` of Pixelarticons.
   static const PixelIconData settings = PixelIconData('settings', [
     '............',
     '......#.....',
@@ -572,7 +572,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `settings-cog`.
+  /// The icon `settings-cog` of Pixelarticons.
   static const PixelIconData gear = PixelIconData('gear', [
     '....###.....',
     '.##.#.#.###.',
@@ -588,7 +588,7 @@ abstract final class PixelIcons {
     '....###.....',
   ]);
 
-  /// Pixelarticons' `play`.
+  /// The icon `play` of Pixelarticons.
   static const PixelIconData play = PixelIconData('play', [
     '............',
     '...#........',
@@ -604,7 +604,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `stop`.
+  /// The icon `stop` of Pixelarticons.
   static const PixelIconData stop = PixelIconData('stop', [
     '............',
     '............',
@@ -620,7 +620,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `pause`.
+  /// The icon `pause` of Pixelarticons.
   static const PixelIconData pause = PixelIconData('pause', [
     '............',
     '............',
@@ -636,7 +636,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `arrows-horizontal`.
+  /// The icon `arrows-horizontal` of Pixelarticons.
   static const PixelIconData swap = PixelIconData('swap', [
     '............',
     '............',
@@ -652,7 +652,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `comment`.
+  /// The icon `comment` of Pixelarticons.
   static const PixelIconData comment = PixelIconData('comment', [
     '............',
     '..########..',
@@ -668,7 +668,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `user`.
+  /// The icon `user` of Pixelarticons.
   static const PixelIconData user = PixelIconData('user', [
     '............',
     '....###.....',
@@ -684,7 +684,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `users`.
+  /// The icon `users` of Pixelarticons.
   static const PixelIconData users = PixelIconData('users', [
     '............',
     '..###..##...',
@@ -700,7 +700,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `bell`.
+  /// The icon `bell` of Pixelarticons.
   static const PixelIconData bell = PixelIconData('bell', [
     '............',
     '....###.....',
@@ -716,7 +716,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `trash`.
+  /// The icon `trash` of Pixelarticons.
   static const PixelIconData trash = PixelIconData('trash', [
     '............',
     '....###.....',
@@ -732,7 +732,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `pencil`.
+  /// The icon `pencil` of Pixelarticons.
   static const PixelIconData edit = PixelIconData('edit', [
     '............',
     '.......#....',
@@ -748,7 +748,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `star`.
+  /// The icon `star` of Pixelarticons.
   static const PixelIconData star = PixelIconData('star', [
     '.....#......',
     '....#.#.....',
@@ -764,7 +764,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `heart`.
+  /// The icon `heart` of Pixelarticons.
   static const PixelIconData heart = PixelIconData('heart', [
     '............',
     '..##...##...',
@@ -780,7 +780,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `filter`.
+  /// The icon `filter` of Pixelarticons.
   static const PixelIconData filter = PixelIconData('filter', [
     '............',
     '.#########..',
@@ -796,7 +796,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `save`.
+  /// The icon `save` of Pixelarticons.
   static const PixelIconData save = PixelIconData('save', [
     '............',
     '..#######...',
@@ -812,7 +812,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `mail`.
+  /// The icon `mail` of Pixelarticons.
   static const PixelIconData mail = PixelIconData('mail', [
     '............',
     '............',
@@ -828,7 +828,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `lock`.
+  /// The icon `lock` of Pixelarticons.
   static const PixelIconData lock = PixelIconData('lock', [
     '............',
     '....###.....',
@@ -844,7 +844,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `folder`.
+  /// The icon `folder` of Pixelarticons.
   static const PixelIconData folder = PixelIconData('folder', [
     '............',
     '............',
@@ -860,7 +860,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `file`.
+  /// The icon `file` of Pixelarticons.
   static const PixelIconData file = PixelIconData('file', [
     '............',
     '...#####....',
@@ -876,8 +876,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Our own: a picture, a frame round a sun over two hills. For a file that
-  /// is an image (a photo, a scan) where [file] would say only "a file".
+  /// A picture, for a file that is an image.
   static const PixelIconData image = PixelIconData('image', [
     '............',
     '.##########.',
@@ -893,8 +892,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Our own: [file] with lines of text on it, for a document (a PDF, a
-  /// letter).
+  /// A page with lines of text, for a document.
   static const PixelIconData document = PixelIconData('document', [
     '............',
     '...#####....',
@@ -910,7 +908,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `chart-bar-big`.
+  /// The icon `chart-bar-big` of Pixelarticons.
   static const PixelIconData chart = PixelIconData('chart', [
     '............',
     '.#..#####...',
@@ -926,7 +924,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `moon`.
+  /// The icon `moon` of Pixelarticons.
   static const PixelIconData moon = PixelIconData('moon', [
     '............',
     '...####.....',
@@ -942,7 +940,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `sun`.
+  /// The icon `sun` of Pixelarticons.
   static const PixelIconData sun = PixelIconData('sun', [
     '............',
     '.....#......',
@@ -958,7 +956,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `zap`.
+  /// The icon `zap` of Pixelarticons.
   static const PixelIconData zap = PixelIconData('zap', [
     '......#.....',
     '.....##.....',
@@ -974,7 +972,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `flag`.
+  /// The icon `flag` of Pixelarticons.
   static const PixelIconData flag = PixelIconData('flag', [
     '............',
     '..#.........',
@@ -990,7 +988,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `link`.
+  /// The icon `link` of Pixelarticons.
   static const PixelIconData link = PixelIconData('link', [
     '............',
     '............',
@@ -1006,7 +1004,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Our own.
+  /// The command key of a Mac.
   static const PixelIconData command = PixelIconData('command', [
     '............',
     '.##.....##..',
@@ -1022,7 +1020,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `reload`.
+  /// The icon `reload` of Pixelarticons.
   static const PixelIconData refresh = PixelIconData('refresh', [
     '............',
     '.......#....',
@@ -1038,7 +1036,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Pixelarticons' `logout`.
+  /// The icon `logout` of Pixelarticons.
   static const PixelIconData logOut = PixelIconData('logOut', [
     '............',
     '...######...',
@@ -1054,7 +1052,7 @@ abstract final class PixelIcons {
     '............',
   ], directional: true);
 
-  /// Pixelarticons' `hash`.
+  /// The icon `hash` of Pixelarticons.
   static const PixelIconData hash = PixelIconData('hash', [
     '............',
     '....#..#....',
@@ -1070,7 +1068,7 @@ abstract final class PixelIcons {
     '............',
   ]);
 
-  /// Our own: a cloud struck through.
+  /// A crossed-out cloud, for when there is no connection.
   static const PixelIconData offline = PixelIconData('offline', [
     '#...........',
     '.#..........',
@@ -1086,7 +1084,7 @@ abstract final class PixelIcons {
     '...........#',
   ]);
 
-  /// Every icon, by name.
+  /// All icons by their names.
   static const Map<String, PixelIconData> all = {
     'back': back,
     'forward': forward,

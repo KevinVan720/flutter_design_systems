@@ -12,26 +12,25 @@ import '../theme/theme.dart';
 import 'actions.dart';
 import 'common.dart';
 
-/// Whose message a [PixelChatBubble] is.
+/// Whether the user or somebody else wrote a message.
 ///
 /// {@category Data display}
 typedef PixelChatSide = RawChatSide;
 
-/// Where a [PixelChatBubble] stands in a run of one sender's messages.
+/// The place of a message among those that one person wrote in a row.
 ///
 /// {@category Data display}
 typedef PixelChatRunPosition = RawChatRunPosition;
 
-/// How far a sent message has got.
+/// Whether a message was sent, delivered or read, or has failed.
 ///
 /// {@category Data display}
 typedef PixelChatStatus = RawChatStatus;
 
-/// A chat message: a stepped bubble at its sender's side, yours in the
-/// fill colour at the reading end, theirs a window at the start. The last
-/// of a run grows a pixel tail and says its time and how far it got; a
-/// message that failed turns its outline to danger, with the glyph, the
-/// words and a way to try again.
+/// A message in a chat, with its sender, time and status.
+///
+/// Several messages of one person in a row are closer together, with the name
+/// above the first and the time below the last; set [position] for this.
 ///
 /// ```dart
 /// PixelChatBubble(side: PixelChatSide.outgoing, text: 'On my way', time: sentAt, status: PixelChatStatus.delivered)
@@ -39,7 +38,7 @@ typedef PixelChatStatus = RawChatStatus;
 ///
 /// {@category Data display}
 class PixelChatBubble extends StatelessWidget {
-  /// A message reading [text] from [side].
+  /// A message with [text].
   const PixelChatBubble({
     super.key,
     required this.side,
@@ -53,37 +52,36 @@ class PixelChatBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Whose it is.
+  /// Whose message it is.
   final PixelChatSide side;
 
-  /// Its words.
+  /// The text.
   final String text;
 
-  /// Its place in a run of one sender's messages: the first names the
-  /// sender, the last carries the tail, the time and the status.
+  /// Its place among the messages of one person in a row.
+  /// [RawChatMessage.runPositionsOf] finds it for a whole list.
   final PixelChatRunPosition position;
 
-  /// Who sent it, over the first of an incoming run.
+  /// The name of the other person, above the first message in a row.
   final String? sender;
 
   /// When it was sent.
   final DateTime? time;
 
-  /// How far it got; outgoing messages only.
+  /// Whether the user's message was sent, delivered or read, or has failed.
   final PixelChatStatus? status;
 
-  /// Sends a failed message again; null, no way offered.
+  /// Called to send a failed message again; null shows no link for it.
   final VoidCallback? onRetry;
 
-  /// Whether the time reads on a 24-hour clock; the reader's setting when
-  /// null.
+  /// Whether the time uses 24 hours; as the device does when null.
   final bool? alwaysUse24HourFormat;
 
-  /// Overrides, over [PixelThemeData.chatBubbleStyle]; an outgoing bubble
-  /// is `WidgetState.selected`.
+  /// Its style, over [PixelThemeData.chatBubbleStyle]. A message of the user
+  /// has [WidgetState.selected] there.
   ///
-  /// Reads only `backgroundColor`, `sideColor`, `foregroundColor`,
-  /// `textStyle` and `padding`.
+  /// Uses only `backgroundColor`, `sideColor`, `foregroundColor`, `textStyle`,
+  /// `padding` and `slots`.
   final PixelStyle? style;
 
   @override

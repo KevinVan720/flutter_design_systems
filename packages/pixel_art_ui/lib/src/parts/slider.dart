@@ -11,9 +11,9 @@ import '../theme/theme.dart';
 import 'common.dart';
 import 'focus.dart';
 
-/// A slider: a sunken track with its run in the fill colour, ticks under it,
-/// and a round thumb that sinks when held. Arrow keys step it; a held thumb
-/// shows [label] in a small window over it.
+/// A slider, to choose a number in a range.
+///
+/// Give it a [label] to show the value while it is dragged.
 ///
 /// ```dart
 /// PixelSlider(value: goal, min: 1, max: 12, divisions: 11, onChanged: (v) => setState(() => goal = v))
@@ -21,7 +21,7 @@ import 'focus.dart';
 ///
 /// {@category Forms}
 class PixelSlider extends StatelessWidget {
-  /// A slider at [value].
+  /// A slider for [value].
   const PixelSlider({
     super.key,
     required this.value,
@@ -40,35 +40,34 @@ class PixelSlider extends StatelessWidget {
     this.style,
   }) : assert(min < max);
 
-  /// Where the thumb is.
+  /// The value.
   final double value;
 
-  /// Called as it moves; null turns it off.
+  /// Called with the new value while it changes; null disables it.
   final ValueChanged<double>? onChanged;
 
-  /// The least value.
+  /// The lowest value.
   final double min;
 
-  /// The most value.
+  /// The highest value.
   final double max;
 
-  /// How many steps; null for any value.
+  /// The number of steps; when null, any value can be chosen.
   final int? divisions;
 
-  /// The value's words, shown in a small window over a held thumb.
+  /// The value as a text, shown above the thumb while it is dragged.
   final String? label;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// A value in a screen reader's words, as [PixelRangeSlider]'s; null: a whole
-  /// percentage of the way.
+  /// Writes the value for a screen reader; null reads a percentage.
   final String Function(double value)? semanticFormatterCallback;
 
-  /// Called when a drag starts.
+  /// Called with the value when the user starts to change it.
   final ValueChanged<double>? onChangeStart;
 
-  /// Called when a drag ends.
+  /// Called with the value when the user is done.
   final ValueChanged<double>? onChangeEnd;
 
   /// The focus node; null creates one.
@@ -77,14 +76,12 @@ class PixelSlider extends StatelessWidget {
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read or to set.
+  /// The states it shows; null creates a controller.
   final WidgetStatesController? statesController;
 
-  /// Overrides, over [PixelThemeData.sliderStyle], for each state: the
-  /// track's filled run (`backgroundColor`, or a whole
-  /// `PixelStyleSlots.ramp`) and the thumb's outline (`sideColor`).
+  /// Its style, over [PixelThemeData.sliderStyle].
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `slots`.
+  /// Uses only `backgroundColor`, `sideColor` and `slots`.
   final PixelStyle? style;
 
   @override

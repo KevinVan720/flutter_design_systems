@@ -9,18 +9,14 @@ import 'colors.dart';
 import 'style.dart';
 import 'text_theme.dart';
 
-/// How tight Pixel's controls stand: ui_core's density, in whole pixels.
+/// How much space is around the text in Pixel's controls, for
+/// [PixelThemeData.density].
 ///
 /// {@category Theme}
 typedef PixelDensity = RawDensity;
 
-/// Pixel's theme: its [colors], its [textTheme], how much decoration shows
-/// ([effects]), its frame rate ([motion]) and the glyphs ui_core's parts
-/// draw ([glyphs]).
-///
-/// Everything stands on one art grid whose pixel is [pixelSize] logical
-/// pixels: the lines, the corners' steps, the bands, the dither, the glyphs,
-/// the letters, the room inside a part and so its height.
+/// The theme: the colours, the text styles, the size of a pixel, how much
+/// decoration shows, and a style for each kind of component.
 ///
 /// ```dart
 /// PixelApp(
@@ -33,7 +29,7 @@ typedef PixelDensity = RawDensity;
 /// {@category Theme}
 @immutable
 class PixelThemeData with Diagnosticable {
-  /// A theme of the given parts; Pixel's own in light mode where one is null.
+  /// A theme with the given values; what is null is Pixel's own in light mode.
   PixelThemeData({
     PixelColors? colors,
     PixelTextTheme? textTheme,
@@ -233,11 +229,11 @@ class PixelThemeData with Diagnosticable {
       sectionHeaderStyle = reference.sectionHeaderStyle,
       _reference = reference;
 
-  /// Pixel in light mode: indigo ink on parchment.
+  /// Pixel's own theme in light mode.
   factory PixelThemeData.light({PixelEffects effects = PixelEffects.full}) =>
       PixelThemeData(colors: PixelColors.light(), effects: effects);
 
-  /// Pixel in dark mode: pale ink on a deep blue night.
+  /// Pixel's own theme in dark mode.
   factory PixelThemeData.dark({PixelEffects effects = PixelEffects.full}) =>
       PixelThemeData(colors: PixelColors.dark(), effects: effects);
 
@@ -253,7 +249,7 @@ class PixelThemeData with Diagnosticable {
   )
   factory PixelThemeData.night({PixelEffects effects}) = PixelThemeData.dark;
 
-  /// A theme from a few colours, as [PixelColors.from] makes them.
+  /// A theme from a few colours of your own, as in [PixelColors.from].
   factory PixelThemeData.from({
     required Brightness brightness,
     required Color fill,
@@ -278,7 +274,7 @@ class PixelThemeData with Diagnosticable {
     effects: effects,
   );
 
-  /// Pixel's palette as a picker shows it.
+  /// Pixel's own colours, for a list of palettes to choose from.
   static const RawNamedPalette defaultPalette = RawNamedPalette(
     id: 'twilight',
     label: 'Twilight',
@@ -286,321 +282,319 @@ class PixelThemeData with Diagnosticable {
     darkSwatches: [Color(0xFFFFCC3D), Color(0xFF262F78), Color(0xFF0E1030)],
   );
 
-  /// The palette.
+  /// The colours.
   final PixelColors colors;
 
-  /// The type. From [PixelTheme.of] it is made for the view (sized on the
-  /// device's pixels and the reader's text size).
+  /// The text styles. [PixelTheme.of] gives them in the size for the screen and
+  /// for the user's text size.
   final PixelTextTheme textTheme;
 
-  /// How large a pixel is, in logical pixels: 2 by default.
+  /// The size of an art pixel in logical pixels: 2 by default.
   ///
-  /// The whole look scales with it, letters and heights too. For an app: 1.5
-  /// is fine, 2 Pixel's own, 3 chunky. For a title screen or a kiosk: 4.
+  /// Everything grows with it, text too: 1.5 is small, 3 is large, and 4 suits
+  /// a title screen or a kiosk.
   ///
-  /// It goes to the nearest whole number of the screen's own pixels, so that
-  /// every pixel is as large as the next: 1.5 is drawn between 1.33 and 2,
-  /// as the screen allows.
+  /// It is rounded to whole device pixels, so that all art pixels have the same
+  /// size.
   final double pixelSize;
 
   /// How much decoration shows.
   final PixelEffects effects;
 
-  /// How far the parts stand out, piece by piece: the band under a key, the
-  /// bevels, the light in a window and the drop under it. [effects] unless
-  /// given; [PixelRelief.asStyle] sets it for one part.
+  /// How far components stand out, value by value; as in [effects] when you
+  /// don't set it. [PixelRelief.asStyle] sets it for one component.
   final PixelRelief relief;
 
-  /// How much room stands round the words in a control: a step of
-  /// [PixelDensity.vertical] is one pixel more above and below, a step of
-  /// [PixelDensity.horizontal] one pixel more on either side. A
-  /// [RawStyle.padding] in a part's style is taken as it is.
+  /// How much space is around the text in a control.
+  ///
+  /// A step of [PixelDensity.vertical] is one pixel more above and below the
+  /// text, a step of [PixelDensity.horizontal] one pixel more on each side. It
+  /// doesn't change a [RawStyle.padding] that you set in a style.
   final PixelDensity density;
 
-  /// The frame rate.
+  /// The timing of animations.
   final PixelMotion motion;
 
-  /// The glyphs ui_core's parts draw.
+  /// The icons of the components, such as the one to close.
   final RawGlyphs glyphs;
 
-  /// Styles [PixelButton], under each one's own `style`.
+  /// The style of every [PixelButton].
   final PixelStyle? buttonStyle;
 
-  /// Styles [PixelIconButton], under each one's own `style`.
+  /// The style of every [PixelIconButton].
   final PixelStyle? iconButtonStyle;
 
-  /// Styles [PixelTextField] (and the search, password and number fields and
-  /// the combobox built on it), under each one's own `style`.
+  /// The style of every [PixelTextField]. The search, password and number
+  /// fields and the combobox use it too.
   final PixelStyle? textFieldStyle;
 
-  /// Styles [PixelCheckbox] and a check box group, under each one's own
-  /// `style`.
+  /// The style of every [PixelCheckbox] and checkbox group.
   final PixelStyle? checkboxStyle;
 
-  /// Styles [PixelRadio], under each one's own `style`.
+  /// The style of every [PixelRadio].
   final PixelStyle? radioStyle;
 
-  /// Styles [PixelSwitch], under each one's own `style`.
+  /// The style of every [PixelSwitch].
   final PixelStyle? switchStyle;
 
-  /// Styles [PixelSlider] and the range slider, under each one's own `style`.
+  /// The style of every [PixelSlider] and range slider.
   final PixelStyle? sliderStyle;
 
-  /// Styles [PixelSelect], under each one's own `style`.
+  /// The style of every [PixelSelect].
   final PixelStyle? selectStyle;
 
-  /// Styles a menu: a select's, a context menu, a menu bar's, the text
-  /// selection menu, under each one's own `style`.
+  /// The style of every menu: of a select, a menu bar, a context menu and the
+  /// menu for selected text.
   final PixelStyle? menuStyle;
 
-  /// Styles a [PixelTabBar]'s tabs, under each one's own `style`.
+  /// The style of every tab in a [PixelTabBar].
   final PixelStyle? tabStyle;
 
-  /// Styles [PixelChip] and a tag, under each one's own `style`.
+  /// The style of every [PixelChip] and tag.
   final PixelStyle? chipStyle;
 
-  /// Styles [PixelCard], under each one's own `style`.
+  /// The style of every [PixelCard].
   final PixelStyle? cardStyle;
 
-  /// Styles [PixelListTile], under each one's own `style`.
+  /// The style of every [PixelListTile].
   final PixelStyle? listTileStyle;
 
-  /// Styles [PixelDialog], under each one's own `style`.
+  /// The style of every [PixelDialog].
   final PixelStyle? dialogStyle;
 
-  /// Styles a toast, under each one's own `style`.
+  /// The style of every toast.
   final PixelStyle? toastStyle;
 
-  /// Styles [PixelProgressBar], under each one's own `style`.
+  /// The style of every [PixelProgressBar].
   final PixelStyle? progressStyle;
 
-  /// Styles [PixelSpinner], under each one's own `style`.
+  /// The style of every [PixelSpinner].
   final PixelStyle? spinnerStyle;
 
-  /// Styles [PixelAvatar] and an avatar group, under each one's own `style`.
+  /// The style of every [PixelAvatar] and avatar group.
   final PixelStyle? avatarStyle;
 
-  /// Styles a combobox, under each one's own `style`.
+  /// The style of every combobox.
   final PixelStyle? comboboxStyle;
 
-  /// Styles a tag input, under each one's own `style`.
+  /// The style of every tag input.
   final PixelStyle? tagInputStyle;
 
-  /// Styles a number field, under each one's own `style`.
+  /// The style of every number field.
   final PixelStyle? numberFieldStyle;
 
-  /// Styles a one-time code field, under each one's own `style`.
+  /// The style of every field for a one-time code.
   final PixelStyle? otpFieldStyle;
 
-  /// Styles a file upload, under each one's own `style`.
+  /// The style of every file upload.
   final PixelStyle? fileUploadStyle;
 
-  /// Styles a calendar, under each one's own `style`.
+  /// The style of every calendar.
   final PixelStyle? calendarStyle;
 
-  /// Styles a date picker and the date of a date-time picker, under each one's
-  /// own `style`.
+  /// The style of every date picker, and of the date in a date and time picker.
   final PixelStyle? datePickerStyle;
 
-  /// Styles a time field, under each one's own `style`.
+  /// The style of every time field.
   final PixelStyle? timeFieldStyle;
 
-  /// Styles a wheel picker, under each one's own `style`.
+  /// The style of every wheel picker.
   final PixelStyle? wheelPickerStyle;
 
-  /// Styles a colour picker, under each one's own `style`.
+  /// The style of every colour picker.
   final PixelStyle? colorPickerStyle;
 
-  /// Styles a ruler picker, under each one's own `style`.
+  /// The style of every ruler picker.
   final PixelStyle? rulerPickerStyle;
 
-  /// Styles a dial picker, under each one's own `style`.
+  /// The style of every dial picker.
   final PixelStyle? dialPickerStyle;
 
-  /// Styles a bottom or side sheet, under each one's own `style`.
+  /// The style of every bottom sheet and side sheet.
   final PixelStyle? sheetStyle;
 
-  /// Styles an action sheet, under each one's own `style`.
+  /// The style of every action sheet.
   final PixelStyle? actionSheetStyle;
 
-  /// Styles a popover and a hover card, under each one's own `style`.
+  /// The style of every popover and hover card.
   final PixelStyle? popoverStyle;
 
-  /// Styles a tooltip, under each one's own `style`.
+  /// The style of every tooltip.
   final PixelStyle? tooltipStyle;
 
-  /// Styles a tour's step, under each one's own `style`.
+  /// The style of every card of a tour.
   final PixelStyle? tourStyle;
 
-  /// Styles a button group, under each one's own `style`.
+  /// The style of every button group.
   final PixelStyle? buttonGroupStyle;
 
-  /// Styles a toggle group, under each one's own `style`.
+  /// The style of every toggle group.
   final PixelStyle? toggleGroupStyle;
 
-  /// Styles a segmented button, under each one's own `style`.
+  /// The style of every segmented button.
   final PixelStyle? segmentedStyle;
 
-  /// Styles a split button, under each one's own `style`.
+  /// The style of every split button.
   final PixelStyle? splitButtonStyle;
 
-  /// Styles a link, under each one's own `style`.
+  /// The style of every link.
   final PixelStyle? linkStyle;
 
-  /// Styles a key cap, under each one's own `style`.
+  /// The style of every key, as in a keyboard shortcut.
   final PixelStyle? kbdStyle;
 
-  /// Styles a toolbar, under each one's own `style`.
+  /// The style of every toolbar.
   final PixelStyle? toolbarStyle;
 
-  /// Styles a disclosure and an accordion, under each one's own `style`.
+  /// The style of every disclosure and accordion.
   final PixelStyle? disclosureStyle;
 
-  /// Styles a table, under each one's own `style`.
+  /// The style of every table.
   final PixelStyle? tableStyle;
 
-  /// Styles a data table, under each one's own `style`.
+  /// The style of every data table.
   final PixelStyle? dataTableStyle;
 
-  /// Styles [PixelDivider], under each one's own `style`.
+  /// The style of every [PixelDivider].
   final PixelStyle? dividerStyle;
 
-  /// Styles a scroll area, under each one's own `style`.
+  /// The style of every scroll area.
   final PixelStyle? scrollAreaStyle;
 
-  /// Styles a split view, under each one's own `style`.
+  /// The style of every split view.
   final PixelStyle? splitViewStyle;
 
-  /// Styles a carousel, under each one's own `style`.
+  /// The style of every carousel.
   final PixelStyle? carouselStyle;
 
-  /// Styles a reorderable list, under each one's own `style`.
+  /// The style of every reorderable list.
   final PixelStyle? reorderableListStyle;
 
-  /// Styles swipe actions, under each one's own `style`.
+  /// The style of every list with swipe actions.
   final PixelStyle? swipeActionsStyle;
 
-  /// Styles a refresh indicator, under each one's own `style`.
+  /// The style of every refresh indicator.
   final PixelStyle? refreshIndicatorStyle;
 
-  /// Styles a tree, under each one's own `style`.
+  /// The style of every tree.
   final PixelStyle? treeStyle;
 
-  /// Styles a timeline, under each one's own `style`.
+  /// The style of every timeline.
   final PixelStyle? timelineStyle;
 
-  /// [PixelSwap].
+  /// The style of every [PixelSwap].
   final PixelStyle? swapStyle;
 
-  /// [PixelAnimatedRows].
+  /// The style of every [PixelAnimatedRows].
   final PixelStyle? animatedRowsStyle;
 
-  /// [PixelCounter].
+  /// The style of every [PixelCounter].
   final PixelStyle? counterStyle;
 
-  /// [PixelArrivingText].
+  /// The style of every [PixelArrivingText].
   final PixelStyle? arrivingTextStyle;
 
-  /// [PixelFollowEnd].
+  /// The style of every [PixelFollowEnd].
   final PixelStyle? followEndStyle;
 
-  /// [PixelWorkMark].
+  /// The style of every [PixelWorkMark].
   final PixelStyle? workMarkStyle;
 
-  /// [PixelCodeBlock].
+  /// The style of every [PixelCodeBlock].
   final PixelStyle? codeBlockStyle;
 
-  /// [PixelSoundBars].
+  /// The style of every [PixelSoundBars].
   final PixelStyle? soundBarsStyle;
 
-  /// Styles [PixelSlideToConfirm] and [PixelHoldToConfirm], under each one's own
-  /// `style`.
+  /// The style of every [PixelSlideToConfirm] and [PixelHoldToConfirm].
   final PixelStyle? confirmStyle;
 
-  /// Styles the list of [PixelMentions], over [menuStyle].
+  /// The style of the list of [PixelMentions], over [menuStyle].
   final PixelStyle? mentionsStyle;
 
-  /// Styles the image viewer ([showPixelImageViewer]): its ground
-  /// (`backgroundColor`), its title (`foregroundColor`) and the line under its
-  /// bar (`sideColor`).
+  /// The style of the image viewer ([showPixelImageViewer]).
+  ///
+  /// Uses only `backgroundColor`, `foregroundColor` for the title and
+  /// `sideColor` for the line under the bar.
   final PixelStyle? imageViewerStyle;
 
-  /// Styles a card of a [PixelBoard], under its own `style`.
+  /// The style of every card on a [PixelBoard].
   final PixelStyle? boardStyle;
 
-  /// Styles a badge, under each one's own `style`.
+  /// The style of every badge.
   final PixelStyle? badgeStyle;
 
-  /// Styles a media frame, under each one's own `style`.
+  /// The style of every media frame.
   final PixelStyle? mediaStyle;
 
-  /// Styles a description list, under each one's own `style`.
+  /// The style of every description list.
   final PixelStyle? descriptionListStyle;
 
-  /// Styles a banner, under each one's own `style`.
+  /// The style of every banner.
   final PixelStyle? bannerStyle;
 
-  /// Styles a skeleton, under each one's own `style`.
+  /// The style of every skeleton.
   final PixelStyle? skeletonStyle;
 
-  /// Styles a status view, under each one's own `style`.
+  /// The style of every status view.
   final PixelStyle? statusViewStyle;
 
-  /// Styles a rating, under each one's own `style`.
+  /// The style of every rating.
   final PixelStyle? ratingStyle;
 
-  /// Styles a meter and a gauge, under each one's own `style`.
+  /// The style of every meter and gauge.
   final PixelStyle? meterStyle;
 
-  /// Styles a chart, under each one's own `style`.
+  /// The style of every chart.
   final PixelStyle? chartStyle;
 
-  /// Styles a stat tile, under each one's own `style`.
+  /// The style of every stat.
   final PixelStyle? statStyle;
 
-  /// Styles a chat bubble, under each one's own `style`.
+  /// The style of every chat bubble.
   final PixelStyle? chatBubbleStyle;
 
-  /// Styles an app bar, under each one's own `style`.
+  /// The style of every app bar.
   final PixelStyle? appBarStyle;
 
-  /// Styles a scaffold, under each one's own `style`.
+  /// The style of every scaffold.
   final PixelStyle? scaffoldStyle;
 
-  /// Styles a navigation bar and rail, under each one's own `style`.
+  /// The style of every navigation bar and navigation rail.
   final PixelStyle? navigationStyle;
 
-  /// Styles a breadcrumb, under each one's own `style`.
+  /// The style of every breadcrumb.
   final PixelStyle? breadcrumbStyle;
 
-  /// Styles pagination, under each one's own `style`.
+  /// The style of every pagination.
   final PixelStyle? paginationStyle;
 
-  /// Styles step progress, under each one's own `style`.
+  /// The style of every step progress.
   final PixelStyle? stepProgressStyle;
 
-  /// Styles page dots, under each one's own `style`.
+  /// The style of every row of page dots.
   final PixelStyle? pageDotsStyle;
 
-  /// Styles a menu bar, under each one's own `style`.
+  /// The style of every menu bar.
   final PixelStyle? menuBarStyle;
 
-  /// Styles a command palette, under each one's own `style`.
+  /// The style of every command palette.
   final PixelStyle? commandPaletteStyle;
 
-  /// Styles a section header, under each one's own `style`.
+  /// The style of every section header.
   final PixelStyle? sectionHeaderStyle;
 
   final PixelThemeData? _reference;
 
-  /// Whether it is a light or a dark theme.
+  /// Light or dark.
   Brightness get brightness => colors.brightness;
 
-  /// The theme as given, before [PixelTheme.of] made its type for the view.
+  /// The theme as you gave it, before [PixelTheme.of] changed the size of the
+  /// text.
   PixelThemeData get reference => _reference ?? this;
 
-  /// A copy with the given parts. New [effects] set the [relief] too, unless
-  /// it is given with them.
+  /// A copy with the given values replaced. New [effects] also replace the
+  /// [relief], unless you give one too.
   PixelThemeData copyWith({
     PixelColors? colors,
     PixelTextTheme? textTheme,
@@ -795,7 +789,7 @@ class PixelThemeData with Diagnosticable {
     sectionHeaderStyle: sectionHeaderStyle ?? this.sectionHeaderStyle,
   );
 
-  /// [a] until half way, then [b]: a theme changes in one step.
+  /// [a] up to the middle, then [b]; two themes are never mixed.
   static PixelThemeData lerp(PixelThemeData a, PixelThemeData b, double t) =>
       t < 0.5 ? a : b;
 
@@ -1637,39 +1631,34 @@ class PixelThemeData with Diagnosticable {
   }
 }
 
-/// Gives a subtree Pixel's theme: its type made for the view's density, the
-/// reader's text size and the locale, the art grid, the words' colour, and
-/// ui_core's glyphs and selection colours.
+/// Gives Pixel's theme to [child], with its text style, icons and selection
+/// colours.
 ///
-/// The reader's text size is spent here, on the pixel ladder: below it the
-/// text scaler is 1, and the theme's styles are already at their size.
+/// The theme's text styles are already in the user's text size, so
+/// `MediaQuery.textScalerOf` is always 1 below it; read [textScaleOf] instead.
 ///
 /// {@category Theme}
 class PixelTheme extends StatelessWidget {
-  /// Gives [child] [data].
+  /// Gives [data] to [child].
   const PixelTheme({super.key, required this.data, required this.child});
 
   /// The theme.
   final PixelThemeData data;
 
-  /// The subtree.
+  /// The widgets that use the theme.
   final Widget child;
 
-  /// Pixel's minimum tap targets: 32 by 32 for a finger, the height of its menu, navigation and menu bar rows, and
-  /// 24 by 24 for a pointer. A part drawn smaller (a checkbox's box, a page
-  /// dot, a field's key, a wheel's column) takes a tap over that much round
-  /// its face; a part drawn at least that size keeps its size and spacing.
-  /// [PixelTheme] declares them round the app unless a `RawTapTargetScope` above it
-  /// declares the app's own, so an app raises them to a platform's
-  /// guideline round its app:
+  /// The smallest area of a control that can be pressed: 32 by 32 with a
+  /// finger, 24 by 24 with a mouse.
+  ///
+  /// For larger ones, put a `RawTapTargetScope` of your own above the theme:
   ///
   /// ```dart
   /// RawTapTargetScope(targets: RawTapTargets.material, child: PixelApp(home: home))
   /// ```
   static const RawTapTargets tapTargets = RawTapTargets(touch: Size.square(32));
 
-  /// The theme in [context], its type made for the view; Pixel's in light mode
-  /// when none is given.
+  /// The theme above [context]; the light one when there is none.
   static PixelThemeData of(BuildContext context) =>
       context
           .dependOnInheritedWidgetOfExactType<_PixelThemeScope>()
@@ -1688,30 +1677,27 @@ class PixelTheme extends StatelessWidget {
     );
   }
 
-  /// How many times its unscaled size text stands at in [context]: the
-  /// reader's text size, for what is no text and grows with it.
-  ///
-  /// The theme's type has that size in it already, so below a [PixelTheme]
-  /// `MediaQuery.textScalerOf` is none.
+  /// How much larger or smaller the user has set the text, such as 1.5. Use it
+  /// for what isn't text but grows with it.
   static double textScaleOf(BuildContext context) =>
       (context.dependOnInheritedWidgetOfExactType<_PixelThemeScope>()?.scale ??
           1) *
       MediaQuery.textScalerOf(context).scale(20) /
       20;
 
-  /// [glyph] as the theme in [context] draws it.
+  /// The icon [glyph] of the theme above [context].
   static Widget glyph(BuildContext context, RawGlyph glyph) =>
       of(context).glyphs.build(context, glyph);
 
-  /// The theme in [context] if one is given.
+  /// The theme above [context], or null.
   static PixelThemeData? maybeOf(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<_PixelThemeScope>()?.resolved;
 
-  /// [child] with the type of the theme in [context] no larger than
-  /// [maxScaleFactor] times its unscaled size, as
-  /// `MediaQuery.withClampedTextScaling` does for other text: for parts that
-  /// lose their use at large sizes, such as a navigation bar's labels
-  /// (Material stops those at 1.3). Sizes stay whole pixels.
+  /// Limits the text in [child] to [maxScaleFactor] times its usual size, where
+  /// there is no space for larger text, such as in a navigation bar.
+  ///
+  /// It does for Pixel what `MediaQuery.withClampedTextScaling` does for other
+  /// apps.
   static Widget withClampedTextScaling({
     Key? key,
     double maxScaleFactor = double.infinity,

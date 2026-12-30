@@ -15,8 +15,10 @@ import 'common.dart';
 import 'field_room.dart';
 import 'route_theme.dart';
 
-/// A dialog's window: a double frame, [title], [content] and [actions] at
-/// its end, with the same room on every side.
+/// A dialog with a [title], [content] and [actions]. Long content scrolls, and
+/// buttons that don't fit go to the next line.
+///
+/// Show it with [showPixelDialog].
 ///
 /// ```dart
 /// showPixelDialog<bool>(
@@ -34,7 +36,7 @@ import 'route_theme.dart';
 ///
 /// {@category Overlays}
 class PixelDialog extends StatelessWidget {
-  /// A dialog reading [title].
+  /// A dialog with [title].
   const PixelDialog({
     super.key,
     required this.title,
@@ -44,29 +46,22 @@ class PixelDialog extends StatelessWidget {
     this.style,
   });
 
-  /// Its title: usually a [Text].
+  /// The title.
   final Widget title;
 
-  /// What it says: words, or parts (a choice of radios, a form) laid out as
-  /// they are, their own labels at their own size.
+  /// What it says, or a form.
   final Widget? content;
 
-  /// Its buttons, the main one last.
+  /// The buttons, with the main one last.
   final List<Widget> actions;
 
-  /// What a screen reader calls it: [title]'s words when null.
+  /// The name for a screen reader; [title] when null.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.dialogStyle]: the window
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; `sideColor` its
-  /// frame), the title and words (`foregroundColor`, `textStyle` for the
-  /// title), the corners (`corners`), the room inside (`padding`, 8 by 7
-  /// art pixels of its own), its widest (`maximumSize`, 200 art pixels of
-  /// its own) and the drop under it (`depth`).
+  /// Its style, over [PixelThemeData.dialogStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `sideColor`,
-  /// `corners`, `padding`, `maximumSize`, `textStyle`, `depth` and
-  /// `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor`, `sideColor`, `corners`,
+  /// `padding`, `maximumSize`, `textStyle`, `depth` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -178,10 +173,10 @@ class PixelDialog extends StatelessWidget {
   }
 }
 
-/// Shows [builder]'s dialog over a dithered scrim (never a tinted veil),
-/// unrolling from a bar to its full height in four frames (at once under
-/// Reduce Motion). Escape, back or a tap on the scrim closes it unless
-/// [barrierDismissible] is false.
+/// Shows the dialog that [builder] builds. Escape and back close it, and so
+/// does a press outside unless [barrierDismissible] is false, which it is for
+/// an [isAlert] dialog. Use that one for a question that needs an answer; a
+/// screen reader reads it as an alert.
 ///
 /// {@category Overlays}
 Future<T?> showPixelDialog<T>({
@@ -224,18 +219,17 @@ Future<T?> showPixelDialog<T>({
   );
 }
 
-/// The screen behind a dialog: an ordered dither of the shadow colour, half
-/// its pixels once the dialog is open, stepped in with it.
+/// The dots over the page behind a dialog.
 ///
 /// {@category Overlays}
 class PixelScrim extends StatelessWidget {
-  /// A scrim following [animation].
+  /// Dots that appear with [animation].
   const PixelScrim({super.key, required this.animation, required this.theme});
 
-  /// The dialog's travel.
+  /// The animation of the dialog, from 0 to 1.
   final Animation<double> animation;
 
-  /// The theme it takes its colour from.
+  /// The theme with the colour of the dots.
   final PixelThemeData theme;
 
   @override
@@ -260,18 +254,17 @@ class PixelScrim extends StatelessWidget {
   );
 }
 
-/// A window unrolling from a bar to its full height over [animation], in
-/// whole frames: the dialog's open.
+/// Opens a dialog in steps: its box grows from a bar to the full height.
 ///
 /// {@category Overlays}
 class PixelUnroll extends StatelessWidget {
-  /// Unrolls [child] over [animation].
+  /// Opens [child] with [animation].
   const PixelUnroll({super.key, required this.animation, required this.child});
 
-  /// The travel, 0 to 1.
+  /// The animation, from 0 to 1.
   final Animation<double> animation;
 
-  /// The window.
+  /// The dialog.
   final Widget child;
 
   @override
@@ -287,18 +280,17 @@ class PixelUnroll extends StatelessWidget {
   );
 }
 
-/// [child]'s window at [frame] (0 to 3) of its unroll: a bar, a third, two
-/// thirds, then whole. For motion strips.
+/// A dialog as it looks at one step of its animation.
 ///
 /// {@category Overlays}
 class PixelUnrollFrame extends StatelessWidget {
   /// [child] at [frame].
   const PixelUnrollFrame({super.key, required this.frame, required this.child});
 
-  /// The frame, 0 to 3; 3 and on is whole.
+  /// The step, from 0 to 3; at 3 it is fully open.
   final int frame;
 
-  /// The window.
+  /// The dialog.
   final Widget child;
 
   @override

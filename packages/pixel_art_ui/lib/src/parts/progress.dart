@@ -10,9 +10,7 @@ import '../theme/materials.dart';
 import '../theme/style.dart';
 import '../theme/theme.dart';
 
-/// A progress bar: a sunken track filling with the fill colour, its leading
-/// edge falling off in a dither. With no [value] a block runs along it in
-/// eight steps (held still under Reduce Motion).
+/// A progress bar. Without a [value] it shows that something is under way.
 ///
 /// ```dart
 /// PixelProgressBar(value: 0.6, semanticLabel: 'Reading goal')
@@ -20,7 +18,7 @@ import '../theme/theme.dart';
 ///
 /// {@category Feedback}
 class PixelProgressBar extends StatefulWidget {
-  /// A bar at [value] (0 to 1); null runs.
+  /// A bar at [value].
   const PixelProgressBar({
     super.key,
     required this.value,
@@ -29,20 +27,18 @@ class PixelProgressBar extends StatefulWidget {
     this.style,
   });
 
-  /// How far, 0 to 1; null when unknown.
+  /// How far it is, from 0 to 1; null when that isn't known.
   final double? value;
 
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The fill; the theme's fill colour when null.
+  /// The colour; the theme's main colour when null.
   final Color? color;
 
-  /// Overrides, over [PixelThemeData.progressStyle]: the filled run
-  /// (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; [color] wins)
-  /// and the least size (`minimumSize`, 30 by 7 art pixels of its own).
+  /// Its style, over [PixelThemeData.progressStyle].
   ///
-  /// Reads only `backgroundColor`, `minimumSize` and `slots`.
+  /// Uses only `backgroundColor`, `minimumSize` and `slots`.
   final PixelStyle? style;
 
   @override
@@ -150,22 +146,19 @@ class _PixelProgressBarState extends State<PixelProgressBar>
   }
 }
 
-/// A spinner: eight blocks round a ring, the lit one stepping on with two
-/// trailing a shade darker, eight steps a turn. Still under Reduce Motion.
+/// A spinner. With Reduce Motion on, it stands still.
 ///
 /// {@category Feedback}
 class PixelSpinner extends StatefulWidget {
   /// A spinner.
   const PixelSpinner({super.key, this.semanticLabel, this.style});
 
-  /// What a screen reader says; the localized "loading" when null.
+  /// The name for a screen reader; "Loading" in the app's language when null.
   final String? semanticLabel;
 
-  /// Overrides, over [PixelThemeData.spinnerStyle]: the lit blocks and their
-  /// trail (`backgroundColor`, or a whole `PixelStyleSlots.ramp`) and the
-  /// unlit ones (`foregroundColor`).
+  /// Its style, over [PixelThemeData.spinnerStyle].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor` and `slots`.
+  /// Uses only `backgroundColor`, `foregroundColor` and `slots`.
   final PixelStyle? style;
 
   @override
