@@ -11,11 +11,11 @@
 
 ### Fixed
 
-- A page that scrolls takes far less of a phone's browser. Each piece the page shows through blurred it by itself, in every
-  frame, also while only a caret blinked. Now it is blurred from a small drawing, and not at all while it stands still
+- Scrolling is much less work for a phone's browser. Each bar and button of glass blurred the page in every frame, even while
+  only a caret blinked. The page is now blurred once, from a small copy, and not at all while it stands still
   (`RawBackdropScope` of ui_core 3.22.0).
-- What stands at the foot of a page opened from a place, a message field say, is as clear as the rest of the page. The
-  soft end of the page under the bar of places lay over it, though the bar has gone there.
+- What stands at the bottom of an opened page, a message field for example, is as clear as the rest of the page. The
+  fade that belongs under the navigation bar covered it, although there was no bar.
 - The arrows of a `OneBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had the
   width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - The strokes of a date are as close to a day or a month of one figure as to one of two, and the first figure starts
