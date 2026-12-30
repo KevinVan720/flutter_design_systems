@@ -613,5 +613,12 @@ EdgeInsetsGeometry nothingWellRoom(
     : boxed;
 
 /// The least height of a field here. Not exported.
-double nothingWellHeight(BuildContext context, NothingPart part) =>
-    nothingIsLine(context, part) ? 42 : part.fieldHeight;
+double nothingWellHeight(BuildContext context, NothingPart part) {
+  if (nothingIsLine(context, part)) return 42;
+  final words = part.theme.textTheme.body;
+  return math.max(
+    part.fieldHeight,
+    MediaQuery.textScalerOf(context).scale(words.fontSize!) * words.height! +
+        16,
+  );
+}
