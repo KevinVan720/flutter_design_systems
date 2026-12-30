@@ -35,7 +35,12 @@ class _Face extends StatelessWidget {
                 color: c.platinumLight,
                 border: Border.all(color: c.outline),
               ),
-              child: Center(
+              // Two wide letters reach over a small face's line: cut to its room,
+              // an O was a C.
+              child: OverflowBox(
+                minWidth: 0,
+                maxWidth: double.infinity,
+                minHeight: 0,
                 child: MediaQuery.withNoTextScaling(
                   child: Text(
                     initialsOf(context.words.avatarName(name)),

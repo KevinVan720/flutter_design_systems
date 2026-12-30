@@ -248,6 +248,41 @@ void main() {
     expect(talk.top, page.top);
   });
 
+  testWidgets('two wide initials are whole on a small face', (tester) async {
+    for (final style in siteStyles.keys) {
+      await studio.open(
+        tester,
+        'page=tasks&lang=es&preset=$style',
+        width: 1024,
+      );
+      final faces = [
+        for (final part in find.text('SO').evaluate())
+          tester.renderObject<RenderParagraph>(
+            find.descendant(
+              of: find.byWidget(part.widget),
+              matching: find.byType(RichText),
+            ),
+          ),
+      ];
+      expect(faces, isNotEmpty, reason: style);
+      for (final face in faces) {
+        expect(
+          face.size.width,
+          greaterThanOrEqualTo(face.getMaxIntrinsicWidth(double.infinity) - .1),
+          reason: style,
+        );
+        final box = face.parent!.parent! as RenderBox;
+        Offset middle(RenderBox part) =>
+            part.localToGlobal(part.size.center(Offset.zero));
+        expect(
+          (middle(face) - middle(box)).distance,
+          lessThan(1),
+          reason: 'In $style they stand off the middle.',
+        );
+      }
+    }
+  });
+
   // Too narrow for one line of controls, the switch took the whole of its line,
   // and the key at the end lay over it.
   for (final language in StintLanguage.values) {
