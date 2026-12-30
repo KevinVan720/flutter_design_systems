@@ -552,53 +552,55 @@ class _MinimalComposerState extends State<MinimalComposer> {
 
     return DefaultTextStyle(
       style: minimalMaterialBody(context.minimalTheme),
-      child: Focus(
-        canRequestFocus: false,
-        skipTraversal: true,
-        onFocusChange: (focused) => setState(() => _focused = focused),
-        // Disabled, the box says so round all it holds.
-        child: Semantics(
-          enabled: enabled ? null : false,
-          child: AnimatedOpacity(
-            opacity: enabled ? 1 : t.disabledOpacity,
-            duration: MinimalMotion.of(context).fast,
-            // Disabled, the box is the one dimmed thing: nothing inside it
-            // takes a tap or a focus, and its controls say nothing.
-            child: IgnorePointer(
-              ignoring: !enabled,
-              child: ExcludeFocus(
-                excluding: !enabled,
-                // At a finger the box stands in a band as tall as the floor:
-                // a tap in it, or on the box's rim, lands just inside, where
-                // a seat or the draft takes it.
-                child: MinimalTapBand(
-                  // The messages box's room is reckoned from its last line, so
-                  // a grown box keeps it too: a seat's and the draft's targets
-                  // reach as far under the last line as at one line.
-                  childHeight: assistant ? null : band + 2 * rim,
-                  // Past the rim and the toolbar's foot, onto a seat or the
-                  // draft.
-                  inset: MinimalSpacing.s8,
-                  child: AnimatedContainer(
-                    duration: MinimalMotion.of(context).fast,
-                    constraints: so.boxConstraints(
-                      BoxConstraints(minHeight: band + 2 * rim),
-                    ),
-                    decoration: minimalFrame(
-                      frame,
-                      fill: so.backgroundColor ?? t.card,
-                      side: so.borderSide(
-                        _focused && enabled ? t.ring : t.border,
-                        t.hairline,
+      child: RawWholeInView(
+        child: Focus(
+          canRequestFocus: false,
+          skipTraversal: true,
+          onFocusChange: (focused) => setState(() => _focused = focused),
+          // Disabled, the box says so round all it holds.
+          child: Semantics(
+            enabled: enabled ? null : false,
+            child: AnimatedOpacity(
+              opacity: enabled ? 1 : t.disabledOpacity,
+              duration: MinimalMotion.of(context).fast,
+              // Disabled, the box is the one dimmed thing: nothing inside it
+              // takes a tap or a focus, and its controls say nothing.
+              child: IgnorePointer(
+                ignoring: !enabled,
+                child: ExcludeFocus(
+                  excluding: !enabled,
+                  // At a finger the box stands in a band as tall as the floor:
+                  // a tap in it, or on the box's rim, lands just inside, where
+                  // a seat or the draft takes it.
+                  child: MinimalTapBand(
+                    // The messages box's room is reckoned from its last line, so
+                    // a grown box keeps it too: a seat's and the draft's targets
+                    // reach as far under the last line as at one line.
+                    childHeight: assistant ? null : band + 2 * rim,
+                    // Past the rim and the toolbar's foot, onto a seat or the
+                    // draft.
+                    inset: MinimalSpacing.s8,
+                    child: AnimatedContainer(
+                      duration: MinimalMotion.of(context).fast,
+                      constraints: so.boxConstraints(
+                        BoxConstraints(minHeight: band + 2 * rim),
                       ),
-                      shadows: so.lift(t, null),
+                      decoration: minimalFrame(
+                        frame,
+                        fill: so.backgroundColor ?? t.card,
+                        side: so.borderSide(
+                          _focused && enabled ? t.ring : t.border,
+                          t.hairline,
+                        ),
+                        shadows: so.lift(t, null),
+                      ),
+                      foregroundDecoration: minimalFocusEdge(
+                        t,
+                        shown: enabled && _draft.hasFocus,
+                        shape: frame,
+                      ),
+                      child: box,
                     ),
-                    foregroundDecoration: minimalFocusEdge(
-                      t,
-                      shown: enabled && _draft.hasFocus,
-                      shape: frame,
-                    ),
-                    child: box,
                   ),
                 ),
               ),

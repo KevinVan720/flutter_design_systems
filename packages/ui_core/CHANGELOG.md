@@ -4,6 +4,8 @@
 
 - `RawTapTargets.inLine`: tap targets for controls in a line of words, the steps of a breadcrumb say: as high as ever and
   no wider than the words, so that what stands between two of them is as far from a short word as from a long one.
+- `RawWholeInView` keeps all of a message field in view as it grows. A page that scrolls goes to the caret alone, and
+  near the window's foot the send button under the words stayed out of sight.
 
 ### Fixed
 

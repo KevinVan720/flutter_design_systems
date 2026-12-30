@@ -205,7 +205,7 @@ class _FrostedComposerState extends State<FrostedComposer>
   @override
   Widget build(BuildContext context) => FrostedStyled.surface(
     layers: [widget.style, FrostedTheme.of(context).components.composer],
-    child: _buildPart(context),
+    child: RawWholeInView(child: _buildPart(context)),
   );
 
   Widget _buildPart(BuildContext context) {

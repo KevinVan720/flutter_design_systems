@@ -1,5 +1,10 @@
 ## 1.1.2
 
+### Changed
+
+- `SpectrumPromptField` stays in view as it grows with ui_core's `RawWholeInView`, in place of a part of its own. It
+  needs ui_core 3.22.0. Nothing looks or acts otherwise.
+
 ### Fixed
 
 - The arrows of a `SpectrumBreadcrumbs` stand as far from a short step as from a long one. A step of a few letters had
