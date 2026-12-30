@@ -5,9 +5,8 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/drawn.dart';
 import 'theme.dart';
 
-/// A number that moves to its new value: a balance, a score, the items in a basket. Each digit that changes is rubbed
-/// out and written anew in its place. A screen reader hears the value it lands on alone. Under Reduce Motion it changes
-/// in place.
+/// A number that moves to its new value, such as a balance or a score. Only the digits that differ change. A screen
+/// reader reads only the new value. With Reduce Motion it changes at once.
 ///
 /// ```dart
 /// const SketchCounter(value: 1204)
@@ -28,19 +27,16 @@ class SketchCounter extends StatelessWidget {
   /// The number.
   final num value;
 
-  /// Writes the number, with the reader's marks and a unit; null: as Dart writes it.
+  /// Writes the number, such as with a unit and in the user's language; null writes it as Dart does.
   final String Function(num value)? format;
 
-  /// The digits' style, over the [DefaultTextStyle].
+  /// The style of the digits, over the [DefaultTextStyle].
   final TextStyle? textStyle;
 
-  /// How long each digit that changes waits after the one before it, from the start of the number; zero: all change
-  /// together.
+  /// How much later each digit changes than the one before it; zero changes all at once.
   final Duration stagger;
 
-  /// This part's style, over [SketchThemeData.counterStyle].
-  ///
-  /// Reads only `motion`.
+  /// The style; it overrides [SketchThemeData.counterStyle]. Uses only `motion`.
   final SketchStyle? style;
 
   @override

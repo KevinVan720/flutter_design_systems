@@ -19,7 +19,7 @@ A search field narrows a list to what matches the words typed into it.
 - `String? hintText`: The hint shown while the field is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
 - `String? labelText`: The label above the field.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? semanticLabel`: Its name for a screen reader when there is no `labelText`; the localized "Search" when both are null.
 - `ValueChanged<String>? onChanged`: Called when the text changes (with an empty string when cleared).
 - `ValueChanged<String>? onSubmitted`: Called when the reader submits.

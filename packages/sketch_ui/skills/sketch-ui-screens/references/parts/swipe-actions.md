@@ -23,8 +23,8 @@ Swipe actions are commands that appear when a row is pulled aside.
 
 - `required String label`: Its text.
 - `required VoidCallback onPressed`: What it does.
-- `Widget? icon`: Its glyph, over the text.
-- `bool isDestructiveAction = false`: Whether it destroys something: on the danger colour.
+- `Widget? icon`: Its icon.
+- `bool isDestructiveAction = false`: Whether it destroys something.
 
 Used with it: [`SketchButton`](button.md), [`SketchListTile`](list-row.md).
 

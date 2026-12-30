@@ -12,7 +12,7 @@ An action sheet lists a few commands for one item, with a way to cancel.
 
 ## How it is made
 
-`showSketchActionSheet<T>(…)` gives `Future<T?>`: Shows an action sheet: a sheet from the screen's foot, in the middle of a window `dialogFrom` wide, with its `title` in the hand, its `message`, a key for each action and Cancel under a pencil line.
+`showSketchActionSheet<T>(…)` gives `Future<T?>`: Shows a sheet with a button for each of `actions` and one to cancel, and completes with the value of the chosen action, or null.
 
 - `required BuildContext context`: The context the sheet opens over.
 - `required List<SketchSheetAction<T>> actions`: Lists the choices in reading order.
@@ -26,9 +26,9 @@ An action sheet lists a few commands for one item, with a way to cancel.
 `SketchSheetAction<T>(…)`
 
 - `required String label`: Its text.
-- `required T value`: What choosing it gives back.
-- `Widget? icon`: Its glyph, before the text (an `Icon` is redrawn in pencil).
-- `bool isDestructiveAction = false`: Whether it destroys something: its key in the danger colour.
+- `required T value`: The value that `showSketchActionSheet` completes with when it is chosen.
+- `Widget? icon`: An icon before the label.
+- `bool isDestructiveAction = false`: Whether it destroys something.
 - `bool enabled = true`: Whether it can be chosen.
 
 Used with it: [`SketchButton`](button.md).

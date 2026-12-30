@@ -1,5 +1,4 @@
-/// Sketch's paper: the sheet a page is drawn on, plain by default, or
-/// ruled, squared, dotted or an image of the app's own.
+/// Sketch's paper: what is behind the content of a page.
 library;
 
 import 'dart:ui' as ui;
@@ -11,30 +10,25 @@ import 'package:flutter/painting.dart';
 ///
 /// {@category Theme}
 enum SketchPaperKind {
-  /// Paper alone.
+  /// A plain colour.
   plain,
 
-  /// Lines across, a margin line down the inline start.
+  /// Lines across the page, with a margin line at the start.
   ruled,
 
-  /// Squares.
+  /// Squares over the page.
   grid,
 
-  /// A dot at every crossing of a grid.
+  /// Dots over the page.
   dots,
 
-  /// An image of the app's own, tiled.
+  /// An image of your own.
   image,
 }
 
-/// The sheet a page ([SketchScreen]) is drawn on: [plain] (the look's),
-/// [SketchPaper.ruled], [SketchPaper.grid], [SketchPaper.dots] or
-/// [SketchPaper.image]. A [Decoration]: its [color] is the paper's own, its
-/// [lineColor] the printed lines' and its [marginColor] a ruled sheet's
-/// margin line; each left null takes the theme's ([SketchColors.paper],
-/// [SketchColors.hairline], [SketchColors.danger] at half strength). The
-/// printed lines are a machine's, straight; the parts on them are drawn by
-/// hand.
+/// The paper behind the content of a page ([SketchScreen]): a plain colour,
+/// lines, squares, dots or an image. Set it in [SketchThemeData.paper]. A null
+/// [color], [lineColor] or [marginColor] uses the theme's.
 ///
 /// ```dart
 /// SketchThemeData.light().copyWith(paper: const SketchPaper.ruled(gap: 28, margin: 64))
@@ -54,11 +48,11 @@ class SketchPaper extends Decoration {
     this.image,
   });
 
-  /// Paper alone: the look's.
+  /// A plain colour. The default.
   static const SketchPaper plain = SketchPaper._(SketchPaperKind.plain);
 
-  /// Lines across [gap] apart and, with a [margin], a line down the inline
-  /// start that far in.
+  /// Lines [gap] apart and, with a [margin], a line down the page that far from
+  /// the start.
   const SketchPaper.ruled({
     double gap = 28,
     double? margin = 64,
@@ -76,7 +70,7 @@ class SketchPaper extends Decoration {
          marginColor: marginColor,
        );
 
-  /// Squares [gap] across.
+  /// Squares with a width of [gap].
   const SketchPaper.grid({
     double gap = 20,
     double lineWidth = 1,
@@ -90,7 +84,7 @@ class SketchPaper extends Decoration {
          lineColor: lineColor,
        );
 
-  /// A dot every [gap] across and down.
+  /// Dots, [gap] apart.
   const SketchPaper.dots({
     double gap = 20,
     double lineWidth = 1,
@@ -104,41 +98,41 @@ class SketchPaper extends Decoration {
          lineColor: lineColor,
        );
 
-  /// [image] over the paper's [color] (kraft, a board, a photo of a page).
+  /// An [image] over the [color]. To repeat a small image, set its `repeat`.
   const SketchPaper.image(DecorationImage image, {Color? color})
     : this._(SketchPaperKind.image, image: image, color: color);
 
-  /// Which sheet it is.
+  /// The kind of paper.
   final SketchPaperKind kind;
 
-  /// How far apart the lines or the dots stand.
+  /// The distance between two lines or dots.
   final double gap;
 
-  /// How far in from the inline start a ruled sheet's margin line stands;
-  /// null draws none. A [SketchScreen]'s body starts a gap past it.
+  /// How far the margin line is from the start; null shows none. The content of
+  /// a [SketchScreen] begins after it.
   final double? margin;
 
-  /// The printed lines' width (a dot's is twice it across).
+  /// The width of the lines. Dots are twice as wide.
   final double lineWidth;
 
-  /// The paper; null takes [SketchColors.paper].
+  /// The colour of the paper; null uses [SketchColors.paper].
   final Color? color;
 
-  /// The printed lines and dots; null takes [SketchColors.hairline].
+  /// The colour of the lines and dots; null uses [SketchColors.hairline].
   final Color? lineColor;
 
-  /// A ruled sheet's margin line; null takes [SketchColors.danger] at half
-  /// strength.
+  /// The colour of the margin line; null uses [SketchColors.danger] at half its
+  /// opacity.
   final Color? marginColor;
 
-  /// An [SketchPaper.image] sheet's image.
+  /// The image of [SketchPaper.image].
   final DecorationImage? image;
 
-  /// Whether it is paper alone.
+  /// Whether it is only a plain colour.
   bool get isPlain => kind == SketchPaperKind.plain;
 
-  /// This sheet with each colour left null given: [paper], [line] and
-  /// [margin].
+  /// This paper with [paper], [line] and [margin] in place of the colours that
+  /// are null.
   SketchPaper resolve({
     required Color paper,
     required Color line,
@@ -154,8 +148,8 @@ class SketchPaper extends Decoration {
     image: image,
   );
 
-  /// Between [a] and [b] at [t]: the gaps, widths and colours run between
-  /// sheets of one kind; else [a]'s to the middle, then [b]'s.
+  /// The paper at [t] between [a] and [b]. If they are of different kinds, it
+  /// changes half way.
   static SketchPaper lerp(SketchPaper a, SketchPaper b, double t) {
     if (identical(a, b) || t <= 0) return a;
     if (t >= 1) return b;

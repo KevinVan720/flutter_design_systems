@@ -17,9 +17,9 @@ A disclosure hides a detail under a line that opens it.
 - `required Widget child`: What it holds.
 - `bool initiallyOpen = false`: Whether it starts open.
 - `ValueChanged<bool>? onOpenChanged`: Called as it opens (true) or closes.
-- `String? semanticLabel`: Its heading's name to a screen reader; null: `title`'s text.
-- `Object? value`: Which section of a `SketchAccordion` it is: the accordion keeps its open state by this value.
-- `int? headingLevel`: The heading's level (1 to 6), as the page's outline places it; a `SketchAccordion`'s sections take the accordion's.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `title`.
+- `Object? value`: What stands for it in a `SketchAccordion`.
+- `int? headingLevel`: The level of the title as a heading, from 1 to 6, for a screen reader.
 
 ## Read pickup instructions
 

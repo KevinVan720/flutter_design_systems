@@ -19,7 +19,7 @@ An image viewer shows a picture over the whole window, opened from its small pic
 - `VoidCallback? onPressed`: What a press does; null opens the viewer.
 - `String? semanticLabel`: What a screen reader says; null reads the picture’s title.
 - `FocusNode? focusNode`: The focus node; null creates one.
-- `bool autofocus = false`: Whether it takes the keyboard's focus when it is first shown.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Open a photo
 

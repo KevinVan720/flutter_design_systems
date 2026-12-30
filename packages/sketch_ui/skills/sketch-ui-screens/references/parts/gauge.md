@@ -22,10 +22,10 @@ A gauge shows one reading between a lowest and a highest value, as on a dial.
 - `double? optimum`: The best reading, which says which part of the scale is good.
 - `String? label`: What it measures; also its screen reader name.
 - `RawChartValueFormat? valueFormat`: Writes the reading and the scale's ends with their unit; null, a percentage.
-- `int tickCount = 5`: About how many ticks the scale has.
+- `int tickCount = 5`: About how many marks the scale has.
 - `double size = 160`: The dial's width.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
-- `String? semanticValue`: What a screen reader hears as the reading; null, the reading as `valueFormat` writes it.
+- `String? semanticValue`: The value as a screen reader says it; null uses `valueFormat`.
 
 Used with it: [`SketchButton`](button.md).
 

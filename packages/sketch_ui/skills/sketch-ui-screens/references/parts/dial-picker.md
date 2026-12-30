@@ -16,17 +16,17 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 
 - `required double value`: The temperature: 21.
 - `required ValueChanged<double>? onChanged`: Called as a press, a drag or a key moves it.
-- `double min = 0`: The scale's least value.
-- `double max = 100`: The scale's greatest value.
+- `double min = 0`: The smallest value.
+- `double max = 100`: The largest value.
 - `double step = 1`: The step it snaps to: half a degree.
 - `double? pageStep`: The step of Page Up and Page Down.
 - `String? label`: Its name, under the value: Thermostat.
 - `RawChartValueFormat? valueFormat`: How the value is written: suffix ' °C', one decimal.
-- `int tickCount = 5`: How many labelled ticks stand round the scale, its ends included.
+- `int tickCount = 5`: About how many numbers the scale has.
 - `double size = 180`: The dial's width.
 - `String? semanticLabel`: The name for a screen reader; null uses `label`.
-- `ValueChanged<double>? onChangeStart`: Called with the value when a drag or a key starts to move it.
-- `ValueChanged<double>? onChangeEnd`: Called with the value when a move ends.
+- `ValueChanged<double>? onChangeStart`: Called when a drag or a key begins to change the value.
+- `ValueChanged<double>? onChangeEnd`: Called when a drag ends, or after a key changed the value.
 - `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the focus when it first appears.
 

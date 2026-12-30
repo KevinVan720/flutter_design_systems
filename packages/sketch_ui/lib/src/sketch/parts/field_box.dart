@@ -1,5 +1,5 @@
-/// The box Sketch's fields draw, shared by every part that takes text or
-/// shows a choice in a field: a select, a combobox, a date, a number.
+/// The box of Sketch's fields, for every component that has one, such as a
+/// select or a date field.
 library;
 
 import 'dart:math' as math;
@@ -15,11 +15,7 @@ import '../theme.dart';
 import 'styled.dart';
 import 'words.dart';
 
-/// A field's box: paper pressed in, a pencil line round it; the line in the
-/// accent with focus, twice after a key ([focusShown]); in the danger colour,
-/// twice, when wrong, its second pass in the accent while it has the focus.
-/// Pressed (its style's states hold [WidgetState.pressed]), the pencil's
-/// wash lies over it and its line is pressed harder.
+/// The box of a field, with its outline, focus and error.
 class SketchFieldBox extends StatelessWidget {
   /// A box round [child].
   const SketchFieldBox({
@@ -37,39 +33,39 @@ class SketchFieldBox extends StatelessWidget {
     this.style,
   });
 
-  /// What stands inside.
+  /// What is inside.
   final Widget child;
 
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it holds the focus: the line in the accent.
+  /// Whether it has the focus.
   final bool focused;
 
-  /// Whether the focus came from a key: the line drawn twice.
+  /// Whether the keyboard moved the focus here; the outline is then drawn
+  /// twice.
   final bool focusShown;
 
-  /// Whether a pointer rests on it: a light overlay.
+  /// Whether the mouse is over it.
   final bool hovered;
 
-  /// Whether its value is wrong: the line in the danger colour, twice.
+  /// Whether its value is wrong.
   final bool isError;
 
-  /// Its least height; the theme's field height when null.
+  /// The smallest height; null uses the theme's field height.
   final double? minHeight;
 
-  /// The seed its line is drawn from.
+  /// The number that decides how the outline wobbles; the same number draws the
+  /// same line.
   final int? seed;
 
-  /// An app's corners for it, over its own.
+  /// Its corners, in place of the theme's.
   final RawCorners? corners;
 
-  /// The space inside its line; [RawStyle.padding] wins over it.
+  /// The space inside; [RawStyle.padding] replaces it.
   final EdgeInsetsGeometry padding;
 
-  /// The part's style, resolved for this box's state: its paper, line,
-  /// outline, shadows, overlay ([RawStyle.overlayColor]), space, size and the layers
-  /// under and over it.
+  /// The style, already resolved for its state.
   final RawStyleOf? style;
 
   @override
@@ -141,12 +137,10 @@ class SketchFieldBox extends StatelessWidget {
   }
 }
 
-/// A field that opens a choice when pressed (a select, a date): its text
-/// or a lighter [hint], a glyph at its end, in a [SketchFieldBox]. A
-/// screen reader hears a button named [semanticLabel] with [text] as its
-/// value ([spoken] when given).
+/// A field that opens something when it is pressed, such as a select or a date
+/// field. It shows [text], or [hint] if there is none.
 class SketchPickerBox extends StatelessWidget {
-  /// A pressable field.
+  /// A field with [icon] at its end.
   const SketchPickerBox({
     super.key,
     required this.onPressed,
@@ -164,28 +158,28 @@ class SketchPickerBox extends StatelessWidget {
     this.styles = const [],
   });
 
-  /// What a press does; null turns it off.
+  /// Called when it is pressed; null disables it.
   final VoidCallback? onPressed;
 
-  /// The glyph at its end.
+  /// The icon at the end.
   final Widget icon;
 
   /// What it shows; null shows [hint].
   final String? text;
 
-  /// What a screen reader hears for [text].
+  /// What a screen reader reads in place of [text].
   final String? spoken;
 
-  /// Text shown while it holds nothing.
+  /// Shown while it is empty.
   final String? hint;
 
-  /// Shown while it holds nothing, in place of [hint].
+  /// Shown while it is empty, in place of [hint].
   final Widget? hintWidget;
 
   /// Whether its value is wrong.
   final bool isError;
 
-  /// Whether its choice is open: the line in the accent.
+  /// Whether what it opens is open.
   final bool open;
 
   /// The name for a screen reader.
@@ -194,17 +188,14 @@ class SketchPickerBox extends StatelessWidget {
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The seed its line is drawn from.
+  /// The number that decides how the outline wobbles; null uses the name or the
+  /// hint.
   final int? seed;
 
-  /// An app's corners for it.
+  /// Its corners, in place of the theme's.
   final RawCorners? corners;
 
-  /// The part's style layers, first over last: the box's paper, line,
-  /// outline, shadows, overlay, space and size, the text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), the glyph at its end
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]), its cursor and its
-  /// target ([RawStyle.tapTargetSize], which raises the minimum touch target only).
+  /// Its styles; an earlier one overrides a later one.
   final List<RawStyle?> styles;
 
   @override
@@ -305,10 +296,10 @@ class SketchPickerBox extends StatelessWidget {
   }
 }
 
-/// Words typed on Sketch's paper, with no box of their own: what a part
-/// that draws its own box (a combobox, a number, tags) puts inside it.
+/// A line of text to type in, without a box, for components that have their
+/// own.
 class SketchEditable extends StatelessWidget {
-  /// An editable line.
+  /// A line of text to type in.
   const SketchEditable({
     super.key,
     required this.controller,
@@ -348,37 +339,37 @@ class SketchEditable extends StatelessWidget {
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// Rules for what may be entered.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// How the text aligns.
+  /// How the text is aligned.
   final TextAlign textAlign;
 
-  /// Called when the reader finishes.
+  /// Called when typing is finished, before [onSubmitted].
   final VoidCallback? onEditingComplete;
 
-  /// Called when the reader submits.
+  /// Called with the text when it is submitted.
   final ValueChanged<String>? onSubmitted;
 
-  /// Called as the text changes.
+  /// Called with the new text.
   final ValueChanged<String>? onChanged;
 
-  /// Whether the text is hidden.
+  /// Whether the text is hidden, such as a password.
   final bool obscureText;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The keyboard's action key.
+  /// The action button of the on-screen keyboard.
   final TextInputAction? textInputAction;
 
-  /// Its least height.
+  /// The smallest height.
   final double minHeight;
 
-  /// A style merged over the body hand the text takes.
+  /// A style for the text; it overrides the theme's.
   final TextStyle? textStyle;
 
-  /// The text colour while it takes input; the colour when null.
+  /// The colour of the text while [enabled]; null uses [SketchColors.text].
   final Color? color;
 
   @override
@@ -437,10 +428,8 @@ class SketchEditable extends StatelessWidget {
   }
 }
 
-/// A control that shows its focus itself, its box drawn twice after a key
-/// (a text field, a select, a date): the [SketchField] round it draws no
-/// zigzag under its label for it, as it draws one for any other control
-/// whose focus came from a key.
+/// Marks a control that shows its keyboard focus itself, so that the
+/// [SketchField] round it doesn't show it at the label too.
 class SketchOwnFocus extends StatelessWidget {
   /// Marks [child].
   const SketchOwnFocus({super.key, required this.child});
@@ -452,8 +441,8 @@ class SketchOwnFocus extends StatelessWidget {
   Widget build(BuildContext context) => child;
 }
 
-/// Tracks whether [node]'s focus came from a key, for a part that draws
-/// its own box round an editable line.
+/// Tells [builder] whether [node] has the focus, and whether the keyboard moved
+/// it there.
 class SketchFocusShown extends StatefulWidget {
   /// Watches [node].
   const SketchFocusShown({
@@ -462,10 +451,11 @@ class SketchFocusShown extends StatefulWidget {
     required this.builder,
   });
 
-  /// The node watched.
+  /// The focus node.
   final FocusNode node;
 
-  /// Builds with whether the node has focus and whether a key brought it.
+  /// Builds the content from whether [node] has the focus, and whether the
+  /// keyboard moved it there.
   final Widget Function(BuildContext context, bool focused, bool shown) builder;
 
   @override

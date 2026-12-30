@@ -25,7 +25,7 @@ An app shell holds the main places of an app and shows the navigation that fits 
 - `bool showNavigation = true`: Whether the navigation bar shows on a phone.
 - `RawNavigationModeForWidth modeForWidth = SketchScaffold.modeFor`: How the destinations show at the shell's width: `modeFor` by default.
 
-`SketchScaffold.branches(…)`: The app's places, each with a stack of pages of its own, starting on its `branches` page. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
+`SketchScaffold.branches(…)`: The navigation with a navigator for each destination, which begins with its page in `branches`. Also takes `required List<Widget Function(BuildContext)> branches`, `List<GlobalKey<NavigatorState>>? navigatorKeys`, `RawBranchBackBehavior backBehavior = RawBranchBackBehavior.firstDestination`, `bool hideBarOnPush = true`. Without `body`.
 
 Used with it: [`SketchDestination`](page.md), [`SketchIcon`](drawn-by-hand.md), [`SketchScreen`](page.md).
 

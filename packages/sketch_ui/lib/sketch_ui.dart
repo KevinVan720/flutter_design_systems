@@ -1,6 +1,5 @@
-/// Sketch: an app drawn by a steady hand on calm paper. Every frame is a
-/// pencil line round a regular shape; titles and labels in the hand
-/// (Caveat), text and numbers in a calm print (Shantell Sans).
+/// Sketch: a design system with a hand-drawn style: pencil outlines on paper,
+/// and handwritten titles and labels.
 library;
 
 export 'package:flutter/services.dart'

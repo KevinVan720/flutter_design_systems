@@ -66,29 +66,26 @@ void main() {
     expect(missing, isEmpty);
   });
 
-  test(
-    "4. SketchSpacing's own page gives each step's value and where it goes",
-    () {
-      final lines = File('lib/src/sketch/theme.dart').readAsLinesSync();
+  test('4. each step of SketchSpacing says its value and where it goes', () {
+    final lines = File('lib/src/sketch/theme.dart').readAsLinesSync();
+    for (final (name, value, use) in [
+      ('tight', SketchSpacing.tight, 'between an icon and its text'),
+      ('small', SketchSpacing.small, 'between a label and its field'),
+      ('medium', SketchSpacing.medium, 'between buttons side by side'),
+      ('regular', SketchSpacing.regular, 'round the rows of a group'),
+      ('large', SketchSpacing.large, 'between the fields of a form'),
+      ('huge', SketchSpacing.huge, 'between columns'),
+      ('section', SketchSpacing.section, 'between the sections of a page'),
+    ]) {
       final at = lines.indexWhere(
-        (l) => l.startsWith('abstract final class SketchSpacing'),
+        (l) => l.startsWith('  static const double $name = '),
       );
-      final doc = _docOver(lines, at).replaceAll(RegExp(r'\n/// ?'), ' ');
-      for (final (name, value) in [
-        ('tight', SketchSpacing.tight),
-        ('small', SketchSpacing.small),
-        ('medium', SketchSpacing.medium),
-        ('regular', SketchSpacing.regular),
-        ('large', SketchSpacing.large),
-        ('huge', SketchSpacing.huge),
-        ('section', SketchSpacing.section),
-      ]) {
-        expect(doc, contains('[$name] ${value.toInt()}'));
-      }
-      expect(doc, contains("between a form's fields"));
-      expect(doc, contains('between keys side by side'));
-    },
-  );
+      expect(
+        _docOverIndented(lines, at),
+        startsWith('  /// ${value.toInt()}: $use'),
+      );
+    }
+  });
 
   testWidgets("5. page motion: SketchHost leaves a MaterialApp's theme as "
       "the app gave it, and one that names sketchPageTransitions pushes Sketch's "

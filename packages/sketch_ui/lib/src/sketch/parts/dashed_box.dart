@@ -1,5 +1,4 @@
-/// A pencil line in dashes round a box: a place that waits for something, a file
-/// or a card.
+/// A dashed outline, for a place where something can be put, such as a file or a card.
 library;
 
 import 'dart:math' as math;
@@ -9,8 +8,7 @@ import 'package:flutter/rendering.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
-/// Draws a box by hand in dashes that follow its wander: with square corners, or
-/// round ones ([radii]); with [round] a circle.
+/// Draws a dashed box or, with [round], a dashed circle.
 class SketchDashedBox extends CustomPainter {
   /// A dashed box in [color].
   const SketchDashedBox({
@@ -23,26 +21,25 @@ class SketchDashedBox extends CustomPainter {
     this.radii = BorderRadius.zero,
   });
 
-  /// The dashes' colour.
+  /// The colour of the line.
   final Color color;
 
-  /// Their width.
+  /// The width of the line.
   final double stroke;
 
-  /// How much the hand wanders, the theme's `SketchEffects.line`.
+  /// How much the line wobbles. Use [SketchEffects.line] of the theme.
   final double roughness;
 
-  /// The paper inside; null: none.
+  /// The background colour; null for none.
   final Color? fill;
 
-  /// The seed it is drawn from.
+  /// The number that decides how the line wobbles; the same number draws the same line.
   final int seed;
 
   /// Whether it is a circle.
   final bool round;
 
-  /// The corners' radii, as the solid frames beside it have them:
-  /// [SketchThemeData.radiiFor] gives a style's own.
+  /// The radius of each corner.
   final BorderRadiusGeometry radii;
 
   @override

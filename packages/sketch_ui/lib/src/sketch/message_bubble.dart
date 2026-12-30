@@ -1,4 +1,4 @@
-/// A chat message, [SketchMessageBubble], on ui_core's [RawChatMessage].
+/// Sketch's chat message.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -12,21 +12,12 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
 
-/// One message of a conversation pencilled on the page: another's in a box on
-/// the raised paper, yours in the accent's pencil with its wash. At most four
-/// fifths of the thread's width; the time and status under the run.
+/// A message in a chat, at most four fifths of the width wide. [position] says
+/// where it is in a run of messages from one sender: the name is above the
+/// first, and the time and the status are below the last.
 ///
-/// A run of messages from one sender reads as one block, each box cornered
-/// as the theme's cards are. The sender's name stands over
-/// the first incoming message of a run; the time and, for yours, what became
-/// of it (sending, sent, delivered, read, not sent) stand under the last. A
-/// message that failed says so in the danger colour, with a Try again control
-/// when [onRetry] is given.
-///
-/// A screen reader hears one sentence per message ("Ana, On my way, 9:41 AM";
-/// "You, See you at six, 9:41 AM, Read"). Work out [position] for a list with
-/// [RawChatMessage.runPositionsOf], and where a time heading goes with
-/// [RawChatMessage.breaksOf].
+/// For a list of messages, get [position] from [RawChatMessage.runPositionsOf],
+/// and the places for dates from [RawChatMessage.breaksOf].
 ///
 /// ```dart
 /// SketchMessageBubble(text: 'On my way', sender: 'Ana', time: sentAt)
@@ -34,7 +25,7 @@ export 'package:ui_core/ui_core.dart' show RawChatRunPosition, RawChatStatus;
 ///
 /// {@category Display}
 class SketchMessageBubble extends StatelessWidget {
-  /// A message bubble that shows [text].
+  /// A message with [text].
   const SketchMessageBubble({
     super.key,
     required this.text,
@@ -50,27 +41,26 @@ class SketchMessageBubble extends StatelessWidget {
   /// The message.
   final String text;
 
-  /// Whether you sent it: at the end, in the accent's pencil.
+  /// Whether the user sent it. It is then at the end, in the accent colour.
   final bool outgoing;
 
-  /// Where it sits in a run of messages from one sender.
+  /// Its place in a run of messages from one sender.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of its run.
+  /// Who sent it, shown above the first message of a run from someone else.
   final String? sender;
 
-  /// When it was sent, under the last of its run, on the reader's clock.
+  /// When it was sent, shown below the last message of a run.
   final DateTime? time;
 
-  /// What became of an outgoing message, under the last of its run; an
-  /// incoming message ignores it.
+  /// Whether a sent message is on its way, delivered, read or failed, shown
+  /// below the last message of a run. Not used for a message from someone else.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again control under it, and the same
-  /// action for a screen reader.
+  /// Called by the button to send a failed message again; null shows no button.
   final VoidCallback? onRetry;
 
-  /// Whether the time prints on a 24-hour clock; null follows the platform.
+  /// Whether the time is shown on a 24-hour clock; null follows the platform.
   final bool? alwaysUse24HourFormat;
 
   @override

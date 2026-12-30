@@ -18,18 +18,18 @@ A command palette finds a command by its name and runs it.
 - `String? hintText`: What the empty box says; null: the app's word for search.
 - `String? emptyText`: What it says when nothing matches; null: the app's "No results".
 - `bool autofocus = false`: Whether the box takes the focus once built.
-- `SketchStyle? fieldStyle`: Overrides for the search box, over `SketchThemeData.textFieldStyle`: its paper, overlay, line, outline, shadows, space and size, as a text field reads them; the typed text (`RawStyle.foregroundColor`, `RawStyle.textStyle`) and the glyph (`RawStyle.iconColor`, `RawStyle.iconSize`).
+- `SketchStyle? fieldStyle`: The style of the search field; it overrides `SketchThemeData.textFieldStyle`.
 
 ## Its pieces
 
 `SketchCommand(…)`
 
-- `required String label`: Its name.
-- `required VoidCallback? onPressed`: What it does; null shows it off.
+- `required String label`: The label.
+- `required VoidCallback? onPressed`: Called when it is chosen; null disables it.
 - `String? group`: The heading it is listed under.
-- `Widget? icon`: Its glyph.
-- `String? shortcut`: Its keys, as the reader's keyboard writes them (⌘N).
-- `List<String> keywords = const []`: Other text it is found by.
+- `Widget? icon`: An icon before the label.
+- `String? shortcut`: The keyboard shortcut to show at the end, such as "⌘N".
+- `List<String> keywords = const []`: Other words that find it too.
 
 Used with it: [`SketchButton`](button.md).
 

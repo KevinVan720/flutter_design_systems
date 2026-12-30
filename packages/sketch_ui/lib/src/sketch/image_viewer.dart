@@ -1,4 +1,5 @@
-/// Images over the whole screen, one at a time, on a page of the sketchbook.
+/// Sketch's image viewer, which shows pictures over the whole screen, and the
+/// small pictures that open it.
 library;
 
 import 'dart:math' as math;
@@ -22,11 +23,8 @@ export 'package:ui_core/ui_core.dart' show RawViewerImage;
 // From this width on there is room for keys beside a picture.
 const double _wideFrom = 700;
 
-/// A small picture that opens the image viewer at itself: one of [images], in a
-/// pencil frame as large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens the image viewer at one of [images]. It fills the
+/// space it is given.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: SketchThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
@@ -47,32 +45,31 @@ class SketchThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// All images that the viewer shows.
   final List<RawViewerImage> images;
 
   /// Which of them this is.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A widget in place of the small picture.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when it is pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; null uses the title of the image.
   final String? semanticLabel;
 
   /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the keyboard's focus when it is first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [SketchThemeData.mediaStyle]: the paper round the picture
-  /// and its line.
+  /// The style; it overrides [SketchThemeData.mediaStyle].
   ///
-  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding` and `shadows`.
+  /// Uses only `backgroundColor`, `sideColor`, `side`, `shape`, `borderRadius`,
+  /// `corners`, `padding` and `shadows`.
   final SketchStyle? style;
 
   @override
@@ -198,16 +195,12 @@ class _Picture extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its key. Completes with
-/// the index of the image shown last.
+/// Shows [images] over the whole screen, one at a time, from [initialIndex] on,
+/// and completes with the index of the image shown last.
 ///
-/// The images stand on the page's paper, under their title with the keys beside
-/// it and over a row with all of them small. It opens out of the image's
-/// [SketchThumbnail], where one is on the page, and closes into that of the image
-/// shown last. [actionsBuilder] adds keys at the top (share, delete) for the
-/// image shown.
+/// Swipe or use the arrow keys for the next one; pinch, double tap or scroll to
+/// zoom; pull it away or press Escape to close. [actionsBuilder] adds buttons
+/// at the top for the image shown, such as one to share it.
 ///
 /// ```dart
 /// showSketchImageViewer(context, images: photos, actionsBuilder: (context, index) => [SketchIconButton(onPressed: () {}, icon: const SketchIcon(SketchIcons.share2), semanticLabel: 'Share')])

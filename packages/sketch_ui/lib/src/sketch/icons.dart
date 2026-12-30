@@ -1,7 +1,5 @@
-/// Sketch's icons, drawn by hand: Lucide's outlines (ISC, see
-/// THIRD_PARTY_NOTICES) taken from their strokes and drawn with the pencil,
-/// each line a little off its course, each circle not quite closed, each end
-/// run on a hair. Text stays crisp; the icons carry the hand.
+/// Sketch's icons: Lucide's (ISC licence, see THIRD_PARTY_NOTICES), drawn by
+/// hand.
 library;
 
 import 'dart:collection';
@@ -14,10 +12,8 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'pencil.dart';
 import 'theme.dart';
 
-/// The icons [SketchIcon] draws by hand: Lucide's, one name each, as
-/// `LucideIcons` names them (the same `IconData`, so a part that takes an
-/// `IconData` takes these, and `Icon` draws them as Lucide's glyph). An app
-/// needs no icon package of its own for them.
+/// The icons that [SketchIcon] draws by hand. They come from Lucide and have
+/// the same names there; an app needs no other icon package for them.
 ///
 /// ```dart
 /// SketchIcon(SketchIcons.calendar)
@@ -25,322 +21,322 @@ import 'theme.dart';
 ///
 /// {@category Theme}
 abstract final class SketchIcons {
-  /// Lucide's `archive`.
+  /// The Lucide icon `archive`.
   static const IconData archive = LucideIcons.archive;
 
-  /// Lucide's `arrow-down`.
+  /// The Lucide icon `arrow-down`.
   static const IconData arrowDown = LucideIcons.arrowDown;
 
-  /// Lucide's `arrow-left`.
+  /// The Lucide icon `arrow-left`.
   static const IconData arrowLeft = LucideIcons.arrowLeft;
 
-  /// Lucide's `arrow-left-right`.
+  /// The Lucide icon `arrow-left-right`.
   static const IconData arrowLeftRight = LucideIcons.arrowLeftRight;
 
-  /// Lucide's `arrow-right`.
+  /// The Lucide icon `arrow-right`.
   static const IconData arrowRight = LucideIcons.arrowRight;
 
-  /// Lucide's `arrow-up`.
+  /// The Lucide icon `arrow-up`.
   static const IconData arrowUp = LucideIcons.arrowUp;
 
-  /// Lucide's `arrow-up-down`.
+  /// The Lucide icon `arrow-up-down`.
   static const IconData arrowUpDown = LucideIcons.arrowUpDown;
 
-  /// Lucide's `bell`.
+  /// The Lucide icon `bell`.
   static const IconData bell = LucideIcons.bell;
 
-  /// Lucide's `book-marked`.
+  /// The Lucide icon `book-marked`.
   static const IconData bookMarked = LucideIcons.bookMarked;
 
-  /// Lucide's `book-open`.
+  /// The Lucide icon `book-open`.
   static const IconData bookOpen = LucideIcons.bookOpen;
 
-  /// Lucide's `bookmark`.
+  /// The Lucide icon `bookmark`.
   static const IconData bookmark = LucideIcons.bookmark;
 
-  /// Lucide's `calendar`.
+  /// The Lucide icon `calendar`.
   static const IconData calendar = LucideIcons.calendar;
 
-  /// Lucide's `calendar-days`.
+  /// The Lucide icon `calendar-days`.
   static const IconData calendarDays = LucideIcons.calendarDays;
 
-  /// Lucide's `calendar-range`.
+  /// The Lucide icon `calendar-range`.
   static const IconData calendarRange = LucideIcons.calendarRange;
 
-  /// Lucide's `camera`.
+  /// The Lucide icon `camera`.
   static const IconData camera = LucideIcons.camera;
 
-  /// Lucide's `chart-no-axes-column`.
+  /// The Lucide icon `chart-no-axes-column`.
   static const IconData chartNoAxesColumn = LucideIcons.chartNoAxesColumn;
 
-  /// Lucide's `check`.
+  /// The Lucide icon `check`.
   static const IconData check = LucideIcons.check;
 
-  /// Lucide's `chevron-down`.
+  /// The Lucide icon `chevron-down`.
   static const IconData chevronDown = LucideIcons.chevronDown;
 
-  /// Lucide's `chevron-left`.
+  /// The Lucide icon `chevron-left`.
   static const IconData chevronLeft = LucideIcons.chevronLeft;
 
-  /// Lucide's `chevron-right`.
+  /// The Lucide icon `chevron-right`.
   static const IconData chevronRight = LucideIcons.chevronRight;
 
-  /// Lucide's `chevron-up`.
+  /// The Lucide icon `chevron-up`.
   static const IconData chevronUp = LucideIcons.chevronUp;
 
-  /// Lucide's `chevrons-up-down`.
+  /// The Lucide icon `chevrons-up-down`.
   static const IconData chevronsUpDown = LucideIcons.chevronsUpDown;
 
-  /// Lucide's `circle`.
+  /// The Lucide icon `circle`.
   static const IconData circle = LucideIcons.circle;
 
-  /// Lucide's `circle-alert`.
+  /// The Lucide icon `circle-alert`.
   static const IconData circleAlert = LucideIcons.circleAlert;
 
-  /// Lucide's `circle-check`.
+  /// The Lucide icon `circle-check`.
   static const IconData circleCheck = LucideIcons.circleCheck;
 
-  /// Lucide's `circle-help`.
+  /// The Lucide icon `circle-help`.
   static const IconData circleHelp = LucideIcons.circleHelp;
 
-  /// Lucide's `circle-x`.
+  /// The Lucide icon `circle-x`.
   static const IconData circleX = LucideIcons.circleX;
 
-  /// Lucide's `clipboard-list`.
+  /// The Lucide icon `clipboard-list`.
   static const IconData clipboardList = LucideIcons.clipboardList;
 
-  /// Lucide's `clock`.
+  /// The Lucide icon `clock`.
   static const IconData clock = LucideIcons.clock;
 
-  /// Lucide's `clock-3`.
+  /// The Lucide icon `clock-3`.
   static const IconData clock3 = LucideIcons.clock3;
 
-  /// Lucide's `command`.
+  /// The Lucide icon `command`.
   static const IconData command = LucideIcons.command;
 
-  /// Lucide's `copy`.
+  /// The Lucide icon `copy`.
   static const IconData copy = LucideIcons.copy;
 
-  /// Lucide's `download`.
+  /// The Lucide icon `download`.
   static const IconData download = LucideIcons.download;
 
-  /// Lucide's `ellipsis`.
+  /// The Lucide icon `ellipsis`.
   static const IconData ellipsis = LucideIcons.ellipsis;
 
-  /// Lucide's `ellipsis-vertical`.
+  /// The Lucide icon `ellipsis-vertical`.
   static const IconData ellipsisVertical = LucideIcons.ellipsisVertical;
 
-  /// Lucide's `external-link`.
+  /// The Lucide icon `external-link`.
   static const IconData externalLink = LucideIcons.externalLink;
 
-  /// Lucide's `eye`.
+  /// The Lucide icon `eye`.
   static const IconData eye = LucideIcons.eye;
 
-  /// Lucide's `eye-off`.
+  /// The Lucide icon `eye-off`.
   static const IconData eyeOff = LucideIcons.eyeOff;
 
-  /// Lucide's `file`.
+  /// The Lucide icon `file`.
   static const IconData file = LucideIcons.file;
 
-  /// Lucide's `flag`.
+  /// The Lucide icon `flag`.
   static const IconData flag = LucideIcons.flag;
 
-  /// Lucide's `folder`.
+  /// The Lucide icon `folder`.
   static const IconData folder = LucideIcons.folder;
 
-  /// Lucide's `folder-input`.
+  /// The Lucide icon `folder-input`.
   static const IconData folderInput = LucideIcons.folderInput;
 
-  /// Lucide's `funnel`.
+  /// The Lucide icon `funnel`.
   static const IconData funnel = LucideIcons.funnel;
 
-  /// Lucide's `globe`.
+  /// The Lucide icon `globe`.
   static const IconData globe = LucideIcons.globe;
 
-  /// Lucide's `grip-vertical`.
+  /// The Lucide icon `grip-vertical`.
   static const IconData gripVertical = LucideIcons.gripVertical;
 
-  /// Lucide's `headphones`.
+  /// The Lucide icon `headphones`.
   static const IconData headphones = LucideIcons.headphones;
 
-  /// Lucide's `heart`.
+  /// The Lucide icon `heart`.
   static const IconData heart = LucideIcons.heart;
 
-  /// Lucide's `house`.
+  /// The Lucide icon `house`.
   static const IconData house = LucideIcons.house;
 
-  /// Lucide's `image`.
+  /// The Lucide icon `image`.
   static const IconData image = LucideIcons.image;
 
-  /// Lucide's `image-off`.
+  /// The Lucide icon `image-off`.
   static const IconData imageOff = LucideIcons.imageOff;
 
-  /// Lucide's `inbox`.
+  /// The Lucide icon `inbox`.
   static const IconData inbox = LucideIcons.inbox;
 
-  /// Lucide's `info`.
+  /// The Lucide icon `info`.
   static const IconData info = LucideIcons.info;
 
-  /// Lucide's `library`.
+  /// The Lucide icon `library`.
   static const IconData library = LucideIcons.library;
 
-  /// Lucide's `library-big`.
+  /// The Lucide icon `library-big`.
   static const IconData libraryBig = LucideIcons.libraryBig;
 
-  /// Lucide's `link`.
+  /// The Lucide icon `link`.
   static const IconData link = LucideIcons.link;
 
-  /// Lucide's `list-checks`.
+  /// The Lucide icon `list-checks`.
   static const IconData listChecks = LucideIcons.listChecks;
 
-  /// Lucide's `list-filter`.
+  /// The Lucide icon `list-filter`.
   static const IconData listFilter = LucideIcons.listFilter;
 
-  /// Lucide's `loader`.
+  /// The Lucide icon `loader`.
   static const IconData loader = LucideIcons.loader;
 
-  /// Lucide's `lock`.
+  /// The Lucide icon `lock`.
   static const IconData lock = LucideIcons.lock;
 
-  /// Lucide's `lock-open`.
+  /// The Lucide icon `lock-open`.
   static const IconData lockOpen = LucideIcons.lockOpen;
 
-  /// Lucide's `log-in`.
+  /// The Lucide icon `log-in`.
   static const IconData logIn = LucideIcons.logIn;
 
-  /// Lucide's `log-out`.
+  /// The Lucide icon `log-out`.
   static const IconData logOut = LucideIcons.logOut;
 
-  /// Lucide's `mail`.
+  /// The Lucide icon `mail`.
   static const IconData mail = LucideIcons.mail;
 
-  /// Lucide's `map-pin`.
+  /// The Lucide icon `map-pin`.
   static const IconData mapPin = LucideIcons.mapPin;
 
-  /// Lucide's `menu`.
+  /// The Lucide icon `menu`.
   static const IconData menu = LucideIcons.menu;
 
-  /// Lucide's `message-circle`.
+  /// The Lucide icon `message-circle`.
   static const IconData messageCircle = LucideIcons.messageCircle;
 
-  /// Lucide's `message-square`.
+  /// The Lucide icon `message-square`.
   static const IconData messageSquare = LucideIcons.messageSquare;
 
-  /// Lucide's `mic`.
+  /// The Lucide icon `mic`.
   static const IconData mic = LucideIcons.mic;
 
-  /// Lucide's `minus`.
+  /// The Lucide icon `minus`.
   static const IconData minus = LucideIcons.minus;
 
-  /// Lucide's `moon`.
+  /// The Lucide icon `moon`.
   static const IconData moon = LucideIcons.moon;
 
-  /// Lucide's `move-up`.
+  /// The Lucide icon `move-up`.
   static const IconData moveUp = LucideIcons.moveUp;
 
-  /// Lucide's `notebook-pen`.
+  /// The Lucide icon `notebook-pen`.
   static const IconData notebookPen = LucideIcons.notebookPen;
 
-  /// Lucide's `paperclip`.
+  /// The Lucide icon `paperclip`.
   static const IconData paperclip = LucideIcons.paperclip;
 
-  /// Lucide's `party-popper`.
+  /// The Lucide icon `party-popper`.
   static const IconData partyPopper = LucideIcons.partyPopper;
 
-  /// Lucide's `pause`.
+  /// The Lucide icon `pause`.
   static const IconData pause = LucideIcons.pause;
 
-  /// Lucide's `pen-line`.
+  /// The Lucide icon `pen-line`.
   static const IconData penLine = LucideIcons.penLine;
 
-  /// Lucide's `pencil`.
+  /// The Lucide icon `pencil`.
   static const IconData pencil = LucideIcons.pencil;
 
-  /// Lucide's `phone`.
+  /// The Lucide icon `phone`.
   static const IconData phone = LucideIcons.phone;
 
-  /// Lucide's `play`.
+  /// The Lucide icon `play`.
   static const IconData play = LucideIcons.play;
 
-  /// Lucide's `plus`.
+  /// The Lucide icon `plus`.
   static const IconData plus = LucideIcons.plus;
 
-  /// Lucide's `redo-2`.
+  /// The Lucide icon `redo-2`.
   static const IconData redo2 = LucideIcons.redo2;
 
-  /// Lucide's `refresh-cw`.
+  /// The Lucide icon `refresh-cw`.
   static const IconData refreshCw = LucideIcons.refreshCw;
 
-  /// Lucide's `rotate-ccw`.
+  /// The Lucide icon `rotate-ccw`.
   static const IconData rotateCcw = LucideIcons.rotateCcw;
 
-  /// Lucide's `save`.
+  /// The Lucide icon `save`.
   static const IconData save = LucideIcons.save;
 
-  /// Lucide's `search`.
+  /// The Lucide icon `search`.
   static const IconData search = LucideIcons.search;
 
-  /// Lucide's `search-x`.
+  /// The Lucide icon `search-x`.
   static const IconData searchX = LucideIcons.searchX;
 
-  /// Lucide's `send`.
+  /// The Lucide icon `send`.
   static const IconData send = LucideIcons.send;
 
-  /// Lucide's `settings`.
+  /// The Lucide icon `settings`.
   static const IconData settings = LucideIcons.settings;
 
-  /// Lucide's `settings-2`.
+  /// The Lucide icon `settings-2`.
   static const IconData settings2 = LucideIcons.settings2;
 
-  /// Lucide's `share-2`.
+  /// The Lucide icon `share-2`.
   static const IconData share2 = LucideIcons.share2;
 
-  /// Lucide's `square`.
+  /// The Lucide icon `square`.
   static const IconData square = LucideIcons.square;
 
-  /// Lucide's `square-check`.
+  /// The Lucide icon `square-check`.
   static const IconData squareCheck = LucideIcons.squareCheck;
 
-  /// Lucide's `star`.
+  /// The Lucide icon `star`.
   static const IconData star = LucideIcons.star;
 
-  /// Lucide's `sun`.
+  /// The Lucide icon `sun`.
   static const IconData sun = LucideIcons.sun;
 
-  /// Lucide's `tablet`.
+  /// The Lucide icon `tablet`.
   static const IconData tablet = LucideIcons.tablet;
 
-  /// Lucide's `tag`.
+  /// The Lucide icon `tag`.
   static const IconData tag = LucideIcons.tag;
 
-  /// Lucide's `timer`.
+  /// The Lucide icon `timer`.
   static const IconData timer = LucideIcons.timer;
 
-  /// Lucide's `trash-2`.
+  /// The Lucide icon `trash-2`.
   static const IconData trash2 = LucideIcons.trash2;
 
-  /// Lucide's `triangle-alert`.
+  /// The Lucide icon `triangle-alert`.
   static const IconData triangleAlert = LucideIcons.triangleAlert;
 
-  /// Lucide's `undo-2`.
+  /// The Lucide icon `undo-2`.
   static const IconData undo2 = LucideIcons.undo2;
 
-  /// Lucide's `upload`.
+  /// The Lucide icon `upload`.
   static const IconData upload = LucideIcons.upload;
 
-  /// Lucide's `user`.
+  /// The Lucide icon `user`.
   static const IconData user = LucideIcons.user;
 
-  /// Lucide's `users`.
+  /// The Lucide icon `users`.
   static const IconData users = LucideIcons.users;
 
-  /// Lucide's `wifi-off`.
+  /// The Lucide icon `wifi-off`.
   static const IconData wifiOff = LucideIcons.wifiOff;
 
-  /// Lucide's `x`.
+  /// The Lucide icon `x`.
   static const IconData x = LucideIcons.x;
 
-  /// Every icon here, by its Lucide name.
+  /// All of these icons, by their Lucide name.
   static const Map<String, IconData> all = {
     'archive': archive,
     'arrow-down': arrowDown,
@@ -560,15 +556,10 @@ const Map<int, String> _strokes = {
   57778: 'M18 6 L6 18 M6 6 L18 18', // x
 };
 
-/// An icon drawn in pencil: one of [SketchIcons] (or the same Lucide icon by
-/// `LucideIcons`) is drawn by hand from its strokes, steadied by the
-/// theme's [SketchEffects.wobble] (plain draws Lucide's exact outline); any
-/// other icon is drawn as given, as `Icon` draws it. Its size and colour
-/// come from the [IconTheme] unless given, as `Icon`'s do, and the same
-/// icon at the same size draws the same lines every frame. It is an [Icon],
-/// so it goes wherever one does and a test's `find.byIcon` finds it.
-/// Lucide's `...Dir` names (the same glyph, mirrored right to left) are drawn
-/// by hand too.
+/// An icon drawn by hand: one of [SketchIcons], or the same icon of
+/// `LucideIcons`. Any other icon is shown as an `Icon` shows it.
+///
+/// The size and the colour come from the [IconTheme], unless they are given.
 ///
 /// ```dart
 /// const SketchIcon(SketchIcons.search, semanticLabel: 'Search')
@@ -576,7 +567,7 @@ const Map<int, String> _strokes = {
 ///
 /// {@category Theme}
 class SketchIcon extends Icon {
-  /// [icon], drawn by hand when Sketch has its strokes.
+  /// Shows [icon]. Without a [semanticLabel] a screen reader skips it.
   const SketchIcon(
     super.icon, {
     super.key,
@@ -986,8 +977,8 @@ final class _HandGlyph {
   }
 }
 
-/// Sketch's own glyph roles, beside ui_core's shared ones ([RawGlyph]):
-/// each drawn by [SketchThemeData.glyphs] like the rest.
+/// The icons in Sketch's components, besides those of ui_core's [RawGlyph]. To
+/// replace one, set it in [SketchThemeData.glyphs].
 ///
 /// ```dart
 /// SketchThemeData.light().copyWith(glyphs: SketchGlyph.pencil.merge(RawGlyphs({SketchGlyph.empty: (context) => const SketchIcon(SketchIcons.bookMarked)})))
@@ -995,40 +986,38 @@ final class _HandGlyph {
 ///
 /// {@category Theme}
 abstract final class SketchGlyph {
-  /// A picture's mark while it has none: Lucide's image.
+  /// The icon in place of a picture that isn't there.
   static const RawGlyph image = RawGlyph('sketch.image');
 
-  /// A picture's mark when it fails to load: Lucide's image off.
+  /// The icon in place of a picture that can't be loaded.
   static const RawGlyph brokenImage = RawGlyph('sketch.brokenImage');
 
-  /// An empty status view's mark: Lucide's open book.
+  /// The icon of an empty status view.
   static const RawGlyph empty = RawGlyph('sketch.empty');
 
-  /// An offline status view's mark: Lucide's wifi off.
+  /// The icon of a status view without a connection.
   static const RawGlyph offline = RawGlyph('sketch.offline');
 
-  /// A neutral banner's mark: Lucide's message square.
+  /// The icon of a neutral banner.
   static const RawGlyph note = RawGlyph('sketch.note');
 
-  /// A date range field's mark: Lucide's calendar range.
+  /// The icon of a date range field.
   static const RawGlyph dateRange = RawGlyph('sketch.dateRange');
 
-  /// A file upload's choose key: Lucide's paperclip.
+  /// The icon on the button of a file upload.
   static const RawGlyph attach = RawGlyph('sketch.attach');
 
-  /// A chosen file's mark in a file upload: Lucide's file.
+  /// The icon of a chosen file in a file upload.
   static const RawGlyph file = RawGlyph('sketch.file');
 
-  /// A danger key's mark when it is given none: Lucide's trash.
+  /// The icon of a button that destroys something, if it has no other.
   static const RawGlyph delete = RawGlyph('sketch.delete');
 
-  /// A combobox's mark: Lucide's chevrons up and down.
+  /// The icon of a combobox.
   static const RawGlyph combobox = RawGlyph('sketch.combobox');
 
-  /// Sketch's glyphs: Lucide's, each redrawn in pencil ([SketchIcon]). A
-  /// directional role (back, forward, the start and end chevrons) is drawn
-  /// as it reads left to right, and the chevrons as they read right to left
-  /// in a right-to-left page.
+  /// Sketch's icons for all its components, the default. Arrows turn around
+  /// where text runs from right to left.
   static const RawGlyphs pencil = RawGlyphs({
     RawGlyph.back: _back,
     RawGlyph.forward: _forward,
@@ -1073,8 +1062,8 @@ abstract final class SketchGlyph {
   });
 }
 
-/// [glyph] as the theme's [SketchThemeData.glyphs] draw it, at [size] in
-/// [color] when given, else in the `IconTheme` around it.
+/// The icon for [glyph] in the theme, in [size] and [color]; null uses those of
+/// the `IconTheme`.
 ///
 /// ```dart
 /// sketchGlyph(context, RawGlyph.close, size: 18)

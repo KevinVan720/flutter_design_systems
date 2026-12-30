@@ -7,11 +7,11 @@ import 'package:ui_core/ui_core.dart';
 import '../pencil.dart';
 import '../theme.dart';
 
-/// How far a drawn line may run past its box: the edge leaves that much round a piece.
+/// How far a line can run outside its box.
 const double _past = 14;
 
-/// The part of [box] on one side of the pencil's edge, the edge [t] of the way along it (0 to 1) in the reading
-/// [direction]: what is written already, or with [ahead] what the pencil has not come to.
+/// The area of [box] that is drawn when [t] of it, from 0 to 1, is done in the reading [direction]; with [ahead] the
+/// area that isn't drawn yet.
 Path sketchWrittenPart(
   Rect box,
   double t, {
@@ -41,25 +41,25 @@ Path sketchWrittenPart(
   return Path()..addPolygon([at(far, 0), ...edge, at(far, height)], true);
 }
 
-/// [child] written in as [presence] runs from 0 to 1, and rubbed out as it runs back. The tree is the same while it
-/// runs and after, so [child] keeps its state.
+/// Shows [child] as if it were being drawn while [presence] runs from 0 to 1, and as if it were rubbed out while it
+/// runs back.
 class SketchDrawn extends StatelessWidget {
-  /// A piece written into its own box.
+  /// [child], drawn as far as [presence] says.
   const SketchDrawn({super.key, required this.presence, required this.child})
     : swap = null;
 
-  /// A piece of a swap: the new one is written over the old one's place behind the edge that rubs the old one out.
+  /// One of the two widgets of a [SketchSwap], from [details].
   SketchDrawn.swap(RawSwapDetails details, {super.key, required this.child})
     : presence = details.presence,
       swap = details;
 
-  /// How far it is there.
+  /// How much of it shows, from 0 to 1.
   final Animation<double> presence;
 
-  /// The swap it changes places in.
+  /// The change that it belongs to; null if there is none.
   final RawSwapDetails? swap;
 
-  /// What is drawn.
+  /// The content.
   final Widget child;
 
   @override

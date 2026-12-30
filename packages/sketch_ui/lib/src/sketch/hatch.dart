@@ -1,6 +1,5 @@
-/// Sketch's hatching: how a patch is filled with strokes (a status tag's
-/// band, an on switch's track, a progress bar's value, the keyboard's focus
-/// inside a small control, a drawn shadow).
+/// Sketch's hatching: the lines that fill a surface, such as a progress bar or
+/// the bars of a chart.
 library;
 
 import 'dart:math' as math;
@@ -11,33 +10,31 @@ import 'package:flutter/rendering.dart';
 import 'pen.dart';
 import 'pencil.dart';
 
-/// The strokes a [SketchHatch] fills a patch with.
+/// What a [SketchHatch] fills a surface with.
 ///
 /// {@category Theme}
 enum SketchHatchPattern {
-  /// Parallel strokes: the look's.
+  /// Parallel lines. The default.
   hachure,
 
-  /// Parallel strokes crossed by a second set on the other diagonal.
+  /// Two sets of parallel lines that cross.
   crossHatch,
 
-  /// Rows of one zigzag line each, as a hand scribbles a patch in.
+  /// Zigzag lines.
   zigzag,
 
-  /// Dots in staggered rows.
+  /// Dots.
   dots,
 
-  /// Parallel strokes, each broken into dashes.
+  /// Parallel dashed lines.
   dashed,
 
-  /// A flat tint of the hatch's colour, no strokes.
+  /// A plain colour, without lines.
   solid,
 }
 
-/// How hatching fills a patch: its [pattern], its strokes' [spacing] and
-/// [weight] (each a share of the patch's own, 1 as Sketch draws it), and
-/// the [angle] its strokes run at. [dense] is the look's; [sparse] and
-/// [flat] are the 0.3 choices.
+/// The lines that fill a surface, such as a progress bar or the bars of a
+/// chart. [dense] is the default; [sparse] and [flat] are quieter.
 ///
 /// ```dart
 /// SketchThemeData.light().copyWith(effects: SketchEffects.full.copyWith(hatch: const SketchHatch(pattern: SketchHatchPattern.crossHatch, spacing: 1.4)))
@@ -46,7 +43,7 @@ enum SketchHatchPattern {
 /// {@category Theme}
 @immutable
 class SketchHatch with Diagnosticable {
-  /// A hatch; the look's ([dense]) by default.
+  /// Hatching with the given values; the defaults are those of [dense].
   const SketchHatch({
     this.pattern = SketchHatchPattern.hachure,
     this.spacing = 1,
@@ -54,33 +51,31 @@ class SketchHatch with Diagnosticable {
     this.weight = 1,
   });
 
-  /// Pencil strokes 3.6 apart: the look's.
+  /// Lines close together. The default.
   static const SketchHatch dense = SketchHatch();
 
-  /// Strokes twice as far apart.
+  /// Lines twice as far apart as in [dense].
   static const SketchHatch sparse = SketchHatch(spacing: 2);
 
-  /// A flat tint of the hatch's colour, no strokes.
+  /// A plain colour, without lines.
   static const SketchHatch flat = SketchHatch(
     pattern: SketchHatchPattern.solid,
   );
 
-  /// The strokes the patch is filled with.
+  /// What the surface is filled with.
   final SketchHatchPattern pattern;
 
-  /// How far apart the strokes stand, a share of each patch's own gap (3.6
-  /// on a tag's band, 3 on a progress bar's value): 2 twice as far.
+  /// How far apart the lines are: 1 is the default, and 2 is twice as far.
   final double spacing;
 
-  /// The angle the strokes rise at, in degrees from the inline axis: 45 the
-  /// look's, 90 upright, 0 along the line. The keyboard's focus hatch runs
-  /// on the mirror of it.
+  /// The angle of the lines in degrees: 0 is along the text, 45 is the default,
+  /// and 90 is upright.
   final double angle;
 
-  /// The strokes' width, a share of each patch's own (1.1 on a tag's band).
+  /// How thick the lines are: 1 is the default, and 2 is twice as thick.
   final double weight;
 
-  /// This hatch with the given values replaced.
+  /// A copy with the given values replaced.
   SketchHatch copyWith({
     SketchHatchPattern? pattern,
     double? spacing,
@@ -93,8 +88,7 @@ class SketchHatch with Diagnosticable {
     weight: weight ?? this.weight,
   );
 
-  /// Between [a] and [b] at [t]: the numbers run between them; the pattern
-  /// is [a]'s to the middle, then [b]'s.
+  /// The hatching at [t] between [a] and [b].
   static SketchHatch lerp(SketchHatch a, SketchHatch b, double t) {
     if (identical(a, b) || t <= 0) return a;
     if (t >= 1) return b;
@@ -106,11 +100,11 @@ class SketchHatch with Diagnosticable {
     );
   }
 
-  /// Draws this hatch's strokes over [rect] (clip it to the patch first):
-  /// [gap] apart and [width] wide before [spacing] and [weight], in
-  /// [color], each stroke wobbling by up to [wobble], from [seed]. With
-  /// [falling] they run on the other diagonal. A [SketchHatchPattern.solid]
-  /// hatch draws nothing here: each patch lays its own tint.
+  /// Draws the lines over [rect] in [color], [gap] apart and [width] wide
+  /// before [spacing] and [weight]. Clip the canvas to the surface first.
+  ///
+  /// [seed] decides how the lines wobble, by up to [wobble], and [falling]
+  /// mirrors them. With [SketchHatchPattern.solid] it draws nothing.
   void paint(
     Canvas canvas,
     Rect rect, {

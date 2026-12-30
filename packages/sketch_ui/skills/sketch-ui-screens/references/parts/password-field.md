@@ -16,13 +16,13 @@ A password field hides what is typed into it, and shows it when asked.
 - `TextEditingController? controller`: Controls the text; the field keeps its own when null.
 - `FocusNode? focusNode`: Its focus node.
 - `String? labelText`: The label above the field.
-- `Widget? label`: What the field is, drawn over it in place of `labelText`.
+- `Widget? label`: A widget in place of `labelText`.
 - `String? hintText`: The hint shown while the field is empty.
 - `Widget? hint`: Shown while it is empty, in place of `hintText`.
 - `String? helperText`: Help under it.
-- `Widget? helper`: Help under it, in place of `helperText`.
+- `Widget? helper`: A widget in place of `helperText`.
 - `String? errorText`: What is wrong, under it.
-- `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
+- `Widget? error`: A widget in place of `errorText`.
 - `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the reader submits.
 - `FormFieldValidator<String>? validator`: Checks the text in a `RawForm`.

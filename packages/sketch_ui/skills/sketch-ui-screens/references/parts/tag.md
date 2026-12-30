@@ -16,8 +16,8 @@ A tag is a word or two that says what state or kind an item is.
 
 - `required Widget label`: Its text.
 - `SketchTone tone = SketchTone.neutral`: What it says about its thing.
-- `Widget? icon`: A glyph in place of its tone's pip, in the pip's colour and `RawStyle.iconSize` (12 by default): a hash before an ID, where the neutral pip's dash would read as a minus.
-- `String? semanticLabel`: Its name to a screen reader; null: `label`'s text.
+- `Widget? icon`: An icon before the text, in place of the mark of `tone`.
+- `String? semanticLabel`: The name for a screen reader; null uses the text of `label`.
 
 ## Its pieces
 

@@ -1,5 +1,5 @@
-/// Sketch's wayfinding: a breadcrumb trail, page keys, a step line, page
-/// dots, a desktop menu bar and a command palette.
+/// Sketch's breadcrumb, pagination, step progress, page dots, menu bar and
+/// command palette.
 library;
 
 import 'dart:math' as math;
@@ -25,27 +25,26 @@ import 'theme.dart';
 
 const double _key = 40;
 
-/// One place in a [SketchBreadcrumb].
+/// A page in a [SketchBreadcrumb].
 ///
 /// {@category Shell and navigation}
 @immutable
 class SketchCrumb {
-  /// A place named [label]; [onPressed] goes back to it.
+  /// A page with [label].
   const SketchCrumb({required this.label, this.onPressed});
 
-  /// Its name.
+  /// Its label.
   final String label;
 
-  /// What a press does; null: it is only said.
+  /// Called when it is pressed; null for the page the user is on.
   final VoidCallback? onPressed;
 
   @override
   String toString() => 'SketchCrumb($label)';
 }
 
-/// A breadcrumb trail: the places above the reader's as underlined links,
-/// a short pencil slash between them, the current place last in plain colour
-/// (said as the current one). It wraps where it runs out of space.
+/// The path to this page, with a link for each page above it. The last one is
+/// this page.
 ///
 /// ```dart
 /// SketchBreadcrumb(crumbs: [SketchCrumb(label: 'Library', onPressed: goLibrary), SketchCrumb(label: 'Middlemarch')])
@@ -53,21 +52,18 @@ class SketchCrumb {
 ///
 /// {@category Shell and navigation}
 class SketchBreadcrumb extends StatelessWidget {
-  /// A trail of [crumbs], the current place last.
+  /// A breadcrumb with [crumbs].
   const SketchBreadcrumb({super.key, required this.crumbs, this.style});
 
-  /// The places, outermost first.
+  /// The pages, from the first to this one.
   final List<SketchCrumb> crumbs;
 
-  /// Overrides, over [SketchThemeData.breadcrumbStyle]: the current place's
-  /// text ([RawStyle.foregroundColor], [RawStyle.textStyle]), the slash between
-  /// places ([RawStyle.side], else [RawStyle.sideColor]) and the trail's space
-  /// ([RawStyle.padding]). The places above are links, as
-  /// [SketchThemeData.linkStyle] draws them. `fill`, `overlay`, `shape`,
-  /// `borderRadius`, `corners` and `shadows` don't apply: a trail is text
-  /// on the page.
+  /// The style; it overrides [SketchThemeData.breadcrumbStyle].
+  /// `foregroundColor` and `textStyle` are for the last page, and `side` is for
+  /// the line between two pages. The links have [SketchThemeData.linkStyle].
   ///
-  /// Uses only `foreground`, `edge`, `side`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `sideColor`, `side`, `padding` and
+  /// `textStyle`.
   final SketchStyle? style;
 
   @override
@@ -179,8 +175,8 @@ class _SlashPainter extends CustomPainter {
       old.width != width;
 }
 
-/// The pages a key row shows round [page]: the first, the last, the
-/// current with [siblings] each side, null where a run is left out.
+/// The page numbers to show for [page] of [count]: the first, the last and
+/// [siblings] on each side of [page], with null for a gap.
 List<int?> _pagesShown(int page, int count, {required int siblings}) {
   final shown = <int>{1, count};
   for (var p = page - siblings; p <= page + siblings; p++) {
@@ -202,10 +198,8 @@ List<int?> _pagesShown(int page, int count, {required int siblings}) {
   return out;
 }
 
-/// Page keys: back and on, the first and last pages and those round the
-/// current one as figures, a run left out as an ellipsis. The current
-/// page is circled in the accent and said as the current one; a narrow row
-/// shows fewer keys.
+/// Buttons for the previous and the next page, for the first and the last one,
+/// and for those round the current one. In a narrow space it shows fewer.
 ///
 /// ```dart
 /// SketchPagination(page: page, pageCount: 12, onPageChanged: setPage)
@@ -213,7 +207,7 @@ List<int?> _pagesShown(int page, int count, {required int siblings}) {
 ///
 /// {@category Shell and navigation}
 class SketchPagination extends StatelessWidget {
-  /// Pages 1 to [pageCount], [page] current.
+  /// A pagination at [page] of [pageCount].
   const SketchPagination({
     super.key,
     required this.page,
@@ -229,20 +223,12 @@ class SketchPagination extends StatelessWidget {
   /// How many pages there are.
   final int pageCount;
 
-  /// A page chosen; null turns the keys off.
+  /// Called with the page to show; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [SketchThemeData.paginationStyle], for each page key's
-  /// state (selected for the current page, hovered, pressed, focused,
-  /// disabled): its paper ([RawStyle.backgroundColor]; the colour on the current page of
-  /// its own), its line ([RawStyle.side], else [RawStyle.sideColor]), its outline
-  /// (a circle unless [RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners] give another), [RawStyle.shadows], its overlay
-  /// ([RawStyle.overlayColor]), its figure ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), the space round its circle ([RawStyle.padding]),
-  /// its size (40 square of its own) and its pointer
-  /// ([RawStyle.mouseCursor]); the glyphs of the keys back and on
-  /// ([RawStyle.iconColor], [RawStyle.iconSize]).
+  /// The style; it overrides [SketchThemeData.paginationStyle]. It is for the
+  /// page numbers, in each state; by default they are round, and 40 by 40.
+  /// `iconColor` and `iconSize` are for the arrows.
   ///
   /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
@@ -429,10 +415,8 @@ class _PageKey extends StatelessWidget {
   }
 }
 
-/// A step line: each step a pencil circle on one line, the steps done
-/// ticked in the accent, the current one inked in, those to come in pencil;
-/// each name under its circle. A screen reader hears "Step 2 of 4" with
-/// the name, and which is the current one.
+/// The steps of a longer task along a line, each with its name. The finished
+/// ones have a tick, and the current one is filled.
 ///
 /// ```dart
 /// SketchStepProgress(steps: const [Text('Book'), Text('Pace'), Text('Reminders')], currentStep: 1)
@@ -440,7 +424,7 @@ class _PageKey extends StatelessWidget {
 ///
 /// {@category Shell and navigation}
 class SketchStepProgress extends StatelessWidget {
-  /// [steps] by name, [currentStep] (from 0) the one the reader is on.
+  /// Progress through [steps], at [currentStep].
   const SketchStepProgress({
     super.key,
     required this.steps,
@@ -448,22 +432,17 @@ class SketchStepProgress extends StatelessWidget {
     this.style,
   }) : assert(currentStep >= 0, 'a step from 0');
 
-  /// The steps' names, in order (a [Text] takes the small reading hand,
-  /// centred; all names shrink alike until their widest word fits).
+  /// The names of the steps, in order, usually [Text]s.
   final List<Widget> steps;
 
-  /// The step the reader is on, from 0; [steps].length when all are done.
+  /// The index of the current step, or the length of [steps] when all are
+  /// finished.
   final int currentStep;
 
-  /// Overrides, over [SketchThemeData.stepProgressStyle], for each step's
-  /// state (selected for the current one): its circle's paper
-  /// ([RawStyle.backgroundColor]), line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]; a circle of its own), [RawStyle.shadows] and size
-  /// (28 square of its own); the colour of what is done, the tick and the line
-  /// ([RawStyle.iconColor]); the names ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the space round it all ([RawStyle.padding]).
-  /// `overlay` doesn't apply: a step takes no press.
+  /// The style; it overrides [SketchThemeData.stepProgressStyle]. It is for the
+  /// circle of each step, in each state, 28 by 28 by default. `iconColor` is
+  /// for the ticks and the line of the finished steps, and `foregroundColor`
+  /// and `textStyle` are for the names. `overlayColor` does nothing.
   ///
   /// Doesn't use `iconSize`, `mouseCursor`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
@@ -738,9 +717,8 @@ class _StepLinePainter extends CustomPainter {
       old.roughness != roughness;
 }
 
-/// Page dots: one pencil dot a page, the current one inked and larger.
-/// With [onPageChanged] each dot is a key ("2 of 5"); without, the row is
-/// said once as where the reader is.
+/// A dot for each page, the current one larger. With [onPageChanged] a press on
+/// a dot goes to its page.
 ///
 /// ```dart
 /// SketchPageDots(pageCount: 4, page: page, onPageChanged: setPage)
@@ -748,7 +726,7 @@ class _StepLinePainter extends CustomPainter {
 ///
 /// {@category Shell and navigation}
 class SketchPageDots extends StatelessWidget {
-  /// [pageCount] dots, [page] current.
+  /// Dots for [pageCount] pages, with [page] as the current one.
   const SketchPageDots({
     super.key,
     required this.pageCount,
@@ -760,22 +738,16 @@ class SketchPageDots extends StatelessWidget {
   /// How many pages.
   final int pageCount;
 
-  /// The current page, from 0.
+  /// The index of the current page.
   final int page;
 
-  /// A page chosen; null: the dots only show.
+  /// Called with the index of the pressed page; null only shows the dots.
   final ValueChanged<int>? onPageChanged;
 
-  /// Overrides, over [SketchThemeData.pageDotsStyle], for each dot's state
-  /// (selected for the current page, hovered, pressed, focused): its paper
-  /// ([RawStyle.backgroundColor]), its line ([RawStyle.side], else [RawStyle.sideColor]),
-  /// its outline ([RawStyle.shape], [RawStyle.borderRadius] or
-  /// [RawStyle.corners]; a circle of its own), [RawStyle.shadows], its size
-  /// ([RawStyle.fixedSize], at least [RawStyle.minimumSize], at most
-  /// [RawStyle.maximumSize]; 8, the current 12, of its own), the spring it
-  /// grows on ([RawStyle.motion]) and its pointer ([RawStyle.mouseCursor]).
-  /// `overlay`, `foreground`, `textStyle` and `padding` don't apply: a
-  /// dot is a pencil mark.
+  /// The style; it overrides [SketchThemeData.pageDotsStyle]. It is for the
+  /// dots, in each state. By default a dot is 8 by 8, and the current one 12 by
+  /// 12. `overlayColor`, `foregroundColor`, `textStyle` and `padding` do
+  /// nothing.
   ///
   /// Doesn't use `iconColor`, `iconSize`, `backgroundBuilder` and
   /// `foregroundBuilder`.
@@ -888,22 +860,21 @@ class SketchPageDots extends StatelessWidget {
 /// {@category Shell and navigation}
 @immutable
 class SketchMenuBarMenu {
-  /// A menu named [label] holding [items].
+  /// A menu with [label] and [items].
   const SketchMenuBarMenu({required this.label, required this.items});
 
-  /// Its name on the bar.
+  /// The title.
   final String label;
 
-  /// What it holds.
+  /// The actions, in order.
   final List<SketchMenuItem> items;
 
   @override
   String toString() => 'SketchMenuBarMenu($label)';
 }
 
-/// The desktop's menu bar: a strip of paper ruled in pencil under it, each
-/// menu's name in the hand; the open one shaded, its menu on a sheet under
-/// it. The arrows walk the bar and its menus.
+/// A menu bar for a desktop app. The left and right arrow keys move between the
+/// menus, up and down inside of one.
 ///
 /// ```dart
 /// SketchMenuBar(menus: [SketchMenuBarMenu(label: 'Book', items: [SketchMenuItem(label: 'New book', onPressed: addBook)])])
@@ -911,7 +882,7 @@ class SketchMenuBarMenu {
 ///
 /// {@category Shell and navigation}
 class SketchMenuBar extends StatelessWidget {
-  /// A bar of [menus].
+  /// A menu bar with [menus].
   const SketchMenuBar({
     super.key,
     required this.menus,
@@ -926,23 +897,16 @@ class SketchMenuBar extends StatelessWidget {
   /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Overrides, over [SketchThemeData.menuBarStyle]: the strip's paper
-  /// ([RawStyle.backgroundColor]) and the pencil rule under it ([RawStyle.side], else
-  /// [RawStyle.sideColor]); each menu's name on it, for its state (selected while
-  /// its menu is open, hovered, pressed, focused): its overlay
-  /// ([RawStyle.overlayColor]) and corners ([RawStyle.borderRadius]), its text
-  /// ([RawStyle.foregroundColor], [RawStyle.textStyle]), its space
-  /// ([RawStyle.padding]), its height ([RawStyle.minimumSize]; never under
-  /// a finger's) and its pointer ([RawStyle.mouseCursor]). `shape`,
-  /// `corners` and `shadows` don't apply: the bar is a ruled strip of the
-  /// page.
+  /// The style; it overrides [SketchThemeData.menuBarStyle]. `side` is the line
+  /// below the bar. `overlayColor`, `foregroundColor`, `textStyle` and
+  /// `padding` are for the titles of the menus, in each state. `shape`,
+  /// `corners` and `shadows` do nothing.
   ///
   /// Doesn't use `iconColor`, `iconSize`, `motion`, `backgroundBuilder` and
   /// `foregroundBuilder`.
   final SketchStyle? style;
 
-  /// Overrides for the menus it opens, over [SketchThemeData.menuStyle], as
-  /// [SketchMenu.style] reads them.
+  /// The style of the menus; it overrides [SketchThemeData.menuStyle].
   final SketchStyle? menuStyle;
 
   @override
@@ -1089,12 +1053,12 @@ class SketchMenuBar extends StatelessWidget {
   }
 }
 
-/// One command of a [SketchCommandPalette].
+/// A command of a [SketchCommandPalette].
 ///
 /// {@category Shell and navigation}
 @immutable
 class SketchCommand {
-  /// A command named [label] that does [onPressed].
+  /// A command with [label].
   const SketchCommand({
     required this.label,
     required this.onPressed,
@@ -1104,32 +1068,34 @@ class SketchCommand {
     this.keywords = const [],
   });
 
-  /// Its name.
+  /// The label.
   final String label;
 
-  /// What it does; null shows it off.
+  /// Called when it is chosen; null disables it.
   final VoidCallback? onPressed;
 
   /// The heading it is listed under.
   final String? group;
 
-  /// Its glyph.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Its keys, as the reader's keyboard writes them (⌘N).
+  /// The keyboard shortcut to show at the end, such as "⌘N". The palette
+  /// doesn't listen for it.
   final String? shortcut;
 
-  /// Other text it is found by.
+  /// Other words that find it too.
   final List<String> keywords;
 
   @override
   String toString() => 'SketchCommand($label)';
 }
 
-/// A command palette: a search box over the commands it finds, grouped
-/// under hand-lettered headings, on a sheet of paper. Up and Down walk
-/// the list (the highlighted row shaded); Enter runs it.
-/// [showSketchCommandPalette] opens it over the page.
+/// A command palette: a search field with a list of commands that gets shorter
+/// as the user types. The arrow keys move through the list and Enter runs the
+/// highlighted command.
+///
+/// To show it over a page, use [showSketchCommandPalette].
 ///
 /// ```dart
 /// SketchCommandPalette(commands: [SketchCommand(label: 'New book', onPressed: addBook)])
@@ -1149,39 +1115,31 @@ class SketchCommandPalette extends StatelessWidget {
     this.fieldStyle,
   });
 
-  /// The commands it searches.
+  /// The commands, in order.
   final List<SketchCommand> commands;
 
-  /// A command run (after its own [SketchCommand.onPressed]).
+  /// Called with the command the user chose, after its
+  /// [SketchCommand.onPressed].
   final ValueChanged<SketchCommand>? onSelected;
 
-  /// What the empty box says; null: the app's word for search.
+  /// Shown while the search field is empty; null says "Search" in the user's
+  /// language.
   final String? hintText;
 
-  /// What it says when nothing matches; null: the app's "No results".
+  /// The text of the list when nothing matches; null says "No results" in the
+  /// user's language.
   final String? emptyText;
 
   /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Overrides, over [SketchThemeData.commandPaletteStyle]: the sheet's
-  /// paper ([RawStyle.backgroundColor]), its line ([RawStyle.side], else
-  /// [RawStyle.sideColor]), its outline ([RawStyle.shape],
-  /// [RawStyle.borderRadius] or [RawStyle.corners]), [RawStyle.shadows],
-  /// its space ([RawStyle.padding]) and its size (560 wide at most of its
-  /// own); and each command's row, for its state (disabled, focused,
-  /// hovered): its overlay ([RawStyle.overlayColor]) and corners
-  /// ([RawStyle.borderRadius]), its text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]), its glyphs ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]), its height ([RawStyle.minimumSize]) and its
-  /// pointer ([RawStyle.mouseCursor]).
+  /// The style; it overrides [SketchThemeData.commandPaletteStyle]. It is at
+  /// most 560 wide by default. `overlayColor`, `foregroundColor`, `textStyle`,
+  /// `iconColor`, `iconSize` and `mouseCursor` are for the rows, in each state.
   final SketchStyle? style;
 
-  /// Overrides for the search box, over [SketchThemeData.textFieldStyle]:
-  /// its paper, overlay, line, outline, shadows, space and size, as a text
-  /// field reads them; the typed text ([RawStyle.foregroundColor],
-  /// [RawStyle.textStyle]) and the glyph ([RawStyle.iconColor],
-  /// [RawStyle.iconSize]).
+  /// The style of the search field; it overrides
+  /// [SketchThemeData.textFieldStyle]. See [SketchTextField.style].
   final SketchStyle? fieldStyle;
 
   RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {
@@ -1388,9 +1346,10 @@ Widget _palettePanel(SketchStyle? style, Widget child) => Builder(
   },
 );
 
-/// Opens a [SketchCommandPalette] of [commands] over the page, the page
-/// dimmed under it; a command chosen closes it and runs. [style] and
-/// [fieldStyle] are the palette's [SketchCommandPalette.style] and
+/// Shows a [SketchCommandPalette] with [commands] over the page and runs the
+/// chosen command. [hintText] is the text of the empty search field.
+///
+/// [style] and [fieldStyle] work as [SketchCommandPalette.style] and
 /// [SketchCommandPalette.fieldStyle].
 ///
 /// ```dart
@@ -1398,11 +1357,6 @@ Widget _palettePanel(SketchStyle? style, Widget child) => Builder(
 /// ```
 ///
 /// {@category Shell and navigation}
-///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
-/// `side`, `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor` and
-/// `shadows`.
 Future<void> showSketchCommandPalette(
   BuildContext context, {
   required List<SketchCommand> commands,
