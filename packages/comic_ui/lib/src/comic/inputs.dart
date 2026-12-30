@@ -1112,38 +1112,44 @@ class _ComicMultiSelectState<T extends Object>
           layoutBuilder: (context, tags, field) => comicWidthSized(
             style,
             // Its chosen run onto more lines under the asked height: an app's height is the frame's least, never a cap.
-            ConstrainedBox(
-              constraints: BoxConstraints(
-                minHeight: comicSideOf(style, 0, vertical: true),
-              ),
-              child: _fieldFrame(
-                context,
-                states,
-                style: widget.style,
-                Column(
-                  mainAxisSize: MainAxisSize.min,
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    if (tags.isNotEmpty)
-                      Padding(
-                        padding: EdgeInsets.fromLTRB(
-                          tagInset,
-                          ComicSpace.close,
-                          tagInset,
-                          0,
-                        ),
-                        // The chosen stand close apart face to face, run under run too, their targets reaching into
-                        // the room between (ui_core's RawChipGroup): in a Wrap each target's slack stood between.
-                        child: RawChipGroup(
-                          spacing: ComicSpace.close,
-                          runSpacing: ComicSpace.close,
-                          children: tags,
-                        ),
-                      ),
-                    field,
-                  ],
+            // A press beside them is the field's, as the whole face answers a pointer.
+            GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              excludeFromSemantics: true,
+              onTap: focus.requestFocus,
+              child: ConstrainedBox(
+                constraints: BoxConstraints(
+                  minHeight: comicSideOf(style, 0, vertical: true),
                 ),
-                bleed: true,
+                child: _fieldFrame(
+                  context,
+                  states,
+                  style: widget.style,
+                  Column(
+                    mainAxisSize: MainAxisSize.min,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      if (tags.isNotEmpty)
+                        Padding(
+                          padding: EdgeInsets.fromLTRB(
+                            tagInset,
+                            ComicSpace.close,
+                            tagInset,
+                            0,
+                          ),
+                          // The chosen stand close apart face to face, run under run too, their targets reaching into
+                          // the room between (ui_core's RawChipGroup): in a Wrap each target's slack stood between.
+                          child: RawChipGroup(
+                            spacing: ComicSpace.close,
+                            runSpacing: ComicSpace.close,
+                            children: tags,
+                          ),
+                        ),
+                      field,
+                    ],
+                  ),
+                  bleed: true,
+                ),
               ),
             ),
           ),
