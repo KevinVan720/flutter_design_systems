@@ -9,6 +9,7 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
+import 'package:flutter/scheduler.dart';
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
@@ -1809,6 +1810,13 @@ class _CyberdeckTabBarState extends State<CyberdeckTabBar>
   )..index = widget.selectedIndex.clamp(0, widget.tabs.length - 1);
 
   void _updateScrollCues(ScrollMetrics metrics) {
+    // A scroll can end while the strip is laid out, as when its tabs go in the
+    // middle of a fling: no build may be asked for then, and the notice of its
+    // new size, which follows, says the same.
+    if (SchedulerBinding.instance.schedulerPhase ==
+        SchedulerPhase.persistentCallbacks) {
+      return;
+    }
     final before = metrics.extentBefore > 2;
     final after = metrics.extentAfter > 2;
     if (before != _canScrollStart || after != _canScrollEnd) {

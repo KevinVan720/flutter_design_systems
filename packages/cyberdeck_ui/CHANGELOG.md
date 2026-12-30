@@ -14,6 +14,8 @@
 - The glow of `CyberdeckLineStyle.glow` costs a phone's browser less: the engine blurred each line in passes of its
   own, again in every frame, 30 of them on a page of cards. It is drawn without a blur (`paintSoftBorder` of ui_core
   3.22.0) and looks the same.
+- The tabs of a `CyberdeckTabBar` may go while the strip still runs from a fling. In a debug build that was the error
+  "Build scheduled during frame."
 
 ## 5.11.1
 
