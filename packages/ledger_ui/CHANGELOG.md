@@ -1,3 +1,10 @@
+## 5.8.2
+
+### Fixed
+
+- A page scrolls with a growing message until the whole `LedgerComposer` is in view. The assistant's, whose buttons stand
+  under the words, had them out of sight near a window's foot.
+
 ## 5.8.1
 
 ### Fixed

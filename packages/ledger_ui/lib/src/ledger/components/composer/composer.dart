@@ -244,230 +244,232 @@ class _LedgerComposerState extends State<LedgerComposer> {
         ledgerGivesCorners(so)
         ? ledgerNested(outer, inset, direction).resolve(direction)
         : null;
-    return Semantics(
-      container: true,
-      label:
-          widget.semanticLabel ??
-          (widget.hintText ?? LedgerLocalizations.of(context).composerHint),
-      child: ValueListenableBuilder<TextEditingValue>(
-        valueListenable: _controller,
-        builder: (context, value, _) {
-          // The room each ring's target takes round its 36 (4 for a finger, none
-          // for a pointer), taken from the 5 round the rings.
-          final room = math.min(
-            _padEnd - 1,
-            math.max(
-              0.0,
-              (RawTapTargets.of(context).sizeOn().height -
-                      LedgerChromeMetrics.ringButton) /
-                  2,
-            ),
-          );
-          final words = value.text.trim().isNotEmpty;
-          // A height the style pins (an app's 40 control) holds one line:
-          // the line's room and the acts fitted in it, centred. The box
-          // grows with the words otherwise.
-          final box = so.sized(
-            const BoxConstraints(minHeight: LedgerChromeMetrics.searchHeight),
-          );
-          final pad =
-              so.padding(direction) ??
-              EdgeInsetsDirectional.only(
-                start: widget.onAttachPressed == null
-                    ? _pad
-                    : _padAttach - room,
-                end: _padEnd - room,
-                top: _padEnd - room,
-                bottom: _padEnd - room,
-              ).resolve(direction);
-          final inner = assistant || !box.maxHeight.isFinite
-              ? null
-              : math.max(0.0, box.maxHeight - pad.vertical);
-          final type = so.textStyleIn(
-            t.body,
-            so.foregroundColor ?? t.textPrimary,
-          );
-          final line =
-              MediaQuery.textScalerOf(context).scale(type.fontSize ?? 16) *
-              (type.height ?? 1.2);
-          final lift = inner == null
-              ? _lift + room
-              : clampDouble((inner - line) / 2, 0, _lift + room);
-          final act = inner == null
-              ? null
-              : math.min(
-                  inner,
-                  t.density.height(
-                    LedgerChromeMetrics.ringButton,
-                    least: LedgerChromeMetrics.minimumControlHeight,
-                  ),
-                );
-          // A box pinned to one line's height has no line to start.
-          final oneLine = inner != null;
-          void sendWords() {
-            if (words && !widget.sending) widget.onSubmitted?.call();
-          }
+    return RawWholeInView(
+      child: Semantics(
+        container: true,
+        label:
+            widget.semanticLabel ??
+            (widget.hintText ?? LedgerLocalizations.of(context).composerHint),
+        child: ValueListenableBuilder<TextEditingValue>(
+          valueListenable: _controller,
+          builder: (context, value, _) {
+            // The room each ring's target takes round its 36 (4 for a finger, none
+            // for a pointer), taken from the 5 round the rings.
+            final room = math.min(
+              _padEnd - 1,
+              math.max(
+                0.0,
+                (RawTapTargets.of(context).sizeOn().height -
+                        LedgerChromeMetrics.ringButton) /
+                    2,
+              ),
+            );
+            final words = value.text.trim().isNotEmpty;
+            // A height the style pins (an app's 40 control) holds one line:
+            // the line's room and the acts fitted in it, centred. The box
+            // grows with the words otherwise.
+            final box = so.sized(
+              const BoxConstraints(minHeight: LedgerChromeMetrics.searchHeight),
+            );
+            final pad =
+                so.padding(direction) ??
+                EdgeInsetsDirectional.only(
+                  start: widget.onAttachPressed == null
+                      ? _pad
+                      : _padAttach - room,
+                  end: _padEnd - room,
+                  top: _padEnd - room,
+                  bottom: _padEnd - room,
+                ).resolve(direction);
+            final inner = assistant || !box.maxHeight.isFinite
+                ? null
+                : math.max(0.0, box.maxHeight - pad.vertical);
+            final type = so.textStyleIn(
+              t.body,
+              so.foregroundColor ?? t.textPrimary,
+            );
+            final line =
+                MediaQuery.textScalerOf(context).scale(type.fontSize ?? 16) *
+                (type.height ?? 1.2);
+            final lift = inner == null
+                ? _lift + room
+                : clampDouble((inner - line) / 2, 0, _lift + room);
+            final act = inner == null
+                ? null
+                : math.min(
+                    inner,
+                    t.density.height(
+                      LedgerChromeMetrics.ringButton,
+                      least: LedgerChromeMetrics.minimumControlHeight,
+                    ),
+                  );
+            // A box pinned to one line's height has no line to start.
+            final oneLine = inner != null;
+            void sendWords() {
+              if (words && !widget.sending) widget.onSubmitted?.call();
+            }
 
-          final input = LedgerTextInput(
-            controller: _controller,
-            hintText:
-                (widget.hintText ??
-                LedgerLocalizations.of(context).composerHint),
-            suggestion: widget.suggestion,
-            style: type,
-            hintStyle: so.textStyleIn(t.body, t.textTertiary),
-            focusNode: widget.focusNode,
-            autofocus: widget.autofocus,
-            maxLines: assistant
-                ? _assistantLines
-                : oneLine
-                ? 1
-                : _messageLines,
-            textInputAction: oneLine
-                ? TextInputAction.send
-                : TextInputAction.newline,
-            keyboardType: TextInputType.multiline,
-            // A phone's send key sends and the field keeps the focus for the next
-            // message: in onEditingComplete,
-            // never onSubmitted, whose submit restarts the text input of a
-            // field that keeps the focus (a browser's then takes no typing).
-            onEditingComplete: oneLine ? sendWords : null,
-          );
-          final field = RawEnterToSend(
-            controller: _controller,
-            onSend: sendWords,
-            sendOnEnter: oneLine || widget.sendOnEnter,
-            child: Focus(
-              canRequestFocus: false,
-              skipTraversal: true,
-              includeSemantics: false,
-              onFocusChange: _onFocus,
-              child: input,
-            ),
-          );
-          final ring = within(round, _padEnd);
-          final end = _End(
-            sending: widget.sending,
-            words: words,
-            sendLabel:
-                (widget.sendLabel ?? LedgerLocalizations.of(context).send),
-            onSend: widget.onSubmitted,
-            onStop: widget.onStopPressed,
-            onVoice: widget.onVoicePressed,
-            side: act,
-            corners: ring,
-            glyph: so.iconSize,
-            target: so.tapTargetSize,
-          );
-          if (assistant) {
-            final toolRing = within(slip, _slipFoot);
-            return _paper(
-              so,
-              ledgerStep(t, RawCorner.medium),
-              Padding(
-                padding:
-                    so.padding(direction) ??
-                    const EdgeInsetsDirectional.fromSTEB(
-                      _slipPad,
-                      _slipPad,
-                      _slipFoot,
-                      _slipFoot,
-                    ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ConstrainedBox(
-                      constraints: so.sized(
-                        const BoxConstraints(minHeight: _slipMin),
+            final input = LedgerTextInput(
+              controller: _controller,
+              hintText:
+                  (widget.hintText ??
+                  LedgerLocalizations.of(context).composerHint),
+              suggestion: widget.suggestion,
+              style: type,
+              hintStyle: so.textStyleIn(t.body, t.textTertiary),
+              focusNode: widget.focusNode,
+              autofocus: widget.autofocus,
+              maxLines: assistant
+                  ? _assistantLines
+                  : oneLine
+                  ? 1
+                  : _messageLines,
+              textInputAction: oneLine
+                  ? TextInputAction.send
+                  : TextInputAction.newline,
+              keyboardType: TextInputType.multiline,
+              // A phone's send key sends and the field keeps the focus for the next
+              // message: in onEditingComplete,
+              // never onSubmitted, whose submit restarts the text input of a
+              // field that keeps the focus (a browser's then takes no typing).
+              onEditingComplete: oneLine ? sendWords : null,
+            );
+            final field = RawEnterToSend(
+              controller: _controller,
+              onSend: sendWords,
+              sendOnEnter: oneLine || widget.sendOnEnter,
+              child: Focus(
+                canRequestFocus: false,
+                skipTraversal: true,
+                includeSemantics: false,
+                onFocusChange: _onFocus,
+                child: input,
+              ),
+            );
+            final ring = within(round, _padEnd);
+            final end = _End(
+              sending: widget.sending,
+              words: words,
+              sendLabel:
+                  (widget.sendLabel ?? LedgerLocalizations.of(context).send),
+              onSend: widget.onSubmitted,
+              onStop: widget.onStopPressed,
+              onVoice: widget.onVoicePressed,
+              side: act,
+              corners: ring,
+              glyph: so.iconSize,
+              target: so.tapTargetSize,
+            );
+            if (assistant) {
+              final toolRing = within(slip, _slipFoot);
+              return _paper(
+                so,
+                ledgerStep(t, RawCorner.medium),
+                Padding(
+                  padding:
+                      so.padding(direction) ??
+                      const EdgeInsetsDirectional.fromSTEB(
+                        _slipPad,
+                        _slipPad,
+                        _slipFoot,
+                        _slipFoot,
                       ),
-                      child: field,
-                    ),
-                    const SizedBox(height: _slipGap),
-                    // The toolbar's rings stand at its chips' height, so
-                    // the row shows one top and one bottom at every density.
-                    Row(
-                      spacing: _toolGap,
-                      children: [
-                        if (widget.onAttachPressed != null)
-                          _attach(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      ConstrainedBox(
+                        constraints: so.sized(
+                          const BoxConstraints(minHeight: _slipMin),
+                        ),
+                        child: field,
+                      ),
+                      const SizedBox(height: _slipGap),
+                      // The toolbar's rings stand at its chips' height, so
+                      // the row shows one top and one bottom at every density.
+                      Row(
+                        spacing: _toolGap,
+                        children: [
+                          if (widget.onAttachPressed != null)
+                            _attach(
+                              side: LedgerChip.heightOf(t),
+                              corners: toolRing,
+                              glyph: so.iconSize,
+                              target: so.tapTargetSize,
+                            ),
+                          Expanded(
+                            child: Wrap(
+                              spacing: _toolGap,
+                              runSpacing: _toolGap,
+                              children: widget.toolbar,
+                            ),
+                          ),
+                          _End(
+                            sending: widget.sending,
+                            words: words,
+                            sendLabel:
+                                (widget.sendLabel ??
+                                LedgerLocalizations.of(context).send),
+                            onSend: widget.onSubmitted,
+                            onStop: widget.onStopPressed,
+                            onVoice: widget.onVoicePressed,
                             side: LedgerChip.heightOf(t),
                             corners: toolRing,
                             glyph: so.iconSize,
                             target: so.tapTargetSize,
                           ),
-                        Expanded(
-                          child: Wrap(
-                            spacing: _toolGap,
-                            runSpacing: _toolGap,
-                            children: widget.toolbar,
+                        ],
+                      ),
+                    ],
+                  ),
+                ),
+              );
+            }
+            // Growing, the acts keep to the last line: on one line's middle, as the
+            // box is one line tall at first.
+            Widget onLastLine(Widget act) => inner != null
+                ? act
+                : ConstrainedBox(
+                    constraints: BoxConstraints(minHeight: line + 2 * lift),
+                    child: Align(widthFactor: 1, heightFactor: 1, child: act),
+                  );
+            return _paper(
+              so,
+              // The round of one line, kept as the box grows: its discs stay
+              // concentric with the corners.
+              round,
+              ConstrainedBox(
+                constraints: box,
+                child: Padding(
+                  padding: pad,
+                  child: Row(
+                    crossAxisAlignment: inner == null
+                        ? CrossAxisAlignment.end
+                        : CrossAxisAlignment.center,
+                    spacing: _gap - room,
+                    children: [
+                      if (widget.onAttachPressed != null)
+                        onLastLine(
+                          _attach(
+                            side: act,
+                            corners: ring,
+                            glyph: so.iconSize,
+                            target: so.tapTargetSize,
                           ),
                         ),
-                        _End(
-                          sending: widget.sending,
-                          words: words,
-                          sendLabel:
-                              (widget.sendLabel ??
-                              LedgerLocalizations.of(context).send),
-                          onSend: widget.onSubmitted,
-                          onStop: widget.onStopPressed,
-                          onVoice: widget.onVoicePressed,
-                          side: LedgerChip.heightOf(t),
-                          corners: toolRing,
-                          glyph: so.iconSize,
-                          target: so.tapTargetSize,
+                      Expanded(
+                        child: Padding(
+                          padding: EdgeInsets.symmetric(vertical: lift),
+                          child: field,
                         ),
-                      ],
-                    ),
-                  ],
+                      ),
+                      onLastLine(end),
+                    ],
+                  ),
                 ),
               ),
             );
-          }
-          // Growing, the acts keep to the last line: on one line's middle, as the
-          // box is one line tall at first.
-          Widget onLastLine(Widget act) => inner != null
-              ? act
-              : ConstrainedBox(
-                  constraints: BoxConstraints(minHeight: line + 2 * lift),
-                  child: Align(widthFactor: 1, heightFactor: 1, child: act),
-                );
-          return _paper(
-            so,
-            // The round of one line, kept as the box grows: its discs stay
-            // concentric with the corners.
-            round,
-            ConstrainedBox(
-              constraints: box,
-              child: Padding(
-                padding: pad,
-                child: Row(
-                  crossAxisAlignment: inner == null
-                      ? CrossAxisAlignment.end
-                      : CrossAxisAlignment.center,
-                  spacing: _gap - room,
-                  children: [
-                    if (widget.onAttachPressed != null)
-                      onLastLine(
-                        _attach(
-                          side: act,
-                          corners: ring,
-                          glyph: so.iconSize,
-                          target: so.tapTargetSize,
-                        ),
-                      ),
-                    Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.symmetric(vertical: lift),
-                        child: field,
-                      ),
-                    ),
-                    onLastLine(end),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+          },
+        ),
       ),
     );
   }
