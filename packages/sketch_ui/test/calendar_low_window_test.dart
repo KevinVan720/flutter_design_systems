@@ -1,6 +1,8 @@
 // The calendar a date field opens in a low window, a phone's on its side: it
-// opens on the side of the field with more room and scrolls there, every day
-// and button in reach.
+// opens on the side of the field that holds it, over the field where neither
+// does, and every day and button is in reach.
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:sketch_ui/sketch_ui.dart';
@@ -144,16 +146,24 @@ void main() {
           await _open(tester, field, window, top: top, direction: direction);
           expect(tester.takeException(), isNull);
 
-          // All of it on the screen, over or under the field, where there
-          // is more room.
+          // All of it on the screen: over or under the field, or with the
+          // window's whole height where neither side holds it.
           final panel = tester.getRect(_scroll);
-          final middle = tester.getCenter(find.byWidget(field.widget)).dy;
+          final beside = tester.getRect(find.byWidget(field.widget));
+          final middle = beside.center.dy;
+          final position = tester.state<ScrollableState>(_scroll).position;
+          final needs = position.maxScrollExtent + position.viewportDimension;
+          final held =
+              needs <= math.max(beside.top, window.height - beside.bottom) - 40;
           expect(panel.top, greaterThanOrEqualTo(8));
           expect(panel.bottom, lessThanOrEqualTo(window.height - 8));
-          if (top == _tops.first) {
+          if (held && top == _tops.first) {
             expect(panel.top, greaterThan(middle));
-          } else if (top == _tops.last) {
+          } else if (held && top == _tops.last) {
             expect(panel.bottom, lessThan(middle));
+          }
+          if (position.maxScrollExtent > 0) {
+            expect(panel.height, greaterThan(window.height - 60));
           }
 
           // It opens with the chosen week in view.

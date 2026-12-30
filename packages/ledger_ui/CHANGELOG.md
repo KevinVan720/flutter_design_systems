@@ -5,6 +5,8 @@
 - A `LedgerIconButton` can turn from a round one into one with corners as the theme changes, and back. In debug mode it
   threw "A circle cannot have a border radius" for each frame between the two.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- The example's Parcel, Till and Accountant presets name a font once. Segments and chips of Parcel were drawn in the
+  platform's letters.
 
 ## 5.8.0
 

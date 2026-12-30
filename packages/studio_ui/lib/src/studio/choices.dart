@@ -133,6 +133,13 @@ class StudioCheckbox extends StatelessWidget {
   }
 }
 
+// An empty box's cap has no legend and stands on a panel of its own tone: in
+// dark mode it is a step paler than a button's, or nothing shows where it is.
+Color _emptyKey(StudioColors c, Color cap, {required bool empty}) =>
+    empty && c.brightness == Brightness.dark
+    ? Color.lerp(cap, c.onKey, 0.2)!
+    : cap;
+
 // A checkbox's key in [states]: [StudioCheckbox]'s, and [StudioCheckRow]'s,
 // whose whole row is the one target.
 class _CheckKey extends StatelessWidget {
@@ -173,7 +180,10 @@ class _CheckKey extends StatelessWidget {
             // The theme's corner, to 5: rounder, a box reads as a radio.
             radius: math.min(theme.radiusSmall, 5),
             travel: value || pressed ? 1 : 0,
-            fill: disabled ? Color.lerp(c.key, c.panelLow, 0.5) : null,
+            fill: disabled
+                ? Color.lerp(c.key, c.panelLow, 0.5)
+                : _emptyKey(c, c.key, empty: !value),
+            fillLow: disabled ? null : _emptyKey(c, c.keyLow, empty: !value),
             presence: disabled ? studioUnpowered : 1,
             focus: studioEdgeLight(c, states),
           )

@@ -144,9 +144,12 @@ class HologramMenuRow extends StatelessWidget {
               children: [
                 if (leading case final glyph?) ...[
                   // The glyph's room is kept whatever it holds: an empty
-                  // one lines a row up with its neighbours' glyphs.
-                  SizedBox(
-                    width: hologramGlyphSize(context, 18),
+                  // one lines a row up with its neighbours' glyphs. What is
+                  // wider, such as a person's picture, keeps its shape.
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      minWidth: hologramGlyphSize(context, 18),
+                    ),
                     child: IconTheme.merge(
                       data: IconThemeData(
                         color: disabled ? c.inkFaint : c.inkMuted,
