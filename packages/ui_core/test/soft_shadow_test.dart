@@ -1,0 +1,252 @@
+// The soft shadows look as a blur draws them, and need none: a blur, and a
+// layer, cost a frame several passes on the web each.
+import 'dart:math' as math;
+import 'dart:typed_data';
+import 'dart:ui' as ui;
+
+import 'package:flutter/widgets.dart';
+import 'package:flutter_test/flutter_test.dart';
+import 'package:ui_core/ui_core.dart';
+
+const _side = 240;
+const _ratio = 2.0;
+const _black = Color(0xFF000000);
+
+/// How dark each pixel is, 0 to 255, once [paint] has drawn on white.
+Future<Float32List> _drawn(void Function(Canvas canvas) paint) async {
+  final recorder = ui.PictureRecorder();
+  final canvas = Canvas(recorder)
+    ..scale(_ratio)
+    ..drawColor(const Color(0xFFFFFFFF), BlendMode.src);
+  paint(canvas);
+  final picture = recorder.endRecording();
+  final image = picture.toImageSync(_side, _side);
+  final data = (await image.toByteData())!;
+  image.dispose();
+  picture.dispose();
+  return Float32List.fromList([
+    for (var i = 0; i < data.lengthInBytes; i += 4) 255.0 - data.getUint8(i),
+  ]);
+}
+
+/// [box] in black, blurred by a normal curve, worked out pixel by pixel.
+Future<Float32List> _blurred(RRect box, double sigma) async {
+  // The engine's own drawing of a round corner is up to a quarter of a pixel
+  // small, which a shadow as sharp as this would show.
+  const parts = 4;
+  var from = Float32List(_side * _side);
+  for (var y = 0; y < _side * parts; y++) {
+    for (var x = 0; x < _side * parts; x++) {
+      final at = Offset(x + 0.5, y + 0.5) / (parts * _ratio);
+      if (box.contains(at)) {
+        from[y ~/ parts * _side + x ~/ parts] += 255 / (parts * parts);
+      }
+    }
+  }
+  final soft = sigma * _ratio, reach = (4 * soft).ceil();
+  final curve = [
+    for (var i = -reach; i <= reach; i++) math.exp(-i * i / (2 * soft * soft)),
+  ];
+  final all = curve.reduce((a, b) => a + b);
+  for (final step in [1, _side]) {
+    final to = Float32List(from.length);
+    for (var y = 0; y < _side; y++) {
+      for (var x = 0; x < _side; x++) {
+        var sum = 0.0;
+        for (var i = -reach; i <= reach; i++) {
+          final at = (step == 1 ? x : y) + i;
+          if (at < 0 || at >= _side) continue;
+          sum += from[y * _side + x + i * step] * curve[i + reach];
+        }
+        to[y * _side + x] = sum / all;
+      }
+    }
+    from = to;
+  }
+  return from;
+}
+
+/// How far the two are apart at most, where [where] says to look.
+///
+/// Eight pixels may be further off: the engine tests run on, which draws
+/// without a graphics chip, fills a pixel three times when a corner of the net
+/// lies on its very middle.
+double _apart(Float32List a, Float32List b, [bool Function(int i)? where]) {
+  final all = [
+    for (var i = 0; i < a.length; i++)
+      if (where == null || where(i)) (a[i] - b[i]).abs(),
+  ]..sort();
+  return all[all.length - 9];
+}
+
+RRect _box(double width, double height, Radius radius) =>
+    RRect.fromRectAndRadius(
+      Rect.fromCenter(
+        center: const Offset(_side / _ratio / 2, _side / _ratio / 2),
+        width: width,
+        height: height,
+      ),
+      radius,
+    );
+
+final _boxes = {
+  'a key': _box(24, 24, const Radius.circular(6)),
+  'a pill': _box(70, 14, const Radius.circular(7)),
+  'a circle': _box(40, 40, const Radius.circular(20)),
+  'a card': _box(90, 80, const Radius.circular(12)),
+  'a square': _box(50, 40, Radius.zero),
+  'an oval corner': _box(60, 50, const Radius.elliptical(20, 10)),
+  'the first of a group': RRect.fromRectAndCorners(
+    const Rect.fromLTWH(20, 40, 80, 30),
+    topLeft: const Radius.circular(14),
+    topRight: const Radius.circular(14),
+    bottomLeft: const Radius.circular(3),
+  ),
+};
+
+void main() {
+  for (final MapEntry(key: name, value: box) in _boxes.entries) {
+    for (final sigma in [0.8, 2.2, 6.0]) {
+      test('$name has the shadow a blur of $sigma gives it', () async {
+        final right = await _blurred(box, sigma);
+        final round = await _drawn(
+          (canvas) => paintSoftShadow(canvas, box, color: _black, sigma: sigma),
+        );
+        // Of 255. The engine's own blur is up to 15 off.
+        expect(_apart(round, right), lessThan(6));
+        final inside = await _drawn(
+          (canvas) =>
+              paintInnerShadow(canvas, box, color: _black, sigma: sigma),
+        );
+        bool within(int i) => box.outerRect
+            .deflate(1 / _ratio)
+            .contains(Offset(i % _side + 0.5, i ~/ _side + 0.5) / _ratio);
+        expect(
+          _apart(
+            inside,
+            Float32List.fromList([for (final v in right) 255 - v]),
+            within,
+          ),
+          lessThan(6),
+        );
+        expect(
+          _apart(inside, Float32List(right.length), (i) {
+            final at = Offset(i % _side + 0.5, i ~/ _side + 0.5) / _ratio;
+            return !box.outerRect.inflate(1 / _ratio).contains(at);
+          }),
+          0,
+        );
+      });
+    }
+  }
+
+  test('a wide shadow has no steps', () async {
+    final box = _box(60, 60, const Radius.circular(16));
+    final right = await _blurred(box, 14);
+    final soft = await _drawn(
+      (canvas) => paintSoftShadow(
+        canvas,
+        box,
+        color: const Color(0x66000000),
+        sigma: 14,
+      ),
+    );
+    // No further off than a colour is when it is rounded, twice.
+    expect(
+      _apart(soft, Float32List.fromList([for (final v in right) v * 0.4])),
+      lessThan(2),
+    );
+  });
+
+  test('moved and spread, as the box would be', () async {
+    final box = _box(50, 30, const Radius.circular(8));
+    final all = [
+      for (final (at, by, spread) in [
+        (box, const Offset(3, 5), 2.0),
+        (box.inflate(2).shift(const Offset(3, 5)), Offset.zero, 0.0),
+      ])
+        await _drawn(
+          (canvas) => paintSoftShadow(
+            canvas,
+            at,
+            color: _black,
+            sigma: 3,
+            offset: by,
+            spread: spread,
+          ),
+        ),
+    ];
+    expect(_apart(all.first, all.last), 0);
+  });
+
+  for (final MapEntry(key: name, value: box) in _boxes.entries) {
+    test('round $name alone, nothing within it', () async {
+      for (final (by, spread, sigma) in [
+        (Offset.zero, 0.0, 2.2),
+        (const Offset(2, 5), 0.0, 6.0),
+        (const Offset(0, 4), -3.0, 5.0),
+      ]) {
+        final right = await _blurred(box.inflate(spread).shift(by), sigma);
+        final round = await _drawn(
+          (canvas) => paintSoftShadow(
+            canvas,
+            box,
+            color: _black,
+            sigma: sigma,
+            offset: by,
+            spread: spread,
+            outside: true,
+          ),
+        );
+        // Beyond the pixels its edge runs through.
+        bool Function(int) where(RRect edge, {required bool within}) => (i) {
+          final at = Offset(i % _side + 0.5, i ~/ _side + 0.5) / _ratio;
+          return edge.contains(at) == within;
+        };
+        expect(
+          _apart(round, right, where(box.inflate(0.8), within: false)),
+          lessThan(6),
+        );
+        expect(
+          _apart(
+            round,
+            Float32List(right.length),
+            where(box.deflate(0.8), within: true),
+          ),
+          0,
+        );
+      }
+    });
+  }
+
+  test('nothing is blurred and nothing drawn in a layer', () {
+    final canvas = TestRecordingCanvas();
+    for (final box in _boxes.values) {
+      paintSoftShadow(canvas, box, color: _black, sigma: 3);
+      paintSoftShadow(canvas, box, color: _black, sigma: 3, outside: true);
+      paintInnerShadow(canvas, box, color: _black, sigma: 3);
+    }
+    expect(
+      {for (final call in canvas.invocations) call.invocation.memberName},
+      {#drawVertices},
+    );
+  });
+
+  test('what has no softness, no size or no colour', () {
+    final canvas = TestRecordingCanvas();
+    final box = _box(50, 30, const Radius.circular(8));
+    paintSoftShadow(canvas, RRect.zero, color: _black, sigma: 3);
+    paintInnerShadow(canvas, RRect.zero, color: _black, sigma: 3);
+    paintSoftShadow(canvas, box, color: const Color(0x00000000), sigma: 3);
+    paintInnerShadow(canvas, box, color: const Color(0x00000000), sigma: 3);
+    expect(canvas.invocations, isEmpty);
+    paintSoftShadow(canvas, box, color: _black, sigma: 0);
+    paintInnerShadow(canvas, box, color: _black, sigma: 0);
+    // All of a box is in the shade when nothing of it is left.
+    paintInnerShadow(canvas, box, color: _black, sigma: 3, spread: 20);
+    expect(
+      [for (final call in canvas.invocations) call.invocation.memberName],
+      [#drawRRect, #drawPath, #drawRect],
+    );
+  });
+}

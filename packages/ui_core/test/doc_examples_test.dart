@@ -1938,6 +1938,55 @@ final Map<String, DocExample> _examples = {
       ),
     );
   },
+  'RawPalette.lerpForeground': (context) {
+    const card = Color(0xFFFFFFFF), text = Color(0xFF16181D);
+    const brand = Color(0xFF1F3A68), onBrand = Color(0xFFFFFFFF);
+    const t = 0.4;
+    final fill = Color.lerp(card, brand, t)!;
+    final label = RawPalette.lerpForeground(
+      text,
+      onBrand,
+      t,
+      onA: card,
+      onB: brand,
+    );
+    return ColoredBox(
+      color: fill,
+      child: Text('Save', style: TextStyle(color: label)),
+    );
+  },
+  'paintSoftShadow': (context) => CustomPaint(
+    painter: _Paints((canvas, size) {
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(8)),
+        color: const Color(0x33000000),
+        sigma: 3,
+        offset: const Offset(0, 2),
+      );
+    }),
+    size: const Size(80, 40),
+  ),
+  'paintInnerShadow': (context) => CustomPaint(
+    painter: _Paints((canvas, size) {
+      final well = RRect.fromRectAndRadius(
+        Offset.zero & size,
+        const Radius.circular(8),
+      );
+      canvas
+        ..save()
+        ..clipRRect(well);
+      paintInnerShadow(
+        canvas,
+        well,
+        color: const Color(0x66000000),
+        sigma: 2,
+        offset: const Offset(0, 1),
+      );
+      canvas.restore();
+    }),
+    size: const Size(80, 40),
+  ),
   'RawPalette.readableTone': (context) {
     // A navy accent for words on a dark page and its raised panel.
     final accent = RawPalette.readableTone(
@@ -2283,6 +2332,19 @@ class LookTooltip extends StatelessWidget {
       child: child,
     ),
   );
+}
+
+/// A painter that draws an example.
+class _Paints extends CustomPainter {
+  const _Paints(this.draw);
+
+  final void Function(Canvas canvas, Size size) draw;
+
+  @override
+  void paint(Canvas canvas, Size size) => draw(canvas, size);
+
+  @override
+  bool shouldRepaint(_Paints old) => old.draw != draw;
 }
 
 class NotesPageRoute<T> extends PageRoute<T> with RawPageRouteTimes<T> {

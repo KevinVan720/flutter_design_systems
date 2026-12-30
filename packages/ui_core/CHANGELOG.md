@@ -12,6 +12,11 @@
 - `RawStatGroup` draws the figures of the stats under it in one size: each `RawStatValue` with `fit` is shrunk as far as
   the one that needs it most. In a row of two the longer figure was the smaller one. A figure that runs, a timer's say,
   doesn't move the others back and forth.
+- `paintSoftShadow` and `paintInnerShadow`: the shadow round a rounded box and the shade inside one, as
+  `MaskFilter.blur` draws them, without a blur. In a browser the engine blurs the shadow of a pill, a key or any small
+  box in passes of its own, and again in every frame, also while a page only scrolls. These are worked out at the points
+  of a fine net, drawn like any other shape. With `outside: true` nothing is drawn within the box, for a pane of glass:
+  that needs no layer.
 
 ### Fixed
 
