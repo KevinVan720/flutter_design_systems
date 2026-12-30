@@ -81,7 +81,12 @@ class _SearchKey extends StatelessWidget {
                       style: type.secondary,
                     ),
                   ),
-                  if (!largeText(context)) Text(keys, style: type.secondary),
+                  if (!largeText(context))
+                    Text(
+                      keys,
+                      textDirection: TextDirection.ltr,
+                      style: type.secondary,
+                    ),
                 ],
               ),
             ),

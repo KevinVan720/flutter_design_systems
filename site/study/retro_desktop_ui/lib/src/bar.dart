@@ -197,6 +197,7 @@ class _SearchKey extends StatelessWidget {
             Text(w.searchOrAsk),
             Text(
               keys,
+              textDirection: TextDirection.ltr,
               style: TextStyle(color: context.desk.colors.textSecondary),
             ),
           ],

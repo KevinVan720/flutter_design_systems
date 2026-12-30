@@ -62,7 +62,8 @@ class _SearchKey extends StatelessWidget {
                       style: soft,
                     ),
                   ),
-                  if (!largeText(context)) Text(keys, style: soft),
+                  if (!largeText(context))
+                    Text(keys, textDirection: TextDirection.ltr, style: soft),
                 ],
               ),
             ),

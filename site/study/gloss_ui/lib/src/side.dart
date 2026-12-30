@@ -410,7 +410,8 @@ class _SearchKey extends StatelessWidget {
                       style: hint,
                     ),
                   ),
-                  if (box.maxWidth >= both) Text(keys, style: hint),
+                  if (box.maxWidth >= both)
+                    Text(keys, textDirection: TextDirection.ltr, style: hint),
                 ],
               ),
             ),
