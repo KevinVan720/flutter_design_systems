@@ -1520,7 +1520,7 @@ class _DeskKit extends StudioKit {
   Widget lifted(BuildContext context, Widget child) {
     final t = context.lacquerTheme;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: t.colors.raised,
         border: Border.all(color: t.colors.metal),
         boxShadow: [

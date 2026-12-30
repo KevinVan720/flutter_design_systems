@@ -33,7 +33,7 @@ Widget ledgerOptionPaper(BuildContext context, Widget list, {RawStyle? style}) {
 
 /// [list] on [paper], clipped to its corners.
 Widget ledgerOnPaper(BoxDecoration paper, Widget list) => DecoratedBox(
-  decoration: BoxDecoration(
+  decoration: RawBoxDecoration(
     color: paper.color,
     image: paper.image,
     borderRadius: paper.borderRadius,
@@ -64,7 +64,7 @@ Widget ledgerFieldPaper(BuildContext context, Widget list) => Padding(
 
 /// The background, border and shadow of a menu in the style [so].
 BoxDecoration ledgerMenuPaper(LedgerThemeData t, RawStyleOf so) => so.paper(
-  BoxDecoration(
+  RawBoxDecoration(
     color: t.surface,
     borderRadius: ledgerRadius(t, so, RawCorner.medium),
     border: Border.all(color: t.border),

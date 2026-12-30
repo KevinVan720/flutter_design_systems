@@ -89,7 +89,7 @@ class LedgerSideSheet extends StatelessWidget {
           );
     return so.bounded(
       DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: so.backgroundColor ?? t.surface,
           borderRadius: ledgerGivesCorners(so)
               ? ledgerRadiusOf(t, so, inner)

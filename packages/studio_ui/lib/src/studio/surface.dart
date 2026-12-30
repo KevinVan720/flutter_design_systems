@@ -2296,17 +2296,20 @@ class _LampPainter extends CustomPainter {
     // Lit: the glow round it, then the light itself, hot at its heart.
     if (form.glow > 0) {
       final g = form.glow;
-      canvas.drawCircle(
-        c,
-        g == 1 ? r * 1.6 : r * (1 + 0.6 * g),
-        Paint()
-          ..color = light.withValues(
-            alpha: ((night ? 0.45 : 0.32) * t * g).clamp(0.0, 1.0),
-          )
-          ..maskFilter = MaskFilter.blur(
-            BlurStyle.normal,
-            g == 1 ? r * 0.9 : r * 0.9 * g,
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(
+          Rect.fromCircle(
+            center: c,
+            radius: g == 1 ? r * 1.6 : r * (1 + 0.6 * g),
           ),
+          g == 1 ? r * 1.6 : r * (1 + 0.6 * g),
+          g == 1 ? r * 1.6 : r * (1 + 0.6 * g),
+        ),
+        color: light.withValues(
+          alpha: ((night ? 0.45 : 0.32) * t * g).clamp(0.0, 1.0),
+        ),
+        sigma: g == 1 ? r * 0.9 : r * 0.9 * g,
       );
     }
     final hot = Color.lerp(light, const Color(0xFFFFFFFF), 0.75)!;

@@ -101,7 +101,7 @@ class LedgerThumbnail extends StatelessWidget {
         states: states,
         borderRadius: corners,
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: so.backgroundColor ?? t.surfaceAlt,
             borderRadius: corners,
             boxShadow: so.lift(null),

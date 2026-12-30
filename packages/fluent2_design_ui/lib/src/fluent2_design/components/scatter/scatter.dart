@@ -546,7 +546,7 @@ class _Readout extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 240),
         child: Container(
           padding: const EdgeInsets.all(Fluent2Spacing.s),
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: t.colors.neutralBackground1,
             borderRadius: BorderRadius.circular(t.radiusMedium),
             border: Border.all(

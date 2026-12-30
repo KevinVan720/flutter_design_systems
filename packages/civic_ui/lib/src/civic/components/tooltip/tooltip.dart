@@ -110,7 +110,7 @@ class CivicTooltip extends StatelessWidget {
         child: civicSized(
           so,
           DecoratedBox(
-            decoration: ShapeDecoration(
+            decoration: RawShapeDecoration(
               color: plate,
               shape: civicShape(
                 t,

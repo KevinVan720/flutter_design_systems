@@ -412,7 +412,7 @@ class LedgerDayGroup extends StatelessWidget {
             top: wide ? _headTopWide : _headTop,
             bottom: wide ? _headFootWide : _headFoot,
           ),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
@@ -789,7 +789,7 @@ class LedgerTransactionRow extends StatelessWidget {
                 so.shadows == null &&
                 !ledgerGivesCorners(so)
             ? null
-            : BoxDecoration(
+            : RawBoxDecoration(
                 color: so.backgroundColor,
                 borderRadius: ledgerGivesCorners(so)
                     ? ledgerRadius(t, so, RawCorner.none)

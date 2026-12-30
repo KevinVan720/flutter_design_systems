@@ -1103,7 +1103,7 @@ class _FluentKit extends StudioKit {
     Widget words, {
     required bool follows,
   }) => DecoratedBox(
-    decoration: BoxDecoration(
+    decoration: RawBoxDecoration(
       color: context.colors.neutralBackground1,
       borderRadius: BorderRadius.circular(context.t.radiusLarge),
       border: Border.all(color: context.colors.transparentStroke),

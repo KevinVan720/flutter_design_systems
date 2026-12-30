@@ -3,9 +3,10 @@ part of '../checks.dart';
 /// Finds blurs that are slow to draw on a phone: a [MaskFilter.blur] with a sigma of 0.5 or less. Use 0.51; you can't
 /// see a difference.
 ///
-/// With [mostOnWeb] it also counts blurs that are slow in a browser: those of any shape but a box, a circle or a large
-/// rounded box. ui_core's `paintSoftShadow` needs no blur. It then also finds `Vertices` that are made again whenever a
-/// widget moves.
+/// With [mostOnWeb] it also counts every blur, for a browser. The first blur of a visit can stop the page for a second,
+/// and a blur of any shape but a box, a circle or a large rounded box is done again in every frame. ui_core's
+/// `paintSoftShadow`, `paintInnerShadow`, `paintSoftBorder`, `RawBoxDecoration` and `RawShapeDecoration` look the same
+/// without a blur. It then also finds `Vertices` that are made again whenever a widget moves.
 ///
 /// It finds only what is on the screen, so press or focus a control that draws a blur in that state.
 ///
@@ -30,7 +31,7 @@ class DesignBlurCheck implements DesignCheck {
   /// The name of what is checked, for the messages.
   final String label;
 
-  /// How many blurs that are slow in a browser can be on the screen; null doesn't check them.
+  /// How many blurs can be on the screen in a browser; null doesn't count them.
   final int? mostOnWeb;
 
   @override
@@ -70,11 +71,10 @@ class DesignBlurCheck implements DesignCheck {
       for (final (box, sigma) in heard.fine)
         '${_casterName(box)} draws a blur of $sigma, which a phone blurs the '
             'long way in every frame: 0.51 looks the same and is drawn quickly',
-      if (mostOnWeb case final most? when heard.long.length > most)
-        for (final (box, what) in heard.long)
-          '${_casterName(box)} blurs $what, which a browser does in several '
-              'passes in every frame (${heard.long.length} such blurs, $most '
-              'allowed): paintSoftShadow of ui_core needs none',
+      if (mostOnWeb case final most? when heard.onWeb.length > most)
+        for (final (box, what) in heard.onWeb)
+          '${_casterName(box)} blurs $what (${heard.onWeb.length} such blurs, '
+              '$most allowed): paintSoftShadow of ui_core needs none',
       if (moved != null)
         for (final box in heard.madeSince(moved))
           '${_casterName(box)} makes a net of points anew when it only moves, as in '
@@ -183,8 +183,8 @@ class _BlurCanvas implements Canvas {
   /// The boxes that draw a blur that is slow on a phone, with its sigma.
   final Set<(RenderBox, String)> fine = {};
 
-  /// The boxes that draw a blur that is slow in a browser, with what they blur.
-  final List<(RenderBox, String)> long = [];
+  /// Every blur in a browser, with what is blurred and what it costs.
+  final List<(RenderBox, String)> onWeb = [];
 
   /// The `Vertices`, with what draws them.
   final Map<ui.Vertices, RenderObject?> nets = Map.identity();
@@ -214,19 +214,19 @@ class _BlurCanvas implements Canvas {
         null => null,
       };
       final what = switch (paint.maskFilter) {
-        final filter? => _longOnWeb(call, paint, filter),
+        final filter? => _onWeb(call, paint, filter),
         null => null,
       };
       if (sigma == null && what == null) continue;
       final box = _boxOf(painting);
       if (box == null) continue;
       if (sigma != null) fine.add((box, sigma));
-      if (what != null) long.add((box, what));
+      if (what != null) onWeb.add((box, what));
     }
   }
 
-  // What [call] blurs with [filter], where a browser has no short way for it.
-  static String? _longOnWeb(Invocation call, Paint paint, MaskFilter filter) {
+  // What [call] blurs with [filter], and what that costs a browser.
+  static String? _onWeb(Invocation call, Paint paint, MaskFilter filter) {
     final told = RegExp(r', (\d+\.\d)\)$').firstMatch('$filter')?[1];
     final sigma = told == null ? 0.0 : double.parse(told);
     if (sigma == 0) return null;
@@ -242,7 +242,8 @@ class _BlurCanvas implements Canvas {
             (#drawRRect, [final RRect box, _]) => box.scaleRadii(),
             _ => null,
           };
-    if (box == null) return 'an outline that is no round box';
+    const again = 'which a browser does in several passes in every frame';
+    if (box == null) return 'an outline that is no round box, $again';
     final r = box.tlRadius;
     final even =
         r.x == r.y && {r, box.trRadius, box.brRadius, box.blRadius}.length == 1;
@@ -251,12 +252,13 @@ class _BlurCanvas implements Canvas {
         (r.x == 0 ||
             box.width > least && box.height > least ||
             box.width == box.height && r.x >= box.width / 2)) {
-      return null;
+      return 'a shape for which a browser first has to compile programs of their '
+          'own, while the page stands still';
     }
     return even
         ? 'a box of ${box.width.toStringAsFixed(0)} by '
-              '${box.height.toStringAsFixed(0)}, too small for its corners'
-        : 'a box whose corners differ';
+              '${box.height.toStringAsFixed(0)}, too small for its corners, $again'
+        : 'a box whose corners differ, $again';
   }
 
   @override

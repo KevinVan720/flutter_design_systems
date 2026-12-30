@@ -198,7 +198,7 @@ class _LedgerDisclosureState extends State<LedgerDisclosure> {
               ),
               decoration: so.backgroundColor == null && so.shadows == null
                   ? null
-                  : BoxDecoration(
+                  : RawBoxDecoration(
                       color: so.backgroundColor,
                       borderRadius: ledgerRadius(t, so, RawCorner.none),
                       boxShadow: so.lift(null),

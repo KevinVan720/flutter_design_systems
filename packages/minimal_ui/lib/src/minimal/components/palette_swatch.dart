@@ -75,7 +75,7 @@ class MinimalPaletteSwatch extends StatelessWidget {
                 side: rim,
                 shadows: lift,
               )
-            : BoxDecoration(
+            : RawBoxDecoration(
                 color: ground,
                 // A quarter of its side, as a small control's corner is of
                 // its height: never round, which reads as a radio, and no

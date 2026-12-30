@@ -884,6 +884,57 @@ void main() {
       );
     });
 
+    // A row that comes in starts with no height, and its shadow may be smaller.
+    test('casts nothing where a spread leaves nothing of it', () {
+      List<Symbol> drawn(double spread, Size size) {
+        final shadows = [BoxShadow(blurRadius: 7, spreadRadius: spread)];
+        final radius = BorderRadius.circular(9);
+        final canvas = TestRecordingCanvas();
+        for (final decoration in <Decoration>[
+          RawBoxDecoration(borderRadius: radius, boxShadow: shadows),
+          RawBoxDecoration(shape: BoxShape.circle, boxShadow: shadows),
+          for (final shape in _shapes.values)
+            RawShapeDecoration(shape: shape, shadows: shadows),
+        ]) {
+          decoration
+              .createBoxPainter(() {})
+              .paint(
+                canvas,
+                Offset.zero,
+                ImageConfiguration(
+                  size: size,
+                  textDirection: TextDirection.ltr,
+                ),
+              );
+        }
+        paintSoftShadow(
+          canvas,
+          radius.toRRect(Offset.zero & size),
+          color: _black,
+          sigma: 3,
+          spread: spread,
+        );
+        return [
+          for (final call in canvas.invocations) call.invocation.memberName,
+        ];
+      }
+
+      for (final size in const [
+        Size(60, 0),
+        Size(60, 6),
+        Size(0, 40),
+        Size.zero,
+      ]) {
+        expect(
+          drawn(-4, size),
+          isNot(contains(#drawVertices)),
+          reason: '$size',
+        );
+      }
+      // Grown, even a line has one.
+      expect(drawn(4, const Size(60, 0)), contains(#drawVertices));
+    });
+
     test('stays one on its way to another', () {
       expect(BoxDecoration.lerp(plain, plain, 0.5), isA<BoxDecoration>());
       expect(Decoration.lerp(plain, soft, 0.5), isA<RawBoxDecoration>());
@@ -893,6 +944,25 @@ void main() {
       expect(soft.copyWith(color: _black).boxShadow, soft.boxShadow);
       expect(soft.scale(0.5).boxShadow!.first.blurRadius, 3.5);
     });
+  });
+
+  test('a shadow of a style is drawn as the engine draws it', () async {
+    final hidden = debugDisableShadows;
+    debugDisableShadows = false;
+    addTearDown(() => debugDisableShadows = hidden);
+    final cast = RRect.fromRectXY(const Rect.fromLTWH(30, 30, 60, 48), 12, 12);
+    for (final shadow in const [
+      BoxShadow(blurRadius: 9, offset: Offset(2, 3)),
+      BoxShadow(color: Color(0x80000000), offset: Offset(0, 4)),
+      BoxShadow(blurRadius: 6, blurStyle: BlurStyle.outer),
+    ]) {
+      final a = await _drawn(
+        (canvas) =>
+            canvas.drawRRect(cast.shift(shadow.offset), shadow.toPaint()),
+      );
+      final b = await _drawn((canvas) => paintBoxShadow(canvas, cast, shadow));
+      expect(_apart(a, b), lessThan(10), reason: '$shadow');
+    }
   });
 
   group('a shape decoration', () {

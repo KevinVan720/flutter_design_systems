@@ -320,7 +320,7 @@ class _Mark extends StatelessWidget {
                   // the plate in the plate's ink.
                   if (side != null || so.shadows != null)
                     DecoratedBox(
-                      decoration: ShapeDecoration(
+                      decoration: RawShapeDecoration(
                         shape: shape.copyWith(side: side ?? BorderSide.none),
                         shadows: so.shadows,
                       ),

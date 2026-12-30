@@ -326,7 +326,7 @@ class _BlankPage extends StatelessWidget {
     final paper = so.backgroundColor ?? t.surface;
     return so.bounded(
       DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: paper,
           borderRadius: corners,
           boxShadow: so.lift(t.paperShadow),

@@ -19,6 +19,9 @@
   language it is ui_core's word for searching, where it was the English one.
 - The thin gap between the shares of a `LedgerPieChart` and beside the pace of a `LedgerGauge` shows what the chart
   stands on, where it had the page's colour.
+- In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
+  compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
+  without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.
 
 ## 5.8.1
 

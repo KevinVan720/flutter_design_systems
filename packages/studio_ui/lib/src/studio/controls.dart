@@ -930,12 +930,15 @@ class _KnobPainter extends CustomPainter {
           ..color = c.shadow.withValues(alpha: 0.25),
       );
     } else {
-      canvas.drawCircle(
-        centre.translate(0, 2),
-        r,
-        Paint()
-          ..color = c.shadow.withValues(alpha: light.castStrength)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(
+          Rect.fromCircle(center: centre.translate(0, 2), radius: r),
+          r,
+          r,
+        ),
+        color: c.shadow.withValues(alpha: light.castStrength),
+        sigma: 2.5,
       );
       canvas.drawCircle(
         centre,
@@ -966,12 +969,15 @@ class _KnobPainter extends CustomPainter {
           scale,
         );
       }
-      canvas.drawCircle(
-        centre.translate(0, 1.5),
-        cap,
-        Paint()
-          ..color = c.shadow.withValues(alpha: light.castStrength)
-          ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2),
+      paintSoftShadow(
+        canvas,
+        RRect.fromRectXY(
+          Rect.fromCircle(center: centre.translate(0, 1.5), radius: cap),
+          cap,
+          cap,
+        ),
+        color: c.shadow.withValues(alpha: light.castStrength),
+        sigma: 2,
       );
       canvas.drawCircle(
         centre,
@@ -1094,12 +1100,15 @@ class _KnobPainter extends CustomPainter {
   ) {
     final c = light.colors;
     final base = r * 0.62;
-    canvas.drawCircle(
-      centre.translate(0, 2),
-      base,
-      Paint()
-        ..color = c.shadow.withValues(alpha: light.castStrength)
-        ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 2.5),
+    paintSoftShadow(
+      canvas,
+      RRect.fromRectXY(
+        Rect.fromCircle(center: centre.translate(0, 2), radius: base),
+        base,
+        base,
+      ),
+      color: c.shadow.withValues(alpha: light.castStrength),
+      sigma: 2.5,
     );
     canvas.drawCircle(
       centre,

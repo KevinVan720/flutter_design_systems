@@ -204,7 +204,7 @@ class LedgerHead extends StatelessWidget {
     final larger = MediaQuery.textScalerOf(context).scale(1) > 1;
     return Container(
       constraints: so.sized(const BoxConstraints()),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
@@ -688,7 +688,7 @@ class LedgerRow extends StatelessWidget {
             vertical: math.max(0.0, _pad + t.density.paddingDelta),
           ),
       decoration: given || ledgerGivesCorners(so)
-          ? BoxDecoration(
+          ? RawBoxDecoration(
               color: so.backgroundColor,
               borderRadius: ledgerGivesCorners(so)
                   ? ledgerRadius(t, so, RawCorner.none)
@@ -1674,7 +1674,7 @@ class LedgerMonthRule extends StatelessWidget {
     final so = LedgerStyleOf([style, t.components.head], const {});
     return Container(
       constraints: so.sized(const BoxConstraints()),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)
@@ -1761,7 +1761,7 @@ class LedgerFlag extends StatelessWidget {
       so.foregroundColor ?? t.textSecondary,
     );
     return Container(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)

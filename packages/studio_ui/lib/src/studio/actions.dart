@@ -171,7 +171,7 @@ class StudioFloatingKey extends StatelessWidget {
           duration: rawReduceMotionOf(context)
               ? Duration.zero
               : const Duration(milliseconds: 120),
-          decoration: ShapeDecoration(
+          decoration: RawShapeDecoration(
             shape:
                 face.shape ??
                 StudioCornerShape(

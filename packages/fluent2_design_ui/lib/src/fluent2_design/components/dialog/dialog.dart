@@ -285,7 +285,7 @@ class Fluent2Dialog extends StatelessWidget {
                   border: Border.all(color: w.surfaceStrokeColorDefault),
                 ),
                 child: DecoratedBox(
-                  decoration: BoxDecoration(
+                  decoration: RawBoxDecoration(
                     color: w.solidBackgroundFillColorBase,
                     borderRadius: radius,
                     boxShadow: t.shadows.shadow64,

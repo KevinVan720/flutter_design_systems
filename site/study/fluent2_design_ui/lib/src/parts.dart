@@ -341,7 +341,7 @@ class _Plate extends StatelessWidget {
   Widget build(BuildContext context) {
     final radius = BorderRadius.circular(context.t.radiusLarge);
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: color ?? context.colors.neutralBackground1,
         borderRadius: radius,
         boxShadow: raised ? context.t.shadows.shadow16 : null,

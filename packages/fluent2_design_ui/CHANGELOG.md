@@ -18,6 +18,9 @@
   `Fluent2ProgressBar` do. The deep ones were hard to see on the dark track.
 - A `Fluent2IconButton` in a `Fluent2TextField` or a `Fluent2InputGroup` takes the field's height, 32. It made the field 34.
   With compact density a `Fluent2DateTimePicker` is as high as the other fields, too.
+- In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
+  compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
+  without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.
 
 ## 5.9.2
 

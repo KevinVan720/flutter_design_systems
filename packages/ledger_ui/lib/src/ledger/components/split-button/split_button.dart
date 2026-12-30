@@ -126,7 +126,7 @@ class LedgerSplitButton extends StatelessWidget {
       menuLabel: menuLabel,
       minimumSize: Size(floor.width, height),
       layoutBuilder: (context, main, toggle) => DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           borderRadius: outer,
           border: Border.fromBorderSide(ring),
           boxShadow: so.lift(
@@ -283,7 +283,7 @@ class LedgerSplitButton extends StatelessWidget {
             ),
             child: ledgerOnPaper(
               menu.paper(
-                BoxDecoration(
+                RawBoxDecoration(
                   color: t.surface,
                   borderRadius: corners,
                   border: Border.all(color: t.border),

@@ -169,14 +169,14 @@ Decoration studioShadowed({
   required List<BoxShadow> shadows,
   BorderSide? side,
 }) => side != null
-    ? ShapeDecoration(
+    ? RawShapeDecoration(
         color: color,
         shape: RoundedRectangleBorder(borderRadius: radii ?? own, side: side),
         shadows: shadows,
       )
     : radii == null
     ? RawBoxDecoration(color: color, borderRadius: own, boxShadow: shadows)
-    : ShapeDecoration(
+    : RawShapeDecoration(
         color: color,
         shape: StudioCornerShape(radii),
         shadows: shadows,

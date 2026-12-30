@@ -1439,7 +1439,7 @@ class _LacquerDataInk {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 220),
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: c.raised,
           border: Border.all(
             color: Color.lerp(c.line, c.metal, 0.45)!,

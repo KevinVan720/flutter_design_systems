@@ -1493,7 +1493,10 @@ class _LedgerKit extends StudioKit {
             ),
           ),
       ],
-      columnWidth: math.max(leastStage(context), ((box.maxWidth - 60) / 4).floorToDouble()),
+      columnWidth: math.max(
+        leastStage(context),
+        ((box.maxWidth - 60) / 4).floorToDouble(),
+      ),
       keyOf: (task) => task.id,
       labelOf: (task) => context.words.text(task.title),
       canMove: canMove,
@@ -1507,7 +1510,7 @@ class _LedgerKit extends StudioKit {
   Widget lifted(BuildContext context, Widget child) {
     final t = context.ledgerTheme;
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: t.surface,
         borderRadius: _Line.cornersOf(t),
         border: Border.all(color: t.borderStrong),

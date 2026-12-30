@@ -121,7 +121,7 @@ class LedgerReorderableList<T extends Object> extends StatelessWidget {
         ),
       ),
       proxyDecorator: (child, index, animation) => DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: so.backgroundColor ?? t.surface,
           borderRadius: ledgerGivesCorners(so)
               ? ledgerRadius(t, so, RawCorner.none)

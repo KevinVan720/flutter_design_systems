@@ -1977,6 +1977,26 @@ final Map<String, DocExample> _examples = {
     }),
     size: const Size(80, 40),
   ),
+  'paintBoxShadow': (context) => CustomPaint(
+    painter: _Paints((canvas, size) {
+      final box = RRect.fromRectAndRadius(
+        Offset.zero & size,
+        const Radius.circular(8),
+      );
+      const shadow = BoxShadow(
+        color: Color(0x33000000),
+        blurRadius: 8,
+        spreadRadius: 1,
+        offset: Offset(0, 2),
+      );
+      paintBoxShadow(
+        canvas,
+        RawCornerBorder.outsetRRect(box, shadow.spreadRadius),
+        shadow,
+      );
+    }),
+    size: const Size(80, 40),
+  ),
   'paintInnerShadow': (context) => CustomPaint(
     painter: _Paints((canvas, size) {
       final well = RRect.fromRectAndRadius(

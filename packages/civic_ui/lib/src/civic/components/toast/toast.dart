@@ -138,7 +138,7 @@ class _CivicToastView extends StatelessWidget {
                   side: so.side,
                 )
               : civicGivesOutline(so) || so.side != null || so.shadows != null
-              ? ShapeDecoration(
+              ? RawShapeDecoration(
                   color: band,
                   shape: civicShape(
                     t,

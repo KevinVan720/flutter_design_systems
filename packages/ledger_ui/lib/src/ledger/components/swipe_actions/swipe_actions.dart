@@ -193,7 +193,7 @@ class _Cell extends StatelessWidget {
     final fill = so.backgroundColor ?? own, ink = so.foregroundColor ?? ownInk;
     final room = so.padding(Directionality.of(context));
     return DecoratedBox(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: fill,
         borderRadius: ledgerGivesCorners(so)
             ? ledgerRadius(t, so, RawCorner.none)

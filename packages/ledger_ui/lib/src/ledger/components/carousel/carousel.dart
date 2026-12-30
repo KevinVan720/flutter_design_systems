@@ -131,7 +131,7 @@ class LedgerCarousel extends StatelessWidget {
               horizontal: viewportFraction < 1 ? LedgerSpacing.s4 : 0,
             ),
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: so.backgroundColor,
             borderRadius: corners,
             boxShadow: so.lift(null),

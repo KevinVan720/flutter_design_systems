@@ -111,7 +111,7 @@ class LedgerFieldFrame extends StatelessWidget {
     }
     if (ring != null || lift != null || (!own && ledgerGivesCorners(so))) {
       line = DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: paper,
           borderRadius: ledgerRadius(t, so, RawCorner.none),
           border: ring == null ? null : Border.fromBorderSide(ring),

@@ -616,7 +616,7 @@ class _Readout extends StatelessWidget {
                   ),
                   shadows: shadows,
                 )
-              : BoxDecoration(
+              : RawBoxDecoration(
                   color: c.raised,
                   border: rim.style == BorderStyle.none
                       ? null

@@ -513,20 +513,18 @@ class _LinePainter extends _AxesPainter {
           // backlit in the focus light, as a focused lamp glows.
           final backlight = i == focusAt ? focus : null;
           if (backlight != null) {
-            canvas.drawCircle(
-              p,
-              7,
-              Paint()
-                ..color = backlight
-                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+            paintSoftShadow(
+              canvas,
+              RRect.fromRectXY(Rect.fromCircle(center: p, radius: 7), 7, 7),
+              color: backlight,
+              sigma: 3,
             );
           } else if (_glows) {
-            canvas.drawCircle(
-              p,
-              6,
-              Paint()
-                ..color = _peak.withValues(alpha: 0.35)
-                ..maskFilter = const MaskFilter.blur(BlurStyle.normal, 3),
+            paintSoftShadow(
+              canvas,
+              RRect.fromRectXY(Rect.fromCircle(center: p, radius: 6), 6, 6),
+              color: _peak.withValues(alpha: 0.35),
+              sigma: 3,
             );
           }
           canvas.drawCircle(p, 4, Paint()..color = _peak);

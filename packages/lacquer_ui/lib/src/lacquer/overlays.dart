@@ -892,7 +892,7 @@ class _SidePanel extends StatelessWidget {
     return Semantics(
       explicitChildNodes: true,
       child: DecoratedBox(
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: layered.backgroundColor ?? c.raised,
           border: details.side == AxisDirection.left
               ? Border(right: inner)

@@ -125,32 +125,32 @@ void main() {
     }
   });
 
-  testWidgets('what a browser blurs the long way is counted when asked', (
-    tester,
-  ) async {
+  testWidgets('what a browser blurs is counted when asked', (tester) async {
     const soft = MaskFilter.blur(BlurStyle.normal, 3);
     Widget drawn(void Function(Canvas canvas) paint) =>
         CustomPaint(painter: _Paints(paint), size: const Size(80, 60));
     RRect box(double width, double height, double radius) =>
         RRect.fromRectXY(Rect.fromLTWH(0, 0, width, height), radius, radius);
     final paint = Paint()..maskFilter = soft;
-    for (final (what, quick) in <(void Function(Canvas), bool)>[
+    const once = 'has to compile programs', again = 'in every frame';
+    for (final (what, cost) in <(void Function(Canvas), String?)>[
+      // Blurred once, or in one go: but its programs are still to be made.
       (
         (canvas) => canvas.drawRect(const Rect.fromLTWH(0, 0, 4, 4), paint),
-        true,
+        once,
       ),
-      ((canvas) => canvas.drawCircle(const Offset(9, 9), 4, paint), true),
-      ((canvas) => canvas.drawRRect(box(20, 20, 10), paint), true),
-      ((canvas) => canvas.drawRRect(box(80, 60, 8), paint), true),
-      ((canvas) => canvas.drawRRect(box(80, 60, 8), Paint()), true),
+      ((canvas) => canvas.drawCircle(const Offset(9, 9), 4, paint), once),
+      ((canvas) => canvas.drawRRect(box(20, 20, 10), paint), once),
+      ((canvas) => canvas.drawRRect(box(80, 60, 8), paint), once),
+      ((canvas) => canvas.drawRRect(box(80, 60, 8), Paint()), null),
       (
         (canvas) =>
             paintSoftShadow(canvas, box(60, 20, 10), color: _ink, sigma: 3),
-        true,
+        null,
       ),
       // A pill, a key, corners that differ, a line, any other outline.
-      ((canvas) => canvas.drawRRect(box(60, 20, 10), paint), false),
-      ((canvas) => canvas.drawRRect(box(24, 24, 6), paint), false),
+      ((canvas) => canvas.drawRRect(box(60, 20, 10), paint), again),
+      ((canvas) => canvas.drawRRect(box(24, 24, 6), paint), again),
       (
         (canvas) => canvas.drawRRect(
           RRect.fromLTRBAndCorners(
@@ -162,7 +162,7 @@ void main() {
           ),
           paint,
         ),
-        false,
+        again,
       ),
       (
         (canvas) => canvas.drawRRect(
@@ -171,20 +171,21 @@ void main() {
             ..maskFilter = soft
             ..style = PaintingStyle.stroke,
         ),
-        false,
+        again,
       ),
       (
         (canvas) => canvas.drawPath(
           Path()..addRect(Offset.zero & const Size(80, 60)),
           paint,
         ),
-        false,
+        again,
       ),
     ]) {
       expect(await _check(tester, drawn(what)), hasNoDesignProblems);
       final report = await _check(tester, drawn(what), mostOnWeb: 0);
-      expect(report.problems, hasLength(quick ? 0 : 1));
-      if (!quick) {
+      expect(report.problems, hasLength(cost == null ? 0 : 1));
+      if (cost != null) {
+        expect(report.problems.single, contains(cost));
         expect(report.problems.single, contains('paintSoftShadow'));
         expect(
           await _check(tester, drawn(what), mostOnWeb: 1),

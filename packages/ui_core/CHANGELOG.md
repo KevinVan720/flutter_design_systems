@@ -29,7 +29,8 @@
   goes along the outline in script in every frame that scrolls it. Elsewhere it is `Canvas.drawPath`.
 - `paintInnerShadow` takes `clip`, and keeps the shade within the box or the shape by itself. A hard shade (`sigma` 0)
   then needs no clip in a browser, which works one out in script for any shape but a round box, again in every frame.
-- `RawBoxDecoration` and `RawShapeDecoration`: a `BoxDecoration` and a `ShapeDecoration` that draw their shadows so.
+- `RawBoxDecoration` and `RawShapeDecoration`: a `BoxDecoration` and a `ShapeDecoration` that draw their shadows so, and
+  `paintBoxShadow`, which draws one `BoxShadow` so, for a painter of your own.
 - `RawCornerBorder.maybeRRect`: any border that is a rounded rectangle, a pill or a circle, as an `RRect`.
 - `RawBackdropScope`, `RawBackdropSurface` and `RawBackdropBlur`: panes of glass that cost a browser little. Flutter's
   web engine blurs for each `BackdropFilter` by itself in every frame, also under a `BackdropGroup` and also while only a

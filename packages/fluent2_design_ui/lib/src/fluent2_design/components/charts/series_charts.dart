@@ -384,7 +384,7 @@ class _Card extends StatelessWidget {
       child: IgnorePointer(
         child: Container(
           padding: EdgeInsets.all(padding),
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: t.colors.neutralBackground1,
             borderRadius: BorderRadius.circular(t.radiusMedium),
             border: Border.all(color: fluent2FloatingLine(t, shadows)),

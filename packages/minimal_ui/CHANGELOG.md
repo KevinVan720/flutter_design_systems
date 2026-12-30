@@ -38,6 +38,9 @@
 - The rows of a `MinimalMenu` that a tap opens take `textStyle` and `iconSize` from its style, as those of a long press
   do.
 - `MinimalFormat.weekday` and `MinimalLocalizations.weekdays` are in the language of the app. They were in English.
+- In a browser the page no longer stands still for about a second at the first menu of a visit, while the engine
+  compiled seven programs for its shadow. The shadow of a menu, a list, a sheet, a dialog, a card or a toast is drawn
+  without a blur now (`RawBoxDecoration` and `RawShapeDecoration` of ui_core 3.22.0) and looks the same.
 
 ## 5.8.1
 

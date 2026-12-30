@@ -344,7 +344,7 @@ Decoration _tooltipGlass(
         ]
       : null;
   if (radii != null) {
-    return ShapeDecoration(
+    return RawShapeDecoration(
       color: glass,
       shape: ApplianceCornerShape(radii, side: bezel),
       shadows: shadows,

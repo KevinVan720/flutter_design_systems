@@ -78,7 +78,7 @@ class LedgerPageDots extends StatelessWidget {
         );
         return Container(
           constraints: box,
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: Color.lerp(
               // A page not shown in the third text colour, at 3:1 at least
               // on the paper and on a sheet, light and dark mode: the rule's colour

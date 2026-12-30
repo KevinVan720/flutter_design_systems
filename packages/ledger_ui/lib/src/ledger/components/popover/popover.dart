@@ -98,7 +98,7 @@ class LedgerPopover extends StatelessWidget {
           ),
           child: DecoratedBox(
             decoration: so.paper(
-              BoxDecoration(
+              RawBoxDecoration(
                 color: t.surface,
                 borderRadius: ledgerRadius(t, so, RawCorner.small),
                 border: Border.all(color: t.border),

@@ -225,13 +225,13 @@ class CivicNotificationBanner extends StatelessWidget {
               )
             : DecoratedBox(
                 decoration: switch (outline) {
-                  final shape? => ShapeDecoration(
+                  final shape? => RawShapeDecoration(
                     color: band,
                     shape: shape,
                     shadows: so.shadows,
                   ),
                   // Square, as the error summary and the panel are.
-                  null => BoxDecoration(
+                  null => RawBoxDecoration(
                     color: band,
                     border: Border.all(color: band, width: CivicMetrics.bar),
                     boxShadow: so.shadows,
@@ -290,7 +290,7 @@ Widget _sided(
   final gap = math.max(0.0, CivicMetrics.bar - w);
   final plain = outline.copyWith(side: BorderSide.none);
   return DecoratedBox(
-    decoration: ShapeDecoration(color: well, shape: plain, shadows: shadows),
+    decoration: RawShapeDecoration(color: well, shape: plain, shadows: shadows),
     child: DecoratedBox(
       position: DecorationPosition.foreground,
       decoration: ShapeDecoration(shape: outline),

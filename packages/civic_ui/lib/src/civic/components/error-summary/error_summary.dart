@@ -290,12 +290,12 @@ class _CivicErrorSummaryState extends State<CivicErrorSummary> {
             so,
             DecoratedBox(
               decoration: switch (outline) {
-                final shape? => ShapeDecoration(
+                final shape? => RawShapeDecoration(
                   color: so.backgroundColor ?? t.background,
                   shape: shape,
                   shadows: so.shadows,
                 ),
-                null => BoxDecoration(
+                null => RawBoxDecoration(
                   color: so.backgroundColor ?? t.background,
                   border: Border.all(color: edge, width: frame),
                   boxShadow: so.shadows,

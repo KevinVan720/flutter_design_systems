@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawShapeDecoration;
 
 import '../theme.dart';
 import 'style_slots.dart';
@@ -62,7 +63,7 @@ ShapeDecoration civicFloating({
   List<BoxShadow>? shadows,
   BorderSide? side,
 }) {
-  return ShapeDecoration(
+  return RawShapeDecoration(
     color: color,
     shape: shape.copyWith(
       side: side ?? BorderSide(color: hairline, width: CivicMetrics.hairline),
@@ -84,7 +85,7 @@ Widget civicCast(List<BoxShadow>? shadows, ShapeBorder shape, Widget child) =>
     shadows == null || shadows.isEmpty
     ? child
     : DecoratedBox(
-        decoration: ShapeDecoration(
+        decoration: RawShapeDecoration(
           shape: shape is OutlinedBorder
               ? shape.copyWith(side: BorderSide.none)
               : shape,

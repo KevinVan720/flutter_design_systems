@@ -95,7 +95,7 @@ class CivicThumbnail extends StatelessWidget {
         shown: states.contains(WidgetState.focused),
         shape: shape,
         child: DecoratedBox(
-          decoration: ShapeDecoration(shape: shape, shadows: so.shadows),
+          decoration: RawShapeDecoration(shape: shape, shadows: so.shadows),
           child: CivicSpringValue(
             value: states.contains(WidgetState.pressed)
                 ? 1

@@ -314,7 +314,7 @@ class LedgerMonogram extends StatelessWidget {
             : inked
             ? t.textInverse
             : t.textPrimary,
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: green
               ? t.accentSubtle
               : inked

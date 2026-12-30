@@ -215,7 +215,7 @@ class LedgerSideBar extends StatelessWidget {
     // A Container insets its child by the rule too, as CSS's border-box
     // does: the column's room ends 20 inside the rule.
     return Container(
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.sideBarFill,
         border: BorderDirectional(
           end: so.side ?? BorderSide(color: so.sideColor ?? t.border),
@@ -293,7 +293,7 @@ class LedgerSideBar extends StatelessWidget {
     final so = LedgerStyleOf([style, t.components.navBar], const {});
     return Container(
       width: railWidth,
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor ?? t.sideBarFill,
         border: BorderDirectional(
           end: so.side ?? BorderSide(color: so.sideColor ?? t.border),
@@ -412,7 +412,7 @@ class _RailMark extends StatelessWidget {
             : on
             ? t.accent
             : t.textSecondary,
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           shape: BoxShape.circle,
           color: green ? t.accent : (on ? t.selectedFill : null),
           boxShadow: green
@@ -511,7 +511,7 @@ class _SideAct extends StatelessWidget {
         constraints: so.sized(
           const BoxConstraints.tightFor(height: LedgerChromeMetrics.sideAction),
         ),
-        decoration: BoxDecoration(
+        decoration: RawBoxDecoration(
           color: so.backgroundColor ?? t.accent,
           borderRadius: corners,
           // `.btn-move.is-on`: `0 0 0 3px paper-lo, 0 0 0
@@ -622,7 +622,7 @@ class _Link extends StatelessWidget {
           foregroundColor:
               so.foregroundColor ?? (current ? t.textPrimary : t.textSecondary),
           quiet: so.foregroundColor ?? (current ? t.accent : t.textSecondary),
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: current ? t.selectedFill : null,
             borderRadius: corners,
             boxShadow: current

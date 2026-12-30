@@ -87,7 +87,7 @@ class LedgerKbd extends StatelessWidget {
             for (final k in marks)
               // The key's edge: the ink showing under its ringed face.
               DecoratedBox(
-                decoration: BoxDecoration(
+                decoration: RawBoxDecoration(
                   color: t.textSecondary,
                   borderRadius: corners,
                   boxShadow: so.lift(null),

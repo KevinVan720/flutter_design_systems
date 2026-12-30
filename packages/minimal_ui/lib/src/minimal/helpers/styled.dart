@@ -429,14 +429,14 @@ Decoration minimalFrame(
 }) {
   final rim = side == BorderSide.none ? shape.side : side;
   if (shape is RoundedRectangleBorder && rim.strokeOutset <= 0) {
-    return BoxDecoration(
+    return RawBoxDecoration(
       color: fill,
       borderRadius: shape.borderRadius,
       border: rim == BorderSide.none ? null : Border.fromBorderSide(rim),
       boxShadow: shadows,
     );
   }
-  return ShapeDecoration(
+  return RawShapeDecoration(
     color: fill,
     shape: minimalRimmed(shape, rim),
     shadows: shadows,

@@ -314,7 +314,7 @@ class LedgerSheetCard extends StatelessWidget {
             bottom: wide,
           );
     final paper = so.paper(
-      BoxDecoration(
+      RawBoxDecoration(
         color: t.surface,
         borderRadius: radius,
         boxShadow: wide ? t.dialogShadow : t.sheetShadow,

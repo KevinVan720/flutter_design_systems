@@ -286,7 +286,7 @@ class MinimalFilterBar extends StatelessWidget {
         };
     return Container(
       constraints: so.boxConstraints(),
-      decoration: BoxDecoration(
+      decoration: RawBoxDecoration(
         color: so.backgroundColor,
         border: divider ? Border(bottom: so.rule(t.rule)) : null,
         boxShadow: so.lift(t, null),

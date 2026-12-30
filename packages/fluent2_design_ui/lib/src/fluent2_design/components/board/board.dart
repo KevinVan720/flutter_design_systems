@@ -198,7 +198,7 @@ class Fluent2Board<T extends Object> extends StatelessWidget {
           curve: t.motion.easyEase,
           width: double.infinity,
           padding: EdgeInsets.all(t.spacing.m),
-          decoration: ShapeDecoration(
+          decoration: RawShapeDecoration(
             color: fill,
             shape: outline.copyWith(
               side: fluent2Border(

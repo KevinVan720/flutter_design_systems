@@ -197,7 +197,7 @@ class MinimalAppBar extends StatelessWidget {
               side: so.side ?? so.borderSide(null, t.hairline),
               shadows: so.lift(t, null),
             )
-          : BoxDecoration(
+          : RawBoxDecoration(
               color: fill,
               border: Border(bottom: rule),
               boxShadow: so.lift(t, null),

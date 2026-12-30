@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration;
 
 import '../theme.dart';
 
@@ -45,7 +46,7 @@ class LedgerSurfaceStyle {
     if (mixed.shape != BoxShape.circle || mixed.borderRadius == null) {
       return mixed;
     }
-    return BoxDecoration(
+    return RawBoxDecoration(
       color: mixed.color,
       image: mixed.image,
       border: mixed.border,

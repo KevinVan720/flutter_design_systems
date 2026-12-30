@@ -85,7 +85,7 @@ class LedgerMedia extends StatelessWidget {
           ),
         ),
         child: DecoratedBox(
-          decoration: BoxDecoration(
+          decoration: RawBoxDecoration(
             color: so.backgroundColor,
             borderRadius: corners,
             boxShadow: so.lift(null),

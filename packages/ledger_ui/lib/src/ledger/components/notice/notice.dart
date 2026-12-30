@@ -176,7 +176,7 @@ class LedgerNoteRow extends StatelessWidget {
                   )
                 : const EdgeInsets.symmetric(vertical: LedgerSpacing.s14)),
         decoration: unread || so.backgroundColor != null || so.side != null
-            ? BoxDecoration(
+            ? RawBoxDecoration(
                 color: so.backgroundColor,
                 borderRadius: ledgerRadius(t, so, RawCorner.small),
                 gradient: so.backgroundColor != null || !unread

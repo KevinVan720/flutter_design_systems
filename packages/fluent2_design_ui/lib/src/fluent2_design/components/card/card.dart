@@ -1,6 +1,7 @@
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawCorner;
+import 'package:ui_core/ui_core.dart'
+    show RawBoxDecoration, RawCorner, RawShapeDecoration;
 
 import '../../parts/sizes.dart';
 import '../../parts/relief.dart';
@@ -194,12 +195,12 @@ class Fluent2Card extends StatelessWidget {
                 );
           Widget box = Container(
             decoration: shape == null
-                ? BoxDecoration(
+                ? RawBoxDecoration(
                     color: wash == null ? fill : Color.alphaBlend(wash, fill),
                     borderRadius: corner,
                     boxShadow: fluent2Shadows(look, f.shadow),
                   )
-                : ShapeDecoration(
+                : RawShapeDecoration(
                     color: wash == null ? fill : Color.alphaBlend(wash, fill),
                     shape: shape,
                     shadows: fluent2Shadows(look, f.shadow),

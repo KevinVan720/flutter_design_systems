@@ -187,7 +187,7 @@ class LedgerFileUpload extends StatelessWidget {
                   ),
                   builder: (context, s, _) => Container(
                     constraints: so.sized(const BoxConstraints()),
-                    decoration: BoxDecoration(
+                    decoration: RawBoxDecoration(
                       color: so.backgroundColor,
                       borderRadius: corners,
                       boxShadow: so.lift(null),

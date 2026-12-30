@@ -348,7 +348,7 @@ class LedgerButton extends StatelessWidget {
             LedgerSurfaceStyle(
               foregroundColor: ink,
               rule: frameless && (held || hovered) && live ? ink : null,
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 color: !live
                     ? fill
                     : held

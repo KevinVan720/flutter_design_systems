@@ -479,7 +479,7 @@ class _Tab extends StatelessWidget {
           width: CivicMetrics.edge,
         );
     return DecoratedBox(
-      decoration: ShapeDecoration(
+      decoration: RawShapeDecoration(
         color:
             so.backgroundColor ?? Color.lerp(t.background, t.action, selection),
         shape: civicShape(t, so, RawCorner.small, side: side),

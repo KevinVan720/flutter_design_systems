@@ -2,7 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter/widgets.dart';
-import 'package:ui_core/ui_core.dart' show RawToasterKeepClear;
+import 'package:ui_core/ui_core.dart'
+    show RawBoxDecoration, RawToasterKeepClear;
 
 import '../parts/corners.dart' show fluent2RoundEnd;
 import '../parts/relief.dart';
@@ -355,7 +356,7 @@ class Fluent2FloatingActionButton extends StatelessWidget {
               padding: extended
                   ? EdgeInsets.symmetric(horizontal: t.spacing.l)
                   : null,
-              decoration: BoxDecoration(
+              decoration: RawBoxDecoration(
                 color: fabFill,
                 borderRadius: BorderRadius.circular(radius),
                 boxShadow: off

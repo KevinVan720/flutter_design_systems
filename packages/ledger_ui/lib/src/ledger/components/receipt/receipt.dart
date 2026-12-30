@@ -57,7 +57,7 @@ class LedgerSlip extends StatelessWidget {
     final t = context.ledgerTheme;
     final so = LedgerStyleOf([style, t.components.slip], const {});
     final paper = so.paper(
-      BoxDecoration(
+      RawBoxDecoration(
         color: t.surface,
         borderRadius: ledgerRadius(t, so, RawCorner.medium),
         boxShadow: t.paperShadow,
