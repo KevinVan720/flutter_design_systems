@@ -9,6 +9,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:minimal_ui/minimal_ui.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
+import 'package:ui_core/ui_core.dart' show RawBoxDecoration, RawShapeDecoration;
 
 import 'support/palettes.dart';
 import 'support/plain_page.dart';
@@ -244,7 +245,10 @@ void main() {
     final expected = <String, (Widget, Decoration, int)>{
       'primary button': (
         MinimalButton(onPressed: () {}, child: const Text('Save')),
-        BoxDecoration(color: t.primary, borderRadius: BorderRadius.circular(8)),
+        RawBoxDecoration(
+          color: t.primary,
+          borderRadius: BorderRadius.circular(8),
+        ),
         0,
       ),
       'secondary button': (
@@ -253,7 +257,7 @@ void main() {
           variant: MinimalButtonVariant.secondary,
           child: const Text('Keep'),
         ),
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(8),
           border: rim,
@@ -267,7 +271,7 @@ void main() {
           onPressed: () {},
           variant: MinimalIconButtonVariant.outline,
         ),
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.background,
           borderRadius: BorderRadius.circular(8),
           border: rim,
@@ -277,7 +281,7 @@ void main() {
       'chip': (
         MinimalChip(const Text('Open'), onPressed: () {}),
         // The theme's pill shape: a capsule.
-        ShapeDecoration(
+        RawShapeDecoration(
           color: t.card,
           shape: StadiumBorder(side: BorderSide(color: t.border)),
         ),
@@ -285,7 +289,7 @@ void main() {
       ),
       'text field': (
         const SizedBox(width: 240, child: MinimalTextField(hintText: 'Name')),
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(8),
           border: rim,
@@ -294,7 +298,7 @@ void main() {
       ),
       'checkbox': (
         MinimalCheckbox(value: false, semanticLabel: 'Done', onChanged: (_) {}),
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(4),
           border: Border.all(color: t.input, width: 1),
@@ -308,7 +312,7 @@ void main() {
           size: 20,
           onChanged: (_) {},
         ),
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(5),
           border: Border.all(color: t.input, width: 1),
@@ -322,7 +326,7 @@ void main() {
           onChanged: (_) {},
         ),
         // The theme's pill shape: a capsule track.
-        ShapeDecoration(color: t.input, shape: const StadiumBorder()),
+        RawShapeDecoration(color: t.input, shape: const StadiumBorder()),
         0,
       ),
       'segmented strip': (
@@ -338,7 +342,7 @@ void main() {
           ),
         ),
         // A hairline track on the ground, no well.
-        BoxDecoration(borderRadius: BorderRadius.circular(8), border: rim),
+        RawBoxDecoration(borderRadius: BorderRadius.circular(8), border: rim),
         0,
       ),
       'segmented thumb': (
@@ -354,7 +358,7 @@ void main() {
           ),
         ),
         // The chosen segment is a hairline in the ink, not a raised fill.
-        BoxDecoration(
+        RawBoxDecoration(
           borderRadius: BorderRadius.circular(6),
           border: Border.all(color: t.foreground, width: t.borderWidth),
         ),
@@ -363,12 +367,15 @@ void main() {
       // The card's ground; its rim is drawn over its content (below).
       'card': (
         const MinimalCard(child: Text('Plan')),
-        BoxDecoration(color: t.card, borderRadius: BorderRadius.circular(10)),
+        RawBoxDecoration(
+          color: t.card,
+          borderRadius: BorderRadius.circular(10),
+        ),
         0,
       ),
       'dialog': (
         const MinimalDialog(title: Text('Delete?')),
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(14),
           border: rim,
@@ -377,7 +384,7 @@ void main() {
       ),
       'snack bar': (
         const MinimalSnackBar(Text('Archived')),
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.card,
           borderRadius: BorderRadius.circular(10),
           border: rim,
@@ -417,14 +424,14 @@ void main() {
           .first;
       expect(
         over.decoration,
-        BoxDecoration(borderRadius: BorderRadius.circular(10), border: rim),
+        RawBoxDecoration(borderRadius: BorderRadius.circular(10), border: rim),
       );
     });
 
     test('the sheet card, floating and as a drawer', () {
       expect(
         MinimalBottomSheet.card(t, floating: true),
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.card,
           border: rim,
           borderRadius: BorderRadius.circular(14),
@@ -433,7 +440,7 @@ void main() {
       );
       expect(
         MinimalBottomSheet.card(t, floating: false),
-        BoxDecoration(
+        RawBoxDecoration(
           color: t.card,
           border: rim,
           borderRadius: const BorderRadius.vertical(top: Radius.circular(14)),
