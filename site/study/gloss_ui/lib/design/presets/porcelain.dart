@@ -144,8 +144,17 @@ GlossThemeData glossEdition(
     depth: depth,
     padding: EdgeInsets.symmetric(horizontal: keyPadding),
   );
-  // One line round every field of a form, typed in or opened.
-  final field = GlossTextField.styleFrom(corners: corners, side: side);
+  // One line round every field of a form, typed in or opened, in the focus's
+  // colour while the field has it.
+  final field = GlossTextField.styleFrom(corners: corners).copyWith(
+    side: WidgetStateProperty.resolveWith(
+      (states) => !states.contains(WidgetState.focused)
+          ? side
+          : side.copyWith(
+              color: states.contains(WidgetState.error) ? c.danger : c.focus,
+            ),
+    ),
+  );
   final choice = Size.square(checkbox);
   TextStyle set(TextStyle style) => style.copyWith(
     fontWeight: weight,

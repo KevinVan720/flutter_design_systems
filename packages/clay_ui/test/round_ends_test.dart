@@ -2,6 +2,7 @@
 // an icon button, a chip, a search field, a button shaped as a pill. A switch, a
 // slider, a progress bar, a radio button and a person's picture stay round.
 import 'package:clay_ui/clay_ui.dart';
+import 'package:flutter_test/flutter_test.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 import 'package:ui_core/ui_core.dart' show RawCorner, RawCorners;
 import 'package:ui_core_test/round_ends.dart';
@@ -70,4 +71,20 @@ void main() {
       "a person's picture": () => const ClayAvatar(name: 'Noa Ferreira'),
     },
   );
+
+  testWidgets('an icon tile goes along with the round ends', (tester) async {
+    for (final (most, radius) in [(null, 14.4), (24.0, 14.4), (12.0, 7.2)]) {
+      await tester.pumpWidget(
+        ClayApp(
+          theme: _theme(most),
+          home: const Center(
+            child: ClayIconTile(size: 40, child: Icon(LucideIcons.heart)),
+          ),
+        ),
+      );
+      await tester.pumpAndSettle();
+      final face = tester.widget<ClaySurface>(find.byType(ClaySurface));
+      expect(face.decoration.radius, moreOrLessEquals(radius, epsilon: .01));
+    }
+  });
 }

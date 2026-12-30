@@ -33,7 +33,11 @@ class _Piece extends StatelessWidget {
         focus: states.contains(WidgetState.focused) ? 1 : 0,
         focusColor: c.focus,
       ),
-      child: ClaySlabCorner(radius: corner, child: child),
+      // What lies in it keeps its room above the foot of a stitched one.
+      child: Padding(
+        padding: EdgeInsets.only(bottom: done ? 0 : claySeamUnder(context)),
+        child: ClaySlabCorner(radius: corner, child: child),
+      ),
     );
   }
 }

@@ -60,7 +60,7 @@ export 'clay/shared/corners.dart' show ClaySlabCorner;
 export 'clay/scatter.dart';
 export 'clay/sound_bars.dart';
 export 'clay/stat.dart';
-export 'clay/surface.dart' hide clayChosenFill, clayRadiusOf;
+export 'clay/surface.dart' hide clayChosenFill, clayRadiusOf, claySeamUnder;
 export 'clay/swap.dart';
 export 'clay/text_field.dart';
 export 'clay/text_selection.dart';
