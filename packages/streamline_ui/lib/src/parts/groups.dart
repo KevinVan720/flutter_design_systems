@@ -627,8 +627,12 @@ class StreamlineLink extends StatelessWidget {
     semanticLabel: semanticLabel,
     role: RawButtonRole.link,
     mouseCursor: cursorOf([style, StreamlineTheme.of(context).linkStyle]),
-    // A finger's reach round the words, which the lamp lights.
-    minimumSize: const Size(40, 40),
+    // A finger's reach round the words, which the lamp lights; none beside
+    // them in a line of words ([RawTapTargets.inLine]).
+    minimumSize: Size(
+      RawTapTargets.of(context).sizeOn().width == 0 ? 0 : 40,
+      40,
+    ),
     builder: (context, states, _) {
       final m = Metal.of(context);
       final c = m.colors;

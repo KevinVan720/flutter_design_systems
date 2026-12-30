@@ -771,46 +771,50 @@ class StreamlineBreadcrumb extends StatelessWidget {
       container: true,
       label: semanticLabel,
       explicitChildNodes: true,
-      child: Wrap(
-        crossAxisAlignment: WrapCrossAlignment.center,
-        runSpacing: 4,
-        children: [
-          for (final (i, crumb) in crumbs.indexed) ...[
-            if (i > 0)
-              Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 6),
-                child: ExcludeSemantics(
-                  child: StreamlineIcon(
-                    StreamlineIcons.chevronEnd,
-                    size: 16,
-                    color: c.engraved,
-                  ),
-                ),
-              ),
-            if (i == crumbs.length - 1 || crumb.onPressed == null)
-              Semantics(
-                // The current page, as aria-current marks it.
-                selected: i == crumbs.length - 1,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 2),
-                  child: Text(
-                    crumb.label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: theme.textTheme.body.copyWith(
-                      color: c.ink,
-                      fontWeight: FontWeight.w600,
+      child: RawTapTargetScope(
+        // An arrow stands as far from a short step as from a long one.
+        targets: RawTapTargets.of(context).inLine,
+        child: Wrap(
+          crossAxisAlignment: WrapCrossAlignment.center,
+          runSpacing: 4,
+          children: [
+            for (final (i, crumb) in crumbs.indexed) ...[
+              if (i > 0)
+                Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 6),
+                  child: ExcludeSemantics(
+                    child: StreamlineIcon(
+                      StreamlineIcons.chevronEnd,
+                      size: 16,
+                      color: c.engraved,
                     ),
                   ),
                 ),
-              )
-            else
-              StreamlineLink(
-                onPressed: crumb.onPressed,
-                child: Text(crumb.label, maxLines: 1),
-              ),
+              if (i == crumbs.length - 1 || crumb.onPressed == null)
+                Semantics(
+                  // The current page, as aria-current marks it.
+                  selected: i == crumbs.length - 1,
+                  child: Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 2),
+                    child: Text(
+                      crumb.label,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: theme.textTheme.body.copyWith(
+                        color: c.ink,
+                        fontWeight: FontWeight.w600,
+                      ),
+                    ),
+                  ),
+                )
+              else
+                StreamlineLink(
+                  onPressed: crumb.onPressed,
+                  child: Text(crumb.label, maxLines: 1),
+                ),
+            ],
           ],
-        ],
+        ),
       ),
     );
   }
