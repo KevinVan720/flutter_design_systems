@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
 import 'finish.dart';
+import 'in_field.dart';
 import 'material.dart';
 import 'shared/control_light.dart';
 import 'shared/slot.dart';
@@ -213,9 +214,8 @@ class ApplianceButton extends StatelessWidget {
                         ApplianceSpacing.large + theme.density.paddingDelta,
                     vertical: ApplianceSpacing.tight,
                   ));
-        final least =
-            layered.minimumSize ??
-            Size(text ? 0 : theme.controlHeight, theme.controlHeight);
+        final height = ApplianceInField.heightOf(context, theme.controlHeight);
+        final least = layered.minimumSize ?? Size(text ? 0 : height, height);
         final minimum = Size(
           least.width,
           applianceGrownHeight(context, least.height),
@@ -534,7 +534,8 @@ class ApplianceIconButton extends StatelessWidget {
           kind: ApplianceIconButton,
         );
         final side = layered.squareOf(
-          layered.minimumSize?.height ?? theme.controlHeight,
+          layered.minimumSize?.height ??
+              ApplianceInField.heightOf(context, theme.controlHeight),
         );
         return applianceTapTarget(
           context,

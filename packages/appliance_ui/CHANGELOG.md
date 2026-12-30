@@ -18,6 +18,8 @@
   bright, and the value's row not held down as the list opens.
 - An `ApplianceTagInput` and an `ApplianceDateTimePicker` are as high as an `ApplianceTextField` under a pointer, 40.
   They were 44.
+- An `ApplianceIconButton` or an `ApplianceButton` in an `ApplianceTextField` leaves the field's edge free, 4 px over
+  and under it. It filled the field from edge to edge.
 
 ## 5.9.2
 
