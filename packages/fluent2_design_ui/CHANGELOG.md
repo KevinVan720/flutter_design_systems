@@ -11,6 +11,9 @@
   whatever the scale.
 - In a low window the calendar of a `Fluent2DatePicker` and a `Fluent2DateTimePicker` stays whole, over its field where it
   has to. It shrank and scrolled, and the buttons at its foot were cut off.
+- In a theme without shadows (`Fluent2Shadows.flat`) what floats over the page has a line round it in light mode: menus,
+  lists, calendars, popovers, tooltips, toasts and a chart's card. Nothing showed where it ended. The arrow of a popover
+  has the line of its popover.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
 
 ## 5.9.1

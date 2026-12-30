@@ -3,6 +3,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../styled.dart';
+import '../theme.dart';
 
 /// The shadows a part whose own elevation is [own] casts under [look]: the
 /// style's `shadows` as given (they win); else [own] at the style's
@@ -15,6 +16,18 @@ List<BoxShadow>? fluent2Shadows(Fluent2StyleOf look, List<BoxShadow>? own) {
   if (depth <= 0) return const [];
   return [for (final s in own) s.scale(depth)];
 }
+
+/// The colour of the line round what floats over the page (a menu, a list, a
+/// popover, a toast) and casts [shadows]: a hairline in the dark, and in light
+/// mode none, as the shadow sets it apart. Without a shadow
+/// ([Fluent2Shadows.flat]) it is a field's line there: nothing else would show
+/// where the surface ends.
+Color fluent2FloatingLine(Fluent2ThemeData t, List<BoxShadow>? shadows) =>
+    t.isDark
+    ? t.colors.neutralStroke2
+    : shadows == null || shadows.isEmpty
+    ? t.colors.neutralStroke1
+    : t.colors.transparentStroke;
 
 /// [child] over [shadows] cast in [radius]; [child] alone when there are
 /// none.

@@ -61,18 +61,20 @@ enum Fluent2FlyoutSize {
 }
 
 /// The fill and the text colour of a flyout's [appearance] in [t], and its edge
-/// (a hairline on the dark neutral surface, as the menu draws one). A
+/// (over [shadows], as the menu draws one: [fluent2FloatingLine]). A
 /// neutral flyout is the menu's surface, so it takes its `fill`,
 /// `foreground` and `edge` (or `side`'s colour) from the menu theme
 /// ([Fluent2ThemeData.menuTheme]) where that sets them; the brand and
 /// inverted appearances keep Fluent's own.
 (Color, Color, Color) fluent2FlyoutColors(
   Fluent2ThemeData t,
-  Fluent2FlyoutAppearance appearance,
-) => switch (appearance) {
+  Fluent2FlyoutAppearance appearance, [
+  List<BoxShadow>? shadows,
+]) => switch (appearance) {
   Fluent2FlyoutAppearance.neutral => _neutralFace(
     t,
     Fluent2StyleOf([t.menuTheme], const {}),
+    shadows,
   ),
   Fluent2FlyoutAppearance.brand => (
     t.colors.brandBackground,
@@ -86,14 +88,14 @@ enum Fluent2FlyoutSize {
   ),
 };
 
-(Color, Color, Color) _neutralFace(Fluent2ThemeData t, Fluent2StyleOf look) => (
+(Color, Color, Color) _neutralFace(
+  Fluent2ThemeData t,
+  Fluent2StyleOf look,
+  List<BoxShadow>? shadows,
+) => (
   look.backgroundColor ?? t.colors.neutralBackground1,
   look.foregroundColor ?? t.colors.neutralForeground1,
-  fluent2Border(
-    t,
-    look,
-    t.isDark ? t.colors.neutralStroke2 : t.colors.transparentStroke,
-  ).color,
+  fluent2Border(t, look, fluent2FloatingLine(t, shadows)).color,
 );
 
 /// Fluent 2's Popover surface (the Flyout of Fluent's desktop libraries,
@@ -265,7 +267,13 @@ class Fluent2Flyout extends StatelessWidget {
 
   Widget _buildPart(BuildContext context) {
     final t = context.fluent2Theme;
-    var (fill, ink, edge) = fluent2FlyoutColors(t, appearance);
+    final cast =
+        _shadows ??
+        fluent2Shadows(
+          Fluent2StyleOf([style, t.components.popover], const {}),
+          t.shadows.shadow16,
+        );
+    var (fill, ink, edge) = fluent2FlyoutColors(t, appearance, cast);
     // On Windows a neutral flyout no menu theme restyles is WinUI's: a
     // Flyout on acrylic in `SurfaceStrokeColorFlyout`, with no tail
     // (`FlyoutPresenter`), and a teaching popover a TeachingTip on
@@ -293,12 +301,6 @@ class Fluent2Flyout extends StatelessWidget {
     }
     final radius =
         this.radius ?? (win != null ? t.radiusXLarge : t.radiusMedium);
-    final cast =
-        _shadows ??
-        fluent2Shadows(
-          Fluent2StyleOf([style, t.components.popover], const {}),
-          t.shadows.shadow16,
-        );
     final room = win != null && _teach
         ? Fluent2WinMetrics.teachingTipPadding
         : size.padding - 1;
@@ -343,6 +345,7 @@ class Fluent2Flyout extends StatelessWidget {
               up: arrowUp,
               rtl: Directionality.of(context) == TextDirection.rtl,
               fill: fill,
+              line: edge,
               height: size.arrow,
               corner: radius,
             ),
@@ -394,6 +397,7 @@ class _PopoverArrowPainter extends CustomPainter {
     required this.up,
     required this.rtl,
     required this.fill,
+    required this.line,
     required this.height,
     required this.corner,
   });
@@ -407,6 +411,7 @@ class _PopoverArrowPainter extends CustomPainter {
   final bool up;
   final bool rtl;
   final Color fill;
+  final Color line;
   final double height;
   final double corner;
 
@@ -424,6 +429,7 @@ class _PopoverArrowPainter extends CustomPainter {
       fill: fill,
       height: height,
       corner: corner,
+      line: line,
     );
   }
 
