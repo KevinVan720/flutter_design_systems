@@ -176,8 +176,16 @@ async function open(look, size, page) {
   await tab.goto(address(look, page));
   await tab.waitForFunction(() => window.drawing.frames > 3, null, {timeout: LOAD_MS});
   await tab.waitForTimeout(3000);
+  // From here on Stint's day stands still, whatever is asked of the page and however long it takes.
+  await tab.evaluate(() => {
+    window.drawing.still = true;
+  });
   return tab;
 }
+
+const letClocksRun = tab => tab.evaluate(() => {
+  window.drawing.still = false;
+});
 
 // Does [act], and waits until it is drawn: false when nothing is.
 async function drawn(tab, act) {
@@ -200,10 +208,7 @@ async function perFrame(tab, size) {
 
 // Changes Stint to [preset] by day or by night ([theme]), as the docs' page does, and waits until it stands still.
 async function change(tab, preset, theme) {
-  await tab.evaluate(params => {
-    window.drawing.still = false;
-    postMessage({type: 'stint-options', params}, location.origin);
-  }, {preset, theme});
+  await tab.evaluate(params => postMessage({type: 'stint-options', params}, location.origin), {preset, theme});
   await tab.waitForTimeout(500);
   await tab.waitForFunction(() => performance.now() - window.drawing.at > 400, null, {timeout: STEP_MS}).catch(() => {});
 }
@@ -211,9 +216,12 @@ async function change(tab, preset, theme) {
 // Scrolls Today with a finger on the phone and a wheel on the desktop, the page's clocks held or [running]: as [deep] and
 // as fast as a finger goes in one sweep, for what a frame takes, or a few times down and back in steps no two of which end
 // at the same place, for the pictures.
+// No two sweeps take the same steps: the engine keeps a shadow it has blurred, and would find it again where it has been.
+let sweeps = 0;
 async function scroll(tab, size, deep, running) {
   const {width, height} = WINDOWS[size].viewport;
   const x = width * 0.6;
+  const sweep = 11.6 + 0.0713 * (sweeps++ % 13);
   let by;
   let finger;
   if (size === 'phone') {
@@ -238,16 +246,14 @@ async function scroll(tab, size, deep, running) {
     const down = await go(steps, step);
     return down + await go(down, -step);
   };
-  await tab.evaluate(still => {
-    window.drawing.still = still;
-  }, !running);
+  if (running) await letClocksRun(tab);
   try {
     if (!deep) await thereAndBack(12, 23.4);
     await restart(tab);
-    const turned = await (deep ? go(50, 12.09) : thereAndBack(16, 17.3));
+    const turned = await (deep ? go(50, sweep) : thereAndBack(16, 17.3));
     if (turned < 10) throw new Error(`only ${turned} steps were drawn: Today didn't scroll`);
     const found = await perFrame(tab, size);
-    if (deep) await by(-12.09 * turned);
+    if (deep) await by(-sweep * turned);
     return {...found, pictures: found.pictures / turned};
   } finally {
     // Lifted at rest: no swing follows.
@@ -277,9 +283,7 @@ async function chatField(look) {
 async function write(tab, field, running) {
   await tab.touchscreen.tap(...field);
   await tab.waitForTimeout(800);
-  await tab.evaluate(still => {
-    window.drawing.still = still;
-  }, !running);
+  if (running) await letClocksRun(tab);
   await tab.keyboard.type('T');
   await tab.waitForTimeout(300);
   await restart(tab);
@@ -314,11 +318,15 @@ function lost(look, size, doing, error) {
 
 // Now and then a page, which isn't really drawn here, takes a step or a letter and draws no more until a clock ticks. One
 // that stops is counted again with its clocks running. What [count] finds, and a word on how.
-async function steadily(count) {
+async function steadily(tab, count) {
   try {
     return [await count(false), ''];
   } catch {
     return [await count(true), 'its clocks running'];
+  } finally {
+    await tab.evaluate(() => {
+      window.drawing.still = true;
+    });
   }
 }
 
@@ -334,15 +342,12 @@ async function onPhone(tab, look, doing, limits, count) {
     const notes = new Set();
     for (const theme of ['day', 'night']) {
       if (preset !== 'default' || theme !== 'day') await change(tab, preset, theme);
-      let [counts, note] = await steadily(count);
+      let [counts, note] = await steadily(tab, count);
       if (over(counts)) notes.add(`${counts.passes.toFixed(1)} before it had rested`);
       for (const rest of [6000, 12000]) {
         if (!over(counts)) break;
-        await tab.evaluate(() => {
-          window.drawing.still = false;
-        });
         await tab.waitForTimeout(rest);
-        [counts, note] = await steadily(count);
+        [counts, note] = await steadily(tab, count);
       }
       if (note) notes.add(note);
       for (const what of Object.keys(found)) found[what] = Math.max(found[what], counts[what]);
@@ -355,7 +360,7 @@ async function today(look, size) {
   const tab = await open(look, size, 'today');
   try {
     if (!lookData[look].wasm) {
-      const [found, note] = await steadily(running => scroll(tab, size, false, running));
+      const [found, note] = await steadily(tab, running => scroll(tab, size, false, running));
       const most = MOST[look]?.[Object.keys(WINDOWS).indexOf(size)] ?? 1;
       tell(look, size, 'default', 'scrolled step by step', found, {pictures: most}, note ? [note] : []);
     }
