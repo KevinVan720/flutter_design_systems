@@ -5701,6 +5701,9 @@ const _numberGap = 6.0;
 /// The space inside a number field's groove at either end.
 const _numberInset = 12.0;
 
+// How wide the caret in a number field is.
+const _numberCaret = 1.5;
+
 // The number field's figure: an editable in the title's figures, its unit after it, in a groove as tall as the keys'
 // faces, so the stepper reads as one control of one height: a place to type the number between its two keys. Focus
 // deepens the groove, as every field's well, and the caret does the rest. Bare, not a Material TextField: a TextField
@@ -5783,35 +5786,48 @@ class _NumberFigureState extends State<_NumberFigure>
                   // As wide as its figure. Its capitals on the line's middle, as every field's one line stands
                   // (ui_core's RawCapCenter): an editable's strut sat it half a pixel off the plain figure it
                   // replaced.
-                  IntrinsicWidth(
-                    child: neumorphicLabel(
-                      EditableText(
-                        key: editableTextKey,
-                        controller: field.controller,
-                        focusNode: field.focusNode,
-                        readOnly: _disabled,
-                        keyboardType: field.keyboardType,
-                        inputFormatters: field.inputFormatters,
-                        onEditingComplete: field.onEditingComplete,
-                        // Text that does not read yet ("-", "1.") stays in the ink: it goes back to the number when it is
-                        // taken, and the look keeps colour for pigment, never for a warning.
-                        style: widget.style,
-                        textAlign: TextAlign.center,
-                        maxLines: 1,
-                        cursorColor: t.colors.text,
-                        backgroundCursorColor: t.colors.quiet,
-                        cursorWidth: 1.5,
-                        selectionColor: field.focusNode.hasFocus
-                            ? selection.selectionColor
-                            : null,
-                        selectionControls: NeumorphicTextSelectionControls.of(
-                          platform,
+                  //
+                  // An editable keeps its caret's width and a pixel free at its right edge: as much stands at its left,
+                  // where no unit does, so that the figure is in the middle.
+                  Padding(
+                    padding: EdgeInsets.only(
+                      left:
+                          widget.unit == null ||
+                              Directionality.of(context) == TextDirection.rtl
+                          ? _numberCaret + 1
+                          : 0,
+                    ),
+                    child: IntrinsicWidth(
+                      child: neumorphicLabel(
+                        EditableText(
+                          key: editableTextKey,
+                          controller: field.controller,
+                          focusNode: field.focusNode,
+                          readOnly: _disabled,
+                          keyboardType: field.keyboardType,
+                          inputFormatters: field.inputFormatters,
+                          onEditingComplete: field.onEditingComplete,
+                          // Text that does not read yet ("-", "1.") stays in the ink: it goes back to the number when it is
+                          // taken, and the look keeps colour for pigment, never for a warning.
+                          style: widget.style,
+                          textAlign: TextAlign.center,
+                          maxLines: 1,
+                          cursorColor: t.colors.text,
+                          backgroundCursorColor: t.colors.quiet,
+                          cursorWidth: _numberCaret,
+                          selectionColor: field.focusNode.hasFocus
+                              ? selection.selectionColor
+                              : null,
+                          selectionControls: NeumorphicTextSelectionControls.of(
+                            platform,
+                          ),
+                          contextMenuBuilder:
+                              NeumorphicTextContextMenu.editable,
+                          magnifierConfiguration:
+                              NeumorphicTextMagnifier.configuration,
+                          showSelectionHandles: touch,
+                          rendererIgnoresPointer: true,
                         ),
-                        contextMenuBuilder: NeumorphicTextContextMenu.editable,
-                        magnifierConfiguration:
-                            NeumorphicTextMagnifier.configuration,
-                        showSelectionHandles: touch,
-                        rendererIgnoresPointer: true,
                       ),
                     ),
                   ),
