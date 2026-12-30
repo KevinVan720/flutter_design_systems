@@ -591,8 +591,11 @@ class _RawRulerPickerState extends State<RawRulerPicker>
     }
 
     final track = ClipRect(
-      child: LayoutBuilder(
-        builder: (context, constraints) => scale(constraints.biggest),
+      child: CustomPaint(
+        painter: const _FootLine(),
+        child: LayoutBuilder(
+          builder: (context, constraints) => scale(constraints.biggest),
+        ),
       ),
     );
     // The pointer moves the scale anywhere on the picker, over the frame's
@@ -670,6 +673,32 @@ class _RawRulerPickerState extends State<RawRulerPicker>
       ),
     );
   }
+}
+
+// Nothing to see, along the foot of the scale. Most frames fade the scale out
+// with a mask, and in a browser a masked layer ends where its lowest words are
+// measured to end, a pixel above where they are drawn: a "g" lost its foot. A
+// gradient, as the browser's engine leaves a clear colour out.
+class _FootLine extends CustomPainter {
+  const _FootLine();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    const clear = Color(0x00000000);
+    final line = Rect.fromLTWH(0, size.height - 1, size.width, 1);
+    canvas.drawRect(
+      line,
+      Paint()
+        ..shader = const LinearGradient(colors: [clear, clear])
+            .createShader(line),
+    );
+  }
+
+  @override
+  bool? hitTest(Offset position) => false;
+
+  @override
+  bool shouldRepaint(_FootLine oldDelegate) => false;
 }
 
 /// A [RawDialPicker] as its builder draws it. Angles are in radians as a

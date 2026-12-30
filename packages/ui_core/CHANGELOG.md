@@ -1,3 +1,10 @@
+## 3.21.1
+
+### Fixed
+
+- The numbers of a `RawRulerPicker` are whole in a browser under a mask that fades the scale out. A "g" had lost its
+  foot.
+
 ## 3.21.0
 
 ### Added
