@@ -4,6 +4,7 @@ import 'package:flutter/rendering.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:stint_core/stint_core.dart';
+import 'package:stint_core/studio.dart' show UnderViews;
 
 import 'ready.dart';
 import 'screen.dart' show letWork, settle;
@@ -172,6 +173,55 @@ void checkPhone({
       expect(line.bottom, greaterThan(edge - 110));
       expect(FocusManager.instance.primaryFocus, same(focus));
       expect(typed('On the map now.'), findsOneWidget);
+    }, variant: phone);
+  }
+
+  for (final letters in [1.0, 2.0]) {
+    testWidgets('the views of a task keep their place over its comments, '
+        'letters ${letters}x', (tester) async {
+      tester.platformDispatcher.textScaleFactorTestValue = letters;
+      addTearDown(tester.platformDispatcher.clearTextScaleFactorTestValue);
+      await open(tester, 'detail');
+      final page = find.byType(UnderViews);
+      Finder views() => find.byWidget(tester.widget<UnderViews>(page).views);
+      final own = views().evaluate().single, before = tester.getRect(views());
+      final comments = [
+        for (final comment in repository.snapshot.comments)
+          w.text(comment.text),
+      ];
+
+      // The views are the same ones in the same place, and the page stands at its
+      // end, with what was said last between them and the field.
+      void expectAtItsEnd(String when) {
+        expect(views().evaluate().single, same(own), reason: 'New ones $when.');
+        final place = tester.getRect(views());
+        expect(place.topLeft, before.topLeft, reason: when);
+        expect(place.width, before.width, reason: when);
+        final said = find.descendant(
+          of: page,
+          matching: find.byWidgetPredicate(
+            (widget) =>
+                widget is RichText &&
+                comments.any(widget.text.toPlainText().contains),
+          ),
+        );
+        final end = [
+          for (final words in said.evaluate())
+            tester.getRect(find.byWidget(words.widget)).bottom,
+        ].reduce(math.max);
+        final field = tester.getRect(find.byType(EditableText).last);
+        expect(end, greaterThan(place.bottom), reason: 'It is gone $when.');
+        expect(end, lessThan(field.top - 14), reason: 'It is covered $when.');
+        final scroll = Scrollable.of(said.evaluate().first).position;
+        expect(scroll.pixels, moreOrLessEquals(scroll.maxScrollExtent));
+      }
+
+      tester.semantics.tap(control(w.comments).last);
+      await tester.pumpAndSettle();
+      expectAtItsEnd('over the comments');
+      await tester.showKeyboard(find.byType(EditableText).last);
+      await raise(tester);
+      expectAtItsEnd('with the keyboard up');
     }, variant: phone);
   }
 

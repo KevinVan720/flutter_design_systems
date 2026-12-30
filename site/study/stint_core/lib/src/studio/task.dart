@@ -9,6 +9,7 @@ import 'cards.dart';
 import 'faces.dart';
 import 'kit.dart';
 import 'studio.dart';
+import 'under_views.dart';
 
 /// A task, to read and to change. One that is there already keeps every change
 /// by itself; a new one waits for its button.
@@ -132,11 +133,6 @@ class _TaskPageState extends State<TaskPage> {
     final views = !d.isNew && !wide;
     final commenting = views && c.taskView == TaskView.comments;
     final unread = c.unread(task.id);
-    Widget column(List<Widget> children) => Column(
-      crossAxisAlignment: CrossAxisAlignment.stretch,
-      spacing: kit.apart(16),
-      children: children,
-    );
     // At a phone's foot, under the thumb. A window may be far higher than the
     // form: there it stands under it, at its end.
     final create = !d.isNew
@@ -157,7 +153,7 @@ class _TaskPageState extends State<TaskPage> {
             heightFactor: 1,
             child: create,
           );
-    Widget page(Widget body) => kit.page(
+    Widget page(Widget body, {bool scroll = true}) => kit.page(
       context,
       title: d.isNew ? w.newTask : w.taskDetail,
       whole: true,
@@ -183,6 +179,7 @@ class _TaskPageState extends State<TaskPage> {
                 ),
         if (!phone) kit.signButton(context, StudioSign.close, w.close, _close),
       ],
+      scroll: scroll,
       footer: commenting
           ? _writeComment(context)
           : foot
@@ -209,41 +206,71 @@ class _TaskPageState extends State<TaskPage> {
                   ),
                 ],
               ),
-              body: column([
+              body: _column([
                 ..._work(context, d),
                 if (!d.isNew) _talk(context),
               ]),
-              side: column([..._about(context, d), ?under]),
+              side: _column([..._about(context, d), ?under]),
             )
-          : page(
-              column([
-                if (views)
-                  kit.views(
-                    context,
-                    StudioViews(
-                      label: w.taskDetail,
-                      names: [w.details, w.comments],
-                      open: c.taskView.index,
-                      onChanged: (i) => c.showTask(TaskView.values[i]),
-                      badges: {
-                        if (unread > 0) 1: (unread, w.unreadCount(unread)),
-                      },
-                    ),
-                    wide: true,
-                  ),
-                if (commenting)
-                  OpensAtEnd(
-                    count: c.thread(task.id).length,
-                    own: c.thread(task.id).lastOrNull?.comment.person == 'maya',
-                    child: kit.threadAlone(context, _comments(context)),
-                  )
-                else
-                  ..._work(context, d, facts: _about(context, d)),
+          : !views
+          ? page(
+              _column([
+                ..._work(context, d, facts: _about(context, d)),
                 ?under,
               ]),
+            )
+          : page(
+              scroll: false,
+              UnderViews(
+                views: kit.views(
+                  context,
+                  StudioViews(
+                    label: w.taskDetail,
+                    names: [w.details, w.comments],
+                    open: c.taskView.index,
+                    onChanged: (i) => c.showTask(TaskView.values[i]),
+                    badges: {
+                      if (unread > 0) 1: (unread, w.unreadCount(unread)),
+                    },
+                  ),
+                  wide: true,
+                ),
+                child: StandsAtItsEnd(
+                  child: Builder(
+                    builder: (context) => _view(context, d, commenting),
+                  ),
+                ),
+              ),
             ),
     );
   }
+
+  /// The view that is open, under the names of both: what is said about the
+  /// task, or the task.
+  Widget _view(BuildContext context, TaskDraft d, bool commenting) {
+    final said = c.thread(d.task.id);
+    return SingleChildScrollView(
+      padding: kit
+          .margins(context)
+          .copyWith(
+            top: kit.apart(16),
+            bottom: kit.down(24) + kit.atFoot(context, footer: commenting),
+          ),
+      child: commenting
+          ? OpensAtEnd(
+              count: said.length,
+              own: said.lastOrNull?.comment.person == 'maya',
+              child: kit.threadAlone(context, _comments(context)),
+            )
+          : _column(_work(context, d, facts: _about(context, d))),
+    );
+  }
+
+  Widget _column(List<Widget> children) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    spacing: kit.apart(16),
+    children: children,
+  );
 
   /// The task itself: what its agent is at, its words and its files. In one
   /// column its [facts] stand before the files.

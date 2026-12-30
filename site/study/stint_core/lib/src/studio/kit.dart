@@ -620,6 +620,12 @@ abstract class StudioKit {
         children: parts,
       );
 
+  /// How much of what scrolls to the foot of a page stands under something
+  /// there: the home bar, and nothing with a [footer], which stands over that. A
+  /// look whose footer floats over the page gives its height too.
+  double atFoot(BuildContext context, {required bool footer}) =>
+      footer ? 0 : MediaQuery.paddingOf(context).bottom;
+
   /// A [list] that scrolls under something that stays over it: a phone's tasks
   /// under their stages.
   Widget under(BuildContext context, Widget list) => list;
