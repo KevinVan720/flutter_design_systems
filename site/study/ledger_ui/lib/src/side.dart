@@ -243,7 +243,15 @@ class _ContentsLine extends StatelessWidget {
       RawWorkState.paused => true,
       _ => false,
     };
-    const corners = BorderRadius.all(Radius.circular(18));
+    // Round ends, or the corner a style gives the side bar's links.
+    final step =
+        t.components.navBar?.corners
+            ?.resolve({if (selected) WidgetState.selected})
+            ?.topStart ??
+        RawCorner.full;
+    final corners = BorderRadius.circular(
+      math.min(18, t.shapeScheme.corners.radius(step)),
+    );
     final name = Text(
       label,
       maxLines: 1,
