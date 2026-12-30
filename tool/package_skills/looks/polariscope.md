@@ -11,7 +11,7 @@ lists:
   PolariscopeTextTheme: theme.textTheme.body
   PolariscopeColors: theme.colors.textMuted
   PolariscopeTone: PolariscopeTone.success
-  PolariscopeIcons: PolariscopeIcon(PolariscopeIcons.add)
+  PolariscopeIcons: PolariscopeIcon(PolariscopeIcons.plus)
 ---
 
 ## Intro

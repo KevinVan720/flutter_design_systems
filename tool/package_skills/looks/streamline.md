@@ -11,7 +11,7 @@ lists:
   StreamlineTextTheme: theme.textTheme.body
   StreamlineColors: theme.colors.inkSoft
   StreamlineTone: StreamlineTone.success
-  StreamlineIcons: StreamlineIcon(StreamlineIcons.add)
+  StreamlineIcons: StreamlineIcon(StreamlineIcons.plus)
 ---
 
 ## Intro
