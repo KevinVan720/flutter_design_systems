@@ -1321,6 +1321,8 @@ class _RawCalendarState extends State<RawCalendarDatePicker> {
   }
 
   void _select(DateTime day) {
+    // The keyboard's day can be one that can't be chosen: Enter does nothing there.
+    if (!widget.controller.isSelectable(day)) return;
     widget.controller.select(day);
     widget.onChanged?.call(day);
   }
