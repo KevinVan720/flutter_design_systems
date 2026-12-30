@@ -3,6 +3,7 @@
 ### Fixed
 
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.
+- `HologramDialPicker`: the notch stands clear of the value. At three o'clock it touched one as long as "26.5 °C".
 
 ## 5.7.0
 
