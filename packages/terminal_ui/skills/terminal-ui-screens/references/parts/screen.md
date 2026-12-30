@@ -94,7 +94,7 @@ One stretch of the status line.
 
 - `String text`: Its text.
 - `Color? color`: Its text colour; null: dim.
-- `String? semanticLabel`: What a screen reader hears in place of `text`.
+- `String? semanticLabel`: What a screen reader reads instead of the text.
 
 ## `TermGrid`
 

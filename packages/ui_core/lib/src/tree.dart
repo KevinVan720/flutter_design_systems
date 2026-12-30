@@ -257,7 +257,7 @@ class RawTree<T extends Object> extends StatefulWidget {
   /// [RawWidgetsLocalizations.treeLevelHint].
   final String Function(int level, int position, int count)? levelHint;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

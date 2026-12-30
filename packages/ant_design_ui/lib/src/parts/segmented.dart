@@ -86,7 +86,7 @@ class AntSegmented<T> extends StatelessWidget {
   /// Whether they share the whole width.
   final bool block;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AntThemeData.segmentedStyle]: the track, the words and the

@@ -18,8 +18,8 @@ A floating action button stays within reach while the page scrolls.
 - `Widget? label`: Words beside it.
 - `String? semanticLabel`: What a screen reader says for it.
 - `bool accent = false`: Whether it is green: the one thing that matters.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 Used with it: [`WeIcon`](page.md).

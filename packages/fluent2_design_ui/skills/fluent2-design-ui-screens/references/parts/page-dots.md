@@ -15,7 +15,7 @@ Page dots show how many pages a short series has, and which is in view.
 
 - `required int count`: Total number of pages.
 - `required int selectedIndex`: Zero-based position of the current page.
-- `required String semanticLabel`: What a screen reader calls them.
+- `required String semanticLabel`: The name for a screen reader.
 - `ValueChanged<int>? onChanged`: Receives the position requested by a dot.
 - `double? position`: Where the pages are, in pages, frame by frame (1.5 is half way from the second page to the third; past the last page it runs on to the first): the pill passes from dot to dot with it, under the finger, instead of stepping to `selectedIndex`.
 

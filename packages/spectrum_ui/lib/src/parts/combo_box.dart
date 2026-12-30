@@ -80,19 +80,19 @@ class SpectrumComboBox<T extends Object> extends StatelessWidget {
   /// The one chosen.
   final T? value;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words in the empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether a choice has to be made.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// Whether it can be used.
@@ -107,10 +107,10 @@ class SpectrumComboBox<T extends Object> extends StatelessWidget {
   /// How large it is; its form's size when null, and medium outside one.
   final SpectrumSize? size;
 
-  /// Its text; its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its look over [SpectrumThemeData.textFieldStyle]: the box, its edge, the

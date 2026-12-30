@@ -592,12 +592,6 @@ class RetroDesktopListTable extends StatefulWidget
        assert(selected == null || selected >= 0);
 
   /// The enclosing well's shape, edge, fill and spacing over its component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The columns displayed in order.
@@ -1066,11 +1060,7 @@ class RetroDesktopTable extends StatelessWidget implements RetroDesktopFlush {
 
   /// The enclosing well's shape, edge, fill and spacing over its component theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `tapTargetSize`.
   final RetroDesktopStyle? style;
 
   /// The columns displayed in order.
@@ -1443,12 +1433,6 @@ class RetroDesktopFolderGrid extends StatelessWidget
   const RetroDesktopFolderGrid({super.key, this.style, required this.items});
 
   /// The enclosing well's shape, edge, fill and spacing over its component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The items displayed in their supplied order.
@@ -1623,12 +1607,6 @@ class RetroDesktopFileGrid extends StatelessWidget
   const RetroDesktopFileGrid({super.key, this.style, required this.items});
 
   /// The enclosing well's shape, edge, fill and spacing over its component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The items displayed in their supplied order.
@@ -1949,9 +1927,8 @@ class RetroDesktopTreeBars extends StatelessWidget {
 
   /// {@macro retro_desktop.style}
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `edge`, `overlay`, `alignment`, `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
   @override
   Widget build(BuildContext context) => retroDesktopPartStyled(
@@ -2299,9 +2276,8 @@ class RetroDesktopChecklist extends StatelessWidget {
   /// `depth` and `shadows` don't apply: the list stands in a group box's flat etched frame, and each item's box
   /// draws as a checkbox's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `iconColor`, `overlay`, `alignment`, `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.
@@ -2559,12 +2535,6 @@ class RetroDesktopDocument extends StatelessWidget
   });
 
   /// The enclosing well's shape, edge, fill and spacing over its component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
   final RetroDesktopStyle? style;
 
   /// The heading displayed above the content.

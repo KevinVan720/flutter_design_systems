@@ -82,15 +82,13 @@ class ComicButtonGroup extends StatelessWidget {
 
   /// This button group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its border), and for each item its surface.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foreground` and `padding`. Also uses `tapTargetSize`.
   final ComicStyle? style;
 
   /// The actions, in reading order.
   final List<ComicButtonGroupItem> items;
 
-  /// What the group is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -233,8 +231,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
 
   /// This toggle group's style, over [ComicComponentThemes.segmentedButtonStyle]: fill (the track), side or edge (its border), and for each item its surface.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `foreground` and `padding`.
   final ComicStyle? style;
 
   /// Draws a button's words as a widget in place of [labelOf]'s string, which stays what a screen reader reads.
@@ -267,7 +264,7 @@ class ComicToggleGroup<T> extends StatelessWidget {
   /// Whether a value can be pressed; null: all.
   final bool Function(T value)? isEnabled;
 
-  /// What the group is, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -434,10 +431,6 @@ class ComicSplitButton extends StatelessWidget {
   });
 
   /// This split button's style, over [ComicComponentThemes.splitButtonStyle]: as a filled button reads it, over the filled button style.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// The main action's words.
@@ -633,10 +626,6 @@ class ComicKbd extends StatelessWidget {
   const ComicKbd(this.keys, {super.key, this.style}) : shortcut = null;
 
   /// This part's style, over [ComicComponentThemes.tagStyle]: fill (the key), side or edge (its border), text style and foreground (its text).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// Creates a [ComicKbd] for the keys of [shortcut]: ui_core's `rawShortcutKeys`, spelled in words on every

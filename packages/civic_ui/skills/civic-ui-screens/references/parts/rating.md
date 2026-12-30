@@ -20,7 +20,7 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `bool readOnly = false`: Shows a rating that cannot be changed.
 - `List<String>? labels`: Says each step as text, from the lowest.
 - `String? labelText`: Asks the question.
-- `String? helperText`: How to answer.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What to fix; null while the score is fine.
 - `String Function(double)? valueLabel`: The score in words, shown and said; null: the reader's "4 of 5", and its label.
 - `FocusNode? focusNode`

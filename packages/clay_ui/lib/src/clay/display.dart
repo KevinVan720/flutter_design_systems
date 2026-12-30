@@ -88,9 +88,7 @@ class ClayDisclosure extends StatefulWidget {
   /// This disclosure's own style, over [ClayThemeData.disclosureStyle]:
   /// `fill` the card.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -328,7 +326,7 @@ class ClayDisclosureGroup extends StatelessWidget {
   /// This group's own style, over [ClayThemeData.disclosureStyle]: `fill`
   /// the card.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
+  /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
   /// `shadows`.
   final ClayStyle? style;
 
@@ -389,7 +387,7 @@ class ClayAccordion<T> extends StatelessWidget {
 
   /// Its own style, over [ClayThemeData.disclosureStyle]: `fill` the card.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
+  /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners`, `depth` and
   /// `shadows`.
   final ClayStyle? style;
 
@@ -532,9 +530,7 @@ class ClayTable extends StatelessWidget {
   /// This table's own style, over [ClayThemeData.tableStyle]: `fill` the
   /// card.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   @override
@@ -713,7 +709,7 @@ class ClayDescriptionList extends StatelessWidget {
   /// This list's own style, over [ClayThemeData.descriptionListStyle]:
   /// `foreground` the descriptions, `textStyle` their words.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final ClayStyle? style;
 
@@ -844,9 +840,7 @@ class ClayTimeline extends StatelessWidget {
   /// This timeline's own style, over [ClayThemeData.timelineStyle]: `fill`
   /// the balls of events done.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   @override
@@ -1034,9 +1028,7 @@ class ClayAvatar extends StatelessWidget {
   /// This avatar's own style, over [ClayThemeData.avatarStyle]: `fill` the
   /// ball.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1149,9 +1141,7 @@ class ClayAvatarGroup extends StatelessWidget {
   /// the ring round each surface (the background's colour by default), `fill` the
   /// ball that counts the rest, `foreground` its text.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`. Also uses `edge`.
   final ClayStyle? style;
 
   @override
@@ -1323,9 +1313,7 @@ class ClayBadge extends StatelessWidget {
   /// This badge's own style, over [ClayThemeData.badgeStyle]: `fill` the
   /// pill.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1632,10 +1620,6 @@ class ClayTag extends StatelessWidget {
   final Widget? icon;
 
   /// This tag's own style, over [ClayThemeData.tagStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -1766,8 +1750,8 @@ class ClayMedia extends StatelessWidget {
   /// well, `foreground` the glyph shown while there is no picture, `shape`
   /// its corners (over [radius]).
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
+  /// `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1867,8 +1851,7 @@ class ClaySkeleton extends StatefulWidget {
   /// Its own style, over [ClayThemeData.skeletonStyle]: `fill` the deeper
   /// end of its breath.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -2030,9 +2013,7 @@ class ClayMeter extends StatelessWidget {
   /// This meter's own style, over [ClayThemeData.meterStyle]: `fill` the
   /// run. [parts] have colours of their own and take none of it.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `padding` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -2445,9 +2426,7 @@ class ClayBanner extends StatelessWidget {
   /// This banner's own style, over [ClayThemeData.bannerStyle]: `fill` the
   /// card.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   @override
@@ -2607,9 +2586,7 @@ class ClayStateView extends StatelessWidget {
   /// This view's own style, over [ClayThemeData.stateViewStyle]: `fill`
   /// the ball.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   @override

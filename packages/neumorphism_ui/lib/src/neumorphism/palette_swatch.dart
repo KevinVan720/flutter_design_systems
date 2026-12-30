@@ -67,7 +67,7 @@ class NeumorphicPaletteSwatch extends StatelessWidget {
   /// The swatch's own style, over the theme's [NeumorphicThemeData.swatchStyle]: its size is the well's, its side's
   /// colour the well's ring.
   ///
-  /// Reads only `side`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `side`, `minimumSize`, `maximumSize` and `fixedSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

@@ -105,10 +105,6 @@ class NeumorphicListSection extends StatelessWidget {
   });
 
   /// Frame styling before the shared card component theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   /// The text identifying this item or control.
@@ -221,25 +217,22 @@ class NeumorphicDisclosure extends StatefulWidget {
   /// Reports when the user requests a different open state.
   final ValueChanged<bool>? onExpansionChanged;
 
-  /// Whether the control accepts user interaction.
+  /// Whether it can be used.
   final bool enabled;
 
   /// No rule above, whatever its list says. False (the default) asks the list ([NeumorphicListPosition]):
   /// [NeumorphicList] and [NeumorphicRailSet] tell their first row.
   final bool isFirst;
 
-  /// An optional externally owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.disclosureStyle].
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `edge`. Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicDisclosure> createState() => _NeumorphicDisclosureState();
@@ -628,10 +621,7 @@ class NeumorphicTable extends StatelessWidget {
 
   /// Frame styling before the shared card component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The column descriptions, in display order.
@@ -640,7 +630,7 @@ class NeumorphicTable extends StatelessWidget {
   /// The table records, in display order.
   final List<NeumorphicTableRow> rows;
 
-  /// The text identifying this item or control.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The width below which rows become labelled vertical records.

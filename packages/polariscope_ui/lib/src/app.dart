@@ -6,6 +6,7 @@ import 'package:flutter/services.dart' show SystemUiOverlayStyle;
 import 'package:flutter/widgets.dart';
 import 'package:ui_core/ui_core.dart';
 
+import 'first_use.dart';
 import 'material/resting.dart';
 import 'material/program.dart';
 import 'parts/toast.dart';
@@ -40,7 +41,7 @@ class PolariscopeHost extends StatelessWidget {
   /// The dark theme; Polariscope's own when null.
   final PolariscopeThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The material's strength over the theme's own, when given.
@@ -62,19 +63,21 @@ class PolariscopeHost extends StatelessWidget {
             value: _statusBarOver(data.colors.stage),
             child: ColoredBox(
               color: data.colors.stage,
-              child: _ScreenWarmUp(
-                ground: data.colors.stage,
-                child: DefaultTextStyle(
-                  style: data.textTheme.body,
-                  child: IconTheme(
-                    // A mark beside words grows with the reader's text, as
-                    // they do.
-                    data: IconThemeData(
-                      color: data.colors.ink,
-                      size: 20,
-                      applyTextScaling: true,
+              child: PolariscopeOpening(
+                enabled: polariscopeHoldsFirstFrame,
+                child: PolariscopeFirstUse(
+                  child: DefaultTextStyle(
+                    style: data.textTheme.body,
+                    child: IconTheme(
+                      // A mark beside words grows with the reader's text, as
+                      // they do.
+                      data: IconThemeData(
+                        color: data.colors.ink,
+                        size: 20,
+                        applyTextScaling: true,
+                      ),
+                      child: PolariscopeToaster(child: child),
                     ),
-                    child: PolariscopeToaster(child: child),
                   ),
                 ),
               ),
@@ -215,7 +218,7 @@ class PolariscopeApp extends StatefulWidget {
   /// The dark theme.
   final PolariscopeThemeData? darkTheme;
 
-  /// Dark or light; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The material's strength over the themes' own.
@@ -432,66 +435,16 @@ class _PolariscopePageTransitions extends PageTransitionsBuilder {
   }
 }
 
-/// Draws the renderer's plain programs on the screen once, on the web, in
-/// the stage colour over the stage: see [warmPlainDrawsOnScreen].
-class _ScreenWarmUp extends SingleChildRenderObjectWidget {
-  const _ScreenWarmUp({required this.ground, super.child});
-
-  final Color ground;
-
-  static double _ratio(BuildContext context) =>
-      MediaQuery.maybeDevicePixelRatioOf(context) ?? 1;
-
-  @override
-  _RenderScreenWarmUp createRenderObject(BuildContext context) =>
-      _RenderScreenWarmUp(ground, _ratio(context));
-
-  @override
-  void updateRenderObject(
-    BuildContext context,
-    _RenderScreenWarmUp renderObject,
-  ) => renderObject
-    ..ground = ground
-    ..devicePixelRatio = _ratio(context);
-}
-
-class _RenderScreenWarmUp extends RenderProxyBox {
-  _RenderScreenWarmUp(this.ground, this.devicePixelRatio);
-
-  Color ground;
-  double devicePixelRatio;
-
-  // Once for the app's run: the pipelines last as long as the page.
-  static bool _done = !kIsWeb;
-
-  @override
-  void paint(PaintingContext context, Offset offset) {
-    if (!_done) {
-      _done = true;
-      final canvas = context.canvas
-        ..save()
-        ..translate(offset.dx, offset.dy);
-      warmPlainDrawsOnScreen(
-        canvas,
-        ground,
-        devicePixelRatio: devicePixelRatio,
-      );
-      canvas.restore();
-    }
-    super.paint(context, offset);
-  }
-}
-
-/// Whether [holdFirstFrameUntilPolariscopeIsWarm] holds the first frame: on
-/// the web, where a program compiles on its first draw with the page
-/// blocked.
+/// Whether [holdFirstFrameUntilPolariscopeIsWarm] holds the first frame, and the
+/// program has a frame of its own: on the web, where it comes over the network
+/// and a browser builds it as it is first drawn.
 @visibleForTesting
 bool polariscopeHoldsFirstFrame = kIsWeb;
 
 bool _heldFirstFrame = false;
 
-/// Holds the app's first frame until the material's program is built, once,
-/// at most three seconds. [PolariscopeApp] calls it as it mounts.
+/// Holds the app's first frame until the material's program is loaded, once, at
+/// most three seconds. [PolariscopeApp] calls it as it mounts.
 @visibleForTesting
 void holdFirstFrameUntilPolariscopeIsWarm() {
   if (!polariscopeHoldsFirstFrame ||

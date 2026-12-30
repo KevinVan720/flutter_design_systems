@@ -73,10 +73,10 @@ class GlassSegmentedControl<T extends Object> extends StatefulWidget {
   /// The trough. When null it is a soft grey, and in a bar there is none.
   final Color? trackColor;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it changes what the page shows, such as its sections, rather than set a value. A screen reader then hears tabs instead of one

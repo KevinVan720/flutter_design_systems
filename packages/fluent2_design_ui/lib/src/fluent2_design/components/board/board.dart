@@ -84,13 +84,13 @@ class Fluent2Board<T extends Object> extends StatelessWidget {
   /// Scrolls the board sideways. Yours to dispose.
   final ScrollController? controller;
 
-  /// What a screen reader calls the board.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A card's style, over `components.board`, at each of its states (`dragged`
-  /// while it is held).
-  /// It reads `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// while it is held). It Doesn't use `minimumSize`, `maximumSize`,
+  /// `fixedSize`, `iconSize` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   @override

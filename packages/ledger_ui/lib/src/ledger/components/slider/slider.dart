@@ -87,7 +87,7 @@ class LedgerSlider extends StatefulWidget {
 
   /// Its look, over `components.slider`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
   /// `maximumSize`, `fixedSize`, `textStyle` and `tapTargetSize`.
   final LedgerStyle? style;
 

@@ -20,10 +20,10 @@ A form field puts a label, a hint and an error message around one input.
 - `String? helperText`: Instruction displayed beside the entry.
 - `Widget? error`: Custom error content.
 - `String? errorText`: Validation message for a one-letter project name.
-- `bool isRequired = false`: Whether it must be filled: a jade mark after the label.
-- `bool enabled = true`: Whether it takes input.
-- `FocusNode? focusNode`: The control's focus, which a tap on the label asks for.
-- `bool? mergeSemantics`: Whether the control is one node that takes the label as its name (true) or a group the label names (false).
+- `bool isRequired = false`: Whether it must be filled in, which the label shows.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The control's focus node, which a press on the label focuses.
+- `bool? mergeSemantics`: Whether `child` is one control that takes the label as its name (true) or a group that the label names (false).
 
 Used with it: [`GlossTextField`](text-field.md).
 

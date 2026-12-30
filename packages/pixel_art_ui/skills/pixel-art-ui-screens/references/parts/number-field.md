@@ -21,13 +21,13 @@ A number field takes a number, typed or changed in steps.
 - `double step = 1`: What the minus and plus keys move it by.
 - `double? pageStep`: What Page Up and Page Down move by; null, ten steps.
 - `int? fractionDigits`: The decimals a typed number keeps; null, as many as `step` has.
-- `TextEditingController? controller`: The words the well edits; null, its own.
-- `FocusNode? focusNode`: The well's focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
-- `String? labelText`: The words over the well.
-- `String? hintText`: The words in an empty well.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `String? semanticLabel`: Its name, for a screen reader, when there is no labelText.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says a value ("3 copies"); null, the figure.
 

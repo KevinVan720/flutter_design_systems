@@ -115,7 +115,7 @@ class SpectrumMenu extends StatelessWidget {
   /// the end of a row.
   final bool alignEnd;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.menuStyle]: the piece, the words and the

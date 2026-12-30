@@ -22,8 +22,8 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
 - `String? emptyLabel`: What the plot says with nothing to show.
 - `ValueChanged<PixelChartPoint?>? onActivePointChanged`: Called with the point picked, or null.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

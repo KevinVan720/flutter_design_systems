@@ -445,7 +445,7 @@ class RawOptionList<T extends Object> extends StatefulWidget {
   /// The room round the options, inside what scrolls.
   final EdgeInsetsGeometry padding;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

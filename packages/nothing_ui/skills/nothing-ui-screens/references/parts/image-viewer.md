@@ -18,8 +18,8 @@ An image viewer shows a picture over the whole window, opened from its small pic
 - `Widget? child`: Your own small picture, in place of the image’s.
 - `VoidCallback? onPressed`: What a press does; null opens the viewer.
 - `String? semanticLabel`: What a screen reader says; null reads the picture’s title.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Open a photo
 

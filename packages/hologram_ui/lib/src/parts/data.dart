@@ -90,7 +90,7 @@ class HologramTable extends StatelessWidget {
   /// Whether every second row stands on a faint plane of light.
   final bool striped;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [HologramThemeData.tableStyle]: the rules' light
@@ -785,7 +785,7 @@ class HologramTreeView<T extends Object> extends StatelessWidget {
   /// What a screen reader hears of a row's level and place.
   final String Function(int level, int position, int count)? levelHint;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [HologramThemeData.treeViewStyle], for each state: the

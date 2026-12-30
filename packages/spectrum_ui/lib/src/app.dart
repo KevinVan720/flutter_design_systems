@@ -162,7 +162,7 @@ class SpectrumApp extends StatefulWidget {
   /// The dark theme; [SpectrumThemeData.dark] when null.
   final SpectrumThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The language; the system's when null.
@@ -346,7 +346,7 @@ class SpectrumHost extends StatefulWidget {
   /// The dark theme; [SpectrumThemeData.dark] when null.
   final SpectrumThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How the scroll views in it scroll.

@@ -99,9 +99,8 @@ class CarbonDialog extends StatelessWidget {
   /// [RawStyle.foregroundBuilder]); the theme's [RawStyle.motion] is the
   /// spring [showCarbonDialog] lays it down on.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `overlay`, `padding`, `iconSize`, `mouseCursor`
+  /// and `motion`.
   final CarbonStyle? style;
 
   /// Carbon's width for [size] in a window [window] wide.
@@ -677,9 +676,7 @@ class CarbonSheet extends StatelessWidget {
   /// spring it slides up on. `overlay`, `iconColor` and `iconSize` don't
   /// apply: the plane is not a key and holds no glyph of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor` and `motion`.
   final CarbonStyle? style;
 
   /// The widest a sheet stands.
@@ -1332,10 +1329,7 @@ class CarbonToaster extends StatelessWidget {
   /// `overlay` doesn't apply: the note is not a key (its keys tint on
   /// their own).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `mouseCursor`.
   final CarbonStyle? style;
 
   @override

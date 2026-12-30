@@ -102,13 +102,7 @@ class ExpressiveBreadcrumb extends StatelessWidget {
   /// (textStyle, foregroundColor) in the selected state, and the chevrons
   /// draw in its outline.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -362,13 +356,7 @@ class ExpressivePagination extends StatelessWidget {
   /// resolves in the selected state; the page count its text (textStyle,
   /// foregroundColor).
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The pages shown, in order; null where a run is folded.

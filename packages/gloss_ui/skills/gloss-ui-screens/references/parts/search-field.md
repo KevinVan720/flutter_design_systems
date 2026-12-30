@@ -14,15 +14,15 @@ A search field narrows a list to what matches the words typed into it.
 
 `GlossSearchField(…)`
 
-- `TextEditingController? controller`: The text, when the caller reads or sets them; null: the field keeps its own.
-- `FocusNode? focusNode`: The focus, when the caller moves it; null: the field keeps its own.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? hint`: Custom hint content.
 - `String? hintText`: Prompt shown before a query is entered.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Enter: search now.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
-- `String? semanticLabel`: What a screen reader calls it; null: `hintText`.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? semanticLabel`: The name for a screen reader; `hintText` when null.
 
 ## Find a title
 

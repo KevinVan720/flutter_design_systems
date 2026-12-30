@@ -178,17 +178,14 @@ class CyberdeckButton extends StatelessWidget {
 
   /// Overrides for this button, over its component theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`, `tapTargetSize`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// The button's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the button takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a screen reader says, when the label is not enough.
@@ -485,19 +482,17 @@ class CyberdeckIconButton extends StatelessWidget {
 
   /// Overrides for this button, over [CyberdeckThemeData.iconButtonStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `iconColor`, `overlay`, `alignment`, `iconSize`, `mouseCursor`,
+  /// `depth`, `shadows`, `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 
-  /// The button's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its states, to read them or hold one on.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   @override

@@ -54,9 +54,7 @@ class LedgerMedia extends StatelessWidget {
 
   /// Its look, over `components.media`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   @override

@@ -21,7 +21,7 @@ Sound bars draw how loud a recording is from moment to moment, fill up as it pla
 - `Color? color`: The colour of the bars heard; the accent when null.
 - `Color? aheadColor`: The colour of the bars still to come.
 - `String? semanticLabel`: What a screen reader calls it; a voice message or a recording, in the app's language, when null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 `GlassSoundBars.recording(…)`: Sound coming in now, at `level`: a red bar comes in at the end ten times a second and the others move over. Also takes `required double level`. Without `levels`, `position`, `duration`, `onSeek`, `aheadColor`.
 

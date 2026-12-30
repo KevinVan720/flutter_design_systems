@@ -74,7 +74,7 @@ class CivicFileUpload extends StatelessWidget {
   /// The chosen file's name; null while none is.
   final String? fileName;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
   /// What file is wanted.
@@ -112,8 +112,8 @@ class CivicFileUpload extends StatelessWidget {
   /// (those words), iconColor (the chosen file's mark) and edge (the error
   /// edge); then [CivicThemeData.fileUploadStyle]. The button takes its own.
   ///
-  /// Reads only `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `textStyle` and `iconSize`.
+  /// Doesn't use `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `shadows`. Also uses `iconColor`.
   final CivicStyle? style;
 
   @override

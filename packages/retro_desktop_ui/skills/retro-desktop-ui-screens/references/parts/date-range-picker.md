@@ -32,19 +32,19 @@ A date range picker takes a first and a last day.
 - `required DateTime firstDate`: The first day the dialog offers.
 - `required DateTime lastDate`: The last day the dialog offers.
 - `ValueChanged<RawDateRange>? onChanged`: Called with the span chosen in the dialog, both its ends set.
-- `DateTime? currentDate`: The day the dialog marks as today; the device's when null.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as "Last 7 days", beside the dialog's calendar or in a row over it, the one with the days chosen marked.
 - `String? labelText`: The field's name, drawn above its box and spoken as its name.
 - `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
 - `String? hintText`: What the box says while there is no span.
 - `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
-- `String? helperText`: Supporting text under the box; an error takes their place.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
 - `String? errorText`: What is wrong, under the box after the warning sign, the box's edge heavier.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
 - `String? semanticLabel`: The name a screen reader speaks when there is no `labelText`.
-- `FocusNode? focusNode`: Optional externally owned focus.
-- `bool autofocus = false`: Requests focus when mounted.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

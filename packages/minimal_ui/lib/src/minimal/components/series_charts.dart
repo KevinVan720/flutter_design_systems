@@ -180,7 +180,7 @@ class MinimalLineChart extends StatelessWidget {
   /// What a chart with no values says.
   final String? emptyLabel;
 
-  /// What a screen reader hears for the chart as a whole.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How a value prints in the scale and the readout; null prints it
@@ -290,7 +290,7 @@ class MinimalAreaChart extends StatelessWidget {
   /// What a chart with no values says.
   final String? emptyLabel;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Prints a value in the readout and to a screen reader.
@@ -1146,7 +1146,7 @@ class MinimalPieChart extends StatefulWidget {
   /// What a chart with no values says.
   final String? emptyLabel;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Prints a value in the legend and to a screen reader.

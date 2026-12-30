@@ -19,7 +19,7 @@ A navigation drawer lists the places of an app at the side, with room for full n
 - `required T? value`: The place chosen; none when null.
 - `ValueChanged<T>? onChanged`: Called with the place a finger or a key chooses; nothing can be chosen when null.
 - `List<GlassBarItem> actions = const []`: Buttons at the end of its head, on one capsule of glass; a `GlassSplitView` adds the one that hides the sidebar.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls the list of places.
 
 `GlassSidebar<T>.tabs(…)`: Creates the sidebar of an app's tabs, as a tab view's on an iPad: denser than a split view's, 280 points wide, its places 44 apart. Also takes `Widget? header`, `List<Widget> buttons = const []`. Without `title`, `actions`.

@@ -78,13 +78,13 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
   /// What the box asks.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the answer is fine.
   final String? errorText;
 
-  /// Shown in the box while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The text typed; the combobox's own when null, and never disposed
@@ -94,14 +94,10 @@ class CivicCombobox<T extends Object> extends StatelessWidget {
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Overrides for the box's look.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   String _say(T option) =>

@@ -1,5 +1,4 @@
-/// What Gloss's typed-in fields share: the well a line of words is typed
-/// in, and the input itself, with no decoration of its own.
+/// What the fields share: their background and the text input.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -17,9 +16,8 @@ import 'error_well.dart';
 import 'field_text.dart';
 import 'glaze_state.dart';
 
-/// The well a field is typed in, for its [states] (focused, disabled,
-/// error), glazed by [fill] and rimmed by [edge] when a style gives them.
-/// In error it takes the ruby gel under its glaze ([glossErrorWell]).
+/// A field's background for its [states], in [fill] and [edge] when a style
+/// gives them, and with [glossErrorWell] for an error.
 GlossSurfaceDecoration glossEntryDecoration(
   GlossThemeData theme,
   Set<WidgetState> states, {
@@ -56,10 +54,9 @@ GlossSurfaceDecoration glossEntryDecoration(
   );
 }
 
-/// A line of words typed into a Gloss well: Gloss's body style, the jade
-/// caret, the hint in second text colour, centred on the line's capitals.
+/// The text input of Gloss's fields.
 class GlossEntryText extends StatelessWidget {
-  /// An input over [controller] and [focusNode].
+  /// An input with [controller] and [focusNode].
   const GlossEntryText({
     super.key,
     required this.controller,
@@ -86,62 +83,60 @@ class GlossEntryText extends StatelessWidget {
   /// The text.
   final TextEditingController controller;
 
-  /// The focus.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// What the empty field says.
+  /// Shown while the field is empty.
   final String? hint;
 
-  /// Widget shown when the entry is empty.
+  /// A widget shown while the field is empty.
   final Widget? hintWidget;
 
-  /// Each change of the text.
+  /// Called when the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Enter, for a field that gives up the focus after it.
+  /// Called on Enter, for a field that then loses the focus.
   final ValueChanged<String>? onSubmitted;
 
-  /// Enter, for a field that keeps the focus after it (a combobox, a tag
-  /// input, the palette's search): never given with [onSubmitted].
+  /// Called on Enter, for a field that keeps the focus. Don't give it with
+  /// [onSubmitted].
   final VoidCallback? onEditingComplete;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether its text can be read and copied but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// What the text may be.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// What autofill may offer.
   final Iterable<String>? autofillHints;
 
-  /// What a screen reader calls the field.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Over Gloss's body style.
   final TextStyle? textStyle;
 
-  /// How tall the editable stands, its line centred in it; null: a
-  /// control's height. The editable is what a tap reaches, so it spans the
-  /// well it is typed in, not only its line.
+  /// The height a tap reaches, with the line centred in it; a control's height
+  /// when null.
   final double? minHeight;
 
-  /// Whether the list it suggests from is open (a combobox's, a tag
-  /// input's); null for an entry with no list.
+  /// Whether its list of options is open; null for a field without one.
   final bool? expanded;
 
   @override
@@ -210,11 +205,10 @@ class GlossEntryText extends StatelessWidget {
   }
 }
 
-/// A one-line well: [leading], the text, [trailing], at a control's
-/// height, the text cursor over it and a tap anywhere on it putting the
-/// caret in.
+/// A field of one line: [leading], the text and [trailing]. A tap anywhere puts
+/// the caret in the text.
 class GlossEntryWell extends StatelessWidget {
-  /// A well around [child].
+  /// A field around [child].
   const GlossEntryWell({
     super.key,
     required this.decoration,
@@ -227,7 +221,7 @@ class GlossEntryWell extends StatelessWidget {
     this.height,
   });
 
-  /// How the well is painted.
+  /// The background.
   final GlossSurfaceDecoration decoration;
 
   /// Resolved field styles.
@@ -236,19 +230,19 @@ class GlossEntryWell extends StatelessWidget {
   /// The text ([GlossEntryText]).
   final Widget child;
 
-  /// The focus a tap on the well asks for.
+  /// The focus node that a tap focuses.
   final FocusNode? focusNode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Before the text: a glyph.
+  /// An icon before the text.
   final Widget? leading;
 
-  /// After the text: a bead, a unit.
+  /// A button or a unit after the text.
   final Widget? trailing;
 
-  /// Its height; null: a control's.
+  /// The height; a control's when null.
   final double? height;
 
   @override

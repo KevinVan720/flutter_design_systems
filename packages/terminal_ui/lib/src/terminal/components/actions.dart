@@ -46,7 +46,7 @@ class TermButtonGroup extends StatelessWidget {
   /// The buttons.
   final List<Widget> children;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over the theme's [TermComponentThemes.buttonGroup]: a frame
@@ -58,7 +58,7 @@ class TermButtonGroup extends StatelessWidget {
   ///
   /// `mouseCursor` doesn't apply: the group takes no press; each button reads its own.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Uses only `fill`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.
   final TermStyle? style;
 
@@ -235,9 +235,7 @@ class TermToggleGroup<T> extends StatelessWidget {
   /// (the chosen cells), `foreground` (the text) and `edge` (the
   /// brackets).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   /// The choices, in order.
@@ -267,7 +265,7 @@ class TermToggleGroup<T> extends StatelessWidget {
   /// Whether an option can be pressed; null: every one.
   final bool Function(T value)? isEnabled;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -636,9 +634,7 @@ class TermSplitButton extends StatelessWidget {
   /// `textStyle`, as a [TermButton] reads them. The menu's rows read
   /// [TermComponentThemes.menu].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   /// The main half's text.
@@ -769,9 +765,7 @@ class TermLink extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.link]: `fill` (the
   /// block under focus and a press) and `foreground` (the text).
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `edge`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   /// Its text.

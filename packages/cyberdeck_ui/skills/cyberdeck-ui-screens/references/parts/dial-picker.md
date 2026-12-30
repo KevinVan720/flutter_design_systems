@@ -26,8 +26,8 @@ A dial picker sets a number by turning a knob, as on a thermostat.
 - `double size = 220`: The dial's width and height. The slider's rail bent round, vernier ticks outside it lit where the fill has passed, to the slider's hollow diamond thumb, which the focus pips frame.
 - `ValueChanged<double>? onChangeStart`: Called when a drag or a key starts to change the value.
 - `ValueChanged<double>? onChangeEnd`: Called when the value settles.
-- `FocusNode? focusNode`: The dial's focus node; null: its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the thermostat
 

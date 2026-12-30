@@ -36,7 +36,7 @@ class LedgerLoadingState extends StatelessWidget {
 
   /// Its look, over `components.emptyState`.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -121,9 +121,7 @@ class LedgerErrorState extends StatelessWidget {
 
   /// Its look, over `components.emptyState`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   @override
@@ -215,9 +213,7 @@ class LedgerEmptyState extends StatelessWidget {
 
   /// Its look, over `components.emptyState`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override

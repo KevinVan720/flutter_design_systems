@@ -18,12 +18,12 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: Labels already on the draft.
 - `required ValueChanged<List<T>>? onChanged`: Receives the updated collection after an addition or removal.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: Shown in the field while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `int? maxValues`: At most this many values.
 - `T? Function(String)? onCreate`: Makes a value of typed text; none can be made when null.
 - `bool isError = false`: Whether the choice is wrong: the error outline.
 - `FocusNode? focusNode`: The focus node of the field's text; null makes and disposes its own.
-- `bool autofocus = false`: Whether the field takes focus when first built.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `FutureOr<Iterable<ExpressiveSelectOption<T>>> Function(String)? search`: Finds the suggestions for what is typed, in place of filtering `options` (ui_core's `RawTagInput.search`).
 - `Duration? debounceDuration`: How long typing rests before `search` runs; null runs it at every change.
 
@@ -36,7 +36,7 @@ A multi-select is a field that holds several answers from a list.
 - `Widget? labelWidget`: The menu's row in place of `label`'s text (Material's `DropdownMenuEntry.labelWidget`); a `Text` is drawn in the menu's lettering, any other widget as given.
 - `Widget? icon`: A leading glyph in the menu.
 - `Widget? supportingText`: A second line under the label in the menu.
-- `bool enabled = true`: Whether the option can be chosen.
+- `bool enabled = true`: Whether it can be chosen.
 
 ## Tag a draft
 

@@ -984,9 +984,8 @@ class LacquerLineChart extends StatelessWidget {
   /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `fill` and `iconSize`. Also uses `edge`, `depth` and
+  /// `shadows`.
   final LacquerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1153,9 +1152,8 @@ class LacquerBarChart extends StatelessWidget {
   /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `fill` and `iconSize`. Also uses `edge`, `depth` and
+  /// `shadows`.
   final LacquerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1290,9 +1288,8 @@ class LacquerPieChart extends StatelessWidget {
   /// given) or `depth` (1 the design, 0 none) its shadow; and `fixedSize`,
   /// `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `fill` and `iconSize`. Also uses `edge`, `depth` and
+  /// `shadows`.
   final LacquerStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1636,7 +1633,7 @@ class LacquerSparkline extends StatelessWidget {
   /// The values, in order.
   final List<double> values;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Its width; null: as wide as it may.
@@ -1653,7 +1650,7 @@ class LacquerSparkline extends StatelessWidget {
   ///
   /// Also `fixedSize`, `minimumSize` or `maximumSize` its size.
   ///
-  /// Reads only `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LacquerStyle? style;
 
   @override

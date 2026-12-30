@@ -123,9 +123,7 @@ class LedgerDialog extends StatelessWidget {
   /// The card's look, over `components.dialog` (which also dresses every dialog
   /// `LedgerDialog.show` raises).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final LedgerStyle? style;
 
   /// The question's text.

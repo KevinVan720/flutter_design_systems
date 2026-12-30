@@ -18,4 +18,4 @@ Commands on a right click or a long press.
 
 - `required List<RawMenuEntry> entries`: The rows.
 - `required Widget child`: What it is the menu of.
-- `String? semanticLabel`: The menu's name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.

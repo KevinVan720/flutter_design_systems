@@ -165,7 +165,7 @@ class OneApp extends StatefulWidget {
   /// The dark theme; [OneThemeData.dark] when null.
   final OneThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The look's feel in both themes, in place of their own.
@@ -355,7 +355,7 @@ class OneHost extends StatefulWidget {
   /// The dark theme; [OneThemeData.dark] when null.
   final OneThemeData? darkTheme;
 
-  /// Light or dark; the system's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The look's feel in both themes, in place of their own.

@@ -149,13 +149,13 @@ class WeButton extends StatelessWidget {
   /// Whether it takes the whole width of its place.
   final bool expand;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader says in place of the words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// Its states, to read or to set.
@@ -438,10 +438,10 @@ class WeIconButton extends StatelessWidget {
   /// Whether its work goes on.
   final bool loading;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its states, to read or to set.

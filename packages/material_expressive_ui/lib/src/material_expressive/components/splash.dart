@@ -103,7 +103,7 @@ class ExpressiveSplashScreenMark extends StatelessWidget {
 
   /// Visual overrides: the background (backgroundColor), the mark's colour (foregroundColor) and the wordmark's text style (textStyle).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor` and `textStyle`. `side`,
+  /// Uses only `backgroundColor`, `foregroundColor` and `textStyle`. `side`,
   /// `shape`, `corners` and `borderRadius` don't apply: the mark is a library
   /// shape or the app's own, drawn as the system splash drew it. `minimumSize`,
   /// `maximumSize` and `fixedSize` don't apply either: the background fills the

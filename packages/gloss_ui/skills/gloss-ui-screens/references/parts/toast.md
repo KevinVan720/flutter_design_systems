@@ -12,7 +12,7 @@ A toast says that something is done, and goes away by itself.
 
 ## How it is made
 
-`showGlossToast(context, message, …)` gives `RawToastController`: Shows `message` in a toast at the foot of the screen for `duration` with an `actionLabel` key that runs `onAction`.
+`showGlossToast(context, message, …)` gives `RawToastController`: Shows `message` at the bottom of the screen for `duration`, with an optional button `actionLabel` that calls `onAction`.
 
 - `BuildContext context`
 - `Widget message`: The confirmation shown after a save.

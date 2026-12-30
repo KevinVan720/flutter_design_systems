@@ -82,8 +82,7 @@ class KeycapAvatar extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.avatarStyle]: [RawStyle.backgroundColor] the
   /// tile, [RawStyle.foregroundColor] the initials.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `overlay`, `padding`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -193,9 +192,7 @@ class KeycapAvatarGroup extends StatelessWidget {
   /// Overrides for each avatar, over [KeycapThemeData.avatarStyle]: as
   /// [KeycapAvatar.style]; [RawStyle.sideColor] the ring between avatars.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// The people.
@@ -360,9 +357,7 @@ class KeycapBadge extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.backgroundColor] the
   /// tab, [RawStyle.foregroundColor] the figure.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `edge`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -474,7 +469,7 @@ class KeycapTag extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.tagStyle]: [RawStyle.foregroundColor]
   /// its text colour, [RawStyle.backgroundColor] its background.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
   final KeycapStyle? style;
 
@@ -583,7 +578,7 @@ class KeycapMedia extends StatelessWidget {
   /// well's background, [RawStyle.sideColor] its border, [RawStyle.padding] the inset
   /// round the picture.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
   /// `padding` and `iconSize`.
   final KeycapStyle? style;
 
@@ -686,7 +681,7 @@ class KeycapDescriptionList extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.tableStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 

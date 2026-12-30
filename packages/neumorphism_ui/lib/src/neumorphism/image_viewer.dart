@@ -63,17 +63,16 @@ class NeumorphicThumbnail extends StatelessWidget {
   /// What a screen reader says; null: the image's title.
   final String? semanticLabel;
 
-  /// An optional externally owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.mediaStyle]: its rim's face, outline and relief, and as
   /// `padding` how wide it is.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `iconSize`.
   final NeumorphicStyle? style;
 
   @override

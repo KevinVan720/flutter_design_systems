@@ -19,7 +19,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `bool extended = false`: Whether to show the labels beside the icons, as a sidebar.
 - `Widget? header`: Content above the items.
 - `Widget? footer`: Content at the bottom of the rail.
-- `String? semanticLabel`: Its name for a screen reader.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Its pieces
 
@@ -36,7 +36,7 @@ A navigation rail keeps the main places of an app in a narrow column at the side
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
 - `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
 
 ## Navigate along a rail

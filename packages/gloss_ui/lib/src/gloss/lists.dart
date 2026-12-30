@@ -1,5 +1,4 @@
-/// Gloss's lists: groups of rows in a well pressed into the porcelain, the
-/// rows between engraved lines, and the letterpressed heads above them.
+/// Lists: panels of rows, the rows, section headers and cards.
 library;
 
 import 'parts/part_style.dart';
@@ -21,25 +20,19 @@ import 'parts/content.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 
-/// A section's head: its text letterpressed into the page, in sentence
-/// case, 8 px above the well it heads, on the rows' keyline.
+/// A heading above a list or a section, 8 px above it.
 ///
 /// ```dart
 /// const GlossSectionHeader(child: Text('Notifications'))
 /// ```
 class GlossSectionHeader extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.sectionHeaderStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.sectionHeaderStyle].
   final GlossStyle? style;
 
-  /// A head reading [child], [trailing] at its end (a count, a child button).
+  /// A heading [child] with [trailing] at its end.
   const GlossSectionHeader({
     required this.child,
     this.style,
@@ -50,7 +43,7 @@ class GlossSectionHeader extends StatelessWidget {
   /// The text.
   final Widget child;
 
-  /// Something at the end of the head.
+  /// Something at the end: a number or a button.
   final Widget? trailing;
 
   @override
@@ -97,26 +90,20 @@ class GlossSectionHeader extends StatelessWidget {
   }
 }
 
-/// A group of rows in a well pressed into the porcelain, rounded 16, an
-/// engraved line between rows from the text's keyline to the end. [header]
-/// is letterpressed above it, [footer] under it.
+/// A panel for the rows of a list, with a line between them, and a [header]
+/// above and a [footer] below.
 ///
 /// ```dart
 /// GlossWell(header: 'Account', children: [GlossListTile(title: Text('Name'), value: Text('Ada'), onTap: () {}), GlossListTile(title: Text('Email'), value: Text('ada@example.com'))])
 /// ```
 class GlossWell extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.wellStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.wellStyle].
   final GlossStyle? style;
 
-  /// A well holding [children], one row each.
+  /// A panel with [children], one for each row.
   const GlossWell({
     this.style,
     super.key,
@@ -129,14 +116,13 @@ class GlossWell extends StatelessWidget {
   /// The rows.
   final List<Widget> children;
 
-  /// A head above the well.
+  /// A heading above the panel.
   final String? header;
 
-  /// A note under the well.
+  /// A note below the panel.
   final String? footer;
 
-  /// Where the engraved lines start; the rows' words when null (past a
-  /// leading glyph when the first row has one).
+  /// Where the lines between rows start; at the rows' text when null.
   final double? dividerIndent;
 
   @override
@@ -241,24 +227,18 @@ class GlossWell extends StatelessWidget {
   }
 }
 
-/// A row: [title], a [subtitle] under it, a [leading] glyph, and at its end
-/// a [value], a [trailing] control or a chevron when it opens
-/// something. A press shades the well's base under it; [selected] lights
-/// the well's floor under the row, a jade gel inset 4 px with its corners
-/// concentric with the well's.
+/// A row of a list: a [title], a [subtitle], something [leading], and at the
+/// end a [value], a [trailing] control or, when it opens something, an arrow.
 ///
-/// A screen reader hears the row by its text, a tag at its end among them;
-/// a [GlossAvatar] at its start stays out, the title naming what it
-/// pictures. A row without [onTap] is one node with its control, the title
-/// naming the switch at its end, as Flutter's `SwitchListTile` is; a row
-/// that opens something keeps a control at its end (its menu) a node of its
-/// own, as a Material `ListTile` does.
+/// A screen reader reads the row as one. Without [onTap] the row and its
+/// control are one, as in `SwitchListTile`; with it the control stays separate,
+/// as in a `ListTile`.
 ///
 /// ```dart
 /// GlossListTile(leading: const Icon(LucideIcons.bell), title: Text('Reminders'), trailing: GlossSwitch(value: true, onChanged: (value) {}))
 /// ```
 class GlossListTile extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A row titled [title].
@@ -285,53 +265,46 @@ class GlossListTile extends StatelessWidget {
   /// A second line.
   final Widget? subtitle;
 
-  /// A glyph or a [GlossAvatar] at the row's start.
+  /// An icon or a [GlossAvatar] at the start.
   final Widget? leading;
 
-  /// A control or a tag at the row's end (a switch, a stepper, a status).
+  /// Something at the end: a switch, a button or a [GlossTag].
   final Widget? trailing;
 
   /// A value at the row's end.
   final Widget? value;
 
-  /// Called on a press; null for a row that only shows.
+  /// Called when pressed; null for a row that opens nothing.
   final VoidCallback? onTap;
 
-  /// Whether the row is the one shown beside its list (a list and its
-  /// detail): the well's floor lit under it, its glyph jade.
+  /// Whether the row is the one shown beside its list.
   final bool selected;
 
-  /// Whether a chevron shows; by default when it opens something and has no
-  /// [trailing].
+  /// Whether an arrow shows at the end. When null it does if the row opens
+  /// something and has no [trailing].
   final bool? showChevron;
 
-  /// Whether the row destroys something: ruby words.
+  /// Whether the row destroys something, which makes its text red.
   final bool isDestructiveAction;
 
-  /// Whether the row takes presses.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader says, when not the row's words.
+  /// What a screen reader reads in place of the row's text.
   final String? semanticLabel;
 
-  /// This row's own style, over [GlossThemeData.listTileStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.listTileStyle].
   final GlossStyle? style;
 
-  /// The square [leading] stands in: a glyph's, 24, by default; larger for
-  /// a picture to make out (a file's thumbnail, 40 or more). The title
-  /// starts after it, and a [GlossWell] of such rows starts its rules there.
+  /// The size of [leading], 24 by default; larger for a picture. The title and
+  /// the lines of a [GlossWell] start after it.
   ///
   /// ```dart
   /// GlossListTile(leadingSize: 48, leading: GlossMedia(image: photo, semanticLabel: 'The ramp', aspectRatio: 1), title: Text('step-free-route.jpg'))
   /// ```
   final double leadingSize;
 
-  /// Where a row's words start when it has a leading glyph.
+  /// Where a row's text starts when it has something [leading].
   static const double leadingExtent =
       GlossSpacing.regular + 24 + GlossSpacing.medium;
 
@@ -883,8 +856,7 @@ void _fromStart(Canvas canvas, Rect rect, bool rtl, VoidCallback paint) {
   canvas.restore();
 }
 
-/// The chevron a row that opens something ends with: a fine stroke pointing
-/// to the end side.
+/// The arrow at the end of a row that opens something.
 class GlossChevronPainter extends CustomPainter {
   /// A chevron in [color].
   GlossChevronPainter(this.color);
@@ -912,15 +884,13 @@ class GlossChevronPainter extends CustomPainter {
   bool shouldRepaint(GlossChevronPainter old) => old.color != color;
 }
 
-/// A Gloss card: an object's tile, level porcelain glazed onto the page,
-/// rounded 18, a light along its top and a soft shadow under it. Pressable
-/// with [onTap]: a press settles it into the page.
+/// A card for one object. With [onTap] it can be pressed.
 ///
 /// ```dart
 /// GlossCard(onTap: () {}, child: const Text('Miso aubergine'))
 /// ```
 class GlossCard extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A tile holding [child].
@@ -936,21 +906,16 @@ class GlossCard extends StatelessWidget {
   /// What it holds.
   final Widget child;
 
-  /// Called on a press; null for a tile that only shows.
+  /// Called when pressed; null for a card that opens nothing.
   final VoidCallback? onTap;
 
-  /// The space inside its border.
+  /// The padding inside its border.
   final EdgeInsetsGeometry padding;
 
-  /// What a screen reader says for a pressable card.
+  /// What a screen reader reads for a card that can be pressed.
   final String? semanticLabel;
 
-  /// This card's own style, over [GlossThemeData.cardStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.cardStyle].
   final GlossStyle? style;
 
   @override

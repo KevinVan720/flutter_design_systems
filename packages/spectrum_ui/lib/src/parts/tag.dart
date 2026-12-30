@@ -82,7 +82,7 @@ class SpectrumTag extends StatelessWidget {
   /// Its focus where it is pressed; its own when null.
   final FocusNode? focusNode;
 
-  /// Its states where it is pressed, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Its look over [SpectrumThemeData.tagStyle]: the box, the words, the icon,
@@ -300,10 +300,10 @@ class SpectrumTagGroup extends StatelessWidget {
   /// Their name.
   final String? labelText;
 
-  /// A line of help under them.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// What stands after the last tag: a quiet button that clears them all.

@@ -60,7 +60,7 @@ class StreamlineListTile extends StatelessWidget {
   /// Whether the row is the chosen one: its plate stays latched in.
   final bool selected;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its style over [StreamlineThemeData.listRowStyle]: `backgroundColor` (the
@@ -190,7 +190,7 @@ class StreamlineSocket extends StatelessWidget {
     final m = Metal.of(context);
     return SizedBox.square(
       dimension: 38,
-      child: InkPaint(
+      child: StreamlinePaint(
         painter: _SocketPainter(m),
         child: Center(
           child: IconTheme.merge(
@@ -249,7 +249,7 @@ class StreamlineDivider extends StatelessWidget {
     child: SizedBox(
       height: 2,
       width: double.infinity,
-      child: InkPaint(painter: _GroovePainter(Metal.of(context))),
+      child: StreamlinePaint(painter: _GroovePainter(Metal.of(context))),
     ),
   );
 }
@@ -350,8 +350,10 @@ class StreamlineReorderableList<T extends Object> extends StatelessWidget {
       ),
       // The row taken up slides along the rail, the lamp behind it lit: no
       // lift, no shadow.
-      proxyDecorator: (child, index, animation) =>
-          InkPaint(painter: _HeldRowPainter(m, theme.shapes.row), child: child),
+      proxyDecorator: (child, index, animation) => StreamlinePaint(
+        painter: _HeldRowPainter(m, theme.shapes.row),
+        child: child,
+      ),
       itemBuilder: (context, item, reorder) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Column(
@@ -795,7 +797,7 @@ class StreamlineListGroup extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         if (header case final h?) AppContent(child: h),
-        InkPaint(
+        StreamlinePaint(
           painter: _GroupPainter(m, theme.shapes.card),
           child: StreamlineSeat(
             child: Padding(
@@ -893,7 +895,7 @@ class StreamlineTree<T extends Object> extends StatelessWidget {
   /// A row's Enter, or a press on a leaf.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.treeViewStyle]: `foregroundColor` and

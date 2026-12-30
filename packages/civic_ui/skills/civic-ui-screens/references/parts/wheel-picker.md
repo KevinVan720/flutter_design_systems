@@ -18,7 +18,7 @@ A wheel picker turns through a list of values, one step at a time.
 - `required List<int> selection`: The index each wheel shows.
 - `required ValueChanged<List<int>>? onChanged`: Receives the indexes as a wheel turns.
 - `String? labelText`: Asks for the value.
-- `String? helperText`: How to use it.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What to fix; null while the choice is fine.
 - `int visibleItemCount = 5`: How many rows of each wheel show at once.
 - `bool autofocus = false`

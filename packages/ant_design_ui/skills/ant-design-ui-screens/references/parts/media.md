@@ -19,7 +19,7 @@ Media with fallback keeps the place of a picture, and fills it when the picture 
 - `String? coverText`: A word beside the eye.
 - `VoidCallback? onPressed`: What a press does; it opens the viewer when null.
 - `String? semanticLabel`: What a screen reader says; the picture's title when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 Used with it: [`AntButton`](icon-button.md), [`AntSlider`](slider.md).
 

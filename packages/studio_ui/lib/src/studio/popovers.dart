@@ -112,7 +112,7 @@ class StudioPopover extends StatelessWidget {
   /// Its widest.
   final double width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it lines up with the key's end rather than its start: for a key at
@@ -121,9 +121,7 @@ class StudioPopover extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.popover].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -187,9 +185,7 @@ class StudioHoverCard extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.popover].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
@@ -267,9 +263,7 @@ class StudioTooltip extends StatelessWidget {
   ///
   /// `depth` doesn't apply: a tip is a flat readout floating over the panel, with no relief to stand in.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `iconColor`, `edge`, `alignment`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override

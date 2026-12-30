@@ -25,8 +25,8 @@ A scatter chart sets each item at the place of its two values, one across and on
 - `String? emptyLabel`: What stands in the plot while there are no values; null, the reader's words for "no results".
 - `ValueChanged<AntChartPointRef?>? onActivePointChanged`: Called with the picked point, or null when it is let go.
 - `VoidCallback? onShowTable`: Shows the data as a table: offered to a screen reader.
-- `FocusNode? focusNode`: Its focus; null, its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Compare pets' age and weight
 

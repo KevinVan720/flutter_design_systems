@@ -29,7 +29,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `Widget? note`: Supporting text displayed with the primary content.
 - `Widget? trailingText`: A figure at the end of the label's line, on its baseline: a price.
 - `Widget? suffix`: What follows the text, right beside them at any width, as an input's suffix follows its text: a palette's swatches, so they read as that palette's colours.
-- `bool enabled = true`: Whether the control accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 
 ## Choose a delivery method
 

@@ -118,13 +118,13 @@ class WeListTile extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// What a screen reader says in place of its words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// Its focus when it is pressed; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Its states when it is pressed, to read or to set.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 
   /// Its look over [WeThemeData.listTileStyle]: the ground, the words, the icons, the corner, the padding, the least size and the cursor.

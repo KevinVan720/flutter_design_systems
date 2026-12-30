@@ -132,13 +132,13 @@ class RawDateTimePicker extends StatefulWidget {
   /// (09:00, say); null: none until typed.
   final RawTimeOfDay? initialTime;
 
-  /// The earliest day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Today; null: the clock's.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Which days can be picked; null: every day from [firstDate] to

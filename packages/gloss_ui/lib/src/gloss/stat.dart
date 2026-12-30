@@ -1,4 +1,4 @@
-/// Gloss's stat tile: [GlossStat], one figure on a porcelain card.
+/// The stat.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -14,31 +14,19 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawStatGroup, RawStatTrend, RawStatValuePart;
 
-/// One figure on a [GlossCard], porcelain glazed onto the page: its [label]
-/// over it, the [value] large in tabular figures, and, with a [change] and
-/// its [trend], an enamel tag of the arrow and the signed change, success
-/// for good news and danger for bad (whichever way a rise counts:
-/// [increaseIsPositive]; plain when it held), beside the [comparison]. A
-/// [history] draws a [GlossSparkline] of jade gel under them and a
-/// [footnote] closes it.
+/// One number on a [GlossCard], with its [label]. It can also show a [change]
+/// with its [trend], a [comparison], the [history] as a small chart, and a
+/// [footnote]. With [onPressed] the card is a button.
 ///
-/// A screen reader hears one node: the label as its name, then the figure,
-/// the change in words, the comparison, [historySummary] and the footnote
-/// ("Revenue": "\$12,400, up 12%, vs last month"). With [onPressed] the card
-/// is a button that says the same, and a press settles it into the page.
-///
-/// A figure too long for its card shrinks to fit (its baseline with it):
-/// stats in a [Row] with `crossAxisAlignment: CrossAxisAlignment.baseline`
-/// line up. Units smaller than the figure go in [valueParts].
-///
-/// Stats beside each other go in a [RawStatGroup]: their figures are drawn in
-/// one size, where each alone shrinks to its own tile.
+/// A long number is made smaller to fit. Put stats that stand side by side in a
+/// [RawStatGroup], so that their numbers have one size, in a [Row] aligned by
+/// baseline.
 ///
 /// ```dart
 /// GlossStat(label: 'Revenue', value: '\$12,400', change: '12%', trend: RawStatTrend.up, comparison: 'vs last month')
 /// ```
 class GlossStat extends StatelessWidget {
-  /// A stat reading [value] under [label].
+  /// A stat with [value] and [label].
   const GlossStat({
     super.key,
     required this.label,
@@ -59,41 +47,38 @@ class GlossStat extends StatelessWidget {
   /// What it counts: "Revenue".
   final String label;
 
-  /// The figure, as read: "\$12,400".
+  /// The number as text: "\$12,400".
   final String value;
 
-  /// The figure drawn in parts, units smaller ("15" "h" " 45" "m"); null:
-  /// [value] whole.
+  /// The number in parts, with smaller units ("15" "h" " 45" "m"); null shows
+  /// [value] as it is.
   final List<RawStatValuePart>? valueParts;
 
-  /// How much it moved, without a sign ("12%"); null shows no change.
+  /// How much it changed, without a sign ("12%").
   final String? change;
 
-  /// Which way it moved; given with [change].
+  /// Whether it went up or down; give it with [change].
   final RawStatTrend? trend;
 
-  /// Whether a rise is good news; false for a figure where less is better
-  /// (refunds, minutes late).
+  /// Whether going up is good; false where less is better, as for refunds.
   final bool increaseIsPositive;
 
-  /// What it is measured against ("vs last month").
+  /// What it is compared with ("vs last month").
   final String? comparison;
 
-  /// Recent values for a sparkline, oldest first, the last one now; null
-  /// draws none.
+  /// Past values for a small chart, the oldest first.
   final List<double>? history;
 
-  /// The sparkline in one phrase ("rising for 6 months"), heard in its
-  /// place.
+  /// The chart in words for a screen reader ("rising for 6 months").
   final String? historySummary;
 
-  /// A line under it all ("Updated 5 min ago").
+  /// A line below it all ("Updated 5 min ago").
   final String? footnote;
 
-  /// A glyph before the label.
+  /// An icon before the label.
   final Widget? icon;
 
-  /// Opens what it counts; null: it is not a button.
+  /// Called when pressed; null when the card isn't a button.
   final VoidCallback? onPressed;
 
   /// Its card's style (see [GlossCard.style]).

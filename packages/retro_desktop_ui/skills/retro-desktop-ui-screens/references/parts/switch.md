@@ -17,7 +17,7 @@ A switch turns one setting on or off, at once.
 - `ValueChanged<bool>? onChanged`: Applies the new setting immediately.
 - `String? semanticLabel`: Names the setting in both states.
 - `FocusNode? focusNode`
-- `bool autofocus = false`: Whether this input requests focus when first mounted.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

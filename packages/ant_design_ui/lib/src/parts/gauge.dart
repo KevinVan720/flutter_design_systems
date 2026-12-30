@@ -70,7 +70,7 @@ class AntGauge extends StatelessWidget {
   /// How the value is written; its share of the scale when null.
   final AntChartValueFormat? valueFormat;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The reading for a screen reader; as it is written when null.

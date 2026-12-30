@@ -133,7 +133,7 @@ class PolariscopeButtonGroup extends StatefulWidget {
   /// Whether it fills the width it is given, the keys sharing it.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.buttonGroupStyle]: `foregroundColor`,
@@ -314,7 +314,7 @@ class PolariscopeToggleGroup<T> extends StatefulWidget {
   /// Whether it fills the width it is given, the toggles sharing it.
   final bool expanded;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.toggleGroupStyle]: `backgroundColor`
@@ -719,13 +719,13 @@ class PolariscopeLink extends StatelessWidget {
   /// The words, usually a [Text].
   final Widget child;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader hears in place of the words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// Its style over [PolariscopeThemeData.linkStyle]: `foregroundColor` and
@@ -840,10 +840,10 @@ class PolariscopeCheckboxGroup<T> extends StatelessWidget {
   /// The question, above the boxes.
   final String? legendText;
 
-  /// A line of help under them.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under them.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether one must be checked (the legend says so to a screen reader).
@@ -971,10 +971,10 @@ class PolariscopeRadioGroup<T> extends StatelessWidget {
   /// The question, above the radios.
   final String? legendText;
 
-  /// A line of help under them.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under them.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether a choice must be made (the legend says so to a screen reader).

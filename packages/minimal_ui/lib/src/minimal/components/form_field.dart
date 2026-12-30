@@ -61,10 +61,10 @@ class MinimalFormField extends StatelessWidget {
   /// What the field is.
   final String? labelText;
 
-  /// A quiet line under the control; the [errorText] replaces it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, or null.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether it must be filled: an asterisk, and "required" said after the
@@ -395,10 +395,10 @@ class MinimalTextFormField extends StatefulWidget {
   /// What it holds, over the box.
   final String? labelText;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A quiet line under the field; the error replaces it.
+  /// The help text under it.
   final String? helperText;
 
   /// Whether it must be filled: the asterisk and "required", as
@@ -408,13 +408,13 @@ class MinimalTextFormField extends StatefulWidget {
   /// A glyph at the field's start.
   final Widget? icon;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro minimal.readOnly}
   final bool readOnly;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether it hides what is typed.

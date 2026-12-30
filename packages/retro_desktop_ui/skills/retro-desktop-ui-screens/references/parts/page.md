@@ -22,7 +22,7 @@ The app itself: Retro Desktop in light and dark mode, the desk, the notices.
 - `RetroDesktopThemeData? theme`: The theme in light mode; `palette`'s in light mode when null.
 - `RetroDesktopThemeData? darkTheme`: The theme in dark mode; `palette`'s in dark mode when null.
 - `RawNamedPalette? palette`: The palette both appearances are built from: `RetroDesktopThemeData.defaultPalette` or one of the app's own; null: the default.
-- `Brightness? brightness`: Light or dark, whatever the device says; by the device when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `TargetPlatform? platform`: The platform whose behaviour the parts follow, as `RetroDesktopHost.platform`; null follows the device's.
 - `RetroDesktopDensity? density`: How much space the parts take in the themes built from `palette`; by the platform when null.
 - `Duration duration = Duration.zero`: How long a change of appearance or palette takes; at once by default.
@@ -156,7 +156,7 @@ A bevelled plate for something of your own that is pressed.
 - `bool pressed = false`: Whether the surface is drawn in its pressed state.
 - `bool floating = false`: Whether this surface draws its raised shadow.
 - `VoidCallback? onPressed`
-- `String? semanticLabel`: The visible or accessible name of this part.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`
 - `bool autofocus = false`
 

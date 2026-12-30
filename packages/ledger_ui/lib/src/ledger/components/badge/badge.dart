@@ -49,9 +49,7 @@ class LedgerBadge extends StatelessWidget {
   /// The mark's look, over `components.badge`. An [urgent] mark is in the
   /// `error` state.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `overlay`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

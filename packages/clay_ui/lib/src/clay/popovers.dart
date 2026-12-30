@@ -85,7 +85,7 @@ class ClayMenu extends StatelessWidget {
   final Widget Function(BuildContext context, VoidCallback toggle, bool open)
   builder;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it lines up with the key's end rather than its start.
@@ -94,9 +94,7 @@ class ClayMenu extends StatelessWidget {
   /// This menu's own style, over [ClayThemeData.menuStyle]: `fill` the slab
   /// its rows float on.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   @override
@@ -202,15 +200,13 @@ class ClayContextMenu extends StatelessWidget {
   /// What it is the menu of.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This menu's own style, over [ClayThemeData.contextMenuStyle]: `fill`
   /// the slab its rows float on.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   RawStyleOf _layers(BuildContext context) =>
@@ -349,14 +345,12 @@ class ClayPopover extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This popover's own style, over [ClayThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -425,7 +419,7 @@ class ClayHoverCard extends StatelessWidget {
   /// Its width.
   final double width;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Opens and closes the card from outside: a tap on [child] opens it on a
@@ -434,9 +428,7 @@ class ClayHoverCard extends StatelessWidget {
 
   /// This card's own style, over [ClayThemeData.popoverStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -507,9 +499,7 @@ class ClayTooltip extends StatelessWidget {
 
   /// This tooltip's own style, over [ClayThemeData.tooltipStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override

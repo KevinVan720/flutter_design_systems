@@ -49,7 +49,7 @@ class HologramSlider extends StatelessWidget {
   /// How many steps the range has, or null for any value.
   final int? divisions;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader says for a value; its share of the whole when null.
@@ -61,10 +61,10 @@ class HologramSlider extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over the theme's: `sideColor` (the light).

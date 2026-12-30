@@ -490,7 +490,7 @@ class ExpressiveDatePicker extends StatefulWidget {
   /// Whether the header's mode toggle shows.
   final bool showModeToggle;
 
-  /// The day outlined as today; the current day when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// The weekday the calendar's weeks start on ([DateTime.monday] …
@@ -499,12 +499,6 @@ class ExpressiveDatePicker extends StatefulWidget {
   final int? firstDayOfWeek;
 
   /// Stateful visual overrides for the date picker.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What is wrong, under the picker in the error colour, as an
@@ -2681,12 +2675,6 @@ class ExpressiveDateRangePicker extends StatefulWidget {
   final int? firstDayOfWeek;
 
   /// Stateful visual overrides for the date picker.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// What is wrong, under the picker in the error colour, as an
@@ -3368,10 +3356,8 @@ class ExpressiveDockedDatePicker extends StatefulWidget {
 
   /// Stateful visual overrides for the date picker.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
-  /// `elevation` and `shadows`. `maximumSize` and `fixedSize` don't apply: the
+  /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`. `maximumSize` and `fixedSize` don't apply: the
   /// month's grid of 48dp days sets its size.
   final ExpressiveComponentThemeData? style;
 
@@ -3585,10 +3571,10 @@ class ExpressiveDateTimePicker extends StatelessWidget {
   /// Disabled when null.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The label over the field, and its name.
@@ -3621,12 +3607,6 @@ class ExpressiveDateTimePicker extends StatelessWidget {
   final bool autofocus;
 
   /// Stateful visual overrides for the field's frame.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   // The outlined frame round the figures; [trailing] at its end.
@@ -3926,12 +3906,6 @@ class ExpressiveDatePickerDialog extends StatefulWidget {
   final Widget? dismiss;
 
   /// Stateful visual overrides for the date picker.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -4414,12 +4388,6 @@ class ExpressiveTimePicker extends StatelessWidget {
   });
 
   /// Stateful paint, geometry and type overrides.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The time it edits.
@@ -5770,12 +5738,6 @@ class ExpressiveTimeInput extends StatelessWidget {
   });
 
   /// Stateful paint, geometry and type overrides.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The time it edits.
@@ -6337,12 +6299,6 @@ class ExpressiveScrollField extends StatefulWidget {
   final bool _words;
 
   /// Stateful paint, geometry and type overrides.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The wheel's focus node; one is made when null.
@@ -6762,12 +6718,6 @@ class ExpressiveTimeScroll extends StatelessWidget {
   const ExpressiveTimeScroll({required this.controller, this.style, super.key});
 
   /// Stateful paint, geometry and type overrides.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The time it edits.
@@ -6959,11 +6909,7 @@ class ExpressiveTimePickerModeToggle extends StatelessWidget {
 
   /// Visual overrides for the icon button.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   @override
@@ -7049,12 +6995,6 @@ class ExpressiveTimePickerDialog extends StatelessWidget {
   });
 
   /// Stateful paint, geometry and type overrides.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The time picker.
@@ -8002,13 +7942,13 @@ class ExpressiveCalendar extends StatefulWidget {
        _onChanged = null,
        _range = true;
 
-  /// The earliest day offered.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day offered.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// Today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether a day can be chosen; every day when null.
@@ -8043,7 +7983,7 @@ class ExpressiveCalendar extends StatefulWidget {
   /// chosen day and disabled for one that can't be chosen; today's ring
   /// (side) and the range band (outline).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `outline`, `side`,
   /// `shape`, `corners`, `textStyle` and `borderRadius`. `minimumSize`,
   /// `maximumSize` and `fixedSize` don't apply: the months' grids of 48dp days
   /// set its size. `iconSize` doesn't apply either: the month arrows are icon

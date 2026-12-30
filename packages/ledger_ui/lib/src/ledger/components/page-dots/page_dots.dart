@@ -49,9 +49,7 @@ class LedgerPageDots extends StatelessWidget {
 
   /// Its look, over `components.pagination`.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Doesn't use `fill`, `overlay`, `textStyle` and `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

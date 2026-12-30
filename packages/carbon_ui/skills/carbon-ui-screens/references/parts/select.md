@@ -34,7 +34,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 
 - `required T value`: What choosing it means.
 - `required String label`: Its text: its name to a screen reader, and what the closed field shows when it is chosen.
-- `bool enabled = true`: Whether it may be chosen.
+- `bool enabled = true`: Whether it can be chosen.
 - `Widget? child`: What its row in the open list shows, in place of `label`'s words.
 
 ## Choose a paper size

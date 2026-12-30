@@ -118,7 +118,7 @@ class AntDropdown extends StatefulWidget {
   /// the end of a row.
   final bool alignEnd;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [AntThemeData.dropdownStyle]: the piece, the words and the

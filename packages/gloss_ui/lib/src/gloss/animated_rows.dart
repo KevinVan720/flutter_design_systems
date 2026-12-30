@@ -5,15 +5,11 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/settle.dart';
 import 'theme.dart';
 
-/// A column of rows that follows its [items]: give it the new list and what
-/// came, went and moved is worked out from the one before. The room for a new
-/// row opens and the row rises into it; one that goes sinks before its room
-/// closes. Changed half way, each row goes on from where it is. Under Reduce
-/// Motion every row stands in its place at once.
+/// Rows that move when [items] changes: new ones open, removed ones close,
+/// moved ones slide. With Reduce Motion on, they change at once.
 ///
-/// A row on its way out takes no taps and isn't read; if it held the focus, the
-/// next row takes it. Every row is built, so it is for some hundred rows; a
-/// longer list is a `ListView`'s.
+/// It builds every row, so use it for up to about a hundred; for more use a
+/// `ListView`.
 ///
 /// ```dart
 /// GlossAnimatedRows<String>(
@@ -23,7 +19,7 @@ import 'theme.dart';
 /// )
 /// ```
 class GlossAnimatedRows<T> extends StatelessWidget {
-  /// Rows of [items], first at the top.
+  /// A column with a row for each of [items].
   const GlossAnimatedRows({
     super.key,
     required this.items,
@@ -39,16 +35,16 @@ class GlossAnimatedRows<T> extends StatelessWidget {
   /// Builds an item's row.
   final RawAnimatedRowBuilder<T> itemBuilder;
 
-  /// What tells an item from the others, the same from list to list; null: the
-  /// item itself.
+  /// What identifies an item from one list to the next; the item itself when
+  /// null.
   final Object? Function(T item)? keyOf;
 
-  /// The room between two rows.
+  /// The gap between rows.
   final double spacing;
 
-  /// This part's style, over [GlossThemeData.animatedRowsStyle].
+  /// Its style, over [GlossThemeData.animatedRowsStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final GlossStyle? style;
 
   @override

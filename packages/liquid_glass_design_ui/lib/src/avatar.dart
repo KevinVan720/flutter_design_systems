@@ -84,7 +84,7 @@ class GlassAvatar extends StatefulWidget {
   /// Who it is, as a screen reader says it; a picture says nothing when null.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// {@macro design.focusNode}
@@ -340,7 +340,7 @@ class GlassAvatarGroup extends StatelessWidget {
   /// The whole group as a screen reader says it ("Mira, Jon and 3 more"); each avatar, and "+3", when null.
   final String? semanticLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   // How far each circle is from the one before: the next covers .175 of it, and the gap .05 more.

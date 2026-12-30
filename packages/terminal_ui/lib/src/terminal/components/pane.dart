@@ -114,9 +114,7 @@ class TermPane extends StatefulWidget {
   /// and `fixedSize`, `minimumSize` and `maximumSize` (its box). `depth`
   /// doesn't apply: a pane casts no shade of its own (see [raised]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle` and `shadows`.
+  /// Doesn't use `mouseCursor`. Also uses `shadows`.
   final TermStyle? style;
 
   /// What the pane holds.

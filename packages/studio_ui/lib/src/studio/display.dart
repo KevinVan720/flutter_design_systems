@@ -59,10 +59,7 @@ class StudioDisclosure extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.disclosure].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `motion`.
   final StudioStyle? style;
 
   /// What it is about.
@@ -371,11 +368,6 @@ class StudioTable extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.table].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The columns.
@@ -500,10 +492,7 @@ class StudioDescriptionList extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.descriptionList].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// The pairs, in order.
@@ -623,11 +612,6 @@ class StudioTimeline extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.timeline].
   ///
   /// `depth` doesn't apply: a timeline stands on no surface of its own, and its lit line glows rather than stands.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The events, first to last.
@@ -810,11 +794,6 @@ class StudioAvatar extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.avatar].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Their name: the initials, and what a screen reader says.
@@ -911,11 +890,6 @@ class StudioAvatarGroup extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.avatar].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The people.
@@ -1044,10 +1018,7 @@ class StudioBadge extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.badge].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// What it is on, its badge at its top end; null for the badge alone, as
@@ -1190,9 +1161,8 @@ class StudioTag extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.tag].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override
@@ -1287,11 +1257,6 @@ class StudioMedia extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.media].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The picture; null shows the stand-in.

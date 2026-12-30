@@ -23,15 +23,15 @@ A combobox is a field that suggests matching items from a list as people type.
 - `ValueChanged<T>? onSelected`: Commits the chosen city to the destination.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: every one can.
 - `String Function(T) displayStringForOption = _plain`: An option's words.
-- `String? hintText`: The placeholder.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
-- `String? helperText`: The help line under the well.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `String? errorText`: What is wrong, in place of the help line.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
 - `bool requireSelection = false`: Whether only an option may stand in the field.
 - `TextEditingController? controller`: The text's controller, when the caller holds it.
-- `FocusNode? focusNode`: The field's focus.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `double maxListHeight = 300`: The tallest the list stands before it scrolls.
 - `bool autofocus = false`
 

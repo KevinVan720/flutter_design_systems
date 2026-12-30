@@ -16,10 +16,10 @@ A one-time code field takes a code of a known length, with a place for each char
 - `int length = 6`: Number of digits expected.
 - `String? labelText`: Names the single code entry.
 - `String? helperText`: The note under the slots.
-- `String? errorText`: What is wrong, in the vermilion; it replaces `helperText`.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `RawOtpController? controller`: The code; null: the field's own.
-- `FocusNode? focusNode`: The field's focus; null: the field's own.
-- `bool enabled = true`: Whether it takes figures.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool enabled = true`: Whether it can be used.
 - `bool obscureText = false`: Whether each figure is written as a bead.
 - `bool autofocus = false`
 - `String? semanticLabel`: What a screen reader calls it; null: the `labelText`, else "One-time code".

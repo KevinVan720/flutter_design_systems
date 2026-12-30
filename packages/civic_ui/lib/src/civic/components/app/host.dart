@@ -59,7 +59,7 @@ class CivicHost extends StatelessWidget {
   /// stored choice); null is Civic's blue.
   final RawNamedPalette? palette;
 
-  /// Pins the appearance; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour Civic's parts under it follow (scrolling,

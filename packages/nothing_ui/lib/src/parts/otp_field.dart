@@ -50,7 +50,7 @@ class NothingOtpField extends StatelessWidget {
   /// Its text; its own when null.
   final RawOtpController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called with the code so far as it changes.
@@ -59,13 +59,13 @@ class NothingOtpField extends StatelessWidget {
   /// Called with the code once it is whole.
   final ValueChanged<String>? onCompleted;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Its name for a screen reader, where no [labelText] shows one.
@@ -77,7 +77,7 @@ class NothingOtpField extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [NothingThemeData.textFieldStyle]: the line of the box

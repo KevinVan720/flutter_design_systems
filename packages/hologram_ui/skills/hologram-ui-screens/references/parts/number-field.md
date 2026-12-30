@@ -21,13 +21,13 @@ A number field takes a number, typed or changed in steps.
 - `double step = 1`: One step of the arrow keys and the steppers.
 - `double? pageStep`: One step of Page Up and Page Down.
 - `int? fractionDigits`: The figures after the point it shows.
-- `TextEditingController? controller`: Its words.
-- `FocusNode? focusNode`: The focus node.
-- `bool autofocus = false`: Whether it takes focus first.
-- `String? labelText`: Its label, over it.
-- `String? hintText`: Its hint, in it while it is empty.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it in the danger light.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
+- `String? labelText`: The label above it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `String? semanticLabel`: What a screen reader calls it.
 - `String Function(double)? semanticFormatterCallback`: What a screen reader says for a number.
 

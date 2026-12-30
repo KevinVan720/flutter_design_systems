@@ -13,18 +13,18 @@ A text field takes an answer of a few words on one line.
 
 `KeycapTextField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: The field's focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, in place of `labelText`'s text.
 - `Widget? helper`: Help as a widget, in place of `helperText`'s.
 - `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
-- `String? hintText`: The text in an empty field.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
-- `String? helperText`: Help under the field.
-- `String? errorText`: What is wrong, under the field.
-- `String? semanticLabel`: The field's name for a screen reader, when there is no `labelText`.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `Widget? leading`: A glyph at the field's start (a search field's).
 - `Widget? trailing`: A glyph or a short word at the field's end.
 - `ValueChanged<String>? onChanged`: Called when the text changes.
@@ -39,9 +39,9 @@ A text field takes an answer of a few words on one line.
 - `bool obscureText = false`: Whether the text is hidden (a password).
 - `Iterable<String>? autofillHints`: What autofill may offer.
 - `List<TextInputFormatter>? inputFormatters`: Rules for what may be entered.
-- `bool enabled = true`: Whether the field is on.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be read and selected but not changed.
-- `bool autofocus = false`: Whether the field takes focus when it first appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The most lines the field grows to; null for no limit.
 - `int? minLines`: The fewest lines it shows.
 

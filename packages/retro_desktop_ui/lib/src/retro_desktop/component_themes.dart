@@ -32,6 +32,10 @@ import 'package:ui_core/ui_core.dart';
 /// wide. A soft shadow or a hover overlay leaves the look too. Colours are free where the look has one: a surface, its text,
 /// the highlight.
 ///
+/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`, `shape`, `borderRadius`, `corners`,
+/// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `alignment`, `iconSize`, `mouseCursor`, `depth`,
+/// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`. Where it uses others, its `style` says so.
+///
 /// ```dart
 /// RetroDesktopStyle(backgroundColor: WidgetStatePropertyAll(Color(0xFFE0E0E0)))
 /// ```

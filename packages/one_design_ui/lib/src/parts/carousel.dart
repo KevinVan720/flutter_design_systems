@@ -77,7 +77,7 @@ class OneCarousel extends StatelessWidget {
   /// Called with the slide it turns to.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether its buttons and dots stand under it.

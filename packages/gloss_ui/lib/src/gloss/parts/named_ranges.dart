@@ -4,11 +4,10 @@ import 'package:ui_core/ui_core.dart';
 import '../choices.dart';
 import '../popovers.dart';
 
-/// A calendar with ranges to choose by their names, "Last 7 days": in a list
-/// beside its months, or in a row over them where there is no room for it. Not
+/// A calendar with named ranges, "Last 7 days", beside or above its months. Not
 /// exported.
 class GlossNamedRanges extends StatelessWidget {
-  /// The [ranges] of [calendar], whose [months] months are [width] wide.
+  /// [ranges] for [calendar], whose [months] months are [width] wide.
   const GlossNamedRanges({
     super.key,
     required this.controller,
@@ -28,16 +27,16 @@ class GlossNamedRanges extends StatelessWidget {
   /// How many months show.
   final int months;
 
-  /// How wide they are at the least beside the list.
+  /// The least width of the months beside the list.
   final double width;
 
-  /// Called with the range that is pressed.
+  /// Called with the range pressed.
   final ValueChanged<RawDateRange> onChanged;
 
   /// The months.
   final Widget calendar;
 
-  /// The room the list takes beside the months.
+  /// The width of the list beside the months.
   static const double room = 208;
 
   static const double _gap = 16;

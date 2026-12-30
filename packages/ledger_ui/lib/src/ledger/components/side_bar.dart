@@ -94,9 +94,7 @@ class LedgerSideBar extends StatelessWidget {
 
   /// Its look, over `components.navBar`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `overlay`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

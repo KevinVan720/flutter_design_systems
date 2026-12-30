@@ -1,36 +1,37 @@
-/// Finishes for the glaze and the porcelain page.
+/// Settings for the gloss of surfaces and the texture of the page.
 library;
 
 import 'package:flutter/widgets.dart';
+import 'package:ui_core/ui_core.dart' show RawMarks;
 
-/// Strength of the specular light and the fraction of a surface occupied by its lens.
+/// How glossy surfaces are.
 @immutable
 class GlossGlaze {
-  /// Mould a glaze with independently adjustable strength, height and lens.
+  /// A gloss of your own.
   const GlossGlaze({this.strength = 1, this.highlight = .34, this.lens = 1});
 
-  /// Reflected light relative to the published finish.
+  /// How strong the reflected light is, against Gloss's own.
   final double strength;
 
-  /// Height of the highlight as a fraction of the surface.
+  /// How far down the highlight goes, as a share of the surface.
   final double highlight;
 
-  /// Strength of the upper specular lens.
+  /// How strong the highlight along the top is.
   final double lens;
 
-  /// Diffuse porcelain without a lens.
+  /// Matte, without a highlight.
   static const matte = GlossGlaze(strength: .15, lens: 0);
 
   /// A short, soft highlight.
   static const satin = GlossGlaze(strength: .6, highlight: .22, lens: .55);
 
-  /// The published jade finish.
+  /// Gloss's own.
   static const glossy = GlossGlaze();
 
-  /// A deep, highly polished gel.
+  /// The most polished.
   static const candy = GlossGlaze(strength: 1.2, highlight: .48, lens: 1.35);
 
-  /// Copies the supplied finish parameters.
+  /// A copy with the given values replaced.
   GlossGlaze copyWith({double? strength, double? highlight, double? lens}) =>
       GlossGlaze(
         strength: strength ?? this.strength,
@@ -56,15 +57,15 @@ class GlossGlaze {
         );
 }
 
-/// Finish over the porcelain page, or an app's own [Decoration].
+/// The page's texture, or a [Decoration] of your own.
 @immutable
 class GlossPageTexture {
   const GlossPageTexture._(this._decoration);
 
-  /// Plain porcelain.
+  /// No texture.
   static const plain = GlossPageTexture._(null);
 
-  /// Fine, regularly spaced horizontal stripes.
+  /// Fine horizontal stripes.
   factory GlossPageTexture.pinstripes({
     double spacing = 5,
     double opacity = .065,
@@ -76,12 +77,12 @@ class GlossPageTexture {
   /// Woven linen.
   static const linen = GlossPageTexture._(_Grain(_Texture.linen, 4, .10));
 
-  /// Any decoration, including a [BoxDecoration] with a bundled image.
+  /// A decoration of your own, such as a [BoxDecoration] with an image.
   const GlossPageTexture.decoration(Decoration decoration)
     : _decoration = decoration;
   final Decoration? _decoration;
 
-  /// Paint over [color] beneath the page content.
+  /// The texture over [color], behind the page.
   Widget page(Color color, Widget child) {
     final decoration = switch (_decoration) {
       final _Grain grain => grain.on(color),
@@ -91,7 +92,11 @@ class GlossPageTexture {
       color: color,
       child: decoration == null
           ? child
-          : DecoratedBox(decoration: decoration, child: child),
+          // What scrolls on it is a layer of its own: the texture isn't drawn anew for it.
+          : DecoratedBox(
+              decoration: decoration,
+              child: RepaintBoundary(child: child),
+            ),
     );
   }
 }
@@ -103,11 +108,11 @@ class _Grain extends Decoration {
   final _Texture kind;
   final double spacing, opacity;
 
-  /// Whether the stripes are lines of light: dark ones don't show on a dark page.
-  /// Metal and linen have both.
+  /// Whether the stripes are light, which a dark page needs. Metal and linen
+  /// have both.
   final bool light;
 
-  /// This texture on a page of [color].
+  /// This texture on a page in [color].
   _Grain on(Color color) => _Grain(
     kind,
     spacing,
@@ -137,48 +142,51 @@ class _GrainPainter extends BoxPainter {
   void paint(Canvas canvas, Offset offset, ImageConfiguration configuration) {
     final rect = offset & configuration.size!;
     if (texture.spacing <= 0 || !texture.spacing.isFinite) return;
-    final paint = Paint()..strokeWidth = .65;
-    canvas.save();
-    canvas.clipRect(rect);
+    // A page has thousands of lines, and a browser draws lines one by one.
+    final ratio = configuration.devicePixelRatio;
+    final lines = RawMarks(pixelRatio: ratio);
+    final shine = RawMarks(pixelRatio: ratio);
+    void line(RawMarks into, double from, double to, double y) =>
+        into.addLine(Offset(from, y), Offset(to, y), _lineWidth);
+
     var row = 0;
     for (var y = rect.top; y < rect.bottom; y += texture.spacing, row++) {
-      paint.color =
-          (texture.light ? const Color(0xFFFFFFFF) : const Color(0xFF000000))
-              .withValues(alpha: texture.opacity.clamp(0, 1));
       if (texture.kind == _Texture.brushed) {
         for (
           var x = rect.left - 30 + (row * 17) % 23;
           x < rect.right;
           x += 43
         ) {
-          canvas.drawLine(
-            Offset(x, y),
-            Offset(x + 12 + (row * 7) % 17, y),
-            paint,
-          );
+          line(lines, x, x + 12 + (row * 7) % 17, y);
         }
       } else {
-        canvas.drawLine(Offset(rect.left, y), Offset(rect.right, y), paint);
+        line(lines, rect.left, rect.right, y);
       }
       if (texture.kind != _Texture.stripes) {
-        paint.color = Color.fromRGBO(
-          255,
-          255,
-          255,
-          texture.opacity.clamp(0, 1),
-        );
-        canvas.drawLine(
-          Offset(rect.left, y + 1),
-          Offset(rect.right, y + 1),
-          paint,
-        );
+        line(shine, rect.left, rect.right, y + 1);
       }
     }
     if (texture.kind == _Texture.linen) {
       for (var x = rect.left; x < rect.right; x += texture.spacing) {
-        canvas.drawLine(Offset(x, rect.top), Offset(x, rect.bottom), paint);
+        shine.addLine(Offset(x, rect.top), Offset(x, rect.bottom), _lineWidth);
       }
     }
+    final alpha = texture.opacity.clamp(0.0, 1.0);
+    canvas
+      ..save()
+      ..clipRect(rect);
+    lines.paint(
+      canvas,
+      Color.from(
+        alpha: alpha,
+        red: texture.light ? 1 : 0,
+        green: texture.light ? 1 : 0,
+        blue: texture.light ? 1 : 0,
+      ),
+    );
+    shine.paint(canvas, const Color(0xFFFFFFFF).withValues(alpha: alpha));
     canvas.restore();
   }
+
+  static const double _lineWidth = .65;
 }

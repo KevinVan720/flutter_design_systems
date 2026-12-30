@@ -15,18 +15,14 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawMenuEntry;
 
-/// A menu of [entries] for [child], on Gloss's porcelain menu panel, opened
-/// at the pointer on a long press, a right click, Shift+F10 or the Menu
-/// key. A row under the pointer or the keys lights with the glaze; a
-/// destructive one takes the danger text colour; [RawMenuEntry.divider] is
-/// an engraved line. Arrows move, Enter runs, Escape closes and gives the
-/// focus back.
+/// A menu for [child], opened with a right click, a long press, Shift+F10 or
+/// the menu key.
 ///
 /// ```dart
 /// GlossContextMenu(entries: [RawMenuEntry(label: 'Copy', onPressed: copy)], child: bubble)
 /// ```
 class GlossContextMenu extends StatelessWidget {
-  /// A context menu of [entries] for [child].
+  /// A menu of [entries] for [child].
   const GlossContextMenu({
     super.key,
     required this.entries,
@@ -34,13 +30,13 @@ class GlossContextMenu extends StatelessWidget {
     this.semanticLabel,
   });
 
-  /// The rows, in order; [RawMenuEntry.divider] rules between groups.
+  /// The rows, in order; [RawMenuEntry.divider] is a line between them.
   final List<RawMenuEntry> entries;
 
   /// What the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

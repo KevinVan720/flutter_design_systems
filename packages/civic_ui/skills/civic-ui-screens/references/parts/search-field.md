@@ -14,13 +14,13 @@ A search field narrows a list to what matches the words typed into it.
 
 `CivicSearchField(…)`
 
-- `TextEditingController? controller`: The text; the field's own when null, and never disposed when given.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: What is searched, above the box; null says "Search".
 - `String? helperText`: What a search can find.
 - `String? hintText`: Prompt shown before a query is entered.
 - `String? buttonLabel`: What a screen reader says for the button; null says "Search".
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Applies the current query from Enter or the search button.

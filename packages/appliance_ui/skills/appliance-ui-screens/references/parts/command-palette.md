@@ -17,7 +17,7 @@ A command palette finds a command by its name and runs it.
 - `ValueChanged<RawCommand>? onSelected`: Takes the command chosen; null runs its own `RawCommand.onPressed`.
 - `String? hintText`: Prompt in the search field.
 - `String? emptyLabel`: What the list says when nothing matches; null reads the reader's words ("No results").
-- `bool autofocus = false`: Whether the well takes the focus when shown.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `double maxHeight = 320`: The list's greatest height before it scrolls.
 
 Used with it: [`ApplianceButton`](button.md).

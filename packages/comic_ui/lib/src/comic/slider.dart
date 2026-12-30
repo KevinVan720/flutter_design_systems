@@ -48,8 +48,7 @@ class ComicSlider extends StatefulWidget {
   /// Per-state track and handle appearance: its size properties set the slider's length; its height stays its text's and
   /// track's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `padding`.
   final ComicStyle? style;
 
   /// Accessible and visible name.
@@ -76,7 +75,7 @@ class ComicSlider extends StatefulWidget {
   /// Formats a value; defaults to percent of the range.
   final String Function(double)? valueLabel;
 
-  /// Optional caller-owned focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Hides the visible label and value, retaining accessibility.

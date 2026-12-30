@@ -18,7 +18,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
-- `DateTime? currentDate`: The date used for the today marker, or the current date when null.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `bool autofocus = false`: Whether the chosen day (else today, within the bounds) takes the focus as the picker mounts, as `RawCalendarDatePicker(autofocus:)` does.
 - `String? errorText`: What is wrong, said under the calendar as a field says it: the look's error mark leads the words, and a screen reader hears the calendar as invalid, the words as its hint.
 

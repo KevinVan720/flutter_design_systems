@@ -78,7 +78,7 @@ class SpectrumSegmentedControl<T> extends StatelessWidget {
   /// Whether they share the whole width.
   final bool expand;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.segmentedStyle]: the track, the words and

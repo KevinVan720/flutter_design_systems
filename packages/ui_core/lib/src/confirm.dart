@@ -421,10 +421,10 @@ class RawSlideToConfirm extends StatefulWidget {
   /// Hears what [onConfirm] threw; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus; null: its own. A node given is never disposed here.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// How the knob goes where no finger takes it; with less motion it is there
@@ -806,10 +806,10 @@ class RawHoldToConfirm extends StatefulWidget {
   /// Hears what [onConfirm] threw; null: Flutter's error report does.
   final RawConfirmErrorCallback? onError;
 
-  /// Its focus; null: its own. A node given is never disposed here.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// How it runs back; with less motion it is back at once.

@@ -80,13 +80,13 @@ class CivicDatePicker extends StatefulWidget {
   /// is cleared; null disables the picker.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
   /// An example of the answer, written as the field writes a date
@@ -110,8 +110,7 @@ class CivicDatePicker extends StatefulWidget {
   /// `textStyle` doesn't apply: a date's figures keep the field's figures, so
   /// each box holds its widest.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   /// [day] written as the date fields at [context] write it: the reader's
@@ -437,13 +436,13 @@ class CivicDateRangePicker extends StatefulWidget {
   /// cleared; null disables the picker.
   final ValueChanged<RawDateRange?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day marked as today; the device's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -451,7 +450,7 @@ class CivicDateRangePicker extends StatefulWidget {
   /// by default.
   final List<RawNamedDateRange> namedRanges;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
   /// An example of the answer.
@@ -487,8 +486,7 @@ class CivicDateRangePicker extends StatefulWidget {
   /// `textStyle` doesn't apply: a date's figures keep the field's figures, so
   /// each box holds its widest.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override
@@ -1052,7 +1050,7 @@ class CivicTimeInput extends StatelessWidget {
   /// cleared; null disables the input.
   final ValueChanged<RawTimeOfDay?>? onChanged;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
   /// An example of the answer.
@@ -1072,8 +1070,7 @@ class CivicTimeInput extends StatelessWidget {
   /// `textStyle` doesn't apply: a time's figures keep the field's figures, so
   /// each box holds its widest.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

@@ -135,7 +135,7 @@ class KeycapMenu extends StatelessWidget {
   /// Draws the key that opens it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// The menu's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How it lines up with what opens it: with its start, its middle or its end.
@@ -146,8 +146,8 @@ class KeycapMenu extends StatelessWidget {
   /// and [RawStyle.textStyle] the rows' text, [RawStyle.padding] the
   /// panel's inset.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners`, `depth`
+  /// and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -233,8 +233,8 @@ class KeycapContextMenu extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.contextMenuStyle] and
   /// [KeycapThemeData.menuStyle]: as [KeycapMenu.style].
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners`, `depth`
+  /// and `shadows`.
   final KeycapStyle? style;
 
   /// The rows.
@@ -243,7 +243,7 @@ class KeycapContextMenu extends StatelessWidget {
   /// What it opens over.
   final Widget child;
 
-  /// The menu's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader calls the region the menu opens over, for a
@@ -318,15 +318,13 @@ class KeycapMenuBar extends StatelessWidget {
   /// a key's: fill (the cap's top), foreground (its text), edge, side,
   /// shape. Its menus take [KeycapThemeData.menuStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `motion`.
+  /// Also uses `motion`.
   final KeycapStyle? style;
 
   /// The menus, each with its rows as children.
   final List<RawMenuEntry> menus;
 
-  /// The bar's name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// A key's height.
@@ -583,8 +581,8 @@ class KeycapCommandPalette extends StatelessWidget {
   /// [KeycapThemeData.menuStyle]: [RawStyle.overlayColor] the highlighted row's plate,
   /// [RawStyle.foregroundColor] and [RawStyle.textStyle] the rows' text.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners`, `depth`
+  /// and `shadows`.
   final KeycapStyle? style;
 
   /// What can be run.
@@ -600,7 +598,7 @@ class KeycapCommandPalette extends StatelessWidget {
   /// null.
   final Widget? empty;
 
-  /// Whether the well takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The tallest the list stands.
@@ -706,7 +704,7 @@ class KeycapPopover extends StatelessWidget {
   /// What it holds; `close` puts it away.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How it lines up with what opens it: with its start, its middle or its end.
@@ -720,8 +718,8 @@ class KeycapPopover extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.tooltipStyle]: [RawStyle.backgroundColor] its
   /// plastic.
   ///
-  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -838,8 +836,8 @@ class KeycapHoverCard extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.tooltipStyle].
   ///
-  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `textStyle`.
   final KeycapStyle? style;
 
   /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
@@ -920,9 +918,7 @@ class KeycapTooltip extends StatelessWidget {
   ///
   /// `depth` doesn't apply: the tab is flat, with no walls to raise.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `edge` and `overlay`.
   final KeycapStyle? style;
 
   @override

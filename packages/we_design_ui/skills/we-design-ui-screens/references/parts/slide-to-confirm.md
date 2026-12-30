@@ -20,8 +20,8 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `Widget? icon`: The sign on the block; null: an arrow.
 - `bool isDestructiveAction = false`: Whether it destroys something: it is red.
 - `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`WeButton`](button.md), [`WeHoldToConfirm`](rows-and-forms.md).
 

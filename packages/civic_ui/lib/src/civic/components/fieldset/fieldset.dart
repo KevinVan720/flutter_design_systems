@@ -47,10 +47,10 @@ class CivicFieldset extends StatelessWidget {
   /// The controls.
   final List<Widget> children;
 
-  /// The question: the group's name.
+  /// The label above it.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the answers are fine.
@@ -82,7 +82,7 @@ class CivicFieldset extends StatelessWidget {
   /// none of them the controls stand on the page, as a public service's
   /// fieldset does.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// Uses only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners` and
   /// `padding`.
   final CivicStyle? style;
 

@@ -106,8 +106,7 @@ class CivicCarousel extends StatelessWidget {
   /// `textStyle` doesn't apply: its only words are the Previous and Next
   /// buttons', in the secondary button's style.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `padding`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

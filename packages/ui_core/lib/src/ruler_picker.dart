@@ -279,7 +279,7 @@ class RawRulerPicker extends StatefulWidget {
   /// The node through which it takes the keyboard focus.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -857,7 +857,7 @@ class RawDialPicker extends StatefulWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag or a key starts changing the value.
@@ -873,7 +873,7 @@ class RawDialPicker extends StatefulWidget {
   /// The node through which it takes the keyboard focus.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

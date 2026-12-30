@@ -114,13 +114,13 @@ class CivicTextField extends StatefulWidget {
          'A joined cell stands beside one line.',
        );
 
-  /// The text; the field's own when null, and never disposed when given.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro civic.focusNode}
   final FocusNode? focusNode;
 
-  /// What the field asks, above the box; its spoken name.
+  /// The label above it.
   final String? labelText;
 
   /// Help under the label: what form the answer takes.
@@ -184,7 +184,7 @@ class CivicTextField extends StatefulWidget {
   /// box, whose question says what is wrong.
   final bool isError;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be selected but not changed.
@@ -232,10 +232,6 @@ class CivicTextField extends StatefulWidget {
   final VoidCallback? onEditingComplete;
 
   /// Overrides for this field's look.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   /// The box's width for [characters] in [words] (at the size they are

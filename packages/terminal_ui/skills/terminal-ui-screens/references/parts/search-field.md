@@ -13,7 +13,7 @@ A search field narrows a list to what matches the words typed into it.
 
 `TermTextField(…)`
 
-- `TextEditingController? controller`: The text; one given is the caller's to dispose.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: What the field is, cut into the top line and read as its name.
 - `String? hintText`: Prompt shown before a query is entered.
@@ -27,7 +27,7 @@ A search field narrows a list to what matches the words typed into it.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Called on Return, the field then giving up its focus.
 - `VoidCallback? onEditingComplete`: Called on Return in place of giving up the focus: a field that keeps it after Return (a tag input's, a combobox's, an add-another field) takes Return here, with no `onSubmitted`.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool obscureText = false`: Whether the text is hidden, each character written `*`.
 - `bool autofocus = false`

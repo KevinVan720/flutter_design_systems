@@ -1,7 +1,5 @@
-/// Gloss's navigation, on its grained chrome: [GlossTopBar], [GlossTabBar],
-/// and the three ways between an app's places ([GlossNavigationBar] under
-/// 600 px, [GlossNavigationRail] to 1024, [GlossSidebar] past it), which
-/// [GlossAppShell] picks by width on ui_core's adaptive shell.
+/// Top bars, tabs, and the app's navigation: a bottom bar under 600 wide, a
+/// rail to 1024 and a sidebar above, chosen by [GlossAppShell].
 library;
 
 import 'parts/part_style.dart';
@@ -29,29 +27,21 @@ import 'parts/corners.dart';
 import 'parts/menu_parts.dart'
     show glossKeyedGlow, glossLitFloor, glossRowGlaze;
 
-/// A Gloss top bar: the grained chrome along a page's top, its [title]
-/// letterpressed at the start, a pearl back bead before it when [onBack]
-/// is given, and [actions] at its end. With [large], the title stands under
-/// the bar in the headline style, on the page, and in a [GlossScreen] that
-/// scrolls (or a [GlossSliverTopBar]) it collapses into the bar as the page
-/// scrolls.
+/// The bar at the top of a page: a back button when [onBack] is given, the
+/// [title], and [actions] at the end. With [large], the title stands under the
+/// bar in a larger style and moves into it as the page scrolls.
 ///
 /// ```dart
 /// GlossTopBar(title: Text('Shopping'), onBack: () {})
 /// ```
 class GlossTopBar extends StatelessWidget {
-  /// Largest text scale in this bar. A null value allows unrestricted scaling.
+  /// The largest text scale in the bar; null sets no limit.
   final double? maxTextScale;
 
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.topBarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.topBarStyle].
   final GlossStyle? style;
 
   /// A bar titled [title].
@@ -67,9 +57,8 @@ class GlossTopBar extends StatelessWidget {
     this.bottom,
   });
 
-  /// The way out a page's place calls for: none on a root, a pearl back
-  /// bead on a pushed page, a close bead on a sheet ([RawRoutePresentation]).
-  /// Either pops the route. [key] goes on the bead.
+  /// The button that leaves this page: a back button on a pushed page, a close
+  /// button in a sheet, none on a first page. [key] goes to the button.
   ///
   /// ```dart
   /// GlossTopBar(title: Text('Recipe'), leading: GlossTopBar.autoLeading(context))
@@ -109,28 +98,25 @@ class GlossTopBar extends StatelessWidget {
   /// The page's name.
   final Widget title;
 
-  /// Called by the back bead; none shows when null.
+  /// Called by the back button; null leaves it out.
   final VoidCallback? onBack;
 
-  /// The bead at the bar's start in place of the back bead, usually
-  /// [autoLeading]'s.
+  /// What stands in place of the back button, usually [autoLeading].
   final Widget? leading;
 
-  /// Glyphs or a key at the bar's end (`GlossIconButton.plain`, at most one
-  /// `GlossButton.filled`).
+  /// Buttons at the end, usually `GlossIconButton.plain` and at most one
+  /// `GlossButton.filled`.
   final List<Widget> actions;
 
-  /// Whether the title stands large under the bar (a place's first page);
-  /// on a sidebar's width it stays in the strip. As the page scrolls it
-  /// slides under the bar and the bar's own title comes in, where the bar
-  /// is pinned in the page's scroll view: in a [GlossScreen] that scrolls,
-  /// or in a [GlossSliverTopBar].
+  /// Whether the title stands under the bar in a larger style, for an app's
+  /// main pages. It moves into the bar as the page scrolls, in a [GlossScreen]
+  /// or a [GlossSliverTopBar]. Beside a sidebar it stays in the bar.
   final bool large;
 
-  /// Something under the title, on the bar: a search field, tabs.
+  /// Something under the title: a search field or tabs.
   final Widget? bottom;
 
-  /// The bar's height, past the safe area.
+  /// The bar's height, without the safe area.
   static const double height = 56;
 
   @override
@@ -286,33 +272,24 @@ class GlossTopBar extends StatelessWidget {
   }
 }
 
-/// A [GlossTopBar] as the first sliver of a [CustomScrollView], pinned at
-/// its top. With [GlossTopBar.large], the large title slides under the
-/// bar's row as the view scrolls and the row's own title fades in, as
-/// Cupertino's large title and Material's large app bar do; the page's
-/// content keeps pace with the finger. A [GlossScreen] that scrolls lays a
-/// large bar out this way itself; a page that scrolls its own list puts
-/// this at the list's head.
+/// A [GlossTopBar] for a [CustomScrollView]: put it first. It stays at the top,
+/// and its large title moves into it as the page scrolls. A [GlossScreen] does
+/// this by itself.
 ///
 /// ```dart
 /// CustomScrollView(slivers: [GlossSliverTopBar(bar: GlossTopBar(title: Text('Books'), large: true)), SliverList.list(children: rows)])
 /// ```
 class GlossSliverTopBar extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.sliverTopBarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.sliverTopBarStyle].
   final GlossStyle? style;
 
   /// [bar], pinned.
   const GlossSliverTopBar({this.style, super.key, required this.bar});
 
-  /// The bar; its large title, when it has one, collapses into it.
+  /// The bar.
   final GlossTopBar bar;
 
   @override
@@ -605,11 +582,11 @@ class _RenderLargeTitleRegion extends RenderShiftedBox {
 // What ui_core's shell is handed for a place's glyph, which it never draws:
 // Gloss's faces draw the destination's own widget.
 
-/// One of an app's places, for [GlossNavigationBar], [GlossNavigationRail],
-/// [GlossSidebar] and [GlossAppShell].
+/// One of an app's main pages, for [GlossAppShell], [GlossNavigationBar],
+/// [GlossNavigationRail] and [GlossSidebar].
 @immutable
 class GlossDestination {
-  /// A place called [label], shown by [icon].
+  /// A page called [label], with [icon].
   const GlossDestination({
     required this.icon,
     required this.label,
@@ -618,30 +595,27 @@ class GlossDestination {
     this.key,
   });
 
-  /// The key for this destination's navigation cell.
+  /// The key of its button in the navigation.
   final Key? key;
 
-  /// Its glyph: an [Icon] (sized and coloured by the bar, the rail or the
-  /// sidebar), an SVG, a painted mark.
+  /// The icon; an [Icon] takes the bar's size and colour.
   final Widget icon;
 
-  /// Its glyph while it is the current place; [icon] when null.
+  /// The icon while it is selected; [icon] when null.
   final Widget? selectedIcon;
 
   /// Its name.
   final Widget label;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 }
 
-/// A place's surface in a bar or a rail, painted from its pressable [states]:
-/// its glyph, its name under it, and, when it is the current place
-/// ([WidgetState.selected]), a pocket pressed into the bar round its glyph
-/// with the glyph and the name in jade.
+/// Paints a destination in a bar or a rail for its [states]: the icon with its
+/// label below, recessed and in the accent colour when selected.
 class _PocketFace extends StatelessWidget {
   const _PocketFace({
     required this.destination,
@@ -731,9 +705,8 @@ class _PocketFace extends StatelessWidget {
   }
 }
 
-/// A place's row in a sidebar, painted from its pressable [states]: under
-/// the current one ([WidgetState.selected]) the panel's floor is lit, a jade
-/// gel level with it, its glyph jade; a press shades a row a breath.
+/// Paints a destination in a sidebar for its [states]: a row, highlighted when
+/// selected.
 class _SideFace extends StatelessWidget {
   const _SideFace({
     required this.destination,
@@ -844,9 +817,8 @@ class _SideFace extends StatelessWidget {
   }
 }
 
-/// A place pressed on its own (a bar, a rail or a sidebar standing alone):
-/// each place is a tab stop of its own. In a [GlossAppShell] ui_core's
-/// shell presses them instead.
+/// A destination in a bar, rail or sidebar used by itself, where each is a Tab
+/// stop. In a [GlossAppShell] ui_core's shell handles them.
 class _Place extends StatelessWidget {
   const _Place({
     required this.destination,
@@ -882,7 +854,7 @@ void _ignore(int _) {}
 Widget _clamped(Widget child) =>
     MediaQuery.withClampedTextScaling(maxScaleFactor: 1.3, child: child);
 
-/// The bottom bar's chrome round its [places], [action] in its last cell.
+/// The bottom bar with its [places] and the [action] at its end.
 Widget _barFrame(BuildContext context, List<Widget> places, Widget? action) {
   final bottom = MediaQuery.paddingOf(context).bottom;
   return _clamped(
@@ -912,7 +884,7 @@ Widget _barFrame(BuildContext context, List<Widget> places, Widget? action) {
   );
 }
 
-/// The rail's chrome round its [places], [leading] above them.
+/// The rail with its [places], and [leading] above them.
 Widget _railFrame(BuildContext context, List<Widget> places, Widget? leading) {
   final top = MediaQuery.paddingOf(context).top;
   return _clamped(
@@ -937,8 +909,7 @@ Widget _railFrame(BuildContext context, List<Widget> places, Widget? leading) {
   );
 }
 
-/// The sidebar's panel round its [places], [header] above, [footer] at
-/// its foot.
+/// The sidebar with its [places], [header] above and [footer] at the bottom.
 Widget _sideFrame(
   BuildContext context,
   List<Widget> places,
@@ -999,17 +970,16 @@ Widget _sideFrame(
   );
 }
 
-/// A Gloss bottom bar: the grained chrome along a phone's foot, one place
-/// per slot; the current place sits in a pocket pressed into the bar.
+/// The navigation bar at the bottom of a phone.
 ///
 /// ```dart
 /// GlossNavigationBar(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class GlossNavigationBar extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A bar over [destinations], [selectedIndex] current.
+  /// A bar with [destinations], [selectedIndex] selected.
   const GlossNavigationBar({
     super.key,
     required this.destinations,
@@ -1019,28 +989,23 @@ class GlossNavigationBar extends StatelessWidget {
     this.style,
   });
 
-  /// The places.
+  /// The destinations.
   final List<GlossDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// The app's one act, a gel bead standing in the bar's last cell, in
-  /// reach of the thumb.
+  /// The app's main action, as a round button at the end of the bar.
   final Widget? action;
 
-  /// This bar's own style, over [GlossThemeData.navigationBarStyle] and [GlossThemeData.navigationStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.navigationBarStyle] and
+  /// [GlossThemeData.navigationStyle].
   final GlossStyle? style;
 
-  /// The bar's height, past the safe area.
+  /// The bar's height, without the safe area.
   static const double height = 68;
 
   @override
@@ -1085,17 +1050,17 @@ class GlossNavigationBar extends StatelessWidget {
   }
 }
 
-/// A Gloss rail: the grained chrome down a tablet's start side, the places
-/// stacked, the current one in a pocket pressed into it.
+/// The narrow navigation at the side of a tablet, with an icon and a label for
+/// each destination.
 ///
 /// ```dart
 /// GlossNavigationRail(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class GlossNavigationRail extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A rail over [destinations], [selectedIndex] current.
+  /// A rail with [destinations], [selectedIndex] selected.
   const GlossNavigationRail({
     super.key,
     required this.destinations,
@@ -1116,24 +1081,20 @@ class GlossNavigationRail extends StatelessWidget {
 
   final List<Widget>? _places;
 
-  /// The places.
+  /// The destinations.
   final List<GlossDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Something above the places: the app's mark.
+  /// Something above the destinations, such as a logo.
   final Widget? leading;
 
-  /// This rail's own style, over [GlossThemeData.navigationRailStyle] and [GlossThemeData.navigationStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.navigationRailStyle] and
+  /// [GlossThemeData.navigationStyle].
   final GlossStyle? style;
 
   /// The rail's width.
@@ -1186,18 +1147,17 @@ class GlossNavigationRail extends StatelessWidget {
   }
 }
 
-/// A Gloss sidebar: a grained panel down a desktop's start side, the places
-/// as rows; under the current one the panel's floor is lit, a jade gel
-/// level with it, its glyph jade. A pointer over a row shades it a breath.
+/// The wide navigation at the side of a desktop window, with a row for each
+/// destination.
 ///
 /// ```dart
 /// GlossSidebar(destinations: const [GlossDestination(icon: Icon(LucideIcons.house), label: Text('Today')), GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Recipes'))], selectedIndex: 0, onDestinationSelected: (index) {})
 /// ```
 class GlossSidebar extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A sidebar over [destinations], [selectedIndex] current.
+  /// A sidebar with [destinations], [selectedIndex] selected.
   const GlossSidebar({
     super.key,
     required this.destinations,
@@ -1220,27 +1180,23 @@ class GlossSidebar extends StatelessWidget {
 
   final List<Widget>? _places;
 
-  /// The places.
+  /// The destinations.
   final List<GlossDestination> destinations;
 
-  /// The current place.
+  /// The index of the selected destination.
   final int selectedIndex;
 
-  /// Called with the place chosen.
+  /// Called with the index of the destination pressed.
   final ValueChanged<int> onDestinationSelected;
 
-  /// Something above the places: the app's name.
+  /// Something above the destinations, such as the app's name.
   final Widget? header;
 
-  /// Something at the panel's foot: the account.
+  /// Something at the bottom, such as the account.
   final Widget? footer;
 
-  /// This sidebar's own style, over [GlossThemeData.sidebarStyle] and [GlossThemeData.navigationStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.sidebarStyle] and
+  /// [GlossThemeData.navigationStyle].
   final GlossStyle? style;
 
   /// The sidebar's width.
@@ -1294,47 +1250,26 @@ class GlossSidebar extends StatelessWidget {
   }
 }
 
-/// An app's frame in Gloss: its places along a phone's foot in the grained
-/// bottom bar, down a tablet's start side in the rail from 600 wide, and in
-/// the sidebar from 1024, each place keeping its own stack of pages (as
-/// Material's `NavigationBar`, `NavigationRail` and `NavigationDrawer`
-/// round a `Scaffold`). The current place sits in a pocket pressed into the
-/// bar or the rail, on the sidebar's floor lit. The app's one act
-/// ([action], a [GlossActKey]) is a jade gel key in the chrome, never over
-/// the page: the bar's last cell on a phone, under [header] (the app's
-/// [GlossBrand]) atop the rail and the sidebar. [footer] stands at the
-/// sidebar's foot (the account).
+/// An app's navigation: a bottom bar on a phone, a rail from 600 wide and a
+/// sidebar from 1024. Each destination keeps its own pages, built from
+/// [branches].
 ///
-/// Built on ui_core's [RawAdaptiveShell] at every width, the phone's bar
-/// included: the places are one tab stop, the arrows move along them, F6
-/// moves between them and the page, and a screen reader hears each as a tab
-/// ("Books, Tab 1 of 3"), the act a button of its own beside the tabs. A
-/// page pushed in a place keeps the rail or the sidebar beside it while the
-/// bar steps away ([hideBarOnPush]); back pops the place's own stack. Toasts
-/// keep clear of the bar and centre on the page beside a rail or a sidebar.
-///
-/// Each of [destinations] opens its root page from [branches], in order; a
-/// page pushes in its own place with `Navigator.of(context).push`, and one
-/// pushed on the app's root navigator covers the whole frame. An app on a
-/// router that keeps each place's navigator itself (go_router's
-/// `StatefulShellRoute`) uses [GlossAppShell.router].
+/// A page pushed with `Navigator.of(context).push` opens beside the navigation;
+/// on a phone it covers the bottom bar unless [hideBarOnPush] is false. Push it
+/// on the root navigator to cover everything. For go_router's
+/// `StatefulShellRoute` use [GlossAppShell.router].
 ///
 /// ```dart
 /// GlossAppShell(header: const GlossBrand('Shelf'), destinations: const [GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Books')), GlossDestination(icon: Icon(LucideIcons.settings), label: Text('Settings'))], branches: [(context) => const Text('Books'), (context) => const Text('Settings')])
 /// ```
 class GlossAppShell extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.appShellStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.appShellStyle].
   final GlossStyle? style;
 
-  /// A frame over [destinations], each opening its page from [branches].
+  /// Navigation with [destinations], each with its first page from [branches].
   const GlossAppShell({
     this.style,
     super.key,
@@ -1355,11 +1290,9 @@ class GlossAppShell extends StatefulWidget {
          'Each place has its root page.',
        );
 
-  /// A frame round [body], the page a router shows for the place at
-  /// [selectedIndex]: the router keeps each place's pages (go_router's
-  /// `StatefulNavigationShell`), and [onDestinationSelected] asks it for
-  /// another place. With [showBar] false a phone's bar steps away (a page
-  /// pushed over a place's root); a rail or a sidebar stays.
+  /// Navigation around [body], for a router that keeps the pages itself, such
+  /// as go_router's `StatefulNavigationShell`. Set [showBar] to false to hide a
+  /// phone's bar on a pushed page.
   ///
   /// ```dart
   /// GlossAppShell.router(destinations: const [GlossDestination(icon: Icon(LucideIcons.bookOpen), label: Text('Books')), GlossDestination(icon: Icon(LucideIcons.settings), label: Text('Settings'))], selectedIndex: 0, onDestinationSelected: (index) {}, body: const Text('Books'))
@@ -1380,49 +1313,45 @@ class GlossAppShell extends StatefulWidget {
        backBehavior = RawBranchBackBehavior.firstDestination,
        hideBarOnPush = false;
 
-  /// The app's places, two to five, in order, each a [GlossDestination] (its
-  /// glyph a widget); one with a [GlossDestination.key] carries it on its
-  /// cell.
+  /// The app's main pages, two to five.
   final List<GlossDestination> destinations;
 
-  /// Each place's root page, in [destinations]' order; null in
+  /// The first page of each destination, in the same order; null in
   /// [GlossAppShell.router].
   final List<WidgetBuilder>? branches;
 
-  /// The router's page for the current place; null in the branches form.
+  /// The router's current page, in [GlossAppShell.router].
   final Widget? body;
 
-  /// The place shown, when the page keeps it; null: the frame keeps its own,
-  /// starting at the first.
+  /// The selected destination; null keeps it inside, starting with the first.
   final int? selectedIndex;
 
-  /// Called with the place chosen (the one shown again included, which pops
-  /// it to its root).
+  /// Called with the index of the destination pressed. Pressing the selected
+  /// one goes back to its first page.
   final ValueChanged<int>? onDestinationSelected;
 
-  /// What heads the rail and the sidebar: the app's [GlossBrand].
+  /// What stands above the destinations in the rail and the sidebar: usually a
+  /// [GlossBrand].
   final Widget? header;
 
-  /// What stands at the sidebar's foot: the account, say.
+  /// What stands at the bottom of the sidebar, such as the account.
   final Widget? footer;
 
-  /// The app's one act, a [GlossActKey]: in a phone's bar, its last cell;
-  /// atop the rail and the sidebar, under [header].
+  /// The app's main action, a [GlossActKey]: at the end of the bottom bar, or
+  /// under [header] in the rail and the sidebar.
   final Widget? action;
 
-  /// The places' navigators' keys, to push in a place from outside (a
-  /// notification opening a record); null: the frame's own.
+  /// Navigator keys for the destinations, to push a page from outside, as from
+  /// a notification; null creates them.
   final List<GlobalKey<NavigatorState>>? navigatorKeys;
 
-  /// Where back goes from a place at its root page.
+  /// Where back goes from a destination's first page.
   final RawBranchBackBehavior backBehavior;
 
-  /// Whether a phone's bar steps away while a page is pushed over a place's
-  /// root (a rail or a sidebar stays). False keeps the bar under pushed
-  /// pages, as Cupertino's tab scaffold does.
+  /// Whether a pushed page hides the bottom bar on a phone.
   final bool hideBarOnPush;
 
-  /// In [GlossAppShell.router], whether a phone's bar stands.
+  /// Whether a phone's bottom bar is shown, in [GlossAppShell.router].
   final bool showBar;
 
   @override
@@ -1605,26 +1534,20 @@ class _GlossAppShellState extends State<GlossAppShell> {
   }
 }
 
-/// The app's name at the head of its places, letterpressed: in the title
-/// type where it fits (a sidebar), its first letter where it does not (a
-/// rail). A screen reader hears the name once, as a heading.
+/// The app's name above the navigation, or its first letter in a rail. A screen
+/// reader reads the name once, as a heading.
 ///
 /// ```dart
 /// const GlossBrand('Shelf')
 /// ```
 class GlossBrand extends StatelessWidget {
-  /// Largest text scale in this bar. A null value allows unrestricted scaling.
+  /// The largest text scale for the name; null sets no limit.
   final double? maxTextScale;
 
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.brandStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.brandStyle].
   final GlossStyle? style;
 
   /// The app's [name].
@@ -1702,28 +1625,21 @@ class GlossBrand extends StatelessWidget {
   }
 }
 
-/// The app's one act in its [GlossAppShell] (add, plan, capture): a jade gel
-/// key, the screen's standing invitation; with [accent] off a pearl one. In
-/// a phone's bar and atop a rail it is a round bead wearing [icon], [label]
-/// its tooltip and its name to a screen reader; in a desktop's sidebar a key
-/// with its glyph and its text.
+/// The app's main action in a [GlossAppShell], such as adding something: a
+/// round button with [icon] in a phone's bar and a rail, a button with [label]
+/// too in a sidebar. It is in the accent colour unless [accent] is false.
 ///
 /// ```dart
 /// GlossActKey(icon: const Icon(LucideIcons.plus), label: 'Add book', onPressed: () {})
 /// ```
 class GlossActKey extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.actKeyStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.actKeyStyle].
   final GlossStyle? style;
 
-  /// An act named [label], wearing [icon].
+  /// An action [label] with [icon].
   const GlossActKey({
     this.style,
     super.key,
@@ -1733,18 +1649,17 @@ class GlossActKey extends StatelessWidget {
     this.accent = true,
   });
 
-  /// Its glyph: an [Icon] (sized and coloured by the key), an SVG, a painted
-  /// mark.
+  /// The icon; an [Icon] takes the button's size and colour.
   final Widget icon;
 
-  /// Its text: on the sidebar's key, else its tooltip and name. Empty,
-  /// the bead wears its glyph alone at every width.
+  /// The label in a sidebar, elsewhere the tooltip and the name for a screen
+  /// reader. An empty one shows the icon alone everywhere.
   final String label;
 
-  /// Called when it is pressed; null puts it out of use.
+  /// Called when pressed; null disables the button.
   final VoidCallback? onPressed;
 
-  /// Whether it is the jade gel (true) or pearl.
+  /// Whether it is in the accent colour.
   final bool accent;
 
   @override
@@ -1789,23 +1704,20 @@ class GlossActKey extends StatelessWidget {
   }
 }
 
-/// Gloss's tabs: a capsule trough pressed into the surface with equal
-/// slots, and a pearl thumb that slides to the current tab on a spring.
-/// ui_core's tab bar runs them: one tab stop, Left and Right (mirrored in
-/// right to left), Home and End move between tabs, and a screen reader hears
-/// "Method, Tab 2 of 2".
+/// Tabs: a thumb slides to the selected one. They are one Tab stop with the
+/// arrow keys between them.
 ///
 /// ```dart
 /// GlossTabBar(tabs: const [Text('Ingredients'), Text('Method')], selectedIndex: 0, onTap: (index) {})
 /// ```
 class GlossTabBar extends StatefulWidget {
-  /// Largest text scale in this bar. A null value allows unrestricted scaling.
+  /// The largest text scale for the tabs; null sets no limit.
   final double? maxTextScale;
 
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Tabs reading [tabs], [selectedIndex] current.
+  /// Tabs labelled [tabs], [selectedIndex] selected.
   const GlossTabBar({
     this.maxTextScale = 1.5,
     super.key,
@@ -1816,24 +1728,19 @@ class GlossTabBar extends StatefulWidget {
     this.style,
   });
 
-  /// The tabs' words.
+  /// The tabs' labels.
   final List<Widget> tabs;
 
   /// The current tab.
   final int selectedIndex;
 
-  /// Called with the tab chosen.
+  /// Called with the index of the tab pressed.
   final ValueChanged<int> onTap;
 
-  /// Whether it fills its row; null fills below 600 px and hugs above.
+  /// Whether they fill their row; null does so in a window under 600 wide.
   final bool? expand;
 
-  /// This bar's own style, over [GlossThemeData.tabBarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.tabBarStyle].
   final GlossStyle? style;
 
   @override

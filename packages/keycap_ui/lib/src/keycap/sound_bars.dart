@@ -71,8 +71,8 @@ class KeycapSoundBars extends StatelessWidget {
   /// corners the well, `foreground` the keys that were heard, `edge` the ones
   /// still to come, `iconColor` the newest of a recording.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `shape`, `borderRadius`,
-  /// `corners` and `iconColor`.
+  /// Uses only `fill`, `foreground`, `edge`, `shape`, `borderRadius`, `corners`
+  /// and `iconColor`.
   final KeycapStyle? style;
 
   @override

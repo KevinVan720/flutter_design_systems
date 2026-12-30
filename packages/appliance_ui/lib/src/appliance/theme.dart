@@ -19,6 +19,11 @@ import 'shared/glyphs.dart';
 /// its component theme on [ApplianceThemeData], then from the look's own
 /// default.
 ///
+/// A component uses `fill`, `foreground`, `edge`, `side`, `shape`,
+/// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
+/// `fixedSize`, `textStyle`, `depth` and `shadows`. Where it uses others, its
+/// `style` says so.
+///
 /// ```dart
 /// final wide = ApplianceStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
 /// ```

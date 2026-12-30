@@ -91,8 +91,7 @@ class ComicCodeBlock extends StatelessWidget {
   /// This part's style, over [ComicComponentThemes.codeBlockStyle]: `fill` the
   /// panel, `edge` its line, `textStyle` the code.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `padding`.
   final ComicStyle? style;
 
   @override

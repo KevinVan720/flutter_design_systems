@@ -46,13 +46,13 @@ class MinimalFieldset extends StatelessWidget {
   /// The controls.
   final List<Widget> children;
 
-  /// The legend: what the controls answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A quiet line under the legend.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, or null.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether an answer is required: an asterisk, and "required" said after
@@ -219,17 +219,17 @@ class MinimalCheckboxGroup<T> extends StatelessWidget {
   /// off.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the boxes answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A quiet line under the legend.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong with the set, or null: every box's edge turns the
   /// destructive colour.
   final String? errorText;
 
-  /// Whether an answer is required.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// Whether an option takes a press; null: all do.
@@ -242,7 +242,7 @@ class MinimalCheckboxGroup<T> extends StatelessWidget {
   /// Down (the default) or along, wrapping.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   @override

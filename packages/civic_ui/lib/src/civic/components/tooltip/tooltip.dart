@@ -63,9 +63,7 @@ class CivicTooltip extends StatelessWidget {
 
   /// Overrides for this tooltip's look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
   /// The widest a tip stands before its text wraps.

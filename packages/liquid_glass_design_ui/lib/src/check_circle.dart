@@ -70,16 +70,16 @@ class GlassCheckCircle extends StatelessWidget {
   /// How it shows that it is checked: chosen, or done.
   final GlassCheckCircleStyle style;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus node, when the caller moves focus itself.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it is first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How wide the circle is at the usual size of text, in points; 17 where the parts have a Mac's sizes ([GlassSizes]).

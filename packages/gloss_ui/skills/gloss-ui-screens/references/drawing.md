@@ -11,22 +11,22 @@ Paint a widget only when nothing else shows what the screen needs. Take the firs
 
 ## What it stands on
 
-A curve, bars or a plan lie with their scale in a tray pressed into the porcelain,
-`GlossSpacing.regular - GlossMetrics.borderPadding` in from its rim: the example's `GlossSurface`, shallower by
-`.copyWith(lift: -.55)`. A strip is such a well itself, its pieces 4 in. A ring stands on the bare page.
+A curve, bars or a plan stand with their scale on a recessed panel, `GlossSpacing.regular - GlossMetrics.borderPadding` in from
+its edge: the example's `GlossSurface`, less deep with `.copyWith(lift: -.55)`. A strip is such a panel itself, with its pieces
+4 px in. A ring stands on the page.
 
 ## Colours
 
-- Main shape: jade gel, `glossGelOf(theme.colors.jade)`. Where one of many is chosen, it keeps its light and the others
-  cloud over: `glossGelOf(Color.lerp(theme.colors.jade, theme.colors.well, .65)!)`.
+- Main shape: the accent colour, `glossGelOf(theme.colors.jade)`. Where one of many is chosen, the others are pale:
+  `glossGelOf(Color.lerp(theme.colors.jade, theme.colors.well, .65)!)`.
 - A second kind: `glossGelOf(glossGelAt(theme.colors, null, 1))`, a third with `2`.
-- Less to more: gels from `Color.lerp(theme.colors.well, theme.colors.jade, .14)!` to `theme.colors.jade`.
-- Empty part: a hollow, `GlossSurfaceDecoration.well(theme.colors)`.
-- Now: a bar of gel, `GlossSurfaceDecoration.gel(theme.colors, radius: 3)`, 6 wide, taller than the strip.
+- Less to more: from `Color.lerp(theme.colors.well, theme.colors.jade, .14)!` to `theme.colors.jade`.
+- Empty part: `GlossSurfaceDecoration.well(theme.colors)`.
+- Now: a bar, `GlossSurfaceDecoration.gel(theme.colors, radius: 3)`, 6 wide and taller than the strip.
 - Good: `glossGelOf(glossToneColor(theme.colors, GlossBannerTone.success))`. Late or low:
   `glossGelOf(glossToneColor(theme.colors, GlossBannerTone.warning))`. Bad: `GlossSurfaceDecoration.ruby(theme.colors)`.
-- Grid and ground line: engraved, `theme.colors.hairline` and, 1 below it, `theme.colors.lip` at .6 of its strength.
-- Words: `theme.colors.text` for figures, `theme.colors.textSecondary` for the rest, never green.
+- Grid and base line: `theme.colors.hairline` and, 1 below it, `theme.colors.lip` at 60 % of its strength.
+- Text: `theme.colors.text` for numbers, `theme.colors.textSecondary` for the rest, never the accent colour.
 
 ## Line, ends, corners, fill
 
@@ -41,7 +41,7 @@ Paint pen(double width, Color ink, [double soft = 0]) => Paint()
   ..color = ink
   ..maskFilter = soft == 0 ? null : MaskFilter.blur(BlurStyle.normal, soft);
 
-/// A gel, a pearl or a well as [face], in any closed [shape].
+/// The surface [face] in any closed [shape].
 void glaze(
   Canvas canvas,
   GlossThemeData theme,
@@ -67,7 +67,7 @@ void glaze(
     ..drawPath(shape, pen(1, sunk ? c.hairline : face.edge));
 }
 
-/// A thread of [gel] along [line], left to right, and its light down to [foot].
+/// A line in [gel] along [line], left to right, and the area under it to [foot].
 void thread(
   Canvas canvas,
   GlossThemeData theme,
@@ -99,7 +99,7 @@ void thread(
     );
 }
 
-/// An arc of [ring]: its groove, or the [gel] in it.
+/// An arc of [ring]: its track, or the [gel] in it.
 void arc(
   Canvas canvas,
   GlossThemeData theme,
@@ -130,30 +130,30 @@ void arc(
 }
 ```
 
-- A thread is 3 wide. Between measured points it bends softly: `cubicTo` with both handles half way across, each level
-  with its point.
-- A point is a gel bead of radius 4.5, chosen or now 7.5.
-- A bar is a capsule of gel, .62 of its step and 28 at most, in a capsule of `theme.colors.well` as high as the plot,
-  rimmed in `theme.colors.wellShade`.
-- Cells lie 3 apart, their corners `glossCorner(theme, RawCorner.small)`, a quarter of their side at most. Turn a plan's
-  corners with `quadraticBezierTo`.
-- An arc is 10 wide in a groove 14 wide, both round at the ends, 270 degrees, open below. Now on it is a pearl bead 28
+- A line is 3 wide. Between measured points it curves softly: `cubicTo` with both handles halfway across, each level with its
+  point.
+- A point is a dot with a radius of 4.5, or 7.5 when chosen or now.
+- A bar has round ends, .62 of its step wide and at most 28, in a track of `theme.colors.well` as high as the plot, with an edge
+  of `theme.colors.wellShade`.
+- Cells are 3 apart, their corners `glossCorner(theme, RawCorner.small)`, at most a quarter of their side. Round the corners of
+  a plan with `quadraticBezierTo`.
+- An arc is 10 wide in a track 14 wide, both with round ends, 270 degrees, open at the bottom. Now is a round handle on it, 28
   across: `GlossSurfaceDecoration.pearl(theme.colors)`.
-- Right to left, flip the canvas, rings too.
+- In right-to-left, flip the canvas, rings too.
 
 ## Words
 
-- Large figure: `theme.textTheme.display` in `RawStatValue(fit: true, child: …)`, in an arc `theme.textTheme.headline`.
-- Label: `theme.textTheme.secondary`, above the figure, in an arc below it.
-- A scale: `theme.textTheme.caption` in `theme.colors.textSecondary`, 4 to 8 below the drawing, its figures tabular.
+- Large number: `theme.textTheme.display` in `RawStatValue(fit: true, child: …)`, in an arc `theme.textTheme.headline`.
+- Label: `theme.textTheme.secondary`, above the number, in an arc below it.
+- Scale: `theme.textTheme.caption` in `theme.colors.textSecondary`, 4 to 8 below the drawing, with tabular numbers.
 
 ## Foreign here
 
-- A mark in flat colour.
-- A bar, an arc or a piece that lies in no hollow.
-- A light from the side, a shadow that falls far.
-- Another gel for decoration.
-- A sharp corner, a dashed line.
+- A flat colour.
+- A bar, an arc or a piece without a track or a panel behind it.
+- Light from the side, or a shadow that falls far.
+- Another accent colour for decoration.
+- A sharp corner or a dashed line.
 
 ## In every drawing
 

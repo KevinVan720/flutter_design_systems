@@ -15,14 +15,14 @@ A date-time picker takes a day and a time as one answer.
 
 - `required DateTime? value`: The day and time, or null while none is set.
 - `required ValueChanged<DateTime?>? onChanged`: Called with the new day and time: once a typed figure changes it, or once OK closes the calendar.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `RawTimeOfDay? initialTime = const RawTimeOfDay(hour: 9, minute: 0)`: The time a day picked without one takes: 9:00.
 - `String? labelText`: The field's name: Call starts.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
-- `String? semanticLabel`: What a screen reader calls it when there is no `labelText`.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `bool Function(DateTime)? selectableDayPredicate`: Whether a day may be chosen; null: all between the bounds.
 - `bool? alwaysUse24HourFormat`: Whether the clock runs to 24; null follows the platform.
 - `bool autofocus = false`

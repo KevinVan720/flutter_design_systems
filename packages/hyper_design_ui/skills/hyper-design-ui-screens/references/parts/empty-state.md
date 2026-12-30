@@ -27,7 +27,7 @@ An empty state says what belongs in a place that has nothing in it yet.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
 - `double? weight`: How thick its lines are, in the units of its box; 1.75 when null, and finer where a part shows it large.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in Hyper's own theme, it does).
 
 `HyperTone`: `neutral`, `accent`, `success`, `warning`, `danger`

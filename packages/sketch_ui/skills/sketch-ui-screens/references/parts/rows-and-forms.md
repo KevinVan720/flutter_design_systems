@@ -9,7 +9,7 @@ Any control with its label over it and its help or error under it.
 - `required Widget child`: The control.
 - `String? labelText`: What the control is: drawn in the hand over it, and its name to a screen reader.
 - `Widget? label`: What the control is, drawn over it in place of `labelText` (a `Text` takes the label hand); a screen reader hears `labelText`, else its text.
-- `String? helperText`: Help under it.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: Help under it, in place of `helperText`.
 - `String? errorText`: What is wrong, under it; an empty string marks it wrong without text.
 - `Widget? error`: What is wrong, under it, in place of `errorText`; given, the field is wrong.
@@ -26,11 +26,11 @@ Controls that answer one question together, under one label.
 `SketchFieldset(…)`
 
 - `required List<Widget> children`: The controls.
-- `String? labelText`: The legend: what the controls answer.
-- `String? helperText`: A note under the controls.
-- `String? errorText`: What is wrong with the set, in the note's place, or null.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool required = false`: Whether an answer is required: a mark after the legend, "required" spoken.
-- `bool enabled = true`: Whether the controls take input.
+- `bool enabled = true`: Whether it can be used.
 - `Axis direction = Axis.vertical`: Down (the default) or along, wrapping.
 
 ## `SketchSwitchListTile`
@@ -60,5 +60,5 @@ A key that is hatched full while it is held, for what can't be undone.
 - `Widget? icon`: The glyph before the words; null: none.
 - `bool isDestructiveAction = false`: Whether it deletes something: its line, its words and the strokes that fill it are danger red.
 - `RawConfirmErrorCallback? onError`: Hears what `onConfirm` failed with; null: Flutter's error report does.
-- `FocusNode? focusNode`: Its focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `bool autofocus = false`: Whether it takes the keyboard's focus when it is first shown.

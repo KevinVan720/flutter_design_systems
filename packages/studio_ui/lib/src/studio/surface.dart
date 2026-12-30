@@ -2242,7 +2242,7 @@ class StudioLamp extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.lamp]: `fill` is its light, `edge` its bezel.
   ///
-  /// Reads only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `fill`, `edge`, `minimumSize`, `maximumSize` and `fixedSize`.
   final StudioStyle? style;
 
   /// Its diameter.
@@ -2587,9 +2587,7 @@ class StudioReadout extends StatelessWidget {
   /// Its style, over [StudioComponentThemes.readout]: `textStyle` over the theme's readout figures, `foreground` their
   /// light, `fill` and `edge` the glass, `padding` round the figures.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The least width of the window, so a changing figure keeps its frame.
@@ -2715,10 +2713,7 @@ class StudioGroove extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.groove].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// How far in from the start it begins.

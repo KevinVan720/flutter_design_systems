@@ -75,17 +75,14 @@ class FrostedButtonGroup extends StatelessWidget {
   /// The acts, start to end.
   final List<FrostedButtonGroupItem> items;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This part's style, over the theme's `components.buttonGroup`: its own
   /// surface's fill, edge or side, outline, shadows, depth and space
   /// ([FrostedStyled.isSurface]), its size, and its text and glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `depth` and
-  /// `shadows`.
+  /// Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -251,10 +248,6 @@ class FrostedKbd extends StatelessWidget {
 
   /// This part's style, over the theme's `components.kbd`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

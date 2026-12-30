@@ -13,7 +13,7 @@ A password field hides what is typed into it, and shows it when asked.
 
 `GlassPasswordField(…)`
 
-- `TextEditingController? controller`: The password; the field keeps its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `RawPasswordController? passwordController`: Whether the password shows, for an app that shows or hides it itself; the field keeps its own when null.
 - `String? hintText`: Words shown while it is empty.
@@ -28,7 +28,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `VoidCallback? onEditingComplete`: Called when editing is done.
 - `String? semanticLabel`: What a screen reader calls the field.
 - `String? errorText`: What was wrong with the password: the field empties and says so under it until a character is typed.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

@@ -21,9 +21,9 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `Widget? label`: `labelText` as a widget of the app's own, drawn in its place in the label's type and text colour; `labelText` (or a `Text`'s words) is the name a screen reader hears.
 - `String? hintText`: What the well says before anything is chosen (Select, by default).
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
-- `String? helperText`: A help line under the well.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: `helperText` as a widget of the app's own, drawn in its place in the help's type and text colour; `helperText` (or a `Text`'s words) is what a screen reader hears.
-- `String? errorText`: What is wrong, under the well in place of the `helperText`.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
 - `FocusNode? focusNode`
 - `bool autofocus = false`

@@ -63,8 +63,7 @@ class AppliancePanel extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.panelStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ApplianceStyle? style;
 
   /// The space a plate leaves round its content.
@@ -169,7 +168,7 @@ class ApplianceSectionHeader extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.sectionHeaderStyle]:
   /// `foreground`, `padding` and `textStyle`.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final ApplianceStyle? style;
 
@@ -265,8 +264,7 @@ class ApplianceListGroup extends StatelessWidget {
   ///
   /// `iconSize` doesn't apply: its rows set their own glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ApplianceStyle? style;
 
   @override
@@ -538,7 +536,7 @@ class ApplianceListTile extends StatelessWidget {
   /// Whether its action destroys something: printed in the danger colour.
   final bool isDestructiveAction;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The row's name for a screen reader, in place of its text.
@@ -546,9 +544,7 @@ class ApplianceListTile extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.listTileStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   /// How far a pressed row's key stands in from the plate's edges.

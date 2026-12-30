@@ -46,9 +46,8 @@ class Fluent2Dialog extends StatelessWidget {
   /// This dialog's own look, slot by slot, over its component theme
   /// ([Fluent2ThemeData.dialogTheme]): the slots its doc names.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconSize` and `tapTargetSize`. Also uses
+  /// `overlay`, `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The dialog's title; an empty one draws no head, and a screen reader

@@ -13,21 +13,21 @@ A password field hides what is typed into it, and shows it when asked.
 
 `KeycapPasswordField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: The field's focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `RawPasswordController? passwordController`: Whether the text shows; the field keeps its own when null.
 - `String? labelText`: The label above the field.
 - `Widget? label`: The label as a widget, in place of `labelText`'s text.
 - `Widget? helper`: Help as a widget, in place of `helperText`'s.
 - `Widget? error`: What is wrong as a widget, in place of `errorText`'s.
-- `String? hintText`: The text in the empty field.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint as a widget, in place of `hintText`'s text.
-- `String? helperText`: Help under the field.
-- `String? errorText`: What is wrong, under the field.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `ValueChanged<String>? onChanged`: Called when the text changes.
 - `ValueChanged<String>? onSubmitted`: Called when the reader submits.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What autofill may offer (a new password's hint for a sign-up).
-- `bool enabled = true`: Whether the field is on.
+- `bool enabled = true`: Whether it can be used.
 
 ## Check your typing
 

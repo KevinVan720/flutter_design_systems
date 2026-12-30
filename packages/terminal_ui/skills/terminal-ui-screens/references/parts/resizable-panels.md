@@ -21,7 +21,7 @@ Resizable panels are two panes with an edge between them that people can move.
 - `ValueChanged<double>? onChanged`: Receives the new split fraction.
 - `double minFirst = 0`: The minimum extent of the first pane.
 - `double minSecond = 0`: The minimum extent of the second pane.
-- `String? semanticLabel`: What a screen reader calls the divider.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Resize the panes
 

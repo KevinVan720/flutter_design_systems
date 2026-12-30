@@ -103,7 +103,7 @@ class AppliancePopover extends StatelessWidget {
   /// Builds what it holds; `close` shuts it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The plate's width.
@@ -114,10 +114,6 @@ class AppliancePopover extends StatelessWidget {
   final bool alignEnd;
 
   /// The plate's style, over [ApplianceThemeData.popoverStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -188,10 +184,6 @@ class ApplianceHoverCard extends StatelessWidget {
   final double width;
 
   /// The plate's style, over [ApplianceThemeData.popoverStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   /// Opens and closes the card from outside: a tap on [child] opens it on a phone, where no pointer rests; null keeps
@@ -262,9 +254,7 @@ class ApplianceTooltip extends StatelessWidget {
   ///
   /// `depth` doesn't apply: a tooltip's glass is flat.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `edge`.
   final ApplianceStyle? style;
 
   @override
@@ -476,14 +466,12 @@ class ApplianceMenu extends StatelessWidget {
   /// Builds the key that opens it; `anchor.toggle` opens and closes it.
   final Widget Function(BuildContext context, RawOverlayAnchor anchor) builder;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.menuStyle]: fill, foreground, textStyle (the rows).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -540,14 +528,12 @@ class ApplianceContextMenu extends StatelessWidget {
   /// What it is the menu of.
   final Widget child;
 
-  /// The menu's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.menuStyle]: fill, foreground, textStyle (the rows).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -633,9 +619,7 @@ class ApplianceBanner extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.bannerStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override

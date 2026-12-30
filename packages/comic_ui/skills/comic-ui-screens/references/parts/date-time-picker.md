@@ -15,11 +15,11 @@ A date-time picker takes a day and a time as one answer.
 
 - `required DateTime? value`: The day and time; null while there is none.
 - `required ValueChanged<DateTime?>? onChanged`: A day and a time committed or typed, or null when a figure is cleared; null turns the field off.
-- `required DateTime firstDate`: The first day it offers.
-- `required DateTime lastDate`: The last day it offers.
+- `required DateTime firstDate`: The first day that can be chosen.
+- `required DateTime lastDate`: The last day that can be chosen.
 - `String? labelText`: What it asks for, over it, and the dialog's title.
-- `String? helperText`: Help under it.
-- `String? errorText`: What is wrong, under it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool required = false`: Whether the label carries the form's required mark.
 - `DateTime? currentDate`: Today, marked in the calendar.
 - `ComicTime? initialTime = const ComicTime(9, 0)`: The time the popup offers while there is no value: 9:00. Null leaves it empty, so OK waits for one.

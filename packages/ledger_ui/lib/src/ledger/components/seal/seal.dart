@@ -97,8 +97,7 @@ class LedgerSeal extends StatelessWidget {
 
   /// Its look, over `components.seal`.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
   @override

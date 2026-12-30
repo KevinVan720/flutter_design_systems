@@ -38,7 +38,7 @@ class CivicSectionHeader extends StatelessWidget {
 
   /// Overrides for this heading's look.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final CivicStyle? style;
 
   @override

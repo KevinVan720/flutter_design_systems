@@ -14,15 +14,15 @@ A search field narrows a list to what matches the words typed into it.
 
 `PixelSearchField(…)`
 
-- `TextEditingController? controller`: The words; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The words over the well.
 - `String? hintText`: The words in the empty well.
 - `String? semanticLabel`: Its name for a screen reader when there is no labelText; "Search" when both are null.
 - `ValueChanged<String>? onChanged`: Called as the words change (and with '' when cleared).
 - `ValueChanged<String>? onSubmitted`: Called when the reader searches.
-- `bool enabled = true`: Whether it takes input.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`PixelGapY`](page.md), [`PixelText`](drawn-in-pixels.md).
 

@@ -1,5 +1,4 @@
-/// Gloss's text field: a well pressed into the porcelain, the text on its
-/// base, the label above it and help or an error under it.
+/// The text field.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -19,21 +18,16 @@ import 'parts/take_key.dart';
 import 'text_selection.dart';
 import 'theme.dart';
 
-/// A field's label: [text] in the label style, 8 px above its field.
+/// A field's label, 8 px above it.
 ///
 /// ```dart
 /// const GlossFieldLabel('Servings')
 /// ```
 class GlossFieldLabel extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.fieldLabelStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.fieldLabelStyle].
   final GlossStyle? style;
 
   /// The label [text].
@@ -47,7 +41,7 @@ class GlossFieldLabel extends StatelessWidget {
   /// The text.
   final String text;
 
-  /// Whether its field is on; off greys the text.
+  /// Whether it can be used.
   final bool enabled;
 
   @override
@@ -74,25 +68,20 @@ class GlossFieldLabel extends StatelessWidget {
   }
 }
 
-/// What stands under a field: its [errorText] in ruby (said as it appears), or
-/// else its [helperText].
+/// The text under a field: [errorText] in red, or else [helperText]. A screen
+/// reader reads an error when it appears.
 ///
 /// ```dart
 /// const GlossFieldMessage(helperText: 'As it shows on the recipe')
 /// ```
 class GlossFieldMessage extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.fieldMessageStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.fieldMessageStyle].
   final GlossStyle? style;
 
-  /// The [helperText] or the [errorText] under a field.
+  /// The [helperText] or [errorText] under a field.
   const GlossFieldMessage({
     this.style,
     super.key,
@@ -102,13 +91,13 @@ class GlossFieldMessage extends StatelessWidget {
     this.error,
   });
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong; it replaces [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Custom error content.
@@ -155,21 +144,16 @@ class GlossFieldMessage extends StatelessWidget {
   }
 }
 
-/// A Gloss text field: a well pressed into the page, rounded 12, the text
-/// on its base. Focus catches the light on its inner bevel. The [errorText]
-/// message appears in ruby below the well.
-///
-/// The caller owns a [controller] or [focusNode] it passes; without one the
-/// field makes its own and disposes it.
+/// A text field with a label above and a help or error text below.
 ///
 /// ```dart
 /// GlossTextField(labelText: 'Name', hintText: 'Your name', onChanged: (value) {})
 /// ```
 class GlossTextField extends StatefulWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A field, [labelText] above it.
+  /// A field with [labelText] above it.
   const GlossTextField({
     super.key,
     this.controller,
@@ -202,96 +186,94 @@ class GlossTextField extends StatefulWidget {
     this.style,
   });
 
-  /// The text; the field makes its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// The label above the field.
+  /// The label above it.
   final String? labelText;
 
   /// Custom label content.
   final Widget? label;
 
-  /// A format or an example in the empty field; never the label.
+  /// An example or a format, shown while the field is empty. Don't use it as
+  /// the label.
   final String? hintText;
 
-  /// How the text could go on, whole, from its first letter: while the caret is
-  /// at the end, what it adds stands after it, fainter. Tab takes it all, Alt
-  /// (Ctrl on Windows) with the arrow key one word, Escape hides it; typing the
-  /// same letters goes on with it. On a phone a small button beside it takes it.
-  /// Null: none.
+  /// How the text could go on: the whole text, from its first letter. What it
+  /// adds stands faintly after the caret while that is at the end. Tab takes
+  /// all of it, Alt (Ctrl on Windows) with the arrow key one word, and Escape
+  /// hides it; a phone shows a button.
   final String? suggestion;
 
   /// Custom hint content.
   final Widget? hint;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// Custom helper content.
   final Widget? helper;
 
-  /// What is wrong with the text, under the field in ruby.
+  /// The error text under it.
   final String? errorText;
 
   /// Custom error content.
   final Widget? error;
 
-  /// A glyph at the field's start (a search's lens).
+  /// An icon at the start.
   final Widget? prefixIcon;
 
-  /// Something at the field's end: a unit, a key.
+  /// Something at the end: a unit or a button.
   final Widget? suffix;
 
-  /// Whether the text is hidden (a password).
+  /// Whether the text is hidden, as a password is.
   final bool obscureText;
 
   /// The keyboard to show.
   final TextInputType? keyboardType;
 
-  /// The keyboard's action key.
+  /// The keyboard's action button.
   final TextInputAction? textInputAction;
 
-  /// How the text is capitalised as it is typed.
+  /// How text is capitalised while typing.
   final TextCapitalization textCapitalization;
 
-  /// What autofill may put here.
+  /// What autofill can offer.
   final Iterable<String>? autofillHints;
 
-  /// Rules on what may be typed.
+  /// Rules for what can be typed.
   final List<TextInputFormatter>? inputFormatters;
 
   /// Called as the text changes.
   final ValueChanged<String>? onChanged;
 
-  /// Called when the keyboard's action key is pressed.
+  /// Called when the keyboard's action button is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether the field takes words.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the text can be read and selected but not changed.
+  /// Whether the text can be selected but not changed.
   final bool readOnly;
 
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// The most lines it grows to; 1 for one line, null for any.
+  /// The most lines it grows to; null for no limit.
   final int? maxLines;
 
   /// The fewest lines it shows.
   final int? minLines;
 
-  /// What a screen reader calls the field, when not its [labelText].
+  /// The name for a screen reader; null uses [labelText].
   final String? semanticLabel;
 
-  /// This field's own style, over [GlossThemeData.textFieldStyle].
+  /// Its style, over [GlossThemeData.textFieldStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `alignment`, `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -566,23 +548,18 @@ class _GlossTextFieldState extends State<GlossTextField> {
   }
 }
 
-/// A [GlossTextField] in a [Form] (a [GlossForm]), as Material's
-/// `TextFormField` is: its [validator] runs when the form validates (or as
-/// [autovalidateMode] says) and what it returns stands under the well as the
-/// field's error, its well holding the ruby gel; [onSaved] hands the text over when the
-/// form saves, and resetting the form brings [initialValue] back. Keep the
-/// words in a [controller] or start them at [initialValue], not both.
+/// A [GlossTextField] in a [Form], as `TextFormField` is in Material:
+/// [validator] returns the error text and [onSaved] receives the value.
 ///
-/// With a controller, the field's initial value is the controller's text
-/// when it was last built; reset() restores it, writing it back into the
-/// controller, as Material's TextFormField does. To empty a form, call
-/// reset() and then clear the controllers.
+/// Give either a [controller] or an [initialValue]. Resetting the form brings
+/// back the initial value, also in the controller; to empty the fields, clear
+/// the controllers after `reset()`.
 ///
 /// ```dart
 /// GlossTextFormField(labelText: 'Title', validator: (v) => (v ?? '').trim().isEmpty ? 'Enter the title' : null, onSaved: (v) => title = v!)
 /// ```
 class GlossTextFormField extends FormField<String> {
-  /// A text field, [labelText] above it, that takes part in its [Form].
+  /// A text field that belongs to its [Form].
   GlossTextFormField({
     this.controller,
     String? initialValue,
@@ -661,12 +638,10 @@ class GlossTextFormField extends FormField<String> {
          },
        );
 
-  /// The text's controller, when the page keeps one; without it the field
-  /// keeps its own, started at the initial value.
+  /// The text; null creates a controller that starts with [initialValue].
   final TextEditingController? controller;
 
-  /// Called as the text changes, and with the initial words when the form
-  /// resets.
+  /// Called when the text changes, also when the form resets.
   final ValueChanged<String>? onChanged;
 
   @override

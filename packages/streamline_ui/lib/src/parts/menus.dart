@@ -68,7 +68,7 @@ class StreamlineMenuSurface extends StatelessWidget {
 
   Widget _build(BuildContext context) {
     final m = Metal.of(context);
-    Widget plate = InkPaint(
+    Widget plate = StreamlinePaint(
       painter: _PlatePainter(m, m.theme.shapes.menu),
       child: StreamlineSeat(
         child: ConstrainedBox(
@@ -311,13 +311,13 @@ class StreamlineSelect<T extends Object> extends StatelessWidget {
   /// Shown in the window while nothing is chosen.
   final String? hintText;
 
-  /// Help below the window.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below the window, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   String _label(T v) => items.firstWhere((i) => i.value == v).label;
@@ -518,7 +518,7 @@ class StreamlineMenu extends StatelessWidget {
   /// where it stands at the end of a row or a page.
   final RawPopoverAlign align;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.menuStyle]: as
@@ -678,7 +678,7 @@ class _Rule extends StatelessWidget {
     return SizedBox(
       height: 2,
       width: double.infinity,
-      child: InkPaint(painter: _RulePainter(m)),
+      child: StreamlinePaint(painter: _RulePainter(m)),
     );
   }
 }
@@ -789,7 +789,7 @@ class StreamlineMenuBar extends StatelessWidget {
   /// The menus, in order.
   final List<StreamlineMenuEntry> menus;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.menuBarStyle]: `foregroundColor` and
@@ -812,7 +812,7 @@ class StreamlineMenuBar extends StatelessWidget {
     return RawMenuBar(
       semanticLabel: semanticLabel,
       menus: [for (final e in menus) e._entry()],
-      barBuilder: (context, items) => InkPaint(
+      barBuilder: (context, items) => StreamlinePaint(
         painter: _PlatePainter(m, theme.shapes.row + 4),
         child: StreamlineSeat(
           child: Padding(
@@ -914,7 +914,7 @@ class StreamlineContextMenu extends StatelessWidget {
   /// What the menu is for.
   final Widget child;
 
-  /// What a screen reader calls the menu.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.menuStyle]: as
@@ -998,7 +998,7 @@ class ListKey extends StatelessWidget {
   /// The combobox's line.
   final RawComboboxField field;
 
-  /// Whether it takes a press.
+  /// Whether it can be used.
   final bool enabled;
 
   void _press(BuildContext context) {
@@ -1177,13 +1177,13 @@ class StreamlineMultiSelect<T extends Object> extends StatelessWidget {
   /// Shown while nothing is chosen.
   final String? hintText;
 
-  /// Help below it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, below it in the error ink, with the red jewel lit.
   final String? errorText;
 
-  /// Its focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [StreamlineThemeData.selectStyle]: as

@@ -243,7 +243,7 @@ class GlassTabBar extends StatelessWidget {
   /// shows as it is on any page; for someone who asks for more contrast as much darker or lighter as its name needs there.
   final Color? color;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called by Show Sidebar, a button with the sidebar's symbol at the start of a strip, as an iPad's tab bar has while the sidebar of its
@@ -1689,7 +1689,7 @@ class GlassSearchTab {
   /// Whether it opens a search field in the bar, as one made by [GlassSearchTab.field] does.
   final bool opensField;
 
-  /// The words searched for in the field; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// {@macro design.focusNode}

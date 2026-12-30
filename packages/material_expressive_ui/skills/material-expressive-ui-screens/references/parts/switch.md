@@ -18,8 +18,8 @@ A switch turns one setting on or off, at once.
 - `Widget? checkedIcon`: The thumb's content while on: an icon, sized 16dp and coloured by the switch (Compose's `thumbContent`).
 - `Widget? uncheckedIcon`: The thumb's content while off.
 - `String? semanticLabel`: Names the setting in both states.
-- `FocusNode? focusNode`: The focus node; one is made when null.
-- `bool autofocus = false`: Whether to take focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ExpressiveSwitch.mark(…)`: The switch alone, for a row that takes the tap itself (as `ExpressiveSwitchRow` does): no touch target, no ripple, no focus, no drag, only the 52 x 32dp track and thumb with its states' colours. Also takes `bool enabled = true`. Without `onChanged`, `focusNode`, `autofocus`.
 

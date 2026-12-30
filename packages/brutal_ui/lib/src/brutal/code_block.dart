@@ -87,9 +87,8 @@ class BrutalCodeBlock extends StatelessWidget {
   /// This part's style, over [BrutalThemeData.codeBlockStyle]: `fill` the
   /// panel, `edge` its rules, `textStyle` the code.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `textStyle`, `depth`, `shadows`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `iconColor`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `motion`.
   final BrutalStyle? style;
 
   @override

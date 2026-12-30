@@ -178,8 +178,8 @@ class LedgerRegister extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: the register is rows
   /// between rules, with no surface to round.
   ///
-  /// Reads only `edge`, `side`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `foreground`, `overlay`, `iconSize`, `depth` and
+  /// `shadows`.
   final LedgerStyle? style;
 
   @override
@@ -361,9 +361,7 @@ class LedgerDayGroup extends StatelessWidget {
 
   /// Its look, over `components.head`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -608,9 +606,7 @@ class LedgerTransactionRow extends StatelessWidget {
 
   /// Its look, over `components.row`.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `edge` and `overlay`.
   final LedgerStyle? style;
 
   @override

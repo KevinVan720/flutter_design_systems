@@ -88,7 +88,7 @@ class GlassTimeline extends StatefulWidget {
   /// Which of [entries] is now: those before it have passed, those after it are to come. All have passed, and none is now, when null.
   final int? index;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

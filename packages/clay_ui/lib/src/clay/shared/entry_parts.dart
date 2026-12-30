@@ -99,10 +99,10 @@ class ClayEntryText extends StatelessWidget {
   /// The text.
   final TextEditingController controller;
 
-  /// The focus.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// What the empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint in the empty field, as a widget. Used over [hintText].
@@ -121,13 +121,13 @@ class ClayEntryText extends StatelessWidget {
   /// Whether the text is hidden (a password).
   final bool obscureText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be read and copied but not changed.
   final bool readOnly;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard to show.
@@ -142,7 +142,7 @@ class ClayEntryText extends StatelessWidget {
   /// What autofill may offer.
   final Iterable<String>? autofillHints;
 
-  /// What a screen reader calls the field.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Over Clay's body style.
@@ -265,7 +265,7 @@ class ClayEntryWell extends StatelessWidget {
   /// The focus a tap on the well asks for.
   final FocusNode? focusNode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Before the text: a glyph.
@@ -399,26 +399,25 @@ class ClayFieldDecorator extends StatelessWidget {
   /// The field.
   final Widget child;
 
-  /// The label above the field.
+  /// The label above it.
   final String? labelText;
 
   /// The label above the field, as a widget: a [Text] takes Clay lettering. Used over [labelText].
   final Widget? label;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
   /// Help under the field, as a widget. Used over [helperText].
   final Widget? helper;
 
-  /// What is wrong, under the field in the danger text colour; it replaces
-  /// [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// What is wrong, as a widget, in the danger text colour; it replaces the help. Used over [errorText].
   final Widget? error;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The field's focus. The caller's, who disposes it.
@@ -431,7 +430,7 @@ class ClayFieldDecorator extends StatelessWidget {
   /// [ClayThemeData.fieldMessageStyle]: `foreground` the help (an error keeps
   /// the danger text colour), `textStyle` their surface.
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override

@@ -5,15 +5,12 @@ import 'package:ui_core/ui_core.dart';
 import 'parts/settle.dart';
 import 'theme.dart';
 
-/// A small piece that changes where it stands: a word, an icon, a line of text.
-/// When [value] changes, the old piece sinks into the porcelain and the new one
-/// rises in its place; the width follows. Changed back half way, it goes back
-/// the way it came. Under Reduce Motion the size changes at once and the pieces
-/// fade for a moment.
+/// Shows [builder]'s widget for [value], and moves from one to the next when it
+/// changes: a word, an icon or a line of text. With Reduce Motion on, it only
+/// fades.
 ///
-/// The old piece takes no taps and no focus and isn't read; a control that held
-/// the focus hands it to the new one. The change isn't announced: put a
-/// `Semantics(liveRegion: true)` round one a reader must hear at once.
+/// The change isn't announced; put it in a `Semantics(liveRegion: true)` where
+/// it should be.
 ///
 /// ```dart
 /// GlossSwap<bool>(
@@ -31,19 +28,19 @@ class GlossSwap<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What is shown; another value is a change.
+  /// What is shown; changing it plays the transition.
   final T value;
 
-  /// Builds the piece for a value.
+  /// Builds the widget for a value.
   final RawSwapBuilder<T> builder;
 
-  /// Where the pieces stand while the size moves; null: where the old one
-  /// stood, so in a button with room to spare the word keeps its place.
+  /// Where both stand while the size changes; where the old one stood when
+  /// null.
   final AlignmentGeometry? alignment;
 
-  /// This part's style, over [GlossThemeData.swapStyle].
+  /// Its style, over [GlossThemeData.swapStyle].
   ///
-  /// Reads only `motion`.
+  /// Uses only `motion`.
   final GlossStyle? style;
 
   @override

@@ -108,7 +108,7 @@ class FrostedTextField extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label over the well, and the field's spoken name.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -180,7 +180,7 @@ class FrostedTextField extends StatefulWidget {
   /// The text's controller, when the page keeps one.
   final TextEditingController? controller;
 
-  /// The field's focus, when the page keeps one.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// What the empty well says (What are you saving for?).
@@ -230,15 +230,13 @@ class FrostedTextField extends StatefulWidget {
   /// `shadows` and `depth` don't apply: the well is recessed glass with no
   /// lift of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `iconColor`. Also uses `overlay`.
   final FrostedStyle? style;
 
   /// The keyboard's done key.
   final TextInputAction? textInputAction;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -613,7 +611,7 @@ class FrostedTextArea extends StatelessWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label over the well, and the field's spoken name.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -630,10 +628,10 @@ class FrostedTextArea extends StatelessWidget {
   /// The text's controller, when the page keeps one.
   final TextEditingController? controller;
 
-  /// The field's focus, when the page keeps one.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text in the empty well.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in the empty field in
@@ -648,7 +646,7 @@ class FrostedTextArea extends StatelessWidget {
   /// reader hears.
   final Widget? helper;
 
-  /// What is wrong with the text, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// [errorText] as a widget of the app's own, drawn in its place in the
@@ -656,10 +654,10 @@ class FrostedTextArea extends StatelessWidget {
   /// a [Text]'s words) is what a screen reader hears.
   final Widget? error;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The longest the text may grow, in characters.
@@ -681,9 +679,7 @@ class FrostedTextArea extends StatelessWidget {
   /// `shadows` and `depth` don't apply: the well is recessed glass with no
   /// lift of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `iconColor`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -822,7 +818,7 @@ class FrostedAmountField extends StatefulWidget {
          'A field is named by labelText, label or both.',
        );
 
-  /// The label over the well, and the field's spoken name.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -849,10 +845,10 @@ class FrostedAmountField extends StatefulWidget {
   /// The keyboard it asks for; null: figures with a decimal point.
   final TextInputType? keyboardType;
 
-  /// The figure's controller, when the page keeps one.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus, when the page keeps one.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// What the empty well shows after the sign.
@@ -884,16 +880,14 @@ class FrostedAmountField extends StatefulWidget {
   /// the spoken name.
   final bool showLabel;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// This field's own style, over `FrostedThemeData.components.textField`: the well's fill, the ring's colour or a whole side, an overlay and its shape, each per state.
   /// `shadows` and `depth` don't apply: the well is recessed glass with no
   /// lift of its own.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `foreground`, `iconColor` and `iconSize`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -1619,16 +1613,16 @@ class FrostedSearchField extends StatefulWidget {
   /// Called with the query when the keyboard's search key is pressed.
   final ValueChanged<String>? onSubmitted;
 
-  /// The query's controller, when the page keeps one.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus, when the page keeps one.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The field's spoken name; null speaks [hintText].
   final String? labelText;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Where the clear goes instead of emptying the field: the page's own
@@ -1643,9 +1637,7 @@ class FrostedSearchField extends StatefulWidget {
 
   /// This field's own style: the pill's fill, its edge and its shape, each per state.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `iconColor`.
   final FrostedStyle? style;
 
   @override
@@ -1859,10 +1851,6 @@ class FrostedSearchLink extends StatelessWidget {
   /// This part's style, over the theme's `components.row`: its own surface's fill,
   /// edge or side, outline, shadows, depth and space ([FrostedStyled.isSurface]), its
   /// size, and its text and glyphs.
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -1985,10 +1973,6 @@ class FrostedPickerRow extends StatelessWidget {
 
   /// This part's style, over the theme's `components.row`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override
@@ -2209,9 +2193,7 @@ class FrostedNumberField extends StatelessWidget {
   /// `shadows` and `depth` don't apply: the well is recessed glass with no
   /// lift of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `iconSize`.
+  /// Doesn't use `iconColor`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -2706,7 +2688,7 @@ class FrostedSelect<T> extends StatefulWidget {
   /// {@macro frosted.autofocus}
   final bool autofocus;
 
-  /// The text over the well.
+  /// The label above it.
   final String? labelText;
 
   /// [labelText] as a widget of the app's own, drawn in its place in the
@@ -2721,7 +2703,7 @@ class FrostedSelect<T> extends StatefulWidget {
   /// its place.
   final Widget? hint;
 
-  /// A help line under the well.
+  /// The help text under it.
   final String? helperText;
 
   /// [helperText] as a widget of the app's own, drawn in its place in the
@@ -2729,7 +2711,7 @@ class FrostedSelect<T> extends StatefulWidget {
   /// reader hears.
   final Widget? helper;
 
-  /// What is wrong, under the well in place of the [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// [errorText] as a widget of the app's own, drawn in its place in the
@@ -2743,9 +2725,7 @@ class FrostedSelect<T> extends StatefulWidget {
   /// `shadows` and `depth` don't apply: the well is recessed glass with no
   /// lift of its own.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `foreground` and `iconColor`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -3002,10 +2982,10 @@ class FrostedDateField extends StatelessWidget {
   /// Hands over the day chosen in the calendar.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The first day the calendar offers; null leaves it open.
+  /// The first day that can be chosen; null sets no limit.
   final DateTime? firstDate;
 
-  /// The last day the calendar offers; null leaves it open.
+  /// The last day that can be chosen; null sets no limit.
   final DateTime? lastDate;
 
   /// What the well says before a day is chosen ("Select a date", by
@@ -3042,9 +3022,7 @@ class FrostedDateField extends StatelessWidget {
   /// `shadows` and `depth` don't apply: the well is recessed glass with no
   /// lift of its own.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `foreground` and `iconColor`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override
@@ -3179,13 +3157,13 @@ class FrostedDateRangeField extends StatelessWidget {
   /// Hands over the span chosen in the calendar, both its ends set.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// The first day the calendar offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day the calendar offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The day the calendar rings as today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names in the calendar, "Last 7 days", the one
@@ -3225,9 +3203,7 @@ class FrostedDateRangeField extends StatelessWidget {
   /// This field's own style, over `FrostedThemeData.components.textField`, as
   /// [FrostedDateField.style] reads it.
   ///
-  /// Reads only `fill`, `edge`, `overlay`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `foreground`, `iconColor`, `depth` and `shadows`. Also uses `overlay`.
   final FrostedStyle? style;
 
   @override

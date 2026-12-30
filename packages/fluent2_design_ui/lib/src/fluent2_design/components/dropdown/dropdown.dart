@@ -135,9 +135,7 @@ class Fluent2Select<T> extends StatefulWidget {
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `foreground`. Also uses `depth` and `shadows`.
   final Fluent2Style? style;
 
   /// The options, in order.
@@ -551,9 +549,8 @@ class Fluent2Combobox<T> extends StatefulWidget {
   /// ([Fluent2ThemeData.textFieldTheme]): the slots [Fluent2FieldFrame]
   /// names.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground` and `tapTargetSize`. Also uses `depth` and
+  /// `shadows`.
   final Fluent2Style? style;
 
   /// The options, in order.
@@ -569,7 +566,7 @@ class Fluent2Combobox<T> extends StatefulWidget {
   /// field's label.
   final String? semanticLabel;
 
-  /// The text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// [hintText] as a widget of the app's own, drawn in its place in the

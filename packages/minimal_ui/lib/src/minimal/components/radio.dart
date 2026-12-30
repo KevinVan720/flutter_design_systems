@@ -113,7 +113,7 @@ class MinimalRadio extends StatelessWidget {
   /// Choose this option; null turns the radio off.
   final VoidCallback? onPressed;
 
-  /// What a screen reader hears for it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The circle's diameter.
@@ -124,7 +124,7 @@ class MinimalRadio extends StatelessWidget {
   /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
   final MinimalStyle? style;
 
-  /// Its focus; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// {@macro minimal.autofocus}

@@ -71,7 +71,7 @@ class ApplianceCheckbox extends StatelessWidget {
   /// Whether null (mixed) is a state of its own.
   final bool tristate;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -79,9 +79,7 @@ class ApplianceCheckbox extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The key's side.
@@ -240,7 +238,7 @@ class ApplianceCheckboxGroup<T> extends StatelessWidget {
   /// The question the keys answer, over them.
   final String? labelText;
 
-  /// Help under the keys.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the keys beside the fault lamp; null while the
@@ -260,9 +258,7 @@ class ApplianceCheckboxGroup<T> extends StatelessWidget {
   /// The keys' style, over [ApplianceThemeData.toggleStyle], as
   /// [ApplianceCheckbox] reads it.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -499,24 +495,22 @@ class ApplianceRadio<T> extends StatefulWidget {
   /// This radio's value.
   final T value;
 
-  /// Whether it takes presses, in a group that takes them.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus as it mounts.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style, over [ApplianceThemeData.toggleStyle]. A radio key is round
   /// unless a style gives it an outline of its own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The key's diameter.
@@ -730,14 +724,12 @@ class ApplianceRadioGroup<T> extends StatelessWidget {
   /// by default.
   final Axis direction;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The keys' style, over [ApplianceThemeData.toggleStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1041,7 +1033,7 @@ class ApplianceSwitch extends StatelessWidget {
   /// Called with the next value; null disables it.
   final ValueChanged<bool>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -1053,9 +1045,7 @@ class ApplianceSwitch extends StatelessWidget {
   ///
   /// `padding` doesn't apply: the cap rides the slot's whole length.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`, `shadows`
-  /// and `tapTargetSize`.
+  /// Doesn't use `textStyle`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// The slot's size.
@@ -1435,14 +1425,12 @@ class ApplianceSegmentedButton<T> extends StatelessWidget {
   /// Whether it spans its column; null: below 600 px wide it does.
   final bool? expand;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style, over [ApplianceThemeData.selectorStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   final bool _tabs;
@@ -1925,9 +1913,7 @@ class ApplianceTabBar<T> extends StatelessWidget {
   /// Its style, over [ApplianceThemeData.tabBarStyle], then
   /// [ApplianceThemeData.selectorStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -2222,9 +2208,7 @@ class ApplianceStepper extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.stepperStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding`. Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   // A key's name: the words given, before what it counts; else what it counts

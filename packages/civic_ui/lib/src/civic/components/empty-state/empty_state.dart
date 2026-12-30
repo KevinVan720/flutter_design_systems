@@ -60,7 +60,7 @@ class CivicEmptyState extends StatelessWidget {
 
   /// Overrides for this state's look.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// Uses only `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and
   /// `textStyle`.
   final CivicStyle? style;
 

@@ -38,7 +38,7 @@ class WeMenuBar extends StatelessWidget {
   /// The menus, each an entry with entries of its own.
   final List<WeMenuEntry> menus;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [WeThemeData.menuStyle]: the menus' ground and
@@ -151,7 +151,7 @@ class WeContextMenu extends StatelessWidget {
   /// The menu's rows.
   final List<WeMenuEntry> entries;
 
-  /// The menu's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [WeThemeData.menuStyle]: the ground, the rows' words and

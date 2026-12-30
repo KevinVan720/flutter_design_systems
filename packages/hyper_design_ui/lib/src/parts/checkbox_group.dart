@@ -62,10 +62,10 @@ class HyperCheckboxGroup<T> extends StatelessWidget {
   /// The group's name.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether at least one has to be on.

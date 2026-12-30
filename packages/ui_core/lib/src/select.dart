@@ -429,10 +429,10 @@ class RawSelect<T extends Object> extends StatefulWidget {
   /// ([RawSelectPresentation.popover]).
   final RawSelectPresentation<T>? presentation;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// The field's focus; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether the pointer over a row moves the keyboard focus there, so one row

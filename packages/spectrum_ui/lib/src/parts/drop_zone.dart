@@ -50,7 +50,7 @@ class SpectrumDropZone extends StatelessWidget {
   /// place of what is there.
   final String? replaceMessage;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.dropZoneStyle]: the ground, the dashes,

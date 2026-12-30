@@ -556,13 +556,7 @@ class ExpressiveIconButton extends StatelessWidget {
 
   /// Stateful visual overrides before the icon-button theme.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The size: XS–XL. L and XL are hero sizes.
@@ -587,10 +581,10 @@ class ExpressiveIconButton extends StatelessWidget {
   /// after it).
   final String? tooltip;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The container an icon button of [size] and [width] draws (Compose's
@@ -763,11 +757,7 @@ class ExpressiveIconToggleButton extends StatelessWidget {
 
   /// Stateful visual overrides before the icon-button theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// The size: XS–XL. L and XL are hero sizes.
@@ -793,10 +783,10 @@ class ExpressiveIconToggleButton extends StatelessWidget {
   /// after it).
   final String? tooltip;
 
-  /// The focus node; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether to take focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

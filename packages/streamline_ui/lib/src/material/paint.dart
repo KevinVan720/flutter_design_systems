@@ -5,7 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import 'ink.dart';
 
-export 'ink.dart' show Ink, InkPaint, Inking, Outline;
+export 'ink.dart' show Ink, StreamlinePaint, Inking, Outline;
 
 /// A soft shadow under [r]; what is painted over it next, all opaque, is
 /// [under].

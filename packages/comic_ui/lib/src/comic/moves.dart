@@ -53,9 +53,7 @@ class ComicNavigationDrawer extends StatelessWidget {
   ///
   /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foreground` and `textStyle`. Also uses `shadows` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// How wide it stands where its parent leaves the width open, beside the page in a `Row`; a parent that bounds the
@@ -227,10 +225,6 @@ class ComicTabBar extends StatefulWidget {
   final List<String>? semanticLabels;
 
   /// This tab bar's style, over [ComicComponentThemes.tabBarStyle]: fill (the trough; at selected, the thumb), side or edge (its border), shape, foreground and textStyle (the tabs' words); its size properties set the tabs' height, never under the smallest tap target.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// Tab labels in reading order.
@@ -508,7 +502,7 @@ class ComicPageDots extends StatelessWidget {
   ///
   /// `padding` doesn't apply: the dots stand on a fixed pitch, each in its own target.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius` and `corners`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// Number of pages.
@@ -517,7 +511,7 @@ class ComicPageDots extends StatelessWidget {
   /// Current page position.
   final int selectedIndex;
 
-  /// The group's accessible label.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Selects a page; absent means display only.
@@ -801,10 +795,6 @@ class ComicStepProgress extends StatelessWidget {
        assert(currentStep < count);
 
   /// This step progress's style, over [ComicComponentThemes.stepProgressStyle]: fill (a step; at selected, the steps done), foreground and textStyle (the name), side or edge, shape and padding (each step).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// Total steps.
@@ -938,9 +928,7 @@ class ComicNavigationRail extends StatelessWidget {
   ///
   /// `depth` doesn't apply: a bar stands flat in the page, with no plate to scale.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `foreground` and `textStyle`. Also uses `shadows` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// Destinations in reading order.
@@ -1089,9 +1077,7 @@ class ComicBreadcrumb extends StatelessWidget {
   ///
   /// `side` doesn't apply: a crumb is a link, with no border.
   ///
-  /// Reads only `foreground`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `tapTargetSize`.
+  /// Doesn't use `fill` and `edge`. Also uses `tapTargetSize`.
   final ComicStyle? style;
 
   /// The steps, the root first and the current page last.
@@ -1235,9 +1221,7 @@ class ComicPagination extends StatelessWidget {
 
   /// This pagination's style, over [ComicComponentThemes.paginationStyle]: fill (the steps), foreground (their numbers), side or edge (their borders), shape.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ComicStyle? style;
 
   /// How many pages there are.

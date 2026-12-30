@@ -62,10 +62,10 @@ class CarbonThumbnail extends StatelessWidget {
   /// What a screen reader says; null: the image's title.
   final String? semanticLabel;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// This picture's style, over [CarbonThemeData.mediaStyle].

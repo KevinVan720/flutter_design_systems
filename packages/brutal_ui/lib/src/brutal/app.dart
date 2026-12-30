@@ -323,7 +323,7 @@ class BrutalApp extends StatefulWidget {
   /// the app's own (built with `RawNamedPalette`); null, Brutal's own.
   final RawNamedPalette? palette;
 
-  /// The brightness to draw in; null follows the device.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How tight the controls stand, in light and dark mode; null keeps the

@@ -41,10 +41,10 @@ class HologramField extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// The label over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// The error under it, in place of the help; '' for an error with no
@@ -54,7 +54,7 @@ class HologramField extends StatelessWidget {
   /// Whether a value is required (a star after the label).
   final bool required;
 
-  /// Whether the control can be used.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The control's focus node, for the label's tap.
@@ -213,16 +213,16 @@ class HologramTextField extends StatefulWidget {
   /// The text's controller; the field keeps its own when null.
   final TextEditingController? controller;
 
-  /// The focus node; the field keeps its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The label over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Words shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// The error under it; '' for an error with no words.
@@ -243,7 +243,7 @@ class HologramTextField extends StatefulWidget {
   /// Whether its text is hidden (a password).
   final bool obscureText;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard it asks for.
@@ -286,7 +286,7 @@ class HologramTextField extends StatefulWidget {
   /// Called when editing completes.
   final VoidCallback? onEditingComplete;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Checks its text in a form.
@@ -298,7 +298,7 @@ class HologramTextField extends StatefulWidget {
   /// When the form checks it.
   final AutovalidateMode? autovalidateMode;
 
-  /// Whether a value is required.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// The menu over a selection: Hologram's ([HologramTextContextMenu])

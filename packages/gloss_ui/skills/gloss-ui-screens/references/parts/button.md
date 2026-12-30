@@ -22,9 +22,9 @@ A button runs an action on the current screen.
 - `bool autofocus = false`
 - `VoidCallback? onLongPress`: Receives a sustained press.
 
-`GlossButton.filled(…)`: The jade gel key: the one action a screen is for.
+`GlossButton.filled(…)`: A button in the accent colour, for the one main action on a screen.
 
-`GlossButton.text(…)`: Letterpressed words with no key: the least action, a link-like one, and a destructive one where it lives.
+`GlossButton.text(…)`: A button without a surface, for the least important action.
 
 ## Save a draft
 

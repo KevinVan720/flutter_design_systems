@@ -533,7 +533,7 @@ class SpectrumColorSwatches extends StatelessWidget {
   /// The room between two.
   final double spacing;
 
-  /// What a screen reader calls them.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

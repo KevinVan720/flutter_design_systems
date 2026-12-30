@@ -139,7 +139,7 @@ class StudioFader extends StatefulWidget {
   /// (up to 20), else 10.
   final int? ticks;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How a screen reader says a value.
@@ -153,8 +153,9 @@ class StudioFader extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.fader].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `padding`, `alignment`,
+  /// `textStyle`, `iconSize`, `mouseCursor`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final StudioStyle? style;
 
   /// The slot's thickness.
@@ -706,7 +707,7 @@ class StudioKnob extends StatefulWidget {
   /// Its detents; null turns freely.
   final int? divisions;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How a screen reader says a value.
@@ -720,7 +721,7 @@ class StudioKnob extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.knob].
   ///
-  /// Reads only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
   final StudioStyle? style;
 
   /// Its diameter.
@@ -1318,15 +1319,14 @@ class StudioMeter extends StatelessWidget {
   /// Its thickness across.
   final double thickness;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style (its `fill`, the lit segments), over
   /// [StudioComponentThemes.meter].
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and
-  /// `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `alignment`, `textStyle`,
+  /// `iconSize`, `mouseCursor`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   @override

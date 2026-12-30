@@ -1,5 +1,4 @@
-/// Gloss's chat bubble: [GlossMessageBubble], one message on a glazed
-/// bead.
+/// The chat bubble.
 library;
 
 import 'package:flutter/foundation.dart';
@@ -15,28 +14,21 @@ import 'theme.dart';
 export 'package:ui_core/ui_core.dart'
     show RawChatMessage, RawChatRunPosition, RawChatSide, RawChatStatus;
 
-/// One chat message on a glazed bead, rounded 18: white pearl for an
-/// incoming message at the reading start, the jade gel for the app user's
-/// own at the end, glossy and lit from inside, at most four fifths of the
-/// width.
+/// A chat message: off-white at the start for one received, in the accent
+/// colour at the end for the user's own.
 ///
-/// A run of one sender's messages ([position]; work it out from a list with
-/// [RawChatMessage.runPositionsOf]) stands close together: the [sender]'s
-/// name over the first incoming one, the time and the [status] (its glyph
-/// and words) under the last, and a step of space after it. A message that
-/// could not be sent is set in the ruby gel instead of the jade (no rim) and
-/// says "Not sent" under it, with a Try again button when [onRetry] is given.
+/// Messages by one sender stand close together when you give each its
+/// [position], from [RawChatMessage.runPositionsOf]. The [sender] is shown
+/// above the first, the time and [status] below the last. A failed message is
+/// red, with a "Try again" button when [onRetry] is given.
 ///
-/// A screen reader hears one node: "Ana, On my way, 9:41 AM" or "You, See
-/// you at six, 9:41 AM, Read"; a failed message with [onRetry] has a Try
-/// again action. Wrap it in a [GlossContextMenu] for Copy, Reply and Delete
-/// on a long press, a right click or the menu key.
+/// For Copy, Reply and Delete put it in a [GlossContextMenu].
 ///
 /// ```dart
 /// GlossMessageBubble(side: RawChatSide.outgoing, text: 'See you at six', time: sentAt, status: RawChatStatus.read)
 /// ```
 class GlossMessageBubble extends StatelessWidget {
-  /// A message reading [text], sent from [side].
+  /// A message [text] from [side].
   const GlossMessageBubble({
     super.key,
     required this.side,
@@ -50,35 +42,34 @@ class GlossMessageBubble extends StatelessWidget {
     this.style,
   });
 
-  /// Who sent it: [RawChatSide.outgoing] is the app user's.
+  /// Who sent it; [RawChatSide.outgoing] is the user.
   final RawChatSide side;
 
-  /// The message's words: drawn, and read.
+  /// The text, shown and read by a screen reader.
   final String text;
 
-  /// What the message holds, in [text]'s place (a photo); [text] still
-  /// names it for a screen reader.
+  /// Content in place of the text, such as a photo; a screen reader still reads
+  /// [text].
   final Widget? child;
 
-  /// Where it sits in its sender's run.
+  /// Its place among the messages by the same sender.
   final RawChatRunPosition position;
 
-  /// Who sent an incoming message, over the first of a run; an outgoing
-  /// one is the user's ("You").
+  /// The sender's name, shown above the first of their messages.
   final String? sender;
 
-  /// When it was sent, under the last of a run on the reader's clock.
+  /// When it was sent, shown below the last of a sender's messages.
   final DateTime? time;
 
-  /// What became of an outgoing message.
+  /// Whether the user's own message was sent, read or failed.
   final RawChatStatus? status;
 
-  /// Sends a failed message again: a Try again button under it.
+  /// Sends a failed message again; null leaves out the button.
   final VoidCallback? onRetry;
 
-  /// The bead's style.
+  /// The bubble's style.
   ///
-  /// Reads only `foreground`, `side` and `padding`.
+  /// Uses only `foreground`, `side` and `padding`.
   final GlossStyle? style;
 
   @override

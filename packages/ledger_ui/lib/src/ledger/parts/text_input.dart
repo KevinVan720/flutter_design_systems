@@ -40,7 +40,7 @@ class LedgerTextInput extends StatefulWidget {
   /// disposes one it was given.
   final TextEditingController? controller;
 
-  /// What stands while the input is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// How the text could go on, whole, from its first letter: while the caret is
@@ -63,7 +63,7 @@ class LedgerTextInput extends StatefulWidget {
   /// restarts its text input, and a browser's then takes no typing.
   final VoidCallback? onEditingComplete;
 
-  /// The input's focus; never disposed when given.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether the input takes the focus when it first stands.

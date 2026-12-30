@@ -42,17 +42,12 @@ class StudioProgressBar extends StatefulWidget {
   });
 
   /// Its style, over [StudioComponentThemes.progressBar].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// How far, 0 to 1; null while it cannot say.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many segments.
@@ -235,10 +230,7 @@ class StudioLampRing extends StatelessWidget {
 
   /// Its style, over [StudioComponentThemes.lampRing].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// How far round it is lit, 0 to 1.
@@ -250,7 +242,7 @@ class StudioLampRing extends StatelessWidget {
   /// How many lamps round it.
   final int lamps;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -303,16 +295,13 @@ class StudioSpinner extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.spinner].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// Its diameter.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -455,10 +444,7 @@ class StudioSkeleton extends StatefulWidget {
 
   /// Its style, over [StudioComponentThemes.skeleton].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `depth`.
   final StudioStyle? style;
 
   /// Its width; null fills the width it is given (160 in a [Row], which gives
@@ -563,11 +549,6 @@ class StudioStatusView extends StatelessWidget {
   }) : _kind = _StatusKind.empty;
 
   /// Its style, over [StudioComponentThemes.statusView].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// Something failed.
@@ -751,11 +732,6 @@ class StudioBanner extends StatelessWidget {
   });
 
   /// Its style, over [StudioComponentThemes.banner].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows`, `backgroundBuilder` and `foregroundBuilder`.
   final StudioStyle? style;
 
   /// What it says.

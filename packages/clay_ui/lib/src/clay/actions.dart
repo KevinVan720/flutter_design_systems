@@ -79,7 +79,7 @@ class ClayButtonGroup extends StatelessWidget {
   /// The keys, in order.
   final List<ClayButtonGroupItem> items;
 
-  /// What a screen reader calls the toolbar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the keys show their glyphs only (each item needs an icon).
@@ -88,9 +88,7 @@ class ClayButtonGroup extends StatelessWidget {
   /// This group's own style, over [ClayThemeData.buttonGroupStyle]: `fill`
   /// the slab, `foreground` the text.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -400,7 +398,7 @@ class ClayToggle<T> {
   /// its text colour.
   final Widget? icon;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 }
 
@@ -445,15 +443,11 @@ class ClayToggleGroup<T> extends StatelessWidget {
   /// Whether the toggles show their glyphs only.
   final bool iconsOnly;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This group's own style, over [ClayThemeData.toggleGroupStyle]: `fill`
   /// what is on.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override
@@ -679,9 +673,7 @@ class ClaySplitButton extends StatelessWidget {
   /// This key's own style, over [ClayThemeData.splitButtonStyle]: `fill`
   /// the slab, `foreground` the text.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -821,13 +813,13 @@ class ClayLink extends StatelessWidget {
   /// What it does; null disables it.
   final VoidCallback? onPressed;
 
-  /// Its focus node, for an app that moves the focus itself.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// This link's own style, over [ClayThemeData.linkStyle].
   ///
-  /// Reads only `foreground`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `iconSize`. Also uses `tapTargetSize`.
   final ClayStyle? style;
 
   @override
@@ -934,14 +926,12 @@ class ClayKbd extends StatelessWidget {
   /// What is printed on the cap.
   final String label;
 
-  /// What a screen reader says for it; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// This cap's own style, over [ClayThemeData.kbdStyle].
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `iconSize`.
   final ClayStyle? style;
 
   @override

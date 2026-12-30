@@ -14,33 +14,33 @@ A text field takes an answer of a few words on one line.
 
 `GlossTextField(…)`
 
-- `TextEditingController? controller`: The text; the field makes its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `Widget? label`: Custom label content.
 - `String? labelText`: Visible name of the editable field.
 - `Widget? hint`: Custom hint content.
-- `String? hintText`: A format or an example in the empty field; never the label.
+- `String? hintText`: An example or a format, shown while the field is empty.
 - `String? suggestion`: The whole text as it could go on. The part after the caret shows dimmed.
 - `Widget? helper`: Custom helper content.
-- `String? helperText`: Help under the field.
+- `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
-- `String? errorText`: What is wrong with the text, under the field in ruby.
-- `Widget? prefixIcon`: A glyph at the field's start (a search's lens).
-- `Widget? suffix`: Something at the field's end: a unit, a key.
-- `bool obscureText = false`: Whether the text is hidden (a password).
+- `String? errorText`: The error text under it.
+- `Widget? prefixIcon`: An icon at the start.
+- `Widget? suffix`: Something at the end: a unit or a button.
+- `bool obscureText = false`: Whether the text is hidden, as a password is.
 - `TextInputType? keyboardType`: The keyboard to show.
-- `TextInputAction? textInputAction`: The keyboard's action key.
-- `TextCapitalization textCapitalization = TextCapitalization.none`: How the text is capitalised as it is typed.
-- `Iterable<String>? autofillHints`: What autofill may put here.
-- `List<TextInputFormatter>? inputFormatters`: Rules on what may be typed.
+- `TextInputAction? textInputAction`: The keyboard's action button.
+- `TextCapitalization textCapitalization = TextCapitalization.none`: How text is capitalised while typing.
+- `Iterable<String>? autofillHints`: What autofill can offer.
+- `List<TextInputFormatter>? inputFormatters`: Rules for what can be typed.
 - `ValueChanged<String>? onChanged`: Updates the draft heading after each edit.
-- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action key is pressed.
-- `bool enabled = true`: Whether the field takes words.
-- `bool readOnly = false`: Whether the text can be read and selected but not changed.
+- `ValueChanged<String>? onSubmitted`: Called when the keyboard's action button is pressed.
+- `bool enabled = true`: Whether it can be used.
+- `bool readOnly = false`: Whether the text can be selected but not changed.
 - `bool autofocus = false`
-- `int? maxLines = 1`: The most lines it grows to; 1 for one line, null for any.
+- `int? maxLines = 1`: The most lines it grows to; null for no limit.
 - `int? minLines`: The fewest lines it shows.
-- `String? semanticLabel`: What a screen reader calls the field, when not its `labelText`.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
 
 Used with it: [`GlossButton`](button.md).
 

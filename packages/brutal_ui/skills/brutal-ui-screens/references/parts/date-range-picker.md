@@ -17,14 +17,14 @@ A date range picker takes a first and a last day.
 - `required ValueChanged<BrutalDateRange>? onChanged`: Receives the chosen interval.
 - `required DateTime firstDate`: First available day.
 - `required DateTime lastDate`: Last available day.
-- `String? labelText`: The text over the field.
+- `String? labelText`: The label above it.
 - `String? hintText`: What the empty field says; null says the reader's word for picking a date (`RawWidgetsLocalizations.datePickerHelpText`, "Select date").
-- `String? helperText`: Help under the field.
-- `String? errorText`: What is wrong, under the field in red.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, over `labelText`; a `Text` reads as its text.
 - `Widget? helper`: The help as a widget, over `helperText`.
 - `Widget? error`: The error as a widget, over `errorText`; it marks the box as an error.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 
 ## Its pieces

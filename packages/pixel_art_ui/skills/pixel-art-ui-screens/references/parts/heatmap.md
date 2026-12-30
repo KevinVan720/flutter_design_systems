@@ -25,8 +25,8 @@ A heatmap shows amounts as colours in a grid of rows and columns.
 - `String? semanticSummary`: The data in a sentence for a screen reader, in place of its own.
 - `bool showLegend = true`: Whether the scale's key stands under the cells: its steps, with the least and the greatest value at their ends.
 - `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What a tap or a drag does; tapOnly leaves drags to a list that scrolls.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

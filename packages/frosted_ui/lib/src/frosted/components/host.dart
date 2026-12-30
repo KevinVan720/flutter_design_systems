@@ -64,7 +64,7 @@ class FrostedHost extends StatelessWidget {
   /// ```
   final FrostedDensity? density;
 
-  /// Pins the appearance; null follows the platform.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// The platform whose behaviour Frosted's parts follow (scroll physics, text

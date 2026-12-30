@@ -174,9 +174,7 @@ class TermSelect<T> extends StatefulWidget {
   /// frame or the brackets), `foreground` (the value) and `textStyle` (its
   /// colour and weight). The menu's rows read [TermComponentThemes.menu].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `fill` and `alignment`.
   final TermStyle? style;
 
   @override

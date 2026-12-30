@@ -53,10 +53,10 @@ class AntFloatButton extends StatelessWidget {
   /// Whether it is a rounded square.
   final bool square;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its states, to read or to set.

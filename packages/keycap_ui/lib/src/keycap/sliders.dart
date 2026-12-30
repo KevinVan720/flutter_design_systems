@@ -226,7 +226,7 @@ class KeycapSlider extends StatefulWidget {
   /// How many steps the slot has; smooth when null.
   final int? divisions;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The value as text, for a screen reader ("16 pt").
@@ -238,18 +238,16 @@ class KeycapSlider extends StatefulWidget {
   /// Called as it ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The key's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.backgroundColor] the
   /// bar's plastic.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final KeycapStyle? style;
 
   /// The cursor over the track and the cap; a [WidgetStateMouseCursor]
@@ -505,9 +503,7 @@ class KeycapRangeSlider extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.sliderStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final KeycapStyle? style;
 
   @override
@@ -612,14 +608,13 @@ class KeycapRating extends StatelessWidget {
   /// A star's size.
   final double size;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Overrides, over [KeycapThemeData.sliderStyle]: [RawStyle.backgroundColor] the
   /// filled stars' colour.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Doesn't use `foreground`, `edge`, `overlay`, `textStyle`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override
@@ -801,9 +796,7 @@ class KeycapWheelPicker extends StatelessWidget {
   /// selected) [RawStyle.foregroundColor] its text colour and [RawStyle.textStyle] its
   /// style.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   /// The columns for a selection.
@@ -818,7 +811,7 @@ class KeycapWheelPicker extends StatelessWidget {
   /// How many rows show.
   final int visibleItemCount;
 
-  /// Its name, for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Printed between the columns (":" between hours and minutes).

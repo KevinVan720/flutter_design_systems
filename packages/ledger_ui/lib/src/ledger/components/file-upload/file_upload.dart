@@ -97,9 +97,7 @@ class LedgerFileUpload extends StatelessWidget {
 
   /// Its look, over `components.fileUpload`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   /// What is wrong with the files as a whole ("Attach a receipt"), under the

@@ -50,28 +50,22 @@ class ExpressiveInputGroup extends StatefulWidget {
   });
 
   /// Stateful visual overrides for the frame, as a text field's: background (backgroundColor), foreground (foregroundColor), side (side, outline) and outline (shape), per state.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Text as an add-on, in `bodyLarge` `onSurfaceVariant`: a scheme, a
   /// unit, a currency.
   static Widget text(String text) => _AddonText(text);
 
-  /// The text; one is made when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The input's focus; one is made when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Shown while the input is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// What a screen reader calls the input.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Add-ons before the input.
@@ -80,7 +74,7 @@ class ExpressiveInputGroup extends StatefulWidget {
   /// Add-ons after the input.
   final List<Widget> trailing;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the value is wrong: the error outline.
@@ -283,7 +277,7 @@ class ExpressiveFormField extends StatelessWidget {
   /// What the control is.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong; null while the value is fine.
@@ -292,7 +286,7 @@ class ExpressiveFormField extends StatelessWidget {
   /// Whether it must be filled: an asterisk after the label.
   final bool required;
 
-  /// Whether the control takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The control's focus, for the label's focused colour.

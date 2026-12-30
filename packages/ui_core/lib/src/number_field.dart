@@ -231,13 +231,13 @@ class RawNumberField extends StatefulWidget {
   /// have. The text shows as many as the number has, up to these.
   final int? fractionDigits;
 
-  /// The text the field edits; null: the field's own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus; null: the field's own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the field takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a screen reader calls the field ("Quantity"); null: the design

@@ -121,7 +121,7 @@ class GlassComposer extends StatefulWidget {
   /// ```
   final EdgeInsetsGeometry? margin;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

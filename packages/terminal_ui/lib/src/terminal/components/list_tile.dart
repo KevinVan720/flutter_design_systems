@@ -171,9 +171,7 @@ class TermListTile extends StatelessWidget {
   /// (selected or pressed), `foreground` (the text), `edge` (the
   /// keyboard's cursor) and `textStyle` (the title's colour and weight).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `mouseCursor`.
+  /// Doesn't use `alignment`.
   final TermStyle? style;
 
   @override
@@ -1204,8 +1202,8 @@ class TermSectionHeader extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.sectionHeader]:
   /// `foreground` (the title) and `edge` (the rule).
   ///
-  /// Reads only `foreground`, `edge`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment` and `textStyle`.
+  /// Uses only `foreground`, `edge`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `alignment` and `textStyle`.
   final TermStyle? style;
 
   /// What the rows below are.

@@ -39,7 +39,7 @@ class PixelHost extends StatelessWidget {
   /// The theme in dark mode; Pixel's own when null.
   final PixelThemeData? darkTheme;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How much decoration shows, over the theme's.
@@ -190,7 +190,7 @@ class PixelApp extends StatefulWidget {
   /// The theme in dark mode.
   final PixelThemeData? darkTheme;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   /// How much decoration shows.

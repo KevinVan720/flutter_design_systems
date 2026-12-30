@@ -19,4 +19,4 @@ Commands on a right click or a long press.
 
 - `required List<RawMenuEntry> entries`: The commands, top to bottom; `RawMenuEntry.divider` starts a group.
 - `required Widget child`: What it is the menu of.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `String? semanticLabel`: The name for a screen reader.

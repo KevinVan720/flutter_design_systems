@@ -1,6 +1,5 @@
-/// Gloss's ways of saying where you are and going on: the breadcrumb, the
-/// pagination trough, the step progress (sockets that fill with gel), the
-/// page dots, the menubar and the command palette.
+/// Breadcrumbs, pagination, step progress, page dots, the menu bar and the
+/// command palette.
 library;
 
 import 'parts/part_style.dart';
@@ -26,41 +25,35 @@ import 'theme.dart';
 /// One step of a [GlossBreadcrumb].
 @immutable
 class GlossCrumb {
-  /// A crumb reading [label] that goes back there on [onPressed].
+  /// A step [label] that [onPressed] goes back to.
   const GlossCrumb(this.label, {this.onPressed, this.semanticLabel});
 
   /// Its text.
   final Widget label;
 
-  /// Spoken name for an app widget without its own text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// Goes there; null on the last crumb (where you are).
+  /// Goes there; null for the last step, the current page.
   final VoidCallback? onPressed;
 }
 
-/// A breadcrumb: the way down to here, each step a jade link, the steps
-/// parted by small chevrons engraved into the page, here in plain text colour.
+/// The pages above this one, each a link.
 ///
 /// ```dart
 /// GlossBreadcrumb(crumbs: [GlossCrumb(Text('Recipes'), onPressed: () {}), GlossCrumb(Text('Lemon risotto'))])
 /// ```
 class GlossBreadcrumb extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A breadcrumb of [crumbs], the last where you are.
+  /// A breadcrumb of [crumbs], the current page last.
   const GlossBreadcrumb({super.key, required this.crumbs, this.style});
 
-  /// The steps, the first the top.
+  /// The steps, from the top down.
   final List<GlossCrumb> crumbs;
 
-  /// Its own style, over [GlossThemeData.breadcrumbStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.breadcrumbStyle].
   final GlossStyle? style;
 
   @override
@@ -247,8 +240,8 @@ class _CrumbLink extends StatelessWidget {
   }
 }
 
-/// The pages a pagination shows around [page] of [count] (0-based), with
-/// null where a run is left out: always as many cells, wherever [page] is.
+/// The pages shown around [page] of [count] (from 0), with null where some are
+/// left out.
 List<int?> _pageWindow(int page, int count, {int around = 1}) {
   if (count <= 2 * around + 5) return [for (var i = 0; i < count; i++) i];
   final shown = <int>{
@@ -284,18 +277,17 @@ List<int?> _pageWindow(int page, int count, {int around = 1}) {
   return out;
 }
 
-/// Pagination: the pages set in a trough, the current one standing up as a
-/// pearl key with jade figures, chevron beads at the ends. Runs of pages far
-/// from here fold to an ellipsis.
+/// Buttons for the pages of a list, with arrows at the ends. Pages far from the
+/// current one are shortened to an ellipsis.
 ///
 /// ```dart
 /// GlossPagination(page: 2, pageCount: 12, onPageChanged: (page) {})
 /// ```
 class GlossPagination extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Pagination at [page] (0-based) of [pageCount].
+  /// Pagination at [page] (from 0) of [pageCount].
   const GlossPagination({
     super.key,
     required this.page,
@@ -311,15 +303,10 @@ class GlossPagination extends StatelessWidget {
   /// How many pages.
   final int pageCount;
 
-  /// The page to go to; null disables it.
+  /// Called with the page to go to; null disables it.
   final ValueChanged<int>? onPageChanged;
 
-  /// Its own style, over [GlossThemeData.paginationStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.paginationStyle].
   final GlossStyle? style;
 
   @override
@@ -511,19 +498,17 @@ class GlossPagination extends StatelessWidget {
   }
 }
 
-/// Step progress: a socket for each step, joined by a groove pressed into
-/// the page. Steps done fill with jade gel and a tick, the current one is
-/// a jade gel bead with its number, the ones to come are empty sockets.
-/// The groove fills with gel up to here.
+/// Numbered steps along a line: completed ones are checked, the current one is
+/// filled.
 ///
 /// ```dart
 /// GlossStepProgress(steps: const ['Recipes', 'Days', 'List'], currentStep: 1)
 /// ```
 class GlossStepProgress extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Progress through [steps], at [currentStep] (0-based).
+  /// Progress through [steps], at [currentStep] (from 0).
   const GlossStepProgress({
     super.key,
     required this.steps,
@@ -534,15 +519,10 @@ class GlossStepProgress extends StatelessWidget {
   /// The steps' names.
   final List<String> steps;
 
-  /// The step you are on, from 0; [steps]' length when all are done.
+  /// The current step, from 0; the number of [steps] when all are done.
   final int currentStep;
 
-  /// Its own style, over [GlossThemeData.stepProgressStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.stepProgressStyle].
   final GlossStyle? style;
 
   @override
@@ -717,15 +697,14 @@ class _StepBead extends StatelessWidget {
   }
 }
 
-/// Page dots: a small socket for each page pressed into the surface, the
-/// current one a lozenge of jade gel. With [onPageChanged] each dot goes to its
-/// page.
+/// A dot for each page, the current one filled. With [onPageChanged] each goes
+/// to its page.
 ///
 /// ```dart
 /// GlossPageDots(pageCount: 4, page: 1)
 /// ```
 class GlossPageDots extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// Dots for [pageCount] pages, at [page].
@@ -743,15 +722,10 @@ class GlossPageDots extends StatelessWidget {
   /// The page shown.
   final int page;
 
-  /// The page to go to; null: the dots only show.
+  /// Called with the page to go to; null only shows them.
   final ValueChanged<int>? onPageChanged;
 
-  /// Its own style, over [GlossThemeData.pageDotsStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.pageDotsStyle].
   final GlossStyle? style;
 
   @override
@@ -868,31 +842,30 @@ class GlossPageDots extends StatelessWidget {
 /// One menu of a [GlossMenuBar].
 @immutable
 class GlossMenuBarMenu {
-  /// A menu named [label] holding [items].
+  /// A menu [label] with [items].
   const GlossMenuBarMenu(this.label, this.items, {this.semanticLabel});
 
   /// What the bar says.
   final Widget label;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
   /// Its rows.
   final List<GlossMenuItem> items;
 }
 
-/// A menubar: a level chrome strip of menus for a desktop window. A press or
-/// the keys open a menu, and while one is open the pointer moves along the
-/// bar to open the others; Left and Right move between menus.
+/// A row of menus for a desktop window. While one is open, moving the pointer
+/// along the bar or pressing left and right opens the others.
 ///
 /// ```dart
 /// GlossMenuBar(menus: [GlossMenuBarMenu(Text('Recipe'), [GlossMenuItem(label: Text('New'), onPressed: () {})])])
 /// ```
 class GlossMenuBar extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A menubar of [menus].
@@ -901,12 +874,7 @@ class GlossMenuBar extends StatelessWidget {
   /// The menus.
   final List<GlossMenuBarMenu> menus;
 
-  /// Its own style, over [GlossThemeData.menuBarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.menuBarStyle].
   final GlossStyle? style;
 
   @override
@@ -1048,7 +1016,7 @@ class GlossMenuBar extends StatelessWidget {
 /// One command of a [GlossCommandPalette].
 @immutable
 class GlossCommand {
-  /// A command named [label] that does [onPressed].
+  /// A command [label] that calls [onPressed].
   const GlossCommand({
     required this.label,
     this.semanticLabel,
@@ -1062,38 +1030,36 @@ class GlossCommand {
   /// What it says.
   final Widget label;
 
-  /// Spoken name for content that has no plain text.
+  /// The name for a screen reader, where the label isn't text.
   final String? semanticLabel;
 
-  /// The name used for announcements and keyboard matching.
+  /// The name that is read aloud, and that typing finds.
   String get spokenLabel => semanticLabel ?? glossLabelText(label);
 
-  /// What it does; null disables it.
+  /// Runs it; null disables it.
   final VoidCallback? onPressed;
 
-  /// The heading it lists under.
+  /// The heading it is listed under.
   final String? group;
 
-  /// Its glyph: an [Icon] (sized and coloured by the row), an SVG, a painted
-  /// mark.
+  /// An icon; an [Icon] takes the row's size and colour.
   final Widget? icon;
 
-  /// The keys that do it too.
+  /// Its keyboard shortcut.
   final String? shortcut;
 
-  /// More words it is found by.
+  /// Other words it is found by.
   final List<String> keywords;
 }
 
-/// A command palette: a search well over a list of commands, the best
-/// matches first. Up and Down move the highlighted row and Enter runs it, the
-/// focus staying in the well.
+/// A search field over a list of commands, the best matches first. The arrow
+/// keys move through them and Enter runs one.
 ///
 /// ```dart
 /// GlossCommandPalette(commands: [GlossCommand(label: Text('New recipe'), onPressed: () {})])
 /// ```
 class GlossCommandPalette extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// A palette of [commands].
@@ -1110,24 +1076,19 @@ class GlossCommandPalette extends StatelessWidget {
   /// The commands.
   final List<GlossCommand> commands;
 
-  /// Takes the chosen command; null runs its own onPressed.
+  /// Called with the command chosen, in place of its own onPressed.
   final ValueChanged<GlossCommand>? onSelected;
 
-  /// What the empty well says; null: the platform's word for search.
+  /// Shown while the field is empty; the platform's word for search when null.
   final String? hintText;
 
-  /// What it says when nothing matches; null: the platform's words.
+  /// The text when nothing matches; ui_core's when null.
   final String? emptyText;
 
-  /// Whether the well takes the focus once built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// Its own style, over [GlossThemeData.commandPaletteStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.commandPaletteStyle].
   final GlossStyle? style;
 
   RawCommandPalette _body(BuildContext context, ValueChanged<RawCommand>? run) {
@@ -1295,13 +1256,9 @@ Widget _palettePanel(BuildContext context, GlossStyle? style, Widget child) {
   );
 }
 
-/// Opens the command palette over the page, a little above its middle,
-/// closing when a command runs, on Escape or on a press outside.
-///
-/// [style] reads only `fill`, `foreground`, `iconColor`, `edge`, `side`,
-/// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-/// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-/// `shadows` and `tapTargetSize`.
+/// Opens the command palette over the page. It closes when a command runs, with
+/// Escape or with a press outside. [style] goes over
+/// [GlossThemeData.commandPaletteStyle].
 ///
 /// ```dart
 /// showGlossCommandPalette(context, commands: [GlossCommand(label: Text('New recipe'), onPressed: () {})])

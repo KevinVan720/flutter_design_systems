@@ -21,8 +21,8 @@ A multi-select is a field that holds several answers from a list.
 - `T? Function(String)? onCreate`: Makes a value of free text, or null to refuse it; null takes only suggestions.
 - `int? maxTags`: The most tags it takes; null for no limit.
 - `String? labelText`: Names the collection of selected tags.
-- `String? hintText`: What the empty field shows.
-- `String? helperText`: A quiet line under the box; the `errorText` replaces it.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
 - `String? errorText`: The message under the box.
 - `MinimalStyle? listStyle`: The list's panel style, over `components.menu`.
 - `FocusNode? focusNode`

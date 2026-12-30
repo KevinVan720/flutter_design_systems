@@ -138,8 +138,7 @@ class CivicMeter extends StatelessWidget {
 
   /// Overrides for this meter's look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `padding`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   @override

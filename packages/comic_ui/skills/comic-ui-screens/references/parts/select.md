@@ -31,7 +31,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `T value`: Its returned value.
 - `String label`: Its visible name.
 - `Widget? labelWidget`: The label as a widget, drawn in its place: a `Text` is lettered as the string is; any other widget is laid out as given.
-- `bool enabled = true`: Whether it can be selected.
+- `bool enabled = true`: Whether it can be chosen.
 
 ## Choose a paper size
 

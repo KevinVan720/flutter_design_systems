@@ -98,7 +98,7 @@ class RawSegmentedButton<T> extends StatefulWidget {
   /// What a screen reader calls an item; null: the text the item shows.
   final String Function(T value)? labelOf;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Which way the items run (and which arrows move along them), as

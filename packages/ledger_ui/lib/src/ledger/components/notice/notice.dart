@@ -72,9 +72,7 @@ class LedgerNoteRow extends StatelessWidget {
 
   /// Its look, over `components.notice`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   @override
@@ -238,7 +236,7 @@ class LedgerEffect extends StatelessWidget {
 
   /// Its look, over `components.notice`.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize`, `textStyle` and `iconSize`.
   final LedgerStyle? style;
 
@@ -333,7 +331,7 @@ class LedgerEffects extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: the effects are lines
   /// between hairlines, with no surface to round.
   ///
-  /// Reads only `edge`, `side` and `padding`.
+  /// Uses only `edge`, `side` and `padding`.
   final LedgerStyle? style;
 
   @override

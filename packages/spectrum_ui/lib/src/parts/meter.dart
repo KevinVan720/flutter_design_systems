@@ -136,7 +136,7 @@ class SpectrumMeter extends StatelessWidget {
   /// Where it is best; it says which side of [low] and [high] is good.
   final double? optimum;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
   /// Its value in words; a percentage when null.

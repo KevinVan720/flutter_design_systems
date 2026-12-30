@@ -46,7 +46,7 @@ class SpectrumPagination extends StatelessWidget {
   /// Called with the page to open; null turns the row off.
   final ValueChanged<int>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [SpectrumThemeData.paginationStyle]: the faces and

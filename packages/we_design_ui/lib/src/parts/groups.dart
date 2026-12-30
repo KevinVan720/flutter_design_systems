@@ -67,7 +67,7 @@ class WeButtonGroup extends StatelessWidget {
   /// Whether they share the whole width.
   final bool expand;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [WeThemeData.buttonStyle]: the ground, the lines, the words,
@@ -175,7 +175,7 @@ class WeToggleGroup<T> extends StatelessWidget {
   /// Whether they share the whole width.
   final bool expand;
 
-  /// The group's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [WeThemeData.toggleGroupStyle]: the grounds, the lines, the

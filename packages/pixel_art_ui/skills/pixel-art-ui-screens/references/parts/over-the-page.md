@@ -44,4 +44,4 @@ Commands on a right click or a long press.
 
 - `required List<RawMenuEntry> entries`: Its rows, dividers and submenus.
 - `required Widget child`: The region that opens it.
-- `String? semanticLabel`: What a screen reader calls the region.
+- `String? semanticLabel`: The name for a screen reader.

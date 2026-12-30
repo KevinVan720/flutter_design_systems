@@ -105,7 +105,7 @@ class WeRulerPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag begins.
@@ -114,10 +114,10 @@ class WeRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [WeThemeData.pickerStyle]: the line in the
@@ -305,7 +305,7 @@ class WeDialPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag begins.
@@ -314,10 +314,10 @@ class WeDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [WeThemeData.pickerStyle]: the ring as
@@ -509,7 +509,7 @@ class WeWheelPicker extends StatelessWidget {
   /// Called with the rows as a wheel comes to rest; null turns them off.
   final ValueChanged<List<int>>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many rows a wheel shows.

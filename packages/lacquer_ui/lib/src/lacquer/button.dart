@@ -104,9 +104,7 @@ class LacquerButton extends StatelessWidget {
   ///
   /// Also `fixedSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Also uses `edge`.
   final LacquerStyle? style;
 
   /// {@macro design.focusNode}
@@ -362,7 +360,7 @@ class LacquerIconButton extends StatelessWidget {
   /// The glyph.
   final Widget icon;
 
-  /// Its name to a screen reader.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What a press does; null, off.
@@ -375,8 +373,7 @@ class LacquerIconButton extends StatelessWidget {
   ///
   /// Also `fixedSize` or `maximumSize` its size.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `iconSize`.
+  /// Doesn't use `padding` and `textStyle`. Also uses `edge`.
   final LacquerStyle? style;
 
   /// {@macro design.focusNode}

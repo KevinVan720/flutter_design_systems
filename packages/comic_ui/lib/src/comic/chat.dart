@@ -80,8 +80,8 @@ class ComicMessageBubble extends StatelessWidget {
 
   /// The balloon's style, over this bubble's own (see [ComicBalloon.style]).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `padding`
-  /// and `textStyle`.
+  /// Doesn't use `borderRadius`, `corners`, `minimumSize`, `maximumSize` and
+  /// `fixedSize`.
   final ComicStyle? style;
 
   @override

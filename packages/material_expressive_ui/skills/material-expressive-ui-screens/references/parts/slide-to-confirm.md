@@ -20,8 +20,8 @@ Slide to confirm is a control that acts only once its knob is pushed all the way
 - `Widget? icon`: The icon on the knob; null: an arrow.
 - `bool isDestructiveAction = false`: Draws it in the colour of danger.
 - `RawConfirmErrorCallback? onError`: Hears what the action failed with.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`ExpressiveHoldToConfirm`](rows-and-forms.md), [`ExpressiveOutlinedButton`](buttons.md).
 

@@ -19,7 +19,7 @@ A one-time code field takes a code of a known length, with a place for each char
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
 - `ValueChanged<String>? onCompleted`: Called when the last cell fills.
 - `bool autofocus = false`
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `String? errorText`: What is wrong with the code, said on the line under it after a `✗` in the danger colour, every bracket in that colour while it is given; null: nothing is.
 - `bool obscureText = false`: Whether each character is written `*`.
 - `String? semanticLabel`: Names the single code entry.

@@ -359,7 +359,7 @@ class NeumorphicRailSet extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.railStyle].
   ///
-  /// Reads only `foreground`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `padding` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -431,10 +431,7 @@ class NeumorphicRailLink extends StatelessWidget {
 
   /// Surface, text and spacing before the navigation component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The text identifying this item or control.
@@ -452,10 +449,10 @@ class NeumorphicRailLink extends StatelessWidget {
   /// Called when the item is activated.
   final VoidCallback? onPressed;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -604,11 +601,8 @@ class NeumorphicNavigationDrawer extends StatelessWidget {
   /// Destination surfaces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
   /// destination's).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   /// The navigation destinations, in display order.
@@ -755,11 +749,8 @@ class NeumorphicNavigationRail extends StatelessWidget {
   /// Destination surfaces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
   /// destination's).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   /// The navigation destinations, in display order.
@@ -928,11 +919,8 @@ class NeumorphicNavigationBar extends StatelessWidget {
   /// Destination surfaces and labels, before segmentedButtonStyle (its look; its size slots are a segment's, not a
   /// destination's).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   /// What stands over the tabs in the same slab: a screen's own foot (a cart's total and its action). Two bars at the foot
@@ -1615,9 +1603,7 @@ class NeumorphicScaffold extends StatelessWidget {
   /// the page's margins, its most or fixed width the page's measure, its text and icons the page's defaults, and its
   /// shape the footer's plate.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `edge`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2114,10 +2100,7 @@ class NeumorphicBackButton extends StatelessWidget {
 
   /// The key's own style, over the theme's [NeumorphicThemeData.iconButtonStyle], as a [NeumorphicRoundButton]'s.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => NeumorphicRoundButton(
@@ -2185,8 +2168,7 @@ class NeumorphicAppBar extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.appBarStyle].
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2338,7 +2320,7 @@ class NeumorphicMedia extends StatelessWidget {
   /// The width divided by the height of the media or placeholder.
   final double aspect;
 
-  /// The text identifying this item or control.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How the image is fitted into its allotted area.
@@ -2351,10 +2333,6 @@ class NeumorphicMedia extends StatelessWidget {
   final double? width;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.mediaStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2504,10 +2482,7 @@ class NeumorphicPictureCard extends StatelessWidget {
 
   /// Frame styling before the shared card component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The picture, such as an `AssetImage` or a `NetworkImage`; null draws [glyph], or the look's mark.
@@ -2534,10 +2509,10 @@ class NeumorphicPictureCard extends StatelessWidget {
   /// Called when the item is activated.
   final VoidCallback? onPressed;
 
-  /// An optional focus node for the control; it uses its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the control takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -2685,8 +2660,7 @@ class NeumorphicLoadingState extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
   ///
-  /// Reads only `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth`
-  /// and `shadows`.
+  /// Uses only `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2758,10 +2732,6 @@ class NeumorphicErrorState extends StatelessWidget {
   final Widget? icon;
 
   /// The part's own style, over the theme's [NeumorphicThemeData.stateViewStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -2940,10 +2910,7 @@ class NeumorphicAppShell extends StatefulWidget {
   /// [NeumorphicNavigationBar]'s: its surfaces and text; its padding is the tab bar's and the sidebar's space, its most or
   /// fixed width the sidebar's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   State<NeumorphicAppShell> createState() => _NeumorphicAppShellState();

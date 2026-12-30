@@ -67,9 +67,7 @@ class CivicActionBar extends StatefulWidget {
   /// `depth` doesn't apply: the band lies flat on the page, with no solid edge
   /// to stand on.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `shadows`.
+  /// Doesn't use `foreground` and `iconSize`.
   final CivicStyle? style;
 
   @override

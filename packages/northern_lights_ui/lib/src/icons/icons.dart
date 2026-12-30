@@ -337,7 +337,7 @@ class AuroraIcon extends StatelessWidget {
   /// How thick its lines are, in the 24 of its box.
   final double weight;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it grows with the reader's text size; the [IconTheme]'s when

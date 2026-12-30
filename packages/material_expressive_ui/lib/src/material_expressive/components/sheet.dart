@@ -154,12 +154,6 @@ class ExpressiveBottomSheet extends StatefulWidget {
   });
 
   /// Stateful visual overrides before the bottom-sheet theme.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `elevation`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The sheet's content.
@@ -1000,7 +994,7 @@ class ExpressiveSheetDragHandle extends StatelessWidget {
 
   /// Visual overrides: the bar's colour (backgroundColor), outline (shape) and size (minimumSize).
   ///
-  /// Reads only `backgroundColor`, `side`, `shape`, `corners`, `padding`,
+  /// Uses only `backgroundColor`, `side`, `shape`, `corners`, `padding`,
   /// `minimumSize`, `borderRadius`, `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 

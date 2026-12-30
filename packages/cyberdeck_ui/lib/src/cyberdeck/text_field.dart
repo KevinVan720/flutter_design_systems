@@ -103,7 +103,7 @@ class CyberdeckFieldMessage extends StatelessWidget {
     this.error,
   });
 
-  /// Help with the field.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong; an empty string marks the field wrong without words.
@@ -213,16 +213,16 @@ class CyberdeckTextField extends StatefulWidget {
          'Give an error or an errorText, not both.',
        );
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The text over the field.
+  /// The label above it.
   final String? labelText;
 
-  /// The text in an empty field.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// How the text could go on, whole, from its first letter: while the caret is
@@ -232,10 +232,10 @@ class CyberdeckTextField extends StatefulWidget {
   /// Null: none.
   final String? suggestion;
 
-  /// Help under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the field.
+  /// The error text under it.
   final String? errorText;
 
   /// The text over the field, any widget, in place of [labelText]: a
@@ -300,13 +300,13 @@ class CyberdeckTextField extends StatefulWidget {
   /// Rules for what may be entered.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether the field is on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether the text can be read and selected but not changed.
   final bool readOnly;
 
-  /// Whether the field takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The most lines the field grows to; null for no limit.
@@ -321,9 +321,7 @@ class CyberdeckTextField extends StatefulWidget {
   /// `corners` its cuts, `minimumSize` its height, `padding` its inner
   /// margin, `iconSize` its glyphs.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows`, `motion`,
+  /// Also uses `overlay`, `iconSize`, `depth`, `shadows`, `motion`,
   /// `backgroundBuilder` and `foregroundBuilder`.
   final CyberdeckStyle? style;
 

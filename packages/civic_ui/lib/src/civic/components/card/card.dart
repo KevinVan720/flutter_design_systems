@@ -82,8 +82,8 @@ class CivicCard extends StatelessWidget {
 
   /// Overrides for this card's look.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `foreground`, `edge`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `iconSize`.
   final CivicStyle? style;
 
   @override

@@ -333,7 +333,7 @@ class RawCombobox<T extends Object> extends StatefulWidget {
   /// with it. It counts in [optionsMaxHeight].
   final EdgeInsetsGeometry optionsPadding;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Says that nothing matches, in the list's surface, while the field holds

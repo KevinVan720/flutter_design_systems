@@ -645,10 +645,6 @@ final class Fluent2ButtonLook {
   final Fluent2ButtonSize size;
 
   /// The button's own style.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// The button's own corners; null leaves them to the style and the
@@ -1064,10 +1060,6 @@ class Fluent2Button extends StatelessWidget {
   final String? semanticLabel;
 
   /// This button's own look, slot by slot, over its theme's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -1250,10 +1242,6 @@ class Fluent2IconButton extends StatelessWidget {
   final Fluent2ButtonShape? shape;
 
   /// This button's own look, slot by slot, over its theme's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// Set for a toggled command: on or off.
@@ -1448,10 +1436,6 @@ class Fluent2ToggleButton extends StatelessWidget {
 
   /// This button's own look, slot by slot, over its appearance's theme;
   /// [WidgetState.selected] while [value].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -1614,10 +1598,6 @@ class Fluent2CompoundButton extends StatelessWidget {
   final bool expand;
 
   /// This button's own look, slot by slot, over its theme's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -1779,10 +1759,6 @@ class Fluent2MenuButton extends StatelessWidget {
   final Widget? icon;
 
   /// This button's own look, slot by slot, over its appearance's theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   /// {@macro fluent2.focusNode}
@@ -1982,10 +1958,6 @@ class Fluent2SplitButton extends StatelessWidget {
   /// Both halves' own look, slot by slot, over the appearance's theme. A
   /// styled shape lends the halves its corner radius: the act takes the
   /// start corners, the chevron the end ones.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

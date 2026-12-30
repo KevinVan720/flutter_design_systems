@@ -59,13 +59,13 @@ class AntCheckboxGroup<T> extends StatelessWidget {
   /// Along the page, or down it.
   final Axis direction;
 
-  /// The group's name over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether at least one has to be on.

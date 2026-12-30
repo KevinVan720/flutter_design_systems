@@ -157,10 +157,10 @@ class FrostedPressable extends StatelessWidget {
   /// for words in a sentence, whose line it would push apart.
   final bool padded;
 
-  /// The caller's focus node; null keeps one of its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

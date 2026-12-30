@@ -74,10 +74,10 @@ class CivicRating extends StatefulWidget {
   /// A word for each whole score, from 1 up, said after the score.
   final List<String>? labels;
 
-  /// The question.
+  /// The label above it.
   final String? labelText;
 
-  /// How to answer.
+  /// The help text under it.
   final String? helperText;
 
   /// What to fix; null while the score is fine.
@@ -98,9 +98,7 @@ class CivicRating extends StatefulWidget {
   /// `padding` doesn't apply: a mark is a figure in its square, and the row
   /// keeps space only for the focus bar.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and
-  /// `shadows`.
+  /// Doesn't use `edge` and `iconSize`.
   final CivicStyle? style;
 
   @override

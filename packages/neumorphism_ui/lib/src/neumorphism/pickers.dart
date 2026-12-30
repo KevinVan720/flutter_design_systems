@@ -70,10 +70,7 @@ class NeumorphicDatePicker extends StatefulWidget {
 
   /// Day cells before the date-picker component theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   /// The selected date, or null for no selection.
@@ -85,7 +82,7 @@ class NeumorphicDatePicker extends StatefulWidget {
   /// The last selectable date; null uses 31 December 2100.
   final DateTime? lastDate;
 
-  /// The date used for the today marker, or the current date when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Whether the chosen day (else today, within the bounds) takes the focus as the picker mounts, as
@@ -660,11 +657,8 @@ class NeumorphicTimePicker extends StatelessWidget {
 
   /// Hour, minute and period cells before the time-picker theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   /// The selected time, or null for no selection.
@@ -963,23 +957,23 @@ class NeumorphicDateTimePicker extends StatelessWidget {
   /// Null puts the field out of use.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The first day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The last day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The time the sheet offers while [value] is null; null leaves it to be
   /// typed.
   final RawTimeOfDay? initialTime;
 
-  /// Help under the groove.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the groove after the mark.
   final String? errorText;
 
-  /// The day the sheet's month marks as today; the clock's when null.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Which days can be chosen, beside the bounds; null for all.
@@ -992,10 +986,6 @@ class NeumorphicDateTimePicker extends StatelessWidget {
   final bool autofocus;
 
   /// The groove's slots, over [NeumorphicThemeData.textFieldStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   // The groove a text field sinks, the figures in it; [label] over it,

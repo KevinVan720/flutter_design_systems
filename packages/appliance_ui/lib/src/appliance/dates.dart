@@ -499,8 +499,7 @@ class ApplianceCalendar extends StatefulWidget {
   /// `padding`, `minimumSize`, `maximumSize` and `fixedSize` don't apply: the
   /// month's grid takes the width it is given, each day a finger's reach.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -979,23 +978,23 @@ class ApplianceDatePicker extends StatelessWidget {
   /// Called with the day chosen; null disables the picker.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The earliest day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text over the key.
+  /// The label above it.
   final String? labelText;
 
   /// What the key says before a day is chosen; null reads the reader's
   /// words for it ("Select date").
   final String? hintText;
 
-  /// Help under the key.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the key.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, drawn over [labelText]: a [Text] keeps the
@@ -1016,13 +1015,13 @@ class ApplianceDatePicker extends StatelessWidget {
   /// [Text]'s words.
   final Widget? error;
 
-  /// The picker's name for a screen reader, when [labelText] is not shown.
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Whether a day can be chosen; null: every day between the two.
   final bool Function(DateTime day)? selectable;
 
-  /// Today, for the calendar's mark; the clock's otherwise.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// The key's focus, for a caller that moves focus to it: a
@@ -1032,9 +1031,7 @@ class ApplianceDatePicker extends StatelessWidget {
 
   /// The key's style, over [ApplianceThemeData.selectStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1118,23 +1115,23 @@ class ApplianceDateField extends StatelessWidget {
   /// Called with the day chosen; null disables the field.
   final ValueChanged<DateTime>? onChanged;
 
-  /// The earliest day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The label over the well.
+  /// The label above it.
   final String? labelText;
 
   /// What the well says before a day is chosen; null reads the reader's
   /// words for it ("Select date").
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, drawn over [labelText]: a [Text] keeps the
@@ -1155,13 +1152,13 @@ class ApplianceDateField extends StatelessWidget {
   /// [Text]'s words.
   final Widget? error;
 
-  /// The field's name for a screen reader, when [labelText] is not shown.
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// Whether a day can be chosen; null: every day between the two.
   final bool Function(DateTime day)? selectable;
 
-  /// Today, for the calendar's mark; the clock's otherwise.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// The field's focus, for a caller that moves focus to it: a
@@ -1172,9 +1169,7 @@ class ApplianceDateField extends StatelessWidget {
   /// The well's style, over [ApplianceThemeData.textFieldStyle], as a text
   /// field's.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1316,23 +1311,23 @@ class ApplianceDateRangePicker extends StatelessWidget {
   /// Called with both days once the end is chosen; null disables it.
   final ValueChanged<RawDateRange>? onChanged;
 
-  /// The earliest day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
-  /// The text over the key.
+  /// The label above it.
   final String? labelText;
 
   /// What the key says before the days are chosen; null reads the reader's
   /// words for it ("Select date").
   final String? hintText;
 
-  /// Help under the key.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the key.
+  /// The error text under it.
   final String? errorText;
 
   /// The label as a widget, drawn over [labelText]: a [Text] keeps the
@@ -1353,10 +1348,10 @@ class ApplianceDateRangePicker extends StatelessWidget {
   /// [Text]'s words.
   final Widget? error;
 
-  /// The picker's name for a screen reader, when [labelText] is not shown.
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
-  /// Today, for the calendar's mark; the clock's otherwise.
+  /// The day marked as today; null takes the device's date.
   final DateTime? currentDate;
 
   /// Ranges to choose by their names, such as "Last 7 days", beside the
@@ -1366,9 +1361,7 @@ class ApplianceDateRangePicker extends StatelessWidget {
 
   /// The key's style, over [ApplianceThemeData.selectStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   @override
@@ -1642,9 +1635,7 @@ class ApplianceTimePicker extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window), foreground, textStyle (the figures).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final ApplianceStyle? style;
 
   /// What is wrong with the time, under the picker beside a red lamp, as a

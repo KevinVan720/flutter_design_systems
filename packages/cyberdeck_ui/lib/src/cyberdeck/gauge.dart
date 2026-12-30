@@ -74,7 +74,7 @@ class CyberdeckGauge extends StatelessWidget {
   /// How the reading and the scale's ends are written.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it; null: [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// What a screen reader hears in place of the reading.

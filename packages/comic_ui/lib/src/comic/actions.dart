@@ -34,9 +34,7 @@ class ComicLink extends StatelessWidget {
 
   /// Per-state appearance above the quiet-button theme.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle` and `tapTargetSize`.
+  /// Doesn't use `edge`. Also uses `overlay` and `tapTargetSize`.
   final ComicStyle? style;
 
   /// Destination name.
@@ -52,7 +50,7 @@ class ComicLink extends StatelessWidget {
   final VoidCallback? onPressed;
 
   /// {@template comic.autofocus}
-  /// Whether the part asks for the focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   /// {@endtemplate}
   final bool autofocus;
 

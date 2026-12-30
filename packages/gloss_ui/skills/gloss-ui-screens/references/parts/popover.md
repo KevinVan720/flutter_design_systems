@@ -19,7 +19,7 @@ A popover is a small panel beside the thing that opened it.
 - `RawPopoverSide side = RawPopoverSide.below`: Chooses the preferred side of the anchor.
 - `double width = 280`: Sets the preferred width of the open panel.
 - `String? semanticLabel`: Names the panel for assistive technology.
-- `bool alignEnd = false`: Whether it lines up with the key's end rather than its start: for a key at the end of a page.
+- `bool alignEnd = false`: Whether it lines up with the button's end, as for one at the end of a page.
 
 Used with it: [`GlossButton`](button.md).
 

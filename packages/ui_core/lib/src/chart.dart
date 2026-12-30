@@ -484,11 +484,10 @@ class RawChart extends StatefulWidget {
   /// table", on the web by a button after the chart. Null: not offered.
   final VoidCallback? onShowTable;
 
-  /// The chart's focus; null: its own. A node given is never disposed
-  /// here.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the chart takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// How a change of data moves: a spring ([RawMotion.spring]); a timed token
@@ -1789,11 +1788,10 @@ class RawPieChart extends StatefulWidget {
   /// table", on the web by a button after the chart. Null: not offered.
   final VoidCallback? onShowTable;
 
-  /// The chart's focus; null: its own. A node given is never disposed
-  /// here.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether the chart takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// How a change of data moves: a spring ([RawMotion.spring]); a timed token
@@ -2659,10 +2657,10 @@ class RawHeatmap extends StatefulWidget {
   /// table", on the web by a button after the chart. Null: not offered.
   final VoidCallback? onShowTable;
 
-  /// Its focus; null: its own. A node given is never disposed here.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// [values] as series for a [RawChartTable] (a column per series, named

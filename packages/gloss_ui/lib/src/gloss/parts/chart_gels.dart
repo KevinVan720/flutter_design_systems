@@ -1,5 +1,4 @@
-/// What Gloss's gauge, heatmap and scatter share: the amber of a reading, the
-/// well a chart lies in and the smoke capsule of a readout.
+/// What the gauge, heatmap and scatter chart share.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -10,15 +9,13 @@ import '../theme.dart';
 import 'corners.dart';
 import 'menu_parts.dart';
 
-/// The amber of a reading a step from where it is best, in light and dark mode:
-/// a status, so a brand's own jade leaves it as it is.
+/// Amber, for a value one zone away from good.
 Color glossChartAmber(GlossColors c) => c.brightness == Brightness.light
     ? const Color(0xFFE09A22)
     : const Color(0xFFEDB04A);
 
-/// The shallow well a chart lies in; while the keyboard is on the chart the
-/// jade light glows up from its foot, as the keys' row does, and no edge
-/// lights.
+/// The recessed background of a chart, lit from below while the keyboard is on
+/// it.
 GlossSurfaceDecoration glossChartTray(
   GlossThemeData theme,
   Set<WidgetState> states,
@@ -33,7 +30,7 @@ GlossSurfaceDecoration glossChartTray(
       : tray;
 }
 
-/// A readout's capsule: the tooltip's dark tinted gel, its text white.
+/// The dark background of a readout, as the tooltip's.
 GlossSurfaceDecoration glossReadoutSmoke(GlossThemeData theme) {
   final light = theme.colors.brightness == Brightness.light;
   return GlossSurfaceDecoration(

@@ -381,7 +381,7 @@ class MinimalTreeView<T extends Object> extends StatefulWidget {
   /// A node's Enter, or a press on a leaf.
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls the tree.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The rows' style, over `components.tree`. For each row's state

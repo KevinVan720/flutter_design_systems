@@ -22,7 +22,7 @@ One button of a dialog and the answer it gives.
 - `Widget label`: The visible or accessible name of this part.
 - `T? value`: The current value to display or edit.
 - `VoidCallback? onPressed`
-- `bool enabled = true`: Whether the part accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 - `bool isDefaultAction = false`: Whether this action receives the primary emphasis.
 - `bool isDestructiveAction = false`: Whether the action destroys something (Discard, Don't Save): it carries the stop sign before its text, as a destructive `RetroDesktopButton` does, and stands apart at the row's start, as the period's alerts set Don't Save, so it never reads as Cancel beside it.
 

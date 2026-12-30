@@ -38,7 +38,7 @@ class AntMenuBar extends StatelessWidget {
   /// The menus, each an item with items of its own.
   final List<AntDropdownItem> menus;
 
-  /// What a screen reader calls the row.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The menus' look over [AntThemeData.dropdownStyle].
@@ -142,7 +142,7 @@ class AntContextMenu extends StatelessWidget {
   /// What can be done.
   final List<AntDropdownItem> items;
 
-  /// What a screen reader calls the list.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The list's look over [AntThemeData.dropdownStyle].

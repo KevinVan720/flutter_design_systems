@@ -57,16 +57,16 @@ class LedgerCodeField extends StatefulWidget {
   /// The note under the slots.
   final String? helperText;
 
-  /// What is wrong, in the vermilion; it replaces [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// The code; null: the field's own.
   final RawOtpController? controller;
 
-  /// The field's focus; null: the field's own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes figures.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether each figure is written as a bead.
@@ -86,9 +86,7 @@ class LedgerCodeField extends StatefulWidget {
 
   /// Its look, over `components.textField`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override

@@ -50,7 +50,7 @@ class WeToolbar extends StatelessWidget {
   /// The tools.
   final List<Widget> children;
 
-  /// The bar's name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Along the page, or down it.

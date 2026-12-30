@@ -80,9 +80,7 @@ class TermKey extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.key]: `foreground`
   /// (the keys' text) and `textStyle` (their weight).
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment` and `textStyle`.
+  /// Doesn't use `edge` and `mouseCursor`.
   final TermStyle? style;
 
   /// The keys, as written: `^K`, `⏎`, `g h`.

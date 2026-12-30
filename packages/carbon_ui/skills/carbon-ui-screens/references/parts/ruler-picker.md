@@ -24,7 +24,7 @@ A ruler picker sets a number by sliding a scale under a fixed mark, as on a tape
 - `ValueChanged<double>? onChangeStart`: A drag or a fling begun.
 - `ValueChanged<double>? onChangeEnd`: A drag or a fling settled.
 - `FocusNode? focusNode`
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set your weight
 

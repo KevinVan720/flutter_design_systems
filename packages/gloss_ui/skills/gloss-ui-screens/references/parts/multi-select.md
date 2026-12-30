@@ -17,24 +17,24 @@ A multi-select is a field that holds several answers from a list.
 - `required List<T> values`: Labels already on the draft.
 - `required ValueChanged<List<T>> onChanged`: Receives the updated collection after an addition or removal.
 - `Iterable<T> options = const []`: Labels available to attach.
-- `RawOptionSearch<T>? search`: Finds the suggestions for a query itself.
-- `T? Function(String)? onCreate`: Makes a tag of typed words; null: only suggestions become tags.
-- `String Function(T)? displayStringForOption`: A value's words; null: its `toString`.
-- `bool Function(T)? isOptionEnabled`: Whether a suggestion can be taken; null: all can.
+- `RawOptionSearch<T>? search`: Finds the suggestions for a text, in place of filtering `options`.
+- `T? Function(String)? onCreate`: Turns text into a tag; null allows only suggestions.
+- `String Function(T)? displayStringForOption`: A tag's text; its `toString` when null.
+- `bool Function(T)? isOptionEnabled`: Whether a suggestion can be chosen; all can when null.
 - `int? maxTags`: The most tags it holds.
-- `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `TextEditingController? controller`: The text, when the caller reads or sets them; null: the field keeps its own.
-- `FocusNode? focusNode`: The focus, when the caller moves it; null: the field keeps its own.
+- `Duration? debounceDuration`: How long typing has to pause before `search` runs; null runs it at once.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `Widget? label`: Custom label content.
 - `String? labelText`: Names the collection of selected tags.
 - `Widget? hint`: Custom hint content.
-- `String? hintText`: What the empty field says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? helper`: Custom helper content.
-- `String? helperText`: Help under the well.
+- `String? helperText`: The help text under it.
 - `Widget? error`: Custom error content.
-- `String? errorText`: What is wrong, under the well.
-- `bool enabled = true`: Whether it takes input.
-- `String? semanticLabel`: What a screen reader calls it; null: `labelText`.
+- `String? errorText`: The error text under it.
+- `bool enabled = true`: Whether it can be used.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
 
 ## Tag a draft
 

@@ -436,9 +436,7 @@ class Fluent2Tag extends StatelessWidget {
   /// `foreground` and `shape` (its corner radius, at most half its height)
   /// in its states.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`.
   final Fluent2Style? style;
 
   /// The tag's words.
@@ -730,9 +728,7 @@ class Fluent2InteractionTag extends StatelessWidget {
   /// `foreground` and `shape` (its corner radius, at most half its height)
   /// in its states (selected while chosen).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize` and `tapTargetSize`.
+  /// Doesn't use `textStyle`.
   final Fluent2Style? style;
 
   /// The tag's words.
@@ -1205,7 +1201,7 @@ class Fluent2TagGroup<T> extends StatelessWidget {
   /// Fluent's `shape`: its corners.
   final Fluent2TagShape shape;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   // A one-choice group's tags are one choice of a set, as a segmented
@@ -1217,10 +1213,6 @@ class Fluent2TagGroup<T> extends StatelessWidget {
   /// least size, and the text colour of the text and icons it leaves unstyled
   /// ([Fluent2Styled]). The parts inside read
   /// [Fluent2ComponentThemes.tag].
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `tapTargetSize`.
   final Fluent2Style? style;
 
   @override

@@ -372,16 +372,16 @@ String _figure(BuildContext context, double v) {
       : words.formatDecimal(v, fractionDigits: 2);
 }
 
-/// A Ledger plot stood in ui_core's chart, which picks a point (a pointer,
-/// a finger, the arrow keys once focused) and says the chart's [label], its
-/// [summary] and each value picked to a screen reader, whose "Show data
-/// table" opens the table of the chart around it ([_ShowTable]). The plot
-/// reads in the page's direction, mirrored right to left as [LedgerPlot]
-/// draws it, and the chart picks and steps with it. [draw] draws it with
-/// the point picked and, while the keys' focus shows, the point they are on
-/// (the one picked, or before the first arrow the first); [inset] is the
-/// plot's room round the first and last points, at its size, left to right.
-/// Each value stands at [xs], or by its place from [firstX].
+/// A Ledger plot stood in ui_core's chart, which picks a point (a pointer, a
+/// finger, the arrow keys once focused) and says the chart's [label], its
+/// [summary] and each value picked to a screen reader, whose "Show data table"
+/// opens the table of the chart around it. The plot reads in the page's
+/// direction, mirrored right to left as [LedgerPlot] draws it, and the chart
+/// picks and steps with it. [draw] draws it with the point picked and, while
+/// the keys' focus shows, the point they are on (the one picked, or before the
+/// first arrow the first); [inset] is the plot's room round the first and last
+/// points, at its size, left to right. Each value stands at [xs], or by its
+/// place from [firstX].
 Widget _pickable(
   BuildContext context, {
   required String label,
@@ -597,10 +597,6 @@ class LedgerNetWorthChart extends StatelessWidget {
   static const _Spec _desk = (w: 712, h: 330, gut: 36, hatch: 3.5, sw: .65);
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   ///
   /// `fill` is the paper the lines and the words break round each other in: on a card
   /// or a colour of your own, give that.
@@ -830,10 +826,6 @@ class LedgerCumulativeChart extends StatelessWidget {
   static const _Spec _desk = (w: 712, h: 392, gut: 40, hatch: 3.6, sw: .7);
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   ///
   /// `fill` is the paper the lines and the words break round each other in: on a card
   /// or a colour of your own, give that.
@@ -1116,10 +1108,6 @@ class LedgerDayBars extends StatelessWidget {
   static const _Spec _desk = (w: 712, h: 236, gut: 40, hatch: 3.0, sw: .6);
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   ///
   /// `fill` is the paper the lines and the words break round each other in: on a card
   /// or a colour of your own, give that.
@@ -1474,10 +1462,6 @@ class LedgerMonthLine extends StatelessWidget {
 
   /// Its look, over `components.chart`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
-  ///
   /// `fill` is the paper the lines and the words break round each other in: on a card
   /// or a colour of your own, give that.
   final LedgerStyle? style;
@@ -1754,10 +1738,6 @@ class LedgerMonthBars extends StatelessWidget {
   static const _desk = (w: 712.0, h: 240.0, top: 64.0, hatch: 3.0);
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   ///
   /// `fill` is the paper the lines and the words break round each other in: on a card
   /// or a colour of your own, give that.
@@ -2045,10 +2025,6 @@ class LedgerStepTotal extends StatelessWidget {
   static const _Spec _desk = (w: 712, h: 320, gut: 40, hatch: 3.5, sw: .65);
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   ///
   /// `fill` is the paper the lines and the words break round each other in: on a card
   /// or a colour of your own, give that.
@@ -2374,10 +2350,6 @@ class LedgerGoalChart extends StatelessWidget {
   static const _Spec _desk = (w: 712, h: 300, gut: 40, hatch: 3.5, sw: .65);
 
   /// Its look, over `components.chart`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   ///
   /// `fill` is the paper the lines and the words break round each other in: on a card
   /// or a colour of your own, give that.

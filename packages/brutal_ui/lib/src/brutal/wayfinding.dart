@@ -320,10 +320,7 @@ class BrutalPagination extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.paginationStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconSize`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   /// What a screen reader calls the strip as a whole; null says
@@ -485,11 +482,6 @@ class BrutalStepProgress extends StatelessWidget {
   });
 
   /// Its style, over [BrutalThemeData.stepProgressStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// Each step's name.
@@ -707,7 +699,7 @@ class BrutalPageDots extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.pageDotsStyle].
   ///
-  /// Reads only `foreground`, `padding`, `mouseCursor` and `tapTargetSize`.
+  /// Uses only `foreground`, `padding`, `mouseCursor` and `tapTargetSize`.
   final BrutalStyle? style;
 
   /// How many pages.
@@ -881,11 +873,6 @@ class BrutalMenuBar extends StatelessWidget {
   final List<BrutalMenuBarMenu> menus;
 
   /// Its style, over [BrutalThemeData.menuBarStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1111,11 +1098,6 @@ class BrutalCommandPalette extends StatelessWidget {
   });
 
   /// Its style, over [BrutalThemeData.commandPaletteStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// What it finds.

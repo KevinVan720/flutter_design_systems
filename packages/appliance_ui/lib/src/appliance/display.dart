@@ -67,10 +67,6 @@ class ApplianceAvatar extends StatelessWidget {
 
   /// Its style, over [ApplianceThemeData.avatarStyle]. An avatar is a round
   /// lens unless a style gives it an outline of its own.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -191,10 +187,6 @@ class ApplianceAvatarGroup extends StatelessWidget {
   final double size;
 
   /// Its style, over [ApplianceThemeData.avatarStyle]: fill (the overflow badge).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -368,8 +360,7 @@ class ApplianceTag extends StatelessWidget {
   ///
   /// `depth` doesn't apply: a tag is printed flat on the panel.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle` and `shadows`.
+  /// Doesn't use `foreground` and `edge`.
   final ApplianceStyle? style;
 
   @override
@@ -501,8 +492,7 @@ class ApplianceMedia extends StatelessWidget {
   ///
   /// `textStyle` doesn't apply: it shows a picture, no words.
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize` and `fixedSize`. Also uses `iconSize`.
   final ApplianceStyle? style;
 
   @override
@@ -619,10 +609,6 @@ class ApplianceEmptyState extends StatelessWidget {
   final String reading;
 
   /// Its style, over [ApplianceThemeData.displayStyle]: fill (the window), foreground and textStyle (the title).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override
@@ -665,8 +651,7 @@ class ApplianceDescriptionList extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: the list has no surface,
   /// only rules between its rows.
   ///
-  /// Reads only `foreground`, `side`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `edge`, `depth` and `shadows`.
   final ApplianceStyle? style;
 
   @override

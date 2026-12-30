@@ -13,13 +13,13 @@ A password field hides what is typed into it, and shows it when asked.
 
 `CivicPasswordField(…)`
 
-- `TextEditingController? controller`: The password; the field's own when null, and never disposed when given.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: Identifies the password even when the entry is concealed.
 - `String? helperText`: What a password takes.
 - `String? errorText`: What is wrong and how to put it right; null while it is fine.
 - `bool isNewPassword = false`: Whether it makes a password rather than asks for one: the platform offers to make and keep one.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
 - `ValueChanged<String>? onSubmitted`: Called with the password when the keyboard submits it.

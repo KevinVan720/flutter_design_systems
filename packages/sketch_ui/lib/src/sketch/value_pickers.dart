@@ -75,7 +75,7 @@ class SketchRulerPicker extends StatelessWidget {
   /// reader's numbers.
   final RawChartValueFormat? valueFormat;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Called with the value when a drag or a key starts to move it.
@@ -84,10 +84,10 @@ class SketchRulerPicker extends StatelessWidget {
   /// Called with the value the scale settles on when a move ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The picker's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override
@@ -497,7 +497,7 @@ class SketchDialPicker extends StatelessWidget {
   /// The dial's width and height.
   final double size;
 
-  /// What a screen reader calls it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Called with the value when a drag or a key starts to move it.
@@ -506,10 +506,10 @@ class SketchDialPicker extends StatelessWidget {
   /// Called with the value when a move ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The dial's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

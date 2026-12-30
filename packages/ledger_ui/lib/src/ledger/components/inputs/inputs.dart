@@ -75,9 +75,7 @@ class LedgerSegmentedControl<T> extends StatelessWidget {
   /// Each segment's look, over `components.segmentedControl`. The chosen
   /// segment is `selected`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   String _say(T option) => labelOf?.call(option) ?? '$option';
@@ -319,9 +317,7 @@ class LedgerFilters<T> extends StatelessWidget {
   /// Each pill's look, over `components.toggleGroup` (the same pill). The
   /// chosen pill is `selected`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   /// The text of [option].
@@ -509,7 +505,7 @@ class LedgerSwitch extends StatelessWidget {
   /// track, `foreground` the knob and `edge` the track's ring, each for its
   /// off and its `selected` (on) states.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
+  /// Uses only `fill`, `foreground`, `edge`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `tapTargetSize`.
   final LedgerStyle? style;
 
@@ -747,9 +743,7 @@ class LedgerToggleRow extends StatelessWidget {
 
   /// Its look, over `components.row`.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `edge` and `overlay`.
   final LedgerStyle? style;
 
   @override
@@ -948,9 +942,7 @@ class LedgerSettingRow extends StatelessWidget {
 
   /// Its look, over `components.row`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `overlay`.
   final LedgerStyle? style;
 
   @override
@@ -1144,9 +1136,7 @@ class LedgerSearchField extends StatelessWidget {
 
   /// Its look, over `components.textField`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `overlay`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override
@@ -1400,7 +1390,7 @@ class LedgerField extends StatelessWidget {
   /// disposes one it was given.
   final TextEditingController? controller;
 
-  /// The text shown while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Text in the serif before the typed ones (`$`).
@@ -1429,9 +1419,7 @@ class LedgerField extends StatelessWidget {
 
   /// Its look, over `components.textField`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   @override
@@ -1801,7 +1789,7 @@ class LedgerStepper extends StatelessWidget {
   /// Called with the new sum; null holds it.
   final ValueChanged<num>? onChanged;
 
-  /// A field's help under its rule.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong with the number: a field's under its rule in the danger
@@ -1814,10 +1802,6 @@ class LedgerStepper extends StatelessWidget {
   final bool showRings;
 
   /// Its look, over `components.stepper`.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final LedgerStyle? style;
 
   @override

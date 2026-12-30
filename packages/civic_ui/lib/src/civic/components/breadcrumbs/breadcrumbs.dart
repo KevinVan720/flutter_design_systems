@@ -70,7 +70,7 @@ class CivicBreadcrumbs extends StatelessWidget {
 
   /// Overrides for this trail's look.
   ///
-  /// Reads only `foreground`, `iconColor` and `textStyle`.
+  /// Uses only `foreground`, `iconColor` and `textStyle`.
   final CivicStyle? style;
 
   @override

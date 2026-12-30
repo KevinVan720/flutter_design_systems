@@ -177,10 +177,10 @@ class ExpressiveTextField extends StatefulWidget {
        keyboardType = TextInputType.multiline,
        autofillHints = null;
 
-  /// The text; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The focus node; the field makes its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Filled or outlined.
@@ -188,11 +188,9 @@ class ExpressiveTextField extends StatefulWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
-  /// `elevation` and `shadows`. A plain `side` (the same out of error) keeps
-  /// the error colour in error, at its own width.
+  /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`. A plain `side` (the same out of error) keeps the
+  /// error colour in error, at its own width.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded container (`TextFieldDefaults.roundedShape`)
@@ -287,7 +285,7 @@ class ExpressiveTextField extends StatefulWidget {
   /// Whether the text can be selected and copied but not edited.
   final bool readOnly;
 
-  /// Whether the field takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The keyboard to show.
@@ -561,10 +559,8 @@ class ExpressiveTextArea extends StatelessWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
-  /// `elevation` and `shadows`.
+  /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// See [ExpressiveTextField.rounded].
@@ -861,7 +857,7 @@ class ExpressiveFieldError extends StatelessWidget {
 
   /// Visual overrides: the text (textStyle, foregroundColor) and the inset (padding).
   ///
-  /// Reads only `foregroundColor`, `padding` and `textStyle`.
+  /// Uses only `foregroundColor`, `padding` and `textStyle`.
   final ExpressiveComponentThemeData? style;
 
   /// What is wrong, and how to fix it.
@@ -965,7 +961,7 @@ class ExpressiveInputOtp extends StatefulWidget {
   /// controller); the input keeps its own when null. The caller disposes it.
   final TextEditingController? controller;
 
-  /// The focus node; the input makes its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Outlined cells (the default) or filled ones.
@@ -973,12 +969,9 @@ class ExpressiveInputOtp extends StatefulWidget {
 
   /// Stateful visual overrides before the component theme.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `borderRadius`, `maximumSize`, `fixedSize`, `alignment`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`. A
-  /// plain `side` (the same out of error) keeps the error colour in error, at
-  /// its own width.
+  /// Doesn't use `iconSize`, `iconColor`, `elevation` and `shadows`. Also uses
+  /// `tapTargetSize`. A plain `side` (the same out of error) keeps the error
+  /// colour in error, at its own width.
   final ExpressiveComponentThemeData? style;
 
   /// Expressive's rounded cells.
@@ -990,10 +983,10 @@ class ExpressiveInputOtp extends StatefulWidget {
   /// Whether the characters are shown as dots (a PIN).
   final bool obscureText;
 
-  /// Whether the input takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether the input takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether the code is wrong, without a message of its own.
@@ -1026,7 +1019,7 @@ class ExpressiveInputOtp extends StatefulWidget {
   /// What autofill may offer; a one-time code by default.
   final Iterable<String> autofillHints;
 
-  /// What a screen reader calls the input.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override
@@ -3552,10 +3545,10 @@ class ExpressivePasswordField extends StatelessWidget {
     super.key,
   });
 
-  /// The text; one is made when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The field's focus.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Filled or outlined.
@@ -3566,19 +3559,17 @@ class ExpressivePasswordField extends StatelessWidget {
 
   /// Stateful visual overrides before the text field theme, as [ExpressiveTextField.style].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
-  /// `elevation` and `shadows`.
+  /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// A line under the field.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the field in `error`.
+  /// The error text under it.
   final String? errorText;
 
   /// Checks the password when an enclosing [Form] validates (or as
@@ -3594,10 +3585,10 @@ class ExpressivePasswordField extends StatelessWidget {
   /// null.
   final AutovalidateMode? autovalidateMode;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether the text hides again when the field loses focus.

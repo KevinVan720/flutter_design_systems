@@ -15,7 +15,7 @@ A timeline lists events in the order they happened.
 
 - `required List<GlassTimelineEntry> entries`: The moments, the first at the top.
 - `int? index`: Which of `entries` is now: those before it have passed, those after it are to come.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

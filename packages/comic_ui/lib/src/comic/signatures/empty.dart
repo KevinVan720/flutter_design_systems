@@ -27,8 +27,7 @@ class ComicEmptyState extends StatelessWidget {
 
   /// This empty state's style, over [ComicComponentThemes.emptyStateStyle]: padding, foreground and textStyle (the title and the body).
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize` and `textStyle`.
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final ComicStyle? style;
 
   /// The primary heading.

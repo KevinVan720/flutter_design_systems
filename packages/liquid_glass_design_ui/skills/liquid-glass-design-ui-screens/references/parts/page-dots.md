@@ -22,7 +22,7 @@ Page dots show how many pages a short series has, and which is in view.
 - `Brightness? brightness`: Light or dark, for the platter; the platform's when null.
 - `String? semanticLabel`: What a screen reader calls the dots, which it reads as their position ("2 of 5") and can turn up and down.
 - `FocusNode? focusNode`: Its focus; the arrow keys turn the pages while it has it.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

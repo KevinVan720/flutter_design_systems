@@ -124,10 +124,7 @@ class LedgerComposer extends StatefulWidget {
   /// height and space, its text, and its rings' glyphs. Its rings keep
   /// concentric with corners it gives, each the corner less its inset.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

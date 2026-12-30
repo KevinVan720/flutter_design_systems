@@ -18,13 +18,13 @@ A password field hides what is typed into it, and shows it when asked.
 - `bool autofocus = false`
 - `String? labelText`: Identifies the password even when the entry is concealed.
 - `Widget? label`: The label as a widget, drawn in its place; it wins over `labelText`, which stays what a screen reader hears when given.
-- `String? hintText`: The text in the box while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint as a widget, drawn in its place; it wins over `hintText`.
-- `String? helperText`: The text under the box.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
-- `String? errorText`: The error that replaces the helper.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `bool enabled = true`: Whether the box takes input.
+- `bool enabled = true`: Whether it can be used.
 - `ValueChanged<String>? onChanged`: Updates the confirmation when the entry becomes empty or nonempty.
 - `ValueChanged<String>? onSubmitted`: Called with the text when the submit key is pressed.
 - `bool newPassword = false`: Whether the platform should offer a new password rather than a saved one.

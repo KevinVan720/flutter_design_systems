@@ -20,8 +20,8 @@ A floating action button stays within reach while the page scrolls.
 - `ExpressiveFabColor color = ExpressiveFabColor.primaryContainer`: The colour style.
 - `bool lowered = false`: Whether the FAB sits low (`loweredElevation`: level 1 rather than 3), for a FAB over a surface that already floats.
 - `String? tooltip`: A tooltip message, announced as the FAB's hint.
-- `FocusNode? focusNode`: The focus node; one is made when null.
-- `bool autofocus = false`: Whether to take focus when first built.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 `ExpressiveFloatingActionButton.extended(…)`: An extended FAB (Flutter's `FloatingActionButton.extended`): the icon and a label on a pill 56, 80 or 96dp tall (Compose's `Small`/`Medium`/`LargeExtendedFloatingActionButton` with `expanded`). Also takes `required Widget label`, `bool expanded = true`, `Widget? mark`. Without `semanticLabel`.
 

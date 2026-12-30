@@ -97,9 +97,7 @@ class FrostedDialog extends StatelessWidget {
   /// )
   /// ```
   ///
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `foreground`, `iconColor` and `iconSize`.
   final FrostedStyle? style;
 
   /// Raises a dialog over the whole app (the app's root navigator,

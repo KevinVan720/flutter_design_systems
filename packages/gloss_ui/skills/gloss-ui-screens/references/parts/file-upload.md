@@ -8,14 +8,14 @@ A file upload takes a file from someone’s device.
 
 `GlossFileDrop(…)`
 
-- `String? errorText`: What is wrong with the files, said and drawn under it in the danger colour, its well holding the ruby gel as a wrong field's does; null when nothing is.
+- `String? errorText`: The error text under it.
 - `required VoidCallback? onChoose`: Opens the browser’s file chooser.
 - `List<GlossFile> files = const []`: Files already selected.
 - `ValueChanged<GlossFile>? onRemove`: Removes the chosen file from this example.
 - `String? labelText`: Identifies the attachment field.
 - `String? hintText`: What the tray says.
-- `String? chooseLabel`: The key's words: what it chooses (Add photos, Choose a recipe card); null is `GlossLocalizations.chooseFilesLabel` (English: Choose files).
-- `bool dragging = false`: Whether a dragged file is over the tray: its well takes the edge and glow a focused field's has, until the file leaves or is let go.
+- `String? chooseLabel`: The button's label, such as "Add photos"; `GlossLocalizations.chooseFilesLabel` when null.
+- `bool dragging = false`: Whether a dragged file is over it.
 
 ## Its pieces
 
@@ -23,7 +23,7 @@ A file upload takes a file from someone’s device.
 
 - `required String name`: Its name.
 - `required int bytes`: Its size.
-- `double? progress`: How far it has uploaded, 0 to 1; null: done (or not uploading).
+- `double? progress`: How much of it is uploaded, 0 to 1; null when it isn't uploading.
 
 ## Attach a file
 

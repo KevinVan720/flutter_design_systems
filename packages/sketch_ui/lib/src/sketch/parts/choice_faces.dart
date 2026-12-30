@@ -363,10 +363,7 @@ class SketchSwitchIndicator extends StatelessWidget {
   /// what stands under and over the surface ([RawStyle.backgroundBuilder],
   /// [RawStyle.foregroundBuilder]).
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `iconSize`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `foreground`, `padding`, `textStyle` and `mouseCursor`.
   final SketchStyle? style;
 
   /// Whether the surface shows the keyboard's focus; false where text beside

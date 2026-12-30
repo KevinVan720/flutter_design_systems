@@ -40,13 +40,13 @@ class HologramLink extends StatelessWidget {
   /// Called on a tap or Enter; null disables the link.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says in place of the words.
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus first.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [HologramThemeData.linkStyle]: `foregroundColor` (the
@@ -544,7 +544,7 @@ class HologramButtonGroupItem {
   /// Its glyph.
   final Widget? icon;
 
-  /// Drives its states from outside.
+  /// Its states, to read or to set.
   final WidgetStatesController? statesController;
 }
 
@@ -570,7 +570,7 @@ class HologramButtonGroup extends StatelessWidget {
   /// reader).
   final bool iconsOnly;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.buttonGroupStyle]: `sideColor`,
@@ -680,7 +680,7 @@ class HologramToggleGroup<T> extends StatelessWidget {
   /// Whether the options show their glyphs only.
   final bool iconsOnly;
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.toggleGroupStyle], per state.
@@ -769,7 +769,7 @@ class HologramSegmentedButton<T> extends StatelessWidget {
   /// Whether the options share the width they are given.
   final bool expanded;
 
-  /// What a screen reader calls the control.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.segmentedStyle], per state.
@@ -996,7 +996,7 @@ class HologramKbd extends StatelessWidget {
   /// The key's words.
   final String label;
 
-  /// What a screen reader says in place of [label].
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 
   /// Its style over [HologramThemeData.kbdStyle]: `sideColor`,
@@ -1101,7 +1101,7 @@ class HologramToolbar extends StatelessWidget {
   /// The keys and [HologramToolbarDivider]s.
   final List<Widget> children;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it runs across or down.

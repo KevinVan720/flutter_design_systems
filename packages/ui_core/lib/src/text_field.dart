@@ -648,7 +648,7 @@ class RawTextField extends StatefulWidget {
   /// [restorationId]. Yours to dispose.
   final TextEditingController? controller;
 
-  /// The field's focus. Null: the field makes its own. Yours to dispose.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Undo and redo for the field, as `TextField.undoController`. Null: the
@@ -708,7 +708,7 @@ class RawTextField extends StatefulWidget {
   /// Whether the caret shows. Null: while the field can be edited.
   final bool? showCursor;
 
-  /// Whether the field takes focus when it is first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The character shown for each one of an obscured text.

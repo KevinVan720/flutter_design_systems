@@ -19,13 +19,13 @@ A date range picker takes a first and a last day.
 - `required DateTime lastDate`: Last available day.
 - `String? labelText`: The label above it.
 - `String? hintText`: What it says while empty; when null, the localized `StudioLocalizations.dateRangePickerHintText` ("Choose the days").
-- `String? helperText`: A note under it.
-- `String? errorText`: What is wrong, under it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
 - `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
 - `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
 - `Widget? error`: What is wrong as a widget, in `errorText`'s place (the widget wins); it marks the field invalid.
-- `DateTime? currentDate`: Today; the clock's when null.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `List<RawNamedDateRange> namedRanges = const []`: Ranges to choose by their names, such as “Last 7 days”.
 - `bool clearable = true`: Whether a Clear key under the calendar empties a field that holds a span; false for a span the form must have.
 

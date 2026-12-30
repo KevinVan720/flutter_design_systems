@@ -27,8 +27,8 @@ A bar chart compares amounts by the length of their bars.
 - `String? emptyLabel`: What stands in the chart while there is no data.
 - `ValueChanged<WeChartPointRef?>? onActivePointChanged`: Receives the picked point as a pointer or the arrow keys move.
 - `VoidCallback? onShowTable`: Called when a screen reader asks for the data as a table.
-- `FocusNode? focusNode`: Its focus; null, its own.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`WeButton`](button.md).
 

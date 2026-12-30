@@ -107,7 +107,7 @@ class LedgerFigure extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: a figure is text, and
   /// the rule under its cents is a line, not a surface.
   ///
-  /// Reads only `foreground`, `side`, `padding` and `textStyle`.
+  /// Uses only `foreground`, `side`, `padding` and `textStyle`.
   final LedgerStyle? style;
 
   @override
@@ -420,7 +420,7 @@ class LedgerStatementTotal extends StatelessWidget {
 
   /// Its look, over `components.figure`.
   ///
-  /// Reads only `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// Uses only `foreground`, `padding`, `minimumSize`, `maximumSize`,
   /// `fixedSize` and `textStyle`.
   final LedgerStyle? style;
 
@@ -539,7 +539,7 @@ class LedgerLeaderLine extends StatelessWidget {
   /// `side`, `shape`, `borderRadius`, `corners`, `depth` and `shadows` don't
   /// apply: a leader has no surface, only its dots, whose text colour is `foreground`.
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final LedgerStyle? style;
 
   @override

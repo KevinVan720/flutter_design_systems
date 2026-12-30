@@ -69,7 +69,7 @@ class ExpressiveScrollArea extends StatelessWidget {
   /// (foregroundColor and shape, resolved for hovered and pressed), the
   /// track (backgroundColor) and its edge (side).
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `side`, `shape`,
+  /// Uses only `backgroundColor`, `foregroundColor`, `side`, `shape`,
   /// `corners`, `padding` and `borderRadius`. `minimumSize`, `maximumSize` and
   /// `fixedSize` don't apply: the area takes its parent's size, and the thumb's
   /// length follows the scroll extent.
@@ -90,7 +90,7 @@ class ExpressiveScrollArea extends StatelessWidget {
   /// Whether the area is a tab stop of its own.
   final bool focusable;
 
-  /// What a screen reader calls the area.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The area's focus node (with [focusable]); null lets it keep its own.
@@ -378,7 +378,7 @@ class ExpressiveResizable extends StatelessWidget {
 
   /// Stateful visual overrides for the grip: its colour (foregroundColor, per state: hovered, focused and pressed light it), its outline (shape) and the focus ring (outline, focused).
   ///
-  /// Reads only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
+  /// Uses only `foregroundColor`, `outline`, `side`, `shape`, `corners`,
   /// `minimumSize`, `borderRadius`, `maximumSize` and `fixedSize`.
   final ExpressiveComponentThemeData? style;
 
@@ -529,10 +529,10 @@ class ExpressiveSheet extends StatelessWidget {
   /// (backgroundColor, foregroundColor), its outline (shape, corners), the
   /// title's text (textStyle) and the body's padding.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `side`, `shape`,
-  /// `corners`, `padding`, `textStyle`, `borderRadius`, `elevation` and
-  /// `shadows`. `minimumSize`, `maximumSize` and `fixedSize` don't apply:
-  /// [show]'s `width` sets the sheet's width and the screen its height.
+  /// Doesn't use `outline`, `overlayColor`, `iconSize`, `iconColor`,
+  /// `alignment`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// `minimumSize`, `maximumSize` and `fixedSize` don't apply: [show]'s `width`
+  /// sets the sheet's width and the screen its height.
   final ExpressiveComponentThemeData? style;
 
   /// Opens a side sheet holding [builder]'s content, headed [title], from

@@ -18,7 +18,7 @@ A date picker takes one day, chosen from a calendar or typed.
 - `ValueChanged<DateTime>? onChanged`: Receives the chosen day.
 - `DateTime? firstDate`: Earliest available date.
 - `DateTime? lastDate`: Latest available date.
-- `DateTime? currentDate`: Today, for its ring; null asks the device's clock.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 - `ValueChanged<DateTime>? onDisplayedMonthChanged`: Hands over the first day of the month shown each time an arrow steps to another (`CalendarDatePicker.onDisplayedMonthChanged`'s role).
 - `String? errorText`: What is wrong with the date chosen, said and drawn under it in the over text colour; null when nothing is.
 

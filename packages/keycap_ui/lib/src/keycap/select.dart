@@ -106,7 +106,7 @@ class KeycapSelect<T> extends StatefulWidget {
   /// The select's name for a screen reader, when there is no [labelText].
   final String? semanticLabel;
 
-  /// The text shown while nothing is chosen.
+  /// Shown while nothing is chosen.
   final String? hintText;
 
   /// The hint as a widget, in place of [hintText]'s text.
@@ -118,7 +118,7 @@ class KeycapSelect<T> extends StatefulWidget {
   /// What is wrong, under the select.
   final String? errorText;
 
-  /// The key's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it lies in a well, as a form's text fields do, not on a key: for a
@@ -127,10 +127,7 @@ class KeycapSelect<T> extends StatefulWidget {
 
   /// Overrides, over [KeycapThemeData.selectStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`, `depth`, `shadows`,
-  /// `tapTargetSize` and `motion`.
+  /// Also uses `iconSize`, `mouseCursor`, `tapTargetSize` and `motion`.
   final KeycapStyle? style;
 
   @override
@@ -423,7 +420,7 @@ class KeycapChoiceWell extends StatelessWidget {
   /// Whether what it opens is open.
   final bool open;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its value is wrong.
@@ -1017,7 +1014,7 @@ class KeycapMenuLayer extends InheritedWidget {
 
   /// The menu's style; null leaves the theme's.
   ///
-  /// Reads only `fill`, `foreground`, `overlay`, `padding` and `textStyle`.
+  /// Uses only `fill`, `foreground`, `overlay`, `padding` and `textStyle`.
   final KeycapStyle? style;
 
   /// The nearest menu's style.

@@ -18,7 +18,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `bool enabled = true`: Whether this radio can be chosen, in a group that takes presses.
 - `String? semanticLabel`: Spoken name of this option.
 - `FocusNode? focusNode`
-- `bool autofocus = false`: Whether it takes the focus as it mounts.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Choose a delivery method
 

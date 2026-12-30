@@ -17,7 +17,7 @@ A side sheet opens at the side of the window and keeps the page in place beside 
 - `ValueChanged<bool>? onOpenChanged`: Called when it is sent away: Escape, or a sheet pulled down.
 - `required Widget inspector`: What it shows.
 - `required Widget child`: The page beside it.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `String? semanticLabel`: What a screen reader calls it.
 
 Used with it: [`GlassButton`](icon-button.md).

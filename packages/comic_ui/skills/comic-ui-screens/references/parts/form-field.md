@@ -18,7 +18,7 @@ A form field puts a label, a hint and an error message around one input.
 - `String? helperText`: Instruction displayed beside the entry.
 - `String? errorText`: Validation message for a one-letter project name.
 - `bool required = false`: Whether it must be filled: a mark beside the label, and said aloud.
-- `bool enabled = true`: Whether the control takes input.
+- `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The control's focus: a press on the label asks for it.
 - `bool? group`: Whether `child` is a group of controls: the label names the group and each control keeps its own node on a screen reader.
 

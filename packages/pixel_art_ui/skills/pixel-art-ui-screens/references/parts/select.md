@@ -19,11 +19,11 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `required ValueChanged<T>? onChanged`: Called with a new choice; null turns the select off.
 - `String? labelText`: The words over the well.
 - `String? hintText`: The words in the well when nothing is chosen.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `bool required = false`: Whether a choice is required: a star after the label, and said.
-- `FocusNode? focusNode`: Its focus node.
-- `WidgetStatesController? statesController`: The field's states, to read them or hold one on.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `WidgetStatesController? statesController`: Its states, to read or to set.
 - `PixelStyle? menuStyle`: Overrides, over `PixelThemeData.menuStyle`, for the menu's window (`backgroundColor`, or a whole `PixelStyleSlots.ramp`; `sideColor` its frame) and each row in its states (`foregroundColor` the words, `overlayColor` the lit row's face).
 
 ## Its pieces

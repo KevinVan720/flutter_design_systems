@@ -47,7 +47,7 @@ class _Plate extends StatelessWidget {
     final m = Metal.of(context);
     final theme = m.theme;
     final c = theme.colors;
-    Widget plate = InkPaint(
+    Widget plate = StreamlinePaint(
       painter: _PlatePainter(
         m,
         (look == null ? null : radiusOf(look!, Directionality.of(context))) ??
@@ -241,7 +241,7 @@ class StreamlinePopover extends StatelessWidget {
   /// Builds what the plate holds; call close to shut it.
   final Widget Function(BuildContext context, VoidCallback close) content;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its widest.
@@ -598,7 +598,7 @@ class StreamlineSheet extends StatelessWidget {
     final m = Metal.of(context);
     final r = m.theme.shapes.dialog;
     final dialog = RawBottomSheetRoute.isDialogOf(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _SheetPainter(
         m,
         r,
@@ -725,7 +725,7 @@ class StreamlineSideSheet extends StatelessWidget {
     final r = m.theme.shapes.dialog;
     final ltr = Directionality.of(context) == TextDirection.ltr;
     final atLeft = (edge == RawSheetEdge.start) == ltr;
-    return InkPaint(
+    return StreamlinePaint(
       painter: _SheetPainter(
         m,
         r,
@@ -1381,7 +1381,7 @@ class StreamlineTour extends StatelessWidget {
       onFinish: onFinish,
       onSkip: onSkip,
       motion: const RawMotion.spring(dampingRatio: 1, stiffness: 1400),
-      barrierBuilder: (context, hole, radius) => InkPaint(
+      barrierBuilder: (context, hole, radius) => StreamlinePaint(
         size: Size.infinite,
         painter: _Scrim(theme.colors.scrim, hole, radius),
       ),

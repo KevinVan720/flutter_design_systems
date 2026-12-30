@@ -93,10 +93,7 @@ class BrutalDisclosure extends StatefulWidget {
 
   /// Its style, over [BrutalThemeData.disclosureStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `mouseCursor`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `edge`. Also uses `mouseCursor`.
   final BrutalStyle? style;
 
   @override
@@ -311,9 +308,8 @@ class BrutalDisclosureGroup extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.disclosureStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -385,9 +381,8 @@ class BrutalAccordion<T> extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.disclosureStyle].
   ///
-  /// Reads only `fill`, `iconColor`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `foreground`, `padding`, `minimumSize`, `maximumSize`,
+  /// `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
   @override
@@ -526,11 +521,6 @@ class BrutalTable extends StatelessWidget {
   final double minColumnWidth;
 
   /// Its style, over [BrutalThemeData.dataTableStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -715,7 +705,7 @@ class BrutalDescriptionList extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.descriptionListStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
+  /// Uses only `foreground`, `edge`, `side`, `padding`, `minimumSize`,
   /// `maximumSize`, `fixedSize` and `textStyle`.
   final BrutalStyle? style;
 
@@ -846,9 +836,8 @@ class BrutalTimeline extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.timelineStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `iconColor`, `depth`, `shadows`, `motion`, `backgroundBuilder`
+  /// and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1034,10 +1023,7 @@ class BrutalAvatar extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.avatarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `padding`.
   final BrutalStyle? style;
 
   /// The initials of [name]: the first letters of its first and last words.
@@ -1146,10 +1132,7 @@ class BrutalAvatarGroup extends StatelessWidget {
 
   /// The count square's style, over [BrutalThemeData.avatarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `padding`.
   final BrutalStyle? style;
 
   @override
@@ -1301,11 +1284,6 @@ class BrutalBadge extends StatelessWidget {
   final String? semanticLabel;
 
   /// Its style, over [BrutalThemeData.badgeStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `depth`, `shadows`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   @override
@@ -1418,9 +1396,8 @@ class BrutalMedia extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.mediaStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `iconSize`, `depth`, `shadows`,
-  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Doesn't use `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Also uses `iconSize`.
   final BrutalStyle? style;
 
   @override
@@ -1540,7 +1517,7 @@ class BrutalSkeleton extends StatefulWidget {
 
   /// Its style, over [BrutalThemeData.skeletonStyle].
   ///
-  /// Reads only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `fill`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   /// Lines of text yet to come: [lines] blocks, the last one shorter.
@@ -1725,10 +1702,7 @@ class BrutalMeter extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.meterStyle].
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows`, `motion`, `backgroundBuilder` and
-  /// `foregroundBuilder`.
+  /// Doesn't use `padding`.
   final BrutalStyle? style;
 
   @override

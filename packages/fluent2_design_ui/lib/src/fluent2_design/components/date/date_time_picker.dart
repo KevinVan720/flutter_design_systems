@@ -59,10 +59,10 @@ class Fluent2DateTimePicker extends StatefulWidget {
   /// field off.
   final ValueChanged<DateTime?>? onChanged;
 
-  /// The earliest day it takes.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it takes.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// The day the calendar marks as today; null: the clock's.

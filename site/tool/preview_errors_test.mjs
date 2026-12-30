@@ -72,6 +72,9 @@ async function check(look, page) {
     const {origin, pathname} = new URL(request.url());
     if (origin === new URL(base).origin) files.add(pathname);
   });
+  // From its first frame on a finger stirs in the app's corner, and while one does RawDrawAhead builds none of the
+  // programs a reader's first touch would wait for. It does so one at a time while nothing moves, and how many it has
+  // got to by the end depends on the machine.
   await tab.addInitScript(() => {
     window.programsBuilt = 0;
     const link = WebGL2RenderingContext.prototype.linkProgram;
@@ -79,6 +82,24 @@ async function check(look, page) {
       window.programsBuilt++;
       return link.call(this, program);
     };
+    addEventListener('flutter-first-frame', () => {
+      let y = 1;
+      const touch = type => (document.elementFromPoint(1, y) ?? document.body).dispatchEvent(new PointerEvent(type, {
+        bubbles: true, cancelable: true, composed: true, clientX: 1, clientY: y,
+        pointerId: 7, pointerType: 'touch', isPrimary: true, button: type === 'pointerdown' ? 0 : -1, buttons: 1,
+      }));
+      touch('pointerdown');
+      // Every twentieth frame: it waits for forty after the last touch.
+      let frames = 0;
+      const next = () => {
+        if (++frames % 20 === 0) {
+          y = 3 - y;
+          touch('pointermove');
+        }
+        requestAnimationFrame(next);
+      };
+      next();
+    });
   });
   // A release build's errors carry no message; the first frame of the stack says where it was thrown.
   tab.on('pageerror', error => logged.push(

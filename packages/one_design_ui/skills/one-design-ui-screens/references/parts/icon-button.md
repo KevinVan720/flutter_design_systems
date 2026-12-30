@@ -18,8 +18,8 @@ An icon button is a button with a symbol in place of words.
 - `required VoidCallback? onPressed`: Called when the button is pressed. Null disables it.
 - `bool? isSelected`: Whether a toggle is on. A toggle that is on has the accent. Null makes it a plain button.
 - `bool loading = false`: Whether its work goes on.
-- `FocusNode? focusNode`: Its focus; its own when null.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `WidgetStatesController? statesController`: Its states, to read or to set.
 
 `OneIconButton.primary(…)`: The main action, in the accent. Without `isSelected`.

@@ -17,7 +17,7 @@ A tree view shows items within items, which open and close in place.
 - `required GlossTreeController<T> controller`: Its nodes and state.
 - `required String Function(T) labelOf`: A node's label.
 - `Widget? Function(T)? iconOf`: A node's icon.
-- `Widget Function(BuildContext, T)? itemBuilder`: A custom label for this node.
+- `Widget Function(BuildContext, T)? itemBuilder`: A label of your own for a node.
 - `ValueChanged<T>? onActivate`: A node opened (Enter, a press).
 - `String? semanticLabel`: What a screen reader calls it.
 

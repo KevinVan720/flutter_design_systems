@@ -32,7 +32,7 @@ A radio group is one question with a few answers, one of which can be chosen.
 - `String label`: The visible or accessible name of this part.
 - `String? subtitle`: Supporting text shown with the main content.
 - `Widget? secondary`: What shows after the label, on its line, as `RadioListTile.secondary` does (a palette's swatches); null shows nothing.
-- `bool enabled = true`: Whether the part accepts user interaction.
+- `bool enabled = true`: Whether it can be used.
 
 Used with it: [`RetroDesktopSurface`](page.md).
 

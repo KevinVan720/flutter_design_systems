@@ -53,9 +53,8 @@ class CarbonMentions extends StatelessWidget {
   /// Holds the field.
   final Widget child;
 
-  /// The panel's style, over [CarbonThemeData.mentionsStyle] and [CarbonThemeData.menuStyle].
-  /// Reads only `fill`, `edge`, `side`, `shape`, `borderRadius`, `corners`,
-  /// `padding`, `textStyle`, `iconSize` and `shadows`.
+  /// The panel's style, over [CarbonThemeData.mentionsStyle] and [CarbonThemeData.menuStyle]. Uses only `fill`, `edge`,
+  /// `side`, `shape`, `borderRadius`, `corners`, `padding`, `textStyle`, `iconSize` and `shadows`.
   final CarbonStyle? style;
 
   // The list's width at the reader's normal text size.

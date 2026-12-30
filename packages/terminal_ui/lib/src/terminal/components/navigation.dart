@@ -225,9 +225,7 @@ class TermTabBar extends StatefulWidget {
   /// Overrides, over the theme's [TermComponentThemes.tabBar]: `fill` (the
   /// current tab's inverse) and `foreground` (a tab's text).
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `edge`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   /// The tabs' labels: a [Text] in the tab's colour, any other widget (an icon
@@ -457,8 +455,7 @@ class TermTopBar extends StatelessWidget {
   /// `mouseCursor` doesn't apply: the bar takes no press; its leading and actions read their
   /// own.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `side`, `shape`, `borderRadius` and `corners`.
   final TermStyle? style;
 
   /// Before the title: a back button.
@@ -917,9 +914,7 @@ class TermNavigationBar extends StatelessWidget {
   /// (the current item's inverse), `foreground` (the text) and `edge` (the
   /// rule over the bar).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize` and `mouseCursor`.
+  /// Doesn't use `alignment`. Also uses `iconSize`.
   final TermStyle? style;
 
   // The names grow with the reader's text to 1.3 times their size, as
@@ -1296,9 +1291,7 @@ class TermSideBar extends StatelessWidget {
   /// current row's inverse) and `foreground` (the rows' text), and `edge`
   /// (the pane's lines).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `mouseCursor` and `shadows`.
+  /// Doesn't use `alignment`. Also uses `iconSize` and `shadows`.
   final TermStyle? style;
 
   /// The pane's title.
@@ -1420,7 +1413,7 @@ class TermStatusSegment {
   /// Its text colour; null: dim.
   final Color? color;
 
-  /// What a screen reader hears in place of [text].
+  /// What a screen reader reads instead of the text.
   final String? semanticLabel;
 }
 
@@ -1450,8 +1443,8 @@ class TermStatusLine extends StatelessWidget {
   /// (the background) and `foreground` (a segment's text without its own
   /// text colour).
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment` and `textStyle`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius`, `corners` and
+  /// `mouseCursor`.
   final TermStyle? style;
 
   /// The mode or the screen, in a block of the accent.

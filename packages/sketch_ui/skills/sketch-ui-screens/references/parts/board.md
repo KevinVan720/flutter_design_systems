@@ -23,7 +23,7 @@ A board shows cards in columns, and people drag a card to another place or anoth
 - `double columnWidth = 248`: A column’s width.
 - `EdgeInsets padding = const EdgeInsets.all(SketchSpacing.tight)`: The space round the columns, which scrolls with them: a little, for the lines that run past their corners.
 - `ScrollController? controller`: Scrolls the board sideways.
-- `String? semanticLabel`: What a screen reader calls the board.
+- `String? semanticLabel`: The name for a screen reader.
 
 ## Move a card
 

@@ -1,5 +1,5 @@
-/// Gloss widgets and themes for Flutter. Use [GlossTheme] to apply the light
-/// or dark palette to controls, navigation, charts, and overlays.
+/// Gloss, a design system for Flutter. Start with [GlossApp], and see
+/// [GlossThemeData] for its colours and settings.
 library;
 
 // ui_core's types a page gives the parts, so that it needs no other import.

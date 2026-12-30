@@ -18,7 +18,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `required T? value`: The chosen option's value; null leaves the field empty.
 - `required ValueChanged<T>? onChanged`: Commits the chosen city to the destination.
 - `String? semanticLabel`: Names the field.
-- `String? hintText`: The text shown while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in its place in the placeholder's type and text colour; `hintText` (or a `Text`'s words) still names the field to a screen reader.
 - `Fluent2InputAppearance appearance = Fluent2InputAppearance.outline`
 - `Fluent2InputSize size = Fluent2InputSize.medium`: Fluent's `size`: how large it is drawn.

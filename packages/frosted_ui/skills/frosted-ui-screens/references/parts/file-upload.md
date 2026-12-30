@@ -17,7 +17,7 @@ A file upload takes a file from someone’s device.
 - `Widget? hint`: `hintText` as a widget of the app's own, drawn in the empty field in its place.
 - `bool dragging = false`: Whether a dragged file is over it.
 - `bool acceptsDrops = true`: Whether the app takes files dropped on it: the well then invites a drop beside Choose a file ("or drop it here").
-- `String? errorText`: What is wrong, under it in the over text colour.
+- `String? errorText`: The error text under it.
 - `Widget? error`: `errorText` as a widget of the app's own, drawn in its place in the over text colour; the field is wrong while either is given, and `errorText` (or a `Text`'s words) is what a screen reader hears.
 
 ## Its pieces

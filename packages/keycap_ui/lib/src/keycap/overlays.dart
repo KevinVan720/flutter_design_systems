@@ -48,8 +48,7 @@ class KeycapDialog extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.dialogStyle]: [RawStyle.backgroundColor] the
   /// panel, [RawStyle.padding] the space inside it.
   ///
-  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   /// The widest a dialog stands.
@@ -288,8 +287,7 @@ class KeycapSheet extends StatelessWidget {
 
   /// Overrides, over [KeycapThemeData.dialogStyle].
   ///
-  /// Reads only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`
-  /// and `textStyle`.
+  /// Uses only `fill`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
   final KeycapStyle? style;
 
   /// The widest a sheet stands.
@@ -559,9 +557,7 @@ class KeycapToaster extends StatelessWidget {
   /// Overrides, over [KeycapThemeData.toastStyle]: [RawStyle.backgroundColor] the
   /// panel, [RawStyle.foregroundColor] its text.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `edge`, `overlay`, `depth` and `shadows`.
   final KeycapStyle? style;
 
   @override

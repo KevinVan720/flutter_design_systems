@@ -1,7 +1,5 @@
-/// Gloss's feedback: the banner, a level plate glazed in its tone with a
-/// sunken sign saying what kind of news it is; the state view (empty, error,
-/// loading, done); the spinner, a gel drop running round a groove; and the
-/// progress bar, gel filling a groove.
+/// Banners, messages for an empty or failed page, the spinner and the progress
+/// bar.
 library;
 
 import 'parts/part_style.dart';
@@ -21,26 +19,23 @@ import 'parts/glyph.dart';
 import 'theme.dart';
 import 'parts/corners.dart';
 
-/// What kind of news a [GlossBanner] brings.
+/// What kind of message a [GlossBanner] is.
 enum GlossBannerTone {
-  /// Something to know: a smoke sign.
+  /// Something to know: grey.
   info,
 
-  /// Something done: a jade sign.
+  /// Something done: green.
   success,
 
-  /// Something to mind: an amber sign.
+  /// Something to watch: amber.
   warning,
 
-  /// Something wrong: a ruby sign.
+  /// Something wrong: red.
   danger,
 }
 
-/// The colour [tone]'s sign, border and words take in [colors], in light and
-/// dark mode: info a smoke grey, success the look's own jade, warning amber,
-/// danger ruby. Success keeps jade in every palette, walked until it reads
-/// on the page, so a sapphire or an amber gel never makes a success read as
-/// news or a warning.
+/// The colour of [tone] for its icon, border and text on [colors]. Success
+/// stays green with any accent colour.
 ///
 /// ```dart
 /// final ink = glossToneColor(GlossTheme.of(context).colors, GlossBannerTone.success);
@@ -61,9 +56,7 @@ Color _toneInk(GlossColors c, GlossBannerTone tone) => switch (tone) {
   GlossBannerTone.danger => c.danger,
 };
 
-/// A sunken socket holding a status glyph: a sign is read, not pressed, so
-/// it sinks into the surface (nothing stands up glossy that a finger does
-/// not meet); its base glows faintly in [color], the glyph in it.
+/// A recessed circle with a status icon in [color].
 GlossSurfaceDecoration _socket(
   GlossColors c,
   Color color, {
@@ -90,15 +83,15 @@ IconData _toneGlyph(GlossBannerTone tone) => switch (tone) {
   GlossBannerTone.danger => LucideIcons.circleAlert,
 };
 
-/// A banner: news that stays on the page until it is dealt with, on a
-/// level porcelain plate glazed in its tone, a socket at its start holding
-/// the tone's sign, and keys at its foot. A danger banner is announced as it appears.
+/// A message that stays on the page until it is dealt with, with an icon for
+/// its tone and [actions] below. A screen reader reads warnings and errors when
+/// they appear.
 ///
 /// ```dart
 /// GlossBanner(title: Text('Your week did not sync'), message: Text('Changes stay on this phone until it does.'), tone: GlossBannerTone.danger, actions: [GlossButton(child: Text('Try again'), onPressed: () {})])
 /// ```
 class GlossBanner extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   // The title's capitals stand level with the middle of the 32 bead beside
@@ -126,22 +119,17 @@ class GlossBanner extends StatelessWidget {
   /// What kind of news.
   final GlossBannerTone tone;
 
-  /// The bead's glyph; null: the tone's.
+  /// The icon; the tone's when null.
   final Widget? icon;
 
-  /// Keys at its foot.
+  /// Buttons below the text.
   final List<Widget> actions;
 
-  /// Whether a screen reader hears it as it appears; null: danger and
-  /// warning banners are.
+  /// Whether a screen reader reads it when it appears; null does so for
+  /// warnings and errors.
   final bool? live;
 
-  /// Its own style, over [GlossThemeData.bannerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.bannerStyle].
   final GlossStyle? style;
 
   @override
@@ -273,7 +261,7 @@ class GlossBanner extends StatelessWidget {
   }
 }
 
-/// What a [GlossStateView] says about a place.
+/// What a [GlossStateView] says about a page.
 enum GlossState {
   /// Nothing here yet.
   empty,
@@ -281,30 +269,24 @@ enum GlossState {
   /// It did not load.
   error,
 
-  /// It is on its way.
+  /// Loading.
   loading,
 
   /// It is done.
   success,
 }
 
-/// A whole place's state, in its middle: a large sunken socket holding its
-/// sign (smoke when empty, ruby when wrong, jade when done, a spinner while
-/// loading), what it means, and what to do.
+/// A message in the middle of a page that is empty, loading, failed or done,
+/// with what to do next.
 ///
 /// ```dart
 /// GlossStateView(state: GlossState.empty, title: Text('No recipes yet'), message: Text('Save one and it lands here.'))
 /// ```
 class GlossStateView extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.stateViewStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.stateViewStyle].
   final GlossStyle? style;
 
   /// A view of [state].
@@ -327,10 +309,10 @@ class GlossStateView extends StatelessWidget {
   /// More about it.
   final Widget? message;
 
-  /// The bead's glyph; null: the state's.
+  /// The icon; the state's when null.
   final Widget? icon;
 
-  /// What to do: keys, the first the main one.
+  /// Buttons, the main one first.
   final List<Widget> actions;
 
   @override
@@ -428,8 +410,7 @@ class GlossStateView extends StatelessWidget {
   }
 }
 
-/// Ticks [builder] round once every [period] while motion is allowed; still
-/// under Reduce Motion or when tickers are off.
+/// Turns [builder]'s child once every [period]; still with Reduce Motion on.
 class _Turning extends StatefulWidget {
   const _Turning({required this.period, required this.builder});
 
@@ -471,22 +452,16 @@ class _TurningState extends State<_Turning>
   );
 }
 
-/// A spinner: a jade gel drop running round a ring groove pressed into the
-/// page. Under Reduce Motion it rests, a third of the way round.
+/// A spinner. With Reduce Motion on, it stands still.
 ///
 /// ```dart
 /// const GlossSpinner()
 /// ```
 class GlossSpinner extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.spinnerStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.spinnerStyle].
   final GlossStyle? style;
 
   /// A spinner [size] across.
@@ -500,7 +475,7 @@ class GlossSpinner extends StatelessWidget {
   /// Its width and height.
   final double size;
 
-  /// What a screen reader says; null: the platform's word for loading.
+  /// The name for a screen reader; ui_core's word for loading when null.
   final String? semanticLabel;
 
   @override
@@ -598,17 +573,16 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) => old.t != t || old.c != c;
 }
 
-/// A progress bar: jade gel filling a groove pressed into the page, its
-/// sheen along the top. With no [value] a slug of gel slides along it.
+/// A progress bar. Without a [value] it shows that something is under way.
 ///
 /// ```dart
 /// const GlossProgressBar(value: 0.4)
 /// ```
 class GlossProgressBar extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// A bar at [value] (0 to 1); null: under way, how far unknown.
+  /// A bar at [value], 0 to 1, or null when it isn't known.
   const GlossProgressBar({
     super.key,
     this.value,
@@ -617,21 +591,17 @@ class GlossProgressBar extends StatelessWidget {
     this.style,
   });
 
-  /// How far, 0 to 1; null: unknown.
+  /// The progress, 0 to 1; null when it isn't known.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its height.
   final double height;
 
-  /// Its own style, over [GlossThemeData.progressBarStyle] and [GlossThemeData.progressStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.progressBarStyle] and then
+  /// [GlossThemeData.progressStyle].
   final GlossStyle? style;
 
   @override

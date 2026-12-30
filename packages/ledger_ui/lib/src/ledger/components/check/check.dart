@@ -63,8 +63,7 @@ class LedgerCheck extends StatelessWidget {
 
   /// Its look, over `components.checkbox`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `tapTargetSize`.
+  /// Uses only `fill`, `foreground`, `edge`, `side`, `minimumSize`, `maximumSize`, `fixedSize` and `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

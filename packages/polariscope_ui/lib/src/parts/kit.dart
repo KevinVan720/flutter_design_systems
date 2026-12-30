@@ -115,16 +115,16 @@ class Fieldset extends StatelessWidget {
   /// The legend, above them.
   final String? legendText;
 
-  /// A line of help under them.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under them; puts every control inside in error.
   final String? errorText;
 
-  /// Whether a choice must be made.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether the controls take input.
+  /// Whether it can be used.
   final bool enabled;
 
   @override
@@ -354,13 +354,13 @@ class PaneText extends StatelessWidget {
   /// The text.
   final TextEditingController controller;
 
-  /// Its focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   /// Shown while it is empty.
   final String? hintText;
 
-  /// Whether it takes text.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The keyboard it asks for.
@@ -378,7 +378,7 @@ class PaneText extends StatelessWidget {
   /// How the text lines up.
   final TextAlign textAlign;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   @override

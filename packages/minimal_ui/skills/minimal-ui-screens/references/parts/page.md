@@ -21,7 +21,7 @@ The app itself: Minimal in light and dark mode, page motion, toasts.
 - `Color? color`: The app's colour in the task switcher; null is the light theme's accent.
 - `MinimalThemeData? light`: The theme in light mode; null is Minimal's own, `MinimalThemeData.standard` (an app's own colours: `MinimalThemeData.from`).
 - `MinimalThemeData? dark`: The theme in dark mode; null is Minimal's own, `MinimalThemeData.standard`.
-- `Brightness? brightness`: Pins the appearance; null follows the platform's light or dark.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `MinimalDensity? density`: The density of both appearances, at every window width; null keeps each theme's own (standard on a phone, compact on a desktop).
 - `MinimalThemeData Function(MinimalThemeData)? customize`: What the app changes in both appearances' themes: its own corners, its type (`MinimalHost.customize`).
 - `Locale? locale`: The language the app is in; null follows the device, as resolved against `supportedLocales`.

@@ -92,7 +92,7 @@ class StreamlineAppBar extends StatelessWidget {
               )
             : null);
     final name = title;
-    return InkPaint(
+    return StreamlinePaint(
       painter: _BarPainter(m),
       child: StreamlineSeat(
         child: Padding(
@@ -513,7 +513,7 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final m = Metal.of(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _FootPainter(m),
       child: StreamlineSeat(
         child: Padding(
@@ -605,7 +605,7 @@ class _Side extends StatelessWidget {
           ).clamp(96.0, 168.0);
     return SizedBox(
       width: width,
-      child: InkPaint(
+      child: StreamlinePaint(
         painter: _SidePainter(m, rtl),
         child: StreamlineSeat(
           child: Padding(
@@ -749,7 +749,7 @@ class StreamlineBreadcrumb extends StatelessWidget {
   /// The pages, from the top down to the current one.
   final List<StreamlineCrumb> crumbs;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.breadcrumbStyle]: `foregroundColor`
@@ -874,7 +874,7 @@ class StreamlinePagination extends StatelessWidget {
   /// Called with the page to go to; the keys are off when null.
   final ValueChanged<int>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.paginationStyle]: `foregroundColor`
@@ -1003,7 +1003,7 @@ class StreamlinePagination extends StatelessWidget {
             spacing: 8,
             children: [
               ?parts.previous,
-              InkPaint(
+              StreamlinePaint(
                 painter: _PageBankPainter(
                   m,
                   streamlineSeated(context, StreamlinePagination),
@@ -1342,7 +1342,7 @@ class StreamlineStepProgress extends StatelessWidget {
                   return rtl ? w - a : a;
                 }
 
-                return InkPaint(
+                return StreamlinePaint(
                   painter: _StepsPainter(
                     m: m,
                     seated: seated,

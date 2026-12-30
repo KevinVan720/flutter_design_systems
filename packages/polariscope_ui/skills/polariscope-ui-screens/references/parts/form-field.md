@@ -13,16 +13,16 @@ A form field puts a label, a hint and an error message around one input.
 
 `PolariscopeTextField(…)`
 
-- `TextEditingController? controller`: The text; the field keeps its own when null.
-- `FocusNode? focusNode`: Its focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? label`: The field's name, over its window.
-- `String? hintText`: What shows while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `String? helperText`: Help under the field.
 - `String? errorText`: An error under the field; the window's rim takes a notch of stress where the label sits.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be selected but not changed.
 - `bool obscureText = false`: Whether it hides what is typed (a password).
-- `bool autofocus = false`: Whether it takes focus when it appears.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `TextInputType? keyboardType`: The keyboard it asks for.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `TextCapitalization textCapitalization = TextCapitalization.none`: How it capitalises.

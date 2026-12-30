@@ -18,10 +18,10 @@ A search field narrows a list to what matches the words typed into it.
 - `String? value`: The query, when the page owns it.
 - `ValueChanged<String>? onChanged`: Filters the titles as the query changes.
 - `ValueChanged<String>? onSubmitted`: Called with the query when the keyboard's search key is pressed.
-- `TextEditingController? controller`: The query's controller, when the page keeps one.
-- `FocusNode? focusNode`: The field's focus, when the page keeps one.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The field's spoken name; null speaks `hintText`.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `VoidCallback? onClear`: Where the clear goes instead of emptying the field: the page's own way back to the plain list.
 - `String? clearLabel`: What a screen reader calls the clear; null says `RawWidgetsLocalizations.clearButtonTooltip` ("Clear").
 - `Key? clearKey`: The walkthrough key set on the clear's hit target.

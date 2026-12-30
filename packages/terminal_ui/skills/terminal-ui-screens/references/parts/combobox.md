@@ -20,8 +20,8 @@ A combobox is a field that suggests matching items from a list as people type.
 - `T? value`: The option taken, if any.
 - `bool Function(T)? isOptionEnabled`: Whether an option can be taken; null: every one.
 - `String? labelText`: Names the field.
-- `String? hintText`: The dim text while it is empty.
-- `String? helperText`: Help under the text.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
 - `Widget? label`: The label as a widget, in place of `labelText`'s text (see `TermTextField.label`).
 - `Widget? hint`: The hint as a widget, in place of `hintText`.
 - `Widget? helper`: The help as a widget, in place of `helperText`.
@@ -32,7 +32,7 @@ A combobox is a field that suggests matching items from a list as people type.
 - `String? loadingText`: What the list says while `search` runs.
 - `String? searchFailedText`: What the list says when `search` fails.
 - `String? retryText`: The row under `searchFailedText` that runs `search` again.
-- `TextEditingController? controller`: The text typed; one given is the caller's to dispose.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? errorText`: What is wrong, in the frame's bottom line after a `✗`, the frame in the danger colour, as `TermTextField.errorText`.
 

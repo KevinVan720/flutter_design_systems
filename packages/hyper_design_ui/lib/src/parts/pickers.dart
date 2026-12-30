@@ -103,7 +103,7 @@ class HyperRulerPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag begins.
@@ -112,10 +112,10 @@ class HyperRulerPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [HyperThemeData.pickerStyle]: the feel, the face, the
@@ -322,7 +322,7 @@ class HyperDialPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag begins.
@@ -331,10 +331,10 @@ class HyperDialPicker extends StatelessWidget {
   /// Called as a drag ends.
   final ValueChanged<double>? onChangeEnd;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its look over [HyperThemeData.pickerStyle]: the feel, the knob and the
@@ -646,7 +646,7 @@ class HyperWheelPicker extends StatelessWidget {
   /// Called with the rows as a wheel comes to rest; null turns them off.
   final ValueChanged<List<int>>? onChanged;
 
-  /// Its name for a screen reader.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Words over the wheels, one for each: "H" and "M".

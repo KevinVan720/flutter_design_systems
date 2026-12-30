@@ -22,7 +22,7 @@ A select holds one answer from a fixed list that opens when it is pressed.
 - `bool glass = false`: Whether the button is glass, as in a toolbar or over a photo; off, as in a page's content, it is accent words on the page.
 - `GlassKind kind = GlassKind.regular`: Regular or clear glass for the button, with `glass`.
 - `String? errorText`: What is wrong with the choice, in words under it, or null.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 
 ## Its pieces
 

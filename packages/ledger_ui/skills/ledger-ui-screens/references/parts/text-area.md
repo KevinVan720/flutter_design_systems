@@ -15,17 +15,17 @@ A text area takes an answer of several lines.
 `LedgerTextArea(…)`
 
 - `String? labelText`: Name that stays with the note.
-- `String? hintText`: Text in the tertiary text colour while it is empty.
+- `String? hintText`: Shown while it is empty.
 - `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
 - `String? helperText`: The note under the paper.
-- `String? errorText`: What is wrong, in the vermilion; it replaces `helperText`.
-- `TextEditingController? controller`: Its text; null: its own.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `int minLines = 4`: Height of the empty editing area, in lines.
 - `int? maxLines = 8`: Maximum visible lines before the text scrolls.
 - `int? maxLength`: The most characters it takes; its count shows when set.
 - `bool isRequired = false`: Whether the label carries the required mark.
-- `bool enabled = true`: Whether it takes text.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether its text can be read and selected but not changed.
 - `bool autofocus = false`
 - `ValueChanged<String>? onChanged`: Recounts the lines when the note changes.

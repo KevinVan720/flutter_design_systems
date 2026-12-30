@@ -20,6 +20,12 @@ part 'colors.dart';
 /// [RawStyle.backgroundColor] is the plane, [RawStyle.sideColor] a frame's or a rule's
 /// colour, [RawStyle.foregroundColor] the text.
 ///
+/// A component uses `fill`, `foreground`, `iconColor`, `edge`, `overlay`,
+/// `side`, `shape`, `borderRadius`, `padding`, `corners`, `minimumSize`,
+/// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
+/// `shadows`, `motion`, `backgroundBuilder` and `foregroundBuilder`. Where it
+/// uses others, its `style` says so.
+///
 /// ```dart
 /// final wide = CarbonStyle(padding: const WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)));
 /// ```

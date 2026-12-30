@@ -58,7 +58,7 @@ class StreamlineDonutChart extends StatelessWidget {
   /// The slices, the first from twelve o'clock.
   final List<StreamlinePieSlice> slices;
 
-  /// What a screen reader calls the chart.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// What stands in the middle while no slice is picked: a total.
@@ -121,7 +121,9 @@ class StreamlineDonutChart extends StatelessWidget {
                 ),
               ),
               Positioned.fill(
-                child: RepaintBoundary(child: InkPaint(painter: _Ring(m, d))),
+                child: RepaintBoundary(
+                  child: StreamlinePaint(painter: _Ring(m, d)),
+                ),
               ),
               Positioned.fill(
                 child: Center(

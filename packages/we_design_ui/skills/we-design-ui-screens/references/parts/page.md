@@ -21,7 +21,7 @@ The app itself: the look in light and dark mode, page motion, toasts.
 - `Color? color`: The app's colour for the system; the light page's when null.
 - `WeThemeData? theme`: The light theme; `WeThemeData.light` when null.
 - `WeThemeData? darkTheme`: The dark theme; `WeThemeData.dark` when null.
-- `Brightness? brightness`: Light or dark; the system's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `Locale? locale`: The language; the system's when null.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own words, before ui_core's.
 - `LocaleListResolutionCallback? localeListResolutionCallback`: As `WidgetsApp.localeListResolutionCallback`.
@@ -105,7 +105,7 @@ An icon, outlined or filled.
 - `WeIconData icon`: The icon.
 - `double? size`: Its size; the `IconTheme`'s when null.
 - `Color? color`: Its colour; the `IconTheme`'s when null.
-- `String? semanticLabel`: What a screen reader hears.
+- `String? semanticLabel`: The name for a screen reader.
 - `bool? applyTextScaling`: Whether it grows with the reader's text size; the `IconTheme`'s when null (in WeUI's own theme, it does).
 
 ## Its pieces

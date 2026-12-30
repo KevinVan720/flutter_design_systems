@@ -92,10 +92,10 @@ class BrutalDialPicker extends StatelessWidget {
   /// Called when the value settles.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The dial's focus node; null: its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   @override

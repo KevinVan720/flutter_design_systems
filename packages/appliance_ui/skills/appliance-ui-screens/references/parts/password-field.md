@@ -16,8 +16,8 @@ A password field hides what is typed into it, and shows it when asked.
 - `TextEditingController? controller`: The text's controller; one you give is yours to dispose.
 - `FocusNode? focusNode`
 - `String? labelText`: Identifies the password even when the entry is concealed.
-- `String? helperText`: Help under the well.
-- `String? errorText`: What is wrong, under the well.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
 - `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
 - `Widget? error`: The error as a widget, drawn over `errorText` beside the fault lamp; given, the field is in error.
@@ -26,7 +26,7 @@ A password field hides what is typed into it, and shows it when asked.
 - `TextInputAction? textInputAction`: The keyboard's action key.
 - `Iterable<String> autofillHints = const [AutofillHints.password]`: What the platform's password manager may fill in.
 - `bool hideOnBlur = false`: Whether the text hide again when the field loses the focus.
-- `bool enabled = true`: Whether the field takes words.
+- `bool enabled = true`: Whether it can be used.
 
 ## Check your typing
 

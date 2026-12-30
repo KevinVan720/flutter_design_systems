@@ -101,7 +101,7 @@ class GlassFileDrop extends StatefulWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override
@@ -478,7 +478,7 @@ class GlassUploadRow extends StatelessWidget {
   /// What a screen reader calls the cross, such as "Cancel upload" where a list holds several; Cancel in the app's language when null.
   final String? cancelLabel;
 
-  /// Light or dark; the platform's when null.
+  /// Light or dark; null follows the platform.
   final Brightness? brightness;
 
   @override

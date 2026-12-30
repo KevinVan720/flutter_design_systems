@@ -139,9 +139,7 @@ class ClayDataTable<R> extends StatelessWidget {
   /// This table's own style, over [ClayThemeData.dataTableStyle]: `fill`
   /// the card, a chosen row's dent under `selected`.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`, `iconSize`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`.
   final ClayStyle? style;
 
   static const double _box = 48;
@@ -642,14 +640,14 @@ class ClayScrollArea extends StatelessWidget {
   /// Which way it scrolls.
   final Axis axis;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This area's own style, over [ClayThemeData.scrollAreaStyle]: `fill`
   /// the thumb.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize`, `fixedSize`,
+  /// `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -785,8 +783,7 @@ class ClaySplitView extends StatelessWidget {
   /// This view's own style, over [ClayThemeData.splitViewStyle]: `fill` the
   /// grip.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   static const double _line = 2;
@@ -931,7 +928,7 @@ class ClayCarousel extends StatelessWidget {
   /// The well's shape.
   final double aspectRatio;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Drives the carousel from outside, as a [PageController] drives a
@@ -957,8 +954,7 @@ class ClayCarousel extends StatelessWidget {
   /// This carousel's own style, over [ClayThemeData.carouselStyle]: `fill`
   /// the well its slides sit in, `shape` its corners.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `minimumSize`, `maximumSize`, `fixedSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `textStyle` and `iconSize`.
   final ClayStyle? style;
 
   @override
@@ -1119,9 +1115,7 @@ class ClayReorderableList<T extends Object> extends StatelessWidget {
   /// This list's own style, over [ClayThemeData.reorderableListStyle]:
   /// `fill` the slab, `foreground` the text, `shape` its corners.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`,
-  /// `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `padding`.
   final ClayStyle? style;
 
   @override
@@ -1298,8 +1292,7 @@ class ClaySwipeRow extends StatelessWidget {
   /// This row's own style, over [ClayThemeData.swipeRowStyle]: `fill` the
   /// clay of an action that is not destructive, `foreground` its text colour.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ClayStyle? style;
 
   @override
@@ -1434,9 +1427,7 @@ class ClayPullToRefresh extends StatelessWidget {
   /// Its own style, over [ClayThemeData.pullToRefreshStyle]: `fill` the
   /// ball once a release would refresh, `foreground` its glyph.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize`, `iconSize`, `depth`
-  /// and `shadows`.
+  /// Doesn't use `padding` and `textStyle`.
   final ClayStyle? style;
 
   @override
@@ -1551,15 +1542,11 @@ class ClayTree<T extends Object> extends StatelessWidget {
   /// A node opened (Enter, or a tap on a leaf).
   final ValueChanged<T>? onActivate;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// This tree's own style, over [ClayThemeData.treeStyle]: `fill` the
   /// chosen row's dent.
-  ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final ClayStyle? style;
 
   @override

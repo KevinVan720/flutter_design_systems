@@ -14,8 +14,8 @@ A slider sets a value by moving a handle along a track.
 
 `NeumorphicSlider(…)`
 
-- `FocusNode? focusNode`: An optional focus node for the control; it uses its own when null.
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `required double value`: Current volume on the track.
 - `String semanticLabel = ''`: Names the volume control.
 - `double min = 0`: The lower bound of the value range.

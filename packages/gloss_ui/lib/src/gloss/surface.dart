@@ -1,8 +1,5 @@
-/// Gloss's material: glazed surfaces moulded raised, level or sunken under one
-/// light from the top, the grained chrome bar, letterpressed words and the
-/// engraved line. Every Gloss part is drawn with [GlossSurface]; a part that
-/// changes with its states draws [AnimatedGlossSurface], which moves from
-/// one [GlossSurfaceDecoration] to the next on a spring.
+/// Gloss's surfaces: raised, level or recessed, lit from the top.
+/// [GlossSurface] draws one and [AnimatedGlossSurface] moves between two.
 library;
 
 import 'package:ui_core/ui_core.dart';
@@ -25,16 +22,14 @@ import 'theme.dart';
 
 const Color _clear = Color(0x00000000);
 
-/// How a glazed surface looks at one moment: what [GlossSurface] paints and
-/// what [AnimatedGlossSurface] moves between.
+/// What a [GlossSurface] paints.
 ///
-/// Its [lift] says how it is moulded: 1 raised (a key, a bead: a drop shadow
-/// below, a specular [lens] on its upper part), 0 level (a panel), -1 sunken
-/// (a well, a slot: the border's shade along its top, a light [lip] along its
-/// foot). [travel] is how far a raised surface is pressed home.
+/// [lift] is its height: 1 is raised (a button, with a shadow and a highlight),
+/// 0 is level (a card) and -1 is recessed (a field, with a shadow along its
+/// top). [travel] is how far a raised one is pressed down.
 @immutable
 class GlossSurfaceDecoration with Diagnosticable {
-  /// A surface glazed [top] to [bottom] through [middle].
+  /// A surface that goes from [top] through [middle] to [bottom].
   const GlossSurfaceDecoration({
     required this.top,
     required this.middle,
@@ -58,7 +53,7 @@ class GlossSurfaceDecoration with Diagnosticable {
        assert(travel >= 0 && travel <= 1),
        assert(lens >= 0 && lens <= 1);
 
-  /// The jade gel key in [colors]: raised, glossy, glowing from inside.
+  /// The main action's button: raised, in the accent colour.
   factory GlossSurfaceDecoration.gel(GlossColors colors, {double? radius}) =>
       GlossSurfaceDecoration(
         top: colors.jadeTop,
@@ -73,7 +68,7 @@ class GlossSurfaceDecoration with Diagnosticable {
         radius: radius,
       );
 
-  /// The ruby gel of a destructive confirm in [colors].
+  /// A destructive button: raised, in red.
   factory GlossSurfaceDecoration.ruby(GlossColors colors, {double? radius}) =>
       GlossSurfaceDecoration(
         top: colors.dangerTop,
@@ -88,7 +83,7 @@ class GlossSurfaceDecoration with Diagnosticable {
         radius: radius,
       );
 
-  /// A pearl key or bead in [colors]: raised, white-glazed.
+  /// A plain button: raised, off-white.
   factory GlossSurfaceDecoration.pearl(GlossColors colors, {double? radius}) =>
       GlossSurfaceDecoration(
         top: colors.pearlTop,
@@ -108,9 +103,7 @@ class GlossSurfaceDecoration with Diagnosticable {
         radius: radius,
       );
 
-  /// A pearl part that is off in [colors]: lower, its text clouded, no
-  /// band of light; in dark mode sunk halfway to the page, so it never reads as
-  /// a grey twin of a highlighted pearl.
+  /// A disabled plain button: lower, with faded text and no highlight.
   factory GlossSurfaceDecoration.pearlOff(
     GlossColors colors, {
     double? radius,
@@ -128,8 +121,7 @@ class GlossSurfaceDecoration with Diagnosticable {
     );
   }
 
-  /// A well pressed into the porcelain in [colors]: a field, a group's
-  /// base, a slot, a socket.
+  /// A recessed surface: a field, a list's background or a slider's track.
   factory GlossSurfaceDecoration.well(GlossColors colors, {double? radius}) =>
       GlossSurfaceDecoration(
         // A floor below the page: in the rim's shadow at the top, catching a
@@ -144,8 +136,7 @@ class GlossSurfaceDecoration with Diagnosticable {
         radius: radius,
       );
 
-  /// A level porcelain tile in [colors]: a card, a panel. A glazed border and a
-  /// soft shadow under it, a light line along its top.
+  /// A level panel: a card, with a thin border and a soft shadow.
   factory GlossSurfaceDecoration.porcelain(
     GlossColors colors, {
     double? radius,
@@ -170,67 +161,64 @@ class GlossSurfaceDecoration with Diagnosticable {
     );
   }
 
-  /// The glaze at the top edge.
+  /// The colour at the top.
   final Color top;
 
-  /// The glaze at the middle, where words sit.
+  /// The colour in the middle, behind the text.
   final Color middle;
 
-  /// The glaze at the foot.
+  /// The colour at the bottom.
   final Color bottom;
 
-  /// The text and glyphs on the surface.
+  /// The colour of text and icons on the surface.
   final Color foreground;
 
-  /// The border round the glaze. Clear for a part with none.
+  /// The colour of the border; transparent for none.
   final Color edge;
 
-  /// The light glowing up from the foot inside the glaze.
+  /// The light at the bottom, inside the surface.
   final Color glow;
 
-  /// The colour of the shadow it casts (raised) or its border casts on it
-  /// (sunken).
+  /// The colour of its shadow: below when raised, inside along the top when
+  /// recessed.
   final Color shade;
 
-  /// The light caught along a sunken surface's lower border, or along a level
-  /// surface's top.
+  /// The light line along the bottom of a recessed surface or the top of a
+  /// level one.
   final Color lip;
 
-  /// The specular lens's strength on a raised surface, 0 to 1.
+  /// How strong the highlight on a raised surface is, 0 to 1.
   final double lens;
 
-  /// How it is moulded: 1 raised, 0 level, -1 sunken.
+  /// Its height: 1 raised, 0 level, -1 recessed.
   final double lift;
 
-  /// How far a raised surface is pressed home, 0 to 1.
+  /// How far a raised surface is pressed down, 0 to 1.
   final double travel;
 
-  /// The reflected light on this glaze. Its alpha sets the strength.
-  /// Use [glossGlazeOf] for the current interaction states.
+  /// The light on a focused or hovered surface, its opacity the strength.
+  /// [glossGlazeOf] gives it for a set of states.
   final Color focus;
 
-  /// The corner radius; null for a capsule or a circle (half the short side).
+  /// The corner radius; null rounds the ends fully.
   final double? radius;
 
-  /// An explicit mould for the surface.
+  /// Another outline for the surface.
   final OutlinedBorder? shape;
 
-  /// The outline, including stroke width.
+  /// The border with its width.
   final BorderSide? side;
 
-  /// App shadows around the mould.
+  /// Your own shadows round it.
   final List<BoxShadow>? shadows;
 
-  /// How deep the mould is, 1 (Gloss's own) when null: under 1 a raised face is
-  /// flatter, with less light on it and less shadow under it, above 1 rounder;
-  /// a sunken one is shallower or deeper.
+  /// How deep it is drawn; null is Gloss's own, 1. Less is flatter with less
+  /// shadow, more is rounder.
   final double? depth;
 
-  /// Each corner's own radius, over [radius]: a key moulded as one half of
-  /// a pair (a split key), round on its outer side only, or the corners a
-  /// part's style gives it. Laid from the reading start, as the surface's
-  /// light is: right to left, its left corners are drawn on the right. A
-  /// radius of [glossFullCorner] or more reaches half the shorter side.
+  /// The radius of each corner, over [radius], as for one half of a split
+  /// button. Left and right swap in right-to-left. [glossFullCorner] or more
+  /// rounds an end fully.
   final BorderRadius? corners;
 
   /// A copy with the given fields replaced.
@@ -274,8 +262,8 @@ class GlossSurfaceDecoration with Diagnosticable {
     corners: corners ?? this.corners,
   );
 
-  /// This surface glazed all over in [fill] (a part's `style.fill`), keeping
-  /// its light: the top a little lighter, the foot a little darker.
+  /// This surface in [fill], a little lighter at the top and darker at the
+  /// bottom.
   GlossSurfaceDecoration glazed(Color fill) {
     final hsl = HSLColor.fromColor(fill);
     Color by(double d) =>
@@ -387,11 +375,9 @@ class GlossSurfaceDecoration with Diagnosticable {
   }
 }
 
-/// Paints [decoration] round [child]: its drop shadow (raised) or the border's shade
-/// along its top (sunken), the border, the glaze, the glow and the specular
-/// lens. A focused surface catches a sharper reflection inside its glaze.
+/// Paints [decoration] behind [child].
 ///
-/// Leave 4 px below a raised surface for its cast shadow.
+/// Leave 4 px below a raised surface for its shadow.
 ///
 /// ```dart
 /// GlossSurface(decoration: GlossSurfaceDecoration.pearl(colors), child: const Padding(padding: EdgeInsets.all(12), child: Text('Pearl')))
@@ -403,7 +389,7 @@ class GlossSurface extends StatelessWidget {
   /// How it looks.
   final GlossSurfaceDecoration decoration;
 
-  /// What stands on the surface.
+  /// The content.
   final Widget? child;
 
   @override
@@ -443,8 +429,8 @@ class GlossSurface extends StatelessWidget {
   }
 }
 
-/// The outline of a surface laid in [rect]: its rounded rectangle of [radius],
-/// or a capsule when [radius] is null.
+/// The outline of a surface in [rect]: rounded by [radius], or with fully round
+/// ends when it is null.
 RRect glossOutline(Rect rect, double? radius) => RRect.fromRectAndRadius(
   rect,
   Radius.circular(
@@ -640,8 +626,8 @@ void _paintMould(
   canvas.restore();
 }
 
-/// Applies the outline, border, depth, shadows and pigment of a styled surface.
-/// For [alwaysRound] see [glossCornersOf].
+/// Applies a [GlossStyle]'s outline, border, depth, shadows and colours. For
+/// [alwaysRound] see [glossCornersOf].
 GlossSurfaceDecoration glossStyledDecoration(
   GlossSurfaceDecoration face,
   GlossThemeData theme,
@@ -669,8 +655,7 @@ GlossSurfaceDecoration glossStyledDecoration(
   );
 }
 
-/// Paints [decoration] in [rect] on [canvas]: what [GlossSurface] draws, for a
-/// painter of one's own (a slider's groove, a switch's slot).
+/// Paints [decoration] in [rect] on [canvas], for a painter of your own.
 void paintGlossSurface(
   Canvas canvas,
   Rect rect,
@@ -1271,9 +1256,8 @@ void _shadeGlaze(Canvas canvas, RRect shape, Color color, double strength) {
   );
 }
 
-/// Paints the reflection on a flat glazed part inside [shape].
-/// [color] tints the glaze and its alpha determines the strength.
-/// [inside] sets the reflection slightly farther into a fitted part.
+/// Paints the light of a focused flat surface inside [shape], in [color]; the
+/// colour's opacity is the strength. [inside] moves it in a little.
 void paintGlossHalo(
   Canvas canvas,
   RRect shape,
@@ -1289,14 +1273,14 @@ void paintGlossHalo(
   _paintReflection(canvas, face, color.a, pale: day);
 }
 
-/// The reflected light on a flat part whose own surface lies behind [child].
-/// The reflection fades with interaction and cuts immediately under Reduce Motion.
+/// The light on a flat control when it is hovered, focused or pressed, behind
+/// [child]. With Reduce Motion on, it changes at once.
 ///
 /// ```dart
 /// GlossGlazeHighlight(focused: focused, child: const SizedBox(width: 96, height: 32))
 /// ```
 class GlossGlazeHighlight extends StatelessWidget {
-  /// Reflects light within the outline of [child].
+  /// Lights [child] within its outline.
   const GlossGlazeHighlight({
     super.key,
     required this.focused,
@@ -1311,35 +1295,36 @@ class GlossGlazeHighlight extends StatelessWidget {
     this.color,
   });
 
-  /// Whether the part has keyboard focus.
+  /// Whether it has the keyboard focus.
   final bool focused;
 
-  /// Whether the pointer is over the part.
+  /// Whether the pointer is over it.
   final bool hovered;
 
-  /// Whether the part is held down.
+  /// Whether it is pressed.
   final bool pressed;
 
-  /// The content on the glaze.
+  /// The content.
   final Widget child;
 
-  /// The corners of the glaze. A null radius gives a capsule.
+  /// The corner radius; null rounds the ends fully.
   final double? radius;
 
-  /// Each corner's own radius, over [radius], laid from the reading start
-  /// as a [GlossSurfaceDecoration.corners] is: the corners a part's style gives it.
+  /// The radius of each corner, over [radius]. Left and right swap in
+  /// right-to-left.
   final BorderRadius? corners;
 
-  /// An inset from the edges of the box. Negative values use the full box.
+  /// How far in from its edges the light ends; a negative value lights the
+  /// whole box.
   final double inset;
 
-  /// Whether the reflection sits slightly deeper inside a fitted part.
+  /// Whether the light starts a little further in.
   final bool inside;
 
-  /// Whether to give a surface behind plain text a little more pigment.
+  /// Whether to colour the surface a little more, behind plain text.
   final bool tint;
 
-  /// The tint of the underlying glaze. Defaults to [GlossColors.focus].
+  /// The colour of the light; [GlossColors.focus] when null.
   final Color? color;
 
   @override
@@ -1464,10 +1449,9 @@ class _GlazePainter extends CustomPainter {
       old.rtl != rtl;
 }
 
-/// [GlossSurface] that moves to each new [decoration] on a spring from wherever
-/// it is: a press, a release, a focus, a latch. A press sinks on Gloss's
-/// press spring and returns with a little give; a change of glaze runs
-/// without overshoot. Reduce Motion shows the new surface immediately.
+/// A [GlossSurface] that moves to each new [decoration] on a spring: for a
+/// press, a release or a change of colour. With Reduce Motion on, it changes at
+/// once.
 ///
 /// ```dart
 /// AnimatedGlossSurface(decoration: pressed ? resting.copyWith(travel: 1) : resting, child: const Text('Save'))
@@ -1482,18 +1466,17 @@ class AnimatedGlossSurface extends StatefulWidget {
     this.motion,
   }) : assert(child == null || builder == null, 'child or builder, not both');
 
-  /// Motion for this individual surface.
+  /// The spring for this surface.
   final RawMotion? motion;
 
-  /// The surface to arrive at.
+  /// The surface to move to.
   final GlossSurfaceDecoration decoration;
 
-  /// What stands on the surface.
+  /// The content.
   final Widget? child;
 
-  /// Builds what stands on the surface, in place of [child], with the
-  /// foreground of the moment: where the surface goes from light to dark it
-  /// changes on the way, when both colours can be read, not before.
+  /// Builds the content in place of [child] with the current text colour, which
+  /// changes on the way from a light surface to a dark one.
   final Widget Function(BuildContext context, Color foreground)? builder;
 
   @override
@@ -1572,8 +1555,8 @@ class _AnimatedGlossSurfaceState extends State<AnimatedGlossSurface>
   );
 }
 
-/// The text of [style] letterpressed into a chrome surface in [colors]: a
-/// one-pixel light line below them in light mode, a dark line above them in dark mode.
+/// [style] with the thin line that makes text look pressed into a bar: below it
+/// in light mode, above it in dark mode.
 ///
 /// ```dart
 /// Text('Simmer', style: glossLetterpress(theme.textTheme.title, colors))
@@ -1588,27 +1571,20 @@ TextStyle glossLetterpress(TextStyle style, GlossColors colors) =>
       ],
     );
 
-/// A chrome surface: Gloss's bar glaze, its fine grain (painted once and
-/// reused; off under high contrast), its light along the top and its edge
-/// along the foot where it meets the page. The top bar, the bottom bar, the
-/// rail and the sidebar stand on it.
+/// The surface of the top bar, bottom bar, rail and sidebar: lightly textured,
+/// with a line where it meets the page. High contrast turns the texture off.
 ///
 /// ```dart
 /// GlossBar(child: SizedBox(height: 56, child: Center(child: Text('Simmer'))))
 /// ```
 class GlossBar extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.barStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.barStyle].
   final GlossStyle? style;
 
-  /// [child] on the bar glaze, its edge on [edge]'s side.
+  /// [child] on a bar, with the line on [edge]'s side.
   const GlossBar({
     this.style,
     super.key,
@@ -1616,11 +1592,11 @@ class GlossBar extends StatelessWidget {
     this.child,
   });
 
-  /// The side the bar meets the page on: down for a top bar, up for a
-  /// bottom bar, the end side for a sidebar.
+  /// The side that meets the page: bottom for a top bar, top for a bottom bar,
+  /// end for a sidebar.
   final AxisDirection edge;
 
-  /// What stands on the bar.
+  /// The content.
   final Widget? child;
 
   @override
@@ -1864,25 +1840,19 @@ final ({Float32List light, Float32List dark}) _grain = () {
   return (light: Float32List.fromList(light), dark: Float32List.fromList(dark));
 }();
 
-/// The engraved line between a well's rows: a dark hairline with the light
-/// caught under it, [indent] in from the start side.
+/// The line between the rows of a list, starting [indent] in.
 ///
 /// ```dart
 /// const GlossEngravedLine(indent: 16)
 /// ```
 class GlossEngravedLine extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
-  /// Instance style over [GlossThemeData.engravedLineStyle].
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `textStyle`, `iconSize`, `mouseCursor`, `depth`,
-  /// `shadows` and `tapTargetSize`.
+  /// Its style, over [GlossThemeData.engravedLineStyle].
   final GlossStyle? style;
 
-  /// The line, [indent] in from the start.
+  /// A line that starts [indent] in.
   const GlossEngravedLine({
     this.style,
     super.key,
@@ -1891,13 +1861,13 @@ class GlossEngravedLine extends StatelessWidget {
     this.thickness = 1,
   });
 
-  /// How far in from the start side it begins.
+  /// How far in from the start it begins.
   final double indent;
 
-  /// How far in from the end side it stops.
+  /// How far in from the end it stops.
   final double endIndent;
 
-  /// Thickness of the engraved line.
+  /// The thickness.
   final double thickness;
 
   @override
@@ -1936,7 +1906,7 @@ double _glazeStrength(bool focused, bool hovered, bool pressed) => pressed
     ? 0.38
     : 0;
 
-/// The tint and strength of the reflection for [states].
+/// The colour and strength of the light for [states].
 Color glossGlazeOf(GlossColors colors, Set<WidgetState> states) =>
     colors.focus.withValues(
       alpha: states.contains(WidgetState.disabled)
@@ -1949,33 +1919,28 @@ Color glossGlazeOf(GlossColors colors, Set<WidgetState> states) =>
                 colors.focus.a,
     );
 
-/// What a Gloss part stands on ([GlossGroundScope]): parts are made from
-/// their host. On the page a key stands proud and casts its shadow; on a
-/// raised glazed tile or sheet it is a dome in the same glaze and casts no
-/// second shadow on a sheet that already floats; in a well it rests on the
-/// well's floor, and a chosen row there is that floor lit.
+/// What a component stands on, which decides its shadow: a button on the page
+/// casts one, on a card or in a list it doesn't. Set by [GlossGroundScope].
 enum GlossGround {
-  /// The page, the default: a key casts its shadow on it.
+  /// The page, the default. Buttons cast a shadow.
   page,
 
-  /// A raised glazed tile or sheet: a card, a dialog, a sheet, a popover, a
-  /// menu, a toast.
+  /// A raised panel: a card, a dialog, a sheet, a menu or a toast.
   glaze,
 
-  /// A well pressed into its host: a list's group, a sidebar.
+  /// A recessed panel: a list or a sidebar.
   well,
 }
 
-/// Tells the Gloss parts below what they stand on. Gloss's own cards,
-/// dialogs, sheets, popovers, menus and list groups set it for what they
-/// hold; put one round a host of your own that is one of these. With none
-/// above, a part stands on [GlossGround.page], at no cost.
+/// Tells the components below what they stand on. Gloss's cards, dialogs,
+/// sheets, menus and lists do this for their content; put one round a panel of
+/// your own.
 ///
 /// ```dart
 /// GlossGroundScope(ground: GlossGround.glaze, child: GlossButton(onPressed: () {}, child: const Text('Save')))
 /// ```
 class GlossGroundScope extends InheritedWidget {
-  /// [child] standing on [ground].
+  /// [child] on [ground].
   const GlossGroundScope({
     super.key,
     required this.ground,
@@ -1985,7 +1950,7 @@ class GlossGroundScope extends InheritedWidget {
   /// What [child] stands on.
   final GlossGround ground;
 
-  /// The ground [context] stands on: [GlossGround.page] with no scope above.
+  /// What [context] stands on; [GlossGround.page] with no scope above.
   static GlossGround of(BuildContext context) =>
       context.dependOnInheritedWidgetOfExactType<GlossGroundScope>()?.ground ??
       GlossGround.page;
@@ -2001,9 +1966,8 @@ class GlossGroundScope extends InheritedWidget {
   }
 }
 
-/// [face] seated on the ground [context] stands on: a raised key off the
-/// page (on a glazed tile, a sheet or in a well) casts no shadow of its own,
-/// a dome in its host's glaze. An app's own shadows are kept.
+/// [face] without its own shadow where [context] stands on a panel or in a
+/// list. Shadows an app sets are kept.
 GlossSurfaceDecoration glossSeated(
   BuildContext context,
   GlossSurfaceDecoration face,
@@ -2013,12 +1977,11 @@ GlossSurfaceDecoration glossSeated(
   return face.copyWith(shadows: const []);
 }
 
-/// The jade light a focused well glows with from its foot, as a switch's
-/// slot lights from inside.
+/// The light at the bottom of a focused field, in the accent colour.
 Color glossFocusGlow(GlossColors colors) => colors.focus.withValues(
   alpha: colors.brightness == Brightness.light ? 0.22 : 0.3,
 );
 
-/// The reflected light for a part which reports just its keyboard focus.
+/// The light for a component that only reports the keyboard focus.
 Color glossFocusOf(GlossColors colors, {required bool focused}) =>
     focused ? colors.focus : colors.focus.withValues(alpha: 0);

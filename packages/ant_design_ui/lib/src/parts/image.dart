@@ -69,7 +69,7 @@ class AntImage extends StatelessWidget {
   /// What a screen reader says; the picture's title when null.
   final String? semanticLabel;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its look over [AntThemeData.imageStyle]: the corner, the ground while
@@ -435,7 +435,7 @@ class AntViewerAction extends StatelessWidget {
   /// Its icon.
   final Widget icon;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Called on a press; null turns it off.

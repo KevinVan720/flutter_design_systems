@@ -51,9 +51,7 @@ class TermMenuRow extends StatelessWidget {
   /// `mouseCursor` doesn't apply: a row takes no press of its own; the menu it stands in gives
   /// the pointer its cursor.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `iconSize`.
+  /// Doesn't use `edge` and `alignment`. Also uses `iconSize`.
   final TermStyle? style;
 
   /// The text.
@@ -420,7 +418,7 @@ class TermCellLabel extends StatelessWidget {
   /// Whether it is chosen.
   final bool on;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 
   /// How far a press has come, 0 to 1.
@@ -534,7 +532,7 @@ class TermBracketLabel extends StatelessWidget {
   /// The text in the brackets.
   final Widget label;
 
-  /// Whether it can be pressed.
+  /// Whether it can be used.
   final bool enabled;
 
   /// How far a press has come, 0 to 1.

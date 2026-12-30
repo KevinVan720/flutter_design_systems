@@ -278,16 +278,16 @@ class OneEntry extends StatefulWidget {
     this.suffix,
   });
 
-  /// Its text.
+  /// The text.
   final TextEditingController controller;
 
-  /// Its focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   /// Its styles, the first wins.
   final List<OneStyle?> layers;
 
-  /// The words while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The on-screen keyboard.

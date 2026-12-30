@@ -31,7 +31,7 @@ class OneProgressBar extends StatefulWidget {
   /// How far it has come, 0 to 1; null when nobody knows.
   final double? value;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [OneThemeData.progressStyle]: the feel, the value's bar
@@ -270,7 +270,7 @@ class OneProgressRing extends StatelessWidget {
   /// How wide it is; its line is about a sixth of that.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [OneThemeData.progressStyle]: the feel and the value's

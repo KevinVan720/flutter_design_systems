@@ -76,10 +76,8 @@ class SketchButtonGroup extends StatelessWidget {
   /// its target ([RawStyle.tapTargetSize]) and its pointer
   /// ([RawStyle.mouseCursor]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `mouseCursor`,
-  /// `shadows` and `tapTargetSize`.
+  /// Doesn't use `motion`, `backgroundBuilder` and `foregroundBuilder`. Also
+  /// uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -339,10 +337,8 @@ class SketchSplitButton extends StatelessWidget {
   /// part's size ([RawStyle.minimumSize], [RawStyle.maximumSize],
   /// [RawStyle.fixedSize]) and target ([RawStyle.tapTargetSize]).
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `iconSize`, `shadows` and
-  /// `tapTargetSize`.
+  /// Doesn't use `mouseCursor`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`. Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   /// Overrides for the menu it opens, over [SketchThemeData.menuStyle], as
@@ -555,7 +551,7 @@ class SketchLink extends StatelessWidget {
   /// What a press does; null turns it off.
   final VoidCallback? onPressed;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Whether it takes the focus when it first appears.
@@ -570,9 +566,8 @@ class SketchLink extends StatelessWidget {
   /// ([RawStyle.mouseCursor]). `fill`, `shape`, `borderRadius`,
   /// `corners` and `shadows` don't apply: a link is text in running text.
   ///
-  /// Reads only `foreground`, `edge`, `overlay`, `side`, `padding`,
-  /// `maximumSize`, `fixedSize`, `textStyle`, `mouseCursor` and
-  /// `tapTargetSize`.
+  /// Doesn't use `iconColor`, `minimumSize`, `iconSize`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`. Also uses `tapTargetSize`.
   final SketchStyle? style;
 
   @override
@@ -716,7 +711,7 @@ class SketchKbd extends StatelessWidget {
   /// with tabular figures).
   final Widget label;
 
-  /// What a screen reader says for it; null, [label].
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Overrides, over [SketchThemeData.kbdStyle]: the cap's paper
@@ -727,9 +722,8 @@ class SketchKbd extends StatelessWidget {
   /// and its figure ([RawStyle.foregroundColor], [RawStyle.textStyle]).
   /// `overlay` doesn't apply: a cap only names a key.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle` and `shadows`.
+  /// Doesn't use `iconColor`, `iconSize`, `mouseCursor`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final SketchStyle? style;
 
   @override

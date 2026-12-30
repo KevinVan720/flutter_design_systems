@@ -7,6 +7,11 @@
 - The skill `hologram-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
 
+### Changed
+
+- On the web the first page comes sooner: the shapes that only a touch needs are drawn once soon after it, a few a
+  frame, and not all of them before it.
+
 ### Fixed
 
 - The arrows of a `HologramBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had

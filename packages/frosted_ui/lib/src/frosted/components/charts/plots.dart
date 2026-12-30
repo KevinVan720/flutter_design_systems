@@ -137,10 +137,6 @@ class FrostedLineChart extends StatelessWidget {
 
   /// This part's style, over the theme's `components.charts`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -251,10 +247,6 @@ class FrostedAreaChart extends StatelessWidget {
 
   /// This part's style, over the theme's `components.charts`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -363,10 +355,6 @@ class FrostedBarChart extends StatelessWidget {
 
   /// This part's style, over the theme's `components.charts`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1186,10 +1174,6 @@ class FrostedPieChart extends StatelessWidget {
 
   /// This part's style, over the theme's `components.charts`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   /// Whether a "Show data table" disclosure under the ring opens its slices
@@ -1589,10 +1573,6 @@ class FrostedSparkline extends StatelessWidget {
 
   /// This part's style, over the theme's `components.charts`: a plate
   /// round the part, its text and glyphs ([FrostedStyled]).
-  ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
   final FrostedStyle? style;
 
   @override

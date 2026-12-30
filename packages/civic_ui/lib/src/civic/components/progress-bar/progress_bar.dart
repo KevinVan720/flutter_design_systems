@@ -56,8 +56,7 @@ class CivicProgressBar extends StatelessWidget {
 
   /// Overrides for this bar's look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `edge`, `padding`, `iconSize` and `shadows`.
   final CivicStyle? style;
 
   /// The bar's height.

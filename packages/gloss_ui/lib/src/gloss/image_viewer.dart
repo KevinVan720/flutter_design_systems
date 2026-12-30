@@ -1,4 +1,4 @@
-/// Images over the whole screen, one at a time, between two bars.
+/// Images over the whole screen.
 library;
 
 import 'dart:math' as math;
@@ -18,17 +18,14 @@ import 'theme.dart';
 
 export 'package:ui_core/ui_core.dart' show RawViewerImage;
 
-/// A small picture that opens the image viewer at itself: one of [images], as
-/// large as the box it is given.
-///
-/// The viewer opens out of it, and closes into the small picture of the image
-/// shown last.
+/// A small picture that opens [images] in the image viewer, starting with
+/// itself.
 ///
 /// ```dart
 /// const AspectRatio(aspectRatio: 3 / 2, child: GlossThumbnail(images: [RawViewerImage(AssetImage('images/walk.jpg'), title: 'A path through birch trees')], index: 0))
 /// ```
 class GlossThumbnail extends StatelessWidget {
-  /// Builds the style for this part from Flutter values.
+  /// A [GlossStyle] from plain values.
   static final styleFrom = glossStyleFrom;
 
   /// The small picture of `images[index]`.
@@ -44,19 +41,19 @@ class GlossThumbnail extends StatelessWidget {
     this.style,
   });
 
-  /// The images the viewer turns through.
+  /// The images in the viewer.
   final List<RawViewerImage> images;
 
   /// Which of them this is.
   final int index;
 
-  /// Your own small picture, in place of the image's.
+  /// A picture of your own in place of the image's.
   final Widget? child;
 
-  /// What a press does; null: it opens the viewer.
+  /// Called when pressed; null opens the viewer.
   final VoidCallback? onPressed;
 
-  /// What a screen reader says; null: the image's title.
+  /// The name for a screen reader; the image's title when null.
   final String? semanticLabel;
 
   /// {@macro design.focusNode}
@@ -65,10 +62,11 @@ class GlossThumbnail extends StatelessWidget {
   /// {@macro design.autofocus}
   final bool autofocus;
 
-  /// Its look, over [GlossThemeData.mediaStyle].
+  /// Its style, over [GlossThemeData.mediaStyle].
   ///
-  /// Reads only `fill` (the frame round the picture), `edge`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `iconColor`, `padding`, `minimumSize`,
+  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
+  /// `mouseCursor` and `tapTargetSize`.
   final GlossStyle? style;
 
   @override
@@ -188,16 +186,13 @@ class _Sheen extends StatelessWidget {
   }
 }
 
-/// Shows [images] over the whole app, one at a time, from the [initialIndex]th
-/// on: turned with a swipe or the arrow keys, zoomed with a pinch, a double tap
-/// or the wheel, put away with a pull, Escape, Space or its button. Completes
-/// with the index of the image shown last.
+/// Shows [images] over the whole app, one at a time, starting with the
+/// [initialIndex]th. People swipe or use the arrow keys, zoom with a pinch, a
+/// double tap or the wheel, and close it by dragging it down, with Escape or
+/// with its button. Returns the index of the last one shown.
 ///
-/// The images stand on the page's own porcelain between two bars, the lower one
-/// with the title, the caption and the place. It opens out of the image's
-/// [GlossThumbnail], where one is on the page, and closes into that of the image
-/// shown last. [actionsBuilder] adds beads to the bar (share, delete) for the
-/// image shown.
+/// [actionsBuilder] adds buttons to the bar, such as share or delete. A
+/// [GlossThumbnail] on the page opens into the viewer.
 ///
 /// ```dart
 /// showGlossImageViewer(context, images: photos, actionsBuilder: (context, index) => [GlossIconButton.plain(icon: const Icon(LucideIcons.share), tooltip: 'Share', onPressed: () {})])

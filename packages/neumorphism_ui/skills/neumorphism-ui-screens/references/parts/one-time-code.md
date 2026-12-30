@@ -14,11 +14,11 @@ A one-time code field takes a code of a known length, with a place for each char
 `NeumorphicInputOtp(…)`
 
 - `int length = 6`: Number of digits expected.
-- `TextEditingController? controller`: An optional externally owned text controller.
-- `FocusNode? focusNode`: An optional externally owned focus node.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: Names the single code entry.
-- `String? helperText`: Supporting text beneath the input.
-- `String? errorText`: An error message displayed beneath the input.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `ValueChanged<String>? onChanged`: Receives the whole value after each edit.
 - `ValueChanged<String>? onCompleted`: Called when the entered code reaches the requested length.
 - `ValueChanged<String>? onSubmitted`: Invoked by the keyboard's completion action, including a partial code.
@@ -27,8 +27,8 @@ A one-time code field takes a code of a known length, with a place for each char
 - `TextInputType keyboardType = TextInputType.number`: The keyboard shown for the numeric code.
 - `List<TextInputFormatter> inputFormatters = const []`: Additional formatters, applied before the digit and length limits.
 - `Iterable<String> autofillHints = const [AutofillHints.oneTimeCode]`: Hints supplied to the platform's autofill service.
-- `bool enabled = true`: Whether the control accepts user interaction.
-- `bool autofocus = false`: Whether to request focus when first attached.
+- `bool enabled = true`: Whether it can be used.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool obscure = false`: Whether the characters are hidden (a PIN): a filled cell shows a dot.
 
 ## Enter a code

@@ -50,7 +50,7 @@ class NeumorphicPopover extends StatelessWidget {
     this.style,
   }) : assert(width > 0);
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Builds the control that opens it; call `toggle` from its press.
@@ -69,10 +69,6 @@ class NeumorphicPopover extends StatelessWidget {
   final double width;
 
   /// The panel's own style, before the menu theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -175,10 +171,6 @@ class NeumorphicHoverCard extends StatelessWidget {
   final Duration openDelay;
 
   /// The panel's own style, before the menu theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -256,10 +248,6 @@ class NeumorphicSheet extends StatelessWidget {
   final VoidCallback? onClose;
 
   /// The panel's own style, before the sheet theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -417,8 +405,7 @@ class NeumorphicCommand extends StatelessWidget {
   /// style, its most or fixed height is the list's, its text the group names' and the empty note's, its icon size and
   /// text colour the search glyph's.
   ///
-  /// Reads only `fill`, `foreground`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `edge`, `side`, `shape`, `borderRadius` and `corners`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -603,9 +590,7 @@ class NeumorphicMenuBar extends StatelessWidget {
 
   /// The part's own style, over the theme's [NeumorphicThemeData.menuBarStyle].
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth`, `shadows` and `tapTargetSize`.
+  /// Also uses `tapTargetSize`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -831,10 +816,6 @@ class NeumorphicContextMenu extends StatelessWidget {
   final ValueChanged<bool>? onOpenChanged;
 
   /// The menu's own style, over the theme's [NeumorphicThemeData.menuStyle]: its panel and its rows take it.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) => RawContextMenu(
@@ -911,10 +892,6 @@ class NeumorphicToaster extends StatelessWidget {
 
   /// The toasts' own style, over the theme's [NeumorphicThemeData.snackBarStyle], as a [NeumorphicSnackBar]'s; its most
   /// or fixed width is the stack's.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
   @override
   Widget build(BuildContext context) {

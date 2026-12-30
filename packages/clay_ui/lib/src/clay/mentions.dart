@@ -54,8 +54,7 @@ class ClayMentions extends StatelessWidget {
 
   /// The panel's own style, over [ClayThemeData.mentionsStyle]: `fill` its clay.
   ///
-  /// Reads only `fill`, `side`, `shape`, `borderRadius`, `corners`, `padding`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
+  /// Doesn't use `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ClayStyle? style;
 
   // The panel's width at the reader's normal text size.

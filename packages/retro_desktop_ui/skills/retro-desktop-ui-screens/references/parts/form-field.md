@@ -20,8 +20,8 @@ A form field puts a label, a hint and an error message around one input.
 - `Widget? helper`: The helper as a widget, drawn under the box in its place; it wins over `helperText`.
 - `String? errorText`: Validation message for a one-letter project name.
 - `Widget? error`: The error as a widget, drawn under the box in its place and putting the field in its error state; it wins over `errorText`.
-- `bool required = false`: Whether the field must be filled.
-- `bool enabled = true`: Whether the control takes input.
+- `bool required = false`: Whether it has to be filled in.
+- `bool enabled = true`: Whether it can be used.
 - `FocusNode? focusNode`: The control's focus, so a press on the name reaches it.
 - `String? requiredHint`: The word a screen reader hears for a required field.
 - `bool? mergeSemantics`: Whether the label, help and error join `child`'s one node.

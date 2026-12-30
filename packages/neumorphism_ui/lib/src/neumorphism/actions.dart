@@ -70,7 +70,7 @@ class NeumorphicButtonGroup extends StatelessWidget {
     this.style,
   });
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The buttons, in reading order.
@@ -78,10 +78,7 @@ class NeumorphicButtonGroup extends StatelessWidget {
 
   /// Cell surfaces and text before the segmented-button theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   @override
@@ -174,10 +171,6 @@ class NeumorphicKbd extends StatelessWidget {
   final String? semanticLabel;
 
   /// The caps' surface and text before the chip theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `iconSize`, `depth` and `shadows`.
   final NeumorphicStyle? style;
 
   @override
@@ -283,7 +276,7 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
     this.style,
   });
 
-  /// What a screen reader calls the group.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The toggles, in reading order.
@@ -303,10 +296,7 @@ class NeumorphicToggleGroup<T> extends StatelessWidget {
 
   /// Cell surfaces and text before the segmented-button theme.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `padding`, `minimumSize`, `maximumSize`,
-  /// `fixedSize`, `textStyle`, `iconSize`, `depth`, `shadows` and
-  /// `tapTargetSize`.
+  /// Also uses `overlay` and `tapTargetSize`.
   final NeumorphicStyle? style;
 
   @override
@@ -450,11 +440,8 @@ class NeumorphicSplitButton extends StatelessWidget {
 
   /// State-resolved visual overrides before the action button theme.
   ///
-  /// Reads only `fill`, `foreground`, `iconColor`, `edge`, `overlay`, `side`,
-  /// `shape`, `borderRadius`, `corners`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize`, `alignment`, `textStyle`, `iconSize`,
-  /// `mouseCursor`, `depth`, `shadows`, `tapTargetSize`, `motion`,
-  /// `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `iconColor`, `overlay`, `alignment`, `mouseCursor`, `tapTargetSize`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final NeumorphicStyle? style;
 
   @override

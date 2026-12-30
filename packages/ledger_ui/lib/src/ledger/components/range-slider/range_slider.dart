@@ -97,9 +97,7 @@ class LedgerRangeSlider extends StatelessWidget {
 
   /// Its look, over `components.slider`.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `overlay`, `side`, `shape`,
-  /// `borderRadius`, `corners`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth`, `shadows` and `tapTargetSize`.
+  /// Doesn't use `padding` and `iconSize`. Also uses `tapTargetSize`.
   final LedgerStyle? style;
 
   @override

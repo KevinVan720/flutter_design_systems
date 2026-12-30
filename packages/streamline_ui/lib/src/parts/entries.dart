@@ -95,7 +95,7 @@ class FieldWindow extends StatelessWidget {
   /// field takes focus, as a press on its words would give it.
   final VoidCallback? onTap;
 
-  /// Whether the field takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether it shows an error.
@@ -169,16 +169,16 @@ class FieldPane extends StatelessWidget {
     this.air = fieldAir,
   });
 
-  /// Holds its words.
+  /// The text.
   final TextEditingController controller;
 
-  /// Its focus node.
+  /// The focus node.
   final FocusNode focusNode;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// The keyboard it asks for.
@@ -359,16 +359,16 @@ class StreamlineSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// Holds its words; one of its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// What a screen reader calls it: [label] when null, and the app
@@ -384,10 +384,10 @@ class StreamlineSearchField extends StatefulWidget {
   /// Called on Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [StreamlineThemeData.textFieldStyle]: as
@@ -499,22 +499,22 @@ class StreamlinePasswordField extends StatefulWidget {
     this.style,
   });
 
-  /// Holds the password.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// A label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Called as it changes.
@@ -523,10 +523,10 @@ class StreamlinePasswordField extends StatefulWidget {
   /// Called on Enter.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Whether the letters hide again when the field loses focus.
@@ -648,28 +648,28 @@ class StreamlineNumberField extends StatelessWidget {
   /// The figures after the point it shows; as [step] needs when null.
   final int? fractionDigits;
 
-  /// Holds its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// A label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// How a screen reader says the value.
@@ -852,7 +852,7 @@ class StreamlineOtpField extends StatelessWidget {
   /// Holds the code.
   final RawOtpController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called as the code changes.
@@ -864,22 +864,22 @@ class StreamlineOtpField extends StatelessWidget {
   /// A label above it.
   final String? label;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether the figures show as dots.
   final bool obscureText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// What a screen reader calls it; [label] when null.
+  /// The name for a screen reader; null uses [label].
   final String? semanticLabel;
 
   /// Its style over [StreamlineThemeData.otpFieldStyle]: `backgroundColor` (its
@@ -1046,16 +1046,16 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
   /// A label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// A note below it.
+  /// The help text under it.
   final String? helperText;
 
-  /// An error below it, in place of the note.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether only an option may be kept.
@@ -1064,10 +1064,10 @@ class StreamlineCombobox<T extends Object> extends StatelessWidget {
   /// Whether an option may be taken; all may when null.
   final bool Function(T option)? isOptionEnabled;
 
-  /// Holds its words.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Its style over [StreamlineThemeData.textFieldStyle]: as
@@ -1193,19 +1193,19 @@ class StreamlineInputGroup extends StatefulWidget {
     this.style,
   });
 
-  /// Holds its words; one of its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; one of its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// The engraved label above it.
   final String? label;
 
-  /// A hint while it is empty.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help below it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, below it in the error ink, with the red jewel lit.
@@ -1235,7 +1235,7 @@ class StreamlineInputGroup extends StatefulWidget {
   /// What it lets through.
   final List<TextInputFormatter>? inputFormatters;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Its style over [StreamlineThemeData.inputGroupStyle]: `backgroundColor`
@@ -1402,7 +1402,7 @@ class _Nameplate extends StatelessWidget {
   Widget build(BuildContext context) {
     final m = Metal.of(context);
     final scaler = MediaQuery.textScalerOf(context);
-    return InkPaint(
+    return StreamlinePaint(
       painter: _NameplatePainter(m),
       child: ConstrainedBox(
         constraints: BoxConstraints(

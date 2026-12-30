@@ -39,20 +39,20 @@ class TermFieldset extends StatelessWidget {
   /// The controls.
   final List<Widget> children;
 
-  /// The legend: what the controls answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A note under the controls.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong with the set, in the note's place, or null.
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// Whether an answer is required: a `*` after the legend, and a screen
   /// reader says so.
   final bool required;
 
-  /// Whether the controls are on.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Down (the default) or along the line, a cell apart, wrapping.
@@ -202,16 +202,16 @@ class TermCheckboxGroup<T> extends StatelessWidget {
   /// off.
   final ValueChanged<Set<T>>? onChanged;
 
-  /// The legend: the question the boxes answer.
+  /// The label above it.
   final String? labelText;
 
-  /// A note under the boxes.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong with the set, or null: every box shows its `✗`.
   final String? errorText;
 
-  /// Whether an answer is required.
+  /// Whether it has to be filled in.
   final bool required;
 
   /// Whether an option takes a press; null: all do.
@@ -223,7 +223,7 @@ class TermCheckboxGroup<T> extends StatelessWidget {
   /// Down (the default) or along the line, wrapping.
   final Axis direction;
 
-  /// What a screen reader calls the group when it has no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   @override

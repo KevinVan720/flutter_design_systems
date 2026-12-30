@@ -29,7 +29,7 @@ A toggle group is a row of buttons that stay pressed to show what is on.
 - `Widget? icon`: Its glyph.
 - `Widget? label`: Its text.
 - `String? semanticLabel`: What a screen reader says; `label` when null (needed for a glyph alone).
-- `bool enabled = true`: Whether it can be pressed.
+- `bool enabled = true`: Whether it can be used.
 
 ## Choose a layout
 

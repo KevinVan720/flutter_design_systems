@@ -32,7 +32,7 @@ The field a message is written in, growing line by line.
 - `String? model`: The assistant toolbar's pill label (a model, a visibility); the pill shows when this and `onModel` are both set.
 - `bool busy = false`: A reply is streaming: send becomes stop.
 - `bool enabled = true`: False dims the whole box once and takes no text, taps or focus; its controls leave the semantics tree, the field announcing it disabled.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `MinimalComposerVariant variant = MinimalComposerVariant.messages`: Its register: messages (a chat) or assistant.
 - `Widget? action`: A flow-owned action in the send seat (usually a `MinimalComposerAction`); it owns its own enabled state.
 - `ValueChanged<String>? onChanged`: Reports each edit of the draft.

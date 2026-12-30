@@ -22,7 +22,7 @@ A one-time code field takes a code of a known length, with a place for each char
 - `ValueChanged<String>? onChanged`: Receives the code as it is typed.
 - `ValueChanged<String>? onCompleted`: Receives the code once every place is filled.
 - `ValueChanged<String>? onSubmitted`: Called with the code when the keyboard's action key is pressed.
-- `bool enabled = true`: Whether it takes input.
+- `bool enabled = true`: Whether it can be used.
 - `bool autofocus = false`
 - `bool obscureText = false`: Whether the figures are hidden (a PIN).
 - `TextInputType keyboardType = TextInputType.number`: The keyboard the platform shows: figures by default.

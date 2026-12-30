@@ -23,7 +23,7 @@ A number field takes a number, typed or changed in steps.
 - `String Function(num)? format`: Formats the value a screen reader hears, and the figure's text.
 - `String? lowerLabel`: The lower ring's text; null reads 'Lower' and the `labelText`.
 - `String? raiseLabel`: The raise ring's text; null reads 'Raise' and the `labelText`.
-- `String? helperText`: A field's help under its rule.
+- `String? helperText`: The help text under it.
 - `String? errorText`: What is wrong with the number: a field's under its rule in the danger red (a typed number outside `min` and `max` says so itself); a figure's under the sum, its rings in the danger red.
 - `ValueChanged<num>? onChanged`: Keeps the field and the total in sync.
 - `bool showRings = true`: Whether a figure's lower and raise rings stand at its ends.

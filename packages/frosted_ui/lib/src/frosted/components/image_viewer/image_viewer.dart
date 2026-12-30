@@ -69,7 +69,7 @@ class FrostedThumbnail extends StatelessWidget {
 
   /// This part's style, over the theme's `components.media`.
   ///
-  /// Reads only `edge`, `borderRadius` and `corners`.
+  /// Uses only `edge`, `borderRadius` and `corners`.
   final FrostedStyle? style;
 
   @override

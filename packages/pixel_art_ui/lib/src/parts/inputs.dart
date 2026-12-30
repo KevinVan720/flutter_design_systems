@@ -98,13 +98,13 @@ class PixelFieldButton extends StatelessWidget {
   /// Called on a tap, Enter or Space; null turns it off.
   final VoidCallback? onPressed;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it is a toggle and on: its glyph inked; null, not a toggle.
   final bool? selected;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, for each state: the glyph (`iconColor`, `foregroundColor`),
@@ -162,16 +162,16 @@ class PixelSearchField extends StatefulWidget {
     this.style,
   });
 
-  /// The words; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The words over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// The words in an empty well.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// Its name for a screen reader when there is no [labelText]; the
@@ -184,10 +184,10 @@ class PixelSearchField extends StatefulWidget {
   /// Called when the reader searches.
   final ValueChanged<String>? onSubmitted;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Overrides, over [PixelThemeData.textFieldStyle], as
@@ -289,22 +289,22 @@ class PixelPasswordField extends StatelessWidget {
     this.style,
   });
 
-  /// The words; the field keeps its own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// The words over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// The words in an empty well.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// Called as the words change.
@@ -319,10 +319,10 @@ class PixelPasswordField extends StatelessWidget {
   /// Called with the words when the form is saved.
   final FormFieldSetter<String>? onSaved;
 
-  /// Whether an answer is required.
+  /// Whether it has to be filled in.
   final bool required;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// What autofill may offer.
@@ -399,7 +399,7 @@ class PixelOtpField extends StatelessWidget {
   /// Holds the figures; the field keeps its own when null.
   final RawOtpController? controller;
 
-  /// Its focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called as the figures change.
@@ -420,10 +420,10 @@ class PixelOtpField extends StatelessWidget {
   /// Whether the figures show as blocks.
   final bool obscureText;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// What a screen reader calls it when there is no [labelText]; null reads
@@ -613,28 +613,28 @@ class PixelNumberField extends StatelessWidget {
   /// The decimals a typed number keeps; null, as many as [step] has.
   final int? fractionDigits;
 
-  /// The words the well edits; null, its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// The well's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
-  /// The words over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// The words in an empty well.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
-  /// What a screen reader calls it when there is no [labelText].
+  /// The name for a screen reader, where there is no [labelText].
   final String? semanticLabel;
 
   /// How a screen reader says a value ("3 copies"); null, the figure.
@@ -763,25 +763,25 @@ class PixelCombobox<T extends Object> extends StatefulWidget {
   /// An option's words.
   final String Function(T option) displayStringForOption;
 
-  /// The words over the well.
+  /// The label above it.
   final String? labelText;
 
-  /// The words in an empty well.
+  /// Shown while it is empty.
   final String? hintText;
 
-  /// Help under the well.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under the well.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether only an option may stand in the well.
   final bool requireSelection;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
-  /// The well's focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Overrides, over [PixelThemeData.textFieldStyle], for the well, as
@@ -912,16 +912,16 @@ class PixelFileUpload extends StatelessWidget {
   /// Called with the index of a file to take away; null shows no keys.
   final ValueChanged<int>? onRemoved;
 
-  /// The words over it.
+  /// The label above it.
   final String? labelText;
 
   /// What to attach, and how big, over the box; null for none.
   final Widget? message;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, under it.
+  /// The error text under it.
   final String? errorText;
 
   /// Whether a dragged file is over the box: it dithers, as under a

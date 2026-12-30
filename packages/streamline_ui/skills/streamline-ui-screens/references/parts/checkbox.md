@@ -19,8 +19,8 @@ A checkbox answers one question with yes or no.
 - `bool isError = false`: Whether the choice is in error: an error mark stands after the label.
 - `Widget? label`: Words beside the box, one target with it.
 - `String? semanticLabel`: Names the box for a screen reader when it has no label.
-- `FocusNode? focusNode`: The focus node.
-- `bool autofocus = false`: Whether it takes the focus when first shown.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Request a receipt
 

@@ -730,10 +730,10 @@ class RawCalendarController extends ChangeNotifier {
     _month = _monthOf(_focused);
   }
 
-  /// The earliest day it offers.
+  /// The first day that can be chosen.
   final DateTime firstDate;
 
-  /// The latest day it offers.
+  /// The last day that can be chosen.
   final DateTime lastDate;
 
   /// How it selects.
@@ -1166,7 +1166,7 @@ class RawCalendarDatePicker extends StatefulWidget {
   /// {@macro design.focusNode}
   final FocusNode? focusNode;
 
-  /// Whether the grid takes focus when it first appears.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// A day's name for a screen reader; null:

@@ -39,9 +39,7 @@ class TermTag extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.tag]: `fill` (the
   /// background) and `foreground` (the text).
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Doesn't use `edge`. Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   /// Its text.
@@ -240,9 +238,7 @@ class TermChip extends StatelessWidget {
   /// chosen inverse), `foreground` (the text) and `edge` (the round
   /// brackets).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment`, `textStyle`, `iconSize`, `mouseCursor` and `tapTargetSize`.
+  /// Also uses `iconSize` and `tapTargetSize`.
   final TermStyle? style;
 
   /// Its text.
@@ -254,7 +250,7 @@ class TermChip extends StatelessWidget {
   /// Called with the new choice; null disables it.
   final ValueChanged<bool>? onSelected;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   @override
@@ -426,9 +422,7 @@ class TermBadge extends StatelessWidget {
   /// Overrides, over the theme's [TermComponentThemes.badge]: `fill` (the
   /// block) and `foreground` (the number).
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `alignment` and `textStyle`.
+  /// Doesn't use `edge` and `mouseCursor`.
   final TermStyle? style;
 
   /// The number.

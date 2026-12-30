@@ -2243,6 +2243,19 @@ final Map<String, DocExample> _examples = {
     }),
     size: const Size(80, 40),
   ),
+  'paintShape': (context) => CustomPaint(
+    painter: _Paints((canvas, size) {
+      paintShape(
+        canvas,
+        const ContinuousRectangleBorder(
+          borderRadius: BorderRadius.all(Radius.circular(24)),
+        ),
+        Offset.zero & size,
+        Paint()..color = const Color(0xFFF4EFE6),
+      );
+    }),
+    size: const Size(80, 40),
+  ),
   'tileShader': (context) => CustomPaint(
     painter: _Paints((canvas, size) {
       canvas.drawRect(

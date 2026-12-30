@@ -29,7 +29,7 @@ A chat bubble holds one message of a conversation, on the side of the person who
 
 - `required List<RawMenuEntry> entries`: Its rows, dividers and submenus.
 - `required Widget child`: The region that opens it.
-- `String? semanticLabel`: What a screen reader calls the region.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`HologramButton`](button.md), [`HologramIconButton`](icon-button.md).
 

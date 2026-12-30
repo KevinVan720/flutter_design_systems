@@ -516,8 +516,7 @@ class ComicBalloon extends StatelessWidget {
   /// The balloon's style over [ComicComponentThemes.balloonStyle]: fill, foreground, side, shape (a
   /// [ComicBalloonBorder] sets the form), padding and text style.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `padding` and
-  /// `textStyle`.
+  /// Doesn't use `borderRadius`, `corners`, `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
   /// The text displayed in this composition.
@@ -817,8 +816,7 @@ class ComicThought extends StatelessWidget {
   /// This thought's style, over [ComicComponentThemes.balloonStyle]: fill (the cloud), side or edge (its outline), text
   /// style and foreground (its text: three dots in the lettering typeface, say).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `padding`, `minimumSize`,
-  /// `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `shape`, `borderRadius` and `corners`.
   final ComicStyle? style;
   @override
   Widget build(BuildContext context) {
@@ -1210,7 +1208,7 @@ class ComicBurst extends StatefulWidget {
 
   /// This burst's style, over [ComicComponentThemes.burstStyle]: fill (the burst), foreground (its text), side or edge (its contour).
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `side`.
+  /// Uses only `fill`, `foreground`, `edge` and `side`.
   final ComicStyle? style;
 
   /// How many points the star has.
@@ -1412,7 +1410,7 @@ class ComicPop extends StatelessWidget {
 
   /// This pop's style, over [ComicComponentThemes.burstStyle]: fill (the burst), foreground (its text), side or edge (its contour).
   ///
-  /// Reads only `fill`, `foreground`, `edge` and `side`.
+  /// Uses only `fill`, `foreground`, `edge` and `side`.
   final ComicStyle? style;
 
   /// The number printed in the figure.
@@ -1529,8 +1527,7 @@ class ComicStamp extends StatelessWidget {
 
   /// This stamp's style, over [ComicComponentThemes.burstStyle]: fill, shape, side or edge, foreground (its text).
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding` and `textStyle`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final ComicStyle? style;
 
   /// The word printed by this label.

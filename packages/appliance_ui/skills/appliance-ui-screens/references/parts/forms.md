@@ -23,10 +23,10 @@ A text field that is checked in a form.
 - `ValueChanged<String>? onChanged`: Called as the text changes.
 - `ValueChanged<String>? onFieldSubmitted`: Called when the keyboard's action key submits the text.
 - `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field checks itself before a submit does; after a failed submit the form checks every field as it is edited, whatever this says.
-- `String? labelText`: The text over the well.
+- `String? labelText`: The label above it.
 - `String? hintText`: What the well says while it is empty: a format, never the label.
 - `String? suggestion`: How the text could go on, whole, from its first letter: while the caret is at the end, what it adds stands after it, fainter.
-- `String? helperText`: Help under the well; the error replaces it.
+- `String? helperText`: The help text under it.
 - `Widget? label`: The label as a widget, drawn over `labelText`: a `Text` keeps the label's lettering, any other widget is drawn as given.
 - `Widget? hint`: The hint as a widget, drawn over `hintText` while the field is empty: a `Text` in the hint's print, any other widget as given.
 - `Widget? helper`: The help as a widget, drawn over `helperText`: a `Text` in the help's print, any other widget as given.
@@ -38,9 +38,9 @@ A text field that is checked in a form.
 - `bool obscureText = false`: Whether the text is hidden (a password).
 - `Iterable<String>? autofillHints`: What the platform may fill in.
 - `List<TextInputFormatter>? inputFormatters`: Formatters run on every change.
-- `bool enabled = true`: Whether the field takes words.
+- `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether the text can be selected but not changed.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The most lines; 1 centres one line in the well.
 - `int? minLines`: The fewest lines the well shows.
 
@@ -58,7 +58,7 @@ One of a few options, each with its words.
 - `bool Function(T)? isEnabled`: Whether a choice can be made; null: all can.
 - `Widget? Function(T)? secondaryOf`: What shows after an option's words, as `RadioListTile.secondary` does (a palette's swatches); null, or null for an option, shows nothing.
 - `Axis direction = Axis.vertical`: Which way the rows run, and which arrows move along them: a column by default.
-- `String? semanticLabel`: What a screen reader calls the group.
+- `String? semanticLabel`: The name for a screen reader.
 - `FocusNode? focusNode`: The focus of the chosen option, or of the first enabled one while none is chosen, for a caller that moves focus to the group: a `RawFormField` round it, which a failed submit focuses; null keeps the options' own.
 - `String? errorText`: What is wrong with the choice, under the group beside a red lamp, as a text field shows it; each radio says it is invalid.
 

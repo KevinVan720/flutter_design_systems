@@ -18,14 +18,14 @@ A date picker takes one day, chosen from a calendar or typed.
 - `required ValueChanged<DateTime>? onChanged`: Receives the chosen day.
 - `required DateTime firstDate`: Earliest available date.
 - `required DateTime lastDate`: Latest available date.
-- `String? labelText`: The text over the field.
+- `String? labelText`: The label above it.
 - `String? hintText`: What the empty field says; null says the reader's word for picking a date (`RawWidgetsLocalizations.datePickerHelpText`, "Select date").
-- `String? helperText`: Help under the field.
-- `String? errorText`: What is wrong, under the field in red.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it.
 - `Widget? label`: The label as a widget, over `labelText`; a `Text` reads as its text.
 - `Widget? helper`: The help as a widget, over `helperText`.
 - `Widget? error`: The error as a widget, over `errorText`; it marks the box as an error.
-- `DateTime? currentDate`: Today; null: the clock's.
+- `DateTime? currentDate`: The day marked as today; null takes the device's date.
 
 ## Set a due date
 

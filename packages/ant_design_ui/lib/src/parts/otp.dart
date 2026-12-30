@@ -53,7 +53,7 @@ class AntOtp extends StatelessWidget {
   /// Its text; its own when null.
   final AntOtpController? controller;
 
-  /// Its focus; its own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// Called with the code so far as it changes.
@@ -62,13 +62,13 @@ class AntOtp extends StatelessWidget {
   /// Called with the code once it is whole.
   final ValueChanged<String>? onCompleted;
 
-  /// Its name, over it.
+  /// The label above it.
   final String? labelText;
 
-  /// A line of help under it.
+  /// The help text under it.
   final String? helperText;
 
-  /// What is wrong, in place of [helperText].
+  /// The error text under it, shown instead of [helperText].
   final String? errorText;
 
   /// What a screen reader calls it, where no [labelText] shows a name.
@@ -80,7 +80,7 @@ class AntOtp extends StatelessWidget {
   /// Whether it can be used.
   final bool enabled;
 
-  /// Whether it takes the focus when the page opens.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// How large it is on a computer; its form's size when null, and the middle

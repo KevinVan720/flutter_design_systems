@@ -36,7 +36,7 @@ class ApplianceBareField extends StatelessWidget {
   /// The text.
   final TextEditingController controller;
 
-  /// Its focus.
+  /// The focus node.
   final FocusNode focusNode;
 
   /// The height the line is centred in.
@@ -55,7 +55,7 @@ class ApplianceBareField extends StatelessWidget {
   /// line that opens none.
   final bool? expanded;
 
-  /// Whether it takes words.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Called as the text changes.

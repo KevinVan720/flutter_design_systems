@@ -69,7 +69,7 @@ class OneTable extends StatelessWidget {
   /// Whether every second row has a grey ground, in place of the hairlines.
   final bool striped;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Its look over [OneThemeData.tableStyle]: the cells' words and their padding.

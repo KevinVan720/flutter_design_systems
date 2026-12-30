@@ -21,7 +21,7 @@ The app itself: theme, dark theme, the case, toasts, page motion.
 - `Color? color`: The app's colour to the platform (its task switcher); null is the theme's accent key.
 - `KeycapThemeData? theme`: The theme in light mode; null is Keycap's own, classic (`KeycapThemeData.light`).
 - `KeycapThemeData? darkTheme`: The theme in dark mode; null is classic's (`KeycapThemeData.dark`).
-- `Brightness? brightness`: Pins the appearance; null follows the platform's.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `KeycapDensity? density`: How tight the controls stand, as `KeycapHost.density`.
 - `Locale? locale`: The app's language, as `WidgetsApp.locale`; null follows the device.
 - `Iterable<LocalizationsDelegate<dynamic>>? localizationsDelegates`: The app's own text, before the ones the app adds itself (ui_core's), as `WidgetsApp.localizationsDelegates`.
@@ -75,7 +75,7 @@ A tall key that leads into a place, with a name and a count.
 - `Widget? subLegend`: The second legend, at the bottom end.
 - `String? semanticLabel`: What a screen reader says; the legends when null.
 - `bool modifier = false`: Whether it is moulded as a modifier rather than an alpha.
-- `FocusNode? focusNode`: The key's focus node.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## `KeycapWell`
 

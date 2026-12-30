@@ -32,8 +32,8 @@ class CivicInset extends StatelessWidget {
   /// `shape`, `borderRadius` and `corners` don't apply: an inset is a rule
   /// beside its text, with no outline.
   ///
-  /// Reads only `foreground`, `edge`, `side`, `padding`, `textStyle` and
-  /// `shadows`.
+  /// Doesn't use `fill`, `minimumSize`, `maximumSize`, `fixedSize` and
+  /// `iconSize`.
   final CivicStyle? style;
 
   @override
@@ -108,8 +108,8 @@ class CivicWarning extends StatelessWidget {
 
   /// Overrides for this warning's look.
   ///
-  /// Reads only `fill`, `foreground`, `side`, `shape`, `borderRadius`,
-  /// `corners` and `textStyle`.
+  /// Uses only `fill`, `foreground`, `side`, `shape`, `borderRadius`, `corners`
+  /// and `textStyle`.
   final CivicStyle? style;
 
   @override

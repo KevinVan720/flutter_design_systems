@@ -24,7 +24,7 @@ A slider sets a value by moving a handle along a track.
 - `String? semanticLabel`: What a screen reader calls it.
 - `String Function(double)? semanticFormatterCallback`: How a screen reader says the value ((v) => '${v.round()} km'); null reads a percentage, as Flutter's Slider does.
 - `FocusNode? focusNode`
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Set the volume
 

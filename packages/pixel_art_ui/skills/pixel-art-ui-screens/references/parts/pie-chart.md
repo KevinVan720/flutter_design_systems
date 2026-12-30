@@ -22,8 +22,8 @@ A pie or donut chart shows how a whole is divided.
 - `PixelChartInteraction interaction = PixelChartInteraction.tapAndDrag`: What touches and clicks do.
 - `String? emptyLabel`: What its middle says with nothing to show.
 - `bool legend = true`: Whether the shares are named under the ring.
-- `FocusNode? focusNode`: Its focus, to move it from outside.
-- `bool autofocus = false`: Whether it takes the focus when it first shows.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

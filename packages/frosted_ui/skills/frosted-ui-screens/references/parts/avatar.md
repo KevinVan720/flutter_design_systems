@@ -20,8 +20,8 @@ An avatar stands for a person, with a photo or initials.
 - `VoidCallback? onPressed`: Makes the avatar a link.
 - `bool selected = false`: A ring of white and text colour round it: the person chosen.
 - `bool dimmed = false`: Drawn at the quieter share: a person not chosen.
-- `FocusNode? focusNode`: The node that holds this part's keyboard focus; null keeps one of its own.
-- `bool autofocus = false`: Whether this part takes keyboard focus when first shown.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 ## Its pieces
 

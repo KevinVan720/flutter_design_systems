@@ -91,7 +91,7 @@ class LedgerCodeBlock extends StatelessWidget {
   /// This part's style, over [LedgerComponentThemes.codeBlock]: the panel's
   /// `backgroundColor` and `sideColor`, the code's `textStyle`.
   ///
-  /// Reads only `backgroundColor`, `sideColor` and `textStyle`.
+  /// Uses only `backgroundColor`, `sideColor` and `textStyle`.
   final LedgerStyle? style;
 
   @override

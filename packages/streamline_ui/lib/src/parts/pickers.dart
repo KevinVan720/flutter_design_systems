@@ -85,7 +85,7 @@ class StreamlineDialPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag or a key starts changing the value.
@@ -94,10 +94,10 @@ class StreamlineDialPicker extends StatelessWidget {
   /// Called as a drag ends, or after a key changed the value.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Its style over [StreamlineThemeData.dialPickerStyle]: `foregroundColor`
@@ -153,7 +153,7 @@ class StreamlineDialPicker extends StatelessWidget {
             children: [
               Positioned.fill(
                 child: RepaintBoundary(
-                  child: InkPaint(
+                  child: StreamlinePaint(
                     painter: _ScalePainter(scale, knob, d.states),
                   ),
                 ),
@@ -242,7 +242,7 @@ class ReadingWindow extends StatelessWidget {
       height: 1.3,
       fontFeatures: const [FontFeature.tabularFigures()],
     );
-    return InkPaint(
+    return StreamlinePaint(
       painter: _Glass(m, streamlineSeated(context, kind)),
       child: ConstrainedBox(
         constraints: BoxConstraints(
@@ -556,7 +556,7 @@ class StreamlineRulerPicker extends StatelessWidget {
   final String Function(double value, RawWidgetsLocalizations localizations)?
   format;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Called as a drag or a key starts changing the value.
@@ -565,10 +565,10 @@ class StreamlineRulerPicker extends StatelessWidget {
   /// Called once the value has settled.
   final ValueChanged<double>? onChangeEnd;
 
-  /// The focus node.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
-  /// Whether it takes the focus when first shown.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   static const double _between = 10;
@@ -692,7 +692,7 @@ class StreamlineRulerPicker extends StatelessWidget {
           const Gap(9),
           SizedBox(
             height: strip,
-            child: InkPaint(
+            child: StreamlinePaint(
               foregroundPainter: _Needle(m),
               child: MetalPart(
                 // Turned off, the whole part is drained below, frame and all.
@@ -716,7 +716,7 @@ class StreamlineRulerPicker extends StatelessWidget {
                     borderRadius: BorderRadius.circular(
                       math.max(0, m.corner(_corner) - _frame),
                     ),
-                    child: InkPaint(
+                    child: StreamlinePaint(
                       foregroundPainter: _ScaleShade(m),
                       child: scale,
                     ),
@@ -897,7 +897,7 @@ class StreamlineWheelPicker extends StatelessWidget {
   /// Called with each new choice; null turns it off.
   final ValueChanged<List<int>>? onChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// How many items each drum shows: 3 for a narrow window.
@@ -953,7 +953,7 @@ class StreamlineWheelPicker extends StatelessWidget {
           ),
         ),
       ),
-      columnBuilder: (context, details, wheel) => InkPaint(
+      columnBuilder: (context, details, wheel) => StreamlinePaint(
         foregroundPainter: _DrumShade(m),
         child: MetalPart(
           // Turned off, the whole window is drained below, frame and all.
@@ -966,7 +966,7 @@ class StreamlineWheelPicker extends StatelessWidget {
           ),
         ),
       ),
-      layoutBuilder: (context, list) => InkPaint(
+      layoutBuilder: (context, list) => StreamlinePaint(
         painter: _DrumCase(m, seated),
         foregroundPainter: _ReadingPoints(m),
         child: Padding(

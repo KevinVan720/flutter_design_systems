@@ -107,13 +107,9 @@ class ComicChart extends StatefulWidget {
   });
 
   /// This chart's style, over [ComicComponentThemes.chartStyle]: fill, side or edge and shape (the reading's panel), foreground and textStyle (the axis words).
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
-  /// The chart's accessible name.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// Series in legend order.
@@ -230,10 +226,6 @@ class ComicLineChart extends StatelessWidget {
   });
 
   /// This line chart's style, over [ComicComponentThemes.chartStyle]: handed to its [ComicChart], which reads it over its part theme.
-  ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
   final ComicStyle? style;
 
   /// See [ComicChart.semanticLabel].
@@ -1259,10 +1251,10 @@ class ComicSparkline extends StatelessWidget {
 
   /// This sparkline's style, over [ComicComponentThemes.chartStyle]: foreground (the line), side or edge (the baseline).
   ///
-  /// Reads only `foreground`, `edge` and `side`.
+  /// Uses only `foreground`, `edge` and `side`.
   final ComicStyle? style;
 
-  /// Its accessible name.
+  /// The name for a screen reader.
   final String semanticLabel;
 
   /// The values in order; null is a gap.

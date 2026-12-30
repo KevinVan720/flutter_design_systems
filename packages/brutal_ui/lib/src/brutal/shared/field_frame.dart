@@ -29,10 +29,10 @@ class BrutalFieldFrame extends StatelessWidget {
   /// The control.
   final Widget child;
 
-  /// The label over it.
+  /// The label above it.
   final String? labelText;
 
-  /// Help under it.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under it; empty, the box alone is marked (its text

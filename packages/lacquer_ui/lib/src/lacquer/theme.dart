@@ -33,6 +33,10 @@ enum LacquerStep {
 /// a `WidgetStateProperty`, read from a part's `style:` first, then from
 /// its component theme on [LacquerThemeData], then from the look's own.
 ///
+/// A component uses `fill`, `foreground`, `side`, `shape`, `borderRadius`,
+/// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`, `textStyle`
+/// and `iconSize`. Where it uses others, its `style` says so.
+///
 /// ```dart
 /// const LacquerStyle(padding: WidgetStatePropertyAll(EdgeInsets.symmetric(horizontal: 32)))
 /// ```

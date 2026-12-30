@@ -51,14 +51,14 @@ class MinimalTextArea extends StatelessWidget {
   /// [MinimalTextField.label]).
   final Widget? label;
 
-  /// What an empty field says.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// The hint as a widget, in [hintText]'s place (as
   /// [MinimalTextField.hint]).
   final Widget? hint;
 
-  /// A quiet line under the box, when there is no [errorText].
+  /// The help text under it.
   final String? helperText;
 
   /// The help as a widget, in [helperText]'s place (as
@@ -72,7 +72,7 @@ class MinimalTextArea extends StatelessWidget {
   /// [MinimalTextField.error]).
   final Widget? error;
 
-  /// The text; null keeps its own.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
   /// Reports each edit.
@@ -84,13 +84,13 @@ class MinimalTextArea extends StatelessWidget {
   /// The lines it grows to before it scrolls.
   final int maxLines;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// {@macro minimal.readOnly}
   final bool readOnly;
 
-  /// Its focus; null keeps its own.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// How the text could go on, whole (as [MinimalTextField.suggestion]).

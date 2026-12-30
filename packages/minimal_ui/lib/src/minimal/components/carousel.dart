@@ -57,7 +57,7 @@ class MinimalCarouselView extends StatelessWidget {
   /// The carousel's keyboard stop (the arrow keys turn the slides).
   final FocusNode? focusNode;
 
-  /// Whether it takes focus when it first shows.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// The slides, in order.
@@ -97,7 +97,7 @@ class MinimalCarouselView extends StatelessWidget {
   /// Called when the slide shown changes.
   final ValueChanged<int>? onPageChanged;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether the arrows, dots and pause stand under the slides.

@@ -77,7 +77,7 @@ class StreamlineGauge extends StatelessWidget {
   /// the gauge is: from about 150 it is larger than the text round it.
   final double size;
 
-  /// What a screen reader calls it.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// What a screen reader says for the reading.
@@ -118,7 +118,7 @@ class StreamlineGauge extends StatelessWidget {
           children: [
             Positioned.fill(
               child: RepaintBoundary(
-                child: InkPaint(painter: _Dial(m, d, seated)),
+                child: StreamlinePaint(painter: _Dial(m, d, seated)),
               ),
             ),
             Positioned.fill(
@@ -128,8 +128,9 @@ class StreamlineGauge extends StatelessWidget {
                     ? Duration.zero
                     : const Duration(milliseconds: 600),
                 curve: Curves.easeOut,
-                builder: (context, fraction, _) =>
-                    InkPaint(painter: _Fill(m, d, fraction, seated: seated)),
+                builder: (context, fraction, _) => StreamlinePaint(
+                  painter: _Fill(m, d, fraction, seated: seated),
+                ),
               ),
             ),
             Positioned.fill(

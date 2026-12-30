@@ -23,7 +23,7 @@ Circular progress shows in a small space that a task is running.
 
 - `required double value`: How far it has come, 0 to 1.
 - `double size = 23`: How wide it is; its line is about a sixth of that.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 
 Used with it: [`OneButton`](button.md).
 

@@ -181,7 +181,7 @@ class RawScrollArea extends StatefulWidget {
   /// How far an arrow key scrolls.
   final double step;
 
-  /// What a screen reader calls the area.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Paints around the area, its states [WidgetState.focused] while the

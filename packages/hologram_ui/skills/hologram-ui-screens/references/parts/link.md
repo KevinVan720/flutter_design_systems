@@ -15,8 +15,8 @@ A link is text that takes people somewhere else.
 - `Widget child`: The words.
 - `required VoidCallback? onPressed`: Called on a tap or Enter; null turns the link off.
 - `String? semanticLabel`: What a screen reader says in place of the words.
-- `FocusNode? focusNode`: The focus node.
-- `bool autofocus = false`: Whether it takes focus first.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`HologramPageRoute`](page.md).
 

@@ -23,18 +23,18 @@ A multi-select is a field that holds several answers from a list.
 - `bool Function(T)? isOptionEnabled`: Whether a suggestion can be taken; null: all can.
 - `int? maxTags`: The most tags it holds.
 - `Duration? debounceDuration`: How long the typing rests before `search` runs; null runs it at once.
-- `TextEditingController? controller`: The text, when the caller reads or sets them.
+- `TextEditingController? controller`: The text; null creates a controller.
 - `FocusNode? focusNode`
 - `String? labelText`: The label above the field.
 - `Widget? label`: The label above the field, as a widget: a `Text` takes Clay lettering.
-- `String? hintText`: What the empty field says.
+- `String? hintText`: Shown while it is empty.
 - `Widget? hint`: The hint in the empty field, as a widget.
-- `String? helperText`: Help under the well.
+- `String? helperText`: The help text under it.
 - `Widget? helper`: Help under the field, as a widget.
-- `String? errorText`: What is wrong, under the well.
+- `String? errorText`: The error text under it.
 - `Widget? error`: What is wrong, as a widget, in the danger text colour; it replaces the help.
-- `bool enabled = true`: Whether it takes words.
-- `String? semanticLabel`: What a screen reader calls it; null: `labelText`.
+- `bool enabled = true`: Whether it can be used.
+- `String? semanticLabel`: The name for a screen reader; null uses `labelText`.
 
 ## Tag a draft
 

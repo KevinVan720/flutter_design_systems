@@ -1,4 +1,4 @@
-/// What a list says while it is being searched for.
+/// What a list shows during a search.
 library;
 
 import 'package:flutter/widgets.dart';
@@ -7,7 +7,7 @@ import 'package:ui_core/ui_core.dart';
 import '../feedback.dart';
 import '../theme.dart';
 
-/// A search on its way: a small spinner and its word.
+/// A small spinner with the word for searching.
 Widget glossSearching(BuildContext context) {
   final theme = GlossTheme.of(context);
   return Padding(

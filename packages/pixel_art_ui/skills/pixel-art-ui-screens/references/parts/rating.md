@@ -19,8 +19,8 @@ A rating gives a mark on a short scale, such as one to five stars.
 - `bool allowHalf = false`: Whether a half star can be given.
 - `bool readOnly = false`: Whether it only shows a value.
 - `String? semanticLabel`: Its name, for a screen reader.
-- `FocusNode? focusNode`: Its focus node.
-- `bool autofocus = false`: Whether it takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 
 Used with it: [`PixelGapY`](page.md).
 

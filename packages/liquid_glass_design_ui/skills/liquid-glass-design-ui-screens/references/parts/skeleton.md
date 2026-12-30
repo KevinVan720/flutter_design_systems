@@ -16,7 +16,7 @@ A skeleton shows the shape of content that is still loading.
 
 - `bool redacted = true`: Whether the blocks stand in for `child`.
 - `String? semanticLabel`: What a screen reader says while `redacted`, such as 'Loading'.
-- `Brightness? brightness`: Light or dark; the platform's when null.
+- `Brightness? brightness`: Light or dark; null follows the platform.
 - `required Widget child`: What it stands for.
 
 Used with it: [`GlassButton`](icon-button.md).

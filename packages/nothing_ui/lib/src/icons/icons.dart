@@ -1104,7 +1104,7 @@ class NothingIcon extends StatelessWidget {
   /// its own.
   final double weight;
 
-  /// What a screen reader hears.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// Whether it grows with the reader's text size; the [IconTheme]'s when

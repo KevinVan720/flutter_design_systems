@@ -69,7 +69,7 @@ class ComicSoundBars extends StatelessWidget {
   /// This part's style, over [ComicComponentThemes.soundBarsStyle]: `fill` what
   /// is heard, `edge` the line, `iconColor` the newest tooth of a recording.
   ///
-  /// Reads only `fill`, `edge`, `side` and `iconColor`.
+  /// Uses only `fill`, `edge`, `side` and `iconColor`.
   final ComicStyle? style;
 
   @override

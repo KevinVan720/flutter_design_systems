@@ -24,15 +24,15 @@ A text field that takes part in a form.
 - `ValueChanged<String>? onFieldSubmitted`: Reports the text when the keyboard's action is pressed.
 - `AutovalidateMode autovalidateMode = AutovalidateMode.disabled`: When the field checks itself before a submit does; after a failed submit the form checks every field as it is edited whatever this says.
 - `String? labelText`: What it holds, printed above the window.
-- `String? hintText`: What an empty field says.
-- `String? helperText`: A quiet line under the field.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
 - `Widget? label`: The label as a widget, in `labelText`'s place (the widget wins): a `Text` is printed as the label is, any other widget as given.
 - `Widget? hint`: The hint as a widget, in `hintText`'s place (the widget wins).
 - `Widget? helper`: The note under it as a widget, in `helperText`'s place (the widget wins).
 - `Widget? prefixIcon`: A glyph at the window's start.
 - `bool enabled = true`: Whether it takes text; off, it dims.
 - `bool readOnly = false`: Whether the text can be selected and copied but not changed.
-- `bool autofocus = false`: Whether it takes focus when it first shows.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `bool obscureText = false`: Whether it hides what is typed.
 - `TextInputType? keyboardType`: The keyboard it asks for.
 - `TextInputAction? textInputAction`: The action the keyboard's enter key names.
@@ -49,11 +49,11 @@ Controls that answer one question, under one label.
 `StudioFieldset(…)`
 
 - `required List<Widget> children`: The controls.
-- `String? labelText`: The legend: what the controls answer.
-- `String? helperText`: A note under the controls.
-- `String? errorText`: What is wrong with the set, in the note's place, or null.
+- `String? labelText`: The label above it.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
 - `bool required = false`: Whether an answer is required (a screen reader says so).
-- `bool enabled = true`: Whether the controls are on.
+- `bool enabled = true`: Whether it can be used.
 - `Axis direction = Axis.vertical`: Down (the default) or along, wrapping.
 
 ## `StudioCheckRow`

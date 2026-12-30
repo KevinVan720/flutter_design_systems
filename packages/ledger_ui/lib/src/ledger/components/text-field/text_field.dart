@@ -81,17 +81,17 @@ class LedgerTextField extends StatefulWidget {
   }) : assert(maxLines == null || maxLines > 0),
        assert(minLines == null || minLines > 0);
 
-  /// The text; the field's own when null.
+  /// The text; null creates a controller.
   final TextEditingController? controller;
 
-  /// Its focus; the field's own when null.
+  /// The focus node; null creates one.
   final FocusNode? focusNode;
 
   /// What the field is, over the line in the small capitals; its spoken
   /// name.
   final String? labelText;
 
-  /// Shown while it is empty, in the tertiary text colour.
+  /// Shown while it is empty.
   final String? hintText;
 
   /// How the text could go on, whole, from its first letter: while the caret is
@@ -101,7 +101,7 @@ class LedgerTextField extends StatefulWidget {
   /// Null: none.
   final String? suggestion;
 
-  /// Help under the rule.
+  /// The help text under it.
   final String? helperText;
 
   /// What is wrong, under the rule in the danger red; null while it is
@@ -119,7 +119,7 @@ class LedgerTextField extends StatefulWidget {
   /// reader says so.
   final bool isRequired;
 
-  /// Whether it takes input.
+  /// Whether it can be used.
   final bool enabled;
 
   /// Whether its text can be selected but not changed.
@@ -184,9 +184,7 @@ class LedgerTextField extends StatefulWidget {
   /// `foreground` the text colour and `textStyle` the text's; a field is
   /// `focused`, `error` or `disabled` as it stands.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize`,
-  /// `textStyle`, `depth` and `shadows`.
+  /// Doesn't use `overlay` and `iconSize`.
   final LedgerStyle? style;
 
   /// The text's style: the medium at 16 on a 24 line.

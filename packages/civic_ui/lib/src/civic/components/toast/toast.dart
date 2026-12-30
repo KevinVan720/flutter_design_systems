@@ -34,8 +34,7 @@ class CivicToaster extends StatelessWidget {
 
   /// Overrides for its toasts' look.
   ///
-  /// Reads only `fill`, `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `textStyle`, `iconSize` and `shadows`.
+  /// Doesn't use `minimumSize`, `maximumSize` and `fixedSize`.
   final CivicStyle? style;
 
   @override

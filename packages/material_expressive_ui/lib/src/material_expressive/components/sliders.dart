@@ -1010,22 +1010,20 @@ class ExpressiveSlider extends StatelessWidget {
   /// Whether it takes input: false when onChanged is null, as in Flutter.
   bool get enabled => onChanged != null;
 
-  /// What a screen reader calls the slider.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The slider's focus node.
   final FocusNode? focusNode;
 
-  /// Whether the slider takes focus when first built.
+  /// Whether it takes the focus when it first appears.
   final bool autofocus;
 
   /// Stateful track colours, handle outline and content/layout overrides. Track
   /// segments retain the geometry that encodes their values.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
-  /// `elevation` and `shadows`.
+  /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The cursor over the track and the handle; a [WidgetStateMouseCursor]
@@ -1206,10 +1204,8 @@ class ExpressiveVerticalSlider extends StatelessWidget {
   /// Stateful track colours, handle outline and content/layout overrides. Track
   /// segments retain the geometry that encodes their values.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `borderRadius`, `maximumSize`, `fixedSize`,
-  /// `elevation` and `shadows`.
+  /// Doesn't use `iconColor`, `alignment`, `motion`, `backgroundBuilder` and
+  /// `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The cursor over the track and the handle; a [WidgetStateMouseCursor]
@@ -1806,10 +1802,8 @@ class ExpressiveRangeSlider extends StatefulWidget {
   /// Stateful track colours, handle outline and content/layout overrides. Track
   /// segments retain the geometry that encodes their values.
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `borderRadius`, `maximumSize`, `fixedSize`, `elevation` and
-  /// `shadows`.
+  /// Doesn't use `iconSize`, `iconColor`, `alignment`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   /// The cursor over the track and the handles; a [WidgetStateMouseCursor]
@@ -2407,13 +2401,7 @@ class ExpressiveNumberField extends StatefulWidget {
 
   /// Stateful visual overrides for the buttons and value.
   ///
-  /// Reads every property.
-  ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`,
-  /// `overlayColor`, `side`, `shape`, `corners`, `padding`, `minimumSize`,
-  /// `textStyle`, `iconSize`, `iconColor`, `borderRadius`, `maximumSize`,
-  /// `fixedSize`, `alignment`, `mouseCursor`, `elevation`, `shadows`,
-  /// `tapTargetSize`, `motion`, `backgroundBuilder` and `foregroundBuilder`.
+  /// Also uses `mouseCursor` and `tapTargetSize`.
   final ExpressiveComponentThemeData? style;
 
   /// Called with each new quantity; null disables the stepper.

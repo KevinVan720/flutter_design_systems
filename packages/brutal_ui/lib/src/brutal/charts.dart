@@ -686,8 +686,8 @@ abstract class BrutalAxesChart extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `minimumSize`, `maximumSize`, `fixedSize` and `textStyle`.
+  /// Doesn't use `fill`, `iconColor`, `padding`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// Whether a "Show data table" disclosure under the chart opens its values
@@ -1045,9 +1045,8 @@ class BrutalPieChart extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `edge`, `side`, `shape`, `borderRadius`,
-  /// `corners`, `padding`, `minimumSize`, `maximumSize`, `fixedSize` and
-  /// `textStyle`.
+  /// Doesn't use `fill`, `iconColor`, `depth`, `shadows`, `motion`,
+  /// `backgroundBuilder` and `foregroundBuilder`.
   final BrutalStyle? style;
 
   /// Whether a "Show data table" disclosure under the pie opens its slices
@@ -1456,7 +1455,7 @@ class BrutalSparkline extends StatelessWidget {
 
   /// Its style, over [BrutalThemeData.chartStyle].
   ///
-  /// Reads only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
+  /// Uses only `foreground`, `minimumSize`, `maximumSize` and `fixedSize`.
   final BrutalStyle? style;
 
   @override

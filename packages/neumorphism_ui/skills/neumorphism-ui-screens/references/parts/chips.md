@@ -15,8 +15,8 @@ Chips are small labels that each turn a filter on or off.
 `NeumorphicChip(…)`
 
 - `required Widget label`: Condition applied by the chip.
-- `FocusNode? focusNode`: An optional focus node for the control; it uses its own when null.
-- `bool autofocus = false`: Whether the control takes focus when it first appears.
+- `FocusNode? focusNode`: The focus node; null creates one.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `Widget? icon`: The glyph displayed with the content.
 - `Widget? leading`: Optional content before the main text.
 - `Widget? trailingIcon`: An optional glyph after the label.

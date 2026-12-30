@@ -136,7 +136,7 @@ class MinimalMenuBar extends StatelessWidget {
   /// The top menus.
   final List<MinimalMenuEntry> menus;
 
-  /// What a screen reader calls the bar.
+  /// The name for a screen reader.
   final String? semanticLabel;
 
   /// The strip's style.

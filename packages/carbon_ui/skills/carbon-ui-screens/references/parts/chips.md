@@ -20,7 +20,7 @@ Chips are small labels that each turn a filter on or off.
 - `Widget? icon`: A 16 icon before its text (Carbon's `renderIcon`).
 - `Widget? avatar`: A small picture before its text (a palette's swatch), 16 across; it replaces `icon`.
 - `String? semanticLabel`: Its name to a screen reader; null: `label`'s text.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

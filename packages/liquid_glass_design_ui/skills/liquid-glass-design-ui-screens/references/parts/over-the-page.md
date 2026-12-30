@@ -61,7 +61,7 @@ What rises from the foot of a phone, and stands in the middle of a computer's wi
 - `double margin = 8`: How far it stays away from the sides of the overlay.
 - `Size cardSize = const Size(580, 660)`: The room it has in the middle of a screen that is wider.
 - `Color? barrierColor`: What lies over the page under it.
-- `String? semanticLabel`: What a screen reader calls it.
+- `String? semanticLabel`: The name for a screen reader.
 - `List<double>? heights`: The heights it can rest at: up to 1 each is a share of the room above the safe area at the foot of the screen, as SwiftUI's `.fraction`, and from 40 it is that many points above it, as its `.height`; the safe area lies under them.
 - `double? height`: The one of `heights` it is at.
 - `ValueChanged<double>? onHeightChanged`: Asks for another of `heights`, after a finger has let the sheet go near that, or its grabber was pressed.
@@ -104,7 +104,7 @@ Commands on a right click or a long press.
 - `ShapeBorder previewShape`: The outline of what is lifted: it is clipped to it, and its shadow follows it.
 - `VoidCallback? onPreviewTap`: Called on a tap of what is lifted, once the menu has begun to close; a tap there only closes it when null.
 - `Brightness? brightness`: Light or dark glass; the platform's when null.
-- `String? semanticLabel`: What a screen reader calls the menu.
+- `String? semanticLabel`: The name for a screen reader.
 - `required Widget child`: What is held.
 
 `GlassContextMenu.showBelow(context)` gives `void`: Shows the menu of the `GlassContextMenu` around `context` alone, hanging from the foot of `context`'s box at its leading side, as a pull-down menu does: for a button inside `child` that opens the menu with a tap.

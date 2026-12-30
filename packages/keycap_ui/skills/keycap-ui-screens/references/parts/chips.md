@@ -21,8 +21,8 @@ Chips are small labels that each turn a filter on or off.
 - `String? deleteLabel`: The remove key's name for a screen reader.
 - `String? semanticLabel`: What a screen reader calls it: `label`'s text when it is a `Text`.
 - `Widget? icon`: A glyph before the text.
-- `bool enabled = true`: Whether it takes presses.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `bool enabled = true`: Whether it can be used.
+- `FocusNode? focusNode`: The focus node; null creates one.
 
 ## Filter saved items
 

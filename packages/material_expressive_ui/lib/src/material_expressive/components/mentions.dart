@@ -56,9 +56,8 @@ class ExpressiveMentions extends StatelessWidget {
   /// The list's style, over [ExpressiveThemeData.mentionsTheme] and
   /// [ExpressiveThemeData.menuTheme].
   ///
-  /// Reads only `backgroundColor`, `foregroundColor`, `outline`, `side`,
-  /// `shape`, `corners`, `borderRadius`, `padding`, `textStyle`, `elevation` and
-  /// `shadows`.
+  /// Doesn't use `overlayColor`, `minimumSize`, `iconSize`, `iconColor`, `maximumSize`, `fixedSize`, `alignment`,
+  /// `motion`, `backgroundBuilder` and `foregroundBuilder`.
   final ExpressiveComponentThemeData? style;
 
   // The list's width at the reader's normal text size.

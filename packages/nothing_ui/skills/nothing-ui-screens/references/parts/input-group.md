@@ -12,13 +12,13 @@ An input group is a field with something fixed beside the answer, such as a unit
 
 `NothingTextField(…)`
 
-- `TextEditingController? controller`: Its text; its own when null.
-- `FocusNode? focusNode`: Its focus; its own when null.
+- `TextEditingController? controller`: The text; null creates a controller.
+- `FocusNode? focusNode`: The focus node; null creates one.
 - `String? labelText`: The label above the field.
-- `String? hintText`: What stands in it while it is empty.
-- `String? helperText`: A line of help under it.
-- `String? errorText`: What is wrong, in place of `helperText`.
-- `String? semanticLabel`: What a screen reader calls it when it has no `labelText`.
+- `String? hintText`: Shown while it is empty.
+- `String? helperText`: The help text under it.
+- `String? errorText`: The error text under it, shown instead of `helperText`.
+- `String? semanticLabel`: The name for a screen reader, where there is no `labelText`.
 - `Widget? leading`: An icon or text before the input.
 - `Widget? trailing`: The unit after the number, here `kg`.
 - `String? prefixText`: Words before the text that are not part of it, such as a currency.
@@ -34,7 +34,7 @@ An input group is a field with something fixed beside the answer, such as a unit
 - `List<TextInputFormatter>? inputFormatters`: What may be typed.
 - `bool enabled = true`: Whether it can be used.
 - `bool readOnly = false`: Whether it can be read and copied but not changed.
-- `bool autofocus = false`: Whether it takes the focus when the page opens.
+- `bool autofocus = false`: Whether it takes the focus when it first appears.
 - `int? maxLines = 1`: The most lines it shows; null grows with the text.
 - `int? minLines`: The least lines it shows.
 - `int? maxLength`: The most characters it takes.
