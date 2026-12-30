@@ -680,7 +680,6 @@ class LacquerSplitButton extends StatelessWidget {
                         ),
                         lines: look.lines,
                         linesT: v.focus,
-                        linesInset: main ? 8 : 5,
                         stroke: theme.stroke,
                       ),
                       Directionality.of(context),
