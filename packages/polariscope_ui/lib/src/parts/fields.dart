@@ -183,13 +183,24 @@ class PolariscopeNumberField extends StatelessWidget {
                 child: Padding(
                   padding: EdgeInsetsDirectional.fromSTEB(
                     error ? kFieldNotchRoom : 14,
-                    room,
+                    0,
                     8,
-                    room,
+                    0,
                   ),
                   child: Row(
                     children: [
-                      Expanded(child: field),
+                      Expanded(
+                        // The room over and under the number is its own: the keys
+                        // are as high as the window lets them.
+                        child: Padding(
+                          // Its line is 2 higher than a text field's, about the same
+                          // middle.
+                          padding: EdgeInsets.symmetric(
+                            vertical: math.max(0, room - 2),
+                          ),
+                          child: field,
+                        ),
+                      ),
                       const Gap(8),
                       decrement,
                       const Gap(4),
