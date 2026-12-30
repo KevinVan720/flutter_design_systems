@@ -45,12 +45,13 @@ export 'keycap/cap.dart'
         keycapOutset,
         keycapRadii,
         keycapShaped,
+        keycapSocketReach,
         keycapStyledOutline,
         KeycapStyleFace,
         keycapText,
-        keycapWrongFace,
         keycapTextOf,
-        keycapWellStyle;
+        keycapWellStyle,
+        keycapWrongFace;
 export 'keycap/choices.dart' hide KeycapRowKey, KeycapToggleKey;
 export 'keycap/code_block.dart';
 export 'keycap/confirm.dart';
