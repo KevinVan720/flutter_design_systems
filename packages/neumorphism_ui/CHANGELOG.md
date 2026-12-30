@@ -15,6 +15,8 @@
 
 ### Fixed
 
+- A sheet and an action sheet stay solid while a finger drags them on a phone, and as they open and close. The page's
+  text showed through them.
 - The arrows of a `NeumorphicBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as easy to press as before, beside its word too.
 - A button at the end of a `NeumorphicAppBar` or a `NeumorphicPageHead` stands on the middle of the title, where the
