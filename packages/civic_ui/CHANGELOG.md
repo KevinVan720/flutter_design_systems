@@ -7,6 +7,8 @@
   control's.
 - A `CivicSwitch` has the corners of a check's box: square, and rounded in a theme whose corners are rounder than Civic's.
   It was square in every theme.
+- A `CivicCheckbox` whose style names a step of the corner scale stays a box where that step is large: its corners are a
+  third of the box at the most. On a scale rounder than the box it was a circle and read as a radio button.
 - The focus ring of a card and a code block is square round a square corner; it was rounded there. Round a field, a
   select and a box with a `shape` of their own it reaches as far out at the corners as along the sides.
 - A tap on an iPhone's status bar leads the page to its top, as in the phone's own apps.

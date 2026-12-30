@@ -223,6 +223,7 @@ class _GlossDisclosureState extends State<GlossDisclosure> {
                         dimension: 28,
                         child: AnimatedGlossSurface(
                           decoration: GlossSurfaceDecoration.pearl(c).copyWith(
+                            corners: glossRoundEnds(theme),
                             travel: states.contains(WidgetState.pressed)
                                 ? 1
                                 : 0,

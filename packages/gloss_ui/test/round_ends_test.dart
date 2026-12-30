@@ -57,6 +57,12 @@ void main() {
         actions: [GlossSplitAction(label: 'Friday', onPressed: _tap)],
       ),
       'a search field': () => const GlossSearchField(hintText: 'Search'),
+      'the key of a disclosure': () => GlossDisclosure(
+        title: const Text('Shipping'),
+        // The slab it stands on has a step of the scale.
+        style: GlossDisclosure.styleFrom(borderRadius: BorderRadius.zero),
+        child: const Text('Two days'),
+      ),
       'a skeleton': () => const GlossSkeleton(width: 120, height: 40),
       'a slide to confirm': () =>
           const GlossSlideToConfirm(label: 'Slide to pay', onConfirm: _tap),
