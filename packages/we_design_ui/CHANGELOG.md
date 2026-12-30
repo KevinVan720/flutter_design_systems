@@ -1,3 +1,12 @@
+## 1.0.3
+
+### Fixed
+
+- A button of a `WeButtonGroup` gets a quiet grey under a pointer, as every button does. It had none.
+- In the dark the row the arrow keys are at is greyer than a row under a pointer, as it is in the light. Both had one
+  grey.
+- The marks of a `WeDialPicker` are as dark as the long ones of a `WeRulerPicker`. In the dark they were hardly seen.
+
 ## 1.0.2
 
 ### Fixed
