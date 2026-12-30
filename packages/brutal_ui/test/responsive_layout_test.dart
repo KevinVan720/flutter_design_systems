@@ -201,7 +201,9 @@ void main() {
     testWidgets(
       'the last day in a short ${range ? "range" : "date"} popup can be reached',
       (t) async {
-        _phone(t, height: 620);
+        // A popup takes the whole height of a low window: lower still, it scrolls.
+        const height = 380.0;
+        _phone(t, height: height);
         final start = DateTime(2026, 11);
         final end = DateTime(2026, 12, 31);
         DateTime? selected;
@@ -243,7 +245,7 @@ void main() {
         await t.pumpAndSettle();
         final last = find.text('30').hitTestable();
         expect(last, findsOneWidget);
-        expect(t.getRect(last).bottom, lessThan(620));
+        expect(t.getRect(last).bottom, lessThan(height));
         await t.tap(last);
         await t.pumpAndSettle();
         expect(selected, DateTime(2026, 11, 30));
