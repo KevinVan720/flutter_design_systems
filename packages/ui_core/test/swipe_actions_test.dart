@@ -231,6 +231,26 @@ void main() {
     expect(_rowLeft(tester), -300);
   });
 
+  testWidgets('a full swipe whose finger the system takes away runs nothing '
+      'and leaves the row as it was', (tester) async {
+    for (final open in [false, true]) {
+      await tester.pumpWidget(const SizedBox());
+      await tester.pumpWidget(_row(initiallyOpen: open));
+      await tester.pumpAndSettle();
+      final at = _rowLeft(tester);
+      final finger = await tester.startGesture(const Offset(100, 30));
+      for (var i = 0; i < 13; i++) {
+        await finger.moveBy(const Offset(-20, 0));
+        await tester.pump(const Duration(milliseconds: 16));
+      }
+      expect(_rowLeft(tester), lessThan(at - 100));
+      await finger.cancel();
+      await tester.pumpAndSettle();
+      expect(_ran, isEmpty);
+      expect(_rowLeft(tester), at);
+    }
+  });
+
   testWidgets('arming widens the edge action over frames, and disarming '
       'narrows it back; each action knows its place', (tester) async {
     await tester.pumpWidget(_row());

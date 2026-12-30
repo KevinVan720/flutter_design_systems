@@ -67,6 +67,8 @@
 
 ### Fixed
 
+- A full swipe on a `RawSwipeActions` runs no action when the system takes the finger away, such as for a call. The row
+  goes back to where it was. It ran the action at the edge, a delete too.
 - A `RawSlideToConfirm` confirms nothing when the system takes the finger away, such as for a call, while the knob is at
   the end. The knob goes back. It confirmed, as if the user had let go there.
 - A `RawSlideToConfirm` that the app turns off (`onConfirm: null`) while the knob is on its way or at the end goes back
