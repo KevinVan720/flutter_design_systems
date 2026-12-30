@@ -384,19 +384,16 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
           const SizedBox(width: 6),
           beside(Text(_apart(after), style: quiet)),
         ],
-        if (widget.trailing case final end? when !button) ...[
-          const SizedBox(width: 10),
-          beside(IconTheme.merge(data: glyphs, child: end)),
-        ],
       ],
     );
-    // A button stands on the last line, where the text goes on. A finger's is
-    // higher than that line, and has the room over and under the words then.
+    // What is at the end stands on the last line, where the text goes on. A finger's
+    // button is higher than that line, and has the room over and under the words then.
     final line =
         MediaQuery.textScalerOf(context).scale(words.fontSize!) *
             words.height! +
         room.vertical;
-    final more = button
+    final trailing = widget.trailing;
+    final more = trailing != null
         ? math.max(
             0.0,
             (RawTapTargets.of(context).inputOn() == RawInput.touch ? 44 : 30) -
@@ -405,7 +402,7 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
         : 0.0;
     final row = Padding(
       padding: EdgeInsets.only(left: room.left, right: room.right),
-      child: button
+      child: trailing != null
           ? Row(
               crossAxisAlignment: CrossAxisAlignment.end,
               children: [
@@ -415,17 +412,22 @@ class _AuroraTextFieldState extends State<AuroraTextField> {
                     child: text,
                   ),
                 ),
-                const SizedBox(width: 4),
+                SizedBox(width: button ? 4 : 10),
                 // As high as the line, whatever it is itself: the words stay
                 // where they are as it comes.
                 SizedBox(
                   height: line + more,
-                  child: OverflowBox(
-                    fit: OverflowBoxFit.deferToChild,
-                    minHeight: 0,
-                    maxHeight: double.infinity,
-                    child: widget.trailing,
-                  ),
+                  child: button
+                      ? OverflowBox(
+                          fit: OverflowBoxFit.deferToChild,
+                          minHeight: 0,
+                          maxHeight: double.infinity,
+                          child: trailing,
+                        )
+                      : Center(
+                          widthFactor: 1,
+                          child: IconTheme.merge(data: glyphs, child: trailing),
+                        ),
                 ),
               ],
             )
