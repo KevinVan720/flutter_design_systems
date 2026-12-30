@@ -1,7 +1,6 @@
 // The large parts as Carbon draws them: they behave as in every design system.
 import 'package:carbon_ui/carbon_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/large_parts.dart';
 
 // Carbon's table wants a controller of its own kind, one for each it is given.

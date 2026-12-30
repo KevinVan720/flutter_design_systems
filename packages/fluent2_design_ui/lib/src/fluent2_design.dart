@@ -155,10 +155,11 @@ export 'package:ui_core/ui_core.dart' show RawRangeValues;
 export 'package:ui_core/ui_core.dart'
     show
         RawBand,
+        RawBranchBackBehavior,
         RawCorner,
-        RawCorners,
         RawCornerScale,
         RawCornerStyle,
+        RawCorners,
         RawShapeRanges,
         RawShapeScheme;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;

@@ -1,7 +1,6 @@
 // A count stands in the reader's own digits: in Arabic, 12 is written ١٢.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:cyberdeck_ui/cyberdeck_ui.dart';
-import 'package:ui_core/ui_core.dart';
 
 void main() {
   final counts = <String, (Widget, String)>{

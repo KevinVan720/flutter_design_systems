@@ -91,7 +91,7 @@ export 'package:ui_core/ui_core.dart' show RawCarouselController;
 export 'package:ui_core/ui_core.dart' show RawColorController;
 export 'package:ui_core/ui_core.dart' show RawCommand, RawCommandShortcut;
 export 'package:ui_core/ui_core.dart'
-    show RawDataTableController, RawDataColumn, RawSortDirection;
+    show RawDataColumn, RawDataTableController, RawSortDirection, RawTimeOfDay;
 export 'package:ui_core/ui_core.dart' show RawForm, RawFormField;
 export 'package:ui_core/ui_core.dart'
     show RawWidgetsLocalizations, DefaultRawWidgetsLocalizations;

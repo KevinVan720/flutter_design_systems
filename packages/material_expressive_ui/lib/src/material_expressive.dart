@@ -17,7 +17,8 @@ export 'package:ui_core/ui_core.dart'
         RawCornerStyle,
         RawCorners,
         RawShapeRanges,
-        RawShapeScheme;
+        RawShapeScheme,
+        RawTimeOfDay;
 export 'package:ui_core/ui_core.dart' show RawPlatformScope;
 export 'package:ui_core/ui_core.dart' show RawSheetEdge;
 export 'package:ui_core/ui_core.dart' show RawStatGroup;

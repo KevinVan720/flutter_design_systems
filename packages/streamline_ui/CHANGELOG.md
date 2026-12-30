@@ -10,6 +10,8 @@
   a colour or a gradient, shadows and shades. On the web they use the shader that the package's own widgets use, so a
   dial or a lamp of yours doesn't hold up the first page.
 - `StreamlineMedia.clipBehavior`: `Clip.none` for a picture that is round by itself.
+- The package's own import brings ui_core's `RawOtpController`, `RawOverlayAnchor`, `RawPopoverAlign`, `RawPopoverSide`,
+  `RawSheetEdge`, `RawToastController` and `RawWidgetsLocalizations` too, so an app needs no import of ui_core for them.
 
 ### Changed
 

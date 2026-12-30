@@ -751,9 +751,9 @@ void main() {
     handle.dispose();
   });
 
-  // The family's README installs with one line and shows no version: pub.dev
-  // shows the release's beside it. Its first app is CyberdeckApp alone.
-  test("the README is the release's: one line, CyberdeckApp", () {
+  // The README says how to install the package, and its first app is a
+  // CyberdeckApp alone.
+  test('the README has the install line and a CyberdeckApp', () {
     final readme = File('README.md').readAsStringSync();
     for (final file in ['README.md', 'CHANGELOG.md', 'pubspec.yaml']) {
       expect(
@@ -762,7 +762,10 @@ void main() {
         reason: file,
       );
     }
-    expect(readme, contains('flutter pub add cyberdeck_ui '));
+    expect(
+      readme,
+      contains(RegExp(r'^flutter pub add cyberdeck_ui\b', multiLine: true)),
+    );
     // 5.0 builds on ui_core alone: the README names no Material package.
     expect(readme, isNot(contains('material_ui')));
     expect(readme, isNot(contains('cupertino_ui')));

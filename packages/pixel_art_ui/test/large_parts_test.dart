@@ -1,6 +1,5 @@
 // The large parts as Pixel draws them: they behave as in every design system.
 import 'package:pixel_art_ui/pixel_art_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/large_parts.dart';
 
 // Pixel's theme spends the reader's text size: below it there is none left. The

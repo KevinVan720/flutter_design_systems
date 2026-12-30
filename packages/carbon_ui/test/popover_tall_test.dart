@@ -2,7 +2,6 @@
 // there is and scrolls what it holds, caret or none.
 import 'package:carbon_ui/carbon_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:ui_core/ui_core.dart' show RawPopoverSide;
 
 import 'support/host.dart';
 

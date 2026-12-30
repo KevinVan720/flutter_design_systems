@@ -5,8 +5,6 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:lacquer_ui/lacquer_ui.dart';
-import 'package:ui_core/ui_core.dart'
-    show RawCorner, RawCornerScale, RawCorners;
 import 'package:ui_core_test/ui_core_test.dart';
 
 const _check = DesignBlurCheck(label: 'Art Deco', mostOnWeb: 0);

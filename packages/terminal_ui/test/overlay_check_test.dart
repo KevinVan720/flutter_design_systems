@@ -5,7 +5,6 @@
 // the middle and low on a 390 x 844 screen; and each dialog and sheet.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:terminal_ui/terminal_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/ui_core_test.dart';
 
 import 'faces.dart';

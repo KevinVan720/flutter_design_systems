@@ -6,6 +6,8 @@
   tile, so the longer number was the smaller one.
 - The skill `studio-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like the
   package's.
+- The package's own import brings ui_core's `RawBranchBackBehavior`, `RawDataTableController`, `RawOtpController`,
+  `RawTimeOfDay`, `RawToastController` and `RawWidgetsLocalizations` too, so an app needs no import of ui_core for them.
 
 ### Changed
 

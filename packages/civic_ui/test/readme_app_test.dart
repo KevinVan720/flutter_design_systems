@@ -12,6 +12,7 @@ import 'package:flutter_test/flutter_test.dart';
 const _prelude = '''
 // ignore_for_file: unused_import, unused_element, unused_local_variable
 import 'package:civic_ui/civic_ui.dart';
+import 'package:flutter/material.dart' show MaterialApp;
 import 'package:lucide_icons_flutter/lucide_icons.dart';
 ''';
 

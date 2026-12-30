@@ -6,6 +6,8 @@
   fits its own tile, so the longer number was half as high as the others.
 - The skill `pixel-art-ui-screens` has a page on painting a widget of your own, a chart or a dial say, that looks like
   the package's.
+- The package's own import brings ui_core's `RawBranchBackBehavior`, `RawOtpController`, `RawPopoverAlign`,
+  `RawToastController` and `RawWidgetsLocalizations` too, so an app needs no import of ui_core for them.
 
 ### Changed
 

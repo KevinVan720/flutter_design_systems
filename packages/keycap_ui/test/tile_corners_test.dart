@@ -2,7 +2,6 @@
 // swatch, has no rounder one than the theme's.
 import 'package:flutter_test/flutter_test.dart';
 import 'package:keycap_ui/keycap_ui.dart';
-import 'package:ui_core/ui_core.dart' show RawCornerScale, RawShapeScheme;
 
 import 'palette_fixtures.dart';
 

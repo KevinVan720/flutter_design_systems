@@ -1,5 +1,4 @@
 import 'package:ant_design_ui/ant_design_ui.dart';
-import 'package:ui_core/ui_core.dart';
 import 'package:ui_core_test/key_signs.dart';
 
 void main() {
