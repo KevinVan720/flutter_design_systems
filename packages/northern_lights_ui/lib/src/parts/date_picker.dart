@@ -505,17 +505,9 @@ class AuroraDateTimePicker extends StatelessWidget {
                   alwaysUse24HourFormat: long,
                   semanticLabel: words.timePickerInputHelpText,
                   frameBuilder: (context, states, segments) =>
-                      auroraSegmentWell(
-                        context,
-                        [theme.textFieldStyle],
-                        segments,
-                        first: auroraFirstOfTime(
-                          context,
-                          words,
-                          picker.time,
-                          long: long,
-                        ),
-                      ),
+                      auroraSegmentWell(context, [
+                        theme.textFieldStyle,
+                      ], segments),
                   literalBuilder: (context, literal) => auroraDateLiteral(
                     context,
                     [theme.textFieldStyle],
