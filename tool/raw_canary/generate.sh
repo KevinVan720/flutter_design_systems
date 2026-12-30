@@ -8,10 +8,15 @@ lib="$here/../../packages/ui_core/lib"
 out="$here/lib/raw_types.dart"
 
 files=$(sed -nE "s#^export '([^']+)';#\1#p" "$lib/ui_core.dart")
+# What an export with `show` lets out of its file, also over several lines.
+shown=$(tr '\n' ' ' < "$lib/ui_core.dart" | tr ';' '\n' | sed -nE "s#^ *export '[^']+' +show (.*)#\1#p" | tr -d ' ' | tr ',' '\n')
 names=$(
-  for f in $files; do
-    grep -hoE '^(abstract |sealed |final |base |interface |mixin )*(class|mixin|enum|typedef|extension type) Raw[A-Za-z0-9_]*' "$lib/$f" || true
-  done | grep -oE 'Raw[A-Za-z0-9_]*$' | LC_ALL=C sort -u
+  {
+    for f in $files; do
+      grep -hoE '^(abstract |sealed |final |base |interface |mixin )*(class|mixin|enum|typedef|extension type) Raw[A-Za-z0-9_]*' "$lib/$f" || true
+    done
+    echo "$shown"
+  } | grep -oE 'Raw[A-Za-z0-9_]*$' | LC_ALL=C sort -u
 )
 
 mkdir -p "$here/lib"
