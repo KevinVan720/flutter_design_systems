@@ -3133,6 +3133,7 @@ class _NumberInputState extends State<_NumberInput>
     final c = t.colors;
     final input = widget.input;
     final platform = RawPlatformScope.of(context);
+    final caret = t.strokes.regular == 0 ? 1.0 : t.strokes.regular;
     return _gestures.buildGestureDetector(
       behavior: HitTestBehavior.translucent,
       child: MouseRegion(
@@ -3148,34 +3149,39 @@ class _NumberInputState extends State<_NumberInput>
           // The look's own reach, as a text field's: a press past the box puts the caret at its nearest point.
           child: RetroDesktopReach(
             keepsPoint: true,
+            // An editable keeps its caret's width and a pixel free at its right edge: as much stands at its left, so that
+            // the figure is in the middle.
             child: widget.box(
-              EditableText(
-                key: editableTextKey,
-                controller: input.controller,
-                focusNode: input.focusNode,
-                // Disabled, it reads but takes no typing (ui_core keeps the focus out).
-                readOnly: !widget.enabled,
-                keyboardType: input.keyboardType,
-                inputFormatters: input.inputFormatters,
-                // Enter takes the number and keeps the focus (not onSubmitted, which restarts the text input in a
-                // browser).
-                onEditingComplete: input.onEditingComplete,
-                style: widget.style,
-                textAlign: TextAlign.center,
-                selectionColor: c.highlightContainer,
-                selectionControls: RetroDesktopTextSelectionControls.of(
-                  platform,
+              Padding(
+                padding: EdgeInsets.only(left: caret + 1),
+                child: EditableText(
+                  key: editableTextKey,
+                  controller: input.controller,
+                  focusNode: input.focusNode,
+                  // Disabled, it reads but takes no typing (ui_core keeps the focus out).
+                  readOnly: !widget.enabled,
+                  keyboardType: input.keyboardType,
+                  inputFormatters: input.inputFormatters,
+                  // Enter takes the number and keeps the focus (not onSubmitted, which restarts the text input in a
+                  // browser).
+                  onEditingComplete: input.onEditingComplete,
+                  style: widget.style,
+                  textAlign: TextAlign.center,
+                  selectionColor: c.highlightContainer,
+                  selectionControls: RetroDesktopTextSelectionControls.of(
+                    platform,
+                  ),
+                  contextMenuBuilder: RetroDesktopTextContextMenu.editable,
+                  rendererIgnoresPointer: true,
+                  cursorColor: c.text,
+                  backgroundCursorColor: c.textTertiary,
+                  cursorWidth: caret,
+                  cursorRadius: Radius.zero,
+                  cursorOpacityAnimates: false,
+                  mouseCursor: widget.enabled
+                      ? SystemMouseCursors.text
+                      : SystemMouseCursors.basic,
                 ),
-                contextMenuBuilder: RetroDesktopTextContextMenu.editable,
-                rendererIgnoresPointer: true,
-                cursorColor: c.text,
-                backgroundCursorColor: c.textTertiary,
-                cursorWidth: t.strokes.regular == 0 ? 1 : t.strokes.regular,
-                cursorRadius: Radius.zero,
-                cursorOpacityAnimates: false,
-                mouseCursor: widget.enabled
-                    ? SystemMouseCursors.text
-                    : SystemMouseCursors.basic,
               ),
             ),
           ),
@@ -3919,6 +3925,7 @@ class _TabBarState extends State<RetroDesktopTabBar>
                     child: retroDesktopSurface(
                       openBottom: selected && widget.child != null,
                       openDepth: join - rule,
+                      openAtStart: i == 0,
                       states: details.states,
                       component: t.tabBarTheme.over(
                         RetroDesktopStyle(
