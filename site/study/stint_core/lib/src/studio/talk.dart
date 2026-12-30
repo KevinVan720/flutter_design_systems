@@ -316,7 +316,9 @@ class Writing extends StatelessWidget {
                 '@${crew.shortName(id)}',
                 title: c.personName(id),
                 subtitle: c.roleOf(id),
-                leading: kit.face(context, id, size: 28),
+                leading: ExcludeSemantics(
+                  child: kit.face(context, id, size: 28),
+                ),
                 value: id,
               ),
           ],
@@ -500,7 +502,10 @@ class MessageLine extends StatelessWidget {
         children: [
           SizedBox(
             width: kit.along(36),
-            child: follows ? null : kit.face(context, m.who),
+            // The name stands beside it.
+            child: follows
+                ? null
+                : ExcludeSemantics(child: kit.face(context, m.who)),
           ),
           Expanded(
             child: Column(

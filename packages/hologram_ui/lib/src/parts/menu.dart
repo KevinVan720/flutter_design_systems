@@ -173,7 +173,14 @@ class HologramMenuRow extends StatelessWidget {
                 if (chosen) ...[
                   const SizedBox(width: 10),
                   IconTheme.merge(
-                    data: IconThemeData(color: c.light, size: 18),
+                    data: IconThemeData(
+                      // Held, the row is as dark as the light: the check is
+                      // in its words' ink.
+                      color: states.contains(WidgetState.pressed)
+                          ? ink
+                          : c.light,
+                      size: 18,
+                    ),
                     child: HologramTheme.glyph(context, RawGlyph.check),
                   ),
                 ] else if (trailing case final tail?) ...[

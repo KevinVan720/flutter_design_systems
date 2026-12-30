@@ -9,6 +9,8 @@
 
 - The marks of a `RetroDesktopBreadcrumb` stand as far from a short step as from a long one. A step of a few letters had
   the width of a tap target round it, which moved them away. It is as high to press as before.
+- The edge of a `RetroDesktopTabBar`'s panel goes on into the first tab while that is open. It had a gap of 2 px there.
+- The figure of a `RetroDesktopNumberField` stands in the middle. It stood 1.5 px to the left.
 
 ## 5.10.0
 

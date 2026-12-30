@@ -69,13 +69,7 @@ class _Page extends StatelessWidget {
           box.maxWidth / context.readersSize < 560;
       final name = Semantics(
         header: true,
-        child: PixelText(
-          title,
-          fit: true,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: mark == null ? t.headline : t.title,
-        ),
+        child: _PageName(title, style: mark == null ? t.headline : t.title),
       );
       final page = Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -203,6 +197,34 @@ class _Page extends StatelessWidget {
       );
     },
   );
+}
+
+/// A page's name on one line, stepped down to its width as far as the words
+/// under it are large. What is longer still goes on on a second line.
+class _PageName extends StatelessWidget {
+  const _PageName(this.name, {required this.style});
+
+  final String name;
+  final TextStyle style;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = context.px.textTheme;
+    return LayoutBuilder(
+      builder: (context, box) {
+        final least = style.copyWith(fontSize: t.body.fontSize);
+        final fits =
+            widthOfAll(context, [TextSpan(text: name)], least) <= box.maxWidth;
+        return PixelText(
+          name,
+          fit: fits,
+          maxLines: fits ? 1 : 2,
+          overflow: TextOverflow.ellipsis,
+          style: fits ? style : t.title,
+        );
+      },
+    );
+  }
 }
 
 /// What a page leaves free beside its body, for a talk that scrolls over all of it.

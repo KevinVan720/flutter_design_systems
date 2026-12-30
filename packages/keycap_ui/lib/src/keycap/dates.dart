@@ -1858,6 +1858,7 @@ class _TimePanelState extends State<_TimePanel> {
       ),
     ];
     final selection = [if (h24) _hour else _hour % 12, _minute];
+    final reach = keycapSocketReach(context);
     final done = KeycapButton.accent(
       onPressed: () =>
           widget.onSet(RawTimeOfDay(hour: _hour, minute: _minute * step)),
@@ -1890,28 +1891,35 @@ class _TimePanelState extends State<_TimePanel> {
           ),
           const SizedBox(height: KeycapSpacing.small),
           // The half day's two keys share the row equally, as the done key
-          // takes the row under them.
+          // takes the row under them. Their sockets end where the wheels' well
+          // does.
           if (!h24) ...[
-            KeycapSegmentedButton<bool>(
-              semanticLabel: words.timeFieldDayPeriodLabel,
-              expand: true,
-              segments: [
-                KeycapSegment(
-                  value: false,
-                  label: Text(words.anteMeridiemAbbreviation),
-                ),
-                KeycapSegment(
-                  value: true,
-                  label: Text(words.postMeridiemAbbreviation),
-                ),
-              ],
-              selected: {_hour >= 12},
-              onSelectionChanged: (s) =>
-                  setState(() => _hour = _hour % 12 + (s.first ? 12 : 0)),
+            Padding(
+              padding: EdgeInsets.symmetric(horizontal: reach),
+              child: KeycapSegmentedButton<bool>(
+                semanticLabel: words.timeFieldDayPeriodLabel,
+                expand: true,
+                segments: [
+                  KeycapSegment(
+                    value: false,
+                    label: Text(words.anteMeridiemAbbreviation),
+                  ),
+                  KeycapSegment(
+                    value: true,
+                    label: Text(words.postMeridiemAbbreviation),
+                  ),
+                ],
+                selected: {_hour >= 12},
+                onSelectionChanged: (s) =>
+                    setState(() => _hour = _hour % 12 + (s.first ? 12 : 0)),
+              ),
             ),
             const SizedBox(height: KeycapSpacing.small),
           ],
-          done,
+          Padding(
+            padding: EdgeInsets.symmetric(horizontal: reach),
+            child: done,
+          ),
         ],
       ),
     );

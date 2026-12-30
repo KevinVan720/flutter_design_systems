@@ -3060,6 +3060,10 @@ class _Step extends Intent {
   final int by;
 }
 
+// [words] of a row called [label]: where it has one a screen reader hears that in their place.
+Widget _saidIn(String? label, Widget words) =>
+    ExcludeSemantics(excluding: label != null, child: words);
+
 class _SidebarRow<T> extends StatefulWidget {
   const _SidebarRow({
     super.key,
@@ -3307,7 +3311,10 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                   overflow: wraps
                                       ? TextOverflow.clip
                                       : TextOverflow.ellipsis,
-                                  child: item.label,
+                                  child: _saidIn(
+                                    item.semanticLabel,
+                                    item.label,
+                                  ),
                                 ),
                               ),
                               // By the first line, as the symbol is.
@@ -3331,7 +3338,10 @@ class _SidebarRowState<T> extends State<_SidebarRow<T>> {
                                           decoration: TextDecoration.none,
                                         ).merge(badgeTone),
                                         maxLines: 1,
-                                        child: badge,
+                                        child: _saidIn(
+                                          item.semanticLabel,
+                                          badge,
+                                        ),
                                       ),
                                     ),
                                   ),
@@ -3808,7 +3818,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
                             ),
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
-                            child: item.title,
+                            child: _saidIn(item.semanticLabel, item.title),
                           ),
                           if (subtitle != null) ...[
                             const SizedBox(height: 2),
@@ -3830,7 +3840,7 @@ class _ColumnRowState<T> extends State<_ColumnRow<T>> {
                               ),
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              child: subtitle,
+                              child: _saidIn(item.semanticLabel, subtitle),
                             ),
                           ],
                         ],

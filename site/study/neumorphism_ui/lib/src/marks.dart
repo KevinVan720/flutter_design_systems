@@ -32,7 +32,7 @@ const _signs = {
   StudioSign.sheet: LucideIcons.fileSpreadsheet,
   StudioSign.today: LucideIcons.sun,
   StudioSign.tasks: LucideIcons.listChecks,
-  StudioSign.projects: LucideIcons.shapes,
+  StudioSign.projects: LucideIcons.folderKanban,
   StudioSign.time: LucideIcons.clock3,
   StudioSign.chats: LucideIcons.messageCircle,
   StudioSign.settings: LucideIcons.settings2,

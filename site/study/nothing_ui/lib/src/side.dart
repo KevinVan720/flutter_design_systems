@@ -283,7 +283,8 @@ class _SideRowState extends State<_SideRow> {
           child: Center(heightFactor: 1, child: sign),
         ),
       ),
-      title: Text(label),
+      // The row's own label says it.
+      title: ExcludeSemantics(child: Text(label)),
       trailing: !asks && count == 0
           ? null
           : ExcludeSemantics(

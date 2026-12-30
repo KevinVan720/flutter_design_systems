@@ -361,7 +361,9 @@ class GiveTo extends StatelessWidget {
                 StudioChoice(
                   id,
                   c.personName(id),
-                  leading: kit.face(context, id, size: 24),
+                  leading: ExcludeSemantics(
+                    child: kit.face(context, id, size: 24),
+                  ),
                   chosen: id == who,
                 ),
             ],

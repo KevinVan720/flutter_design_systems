@@ -685,6 +685,16 @@ class _Seat {
   int get hashCode => Object.hash(floor, shade, lip, edge, depth);
 }
 
+/// How far the socket of a key reaches past the key where [context] is: on a card
+/// or a sheet, else 0. Not exported.
+double keycapSocketReach(BuildContext context) {
+  final ground = KeycapGroundScope.of(context);
+  return KeycapTheme.of(context).sockets &&
+          (ground == KeycapGround.card || ground == KeycapGround.sheet)
+      ? _Seat.gap
+      : 0;
+}
+
 // Fills what the canvas is clipped to with [color], but for [hole]. As one outline with a hole in it the web's engine
 // would draw a picture as large as the card for it, in every frame; a round box within a plain one costs none.
 void _fillAround(Canvas canvas, RRect hole, Color color) => canvas.drawDRRect(

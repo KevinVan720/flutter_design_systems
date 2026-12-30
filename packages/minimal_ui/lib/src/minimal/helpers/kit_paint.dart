@@ -536,7 +536,8 @@ class MinimalKitRow extends StatelessWidget {
         ? t.textTertiary
         : destructive
         ? t.destructiveText
-        : choosing && !checked
+        // Held, a row is darker: its words are in the full ink then.
+        : choosing && !checked && !MinimalKitStates(states).down
         ? t.mutedForeground
         : t.foreground;
     final glyph = icon;

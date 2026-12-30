@@ -70,7 +70,11 @@ class _Face extends StatelessWidget {
       icon: icon == null ? null : AntIcon(icon),
       style: AntStyle(
         backgroundColor: WidgetStatePropertyAll(_tints[who]),
-        foregroundColor: const WidgetStatePropertyAll(Color(0xFFFFFFFF)),
+        foregroundColor: WidgetStatePropertyAll(
+          icon == null
+              ? lettersOn(_tints[who]!, dark: const Color(0xE0000000))
+              : const Color(0xFFFFFFFF),
+        ),
       ),
     );
   }

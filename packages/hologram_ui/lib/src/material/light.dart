@@ -272,12 +272,13 @@ class HologramLight with Diagnosticable {
         u.fill += 0.12;
       } else if (day) {
         // A chosen part's film is already lit, so a hover has taken most of
-        // a press's change: held, it goes on into the vivid body.
+        // a press's change: held, it goes on into the vivid body. A chosen
+        // row's words stay in the page's ink, and are read on it.
         u.ink += isPrimary
             ? 0.05
             : ink
             ? 0.15
-            : (selected ? 0.38 : 0.22);
+            : (selected && kind != HologramSurfaceKind.quiet ? 0.38 : 0.22);
       } else {
         u.fill += isPrimary ? 0.09 : 0.12;
       }

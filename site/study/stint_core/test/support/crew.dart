@@ -11,6 +11,12 @@ import 'package:ui_core/ui_core.dart' show RawFollowEnd, RawMotion;
 import 'figures.dart';
 import 'screen.dart';
 
+// Everybody's name, as a screen reader says it.
+final _everyName = {
+  for (final person in team) person.name.inLanguage(StintLanguage.en),
+  for (final agent in agents) agent.name,
+};
+
 /// Walks what people and agents do together in Stint: a question answered, a
 /// chat, a project and a task begun, a task given to an agent, the board, a
 /// phone's stages, and all of it in every language and size.
@@ -282,6 +288,143 @@ void checkCrew({
         reason: '$language: $high',
       );
     }
+  });
+
+  testWidgets('a name is said once where its picture stands beside it', (
+    tester,
+  ) async {
+    final twice = <String>{};
+    for (final width in [phone, desktop]) {
+      for (final page in [
+        'today',
+        'project&id=guide',
+        'team',
+        'report',
+        'chats',
+        'chat&id=quill',
+        'chat&id=noor',
+        'chat&id=chat-1',
+        'settings',
+      ]) {
+        await studio.open(tester, 'page=$page', width: width);
+        void hear(String where) {
+          // Whom the picture just before shows.
+          String? shown;
+          for (final node in heard(tester)) {
+            final data = node.getSemanticsData(), said = data.label.trim();
+            final parts = said.split(RegExp(r'\n|, '));
+            for (final (at, part) in parts.indexed.skip(1)) {
+              if (parts.take(at).contains(part) && _everyName.contains(part)) {
+                twice.add('$where at ${width.round()}: $said');
+              }
+            }
+            if (shown != null && '$shown '.startsWith('${parts.first} ')) {
+              twice.add('$where at ${width.round()}: $shown, $said');
+            }
+            shown = data.flagsCollection.isImage && _everyName.contains(said)
+                ? said
+                : null;
+          }
+        }
+
+        hear(page);
+        if (control(starting(w.aboutIt)).evaluate().isEmpty) continue;
+        await press(tester, starting(w.aboutIt));
+        hear('$page, ${w.aboutIt}');
+      }
+    }
+    expect(twice, isEmpty, reason: twice.join('\n'));
+  });
+
+  testWidgets('each project and the way to all of them have their own sign', (
+    tester,
+  ) async {
+    await studio.open(tester, 'page=today', width: desktop, height: 1000);
+    // Not every edition's side names them.
+    final all = drawn(w.allProjects);
+    if (all.evaluate().isEmpty) return;
+    final picture = await pictured(tester);
+    final edge = tester.getRect(all.first);
+    final signs = <String, List<Color>>{};
+    for (final name in [
+      for (final project in projects) project.name.inLanguage(w.language),
+      w.allProjects,
+    ]) {
+      for (final row in drawn(name).evaluate()) {
+        final words = tester.getRect(find.byElementPredicate((e) => e == row));
+        // A name in the page, not in the side.
+        if ((words.left - edge.left).abs() > 2) continue;
+        signs[name] = colorsIn(
+          picture,
+          Rect.fromLTRB(
+            words.left - 36,
+            words.center.dy.roundToDouble() - 12,
+            words.left - 2,
+            words.center.dy.roundToDouble() + 12,
+          ),
+        );
+      }
+    }
+    var pairs = 0;
+    final same = <String>[];
+    for (final (at, one) in signs.entries.indexed) {
+      for (final other in signs.entries.skip(at + 1)) {
+        pairs++;
+        final apart = [
+          for (final (dot, color) in one.value.indexed)
+            if (other.value[dot] case final there
+                when (color.r - there.r).abs() +
+                        (color.g - there.g).abs() +
+                        (color.b - there.b).abs() >
+                    .2)
+              dot,
+        ];
+        if (apart.length < 8) same.add('${one.key} and ${other.key}');
+      }
+    }
+    // Nor has every side signs.
+    if (same.length == pairs) return;
+    expect(same, isEmpty, reason: 'One sign for $same');
+  });
+
+  testWidgets("the letters of a person's picture can be read", (tester) async {
+    final pale = <String>[];
+    var seen = 0;
+    for (final theme in ['day', 'night']) {
+      await studio.open(
+        tester,
+        'page=team&theme=$theme',
+        width: phone,
+        height: 1700,
+      );
+      final picture = await pictured(tester);
+      for (final person in team) {
+        final letters = initialsOf(
+          w.avatarName(person.name.inLanguage(w.language)),
+        );
+        for (final face in drawn(letters).evaluate().take(1)) {
+          seen++;
+          final box = tester.getRect(find.byElementPredicate((e) => e == face));
+          final colors = colorsIn(picture, box), often = <Color, int>{};
+          for (final color in colors) {
+            often[color] = (often[color] ?? 0) + 1;
+          }
+          final ground = often.entries
+              .reduce((a, b) => b.value > a.value ? b : a)
+              .key;
+          double reads(Color ink) {
+            final (a, b) = (ink.computeLuminance(), ground.computeLuminance());
+            return a > b ? (a + .05) / (b + .05) : (b + .05) / (a + .05);
+          }
+
+          final best = colors.map(reads).fold(0.0, (a, b) => a > b ? a : b);
+          if (best < 3) {
+            pale.add('$letters, $theme: ${best.toStringAsFixed(1)}:1');
+          }
+        }
+      }
+    }
+    expect(pale, isEmpty, reason: '$pale of $seen');
   });
 
   for (final language in ['ar', 'zh', 'es']) {

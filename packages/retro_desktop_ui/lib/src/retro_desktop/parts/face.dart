@@ -180,7 +180,8 @@ OutlinedBorder retroDesktopEdgeShape(
 /// [openBottom] joins a selected folder tab to its panel without covering content;
 /// [openDepth] is how far the tab's foot reaches into the panel below the
 /// panel's outline, where the tab's sides stop (its outline at the panel's
-/// rule, its bevel a row lower, meeting the panel's).
+/// rule, its bevel a row lower, meeting the panel's). With [openAtStart] the
+/// tab stands at the panel's own start, and that side goes on into the panel's.
 /// [defaultRing] draws the appearance's default-button ring outside the surface;
 /// with [ringInBox] the ring stands inside the part's box, the surface giving it
 /// its space, so the part shows the size of every button beside it. [ringColor]
@@ -203,6 +204,7 @@ Widget retroDesktopSurface({
   bool dashed = false,
   bool openBottom = false,
   double openDepth = 0,
+  bool openAtStart = false,
   bool ringInside = false,
   bool defaultRing = false,
   bool ringInBox = false,
@@ -228,6 +230,7 @@ Widget retroDesktopSurface({
   dashed: dashed,
   openBottom: openBottom,
   openDepth: openDepth,
+  openAtStart: openAtStart,
   ringInside: ringInside,
   defaultRing: defaultRing,
   ringInBox: ringInBox,
@@ -589,6 +592,7 @@ class _Face extends StatelessWidget {
     required this.defaultRing,
     required this.ringInBox,
     this.openDepth = 0,
+    this.openAtStart = false,
     this.style,
     this.gradient,
     this.flat,
@@ -613,7 +617,7 @@ class _Face extends StatelessWidget {
   final List<BoxShadow>? shadows;
   // A row flush in a group rings its focus inside its outline: outside, the
   // ring would cross the next row and the group's edge.
-  final bool sunken, bevel, dashed, openBottom, ringInside;
+  final bool sunken, bevel, dashed, openBottom, openAtStart, ringInside;
   final double openDepth;
   final Widget child;
   final Set<WidgetState> states;
@@ -858,6 +862,7 @@ class _Face extends StatelessWidget {
                 dashed,
                 openBottom: openBottom,
                 openDepth: openDepth,
+                openAtStart: openAtStart,
                 chisel: bevel ? chiselEdge : null,
                 keepSide: keepSide || !bevel,
                 // In dark mode a raised part's line is lifted off the graphite on its lit sides only, the top and the
@@ -1286,6 +1291,7 @@ class _BevelPainter extends RetroDesktopPixelPainter {
     this.dashed, {
     this.openBottom = false,
     this.openDepth = 0,
+    this.openAtStart = false,
     this.chisel,
     this.keepSide = true,
     this.outlineShade,
@@ -1303,7 +1309,7 @@ class _BevelPainter extends RetroDesktopPixelPainter {
   final double width;
   final Color light, shade;
   final TextDirection direction;
-  final bool dashed, openBottom, keepSide;
+  final bool dashed, openBottom, openAtStart, keepSide;
   final ({
     Color outerLight,
     Color outerShade,
@@ -1380,15 +1386,29 @@ class _BevelPainter extends RetroDesktopPixelPainter {
     // Below the panel's rule the open tab's sides stop: its outline at the
     // rule, its bevel one row lower, where it meets the panel's own (they had
     // run on past both, a dark stub at one corner, a broken light at the other).
+    // At the panel's own start the side is the panel's too, and goes on.
     void stopAt(double above) {
       canvas.save();
-      canvas.clipRect(
-        Rect.fromLTRB(
-          rect.left - size.width,
-          rect.top - size.height,
-          rect.right + size.width,
-          rect.bottom - above,
-        ),
+      final wide = Rect.fromLTRB(
+        rect.left - size.width,
+        rect.top - size.height,
+        rect.right + size.width,
+        rect.bottom - above,
+      );
+      if (!openAtStart) return canvas.clipRect(wide);
+      final side = shape.side.strokeInset + width;
+      canvas.clipPath(
+        Path()
+          ..addRect(wide)
+          ..addRect(
+            Rect.fromLTRB(
+              direction == TextDirection.ltr ? wide.left : rect.right - side,
+              wide.bottom,
+              direction == TextDirection.ltr ? rect.left + side : wide.right,
+              rect.bottom,
+            ),
+          ),
+        doAntiAlias: false,
       );
     }
 
@@ -1466,6 +1486,7 @@ class _BevelPainter extends RetroDesktopPixelPainter {
       dashed != old.dashed ||
       openBottom != old.openBottom ||
       openDepth != old.openDepth ||
+      openAtStart != old.openAtStart ||
       chisel != old.chisel ||
       keepSide != old.keepSide ||
       outlineShade != old.outlineShade ||

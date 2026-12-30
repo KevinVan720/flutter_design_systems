@@ -12,6 +12,7 @@ import 'package:ui_core/ui_core.dart';
 import '../grid.dart';
 import '../primitives/box.dart';
 import '../primitives/control.dart';
+import '../primitives/snap.dart';
 import '../primitives/style_slots.dart';
 import '../style.dart';
 import '../theme.dart';
@@ -864,13 +865,23 @@ class TermLineChart extends StatelessWidget {
                     if (xLabels != null)
                       Padding(
                         padding: EdgeInsetsDirectional.only(start: axisWidth),
-                        child: Wrap(
-                          alignment: WrapAlignment.spaceBetween,
-                          spacing: cw,
-                          children: [
-                            Text(xLabels!.$1, style: theme.dimStyle),
-                            Text(xLabels!.$2, style: theme.dimStyle),
-                          ],
+                        // As wide as the plot, whose cells are whole: the
+                        // last word ends where the axis does.
+                        child: Align(
+                          alignment: AlignmentDirectional.topStart,
+                          heightFactor: 1,
+                          child: TermSnap(
+                            grid: grid,
+                            fill: true,
+                            child: Wrap(
+                              alignment: WrapAlignment.spaceBetween,
+                              spacing: cw,
+                              children: [
+                                Text(xLabels!.$1, style: theme.dimStyle),
+                                Text(xLabels!.$2, style: theme.dimStyle),
+                              ],
+                            ),
+                          ),
                         ),
                       ),
                     if (series.length > 1 ||

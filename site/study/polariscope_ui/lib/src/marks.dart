@@ -32,7 +32,7 @@ const _signs = {
   StudioSign.sheet: _sheet,
   StudioSign.today: PolariscopeIcons.home,
   StudioSign.tasks: _several,
-  StudioSign.projects: PolariscopeIcons.grid,
+  StudioSign.projects: PolariscopeIcons.folder,
   StudioSign.time: PolariscopeIcons.clock,
   StudioSign.chats: PolariscopeIcons.comment,
   StudioSign.settings: PolariscopeIcons.settings,

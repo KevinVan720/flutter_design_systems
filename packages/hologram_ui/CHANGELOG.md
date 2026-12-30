@@ -13,6 +13,8 @@
   minutes. A press beside them goes to the nearest.
 - A figure too long for its place in a `HologramStat` steps down whole, as in the other design systems. It broke into two
   lines.
+- The words and the check of a chosen row can be read while it is held, in light mode. The row went as dark as the
+  check.
 
 ## 5.8.0
 

@@ -24,6 +24,11 @@
   there on a phone and an iPad.
 - **Right to left a field's words and its hint begin at its edge**, in line with what stands over it. Both began 3 px further in.
 
+### Fixed
+
+- The `semanticLabel` of a `GlassSidebarItem`, a `GlassColumnItem` and a `GlassListRow` is said in place of the row's
+  words, as documented. The words and the count were said after it once more.
+
 ## 1.0.1
 
 - **Words on clear glass can be read with Reduce Transparency and Increase Contrast**, which make it dark on a light page too: on the button of a
