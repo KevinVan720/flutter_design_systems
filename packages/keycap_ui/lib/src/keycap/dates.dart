@@ -473,6 +473,7 @@ class KeycapCalendar extends StatelessWidget {
 class _PickerKey extends StatefulWidget {
   const _PickerKey({
     required this.text,
+    this.lines = 1,
     required this.empty,
     required this.enabled,
     required this.error,
@@ -487,6 +488,8 @@ class _PickerKey extends StatefulWidget {
   });
 
   final String text;
+  // How many lines [text] may take in a well; a key grows with its words.
+  final int lines;
   final bool empty;
   final bool enabled;
   final bool error;
@@ -549,6 +552,7 @@ class _PickerKeyState extends State<_PickerKey> {
         style: widget.style,
         icon: widget.icon,
         iconSize: 20,
+        lines: widget.empty ? 1 : widget.lines,
         child: Text(widget.text),
       );
 
@@ -1557,7 +1561,9 @@ class KeycapDateRangePicker extends StatelessWidget {
       final start = last == null || dates.start.year == last.year
           ? words.formatShortMonthDay(dates.start)
           : _dateLabel(words, dates.start);
-      return last == null ? start : '$start – ${_dateLabel(words, last)}';
+      return last == null
+          ? start
+          : rangeWords(context, start, _dateLabel(words, last));
     }
 
     return KeycapField(
@@ -1579,6 +1585,7 @@ class KeycapDateRangePicker extends StatelessWidget {
                             )?.dateRangePickerHelpText ??
                             'Choose the days')
             : rangeText(range),
+        lines: 4,
         empty: range == null,
         enabled: enabled,
         error: errorText != null || RawInputDecorator.isErrorOf(context),
