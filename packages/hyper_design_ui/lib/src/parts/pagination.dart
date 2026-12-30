@@ -56,6 +56,10 @@ class HyperPagination extends StatelessWidget {
 
   static const double _gap = 4;
 
+  // The line of the keyboard lies inside a number: outside it there is a gap
+  // of 4 to the next one.
+  static const double _lineGap = -2.5;
+
   @override
   Widget build(BuildContext context) {
     final words = RawWidgetsLocalizations.of(context);
@@ -135,6 +139,7 @@ class HyperPagination extends StatelessWidget {
               ? (c.isDark ? c.chosen : part.ground.fillColor(c))
               : c.wash.withValues(alpha: 0),
           radius: size.height / 2,
+          lineGap: _lineGap,
         ),
         hoverBy: hyperRowHover,
         child: SizedBox.fromSize(
@@ -158,6 +163,7 @@ class HyperPagination extends StatelessWidget {
           HyperFace(
             fill: part.colors.wash.withValues(alpha: 0),
             radius: size / 2,
+            lineGap: _lineGap,
           ),
           child: SizedBox.square(
             dimension: size,
