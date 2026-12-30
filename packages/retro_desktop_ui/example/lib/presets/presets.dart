@@ -360,11 +360,14 @@ final RetroDesktopPreset paper = (
   },
   colors: (brightness) {
     final dark = brightness == Brightness.dark;
-    return RetroDesktopColors.from(
+    final colors = RetroDesktopColors.from(
       primary: dark ? const Color(0xFFE08A62) : const Color(0xFFB5542D),
       brightness: brightness,
       surface: dark ? const Color(0xFF2B2520) : const Color(0xFFF4EBDD),
-    ).copyWith(
+    );
+    return colors.copyWith(
+      // Shadows in its own ink, not the default's indigo.
+      shade: dark ? null : colors.text,
       desktop: dark ? const Color(0xFF3A2F26) : const Color(0xFFE3D3BC),
       desktopThreadDark: dark
           ? const Color(0xFF4A3D31)

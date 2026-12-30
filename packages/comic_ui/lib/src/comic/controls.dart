@@ -2023,8 +2023,11 @@ class ComicSelectField extends StatelessWidget {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
+                  // Up while its list is open, as a combobox's.
                   ComicGlyph(
-                    RawGlyph.dropdown,
+                    ComicMenuOpen.of(context) ?? false
+                        ? RawGlyph.collapse
+                        : RawGlyph.dropdown,
                     size: look.iconSize ?? 18,
                     color: look.iconColor ?? ink,
                   ),

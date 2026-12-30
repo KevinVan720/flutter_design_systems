@@ -1621,6 +1621,8 @@ class BrutalCombobox<T extends Object> extends StatelessWidget {
                         BrutalSpacing.medium),
           ),
           child: OverflowBox(
+            // Of its own width, in a cell narrower or wider than it.
+            minWidth: 0,
             maxWidth: double.infinity,
             fit: OverflowBoxFit.deferToChild,
             // Turned over while the list is open, as the select's.

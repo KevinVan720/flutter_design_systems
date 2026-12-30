@@ -384,8 +384,6 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final theme = PolariscopeTheme.of(context);
-    final c = theme.colors;
     return RawCombobox<T>(
       highlightFollowsPointer: true,
       focusedByKeysOnly: true,
@@ -408,9 +406,10 @@ class PolariscopeCombobox<T extends Object> extends StatelessWidget {
         errorText: errorText,
         enabled: enabled,
         onSubmitted: (_) => field.submit(),
-        trailing: IconTheme.merge(
-          data: IconThemeData(color: enabled ? null : c.annealedInk, size: 20),
-          child: ListArrow(RawGlyph.expand, up: field.isOpen),
+        trailing: ListArrow(
+          RawGlyph.expand,
+          up: field.isOpen,
+          enabled: enabled,
         ),
       ),
       optionBuilder: (context, option, states) => PolariscopeMenuItem(
