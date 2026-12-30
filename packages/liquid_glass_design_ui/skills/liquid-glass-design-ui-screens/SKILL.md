@@ -339,7 +339,10 @@ class _WalksPageState extends State<WalksPage> {
 | A control of your own over a photograph or a map | `Glass` with `touch:` | a half-clear `Container` |
 
 Every part, by group, is in [references/parts.md](references/parts.md). A part missing there is missing in the package:
-build it from the parts that exist, in the theme's colours and text styles.
+build it from the parts that exist, in the theme's colours and text styles. Paint one only for a shape that nothing else
+shows, such as a tide or the plan of a garden. [references/drawing.md](references/drawing.md) says how, so that it looks
+like Liquid Glass's own. A painting goes by that page, its distances and its fills too: the rules and the searches below are
+for all other code.
 
 ## On every screen
 
@@ -402,7 +405,7 @@ Run these, and look at the pictures the test draws:
 dart format lib test
 flutter analyze
 grep -rnE "material\.dart|cupertino\.dart|material_ui|cupertino_ui" lib
-grep -rnE "Color\(0x|Color\.from|Colors\.|BoxShadow|BackdropFilter|Gradient\(|TextStyle\(|fontSize:|fontWeight:" lib
+grep -rnE "Color\(0x|Color\.from|(^|[^A-Za-z])Colors\.|BoxShadow|BackdropFilter|Gradient\(|TextStyle\(|fontSize:|fontWeight:" lib
 flutter test test/screens_test.dart
 ```
 
@@ -411,7 +414,8 @@ listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to
 100 % and 200 %, fails when something overflows, and saves the pictures in `build/screens/`.
 
 - [ ] `flutter analyze` prints "No issues found".
-- [ ] Both searches print nothing. (One colour is fine: the brand's, given to the theme.)
+- [ ] Both searches print nothing. (One colour is fine: the brand's, given to the theme. So is what a painting takes from
+      [references/drawing.md](references/drawing.md).)
 - [ ] The test passes for every screen, and for every sheet and dialog of your own.
 - [ ] Light and dark: every word and every icon can be read.
 - [ ] 200 %: no word is cut, no button or field covers another.
@@ -421,6 +425,7 @@ listed in it. It draws each one at 360 and 1440 wide, in light and dark, left to
       window's width.
 - [ ] Keyboard: Tab reaches every control in reading order, Enter or Space works it, Escape closes what opened.
 - [ ] Every icon alone on a button has its name in `semanticLabel`.
+- [ ] What you painted yourself: nothing else shows it, and beside a chart of liquid_glass_design_ui it looks like one of them.
 - [ ] The nine rules above, each by its own check.
 - [ ] Reduce Transparency and Increase Contrast on: every bar and menu can be read.
 
